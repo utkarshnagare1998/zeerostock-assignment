@@ -10,6 +10,7 @@ import 'package:office_book_app/utils/widgets/header_widget.dart';
 import '../../../utils/constants/app_colors.dart';
 import '../../../utils/constants/validator_error_msg.dart';
 import '../../../utils/themes/app_text_style.dart';
+import '../../../utils/widgets/backgourn_image_widget.dart';
 import '../../../utils/widgets/buttons/primary_elevated_button.dart';
 import '../widget/custom_textfiled_widget.dart';
 
@@ -24,110 +25,118 @@ class LoginScreen extends StatelessWidget {
       child: Scaffold(
         resizeToAvoidBottomInset: false,
         backgroundColor: AppColors.backgroundColor,
-        body: Padding(
-          padding: const EdgeInsets.all(20.0),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const HeaderWidget(),
-              50.height,
-              Text(
-                "Login",
-                style: AppTextStyle.mediumNormalText.copyWith(
-                  color: AppColors.whiteColor,
-                  fontSize: 27,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-              Text(
-                "Authenticate yourself with your phone number",
-                style: AppTextStyle.mediumNormalText.copyWith(
-                  color: AppColors.textGreyColor,
-                  fontSize: 15,
-                ),
-              ),
-              20.height,
-
-              // Phone Number Field
-              GetBuilder<LoginController>(
-                id: _logincontroller.phoneValidationKey,
-                builder: (controller) {
-                  return CustomTextField(
-                    hintText: "Enter your phone number",
-                    controller: controller.phoneNumberEditingController,
-                    suffixIconPath: AppImages.coreArrowRight,
-                    cursorColor: AppColors.parentBgColor,
-                    keyboardType: TextInputType.phone,
-                    inputFormatters: [
-                      LengthLimitingTextInputFormatter(10),
-                      FilteringTextInputFormatter.digitsOnly
-                    ],
-                    autovalidateMode: controller.autovalidateMode
-                        ? AutovalidateMode.always
-                        : AutovalidateMode.onUserInteraction,
-                    validator: (value) {
-                      String pattern = r'(^(?:[+0]9)?[0-9]{10,12}$)';
-                      RegExp regExp = RegExp(pattern);
-                      if (value == null || value.isEmpty) {
-                        return ValidatorErrorMsg.phoneNumberRequired;
-                      } else if (value.length != 10 ||
-                          !regExp.hasMatch(value)) {
-                        return ValidatorErrorMsg.mobileValidMessage;
-                      }
-                      return null;
-                    },
-                    ontap: controller.validatePhoneNumber,
-                  );
-                },
-              ),
-              40.height,
-
-              GetBuilder<LoginController>(
-                id: _logincontroller.phoneValidationKey,
-                builder: (controller) {
-                  return controller.isPhoneValid
-                      ? CustomTextField(
-                          keyboardType: TextInputType.phone,
-                          hintText: "Enter Password",
-                          controller: controller.passwordTextEditingController,
-                          isPassword: true,
-                          suffixIconPath: AppImages.coreArrowRight,
-                          cursorColor: Colors.green,
-                          inputFormatters: [
-                            LengthLimitingTextInputFormatter(6),
-                            FilteringTextInputFormatter.digitsOnly
-                          ],
-                          autovalidateMode: controller.autovalidateModeOtp
-                              ? AutovalidateMode.always
-                              : AutovalidateMode.onUserInteraction,
-                          validator: (value) {
-                            String pattern = r'^\d{6}$';
-                            RegExp regExp = RegExp(pattern);
-                            if (value == null || value.isEmpty) {
-                              return ValidatorErrorMsg.otpIsRequired;
-                            } else if (value.length != 6 ||
-                                !regExp.hasMatch(value)) {
-                              return ValidatorErrorMsg.otpValidMessage;
-                            }
-                            return null;
-                          },
-                        )
-                      : const SizedBox();
-                },
-              ),
-              const Spacer(),
-              PrimaryElevatedButton(
-                label: "Log In",
-                fontSize: 15,
-                iconPath: AppImages.coreArrowRight,
-                showIcon: true,
-                onPressed: _logincontroller.submitForm,
-              ),
-              const Spacer(),
-              const FooterWidget(getStart: true),
-            ],
+        body: Stack(children: [
+          const BackgroundImageWidget(
+            mobileHeightFactor: 0.2,
+            webHeight: 0.1,
+            imagePath: AppImages.loginScreenBgImage,
           ),
-        ),
+          Padding(
+            padding: const EdgeInsets.all(20.0),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const HeaderWidget(),
+                100.height,
+                Text(
+                  "Login",
+                  style: AppTextStyle.mediumNormalText.copyWith(
+                    color: AppColors.whiteColor,
+                    fontSize: 27,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                Text(
+                  "Authenticate yourself with your phone number",
+                  style: AppTextStyle.mediumNormalText.copyWith(
+                    color: AppColors.textGreyColor,
+                    fontSize: 15,
+                  ),
+                ),
+                20.height,
+
+                // Phone Number Field
+                GetBuilder<LoginController>(
+                  id: _logincontroller.phoneValidationKey,
+                  builder: (controller) {
+                    return CustomTextField(
+                      hintText: "Enter your phone number",
+                      controller: controller.phoneNumberEditingController,
+                      suffixIconPath: AppImages.coreArrowRight,
+                      cursorColor: AppColors.parentBgColor,
+                      keyboardType: TextInputType.phone,
+                      inputFormatters: [
+                        LengthLimitingTextInputFormatter(10),
+                        FilteringTextInputFormatter.digitsOnly
+                      ],
+                      autovalidateMode: controller.autovalidateMode
+                          ? AutovalidateMode.always
+                          : AutovalidateMode.onUserInteraction,
+                      validator: (value) {
+                        String pattern = r'(^(?:[+0]9)?[0-9]{10,12}$)';
+                        RegExp regExp = RegExp(pattern);
+                        if (value == null || value.isEmpty) {
+                          return ValidatorErrorMsg.phoneNumberRequired;
+                        } else if (value.length != 10 ||
+                            !regExp.hasMatch(value)) {
+                          return ValidatorErrorMsg.mobileValidMessage;
+                        }
+                        return null;
+                      },
+                      ontap: controller.validatePhoneNumber,
+                    );
+                  },
+                ),
+                40.height,
+
+                GetBuilder<LoginController>(
+                  id: _logincontroller.phoneValidationKey,
+                  builder: (controller) {
+                    return controller.isPhoneValid
+                        ? CustomTextField(
+                            keyboardType: TextInputType.phone,
+                            hintText: "Enter Password",
+                            controller:
+                                controller.passwordTextEditingController,
+                            isPassword: true,
+                            suffixIconPath: AppImages.coreArrowRight,
+                            cursorColor: Colors.green,
+                            inputFormatters: [
+                              LengthLimitingTextInputFormatter(6),
+                              FilteringTextInputFormatter.digitsOnly
+                            ],
+                            autovalidateMode: controller.autovalidateModeOtp
+                                ? AutovalidateMode.always
+                                : AutovalidateMode.onUserInteraction,
+                            validator: (value) {
+                              String pattern = r'^\d{6}$';
+                              RegExp regExp = RegExp(pattern);
+                              if (value == null || value.isEmpty) {
+                                return ValidatorErrorMsg.otpIsRequired;
+                              } else if (value.length != 6 ||
+                                  !regExp.hasMatch(value)) {
+                                return ValidatorErrorMsg.otpValidMessage;
+                              }
+                              return null;
+                            },
+                          )
+                        : const SizedBox();
+                  },
+                ),
+                const Spacer(),
+                PrimaryElevatedButton(
+                  label: "Log In",
+                  fontSize: 15,
+                  iconPath: AppImages.coreArrowRight,
+                  showIcon: true,
+                  onPressed: _logincontroller.submitForm,
+                ),
+                const Spacer(),
+                const FooterWidget(getStart: true),
+              ],
+            ),
+          ),
+        ]),
       ),
     );
   }

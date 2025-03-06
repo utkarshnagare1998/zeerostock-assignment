@@ -55,6 +55,9 @@ static const String manimage="assets/images/Group 1010109776.svg";
 static const String akarTextAlignLeft ="assets/images/Icon akar-text-align-left.svg";
 static const String fingerPrint="assets/images/Icon ion-finger-print.svg";
 static const String coreArrowRight ="assets/images/Icon core-arrow-right.svg";
+static const String firstScreenBgImage="assets/images/first_screen_bg_img.svg";
+static const String loginScreenBgImage='assets/images/login_screen_bg_imge.svg';
+static const String dashboardScreenBgImage='assets/images/dashboard_screen_bg_img.svg';
 
 
 }

@@ -13,38 +13,33 @@ class AppColors {
   static const Color orange = Colors.orange;
   static const Color lightGreen = Color.fromARGB(255, 144, 238, 144);
 
-
-  
-    static const Color screenbgColor = Color.fromARGB(255, 245, 245, 245);
-   static const Color backgroundColor= Color(0xFF5659FF);
-   static const Color whiteColor= Color(0xFFFFFFFF);
+  static const Color screenbgColor = Color.fromARGB(255, 245, 245, 245);
+  static const Color whiteColor = Color(0xFFFFFFFF);
   static const Color parentBgColor = Color(0xFF98BD13);
 
   static const Color cultured = Color(0xffF5F5F5);
-  
+
   static const Color lightGrey = Color(0XFFCCCCCC);
   static const Color redColorDark = Color(0xffFF3141);
   static const Color lightGreyColor = Color(0xFFD9D9D9);
-    static const Color disabledForegroundColor = Color(0xffBCBCBC);
+  static const Color disabledForegroundColor = Color(0xffBCBCBC);
   static const Color disabledBackgroundColor = Color(0xffCCCCCC);
-    static const Color orangeColor = Color(0xFFFF9228); 
-    static const Color blueColor = Color(0xFF3B82F6); 
-   
-    static const Color blackColor = Color(0xFF000000); 
-    static const Color deepPurpleColor = Color(0xFF150B3D); 
-    static const Color mintGreenColor = Color(0xFFBBF7D0); 
-    static const Color iceBlueColor = Color(0xFFDBEAFE); 
-    static const Color teelBlueColor = Color(0xFF475569); 
-    static const Color yellowColor = Color(0xFFFDE047); 
-    static const Color redColor = Color(0xFFA90000); 
-    static const Color skyBlueColor = Color(0xFFEDF2FE); 
-    static const Color greenColor = Color(0xFF16A34A); 
-    static const Color darkBlueColor = Color(0xFF1E3A8A); 
-    static const Color lightCyanColor = Color(0xFFCFFAFE); 
-    static const Color brushOranageColor = Color(0xFFBC5A1E); 
-   static const Color textfieldColor =  Color(0xFF373EA8); 
-  
+  static const Color orangeColor = Color(0xFFFF9228);
+  static const Color blueColor = Color(0xFF3B82F6);
 
+  static const Color blackColor = Color(0xFF000000);
+  static const Color deepPurpleColor = Color(0xFF150B3D);
+  static const Color mintGreenColor = Color(0xFFBBF7D0);
+  static const Color iceBlueColor = Color(0xFFDBEAFE);
+  static const Color teelBlueColor = Color(0xFF475569);
+  static const Color yellowColor = Color(0xFFFDE047);
+  static const Color redColor = Color(0xFFA90000);
+  static const Color skyBlueColor = Color(0xFFEDF2FE);
+  static const Color greenColor = Color(0xFF16A34A);
+  static const Color darkBlueColor = Color(0xFF1E3A8A);
+  static const Color lightCyanColor = Color(0xFFCFFAFE);
+  static const Color brushOranageColor = Color(0xFFBC5A1E);
+  static const Color textfieldColor = Color(0xFF373EA8);
 
   //snackbar colors
   static const Color successToastBgColor1 = Color(0Xff00B578);
@@ -61,14 +56,12 @@ class AppColors {
   static const Color hintOfGreen = Color(0xffF2FFF7);
   static const Color zirCon = Color(0xffF3F8FF);
   static const Color bridalHeath = Color(0xffFFF9F3);
- static const Color darkBlueColors = Color(0xFF131D38);
-
-
+  static const Color darkBlueColors = Color(0xFF131D38);
 
 // app colors
-static const Color textGreyColor=Color(0xffADADAD);
-static const Color buttonBackgroundColor= Color(0xff2B2D38);
-static const Color bottomBarBackColor= Color(0xff43454E);
-static const Color cardBackgroundColor =Color(0xff363843);
-
+  static const Color textGreyColor = Color(0xffADADAD);
+  static const Color buttonBackgroundColor = Color(0xff2B2D38);
+  static const Color bottomBarBackColor = Color(0xff43454E);
+  static const Color cardBackgroundColor = Color(0xff363843);
+  static const Color backgroundColor = Color(0xFF2B2D38);
 }
