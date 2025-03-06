@@ -6,8 +6,14 @@ import 'package:office_book_app/features/dashboard/view/dashboard_screen.dart';
 import 'package:office_book_app/features/first/view/first_screen.dart';
 import 'package:office_book_app/features/group/controller/group_controller.dart';
 import 'package:office_book_app/features/group/view/group_screen.dart';
+import 'package:office_book_app/features/leave/controller/leave_controller.dart';
+import 'package:office_book_app/features/leave/view/leave_screen.dart';
 import 'package:office_book_app/features/login/controller/login_controller.dart';
 import 'package:office_book_app/features/login/view/login_screen.dart';
+import 'package:office_book_app/features/task/controller/task_controller.dart';
+import 'package:office_book_app/features/task/view/task_screen.dart';
+import 'package:office_book_app/features/visitor/controller/visitor_controller.dart';
+import 'package:office_book_app/features/visitor/view/visitor_screen.dart';
 
 import '../../features/bottom_nav_bar/bottom_nav_bar.dart';
 import '../../features/bottom_nav_bar/bottom_nav_bar_controller.dart';
@@ -22,6 +28,9 @@ class AppRouter {
   static const String bottomBar = '/bottom-bar';
   static const String group = '/group-screen';
   static const String dashboardScreen = '/dashboard-screen';
+  static const String leave = '/leave-screen';
+  static const String taskScreen = '/task-screen';
+  static const String visitorScreen = '/visitor-screen';
   // Define routes
   static final GoRouter router = GoRouter(
     navigatorKey: LocalStorageKeyStrings.appNavKey,
@@ -60,6 +69,33 @@ class AppRouter {
             () => DashboardController(),
           );
           return const DashboardScreen();
+        },
+      ),
+      GoRoute(
+        path: leave,
+        builder: (context, state) {
+          Get.lazyPut<LeaveController>(
+            () => LeaveController(),
+          );
+          return const LeaveScreen();
+        },
+      ),
+      GoRoute(
+        path: taskScreen,
+        builder: (context, state) {
+          Get.lazyPut<TaskController>(
+            () => TaskController(),
+          );
+          return const TaskScreen();
+        },
+      ),
+      GoRoute(
+        path: visitorScreen,
+        builder: (context, state) {
+          Get.lazyPut<VisitorController>(
+            () => VisitorController(),
+          );
+          return const VisitorScreen();
         },
       ),
       GoRoute(
