@@ -1,0 +1,59 @@
+import 'package:flutter/material.dart';
+import 'package:get/get.dart';
+import 'package:go_router/go_router.dart';
+import 'package:office_book_app/features/first/view/first_screen.dart';
+import 'package:office_book_app/features/login/controller/login_controller.dart';
+import 'package:office_book_app/features/login/view/login_screen.dart';
+
+import '../../features/bottom_nav_bar/bottom_nav_bar.dart';
+import '../../features/bottom_nav_bar/bottom_nav_bar_controller.dart';
+import '../../features/splash/view/splash_screen.dart';
+import '../constants/local_storage_key_strings.dart';
+
+class AppRouter {
+  static const String defaultLocation = "/";
+  static const String splash = '/splash';
+  static const String login='/login';
+  static const String firstScreen = '/first';
+  static const String bottomBar = '/bottom-bar';
+  // Define routes
+  static final GoRouter router = GoRouter(
+    navigatorKey: LocalStorageKeyStrings.appNavKey,
+    initialLocation: firstScreen,
+    routes: [
+      GoRoute(
+        path: bottomBar,
+        builder: (context, state) {
+          Get.put<BottomNavBarController>(BottomNavBarController(),
+              permanent: true);
+          return BottomNavBar();
+        },
+      ),
+      GoRoute(
+        path: login,
+        builder: (context, state) {
+        Get.lazyPut<LoginController>(() => LoginController(),);
+          return LoginScreen();
+        },
+      ),
+      GoRoute(
+        path: splash,
+        builder: (context, state) => const SplashScreen(),
+      ),
+      GoRoute(
+        path: firstScreen,
+        builder: (context, state) => const FirstScreen(),
+      ),
+    ],
+  );
+}
+
+CustomTransitionPage<dynamic> hcCustomTransitionPage(Widget widget) {
+  return CustomTransitionPage(
+    child: widget,
+    transitionDuration: const Duration(milliseconds: 300),
+    transitionsBuilder: (context, animation, secondaryAnimation, child) {
+      return FadeTransition(opacity: animation, child: child);
+    },
+  );
+}

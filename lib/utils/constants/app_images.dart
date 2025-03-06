@@ -1,0 +1,60 @@
+class AppImages {
+  
+  static const String natureImages ="assets/images/nature.png";
+static const String hirehqicon="assets/images/hirehq-logo.svg";
+static const String googleimage="assets/images/googleimage.png";
+static const String backgroundimage="assets/images/bg.svg";
+static const String simplifyicon="assets/images/simplify-icon.svg";
+static const String manimage="assets/images/Group 1010109776.svg";
+
+  static const List<String>  bottomNavIconPaths = [
+    "assets/images/Icon feather-calendar.svg",
+    "assets/images/Icon akar-person-check.svg",
+    "assets/images/Icon weather-day-windy.svg",
+    "assets/images/Icon akar-circle-check.svg",
+    "assets/images/Icon material-checklist-rtl.svg",
+  ];
+  // snackbar images
+  static const String unionCancleIcon = "assets/images/union_cancle_icon.svg";
+  static const String greenBubbleIcon = "assets/images/green_bubbles.svg";
+  static const String successToastIcon = "assets/images/success_toast.svg";
+  static const String errorToastIcon = "assets/images/error_toast_icon.svg";
+  static const String warningToastIcon = "assets/images/warning_toast_icon.svg";
+  static const String messageToastIcon =
+      "assets/images/snackbar_message_icon.svg";
+  static const String successToastLeadIcon =
+      "assets/images/success_toast_icon.svg";
+  static const String downOutlineIcon = 'assets/images/down_outlined.svg';
+   static const String emailIcon = 'assets/images/email_icon.svg';
+  static const String userImage='assets/images/user.png';
+  static const String barGraphIcon='assets/images/bar_graph_icon.svg';
+  static const String plusIcon='assets/images/plus_icon.svg';
+  static const String joyStick = 'assets/images/Joystick_icon.svg';
+   static const String userClick = 'assets/images/user_click_icon.svg';
+   static const String chainIcon = 'assets/images/chain_icon.svg';
+   static const String documentIcon = 'assets/images/document_icon.svg';
+   static const String userConnectionIcon = 'assets/images/user_connection_icon.svg';
+    static const String suitcase = 'assets/images/suitcase_icon.svg';
+    static const String bagIcon = 'assets/images/bag_icon.svg';
+  static const String threeDotIcon = 'assets/images/three_dot_icon.svg';
+  static const String suitcaseIcon = 'assets/images/suitcase_icon.svg';
+  static const String calender = 'assets/images/calendar_icon.svg';
+  static const String userScanIcon= 'assets/images/user_scan_icon.svg';
+   static const String vectorIcon= 'assets/images/Vector.svg';
+   static const String walletIcon='assets/images/wallet_icon.svg';
+   static const String graduationCap= 'assets/images/graduation_cap_icon.svg';
+    static const String backArrowIcon= 'assets/images/back_arrow_icon.svg';
+    static const String nextArrowIcon= 'assets/images/next_arrow_icon.svg';
+
+  static List<String> getJobDetailsNavIconsPath=[];
+
+
+
+///// new app images
+
+static const String akarTextAlignLeft ="assets/images/Icon akar-text-align-left.svg";
+static const String fingerPrint="assets/images/Icon ion-finger-print.svg";
+static const String coreArrowRight ="assets/images/Icon core-arrow-right.svg";
+
+
+}
