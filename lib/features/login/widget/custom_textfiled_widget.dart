@@ -5,7 +5,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 import '../../../utils/constants/app_colors.dart';
 import '../../../utils/themes/app_text_style.dart';
 
-class CustomTextField extends StatefulWidget {
+class CustomTextField extends StatelessWidget {
   final String hintText;
   final TextEditingController? controller;
   final bool isPassword;
@@ -17,6 +17,8 @@ class CustomTextField extends StatefulWidget {
   final List<TextInputFormatter>? inputFormatters;
   final AutovalidateMode? autovalidateMode;
   final Function()? ontap;
+  final bool obscureText;
+  final VoidCallback? toggleObscureText;
 
   const CustomTextField({
     super.key,
@@ -31,48 +33,29 @@ class CustomTextField extends StatefulWidget {
     this.inputFormatters,
     this.autovalidateMode,
     this.ontap,
+    this.obscureText = true,
+    this.toggleObscureText,
   });
-
-  @override
-  State<CustomTextField> createState() => _CustomTextFieldState();
-}
-
-class _CustomTextFieldState extends State<CustomTextField> {
-  bool _obscureText = true;
-
-  @override
-  void initState() {
-    super.initState();
-    _obscureText = widget.isPassword;
-  }
 
   @override
   Widget build(BuildContext context) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        // Text(
-        //   widget.hintText,
-        //   style: AppTextStyle.mediumNormalText.copyWith(
-        //     color: AppColors.textGreyColor,
-        //     fontSize: 15,
-        //   ),
-        // ),
-        // const SizedBox(height: 5),
         TextFormField(
-          inputFormatters: widget.inputFormatters ??
+          inputFormatters: inputFormatters ??
               [FilteringTextInputFormatter.deny(RegExp(r'^\s+'))],
-          autovalidateMode: widget.autovalidateMode,
-          validator: widget.validator,
-          controller: widget.controller,
-          obscureText: _obscureText,
-          cursorColor: widget.cursorColor,
-          keyboardType: widget.keyboardType,
+          autovalidateMode: autovalidateMode,
+          validator: validator,
+          controller: controller,
+          obscureText: isPassword ? obscureText : false,
+          cursorColor: cursorColor,
+          keyboardType: keyboardType,
           style: AppTextStyle.mediumNormalText.copyWith(
             color: AppColors.textGreyColor,
             fontSize: 15,
           ),
-          onChanged: widget.onChanged,
+          onChanged: onChanged,
           decoration: InputDecoration(
             enabledBorder: const UnderlineInputBorder(
               borderSide: BorderSide(color: Colors.grey),
@@ -80,30 +63,26 @@ class _CustomTextFieldState extends State<CustomTextField> {
             focusedBorder: const UnderlineInputBorder(
               borderSide: BorderSide(color: AppColors.parentBgColor),
             ),
-            hintText: widget.hintText,
+            hintText: hintText,
             hintStyle: AppTextStyle.mediumNormalText.copyWith(
               color: AppColors.textGreyColor,
               fontSize: 15,
             ),
-            suffixIcon: widget.isPassword
+            suffixIcon: isPassword
                 ? IconButton(
                     icon: Icon(
-                      _obscureText ? Icons.visibility_off : Icons.visibility,
+                      obscureText ? Icons.visibility_off : Icons.visibility,
                       color: Colors.white,
                     ),
-                    onPressed: () {
-                      setState(() {
-                        _obscureText = !_obscureText;
-                      });
-                    },
+                    onPressed: toggleObscureText,
                   )
-                : (widget.suffixIconPath != null
+                : (suffixIconPath != null
                     ? InkWell(
-                        onTap: widget.ontap,
+                        onTap: ontap,
                         child: Padding(
                           padding: const EdgeInsets.all(12.0),
                           child: SvgPicture.asset(
-                            widget.suffixIconPath!,
+                            suffixIconPath!,
                             colorFilter: const ColorFilter.mode(
                                 Colors.white, BlendMode.srcIn),
                           ),

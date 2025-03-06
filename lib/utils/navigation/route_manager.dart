@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:go_router/go_router.dart';
 import 'package:office_book_app/features/first/view/first_screen.dart';
+import 'package:office_book_app/features/group/controller/group_controller.dart';
+import 'package:office_book_app/features/group/view/group_screen.dart';
 import 'package:office_book_app/features/login/controller/login_controller.dart';
 import 'package:office_book_app/features/login/view/login_screen.dart';
 
@@ -16,6 +18,7 @@ class AppRouter {
   static const String login='/login';
   static const String firstScreen = '/first';
   static const String bottomBar = '/bottom-bar';
+  static const String group='/group-screen';
   // Define routes
   static final GoRouter router = GoRouter(
     navigatorKey: LocalStorageKeyStrings.appNavKey,
@@ -26,14 +29,21 @@ class AppRouter {
         builder: (context, state) {
           Get.put<BottomNavBarController>(BottomNavBarController(),
               permanent: true);
-          return BottomNavBar();
+          return const BottomNavBar();
         },
       ),
       GoRoute(
         path: login,
         builder: (context, state) {
         Get.lazyPut<LoginController>(() => LoginController(),);
-          return LoginScreen();
+          return const LoginScreen();
+        },
+      ),
+       GoRoute(
+        path: group,
+        builder: (context, state) {
+        Get.lazyPut<GroupController>(() => GroupController(),);
+          return const GroupScreen();
         },
       ),
       GoRoute(

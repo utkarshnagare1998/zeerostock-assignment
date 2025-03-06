@@ -69,5 +69,6 @@ class AppColors {
 static const Color textGreyColor=Color(0xffADADAD);
 static const Color buttonBackgroundColor= Color(0xff2B2D38);
 static const Color bottomBarBackColor= Color(0xff43454E);
+static const Color cardBackgroundColor =Color(0xff363843);
 
 }

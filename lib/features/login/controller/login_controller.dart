@@ -1,6 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
+import '../../../utils/constants/local_storage_key_strings.dart';
+import '../../../utils/navigation/route_manager.dart';
+import 'package:go_router/go_router.dart';
+
 class LoginController extends GetxController {
   // widget rebuild key
 final String phoneValidationKey="phoneValidation";
@@ -24,6 +28,7 @@ final String phoneValidationKey="phoneValidation";
     if (isPhoneValid && passwordTextEditingController.text.isNotEmpty) {
       print("Phone Number: ${phoneNumberEditingController.text}");
       print("Password: ${passwordTextEditingController.text}");
+      LocalStorageKeyStrings.appNavKey.currentContext?.go(AppRouter.group);
     } else {
       print("Please enter valid details.");
     }
