@@ -16,7 +16,6 @@ class AttendaceDashboardWidget extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        50.height,
         Text(
           "ATTENDANCE",
           style: AppTextStyle.mediumNormalText.copyWith(

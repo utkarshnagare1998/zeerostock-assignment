@@ -25,23 +25,20 @@ class DashboardScreen extends StatelessWidget {
         backgroundColor: AppColors.backgroundColor,
         body: Stack(
           children: [
-            const BackgroundImageWidget(
-              mobileHeightFactor: 0.23,
-              webHeight: 0.2,
-              imagePath: AppImages.dashboardScreenBgImage,
-            ),
-            Padding(
-              padding: const EdgeInsets.all(20.0),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const UserHeaderWidget(),
-                  40.height,
-                  Expanded(
-                    child: GetBuilder<DashboardController>(
-                      id: dashboardController.dashboardUiChangeKey,
-                      builder: (controller) {
-                        return SingleChildScrollView(
+            Column(
+              children: [
+                const BackgroundImageWidget(
+                  mobileHeightFactor: 0.23,
+                  webHeight: 0.2,
+                  imagePath: AppImages.dashboardScreenBgImage,
+                ),
+                Expanded(
+                  child: GetBuilder<DashboardController>(
+                    id: dashboardController.dashboardUiChangeKey,
+                    builder: (controller) {
+                      return Padding(
+                        padding: const EdgeInsets.all(20.0),
+                        child: SingleChildScrollView(
                           child: Column(
                             children: [
                               controller.isActive
@@ -70,11 +67,24 @@ class DashboardScreen extends StatelessWidget {
                                   : const AttendaceDashboardWidget(),
                             ],
                           ),
-                        );
-                      },
-                    ),
+                        ),
+                      );
+                    },
                   ),
-                  const FooterWidget(getStart: false),
+                ),
+                // ignore: prefer_const_constructors
+                Padding(
+                  padding: const EdgeInsets.all(20.0),
+                  child: const FooterWidget(getStart: false),
+                ),
+              ],
+            ),
+            const Padding(
+              padding: EdgeInsets.all(20),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  UserHeaderWidget(),
                 ],
               ),
             ),

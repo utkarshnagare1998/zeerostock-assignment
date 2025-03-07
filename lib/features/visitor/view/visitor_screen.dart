@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:office_book_app/utils/extension/sized_box_extension.dart';
 
 import '../../../utils/constants/app_colors.dart';
 import '../../../utils/constants/app_images.dart';
@@ -12,23 +11,29 @@ class VisitorScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SafeArea(
+    return const SafeArea(
       child: Scaffold(
         backgroundColor: AppColors.backgroundColor,
         body: Stack(children: [
-          const BackgroundImageWidget(
-            mobileHeightFactor: 0.23,
-            webHeight: 0.2,
-            imagePath: AppImages.dashboardScreenBgImage,
+          Column(
+            children: [
+              BackgroundImageWidget(
+                mobileHeightFactor: 0.23,
+                webHeight: 0.2,
+                imagePath: AppImages.dashboardScreenBgImage,
+              ),
+              Spacer(),
+              Padding(
+                padding: EdgeInsets.only(left: 20, bottom: 20),
+                child: FooterWidget(getStart: true),
+              ),
+            ],
           ),
           Padding(
-            padding: const EdgeInsets.all(20.0),
+            padding: EdgeInsets.all(20.0),
             child: Column(
               children: [
-                const UserHeaderWidget(),
-                40.height,
-                const Spacer(),
-                const FooterWidget(getStart: true),
+                UserHeaderWidget(),
               ],
             ),
           ),

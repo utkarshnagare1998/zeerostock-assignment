@@ -61,21 +61,16 @@ class LeaveDashboardWidget extends StatelessWidget {
         10.height,
         const Divider(color: AppColors.textGreyColor),
         10.height,
-        ListView(
-          shrinkWrap: true,
-          children: const [
-            CustomLeaveHistoryCardWidget(
-                title: "Sick Leave",
-                days: "2 Days",
-                dateRange: "12/03/2024 - 14/03/2024",
-                status: "Approved"),
-            CustomLeaveHistoryCardWidget(
-                title: "Casual Leave",
-                days: "2 Days",
-                dateRange: "12/03/2024 - 14/03/2024",
-                status: "Denied"),
-          ],
-        ),
+        const CustomLeaveHistoryCardWidget(
+            title: "Sick Leave",
+            days: "2 Days",
+            dateRange: "12/03/2024 - 14/03/2024",
+            status: "Approved"),
+        const CustomLeaveHistoryCardWidget(
+            title: "Casual Leave",
+            days: "2 Days",
+            dateRange: "12/03/2024 - 14/03/2024",
+            status: "Denied"),
         20.height,
         Row(
           mainAxisAlignment: MainAxisAlignment.end,

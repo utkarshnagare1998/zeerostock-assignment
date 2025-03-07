@@ -22,35 +22,45 @@ class LeaveScreen extends StatelessWidget {
         backgroundColor: AppColors.backgroundColor,
         body: Stack(
           children: [
-            const BackgroundImageWidget(
-              mobileHeightFactor: 0.23,
-              webHeight: 0.2,
-              imagePath: AppImages.dashboardScreenBgImage,
-            ),
-            Padding(
-              padding: const EdgeInsets.all(20.0),
-              child: Column(
-                children: [
-                  const UserHeaderWidget(),
-                  Expanded(
-                    child: GetBuilder<LeaveController>(
-                      id: controller.leaveUiKey,
-                      builder: (controller) {
-                        return SingleChildScrollView(
-                          child: Column(
-                            children: [
-                              controller.isActive
-                                  ? const ApplyLeaveWidget()
-                                  : const LeaveDashboardWidget(),
-                            ],
+            Column(
+              children: [
+                const BackgroundImageWidget(
+                  mobileHeightFactor: 0.23,
+                  webHeight: 0.2,
+                  imagePath: AppImages.dashboardScreenBgImage,
+                ),
+                Expanded(
+                  child: Padding(
+                    padding: const EdgeInsets.all(20.0),
+                    child: Column(
+                      children: [
+                        Expanded(
+                          child: GetBuilder<LeaveController>(
+                            id: controller.leaveUiKey,
+                            builder: (controller) {
+                              return SingleChildScrollView(
+                                child: Column(
+                                  children: [
+                                    controller.isActive
+                                        ? const ApplyLeaveWidget()
+                                        : const LeaveDashboardWidget(),
+                                  ],
+                                ),
+                              );
+                            },
                           ),
-                        );
-                      },
+                        ),
+                        const FooterWidget(getStart: false),
+                      ],
                     ),
                   ),
-                  const FooterWidget(getStart: false),
-                ],
-              ),
+                ),
+              ],
+            ),
+            // ignore: prefer_const_constructors
+            Padding(
+              padding: const EdgeInsets.all(20.0),
+              child: const UserHeaderWidget(),
             ),
           ],
         ),
