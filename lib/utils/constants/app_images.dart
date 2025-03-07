@@ -42,6 +42,7 @@ static const String manimage="assets/images/Group 1010109776.svg";
   static const String userScanIcon= 'assets/images/user_scan_icon.svg';
    static const String vectorIcon= 'assets/images/Vector.svg';
    static const String walletIcon='assets/images/wallet_icon.svg';
+
    static const String graduationCap= 'assets/images/graduation_cap_icon.svg';
     static const String backArrowIcon= 'assets/images/back_arrow_icon.svg';
     static const String nextArrowIcon= 'assets/images/next_arrow_icon.svg';
@@ -58,6 +59,7 @@ static const String coreArrowRight ="assets/images/Icon core-arrow-right.svg";
 static const String firstScreenBgImage="assets/images/first_screen_bg_img.svg";
 static const String loginScreenBgImage='assets/images/login_screen_bg_imge.svg';
 static const String dashboardScreenBgImage='assets/images/dashboard_screen_bg_img.svg';
+
 
 
 }

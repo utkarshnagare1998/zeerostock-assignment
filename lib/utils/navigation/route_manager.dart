@@ -12,6 +12,8 @@ import 'package:office_book_app/features/login/controller/login_controller.dart'
 import 'package:office_book_app/features/login/view/login_screen.dart';
 import 'package:office_book_app/features/task/controller/task_controller.dart';
 import 'package:office_book_app/features/task/view/task_screen.dart';
+import 'package:office_book_app/features/task_view/controller/taskViewController.dart';
+import 'package:office_book_app/features/task_view/view/taskView_screen.dart';
 import 'package:office_book_app/features/visitor/controller/visitor_controller.dart';
 import 'package:office_book_app/features/visitor/view/visitor_screen.dart';
 
@@ -31,11 +33,22 @@ class AppRouter {
   static const String leave = '/leave-screen';
   static const String taskScreen = '/task-screen';
   static const String visitorScreen = '/visitor-screen';
+  static const String taskview = '/taskview-screen';
   // Define routes
   static final GoRouter router = GoRouter(
     navigatorKey: LocalStorageKeyStrings.appNavKey,
-    initialLocation: firstScreen,
+    initialLocation: taskview,
     routes: [
+      
+      GoRoute(
+        path: taskview,
+        builder: (context, state) {
+          Get.put<Taskviewcontroller>(Taskviewcontroller(),
+              permanent: true);
+          return const TaskviewScreen();
+        },
+      ),
+
       GoRoute(
         path: bottomBar,
         builder: (context, state) {
