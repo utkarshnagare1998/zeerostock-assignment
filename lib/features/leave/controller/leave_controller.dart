@@ -1,5 +1,166 @@
-import 'package:get/route_manager.dart';
+import 'package:get/get.dart';
 import 'package:get/state_manager.dart';
+import 'package:intl/intl.dart';
+import 'package:office_book_app/utils/networks/toast_services/toast_services.dart';
 
-class LeaveController extends GetxController{
+class LeaveController extends GetxController {
+  //widget update key
+
+  final String leaveUiKey = "leaveUi";
+
+  // main hangle ui key
+
+  bool isActive = false;
+
+  void toggleLeaveView() {
+    isActive = !isActive;
+    update([leaveUiKey]);
+  }
+
+  final List<String> leaveTypes = [
+    'Annual Leave',
+    'Sick Leave',
+    'Personal Leave',
+    'Maternity Leave',
+    'Paternity Leave'
+  ];
+  final List<String> managers = [
+    'John Doe',
+    'Jane Smith',
+    'Alex Johnson',
+    'Sarah Williams'
+  ];
+
+  String? selectedLeaveType;
+  String reason = '';
+  DateTime? startDate;
+  DateTime? endDate;
+  String? selectedManager;
+
+  String leaveTypeError = '';
+  String reasonError = '';
+  String startDateError = '';
+  String endDateError = '';
+  String managerError = '';
+
+  void selectLeaveType(String? type) {
+    selectedLeaveType = type;
+    validateLeaveType();
+    update(['leaveType']);
+  }
+
+  void setReason(String value) {
+    reason = value;
+    validateReason();
+    update(['reason']);
+  }
+
+  void setStartDate(DateTime? date) {
+    startDate = date;
+    validateStartDate();
+    if (endDate != null) validateEndDate();
+    update(['startDate', 'endDate']);
+  }
+
+  void setEndDate(DateTime? date) {
+    endDate = date;
+    validateEndDate();
+    update(['endDate']);
+  }
+
+  void selectManager(String? manager) {
+    selectedManager = manager;
+    validateManager();
+    update(['manager']);
+  }
+
+  bool validateLeaveType() {
+    if (selectedLeaveType == null) {
+      leaveTypeError = 'Please select a leave type';
+      update(['leaveTypeError']);
+      return false;
+    }
+    leaveTypeError = '';
+    update(['leaveTypeError']);
+    return true;
+  }
+
+  bool validateReason() {
+    if (reason.trim().isEmpty) {
+      reasonError = 'Please provide a reason for your leave';
+      update(['reasonError']);
+      return false;
+    }
+    reasonError = '';
+    update(['reasonError']);
+    return true;
+  }
+
+  bool validateStartDate() {
+    if (startDate == null) {
+      startDateError = 'Please select a start date';
+      update(['startDateError']);
+      return false;
+    }
+    startDateError = '';
+    update(['startDateError']);
+    return true;
+  }
+
+  bool validateEndDate() {
+    if (endDate == null) {
+      endDateError = 'Please select an end date';
+      update(['endDateError']);
+      return false;
+    }
+
+    if (startDate != null && endDate!.isBefore(startDate!)) {
+      endDateError = 'End date cannot be before start date';
+      update(['endDateError']);
+      return false;
+    }
+
+    endDateError = '';
+    update(['endDateError']);
+    return true;
+  }
+
+  bool validateManager() {
+    if (selectedManager == null) {
+      managerError = 'Please select a manager';
+      update(['managerError']);
+      return false;
+    }
+    managerError = '';
+    update(['managerError']);
+    return true;
+  }
+
+  bool validateAll() {
+    bool leaveTypeValid = validateLeaveType();
+    bool reasonValid = validateReason();
+    bool startDateValid = validateStartDate();
+    bool endDateValid = validateEndDate();
+    bool managerValid = validateManager();
+    return leaveTypeValid &&
+        reasonValid &&
+        startDateValid &&
+        endDateValid &&
+        managerValid;
+  }
+
+  void submitApplication() {
+    if (validateAll()) {
+      print('Leave Type: $selectedLeaveType');
+      print('Reason: $reason');
+      print('Start Date: ${DateFormat('yyyy-MM-dd').format(startDate!)}');
+      print('End Date: ${DateFormat('yyyy-MM-dd').format(endDate!)}');
+      print('Manager: $selectedManager');
+    } else {
+      ToastServices.error(
+        'Error',
+        'Please fix the errors in the form',
+      );
+    }
+  }
 }

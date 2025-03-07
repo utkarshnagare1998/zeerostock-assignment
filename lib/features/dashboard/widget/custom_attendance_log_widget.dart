@@ -10,13 +10,19 @@ import 'custom_in_out_row_history_widget.dart';
 import 'custom_time_tracker_widget.dart';
 
 class CustomAttendanceLogWidget extends StatelessWidget {
-   final String date;
+  final String date;
   final String inTime;
   final String outTime;
   final String totalTime;
   final List<HistoryLogModel> historyLogs;
 
-  const CustomAttendanceLogWidget({super.key, required this.date, required this.inTime, required this.outTime, required this.totalTime, required this.historyLogs});
+  const CustomAttendanceLogWidget(
+      {super.key,
+      required this.date,
+      required this.inTime,
+      required this.outTime,
+      required this.totalTime,
+      required this.historyLogs});
 
   @override
   Widget build(BuildContext context) {
@@ -25,7 +31,8 @@ class CustomAttendanceLogWidget extends StatelessWidget {
       children: [
         Row(
           children: [
-            SvgPicture.asset(AppImages.coreArrowRight),10.width,
+            SvgPicture.asset(AppImages.coreArrowRight),
+            10.width,
             Text(
               "ATTENDANCE LOG",
               style: AppTextStyle.mediumNormalText.copyWith(
@@ -53,23 +60,26 @@ class CustomAttendanceLogWidget extends StatelessWidget {
               fontWeight: FontWeight.bold),
         ),
         10.height,
-        Row(
-          children: [
-             CustomTimeTrackerWidget(
-              title: "In time",
-              time:inTime,
-            ),
-            20.width,
-             CustomTimeTrackerWidget(
-              title: "Out time",
-              time: outTime,
-            ),
-            20.width,
-             CustomTimeTrackerWidget(
-              title: "Total Time",
-              time:totalTime,
-            ),
-          ],
+        SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          child: Row(
+            children: [
+              CustomTimeTrackerWidget(
+                title: "In time",
+                time: inTime,
+              ),
+              20.width,
+              CustomTimeTrackerWidget(
+                title: "Out time",
+                time: outTime,
+              ),
+              20.width,
+              CustomTimeTrackerWidget(
+                title: "Total Time",
+                time: totalTime,
+              ),
+            ],
+          ),
         ),
         40.height,
         Text(
@@ -89,19 +99,19 @@ class CustomAttendanceLogWidget extends StatelessWidget {
         ),
         10.height,
         Column(
-          children: 
-         historyLogs
-          .map((log) => Padding(
-                padding: const EdgeInsets.only(bottom: 10),
-                child: CustomInOutRowHistoryWidget(
-                    buttonColor: log.buttonColor,
-                  buttonText: log.buttonText,
-                  location: log.location,
-                  onTap: log.onTap,
-                  title: log.time,
-                ),
-              ))
-          .toList(),),
+          children: historyLogs
+              .map((log) => Padding(
+                    padding: const EdgeInsets.only(bottom: 10),
+                    child: CustomInOutRowHistoryWidget(
+                      buttonColor: log.buttonColor,
+                      buttonText: log.buttonText,
+                      location: log.location,
+                      onTap: log.onTap,
+                      title: log.time,
+                    ),
+                  ))
+              .toList(),
+        ),
       ],
     );
   }

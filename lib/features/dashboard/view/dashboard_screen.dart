@@ -9,7 +9,6 @@ import '../../../utils/widgets/user_header_widget.dart';
 import '../model/history_log_model.dart';
 import '../widget/custom_attendance_log_widget.dart';
 
-
 class DashboardScreen extends StatelessWidget {
   const DashboardScreen({super.key});
 
@@ -21,7 +20,7 @@ class DashboardScreen extends StatelessWidget {
         body: Stack(children: [
           const BackgroundImageWidget(
             mobileHeightFactor: 0.25,
-            webHeight: 0.2,
+            webHeight: 0.25,
             imagePath: AppImages.dashboardScreenBgImage,
           ),
           Padding(
@@ -35,7 +34,7 @@ class DashboardScreen extends StatelessWidget {
                   date: "10 March, 2025",
                   inTime: "08:00 AM",
                   outTime: "08:00 PM",
-                  totalTime: "08:00 Hours",
+                  totalTime: "08:00 Hour",
                   historyLogs: [
                     HistoryLogModel(
                       buttonText: "In",
