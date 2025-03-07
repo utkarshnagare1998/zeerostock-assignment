@@ -65,4 +65,21 @@ class AppColors {
   static const Color cardBackgroundColor = Color(0xff363843);
   static const Color backgroundColor = Color(0xFF2B2D38);
   static const Color outButtonColor=Color(0xffFFAF5F);
+
+  // calendar color 
+  static const Color presentColor = Color(0xFFc6e1c6);
+  static const Color absentColor = Color(0xFFeba3a3);
+  static const Color pendingColor = Color(0xFFf8dda7);
+  static const Color leavesColor = Color(0xFFc8d7e1);
+  static const Color proposedholidayColor = Color(0xFF2789de);
+  static const Color halfdayColor = Color(0xFFdfb3d7);
+  static const Color rejectedColor = Color(0xFF2789de);
+  static const Color regularizeColor = Color(0xffabcdff);
+  static const Color halfleaveColor = Color(0xFF67b4b4);
+  static const Color priorityHigh = Color(0xffEFA1A1);
+  static const Color priorityCritical = Color(0xffC3C3C3);
+  static const Color priorityMedium = Color(0xff7A44F5);
+  static const Color priorityLow = Color(0xffE7F544);
+  static const Color yellowColors = Color.fromARGB(255, 250, 246, 0);
+
 }

@@ -22,7 +22,7 @@ class GroupScreen extends StatelessWidget {
         body: Stack(children: [
           const BackgroundImageWidget(
             mobileHeightFactor: 0.2,
-            webHeight: 0.1,
+            webHeight: 0.2,
             imagePath: AppImages.loginScreenBgImage,
           ),
           Padding(

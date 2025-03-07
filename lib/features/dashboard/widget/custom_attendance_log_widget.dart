@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
+import 'package:get/get.dart';
+import 'package:office_book_app/features/dashboard/controller/dashboard_controller.dart';
 import 'package:office_book_app/utils/extension/sized_box_extension.dart';
 
 import '../../../utils/constants/app_colors.dart';
@@ -26,12 +28,16 @@ class CustomAttendanceLogWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final DashboardController dashboardController=Get.find<DashboardController>();
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
+        100.height,
         Row(
           children: [
-            SvgPicture.asset(AppImages.coreArrowRight),
+            InkWell(
+              onTap: dashboardController.toggleAttendanceView,
+              child: SvgPicture.asset(AppImages.coreArrowLeft)),
             10.width,
             Text(
               "ATTENDANCE LOG",

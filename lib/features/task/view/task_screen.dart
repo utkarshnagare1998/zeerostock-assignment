@@ -21,7 +21,7 @@ class TaskScreen extends StatelessWidget {
         body: Stack(
           children: [
             const BackgroundImageWidget(
-              mobileHeightFactor: 0.25,
+              mobileHeightFactor: 0.23,
               webHeight: 0.2,
               imagePath: AppImages.dashboardScreenBgImage,
             ),
@@ -88,7 +88,7 @@ class TaskScreen extends StatelessWidget {
                     ),
                   ),
 
-                  20.height, 
+                  20.height,
                   const FooterWidget(getStart: false),
                 ],
               ),

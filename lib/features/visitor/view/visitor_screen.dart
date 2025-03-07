@@ -17,8 +17,8 @@ class VisitorScreen extends StatelessWidget {
         backgroundColor: AppColors.backgroundColor,
         body: Stack(children: [
           const BackgroundImageWidget(
-            mobileHeightFactor: 0.25,
-            webHeight: 0.8,
+            mobileHeightFactor: 0.23,
+            webHeight: 0.2,
             imagePath: AppImages.dashboardScreenBgImage,
           ),
           Padding(

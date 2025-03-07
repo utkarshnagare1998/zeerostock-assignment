@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:get/get.dart';
 import 'package:get/state_manager.dart';
 import 'package:intl/intl.dart';
@@ -151,11 +152,11 @@ class LeaveController extends GetxController {
 
   void submitApplication() {
     if (validateAll()) {
-      print('Leave Type: $selectedLeaveType');
-      print('Reason: $reason');
-      print('Start Date: ${DateFormat('yyyy-MM-dd').format(startDate!)}');
-      print('End Date: ${DateFormat('yyyy-MM-dd').format(endDate!)}');
-      print('Manager: $selectedManager');
+      debugPrint('Leave Type: $selectedLeaveType');
+      debugPrint('Reason: $reason');
+      debugPrint('Start Date: ${DateFormat('yyyy-MM-dd').format(startDate!)}');
+      debugPrint('End Date: ${DateFormat('yyyy-MM-dd').format(endDate!)}');
+      debugPrint('Manager: $selectedManager');
     } else {
       ToastServices.error(
         'Error',

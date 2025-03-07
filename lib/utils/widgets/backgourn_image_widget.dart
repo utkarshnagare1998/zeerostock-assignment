@@ -9,22 +9,23 @@ class BackgroundImageWidget extends StatelessWidget {
   const BackgroundImageWidget({
     super.key,
     required this.imagePath,
-    this.mobileHeightFactor = 0.5, 
-    this.webHeight = 0.5, 
+    this.mobileHeightFactor = 0.5,
+    this.webHeight = 0.5,
   });
 
   @override
   Widget build(BuildContext context) {
-    double screenHeight = MediaQuery.of(context).size.height;
-    double screenWidth = MediaQuery.of(context).size.width;
-    bool isWeb = screenWidth > 600; // Detect web mode
+    double screenHeight = MediaQuery.sizeOf(context).height;
+    double screenWidth = MediaQuery.sizeOf(context).width;
+    bool isWeb = screenWidth > 600;
 
-    return Container(
-      width: double.infinity, // Full width
-      height: isWeb ? screenHeight * webHeight : screenHeight * mobileHeightFactor,
+    return SizedBox(
+      width: double.infinity,
+      height:
+          isWeb ? screenHeight * webHeight : screenHeight * mobileHeightFactor,
       child: SvgPicture.asset(
         imagePath,
-        fit: BoxFit.cover,
+        fit: BoxFit.fill,
         alignment: Alignment.topCenter,
       ),
     );

@@ -34,77 +34,79 @@ class AppRouter {
   // Define routes
   static final GoRouter router = GoRouter(
     navigatorKey: LocalStorageKeyStrings.appNavKey,
-    initialLocation: firstScreen,
+    initialLocation: splash,
     routes: [
       GoRoute(
         path: bottomBar,
-        builder: (context, state) {
+        pageBuilder: (context, state) {
           Get.put<BottomNavBarController>(BottomNavBarController(),
               permanent: true);
-          return const BottomNavBar();
+          return hcCustomTransitionPage(const BottomNavBar());
         },
       ),
       GoRoute(
         path: login,
-        builder: (context, state) {
+        pageBuilder: (context, state) {
           Get.lazyPut<LoginController>(
             () => LoginController(),
           );
-          return const LoginScreen();
+          return hcCustomTransitionPage(const LoginScreen());
         },
       ),
       GoRoute(
         path: group,
-        builder: (context, state) {
+        pageBuilder: (context, state) {
           Get.lazyPut<GroupController>(
             () => GroupController(),
           );
-          return const GroupScreen();
+          return hcCustomTransitionPage(const GroupScreen());
         },
       ),
       GoRoute(
         path: dashboardScreen,
-        builder: (context, state) {
+        pageBuilder: (context, state) {
           Get.lazyPut<DashboardController>(
             () => DashboardController(),
           );
-          return const DashboardScreen();
+          return hcCustomTransitionPage(const DashboardScreen());
         },
       ),
       GoRoute(
         path: leave,
-        builder: (context, state) {
+        pageBuilder: (context, state) {
           Get.lazyPut<LeaveController>(
             () => LeaveController(),
           );
-          return const LeaveScreen();
+          return hcCustomTransitionPage(const LeaveScreen());
         },
       ),
       GoRoute(
         path: taskScreen,
-        builder: (context, state) {
+        pageBuilder: (context, state) {
           Get.lazyPut<TaskController>(
             () => TaskController(),
           );
-          return const TaskScreen();
+          return hcCustomTransitionPage(const TaskScreen());
         },
       ),
       GoRoute(
         path: visitorScreen,
-        builder: (context, state) {
+        pageBuilder: (context, state) {
           Get.lazyPut<VisitorController>(
             () => VisitorController(),
           );
-          return const VisitorScreen();
+          return hcCustomTransitionPage(const VisitorScreen());
         },
       ),
       GoRoute(
         path: splash,
-        builder: (context, state) => const SplashScreen(),
+        pageBuilder: (context, state) =>
+            hcCustomTransitionPage(const SplashScreen()),
       ),
       GoRoute(
         path: firstScreen,
-        builder: (context, state) => const FirstScreen(),
+        pageBuilder: (context, state) =>
+            hcCustomTransitionPage(const FirstScreen()),
       ),
     ],
   );

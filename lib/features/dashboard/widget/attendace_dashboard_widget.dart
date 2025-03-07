@@ -1,0 +1,82 @@
+import 'package:flutter/material.dart';
+import 'package:office_book_app/features/dashboard/widget/calendar_widget.dart';
+import 'package:office_book_app/utils/constants/app_images.dart';
+import 'package:office_book_app/utils/extension/sized_box_extension.dart';
+import 'package:office_book_app/utils/widgets/buttons/primary_elevated_button.dart';
+
+import '../../../utils/constants/app_colors.dart';
+import '../../../utils/themes/app_text_style.dart';
+import 'custom_time_tracker_widget.dart';
+
+class AttendaceDashboardWidget extends StatelessWidget {
+  const AttendaceDashboardWidget({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        50.height,
+        Text(
+          "ATTENDANCE",
+          style: AppTextStyle.mediumNormalText.copyWith(
+              color: AppColors.white,
+              fontSize: 15,
+              fontWeight: FontWeight.bold),
+        ),
+        10.height,
+        const Row(
+          children: [
+            Expanded(
+                child: Divider(
+              color: AppColors.textGreyColor,
+            ))
+          ],
+        ),
+        10.height,
+        CalendarWidget(),
+        30.height,
+        SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          child: Row(
+            children: [
+              const CustomTimeTrackerWidget(
+                title: "In time",
+                time: "08:00 AM",
+              ),
+              20.width,
+              const CustomTimeTrackerWidget(
+                title: "Out time",
+                time: "08:00 PM",
+              ),
+              20.width,
+              const CustomTimeTrackerWidget(
+                title: "Total Time",
+                time: "08:00 Hour",
+              ),
+            ],
+          ),
+        ),
+        20.height,
+        Row(
+          children: [
+            PrimaryElevatedButton(
+              label: "In Office",
+              onPressed: () {},
+              buttonColor: AppColors.parentBgColor,
+            ),
+            20.width,
+            PrimaryElevatedButton(
+              label: "Punch Out",
+              onPressed: () {},
+              iconPath: AppImages.coreArrowRight,
+              showIcon: true,
+              // ignore: prefer_const_constructors
+              buttonColor: Color(0xff767676),
+            )
+          ],
+        )
+      ],
+    );
+  }
+}

@@ -25,6 +25,8 @@ class FirstScreen extends StatelessWidget {
           children: [
             const BackgroundImageWidget(
               imagePath: AppImages.firstScreenBgImage,
+              mobileHeightFactor: 0.5,
+              webHeight: 0.5,
             ),
             Padding(
               padding: const EdgeInsets.all(20.0),

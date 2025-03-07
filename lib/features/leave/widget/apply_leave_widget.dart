@@ -8,8 +8,6 @@ import '../../../utils/constants/app_colors.dart';
 import '../../../utils/constants/app_images.dart';
 import '../../../utils/themes/app_text_style.dart';
 import '../../../utils/widgets/buttons/primary_elevated_button.dart';
-import '../../../utils/widgets/footer_widget.dart';
-import '../../../utils/widgets/user_header_widget.dart';
 import 'custom_datepicked_filed_widget.dart';
 import 'custom_dropdown_widget.dart';
 import 'custom_textfiled_widget.dart';
@@ -23,15 +21,13 @@ class ApplyLeaveWidget extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const UserHeaderWidget(),
-        100.height,
         Row(
           children: [
             InkWell(
                 onTap: () {
                   controller.toggleLeaveView();
                 },
-                child: SvgPicture.asset(AppImages.coreArrowRight)),
+                child: SvgPicture.asset(AppImages.coreArrowLeft)),
             10.width,
             Text(
               "APPLY FOR LEAVE",
@@ -89,9 +85,7 @@ class ApplyLeaveWidget extends StatelessWidget {
           showIcon: true,
           iconPath: AppImages.coreArrowRight,
         ),
-        20.height,
-        const FooterWidget(getStart: false),
-      ],
+              ],
     );
   }
 }
