@@ -12,7 +12,7 @@ class SplashScreen extends StatelessWidget {
     final SplashController splashController = Get.put(SplashController());
     splashController.navigateToOnboarding(context);
 
-    return Scaffold(
+    return const Scaffold(
       backgroundColor: AppColors.parentBgColor,
       body: Center(
         child: Text("Welcome to OfficeBook"),

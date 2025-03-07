@@ -26,11 +26,11 @@ final String phoneValidationKey="phoneValidation";
 
   void submitForm() {
     if (isPhoneValid && passwordTextEditingController.text.isNotEmpty) {
-      print("Phone Number: ${phoneNumberEditingController.text}");
-      print("Password: ${passwordTextEditingController.text}");
+      debugPrint("Phone Number: ${phoneNumberEditingController.text}");
+      debugPrint("Password: ${passwordTextEditingController.text}");
       LocalStorageKeyStrings.appNavKey.currentContext?.go(AppRouter.group);
     } else {
-      print("Please enter valid details.");
+      debugPrint("Please enter valid details.");
     }
   }
 }

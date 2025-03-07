@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart'; // For SVG icons
-import 'package:office_book_app/features/first/view/first_screen.dart';
 import 'package:office_book_app/utils/extension/sized_box_extension.dart';
 import '../../constants/app_colors.dart';
 
@@ -15,7 +14,7 @@ class PrimaryElevatedButton extends StatelessWidget {
   final double? width;
   final double? fontSize;
   final bool showIcon;
-  final String? iconPath; // SVG icon path
+  final String? iconPath;
 
   const PrimaryElevatedButton({
     super.key,
@@ -69,7 +68,7 @@ class PrimaryElevatedButton extends StatelessWidget {
             SvgPicture.asset(
               iconPath!,
               colorFilter: ColorFilter.mode(
-                textColor ?? Colors.white, 
+                textColor ?? Colors.white,
                 BlendMode.srcIn,
               ),
             ),

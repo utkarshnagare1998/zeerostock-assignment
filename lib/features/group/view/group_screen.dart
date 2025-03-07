@@ -38,7 +38,7 @@ class GroupScreen extends StatelessWidget {
                   onTap: () {
                     LocalStorageKeyStrings.appNavKey.currentContext
                         ?.go(AppRouter.dashboardScreen);
-                    print("Tapped!");
+                    debugPrint("Tapped!");
                   },
                 ),
                 const Spacer(),

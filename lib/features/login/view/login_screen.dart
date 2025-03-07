@@ -19,7 +19,7 @@ class LoginScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final LoginController _logincontroller = Get.find<LoginController>();
+    final LoginController logincontroller = Get.find<LoginController>();
 
     return SafeArea(
       child: Scaffold(
@@ -57,7 +57,7 @@ class LoginScreen extends StatelessWidget {
 
                 // Phone Number Field
                 GetBuilder<LoginController>(
-                  id: _logincontroller.phoneValidationKey,
+                  id: logincontroller.phoneValidationKey,
                   builder: (controller) {
                     return CustomTextField(
                       hintText: "Enter your phone number",
@@ -90,7 +90,7 @@ class LoginScreen extends StatelessWidget {
                 40.height,
 
                 GetBuilder<LoginController>(
-                  id: _logincontroller.phoneValidationKey,
+                  id: logincontroller.phoneValidationKey,
                   builder: (controller) {
                     return controller.isPhoneValid
                         ? CustomTextField(
@@ -127,9 +127,10 @@ class LoginScreen extends StatelessWidget {
                 PrimaryElevatedButton(
                   label: "Log In",
                   fontSize: 15,
+                  buttonColor: AppColors.bottomBarBackColor,
                   iconPath: AppImages.coreArrowRight,
                   showIcon: true,
-                  onPressed: _logincontroller.submitForm,
+                  onPressed: logincontroller.submitForm,
                 ),
                 const Spacer(),
                 const FooterWidget(getStart: true),
