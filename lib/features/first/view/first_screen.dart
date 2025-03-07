@@ -18,49 +18,47 @@ class FirstScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SafeArea(
-      child: Scaffold(
-        backgroundColor: AppColors.backgroundColor,
-        body: Stack(
-          children: [
-            const BackgroundImageWidget(
-              imagePath: AppImages.firstScreenBgImage,
-              mobileHeightFactor: 0.5,
-              webHeight: 0.5,
+    return Scaffold(
+      backgroundColor: AppColors.backgroundColor,
+      body: Stack(
+        children: [
+          const BackgroundImageWidget(
+            imagePath: AppImages.firstScreenBgImage,
+            mobileHeightFactor: 0.5,
+            webHeight: 0.5,
+          ),
+          Padding(
+            padding: const EdgeInsets.all(20.0),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const HeaderWidget(),
+                50.height,
+                SvgPicture.asset(AppImages.fingerPrint),
+                40.height,
+                Text(
+                  "One stop office HRMS solution for MSMEs, you can do everything from attendance, visitor management and payroll",
+                  style: AppTextStyle.mediumNormalText
+                      .copyWith(color: AppColors.whiteColor, fontSize: 15),
+                ),
+                40.height,
+                PrimaryElevatedButton(
+                  label: "Log In",
+                  fontSize: 15,
+                  iconPath: AppImages.coreArrowRight,
+                  showIcon: true,
+                  onPressed: () {
+                    LocalStorageKeyStrings.appNavKey.currentContext
+                        ?.go(AppRouter.login);
+                  },
+                ),
+                const Spacer(),
+                10.height,
+                const FooterWidget(getStart: true),
+              ],
             ),
-            Padding(
-              padding: const EdgeInsets.all(20.0),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const HeaderWidget(),
-                  50.height,
-                  SvgPicture.asset(AppImages.fingerPrint),
-                  40.height,
-                  Text(
-                    "One stop office HRMS solution for MSMEs, you can do everything from attendance, visitor management and payroll",
-                    style: AppTextStyle.mediumNormalText
-                        .copyWith(color: AppColors.whiteColor, fontSize: 15),
-                  ),
-                  40.height,
-                  PrimaryElevatedButton(
-                    label: "Log In",
-                    fontSize: 15,
-                    iconPath: AppImages.coreArrowRight,
-                    showIcon: true,
-                    onPressed: () {
-                      LocalStorageKeyStrings.appNavKey.currentContext
-                          ?.go(AppRouter.login);
-                    },
-                  ),
-                  const Spacer(),
-                  10.height,
-                  const FooterWidget(getStart: true),
-                ],
-              ),
-            ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }

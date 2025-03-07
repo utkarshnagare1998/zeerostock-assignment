@@ -54,6 +54,8 @@ class TaskDashboardWidget extends StatelessWidget {
           onTap: () {
             taskController.toggleTaskUpdateView();
           },
+          splashColor: Colors.transparent,
+          highlightColor: Colors.transparent,
           child: const CustomTaskWidget(
             title: "Get Building Permissions",
             priority: "High",

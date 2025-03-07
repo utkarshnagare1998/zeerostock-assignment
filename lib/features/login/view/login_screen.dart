@@ -19,15 +19,19 @@ class LoginScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final LoginController logincontroller = Get.find<LoginController>();
+    final LoginController loginController = Get.find<LoginController>();
 
-    return SafeArea(
-      child: Scaffold(
-        resizeToAvoidBottomInset: false,
-        backgroundColor: AppColors.backgroundColor,
-        body: Stack(
-          children: [
-            Column(
+    // Create a form key
+    final GlobalKey<FormState> formKey = GlobalKey<FormState>();
+
+    return Scaffold(
+      resizeToAvoidBottomInset: false,
+      backgroundColor: AppColors.backgroundColor,
+      body: Stack(
+        children: [
+          Form(
+            key: formKey, // Assign the key to Form
+            child: Column(
               children: [
                 const BackgroundImageWidget(
                   mobileHeightFactor: 0.2,
@@ -59,7 +63,7 @@ class LoginScreen extends StatelessWidget {
                           20.height,
                           // Phone Number Field
                           GetBuilder<LoginController>(
-                            id: logincontroller.phoneValidationKey,
+                            id: loginController.phoneValidationKey,
                             builder: (controller) {
                               return CustomTextField(
                                 hintText: "Enter your phone number",
@@ -84,18 +88,23 @@ class LoginScreen extends StatelessWidget {
                                         .phoneNumberRequired;
                                   } else if (value.length != 10 ||
                                       !regExp.hasMatch(value)) {
-                                    return ValidatorErrorMsg.mobileValidMessage;
+                                    return ValidatorErrorMsg
+                                        .mobileValidMessage;
                                   }
                                   return null;
                                 },
-                                ontap: controller.validatePhoneNumber,
+                                ontap: () {
+                                  if (formKey.currentState!.validate()) {
+                                    controller.validatePhoneNumber();
+                                  }
+                                },
                               );
                             },
                           ),
                           40.height,
-
+                          // Password Field (Visible only if Phone is valid)
                           GetBuilder<LoginController>(
-                            id: logincontroller.phoneValidationKey,
+                            id: loginController.phoneValidationKey,
                             builder: (controller) {
                               return controller.isPhoneValid
                                   ? CustomTextField(
@@ -104,16 +113,18 @@ class LoginScreen extends StatelessWidget {
                                       controller: controller
                                           .passwordTextEditingController,
                                       isPassword: true,
-                                      suffixIconPath: AppImages.coreArrowRight,
+                                      suffixIconPath:
+                                          AppImages.coreArrowRight,
                                       cursorColor: Colors.green,
                                       inputFormatters: [
                                         LengthLimitingTextInputFormatter(6),
                                         FilteringTextInputFormatter.digitsOnly
                                       ],
-                                      autovalidateMode: controller
-                                              .autovalidateModeOtp
-                                          ? AutovalidateMode.always
-                                          : AutovalidateMode.onUserInteraction,
+                                      autovalidateMode:
+                                          controller.autovalidateModeOtp
+                                              ? AutovalidateMode.always
+                                              : AutovalidateMode
+                                                  .onUserInteraction,
                                       validator: (value) {
                                         String pattern = r'^\d{6}$';
                                         RegExp regExp = RegExp(pattern);
@@ -132,29 +143,38 @@ class LoginScreen extends StatelessWidget {
                             },
                           ),
                           40.height,
+    
+                          // Login Button with Validation
                           PrimaryElevatedButton(
                             label: "Log In",
                             fontSize: 15,
                             buttonColor: AppColors.bottomBarBackColor,
                             iconPath: AppImages.coreArrowRight,
                             showIcon: true,
-                            onPressed: logincontroller.submitForm,
+                            onPressed: () {
+                              if (formKey.currentState!.validate()) {
+                                loginController.submitForm();
+                              }
+                            },
                           ),
                         ],
                       ),
                     ),
                   ),
                 ),
-                const FooterWidget(getStart: true),
+                Padding(
+                  padding: const EdgeInsets.only(left: 20,bottom: 20),
+                  child: const FooterWidget(getStart: true),
+                ),
               ],
             ),
-            // ignore: prefer_const_constructors
-            Padding(
-              padding: const EdgeInsets.all(20.0),
-              child: const HeaderWidget(),
-            ),
-          ],
-        ),
+          ),
+          // Header
+          Padding(
+            padding: const EdgeInsets.all(20.0),
+            child: const HeaderWidget(),
+          ),
+        ],
       ),
     );
   }

@@ -16,58 +16,56 @@ class SplashScreen extends StatelessWidget {
     final SplashController splashController = Get.put(SplashController());
     splashController.navigateToOnboarding(context);
 
-    return SafeArea(
-      child: Scaffold(
-          backgroundColor: AppColors.backgroundColor,
-          body: Padding(
-            padding: const EdgeInsets.all(20.0),
-            child: Column(
-              children: [
-                Row(
-                  children: [
-                    Text("1.",
-                        style: AppTextStyle.largeHeader.copyWith(
-                            color: AppColors.white,
-                            fontSize: 27,
-                            fontWeight: FontWeight.w800)),
-                  ],
-                ),
-                20.height,
-                const Row(
-                  children: [
-                    Expanded(
-                        child: Divider(
-                      color: AppColors.parentBgColor,
-                    ))
-                  ],
-                ),
-                const Spacer(),
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.center,
-                  children: [
-                    SvgPicture.asset(AppImages.officeBookImage),
-                    10.height,
-                    Text("By the baap company",
+    return Scaffold(
+        backgroundColor: AppColors.backgroundColor,
+        body: Padding(
+          padding: const EdgeInsets.all(20.0),
+          child: Column(
+            children: [
+              Row(
+                children: [
+                  Text("1.",
+                      style: AppTextStyle.largeHeader.copyWith(
+                          color: AppColors.white,
+                          fontSize: 27,
+                          fontWeight: FontWeight.w800)),
+                ],
+              ),
+              20.height,
+              const Row(
+                children: [
+                  Expanded(
+                      child: Divider(
+                    color: AppColors.parentBgColor,
+                  ))
+                ],
+              ),
+              const Spacer(),
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: [
+                  SvgPicture.asset(AppImages.officeBookImage),
+                  10.height,
+                  Text("By the baap company",
+                      style: AppTextStyle.mediumNormalText.copyWith(
+                          color: AppColors.textGreyColor, fontSize: 15))
+                ],
+              ),
+              const Spacer(),
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  SvgPicture.asset(AppImages.verticalDotsLogo),
+                  20.width,
+                  Expanded(
+                    child: Text("All right reserved @ baap company",
                         style: AppTextStyle.mediumNormalText.copyWith(
-                            color: AppColors.textGreyColor, fontSize: 15))
-                  ],
-                ),
-                const Spacer(),
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.end,
-                  children: [
-                    SvgPicture.asset(AppImages.verticalDotsLogo),
-                    20.width,
-                    Expanded(
-                      child: Text("All right reserved @ baap company",
-                          style: AppTextStyle.mediumNormalText.copyWith(
-                              color: AppColors.textGreyColor, fontSize: 15)),
-                    )
-                  ],
-                )
-              ],
-            ),
-          )),
-    );
+                            color: AppColors.textGreyColor, fontSize: 15)),
+                  )
+                ],
+              )
+            ],
+          ),
+        ));
   }
 }

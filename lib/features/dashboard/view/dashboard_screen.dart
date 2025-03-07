@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:office_book_app/features/dashboard/controller/dashboard_controller.dart';
-import 'package:office_book_app/utils/extension/sized_box_extension.dart';
 
 import '../../../utils/constants/app_colors.dart';
 import '../../../utils/constants/app_images.dart';
@@ -20,76 +19,74 @@ class DashboardScreen extends StatelessWidget {
     final DashboardController dashboardController =
         Get.find<DashboardController>();
 
-    return SafeArea(
-      child: Scaffold(
-        backgroundColor: AppColors.backgroundColor,
-        body: Stack(
-          children: [
-            Column(
-              children: [
-                const BackgroundImageWidget(
-                  mobileHeightFactor: 0.23,
-                  webHeight: 0.2,
-                  imagePath: AppImages.dashboardScreenBgImage,
-                ),
-                Expanded(
-                  child: GetBuilder<DashboardController>(
-                    id: dashboardController.dashboardUiChangeKey,
-                    builder: (controller) {
-                      return Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 20.0),
-                        child: SingleChildScrollView(
-                          child: Column(
-                            children: [
-                              controller.isActive
-                                  ? CustomAttendanceLogWidget(
-                                      date: "10 March, 2025",
-                                      inTime: "08:00 AM",
-                                      outTime: "08:00 PM",
-                                      totalTime: "08:00 Hour",
-                                      historyLogs: [
-                                        HistoryLogModel(
-                                          buttonText: "In",
-                                          location: "Paregaon Office",
-                                          time: "10:30 AM",
-                                          buttonColor: AppColors.parentBgColor,
-                                          onTap: () {},
-                                        ),
-                                        HistoryLogModel(
-                                          buttonText: "Out",
-                                          location: "Paregaon Office",
-                                          time: "06:00 PM",
-                                          buttonColor: AppColors.outButtonColor,
-                                          onTap: () {},
-                                        ),
-                                      ],
-                                    )
-                                  : const AttendaceDashboardWidget(),
-                            ],
-                          ),
+    return Scaffold(
+      backgroundColor: AppColors.backgroundColor,
+      body: Stack(
+        children: [
+          Column(
+            children: [
+              const BackgroundImageWidget(
+                mobileHeightFactor: 0.23,
+                webHeight: 0.2,
+                imagePath: AppImages.dashboardScreenBgImage,
+              ),
+              Expanded(
+                child: GetBuilder<DashboardController>(
+                  id: dashboardController.dashboardUiChangeKey,
+                  builder: (controller) {
+                    return Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 20.0),
+                      child: SingleChildScrollView(
+                        child: Column(
+                          children: [
+                            controller.isActive
+                                ? CustomAttendanceLogWidget(
+                                    date: "10 March, 2025",
+                                    inTime: "08:00 AM",
+                                    outTime: "08:00 PM",
+                                    totalTime: "08:00 Hour",
+                                    historyLogs: [
+                                      HistoryLogModel(
+                                        buttonText: "In",
+                                        location: "Paregaon Office",
+                                        time: "10:30 AM",
+                                        buttonColor: AppColors.parentBgColor,
+                                        onTap: () {},
+                                      ),
+                                      HistoryLogModel(
+                                        buttonText: "Out",
+                                        location: "Paregaon Office",
+                                        time: "06:00 PM",
+                                        buttonColor: AppColors.outButtonColor,
+                                        onTap: () {},
+                                      ),
+                                    ],
+                                  )
+                                : const AttendaceDashboardWidget(),
+                          ],
                         ),
-                      );
-                    },
-                  ),
+                      ),
+                    );
+                  },
                 ),
-                // ignore: prefer_const_constructors
-                Padding(
-                  padding: const EdgeInsets.only(left: 20.0, bottom: 20),
-                  child: const FooterWidget(getStart: false),
-                ),
+              ),
+              // ignore: prefer_const_constructors
+              Padding(
+                padding: const EdgeInsets.only(left: 20.0, bottom: 20),
+                child: const FooterWidget(getStart: false,),
+              ),
+            ],
+          ),
+          const Padding(
+            padding: EdgeInsets.all(20),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                UserHeaderWidget(),
               ],
             ),
-            const Padding(
-              padding: EdgeInsets.all(20),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  UserHeaderWidget(),
-                ],
-              ),
-            ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }

@@ -15,61 +15,59 @@ class TaskScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final TaskController taskController = Get.find<TaskController>();
-    return SafeArea(
-      child: Scaffold(
-        backgroundColor: AppColors.backgroundColor,
-        body: Stack(
-          children: [
-            Column(
-              children: [
-                const BackgroundImageWidget(
-                  mobileHeightFactor: 0.23,
-                  webHeight: 0.2,
-                  imagePath: AppImages.dashboardScreenBgImage,
-                ),
-                Expanded(
-                  child: GetBuilder<TaskController>(
-                    id: taskController.taskUiUpdateKey,
-                    builder: (controller) {
-                      return SingleChildScrollView(
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 20),
-                          child: Column(
-                            children: [
-                              controller.isActive
-                                  ? const ViewTaskWidget()
-                                  : const TaskDashboardWidget(),
-                            ],
-                          ),
+    return Scaffold(
+      backgroundColor: AppColors.backgroundColor,
+      body: Stack(
+        children: [
+          Column(
+            children: [
+              const BackgroundImageWidget(
+                mobileHeightFactor: 0.23,
+                webHeight: 0.2,
+                imagePath: AppImages.dashboardScreenBgImage,
+              ),
+              Expanded(
+                child: GetBuilder<TaskController>(
+                  id: taskController.taskUiUpdateKey,
+                  builder: (controller) {
+                    return SingleChildScrollView(
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 20),
+                        child: Column(
+                          children: [
+                            controller.isActive
+                                ? const ViewTaskWidget()
+                                : const TaskDashboardWidget(),
+                          ],
                         ),
-                      );
-                    },
-                  ),
-                ),
-                const Padding(
-                  padding: EdgeInsets.only(left: 20, bottom: 20),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      FooterWidget(
-                        getStart: false,
                       ),
-                    ],
-                  ),
+                    );
+                  },
                 ),
+              ),
+              const Padding(
+                padding: EdgeInsets.only(left: 20, bottom: 20),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    FooterWidget(
+                      getStart: false,
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          const Padding(
+            padding: EdgeInsets.all(20),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                UserHeaderWidget(),
               ],
             ),
-            const Padding(
-              padding: EdgeInsets.all(20),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  UserHeaderWidget(),
-                ],
-              ),
-            ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
