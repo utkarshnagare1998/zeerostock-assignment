@@ -37,7 +37,7 @@ class DashboardScreen extends StatelessWidget {
                     id: dashboardController.dashboardUiChangeKey,
                     builder: (controller) {
                       return Padding(
-                        padding: const EdgeInsets.all(20.0),
+                        padding: const EdgeInsets.symmetric(horizontal: 20.0),
                         child: SingleChildScrollView(
                           child: Column(
                             children: [
@@ -74,7 +74,7 @@ class DashboardScreen extends StatelessWidget {
                 ),
                 // ignore: prefer_const_constructors
                 Padding(
-                  padding: const EdgeInsets.all(20.0),
+                  padding: const EdgeInsets.only(left: 20.0, bottom: 20),
                   child: const FooterWidget(getStart: false),
                 ),
               ],

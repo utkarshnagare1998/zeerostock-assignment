@@ -32,7 +32,6 @@ class CustomAttendanceLogWidget extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        100.height,
         Row(
           children: [
             InkWell(
