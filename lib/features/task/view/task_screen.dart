@@ -20,76 +20,89 @@ class TaskScreen extends StatelessWidget {
         backgroundColor: AppColors.backgroundColor,
         body: Stack(
           children: [
-            const BackgroundImageWidget(
-              mobileHeightFactor: 0.25,
-              webHeight: 0.2,
-              imagePath: AppImages.dashboardScreenBgImage,
-            ),
-            Padding(
-              padding: const EdgeInsets.all(20.0),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const UserHeaderWidget(),
-                  100.height,
-                  Text(
-                    "MY TASKS",
-                    style: AppTextStyle.mediumNormalText.copyWith(
-                        color: AppColors.white,
-                        fontSize: 15,
-                        fontWeight: FontWeight.bold),
-                  ),
-                  10.height,
-                  const Divider(color: AppColors.textGreyColor),
-                  10.height,
-                  Row(
-                    children: [
-                      const CustomTaskBalanceCardWidget(
-                          title: "New", used: 10, total: 12),
-                      20.width,
-                      const CustomTaskBalanceCardWidget(
-                          title: "In Progress", used: 6, total: 6),
-                      20.width,
-                      const CustomTaskBalanceCardWidget(
-                          title: "Pending", used: 2, total: 2),
-                    ],
-                  ),
-                  20.height,
-                  Text(
-                    "DETAILS",
-                    style: AppTextStyle.mediumNormalText.copyWith(
-                        color: AppColors.white,
-                        fontSize: 15,
-                        fontWeight: FontWeight.bold),
-                  ),
-                  10.height,
-                  const Divider(color: AppColors.textGreyColor),
-                  10.height,
+            Column(
+              children: [
+                const BackgroundImageWidget(
+                  mobileHeightFactor: 0.23,
+                  webHeight: 0.2,
+                  imagePath: AppImages.dashboardScreenBgImage,
+                ),
+                Expanded(
+                  child: Padding(
+                    padding: const EdgeInsets.all(20.0),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          "MY TASKS",
+                          style: AppTextStyle.mediumNormalText.copyWith(
+                              color: AppColors.white,
+                              fontSize: 15,
+                              fontWeight: FontWeight.bold),
+                        ),
+                        10.height,
+                        const Divider(color: AppColors.textGreyColor),
+                        10.height,
+                        Row(
+                          children: [
+                            const CustomTaskBalanceCardWidget(
+                                title: "New", used: 10, total: 12),
+                            20.width,
+                            const CustomTaskBalanceCardWidget(
+                                title: "In Progress", used: 6, total: 6),
+                            20.width,
+                            const CustomTaskBalanceCardWidget(
+                                title: "Pending", used: 2, total: 2),
+                          ],
+                        ),
+                        20.height,
+                        Text(
+                          "DETAILS",
+                          style: AppTextStyle.mediumNormalText.copyWith(
+                              color: AppColors.white,
+                              fontSize: 15,
+                              fontWeight: FontWeight.bold),
+                        ),
+                        10.height,
+                        const Divider(color: AppColors.textGreyColor),
+                        10.height,
 
-                  /// ✅ **This is the correct way to handle scrolling**
-                  Expanded(
-                    child: ListView(
-                      children: const [
-                        CustomTaskWidget(
-                          title: "Get Building Permissions",
-                          priority: "High",
-                          dueDate: "12/2/2024",
-                          status: "In Progress",
-                          statusColor: AppColors.parentBgColor,
+                        /// ✅ **This is the correct way to handle scrolling**
+                        Expanded(
+                          child: ListView(
+                            children: const [
+                              CustomTaskWidget(
+                                title: "Get Building Permissions",
+                                priority: "High",
+                                dueDate: "12/2/2024",
+                                status: "In Progress",
+                                statusColor: AppColors.parentBgColor,
+                              ),
+                              CustomTaskWidget(
+                                title: "Build Gaogotha Foundation Company",
+                                priority: "High",
+                                dueDate: "12/2/2024",
+                                status: "Blocked",
+                                statusColor: AppColors.outButtonColor,
+                              ),
+                            ],
+                          ),
                         ),
-                        CustomTaskWidget(
-                          title: "Build Gaogotha Foundation Company",
-                          priority: "High",
-                          dueDate: "12/2/2024",
-                          status: "Blocked",
-                          statusColor: AppColors.outButtonColor,
-                        ),
+
+                        20.height,
+                        const FooterWidget(getStart: false),
                       ],
                     ),
                   ),
-
-                  20.height, 
-                  const FooterWidget(getStart: false),
+                )
+              ],
+            ),
+            const Padding(
+              padding: EdgeInsets.all(20),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  UserHeaderWidget(),
                 ],
               ),
             ),

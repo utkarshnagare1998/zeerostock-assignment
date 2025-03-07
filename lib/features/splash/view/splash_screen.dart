@@ -1,5 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_svg/svg.dart';
 import 'package:get/get.dart';
+import 'package:office_book_app/utils/constants/app_images.dart';
+import 'package:office_book_app/utils/extension/sized_box_extension.dart';
+import 'package:office_book_app/utils/themes/app_text_style.dart';
 
 import '../../../utils/constants/app_colors.dart';
 import '../controllers/splash_controller.dart';
@@ -12,11 +16,58 @@ class SplashScreen extends StatelessWidget {
     final SplashController splashController = Get.put(SplashController());
     splashController.navigateToOnboarding(context);
 
-    return const Scaffold(
-      backgroundColor: AppColors.parentBgColor,
-      body: Center(
-        child: Text("Welcome to OfficeBook"),
-      )
+    return SafeArea(
+      child: Scaffold(
+          backgroundColor: AppColors.backgroundColor,
+          body: Padding(
+            padding: const EdgeInsets.all(20.0),
+            child: Column(
+              children: [
+                Row(
+                  children: [
+                    Text("1.",
+                        style: AppTextStyle.largeHeader.copyWith(
+                            color: AppColors.white,
+                            fontSize: 27,
+                            fontWeight: FontWeight.w800)),
+                  ],
+                ),
+                20.height,
+                const Row(
+                  children: [
+                    Expanded(
+                        child: Divider(
+                      color: AppColors.parentBgColor,
+                    ))
+                  ],
+                ),
+                const Spacer(),
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  children: [
+                    SvgPicture.asset(AppImages.officeBookImage),
+                    10.height,
+                    Text("By the baap company",
+                        style: AppTextStyle.mediumNormalText.copyWith(
+                            color: AppColors.textGreyColor, fontSize: 15))
+                  ],
+                ),
+                const Spacer(),
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    SvgPicture.asset(AppImages.verticalDotsLogo),
+                    20.width,
+                    Expanded(
+                      child: Text("All right reserved @ baap company",
+                          style: AppTextStyle.mediumNormalText.copyWith(
+                              color: AppColors.textGreyColor, fontSize: 15)),
+                    )
+                  ],
+                )
+              ],
+            ),
+          )),
     );
   }
 }

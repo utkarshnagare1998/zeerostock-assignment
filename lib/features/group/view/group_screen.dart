@@ -20,32 +20,41 @@ class GroupScreen extends StatelessWidget {
       child: Scaffold(
         backgroundColor: AppColors.backgroundColor,
         body: Stack(children: [
-          const BackgroundImageWidget(
-            mobileHeightFactor: 0.2,
-            webHeight: 0.1,
-            imagePath: AppImages.loginScreenBgImage,
-          ),
-          Padding(
-            padding: const EdgeInsets.all(20.0),
-            child: Column(
-              children: [
-                const HeaderWidget(),
-                100.height,
-                GroupCustomWidget(
-                  title: "Bhanudas Dere English Medium School",
-                  subtitle: "Karhe Ghat, Sangmaner",
-                  path: AppImages.akarTextAlignLeft,
-                  onTap: () {
-                    LocalStorageKeyStrings.appNavKey.currentContext
-                        ?.go(AppRouter.dashboardScreen);
-                    debugPrint("Tapped!");
-                  },
+          Column(
+            children: [
+              const BackgroundImageWidget(
+                mobileHeightFactor: 0.2,
+                webHeight: 0.2,
+                imagePath: AppImages.loginScreenBgImage,
+              ),
+              Expanded(
+                child: Padding(
+                  padding: const EdgeInsets.all(20.0),
+                  child: Column(
+                    children: [
+                      GroupCustomWidget(
+                        title: "Bhanudas Dere English Medium School",
+                        subtitle: "Karhe Ghat, Sangmaner",
+                        path: AppImages.akarTextAlignLeft,
+                        onTap: () {
+                          LocalStorageKeyStrings.appNavKey.currentContext
+                              ?.go(AppRouter.dashboardScreen);
+                          debugPrint("Tapped!");
+                        },
+                      ),
+                      const Spacer(),
+                      const FooterWidget(getStart: true),
+                    ],
+                  ),
                 ),
-                const Spacer(),
-                const FooterWidget(getStart: true),
-              ],
-            ),
+              )
+            ],
           ),
+               // ignore: prefer_const_constructors
+            Padding(
+              padding: const EdgeInsets.all(20.0),
+              child: const HeaderWidget(),
+            ),
         ]),
       ),
     );
