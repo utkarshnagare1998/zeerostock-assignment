@@ -81,5 +81,6 @@ class AppColors {
   static const Color priorityMedium = Color(0xff7A44F5);
   static const Color priorityLow = Color(0xffE7F544);
   static const Color yellowColors = Color.fromARGB(255, 250, 246, 0);
+  static const Color drawerBgColor=Color(0xff5C7113);
 
 }

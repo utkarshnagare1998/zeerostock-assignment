@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:office_book_app/utils/widgets/custom_drawer_widget.dart';
 
 import '../../../utils/constants/app_colors.dart';
 import '../../../utils/constants/app_images.dart';
@@ -16,9 +17,12 @@ class LeaveScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final LeaveController controller = Get.find<LeaveController>();
+    final GlobalKey<ScaffoldState> scaffoldKey = GlobalKey<ScaffoldState>(); 
 
     return Scaffold(
+      key: scaffoldKey,
       backgroundColor: AppColors.backgroundColor,
+      drawer:const CustomDrawer(),
       body: Stack(
         children: [
           Column(
@@ -37,7 +41,7 @@ class LeaveScreen extends StatelessWidget {
                         builder: (controller) {
                           return SingleChildScrollView(
                             child: Padding(
-                              padding: EdgeInsets.symmetric(horizontal: 20),
+                              padding: const EdgeInsets.symmetric(horizontal: 20),
                               child: Column(
                                 children: [
                                   controller.isActive
@@ -50,22 +54,21 @@ class LeaveScreen extends StatelessWidget {
                         },
                       ),
                     ),
-                    Padding(
-                      padding: const EdgeInsets.only(left: 20, bottom: 20),
-                      child: const FooterWidget(getStart: false),
+                    const Padding(
+                      padding: EdgeInsets.only(left: 20, bottom: 20),
+                      child: FooterWidget(getStart: false),
                     ),
                   ],
                 ),
               ),
             ],
           ),
-          // ignore: prefer_const_constructors
-          const Padding(
-            padding: EdgeInsets.all(20),
+          Padding(
+            padding: const EdgeInsets.all(20),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                UserHeaderWidget(),
+                UserHeaderWidget(scaffoldKey: scaffoldKey), // Pass the Key
               ],
             ),
           ),

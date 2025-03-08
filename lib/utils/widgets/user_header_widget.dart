@@ -7,9 +7,9 @@ import '../constants/app_images.dart';
 import '../themes/app_text_style.dart';
 
 class UserHeaderWidget extends StatelessWidget {
-  const UserHeaderWidget({
-    super.key,
-  });
+  final GlobalKey<ScaffoldState> scaffoldKey;
+
+  const UserHeaderWidget({super.key, required this.scaffoldKey});
 
   @override
   Widget build(BuildContext context) {
@@ -46,7 +46,7 @@ class UserHeaderWidget extends StatelessWidget {
             ),
           ],
         ),
-        Spacer(),
+        const Spacer(),
         Column(
           children: [
             Row(
@@ -56,7 +56,12 @@ class UserHeaderWidget extends StatelessWidget {
                   AppImages.bellIcon,
                 ),
                 10.width,
-                _buildProfileImage(),
+                InkWell(
+                  onTap: () {
+                    scaffoldKey.currentState?.openDrawer();
+                  },
+                  child: _buildProfileImage(),
+                ),
               ],
             ),
           ],
@@ -85,11 +90,9 @@ class UserHeaderWidget extends StatelessWidget {
       decoration: const BoxDecoration(
         shape: BoxShape.circle,
         image: DecorationImage(
-          // image: NetworkImage("https://www.gravatar.com/avatar/2c7d99fe281ecd3bcd65ab915bac6dd5?s=250"),
           image: NetworkImage(
               "https://img.freepik.com/free-photo/attractive-caucasian-businesswoman_144627-247.jpg"),
           fit: BoxFit.cover,
-          // image: NetworkImage("https://images.unsplash.com/photo-1494790108377-be9c29b29330?fm=jpg&q=60&w=3000&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxzZWFyY2h8Mnx8dXNlciUyMHByb2ZpbGV8ZW58MHx8MHx8fDA%3D"),fit: BoxFit.cover,
         ),
       ),
     );
