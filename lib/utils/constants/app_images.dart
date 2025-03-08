@@ -63,6 +63,7 @@ static const String dashboardScreenBgImage='assets/images/dashboard_screen_bg_im
 
 static const String officeBookImage='assets/images/office_book_logo.svg';
 static const String verticalDotsLogo='assets/images/vertical_dots_image.svg';
+static const String bellIcon = 'assets/images/bell_outlined.svg';
 
 
 

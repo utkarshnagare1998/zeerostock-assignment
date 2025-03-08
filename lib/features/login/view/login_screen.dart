@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
+import 'package:office_book_app/features/bottom_nav_bar/bottom_nav_bar_static.dart';
 import 'package:office_book_app/features/login/controller/login_controller.dart';
 import 'package:office_book_app/utils/constants/app_images.dart';
 import 'package:office_book_app/utils/extension/sized_box_extension.dart';
-import 'package:office_book_app/utils/widgets/footer_widget.dart';
 import 'package:office_book_app/utils/widgets/header_widget.dart';
 
 import '../../../utils/constants/app_colors.dart';
@@ -30,7 +30,7 @@ class LoginScreen extends StatelessWidget {
       body: Stack(
         children: [
           Form(
-            key: formKey, // Assign the key to Form
+            key: formKey,
             child: Column(
               children: [
                 const BackgroundImageWidget(
@@ -162,17 +162,17 @@ class LoginScreen extends StatelessWidget {
                     ),
                   ),
                 ),
-                Padding(
-                  padding: const EdgeInsets.only(left: 20,bottom: 20),
-                  child: const FooterWidget(getStart: true),
+                const Padding(
+                  padding: EdgeInsets.only(left: 20,bottom: 20),
+                  child: BottomNavBarStatic(titleText: "Login screen ...",),
                 ),
               ],
             ),
           ),
           // Header
-          Padding(
-            padding: const EdgeInsets.all(20.0),
-            child: const HeaderWidget(),
+          const Padding(
+            padding: EdgeInsets.only( left: 20.0,bottom: 20.0,right: 20,top: 50),
+            child: HeaderWidget(),
           ),
         ],
       ),

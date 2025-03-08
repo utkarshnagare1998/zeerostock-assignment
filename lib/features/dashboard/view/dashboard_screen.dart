@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:office_book_app/features/dashboard/controller/dashboard_controller.dart';
+import 'package:office_book_app/utils/widgets/custom_drawer_widget.dart';
 
 import '../../../utils/constants/app_colors.dart';
 import '../../../utils/constants/app_images.dart';
@@ -16,17 +17,20 @@ class DashboardScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+        final GlobalKey<ScaffoldState> scaffoldKey = GlobalKey<ScaffoldState>();
     final DashboardController dashboardController =
         Get.find<DashboardController>();
 
     return Scaffold(
+      key: scaffoldKey,
+      drawer: const CustomDrawer(),
       backgroundColor: AppColors.backgroundColor,
       body: Stack(
         children: [
           Column(
             children: [
               const BackgroundImageWidget(
-                mobileHeightFactor: 0.23,
+                mobileHeightFactor: 0.25,
                 webHeight: 0.2,
                 imagePath: AppImages.dashboardScreenBgImage,
               ),
@@ -77,12 +81,12 @@ class DashboardScreen extends StatelessWidget {
               ),
             ],
           ),
-          const Padding(
-            padding: EdgeInsets.all(20),
+           Padding(
+            padding: const EdgeInsets.all(20),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                UserHeaderWidget(),
+                UserHeaderWidget(scaffoldKey: scaffoldKey,),
               ],
             ),
           ),
