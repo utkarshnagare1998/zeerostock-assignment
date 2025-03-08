@@ -5,7 +5,7 @@ import '../../../utils/constants/app_colors.dart';
 import '../../../utils/constants/app_images.dart';
 import '../../../utils/widgets/backgourn_image_widget.dart';
 import '../../../utils/widgets/footer_widget.dart';
-import '../../../utils/widgets/user_header_widget.dart'; 
+import '../../../utils/widgets/user_header_widget.dart';
 import '../controller/leave_controller.dart';
 import '../widget/apply_leave_widget.dart';
 import '../widget/leave_dashboard_widget.dart';
@@ -37,7 +37,7 @@ class LeaveScreen extends StatelessWidget {
                         child: GetBuilder<LeaveController>(
                           id: controller.leaveUiKey,
                           builder: (controller) {
-                            return SingleChildScrollView(
+                            return SingleChildScrollView(     
                               child: Column(
                                 children: [
                                   controller.isActive
