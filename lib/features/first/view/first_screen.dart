@@ -10,8 +10,8 @@ import '../../../utils/navigation/route_manager.dart';
 import '../../../utils/themes/app_text_style.dart';
 import '../../../utils/widgets/backgourn_image_widget.dart';
 import '../../../utils/widgets/buttons/primary_elevated_button.dart';
-import '../../../utils/widgets/footer_widget.dart';
 import '../../../utils/widgets/header_widget.dart';
+import '../../bottom_nav_bar/bottom_nav_bar_static.dart';
 
 class FirstScreen extends StatelessWidget {
   const FirstScreen({super.key});
@@ -55,7 +55,7 @@ class FirstScreen extends StatelessWidget {
                 ),
                 const Spacer(),
                 10.height,
-                const FooterWidget(getStart: true),
+                const BottomNavBarStatic(titleText: "Login screen ...",),
               ],
             ),
           ),

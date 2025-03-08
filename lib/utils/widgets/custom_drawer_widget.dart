@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:office_book_app/utils/constants/app_colors.dart';
-import 'package:office_book_app/utils/themes/app_text_style.dart';
+
+import '../constants/app_colors.dart';
+import '../constants/local_storage_key_strings.dart';
+import '../navigation/route_manager.dart';
+import '../themes/app_text_style.dart';
 
 class CustomDrawer extends StatelessWidget {
   const CustomDrawer({
@@ -45,7 +48,12 @@ class CustomDrawer extends StatelessWidget {
             ),
             const Divider(color: AppColors.white, thickness: 1),
             // Menu Items
-            _drawerItem(title: "Scanner", onTap: () {}),
+            _drawerItem(
+                title: "Scanner",
+                onTap: () {
+                  LocalStorageKeyStrings.appNavKey.currentContext
+                      ?.push(AppRouter.scannerScreen);
+                }),
             _drawerItem(title: "Profile", onTap: () {}),
             _drawerItem(title: "Leave Application", onTap: () {}),
           ],

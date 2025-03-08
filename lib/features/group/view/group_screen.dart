@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:office_book_app/features/bottom_nav_bar/bottom_nav_bar_static.dart';
 
 import '../../../utils/constants/app_colors.dart';
 import '../../../utils/constants/app_images.dart';
 import '../../../utils/constants/local_storage_key_strings.dart';
 import '../../../utils/navigation/route_manager.dart';
 import '../../../utils/widgets/backgourn_image_widget.dart';
-import '../../../utils/widgets/footer_widget.dart';
 import '../../../utils/widgets/header_widget.dart';
 import '../widget/custom_group_card_widget.dart';
 
@@ -41,18 +41,21 @@ class GroupScreen extends StatelessWidget {
                       },
                     ),
                     const Spacer(),
-                    const FooterWidget(getStart: true,),
+                    const BottomNavBarStatic(
+                      titleText: "Group Screen ..",
+                    ),
                   ],
                 ),
               ),
             )
           ],
         ),
-             // ignore: prefer_const_constructors
-          Padding(
-            padding: const EdgeInsets.only( left: 20.0,bottom: 20.0,right: 20,top: 50),
-            child: const HeaderWidget(),
-          ),
+        // ignore: prefer_const_constructors
+        Padding(
+          padding: const EdgeInsets.only(
+              left: 20.0, bottom: 20.0, right: 20, top: 50),
+          child: const HeaderWidget(),
+        ),
       ]),
     );
   }
