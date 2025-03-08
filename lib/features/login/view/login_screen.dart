@@ -30,7 +30,7 @@ class LoginScreen extends StatelessWidget {
       body: Stack(
         children: [
           Form(
-            key: formKey, // Assign the key to Form
+            key: formKey,
             child: Column(
               children: [
                 const BackgroundImageWidget(
@@ -162,17 +162,17 @@ class LoginScreen extends StatelessWidget {
                     ),
                   ),
                 ),
-                Padding(
-                  padding: const EdgeInsets.only(left: 20,bottom: 20),
-                  child: const FooterWidget(getStart: true),
+                const Padding(
+                  padding: EdgeInsets.only(left: 20,bottom: 20),
+                  child: FooterWidget(getStart: true),
                 ),
               ],
             ),
           ),
           // Header
-          Padding(
-            padding: const EdgeInsets.all(20.0),
-            child: const HeaderWidget(),
+          const Padding(
+            padding: EdgeInsets.only( left: 20.0,bottom: 20.0,right: 20,top: 50),
+            child: HeaderWidget(),
           ),
         ],
       ),

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart'; // For SVG icons
 import 'package:office_book_app/utils/extension/sized_box_extension.dart';
+import 'package:office_book_app/utils/themes/app_text_style.dart';
 import '../../constants/app_colors.dart';
 
 class PrimaryElevatedButton extends StatelessWidget {
@@ -47,7 +48,7 @@ class PrimaryElevatedButton extends StatelessWidget {
           borderRadius: BorderRadius.circular(borderRadius ?? 4.0),
         ),
         padding:
-            padding ?? const EdgeInsets.symmetric(vertical: 12, horizontal: 16),
+            padding ?? const EdgeInsets.symmetric(vertical: 10, horizontal: 16),
       ),
       onPressed: onPressed,
       child: Row(
@@ -56,11 +57,11 @@ class PrimaryElevatedButton extends StatelessWidget {
           Text(
             label,
             textAlign: TextAlign.center,
-            style: TextStyle(
+            style: AppTextStyle.mediumHeader.copyWith(
               color: isDisabled
                   ? AppColors.disabledForegroundColor
                   : (textColor ?? Colors.white),
-              fontSize: fontSize ?? 16,
+              fontSize: fontSize ?? 18,
             ),
           ),
           if (showIcon && iconPath != null) ...[

@@ -50,7 +50,7 @@ class GroupScreen extends StatelessWidget {
         ),
              // ignore: prefer_const_constructors
           Padding(
-            padding: const EdgeInsets.all(20.0),
+            padding: const EdgeInsets.only( left: 20.0,bottom: 20.0,right: 20,top: 50),
             child: const HeaderWidget(),
           ),
       ]),

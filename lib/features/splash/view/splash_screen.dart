@@ -22,6 +22,7 @@ class SplashScreen extends StatelessWidget {
           padding: const EdgeInsets.all(20.0),
           child: Column(
             children: [
+              50.height,
               Row(
                 children: [
                   Text("1.",
@@ -44,7 +45,18 @@ class SplashScreen extends StatelessWidget {
               Column(
                 crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
-                  SvgPicture.asset(AppImages.officeBookImage),
+                  Text("Office",
+                      style: AppTextStyle.largeHeader.copyWith(
+                          color: AppColors.whiteColor,
+                          fontSize: 34,
+                          fontWeight: FontWeight.bold)),
+                  Text(
+                    "Book",
+                    style: AppTextStyle.largeHeader.copyWith(
+                        color: AppColors.parentBgColor,
+                        fontSize: 34,
+                        fontWeight: FontWeight.bold),
+                  ),
                   10.height,
                   Text("By the baap company",
                       style: AppTextStyle.mediumNormalText.copyWith(

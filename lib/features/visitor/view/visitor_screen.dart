@@ -11,34 +11,32 @@ class VisitorScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const SafeArea(
-      child: Scaffold(
-        backgroundColor: AppColors.backgroundColor,
-        body: Stack(children: [
-          Column(
-            children: [
-              BackgroundImageWidget(
-                mobileHeightFactor: 0.23,
+    return const Scaffold(
+      backgroundColor: AppColors.backgroundColor,
+      body: Stack(children: [
+        Column(
+          children: [
+            BackgroundImageWidget(
+                mobileHeightFactor: 0.25,
                 webHeight: 0.2,
-                imagePath: AppImages.dashboardScreenBgImage,
-              ),
-              Spacer(),
-              Padding(
-                padding: EdgeInsets.only(left: 20, bottom: 20),
-                child: FooterWidget(getStart: true),
-              ),
+              imagePath: AppImages.dashboardScreenBgImage,
+            ),
+            Spacer(),
+            Padding(
+              padding: EdgeInsets.only(left: 20, bottom: 20),
+              child: FooterWidget(getStart: true),
+            ),
+          ],
+        ),
+        Padding(
+          padding: EdgeInsets.all(20.0),
+          child: Column(
+            children: [
+              UserHeaderWidget(),
             ],
           ),
-          Padding(
-            padding: EdgeInsets.all(20.0),
-            child: Column(
-              children: [
-                UserHeaderWidget(),
-              ],
-            ),
-          ),
-        ]),
-      ),
+        ),
+      ]),
     );
   }
 }
