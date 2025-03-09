@@ -20,8 +20,6 @@ class LoginScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final LoginController loginController = Get.find<LoginController>();
-
-    // Create a form key
     final GlobalKey<FormState> formKey = GlobalKey<FormState>();
 
     return Scaffold(
@@ -62,6 +60,9 @@ class LoginScreen extends StatelessWidget {
                           ),
                           20.height,
                           // Phone Number Field
+                          // In the LoginScreen class, update your CustomTextField widgets:
+
+// Phone Number Field
                           GetBuilder<LoginController>(
                             id: loginController.phoneValidationKey,
                             builder: (controller) {
@@ -69,6 +70,8 @@ class LoginScreen extends StatelessWidget {
                                 hintText: "Enter your phone number",
                                 controller:
                                     controller.phoneNumberEditingController,
+                                focusNode:
+                                    controller.phoneFocusNode, // Add this line
                                 suffixIconPath: AppImages.coreArrowRight,
                                 cursorColor: AppColors.parentBgColor,
                                 keyboardType: TextInputType.phone,
@@ -88,8 +91,7 @@ class LoginScreen extends StatelessWidget {
                                         .phoneNumberRequired;
                                   } else if (value.length != 10 ||
                                       !regExp.hasMatch(value)) {
-                                    return ValidatorErrorMsg
-                                        .mobileValidMessage;
+                                    return ValidatorErrorMsg.mobileValidMessage;
                                   }
                                   return null;
                                 },
@@ -101,60 +103,80 @@ class LoginScreen extends StatelessWidget {
                               );
                             },
                           ),
+
                           40.height,
-                          // Password Field (Visible only if Phone is valid)
                           GetBuilder<LoginController>(
                             id: loginController.phoneValidationKey,
                             builder: (controller) {
                               return controller.isPhoneValid
-                                  ? CustomTextField(
-                                      keyboardType: TextInputType.phone,
-                                      hintText: "Enter Password",
-                                      controller: controller
-                                          .passwordTextEditingController,
-                                      isPassword: true,
-                                      suffixIconPath:
-                                          AppImages.coreArrowRight,
-                                      cursorColor: Colors.green,
-                                      inputFormatters: [
-                                        LengthLimitingTextInputFormatter(6),
-                                        FilteringTextInputFormatter.digitsOnly
-                                      ],
-                                      autovalidateMode:
-                                          controller.autovalidateModeOtp
-                                              ? AutovalidateMode.always
-                                              : AutovalidateMode
-                                                  .onUserInteraction,
-                                      validator: (value) {
-                                        String pattern = r'^\d{6}$';
-                                        RegExp regExp = RegExp(pattern);
-                                        if (value == null || value.isEmpty) {
-                                          return ValidatorErrorMsg
-                                              .otpIsRequired;
-                                        } else if (value.length != 6 ||
-                                            !regExp.hasMatch(value)) {
-                                          return ValidatorErrorMsg
-                                              .otpValidMessage;
-                                        }
-                                        return null;
+                                  ? GetBuilder<LoginController>(
+                                      id: loginController.otpValidationKey,
+                                      builder: (controller) {
+                                        return CustomTextField(
+                                          keyboardType: TextInputType.phone,
+                                          hintText: "Enter Password",
+                                          controller: controller
+                                              .passwordTextEditingController,
+                                          focusNode:
+                                              controller.passwordFocusNode,
+                                          isPassword: true,
+                                          suffixIconPath:
+                                              AppImages.coreArrowRight,
+                                          cursorColor: Colors.green,
+                                          inputFormatters: [
+                                            LengthLimitingTextInputFormatter(6),
+                                            FilteringTextInputFormatter
+                                                .digitsOnly
+                                          ],
+                                          autovalidateMode:
+                                              controller.autovalidateModeOtp
+                                                  ? AutovalidateMode.always
+                                                  : AutovalidateMode
+                                                      .onUserInteraction,
+                                          validator: (value) {
+                                            String pattern = r'^\d{6}$';
+                                            RegExp regExp = RegExp(pattern);
+                                            if (value == null ||
+                                                value.isEmpty) {
+                                              return ValidatorErrorMsg
+                                                  .otpIsRequired;
+                                            } else if (value.length != 6 ||
+                                                !regExp.hasMatch(value)) {
+                                              return ValidatorErrorMsg
+                                                  .otpValidMessage;
+                                            }
+                                            return null;
+                                          },
+                                        );
                                       },
                                     )
                                   : const SizedBox();
                             },
                           ),
-                          40.height,
-    
-                          // Login Button with Validation
-                          PrimaryElevatedButton(
-                            label: "Log In",
-                            fontSize: 15,
-                            buttonColor: AppColors.bottomBarBackColor,
-                            iconPath: AppImages.coreArrowRight,
-                            showIcon: true,
-                            onPressed: () {
-                              if (formKey.currentState!.validate()) {
-                                loginController.submitForm();
-                              }
+                          100.height,
+                          GetBuilder<LoginController>(
+                            id: loginController.buttonVisibilityKey,
+                            builder: (controller) {
+                              return controller.showLoginButton
+                                  ? Row(
+                                      mainAxisAlignment: MainAxisAlignment.end,
+                                      children: [
+                                        PrimaryElevatedButton(
+                                          label: "Log In",
+                                          fontSize: 15,
+                                          buttonColor: AppColors.parentBgColor,
+                                          iconPath: AppImages.coreArrowRight,
+                                          showIcon: true,
+                                          onPressed: () {
+                                            if (formKey.currentState!
+                                                .validate()) {
+                                              controller.submitForm();
+                                            }
+                                          },
+                                        ),
+                                      ],
+                                    )
+                                  : const SizedBox();
                             },
                           ),
                         ],
@@ -163,15 +185,18 @@ class LoginScreen extends StatelessWidget {
                   ),
                 ),
                 const Padding(
-                  padding: EdgeInsets.only(left: 20,bottom: 20),
-                  child: BottomNavBarStatic(titleText: "Login screen ...",),
+                  padding: EdgeInsets.only(left: 20, bottom: 20),
+                  child: BottomNavBarStatic(
+                    titleText: "Login screen ...",
+                  ),
                 ),
               ],
             ),
           ),
           // Header
           const Padding(
-            padding: EdgeInsets.only( left: 20.0,bottom: 20.0,right: 20,top: 20),
+            padding:
+                EdgeInsets.only(left: 20.0, bottom: 20.0, right: 20, top: 20),
             child: HeaderWidget(),
           ),
         ],

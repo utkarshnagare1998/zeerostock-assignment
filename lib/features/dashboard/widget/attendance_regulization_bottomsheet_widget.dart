@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:go_router/go_router.dart';
+import 'package:office_book_app/features/dashboard/controller/calendar_controller.dart';
 import 'package:office_book_app/utils/extension/sized_box_extension.dart';
 import '../../../utils/constants/app_colors.dart';
 import '../../../utils/constants/local_storage_key_strings.dart';
@@ -13,7 +14,8 @@ import '../controller/attendance_regularization_controller.dart';
 class AttendanceRegularizationBottomSheet extends StatelessWidget {
   final AttendanceRegularizationController controller =
       Get.find<AttendanceRegularizationController>();
-
+  final CalendarController calencontroller =
+      Get.find<CalendarController>();
   AttendanceRegularizationBottomSheet({super.key});
 
   @override
@@ -36,7 +38,7 @@ class AttendanceRegularizationBottomSheet extends StatelessWidget {
                 color: AppColors.white),
           ),
           10.height,
-          Text("01-09-2024",
+          Text(calencontroller.formatHeaderDate(),
               style: AppTextStyle.mediumNormalText.copyWith(
                   fontWeight: FontWeight.bold, color: AppColors.white)),
           20.height,

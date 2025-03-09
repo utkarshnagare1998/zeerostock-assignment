@@ -1,5 +1,4 @@
 import 'dart:io';
-
 import 'package:camera/camera.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -13,6 +12,15 @@ import '../../../utils/navigation/route_manager.dart';
 class ScannerController extends GetxController {
   void backScreenFunction() {
     Future.delayed(const Duration(seconds: 5), () {
+      // Clear the captured image
+      capturedImage = null;
+
+      // Reinitialize camera with front camera
+      if (cameras.length > 1) {
+        cameraController?.dispose();
+        initializeFrontCamera();
+      }
+
       LocalStorageKeyStrings.appNavKey.currentContext?.pop();
     });
   }
@@ -83,6 +91,41 @@ class ScannerController extends GetxController {
     }
   }
 
+  Future<void> initializeFrontCamera() async {
+    if (cameras.isEmpty || cameras.length < 2) {
+      // If front camera isn't available, initialize the back camera
+      initializeCamera();
+      return;
+    }
+
+    // Find front camera
+    CameraDescription? frontCamera;
+    for (var camera in cameras) {
+      if (camera.lensDirection == CameraLensDirection.front) {
+        frontCamera = camera;
+        break;
+      }
+    }
+
+    // If front camera isn't found, use the default camera
+    frontCamera ??= cameras[0];
+
+    // Initialize controller with the front camera
+    cameraController = CameraController(
+      frontCamera,
+      ResolutionPreset.high,
+      enableAudio: false,
+    );
+
+    try {
+      await cameraController!.initialize();
+      isCameraInitialized = true;
+      update([cameraViewId]);
+    } catch (e) {
+      debugPrint('Error initializing front camera: $e');
+    }
+  }
+
   Future<void> takePicture() async {
     if (cameraController == null ||
         !cameraController!.value.isInitialized ||
@@ -102,7 +145,6 @@ class ScannerController extends GetxController {
       // Navigate or process the captured image
       if (capturedImage != null) {
         // Using the GoRouter from your original code
-
         // In your ScannerController's takePicture method
         LocalStorageKeyStrings.appNavKey.currentContext?.push(
           AppRouter.scnnerDataShowScreen,

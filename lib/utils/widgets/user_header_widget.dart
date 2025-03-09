@@ -79,7 +79,7 @@ class UserHeaderWidget extends StatelessWidget {
         shape: BoxShape.circle,
         image: DecorationImage(
           image: NetworkImage(
-              "https://img.freepik.com/free-photo/attractive-caucasian-businesswoman_144627-247.jpg"),
+              "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSAzBE_P3rPclK8gJnC-y1Mq7kNOvyL8yUHlg&s"),
           fit: BoxFit.cover,
         ),
       ),

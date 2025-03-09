@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:go_router/go_router.dart';
 import 'package:office_book_app/features/dashboard/controller/attendance_regularization_controller.dart';
+import 'package:office_book_app/features/dashboard/controller/calendar_controller.dart';
 import 'package:office_book_app/features/scanner/view/scanner_data_show_screen.dart';
 
 import '../../features/bottom_nav_bar/bottom_nav_bar.dart';
@@ -74,8 +75,11 @@ class AppRouter {
           Get.lazyPut<DashboardController>(
             () => DashboardController(),
           );
-            Get.lazyPut<AttendanceRegularizationController>(
+          Get.lazyPut<AttendanceRegularizationController>(
             () => AttendanceRegularizationController(),
+          );
+          Get.lazyPut<CalendarController>(
+            () => CalendarController(),
           );
           return hcCustomTransitionPage(const DashboardScreen());
         },
@@ -107,17 +111,17 @@ class AppRouter {
           return hcCustomTransitionPage(const VisitorScreen());
         },
       ),
-GoRoute(
-  path: scnnerDataShowScreen,
-  pageBuilder: (context, state) {
-    // Get the image path from the extra parameter
-    final imagePath = state.extra as String?;
-    
-    return hcCustomTransitionPage(
-      ScannerDataShowScreen(imagePath: imagePath),
-    );
-  },
-),
+      GoRoute(
+        path: scnnerDataShowScreen,
+        pageBuilder: (context, state) {
+          // Get the image path from the extra parameter
+          final imagePath = state.extra as String?;
+
+          return hcCustomTransitionPage(
+            ScannerDataShowScreen(imagePath: imagePath),
+          );
+        },
+      ),
       GoRoute(
         path: scannerScreen,
         pageBuilder: (context, state) {

@@ -21,7 +21,7 @@ class FooterWidget extends StatelessWidget {
             : const SizedBox.shrink(),
         10.height,
         const BottomNavBar(),
-        10.height,
+        5.height,
       ],
     );
   }

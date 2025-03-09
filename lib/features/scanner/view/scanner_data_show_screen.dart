@@ -44,9 +44,10 @@ class ScannerDataShowScreen extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.center,
                       children: [
+                        40.height,
                         LayoutBuilder(
                           builder: (context, constraints) {
-                            double size = constraints.maxWidth * 0.3;
+                            double size = constraints.maxWidth * 0.4;
                             return SizedBox(
                               width: size,
                               height: size,
@@ -76,7 +77,7 @@ class ScannerDataShowScreen extends StatelessWidget {
                               color: AppColors.black,
                               fontWeight: FontWeight.w500),
                         ),
-                        20.height,
+                        40.height,
                         Text(
                           "10 March, 2025",
                           style: AppTextStyle.largeHeader.copyWith(
