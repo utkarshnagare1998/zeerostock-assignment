@@ -27,17 +27,20 @@ class TaskDashboardWidget extends StatelessWidget {
         10.height,
         const Divider(color: AppColors.textGreyColor),
         10.height,
-        Row(
-          children: [
-            const CustomTaskBalanceCardWidget(
-                title: "New", used: 10, total: 12),
-            20.width,
-            const CustomTaskBalanceCardWidget(
-                title: "In Progress", used: 6, total: 6),
-            20.width,
-            const CustomTaskBalanceCardWidget(
-                title: "Pending", used: 2, total: 2),
-          ],
+        SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          child: Row(
+            children: [
+              const CustomTaskBalanceCardWidget(
+                  title: "New", used: 10, total: 12),
+              10.width,
+              const CustomTaskBalanceCardWidget(
+                  title: "In Progress", used: 6, total: 6),
+              10.width,
+              const CustomTaskBalanceCardWidget(
+                  title: "Pending", used: 2, total: 2),
+            ],
+          ),
         ),
         20.height,
         Text(

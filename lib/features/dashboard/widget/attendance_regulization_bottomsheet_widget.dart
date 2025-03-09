@@ -1,0 +1,196 @@
+import 'package:flutter/material.dart';
+import 'package:get/get.dart';
+import 'package:go_router/go_router.dart';
+import 'package:office_book_app/utils/extension/sized_box_extension.dart';
+import '../../../utils/constants/app_colors.dart';
+import '../../../utils/constants/local_storage_key_strings.dart';
+import '../../../utils/networks/toast_services/toast_services.dart';
+import '../../../utils/themes/app_text_style.dart';
+import '../../../utils/widgets/buttons/primary_elevated_button.dart';
+import '../../../utils/widgets/text_form_fields/title_text_form_field.dart';
+import '../controller/attendance_regularization_controller.dart';
+
+class AttendanceRegularizationBottomSheet extends StatelessWidget {
+  final AttendanceRegularizationController controller =
+      Get.find<AttendanceRegularizationController>();
+
+  AttendanceRegularizationBottomSheet({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: const BoxDecoration(
+        color: AppColors.bottomBarBackColor,
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            "Attendance Regularization",
+            style: AppTextStyle.mediumNormalText.copyWith(
+                fontSize: 24,
+                fontWeight: FontWeight.bold,
+                color: AppColors.white),
+          ),
+          10.height,
+          Text("01-09-2024",
+              style: AppTextStyle.mediumNormalText.copyWith(
+                  fontWeight: FontWeight.bold, color: AppColors.white)),
+          20.height,
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              _buildTimePicker("Start Time", true, context),
+              _buildTimePicker("End Time", false, context),
+            ],
+          ),
+          20.height,
+          TitleTextFormField(
+            isStarTitleRequired: true,
+            title: "Explain the reason for regularization",
+            hintText: "Enter reason",
+            borderColor: AppColors.textGreyColor,
+            maxLines: 3,
+            controller: controller.reasonController,
+            validator: (value) {
+              if (value == null || value.isEmpty) {
+                return "Please enter a reason for regularization";
+              }
+              return null;
+            },
+          ),
+          10.height,
+          GetBuilder<AttendanceRegularizationController>(
+            id: controller.errorWidgetkey,
+            builder: (controller) => Visibility(
+              visible: controller.errorMessage.isNotEmpty,
+              child: Text(
+                controller.errorMessage,
+                style:
+                    AppTextStyle.mediumHeader.copyWith(color: Colors.redAccent),
+              ),
+            ),
+          ),
+          20.height,
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text("Apply leave instead?",
+                  style: AppTextStyle.mediumHeader
+                      .copyWith(color: AppColors.textGreyColor)),
+              PrimaryElevatedButton(
+                label: "Save",
+                buttonColor: const Color(0xFF98BE12),
+                onPressed: () {
+                  if (controller.reasonController.text.isEmpty) {
+                    controller.errorMessage = "Please enter a reason";
+                    controller.update([controller.errorWidgetkey]);
+                    return;
+                  }
+
+                  if (controller.validate()) {
+                    debugPrint(
+                        "Start Time: ${controller.startTime?.format(context)}");
+                    debugPrint(
+                        "End Time: ${controller.endTime?.format(context)}");
+                    debugPrint("Reason: ${controller.reasonController.text}");
+                    LocalStorageKeyStrings.appNavKey.currentContext?.pop();
+                    ToastServices.success(
+                      "Success",
+                      "Regularization request submitted",
+                    );
+                  }
+                },
+              ),
+            ],
+          ),
+          20.height,
+        ],
+      ),
+    );
+  }
+
+  Widget _buildTimePicker(
+      String label, bool isStartTime, BuildContext context) {
+    return Expanded(
+      child: Padding(
+        padding: EdgeInsets.only(
+            right: isStartTime ? 8.0 : 0, left: isStartTime ? 0 : 8.0),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(label,
+                style: AppTextStyle.largeHeader
+                    .copyWith(fontSize: 14, color: Colors.white)),
+            10.height,
+            GestureDetector(
+              onTap: () => controller.pickTime(
+                  isStartTime: isStartTime, context: context),
+              child: GetBuilder<AttendanceRegularizationController>(
+                id: controller.timePickerWidgetKey,
+                builder: (controller) {
+                  TimeOfDay? selectedTime =
+                      isStartTime ? controller.startTime : controller.endTime;
+                  return Container(
+                    padding: const EdgeInsets.symmetric(
+                        vertical: 10, horizontal: 12),
+                    decoration: BoxDecoration(
+                      color: AppColors.bottomBarBackColor,
+                      border: Border.all(color: AppColors.textGreyColor),
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Text(
+                          selectedTime != null
+                              ? selectedTime.format(context).split(" ")[0]
+                              : "--:--",
+                          style: AppTextStyle.mediumNormalText
+                              .copyWith(fontSize: 16, color: AppColors.white),
+                        ),
+                        Row(
+                          children: [
+                            Text(
+                              "AM",
+                              style: AppTextStyle.mediumNormalText.copyWith(
+                                color: selectedTime != null &&
+                                        selectedTime.period == DayPeriod.am
+                                    ? AppColors.parentBgColor
+                                    : Colors.grey,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                            Text(
+                              "|",
+                              style: AppTextStyle.mediumNormalText.copyWith(
+                                color: Colors.grey,
+                              ),
+                            ),
+                            Text(
+                              "PM",
+                              style: AppTextStyle.mediumNormalText.copyWith(
+                                color: selectedTime != null &&
+                                        selectedTime.period == DayPeriod.pm
+                                    ? AppColors.parentBgColor
+                                    : Colors.grey,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
+                  );
+                },
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

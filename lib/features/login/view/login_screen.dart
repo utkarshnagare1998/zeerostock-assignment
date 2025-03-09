@@ -171,7 +171,7 @@ class LoginScreen extends StatelessWidget {
           ),
           // Header
           const Padding(
-            padding: EdgeInsets.only( left: 20.0,bottom: 20.0,right: 20,top: 50),
+            padding: EdgeInsets.only( left: 20.0,bottom: 20.0,right: 20,top: 20),
             child: HeaderWidget(),
           ),
         ],

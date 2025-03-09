@@ -7,6 +7,7 @@ import 'package:office_book_app/utils/widgets/buttons/primary_elevated_button.da
 import '../../../utils/constants/app_colors.dart';
 import '../../../utils/themes/app_text_style.dart';
 import 'custom_time_tracker_widget.dart';
+import 'dark_theme_week_calendar_widget.dart';
 
 class AttendaceDashboardWidget extends StatelessWidget {
   const AttendaceDashboardWidget({super.key});
@@ -33,7 +34,7 @@ class AttendaceDashboardWidget extends StatelessWidget {
           ],
         ),
         10.height,
-        CalendarWidget(),
+        DarkThemeWeekCalendarWidget(),
         30.height,
         SingleChildScrollView(
           scrollDirection: Axis.horizontal,

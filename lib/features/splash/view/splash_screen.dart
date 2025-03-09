@@ -45,17 +45,22 @@ class SplashScreen extends StatelessWidget {
               Column(
                 crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
-                  Text("Office",
-                      style: AppTextStyle.largeHeader.copyWith(
-                          color: AppColors.whiteColor,
-                          fontSize: 34,
-                          fontWeight: FontWeight.bold)),
-                  Text(
-                    "Book",
-                    style: AppTextStyle.largeHeader.copyWith(
-                        color: AppColors.parentBgColor,
-                        fontSize: 34,
-                        fontWeight: FontWeight.bold),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Text("Office",
+                          style: AppTextStyle.largeHeader.copyWith(
+                              color: AppColors.whiteColor,
+                              fontSize: 38,
+                              fontWeight: FontWeight.bold)),
+                      Text(
+                        "Book",
+                        style: AppTextStyle.largeHeader.copyWith(
+                            color: AppColors.parentBgColor,
+                            fontSize: 38,
+                            fontWeight: FontWeight.bold),
+                      ),
+                    ],
                   ),
                   10.height,
                   Text("By the baap company",

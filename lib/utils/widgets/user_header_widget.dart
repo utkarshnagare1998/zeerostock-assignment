@@ -13,60 +13,48 @@ class UserHeaderWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Row(
-      children: [
-        Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            30.height,
-            Row(
-              mainAxisAlignment: MainAxisAlignment.start,
-              children: [
-                Text("Raosaheb Ghuge",
+    return InkWell(
+      onTap: () {
+        scaffoldKey.currentState?.openDrawer();
+      },
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.start,
+            children: [
+              Expanded(
+                child: Text("Raosaheb Ghuge",
                     style: AppTextStyle.largeHeader.copyWith(
                         color: AppColors.black,
                         fontSize: 34,
                         fontWeight: FontWeight.bold)),
-              ],
-            ),
-            Text(
-              "Team Leader",
-              style: AppTextStyle.mediumNormalText.copyWith(
-                  color: AppColors.whiteColor,
-                  fontSize: 14,
-                  fontWeight: FontWeight.bold),
-            ),
-            3.height,
-            Text(
-              "Bhanudas Dere English Medium School",
-              style: AppTextStyle.mediumNormalText.copyWith(
-                  color: AppColors.black,
-                  fontSize: 16,
-                  fontWeight: FontWeight.w800),
-            ),
-          ],
-        ),
-        const Spacer(),
-        Column(
-          children: [
-            Row(
-              children: [
-                _buildIcon(
-                  context,
-                  AppImages.bellIcon,
-                ),
-                10.width,
-                InkWell(
-                  onTap: () {
-                    scaffoldKey.currentState?.openDrawer();
-                  },
-                  child: _buildProfileImage(),
-                ),
-              ],
-            ),
-          ],
-        )
-      ],
+              ),
+              _buildIcon(
+                context,
+                AppImages.bellIcon,
+              ),
+              10.width,
+              _buildProfileImage(),
+            ],
+          ),
+          Text(
+            "Team Leader",
+            style: AppTextStyle.mediumNormalText.copyWith(
+                color: AppColors.whiteColor,
+                fontSize: 14,
+                fontWeight: FontWeight.bold),
+          ),
+          3.height,
+          Text(
+            "Bhanudas Dere English Medium School",
+            style: AppTextStyle.mediumNormalText.copyWith(
+                color: AppColors.black,
+                fontSize: 16,
+                fontWeight: FontWeight.w800),
+          ),
+        ],
+      ),
     );
   }
 

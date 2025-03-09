@@ -21,10 +21,7 @@ class FooterWidget extends StatelessWidget {
             : const SizedBox.shrink(),
         10.height,
         const BottomNavBar(),
-        20.height,
-        Text("All right reserved @ baap company",
-            style: AppTextStyle.mediumNormalText
-                .copyWith(color: AppColors.textGreyColor, fontSize: 15)),
+        10.height,
       ],
     );
   }
