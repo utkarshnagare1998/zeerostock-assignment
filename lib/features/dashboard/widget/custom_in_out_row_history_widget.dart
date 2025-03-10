@@ -28,7 +28,7 @@ class CustomInOutRowHistoryWidget extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-             title,
+              title,
               style: AppTextStyle.mediumNormalText.copyWith(
                   color: AppColors.white,
                   fontSize: 14,
@@ -36,7 +36,7 @@ class CustomInOutRowHistoryWidget extends StatelessWidget {
             ),
             7.height,
             Text(
-             location,
+              location,
               style: AppTextStyle.mediumNormalText.copyWith(
                   color: AppColors.textGreyColor,
                   fontSize: 14,
@@ -47,9 +47,10 @@ class CustomInOutRowHistoryWidget extends StatelessWidget {
         Column(
           children: [
             PrimaryElevatedButton(
+              padding: EdgeInsets.zero,
               label: buttonText,
               onPressed: onTap,
-              buttonColor: buttonColor ,
+              buttonColor: buttonColor,
               borderRadius: 20,
             )
           ],

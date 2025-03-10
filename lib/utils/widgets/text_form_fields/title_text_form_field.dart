@@ -24,40 +24,41 @@ class TitleTextFormField extends StatelessWidget {
   final bool? obscureText;
   final TextStyle? usertextStyle;
   final TextStyle? errorTextstyle;
- final bool? readOnly;
+  final bool? readOnly;
+  final int? maxLines;
 
-  const TitleTextFormField({
-    super.key,
-    this.inputFormatters,
-    this.validator,
-    this.contentPadding,
-    this.borderColor,
-    this.hintText,
-    this.onTap,
-    this.onChanged,
-    this.controller,
-    this.keyboardType,
-    this.prefixIcon,
-    this.suffixIcon,
-    this.border,
-    this.obscureText,
-    this.title,
-    this.isStarTitleRequired = false,
-    this.isOptional = false,
-    this.usertextStyle,
-    this.errorTextstyle,
-    this.readOnly,
-  });
+  const TitleTextFormField(
+      {super.key,
+      this.inputFormatters,
+      this.validator,
+      this.contentPadding,
+      this.borderColor,
+      this.hintText,
+      this.onTap,
+      this.onChanged,
+      this.controller,
+      this.keyboardType,
+      this.prefixIcon,
+      this.suffixIcon,
+      this.border,
+      this.obscureText,
+      this.title,
+      this.isStarTitleRequired = false,
+      this.isOptional = false,
+      this.usertextStyle,
+      this.errorTextstyle,
+      this.readOnly,
+      this.maxLines});
 
   @override
   Widget build(BuildContext context) {
     final OutlineInputBorder outlineInputBorder = OutlineInputBorder(
-      borderRadius: BorderRadius.circular( 8),
-      borderSide: const BorderSide(color: AppColors.lightGreyColor),
+      borderRadius: BorderRadius.circular(8),
+      borderSide: const BorderSide(color: AppColors.textGreyColor),
     );
     final InputDecoration inputDecoration = InputDecoration(
         contentPadding: const EdgeInsets.all(10.0),
-        border: outlineInputBorder, 
+        border: outlineInputBorder,
         enabledBorder: outlineInputBorder,
         disabledBorder: outlineInputBorder,
         errorBorder: outlineInputBorder,
@@ -67,46 +68,49 @@ class TitleTextFormField extends StatelessWidget {
         suffixIcon: suffixIcon,
         hintText: hintText ?? "Write here...",
         hintStyle: AppTextStyle.largeNormalText.copyWith(
-            fontWeight: FontWeight.w400, color: AppColors.hintTextColor));
+            fontWeight: FontWeight.w400, color: AppColors.textGreyColor));
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Row(
           children: [
             if (isStarTitleRequired ?? false)
-          Text("* ",
-              style: AppTextStyle.largeNormalText
-                  .copyWith(color: AppColors.redColorDark)),
+              Text("* ",
+                  style: AppTextStyle.largeNormalText
+                      .copyWith(color: AppColors.redColorDark)),
             Text(
               title ?? "",
-              style: AppTextStyle.mediumNormalText,
+              style: AppTextStyle.mediumNormalText
+                  .copyWith(color: AppColors.textGreyColor),
             ),
             if (isOptional ?? false)
               Text(
                 " (Optional)",
                 style: AppTextStyle.mediumNormalText
-                    .copyWith(color: AppColors.hintTextColor),
+                    .copyWith(color: AppColors.textGreyColor),
               )
           ],
         ),
         8.height,
         TextFormField(
-          readOnly:readOnly ?? false ,
+          readOnly: readOnly ?? false,
           autovalidateMode: AutovalidateMode.onUserInteraction,
+          maxLines: maxLines ?? 1,
           inputFormatters: inputFormatters ??
-              [
-                FilteringTextInputFormatter.deny(
-                    RegExp(r'^\s+')) 
-              ],
+              [FilteringTextInputFormatter.deny(RegExp(r'^\s+'))],
           controller: controller,
           validator: validator,
           obscureText: obscureText ?? false,
+
           /// onTap: onTap,
           onChanged: onChanged,
           keyboardType: keyboardType,
-          style: usertextStyle,
+          style: usertextStyle ??
+              AppTextStyle.mediumHeader
+                  .copyWith(color: AppColors.white, fontSize: 14),
           decoration: inputDecoration,
         ),
+
         /// const SizedBox(height: 16),
       ],
     );

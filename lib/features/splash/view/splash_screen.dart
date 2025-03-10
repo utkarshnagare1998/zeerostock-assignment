@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:get/get.dart';
 import 'package:office_book_app/utils/constants/app_images.dart';
+import 'package:office_book_app/utils/constants/app_strings.dart';
 import 'package:office_book_app/utils/extension/sized_box_extension.dart';
 import 'package:office_book_app/utils/themes/app_text_style.dart';
 
@@ -45,20 +46,25 @@ class SplashScreen extends StatelessWidget {
               Column(
                 crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
-                  Text("Office",
-                      style: AppTextStyle.largeHeader.copyWith(
-                          color: AppColors.whiteColor,
-                          fontSize: 34,
-                          fontWeight: FontWeight.bold)),
-                  Text(
-                    "Book",
-                    style: AppTextStyle.largeHeader.copyWith(
-                        color: AppColors.parentBgColor,
-                        fontSize: 34,
-                        fontWeight: FontWeight.bold),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Text(AppStrings.officeText,
+                          style: AppTextStyle.largeHeader.copyWith(
+                              color: AppColors.whiteColor,
+                              fontSize: 38,
+                              fontWeight: FontWeight.bold)),
+                      Text(
+                        AppStrings.officeText,
+                        style: AppTextStyle.largeHeader.copyWith(
+                            color: AppColors.parentBgColor,
+                            fontSize: 38,
+                            fontWeight: FontWeight.bold),
+                      ),
+                    ],
                   ),
                   10.height,
-                  Text("By the baap company",
+                  Text(AppStrings.byBaapCompanyText,
                       style: AppTextStyle.mediumNormalText.copyWith(
                           color: AppColors.textGreyColor, fontSize: 15))
                 ],
@@ -70,7 +76,7 @@ class SplashScreen extends StatelessWidget {
                   SvgPicture.asset(AppImages.verticalDotsLogo),
                   20.width,
                   Expanded(
-                    child: Text("All right reserved @ baap company",
+                    child: Text(AppStrings.breservedBaapCompanyText,
                         style: AppTextStyle.mediumNormalText.copyWith(
                             color: AppColors.textGreyColor, fontSize: 15)),
                   )

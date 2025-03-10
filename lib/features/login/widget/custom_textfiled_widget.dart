@@ -19,6 +19,7 @@ class CustomTextField extends StatelessWidget {
   final Function()? ontap;
   final bool obscureText;
   final VoidCallback? toggleObscureText;
+  final FocusNode? focusNode;
 
   const CustomTextField({
     super.key,
@@ -35,6 +36,7 @@ class CustomTextField extends StatelessWidget {
     this.ontap,
     this.obscureText = true,
     this.toggleObscureText,
+    this.focusNode,
   });
 
   @override
@@ -55,6 +57,7 @@ class CustomTextField extends StatelessWidget {
             color: AppColors.textGreyColor,
             fontSize: 15,
           ),
+          focusNode: focusNode,
           onChanged: onChanged,
           decoration: InputDecoration(
             enabledBorder: const UnderlineInputBorder(

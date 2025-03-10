@@ -1,0 +1,195 @@
+import 'package:flutter/material.dart';
+import 'package:get/get.dart';
+import 'package:office_book_app/utils/constants/app_colors.dart';
+import 'package:office_book_app/utils/themes/app_text_style.dart';
+import '../controller/calendar_controller.dart';
+import '../controller/dashboard_controller.dart';
+
+class DarkThemeWeekCalendarWidget extends StatelessWidget {
+  final CalendarController controller = Get.find<CalendarController>();
+  final DashboardController calendarController =
+      Get.find<DashboardController>();
+
+  DarkThemeWeekCalendarWidget({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(10),
+      decoration: const BoxDecoration(
+          color: AppColors.bottomBarBackColor,
+          borderRadius: BorderRadius.all(Radius.circular(16))),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          _buildHeader(context),
+          _buildCalendarBody(),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildHeader(BuildContext context) {
+    return GetBuilder<CalendarController>(
+        id: controller.calendarWidgetKey,
+        builder: (controller) {
+          return Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              GestureDetector(
+                onTap: () => controller.showMonthYearPicker(context),
+                child: Row(
+                  children: [
+                    Text(
+                      controller.formatHeaderDate(),
+                      style: AppTextStyle.mediumNormalText.copyWith(
+                        color: Colors.white,
+                        fontSize: 22,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    // const SizedBox(width: 5),
+                    // const Icon(Icons.arrow_drop_down, color: Colors.white),
+                  ],
+                ),
+              ),
+              Row(
+                children: [
+                  IconButton(
+                    icon: const Icon(Icons.arrow_back_ios, color: Colors.white),
+                    onPressed: controller.previousWeek,
+                    iconSize: 20,
+                  ),
+                  IconButton(
+                    icon: const Icon(Icons.arrow_forward_ios,
+                        color: Colors.white),
+                    onPressed: controller.nextWeek,
+                    iconSize: 20,
+                  ),
+                ],
+              ),
+            ],
+          );
+        });
+  }
+
+  Widget _buildCalendarBody() {
+    return SizedBox(
+      height: 95,
+      child: PageView.builder(
+        controller: controller.pageController,
+        onPageChanged: controller.onPageChanged,
+        itemBuilder: (context, pageIndex) {
+          return GetBuilder<CalendarController>(
+              id: controller.calendarWidgetKey,
+              builder: (controller) {
+                return Container(
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(16),
+                  ),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      _buildWeekdayHeader(),
+                      _buildDatesRow(),
+                    ],
+                  ),
+                );
+              });
+        },
+      ),
+    );
+  }
+
+  Widget _buildWeekdayHeader() {
+    final weekdays = ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'];
+
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 8),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: weekdays
+            .map((day) => Expanded(
+                  child: Text(
+                    day,
+                    textAlign: TextAlign.center,
+                    style: AppTextStyle.mediumNormalText.copyWith(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w500,
+                      color: Colors.white,
+                    ),
+                  ),
+                ))
+            .toList(),
+      ),
+    );
+  }
+
+  Widget _buildDatesRow() {
+    return GetBuilder<CalendarController>(
+        id: controller.calendarWidgetKey,
+        builder: (controller) {
+          return Padding(
+            padding: const EdgeInsets.only(bottom: 8.0),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+              children: List.generate(7, (index) {
+                final date = controller.visibleDates[index];
+                final dayNumber = date.day.toString();
+                final isSelected = controller.isSelected(date);
+                final isToday = controller.isToday(date);
+                final shiftStatus = controller.getShiftStatus(date);
+
+                Color textColor;
+                if (isSelected) {
+                  textColor = Colors.white;
+                } else {
+                  switch (shiftStatus) {
+                    case "available":
+                      textColor = const Color(0xFF4CAF50);
+                      break;
+                    case "n/a":
+                      textColor = const Color(0xFFF6921E);
+                      break;
+                    default:
+                      textColor = Colors.white;
+                  }
+                }
+
+                return Expanded(
+                  child: GestureDetector(
+                    onTap: () {
+                      calendarController.toggleAttendanceView();
+                      controller.selectDate(date);
+                    },
+                    child: Container(
+                      height: 40,
+                      margin: const EdgeInsets.symmetric(horizontal: 4),
+                      decoration: BoxDecoration(
+                        color: isSelected
+                            ? AppColors.parentBgColor
+                            : AppColors.backgroundColor,
+                        borderRadius: BorderRadius.circular(12),
+                        // border: isToday
+                        //     ? Border.all(color: AppColors.parentBgColor, width: 2)
+                        //     : null,
+                      ),
+                      child: Center(
+                        child: Text(
+                          dayNumber,
+                          style: AppTextStyle.mediumNormalText.copyWith(
+                            fontSize: 18,
+                            fontWeight: FontWeight.w500,
+                            color: textColor,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                );
+              }),
+            ),
+          );
+        });
+  }
+}

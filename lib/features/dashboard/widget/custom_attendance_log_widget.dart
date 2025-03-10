@@ -1,13 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:get/get.dart';
-import 'package:office_book_app/features/dashboard/controller/dashboard_controller.dart';
+import 'package:office_book_app/utils/constants/app_strings.dart';
 import 'package:office_book_app/utils/extension/sized_box_extension.dart';
 
 import '../../../utils/constants/app_colors.dart';
 import '../../../utils/constants/app_images.dart';
 import '../../../utils/themes/app_text_style.dart';
+import '../../../utils/widgets/bottomSheet/common_bottom_sheet.dart';
+import '../controller/dashboard_controller.dart';
 import '../model/history_log_model.dart';
+import 'attendance_regulization_bottomsheet_widget.dart';
 import 'custom_in_out_row_history_widget.dart';
 import 'custom_time_tracker_widget.dart';
 
@@ -28,22 +31,41 @@ class CustomAttendanceLogWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final DashboardController dashboardController=Get.find<DashboardController>();
+    final DashboardController dashboardController =
+        Get.find<DashboardController>();
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Row(
           children: [
             InkWell(
-              onTap: dashboardController.toggleAttendanceView,
-              child: SvgPicture.asset(AppImages.coreArrowLeft)),
+                onTap: dashboardController.toggleAttendanceView,
+                child: SvgPicture.asset(AppImages.coreArrowLeft)),
             10.width,
             Text(
-              "ATTENDANCE LOG",
+              AppStrings.attendanceLogText,
               style: AppTextStyle.mediumNormalText.copyWith(
                   color: AppColors.white,
                   fontSize: 15,
                   fontWeight: FontWeight.bold),
+            ),
+            const Spacer(),
+            InkWell(
+              onTap: () {
+                CommonBottomSheet.show(
+                  body: AttendanceRegularizationBottomSheet(),
+                  constraints: BoxConstraints(
+                      maxWidth: MediaQuery.of(context).size.width,
+                      maxHeight: MediaQuery.of(context).size.height),
+                );
+              },
+              child: Text(
+                 AppStrings.regularizeText,
+                style: AppTextStyle.mediumNormalText.copyWith(
+                    color: AppColors.parentBgColor,
+                    fontSize: 15,
+                    fontWeight: FontWeight.bold),
+              ),
             ),
           ],
         ),
@@ -70,17 +92,17 @@ class CustomAttendanceLogWidget extends StatelessWidget {
           child: Row(
             children: [
               CustomTimeTrackerWidget(
-                title: "In time",
+                title:  AppStrings.lnTimeText,
                 time: inTime,
               ),
               20.width,
               CustomTimeTrackerWidget(
-                title: "Out time",
+                title:  AppStrings.historyText,
                 time: outTime,
               ),
               20.width,
               CustomTimeTrackerWidget(
-                title: "Total Time",
+                title:  AppStrings.totalTimeText,
                 time: totalTime,
               ),
             ],
@@ -88,7 +110,7 @@ class CustomAttendanceLogWidget extends StatelessWidget {
         ),
         40.height,
         Text(
-          "HISTORY",
+          AppStrings.historyText,
           style: AppTextStyle.mediumNormalText.copyWith(
               color: AppColors.white,
               fontSize: 15,

@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
+import 'package:office_book_app/utils/constants/app_strings.dart';
+import 'package:office_book_app/utils/constants/button_strings.dart';
 import 'package:office_book_app/utils/extension/sized_box_extension.dart';
 import 'package:go_router/go_router.dart';
 
@@ -32,30 +34,36 @@ class FirstScreen extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                30.height,
                 const HeaderWidget(),
                 50.height,
                 SvgPicture.asset(AppImages.fingerPrint),
                 40.height,
                 Text(
-                  "One stop office HRMS solution for MSMEs, you can do everything from attendance, visitor management and payroll",
+                  AppStrings.onestopofficeText,
                   style: AppTextStyle.mediumNormalText
                       .copyWith(color: AppColors.whiteColor, fontSize: 15),
                 ),
-                40.height,
-                PrimaryElevatedButton(
-                  label: "Log In",
-                  fontSize: 15,
-                  iconPath: AppImages.coreArrowRight,
-                  showIcon: true,
-                  onPressed: () {
-                    LocalStorageKeyStrings.appNavKey.currentContext
-                        ?.go(AppRouter.login);
-                  },
-                ),
                 const Spacer(),
-                10.height,
-                const BottomNavBarStatic(titleText: "Login screen ...",),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.end,
+                  children: [
+                    PrimaryElevatedButton(
+                      label: ButtonStrings.loginBtnText,
+                      fontSize: 15,
+                      iconPath: AppImages.coreArrowRight,
+                      showIcon: true,
+                      buttonColor: AppColors.parentBgColor,
+                      onPressed: () {
+                        LocalStorageKeyStrings.appNavKey.currentContext
+                            ?.go(AppRouter.login);
+                      },
+                    ),
+                  ],
+                ),
+                20.height,
+                const BottomNavBarStatic(
+                  titleText: ButtonStrings.loginScreenText,
+                ),
               ],
             ),
           ),

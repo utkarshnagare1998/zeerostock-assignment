@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:office_book_app/features/leave/controller/leave_controller.dart';
+import 'package:office_book_app/utils/constants/app_strings.dart';
+import 'package:office_book_app/utils/constants/button_strings.dart';
 import 'package:office_book_app/utils/extension/sized_box_extension.dart';
 
 import '../../../utils/constants/app_colors.dart';
@@ -21,7 +23,7 @@ class LeaveDashboardWidget extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          "LEAVE MANAGEMENT",
+          AppStrings.leaveManagementText,
           style: AppTextStyle.mediumNormalText.copyWith(
               color: AppColors.white,
               fontSize: 15,
@@ -38,21 +40,24 @@ class LeaveDashboardWidget extends StatelessWidget {
               fontWeight: FontWeight.bold),
         ),
         10.height,
-        Row(
-          children: [
-            const CustomLeaveBalanceCardWidget(
-                title: "Casual Leave", used: 10, total: 12),
-            20.width,
-            const CustomLeaveBalanceCardWidget(
-                title: "Sick Leave", used: 6, total: 6),
-            20.width,
-            const CustomLeaveBalanceCardWidget(
-                title: "Special Day", used: 2, total: 2),
-          ],
+        SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          child: Row(
+            children: [
+              const CustomLeaveBalanceCardWidget(
+                  title: "Casual Leave", used: 10, total: 12),
+              10.width,
+              const CustomLeaveBalanceCardWidget(
+                  title: "Sick Leave", used: 6, total: 6),
+              10.width,
+              const CustomLeaveBalanceCardWidget(
+                  title: "Special Day", used: 2, total: 2),
+            ],
+          ),
         ),
         20.height,
         Text(
-          "LEAVE HISTORY",
+          AppStrings.leaveHistoryText,
           style: AppTextStyle.mediumNormalText.copyWith(
               color: AppColors.white,
               fontSize: 15,
@@ -76,7 +81,7 @@ class LeaveDashboardWidget extends StatelessWidget {
           mainAxisAlignment: MainAxisAlignment.end,
           children: [
             PrimaryElevatedButton(
-              label: "Apply Leave",
+              label: ButtonStrings.applyLeaveText,
               onPressed: controller.toggleLeaveView,
               buttonColor: AppColors.bottomBarBackColor,
               showIcon: true,

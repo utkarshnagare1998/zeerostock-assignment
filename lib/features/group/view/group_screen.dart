@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:office_book_app/features/bottom_nav_bar/bottom_nav_bar_static.dart';
+import 'package:office_book_app/utils/constants/button_strings.dart';
 
 import '../../../utils/constants/app_colors.dart';
 import '../../../utils/constants/app_images.dart';
@@ -42,7 +43,7 @@ class GroupScreen extends StatelessWidget {
                     ),
                     const Spacer(),
                     const BottomNavBarStatic(
-                      titleText: "Group Screen ..",
+                      titleText: ButtonStrings.groupScreenText,
                     ),
                   ],
                 ),
@@ -53,7 +54,7 @@ class GroupScreen extends StatelessWidget {
         // ignore: prefer_const_constructors
         Padding(
           padding: const EdgeInsets.only(
-              left: 20.0, bottom: 20.0, right: 20, top: 50),
+              left: 20.0, bottom: 20.0, right: 20, top: 20),
           child: const HeaderWidget(),
         ),
       ]),

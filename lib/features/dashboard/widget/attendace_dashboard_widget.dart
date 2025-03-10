@@ -1,12 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:office_book_app/features/dashboard/widget/calendar_widget.dart';
 import 'package:office_book_app/utils/constants/app_images.dart';
+import 'package:office_book_app/utils/constants/app_strings.dart';
 import 'package:office_book_app/utils/extension/sized_box_extension.dart';
 import 'package:office_book_app/utils/widgets/buttons/primary_elevated_button.dart';
 
 import '../../../utils/constants/app_colors.dart';
 import '../../../utils/themes/app_text_style.dart';
 import 'custom_time_tracker_widget.dart';
+import 'dark_theme_week_calendar_widget.dart';
 
 class AttendaceDashboardWidget extends StatelessWidget {
   const AttendaceDashboardWidget({super.key});
@@ -17,7 +19,7 @@ class AttendaceDashboardWidget extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          "ATTENDANCE",
+          AppStrings.attendanceText,
           style: AppTextStyle.mediumNormalText.copyWith(
               color: AppColors.white,
               fontSize: 15,
@@ -33,24 +35,24 @@ class AttendaceDashboardWidget extends StatelessWidget {
           ],
         ),
         10.height,
-        CalendarWidget(),
+        DarkThemeWeekCalendarWidget(),
         30.height,
         SingleChildScrollView(
           scrollDirection: Axis.horizontal,
           child: Row(
             children: [
               const CustomTimeTrackerWidget(
-                title: "In time",
+                title: AppStrings.lnTimeText,
                 time: "08:00 AM",
               ),
               20.width,
               const CustomTimeTrackerWidget(
-                title: "Out time",
+                title: AppStrings.outTimeText,
                 time: "08:00 PM",
               ),
               20.width,
               const CustomTimeTrackerWidget(
-                title: "Total Time",
+                title: AppStrings.totalTimeText,
                 time: "08:00 Hour",
               ),
             ],
@@ -60,13 +62,13 @@ class AttendaceDashboardWidget extends StatelessWidget {
         Row(
           children: [
             PrimaryElevatedButton(
-              label: "In Office",
+              label: AppStrings.inOfficeText,
               onPressed: () {},
               buttonColor: AppColors.parentBgColor,
             ),
             20.width,
             PrimaryElevatedButton(
-              label: "Punch Out",
+              label: AppStrings.punchOutText,
               onPressed: () {},
               iconPath: AppImages.coreArrowRight,
               showIcon: true,

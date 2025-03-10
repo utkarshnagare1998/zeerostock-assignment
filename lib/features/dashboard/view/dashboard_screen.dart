@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:office_book_app/features/dashboard/controller/calendar_controller.dart';
 import 'package:office_book_app/features/dashboard/controller/dashboard_controller.dart';
 import 'package:office_book_app/utils/widgets/custom_drawer_widget.dart';
 
@@ -20,6 +21,7 @@ class DashboardScreen extends StatelessWidget {
         final GlobalKey<ScaffoldState> scaffoldKey = GlobalKey<ScaffoldState>();
     final DashboardController dashboardController =
         Get.find<DashboardController>();
+        final CalendarController calendarController=Get.find<CalendarController>();
 
     return Scaffold(
       key: scaffoldKey,
@@ -45,7 +47,7 @@ class DashboardScreen extends StatelessWidget {
                           children: [
                             controller.isActive
                                 ? CustomAttendanceLogWidget(
-                                    date: "10 March, 2025",
+                                    date: calendarController.formatHeaderDate(),
                                     inTime: "08:00 AM",
                                     outTime: "08:00 PM",
                                     totalTime: "08:00 Hour",

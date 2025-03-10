@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:go_router/go_router.dart';
+import 'package:office_book_app/features/dashboard/controller/attendance_regularization_controller.dart';
+import 'package:office_book_app/features/dashboard/controller/calendar_controller.dart';
 import 'package:office_book_app/features/scanner/view/scanner_data_show_screen.dart';
 
 import '../../features/bottom_nav_bar/bottom_nav_bar.dart';
@@ -34,14 +36,13 @@ class AppRouter {
   static const String leave = '/leave-screen';
   static const String taskScreen = '/task-screen';
   static const String visitorScreen = '/visitor-screen';
-  static const String scannerScreen='/scanner-screen';
-  static const String scnnerDataShowScreen='/scanner-data-show';
+  static const String scannerScreen = '/scanner-screen';
+  static const String scnnerDataShowScreen = '/scanner-data-show';
   // Define routes
   static final GoRouter router = GoRouter(
     navigatorKey: LocalStorageKeyStrings.appNavKey,
     initialLocation: splash,
     routes: [
-
       GoRoute(
         path: bottomBar,
         pageBuilder: (context, state) {
@@ -74,6 +75,12 @@ class AppRouter {
           Get.lazyPut<DashboardController>(
             () => DashboardController(),
           );
+          Get.lazyPut<AttendanceRegularizationController>(
+            () => AttendanceRegularizationController(),
+          );
+          Get.lazyPut<CalendarController>(
+            () => CalendarController(),
+          );
           return hcCustomTransitionPage(const DashboardScreen());
         },
       ),
@@ -104,10 +111,15 @@ class AppRouter {
           return hcCustomTransitionPage(const VisitorScreen());
         },
       ),
-        GoRoute(
+      GoRoute(
         path: scnnerDataShowScreen,
         pageBuilder: (context, state) {
-          return hcCustomTransitionPage(const ScannerDataShowScreen());
+          // Get the image path from the extra parameter
+          final imagePath = state.extra as String?;
+
+          return hcCustomTransitionPage(
+            ScannerDataShowScreen(imagePath: imagePath),
+          );
         },
       ),
       GoRoute(
