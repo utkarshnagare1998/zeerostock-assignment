@@ -8,6 +8,8 @@ class ButtonStrings {
   static const String loginScreenText = "Login screen ...";
   static const String saveText = "Save";
   static const String groupScreenText = "Group Screen ..";
+  static const String inOfficeText = "In Office";
+  static const String punchOutText = "Punch Out";
 
 
 }
