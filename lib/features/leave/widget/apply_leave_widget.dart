@@ -1,12 +1,14 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get/get.dart';
+import 'package:office_book_app/features/bottom_nav_bar/bottom_nav_bar_static.dart';
 import 'package:office_book_app/features/leave/controller/leave_controller.dart';
 import 'package:office_book_app/utils/extension/sized_box_extension.dart';
+import 'package:office_book_app/utils/widgets/hc_app_bar_widget.dart';
 
 import '../../../utils/constants/app_colors.dart';
 import '../../../utils/constants/app_images.dart';
 import '../../../utils/themes/app_text_style.dart';
+import '../../../utils/widgets/backgourn_image_widget.dart';
 import '../../../utils/widgets/buttons/primary_elevated_button.dart';
 import 'custom_datepicked_filed_widget.dart';
 import 'custom_dropdown_widget.dart';
@@ -18,74 +20,101 @@ class ApplyLeaveWidget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final LeaveController controller = Get.find<LeaveController>();
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Row(
-          children: [
-            InkWell(
-                onTap: () {
-                  controller.toggleLeaveView();
-                },
-                child: SvgPicture.asset(AppImages.coreArrowLeft)),
-            10.width,
-            Text(
-              "APPLY FOR LEAVE",
-              style: AppTextStyle.mediumNormalText.copyWith(
-                  color: AppColors.white,
-                  fontSize: 15,
-                  fontWeight: FontWeight.bold),
-            ),
-          ],
-        ),
-        20.height,
-        // Leave Type Dropdown
-        CustomDropdown(
-          id: 'leaveType',
-          hint: 'Leave Type',
-          items: controller.leaveTypes,
-          onChanged: controller.selectLeaveType,
-          controller: controller,
-        ),
-        20.height,
-        // Reason Text Field
-        CustomTextField(
-          id: 'reason',
-          hint: 'Reason',
-          onChanged: controller.setReason,
-          controller: controller,
-        ),
-        20.height,
-        // Date Pickers
-        DatePickerField(
-          id: 'startDate',
-          hint: 'Leave Start Date',
-          controller: controller,
-        ),
-        20.height,
-        DatePickerField(
-          id: 'endDate',
-          hint: 'Leave End Date',
-          controller: controller,
-        ),
-        20.height,
-        // Manager Dropdown
-        CustomDropdown(
-          id: 'manager',
-          hint: 'Manager',
-          items: controller.managers,
-          onChanged: controller.selectManager,
-          controller: controller,
-        ),
-        40.height,
-        PrimaryElevatedButton(
-          label: "Apply",
-          onPressed: controller.submitApplication,
-          buttonColor: AppColors.bottomBarBackColor,
-          showIcon: true,
-          iconPath: AppImages.coreArrowRight,
-        ),
-              ],
+    return Scaffold(
+      body: Stack(
+        children: [
+          Column(
+            children: [
+              const BackgroundImageWidget(
+                mobileHeightFactor: 0.25,
+                webHeight: 0.2,
+                imagePath: AppImages.dashboardScreenBgImage,
+              ),
+              Expanded(
+                child: Padding(
+                  padding: const EdgeInsets.all(20.0),
+                  child: SingleChildScrollView(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          "APPLY FOR LEAVE",
+                          style: AppTextStyle.mediumNormalText.copyWith(
+                              color: AppColors.white,
+                              fontSize: 15,
+                              fontWeight: FontWeight.bold),
+                        ),
+                        20.height,
+                        // Leave Type Dropdown
+                        CustomDropdown(
+                          id: 'leaveType',
+                          hint: 'Leave Type',
+                          items: controller.leaveTypes,
+                          onChanged: controller.selectLeaveType,
+                          controller: controller,
+                        ),
+                        20.height,
+                        // Reason Text Field
+                        CustomTextField(
+                          id: 'reason',
+                          hint: 'Reason',
+                          onChanged: controller.setReason,
+                          controller: controller,
+                        ),
+                        20.height,
+                        // Date Pickers
+                        DatePickerField(
+                          id: 'startDate',
+                          hint: 'Leave Start Date',
+                          controller: controller,
+                        ),
+                        20.height,
+                        DatePickerField(
+                          id: 'endDate',
+                          hint: 'Leave End Date',
+                          controller: controller,
+                        ),
+                        20.height,
+                        // Manager Dropdown
+                        CustomDropdown(
+                          id: 'manager',
+                          hint: 'Manager',
+                          items: controller.managers,
+                          onChanged: controller.selectManager,
+                          controller: controller,
+                        ),
+                        40.height,
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.end,
+                          children: [
+                            PrimaryElevatedButton(
+                              label: "Apply",
+                              onPressed: controller.submitApplication,
+                              buttonColor: AppColors.parentBgColor,
+                              showIcon: true,
+                              iconPath: AppImages.coreArrowRight,
+                            ),
+                          ],
+                        ),
+                        20.height, // Ensure space before footer
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+              const BottomNavBarStatic(
+                titleText: "Leave Apply Screen ...",
+              ), // Footer fixed at the bottom
+            ],
+          ),
+          Positioned(
+            top: 40,
+            left: 20,
+            right: 20,
+            child: HcAppBarWidget(), // Header fixed at the top
+          ),
+        ],
+      ),
     );
   }
 }
