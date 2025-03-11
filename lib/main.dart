@@ -1,12 +1,22 @@
 import 'dart:ui';
 
+import 'package:firebase_core/firebase_core.dart';
+import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';  // Add this import
 import 'package:get_storage/get_storage.dart';
+import 'package:office_book_app/firebase_options.dart';
 import 'utils/constants/app_colors.dart';
 import 'utils/dependency_locator.dart';
 import 'utils/navigation/route_manager.dart';
+import 'utils/notification_service/get_server_key.dart';
+import 'utils/notification_service/notification_service.dart';
 
+
+@pragma('vm:entry-point')
+Future<void> _firebaseBackgroundHandler(RemoteMessage message) async {
+  await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
+}
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await GetStorage.init();
@@ -24,6 +34,8 @@ Future<void> main() async {
 }
 
 Future<void> _preInit() async {
+  await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
+  FirebaseMessaging.onBackgroundMessage(_firebaseBackgroundHandler);
   initDependencyLocator();
   await getIt.allReady();
 }
@@ -39,8 +51,32 @@ class NoThumbScrollBehavior extends ScrollBehavior {
       };
 }
 
-class MyApp extends StatelessWidget {
+class MyApp extends StatefulWidget {
   const MyApp({super.key});
+
+  @override
+  State<MyApp> createState() => _MyAppState();
+}
+
+class _MyAppState extends State<MyApp> {
+    NotificationService notificationService = NotificationService();
+  final GetServerKey _getServerKey = GetServerKey();
+
+  @override
+  void initState() {
+    super.initState();
+    notificationService.requestNotificationPermission();
+    notificationService.getDeviceToken();
+    notificationService.firebaseInit(context);
+    notificationService.setupInteractMessage(context);
+    getServiceToken();
+  }
+
+  Future<void> getServiceToken() async {
+    String serverToken = await _getServerKey.getServerKeyToken();
+    print("Server Token => $serverToken");
+  }
+
 
   @override
   Widget build(BuildContext context) {
