@@ -5,18 +5,7 @@ import 'package:intl/intl.dart';
 import 'package:office_book_app/utils/networks/toast_services/toast_services.dart';
 
 class LeaveController extends GetxController {
-  //widget update key
 
-  final String leaveUiKey = "leaveUi";
-
-  // main hangle ui key
-
-  bool isActive = false;
-
-  void toggleLeaveView() {
-    isActive = !isActive;
-    update([leaveUiKey]);
-  }
 
   final List<String> leaveTypes = [
     'Annual Leave',

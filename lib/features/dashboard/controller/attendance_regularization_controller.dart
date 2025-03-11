@@ -25,15 +25,17 @@ class AttendanceRegularizationController extends GetxController {
       {required bool isStartTime, required BuildContext context}) async {
     TimeOfDay? pickedTime = await showTimePicker(
       context: context,
-      initialTime: isStartTime ? (startTime ?? TimeOfDay.now()) : (endTime ?? TimeOfDay.now()),
+      initialTime: isStartTime
+          ? (startTime ?? TimeOfDay.now())
+          : (endTime ?? TimeOfDay.now()),
       builder: (context, child) {
         return Theme(
           data: ThemeData.dark().copyWith(
             primaryColor: AppColors.parentBgColor,
             timePickerTheme: TimePickerThemeData(
-              backgroundColor: Color(0xFF363845),
+              backgroundColor: const Color(0xFF363845),
               hourMinuteTextColor: AppColors.backgroundColor,
-              dialHandColor: Color(0xFF98BE12),
+              dialHandColor: const Color(0xFF98BE12),
               dialBackgroundColor: Colors.grey[700],
               dayPeriodColor: MaterialStateColor.resolveWith(
                 (states) => states.contains(MaterialState.selected)
@@ -50,10 +52,11 @@ class AttendanceRegularizationController extends GetxController {
     if (pickedTime != null) {
       if (isStartTime) {
         startTime = pickedTime;
-        
+
         if (endTime != null) {
-          if (endTime!.hour < pickedTime.hour || 
-              (endTime!.hour == pickedTime.hour && endTime!.minute <= pickedTime.minute)) {
+          if (endTime!.hour < pickedTime.hour ||
+              (endTime!.hour == pickedTime.hour &&
+                  endTime!.minute <= pickedTime.minute)) {
             endTime = null;
           }
         }
@@ -85,18 +88,18 @@ class AttendanceRegularizationController extends GetxController {
       update([errorWidgetkey]);
       return false;
     }
-    
+
     if (reasonController.text.trim().isEmpty) {
       errorMessage = "Please enter a reason for regularization";
       update([errorWidgetkey]);
       return false;
     }
-    
+
     errorMessage = "";
     update([errorWidgetkey]);
     return true;
   }
-  
+
   @override
   void onClose() {
     reasonController.dispose();

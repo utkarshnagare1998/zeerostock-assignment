@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:get_storage/get_storage.dart';
 import 'package:go_router/go_router.dart';
 import 'package:office_book_app/features/dashboard/controller/attendance_regularization_controller.dart';
 import 'package:office_book_app/features/dashboard/controller/calendar_controller.dart';
@@ -14,6 +15,7 @@ import '../../features/group/controller/group_controller.dart';
 import '../../features/group/view/group_screen.dart';
 import '../../features/leave/controller/leave_controller.dart';
 import '../../features/leave/view/leave_screen.dart';
+import '../../features/leave/widget/apply_leave_widget.dart';
 import '../../features/login/controller/login_controller.dart';
 import '../../features/login/view/login_screen.dart';
 import '../../features/scanner/controller/scanner_controller.dart';
@@ -38,11 +40,37 @@ class AppRouter {
   static const String visitorScreen = '/visitor-screen';
   static const String scannerScreen = '/scanner-screen';
   static const String scnnerDataShowScreen = '/scanner-data-show';
+  static const String leaveApplyScreen = '/lealve-apply-screen';
   // Define routes
   static final GoRouter router = GoRouter(
     navigatorKey: LocalStorageKeyStrings.appNavKey,
-    initialLocation: splash,
+    initialLocation: defaultLocation,
     routes: [
+      GoRoute(
+        path: defaultLocation,
+        builder: (context, state) {
+          Get.put<BottomNavBarController>(BottomNavBarController(),
+              permanent: true);
+
+          ///If logged in and not onboarded
+          bool isLogin =
+              GetStorage().read(LocalStorageKeyStrings.isLogin) ?? false;
+          if (isLogin) {
+            Get.lazyPut<DashboardController>(
+              () => DashboardController(),
+            );
+            Get.lazyPut<AttendanceRegularizationController>(
+              () => AttendanceRegularizationController(),
+            );
+            Get.lazyPut<CalendarController>(
+              () => CalendarController(),
+            );
+            return DashboardScreen();
+          } else {
+            return const SplashScreen();
+          }
+        },
+      ),
       GoRoute(
         path: bottomBar,
         pageBuilder: (context, state) {
@@ -91,6 +119,12 @@ class AppRouter {
             () => LeaveController(),
           );
           return hcCustomTransitionPage(const LeaveScreen());
+        },
+      ),
+      GoRoute(
+        path: leaveApplyScreen,
+        pageBuilder: (context, state) {
+          return hcCustomTransitionPage(const ApplyLeaveWidget());
         },
       ),
       GoRoute(

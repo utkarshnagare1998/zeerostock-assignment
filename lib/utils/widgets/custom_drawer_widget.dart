@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:get_storage/get_storage.dart';
 import 'package:go_router/go_router.dart';
 
 import '../constants/app_colors.dart';
@@ -8,8 +9,8 @@ import '../themes/app_text_style.dart';
 
 class CustomDrawer extends StatelessWidget {
   const CustomDrawer({
-    Key? key,
-  }) : super(key: key);
+    super.key,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -56,6 +57,15 @@ class CustomDrawer extends StatelessWidget {
                 }),
             _drawerItem(title: "Profile", onTap: () {}),
             _drawerItem(title: "Leave Application", onTap: () {}),
+            Spacer(),
+            _drawerItem(
+                title: "Log Out",
+                textColor: AppColors.black,
+                onTap: () async {
+                  await GetStorage().erase();
+                  LocalStorageKeyStrings.appNavKey.currentContext
+                      ?.go(AppRouter.splash);
+                }),
           ],
         ),
       ),
@@ -63,7 +73,8 @@ class CustomDrawer extends StatelessWidget {
   }
 
   // Helper Widget for Drawer Items
-  Widget _drawerItem({required String title, required VoidCallback onTap}) {
+  Widget _drawerItem(
+      {required String title, required VoidCallback onTap, Color? textColor}) {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 10),
       child: InkWell(
@@ -72,7 +83,7 @@ class CustomDrawer extends StatelessWidget {
           title,
           style: AppTextStyle.mediumNormalText.copyWith(
             fontSize: 18,
-            color: Colors.white,
+            color: textColor ?? Colors.white,
           ),
         ),
       ),

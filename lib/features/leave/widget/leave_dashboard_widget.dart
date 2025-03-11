@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:go_router/go_router.dart';
 import 'package:office_book_app/features/leave/controller/leave_controller.dart';
 import 'package:office_book_app/utils/constants/app_strings.dart';
 import 'package:office_book_app/utils/constants/button_strings.dart';
+import 'package:office_book_app/utils/constants/local_storage_key_strings.dart';
 import 'package:office_book_app/utils/extension/sized_box_extension.dart';
+import 'package:office_book_app/utils/navigation/route_manager.dart';
 
 import '../../../utils/constants/app_colors.dart';
 import '../../../utils/constants/app_images.dart';
@@ -82,8 +85,8 @@ class LeaveDashboardWidget extends StatelessWidget {
           children: [
             PrimaryElevatedButton(
               label: ButtonStrings.applyLeaveText,
-              onPressed: controller.toggleLeaveView,
-              buttonColor: AppColors.bottomBarBackColor,
+              onPressed: ()=> LocalStorageKeyStrings.appNavKey.currentContext?.push(AppRouter.leaveApplyScreen),
+              buttonColor: AppColors.parentBgColor,
               showIcon: true,
               iconPath: AppImages.coreArrowRight,
             ),

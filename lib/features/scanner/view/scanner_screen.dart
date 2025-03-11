@@ -5,14 +5,13 @@ import 'package:flutter_svg/svg.dart';
 import 'package:camera/camera.dart';
 import 'package:get/get.dart';
 import 'package:office_book_app/features/bottom_nav_bar/bottom_nav_bar_static.dart';
-import 'package:office_book_app/utils/constants/app_strings.dart';
-import 'package:office_book_app/utils/constants/local_storage_key_strings.dart';
 import 'package:office_book_app/utils/extension/sized_box_extension.dart';
 import 'package:office_book_app/utils/themes/app_text_style.dart';
-import 'package:go_router/go_router.dart';
+import 'package:office_book_app/utils/widgets/hc_app_bar_widget.dart';
 
 import '../../../utils/constants/app_colors.dart';
 import '../../../utils/constants/app_images.dart';
+import '../../../utils/constants/app_strings.dart';
 import '../../../utils/widgets/backgourn_image_widget.dart';
 import '../controller/scanner_controller.dart';
 
@@ -38,33 +37,8 @@ class ScannerScreen extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.center,
               children: [
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.start,
-                  children: [
-                    IconButton(
-                      icon:
-                          const Icon(Icons.arrow_back_ios, color: Colors.white),
-                      onPressed: () {
-                        LocalStorageKeyStrings.appNavKey.currentContext?.pop();
-                      },
-                    ),
-                    const Spacer(),
-                    Text(AppStrings.officeText,
-                        style: AppTextStyle.largeHeader.copyWith(
-                            color: AppColors.whiteColor,
-                            fontSize: 34,
-                            fontWeight: FontWeight.bold)),
-                    Text(
-                      AppStrings.bookText,
-                      style: AppTextStyle.largeHeader.copyWith(
-                          color: AppColors.black,
-                          fontSize: 34,
-                          fontWeight: FontWeight.bold),
-                    ),
-                    const Spacer(),
-                    50.width,
-                  ],
-                ),
+                20.height,
+                HcAppBarWidget(),
                 const Spacer(),
                 SingleChildScrollView(
                   child: Column(
