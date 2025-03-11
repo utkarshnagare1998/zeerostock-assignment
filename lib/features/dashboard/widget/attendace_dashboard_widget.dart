@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:office_book_app/utils/constants/app_images.dart';
+import 'package:office_book_app/utils/constants/app_strings.dart';
+import 'package:office_book_app/utils/constants/button_strings.dart';
 import 'package:office_book_app/utils/extension/sized_box_extension.dart';
 import 'package:office_book_app/utils/widgets/buttons/primary_elevated_button.dart';
 
@@ -17,7 +19,7 @@ class AttendaceDashboardWidget extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          "ATTENDANCE",
+          AppStrings.attendanceText,
           style: AppTextStyle.mediumNormalText.copyWith(
               color: AppColors.white,
               fontSize: 15,
@@ -40,17 +42,17 @@ class AttendaceDashboardWidget extends StatelessWidget {
           child: Row(
             children: [
               const CustomTimeTrackerWidget(
-                title: "In time",
+                title: AppStrings.lnTimeText,
                 time: "08:00 AM",
               ),
               20.width,
               const CustomTimeTrackerWidget(
-                title: "Out time",
+                title: AppStrings.outTimeText,
                 time: "08:00 PM",
               ),
               20.width,
               const CustomTimeTrackerWidget(
-                title: "Total Time",
+                title: AppStrings.totalTimeText,
                 time: "08:00 Hour",
               ),
             ],
@@ -60,13 +62,13 @@ class AttendaceDashboardWidget extends StatelessWidget {
         Row(
           children: [
             PrimaryElevatedButton(
-              label: "In Office",
+              label: ButtonStrings.inOfficeText,
               onPressed: () {},
               buttonColor: AppColors.parentBgColor,
             ),
             20.width,
             PrimaryElevatedButton(
-              label: "Punch Out",
+              label: ButtonStrings.punchOutText,
               onPressed: () {},
               iconPath: AppImages.coreArrowRight,
               showIcon: true,

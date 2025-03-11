@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:go_router/go_router.dart';
 import 'package:office_book_app/features/dashboard/controller/calendar_controller.dart';
+import 'package:office_book_app/utils/constants/app_strings.dart';
+import 'package:office_book_app/utils/constants/button_strings.dart';
 import 'package:office_book_app/utils/extension/sized_box_extension.dart';
 import '../../../utils/constants/app_colors.dart';
 import '../../../utils/constants/local_storage_key_strings.dart';
@@ -14,8 +16,7 @@ import '../controller/attendance_regularization_controller.dart';
 class AttendanceRegularizationBottomSheet extends StatelessWidget {
   final AttendanceRegularizationController controller =
       Get.find<AttendanceRegularizationController>();
-  final CalendarController calencontroller =
-      Get.find<CalendarController>();
+  final CalendarController calencontroller = Get.find<CalendarController>();
   AttendanceRegularizationBottomSheet({super.key});
 
   @override
@@ -31,7 +32,7 @@ class AttendanceRegularizationBottomSheet extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           Text(
-            "Attendance Regularization",
+            AppStrings.attendanceRegularizationText,
             style: AppTextStyle.mediumNormalText.copyWith(
                 fontSize: 24,
                 fontWeight: FontWeight.bold,
@@ -45,21 +46,21 @@ class AttendanceRegularizationBottomSheet extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              _buildTimePicker("Start Time", true, context),
-              _buildTimePicker("End Time", false, context),
+              _buildTimePicker(AppStrings.startTimeText, true, context),
+              _buildTimePicker(AppStrings.endTimeText, false, context),
             ],
           ),
           20.height,
           TitleTextFormField(
             isStarTitleRequired: true,
-            title: "Explain the reason for regularization",
-            hintText: "Enter reason",
+            title: AppStrings.reasonForRegularizationText,
+            hintText: AppStrings.enterReasonText,
             borderColor: AppColors.textGreyColor,
             maxLines: 3,
             controller: controller.reasonController,
             validator: (value) {
               if (value == null || value.isEmpty) {
-                return "Please enter a reason for regularization";
+                return AppStrings.pleaseenterAReasonText;
               }
               return null;
             },
@@ -80,15 +81,15 @@ class AttendanceRegularizationBottomSheet extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text("Apply leave instead?",
+              Text(AppStrings.applyIeaveInsteadText,
                   style: AppTextStyle.mediumHeader
                       .copyWith(color: AppColors.textGreyColor)),
               PrimaryElevatedButton(
-                label: "Save",
+                label: ButtonStrings.saveText,
                 buttonColor: const Color(0xFF98BE12),
                 onPressed: () {
                   if (controller.reasonController.text.isEmpty) {
-                    controller.errorMessage = "Please enter a reason";
+                    controller.errorMessage = AppStrings.pleaseenterAReasonText;
                     controller.update([controller.errorWidgetkey]);
                     return;
                   }
@@ -100,10 +101,8 @@ class AttendanceRegularizationBottomSheet extends StatelessWidget {
                         "End Time: ${controller.endTime?.format(context)}");
                     debugPrint("Reason: ${controller.reasonController.text}");
                     LocalStorageKeyStrings.appNavKey.currentContext?.pop();
-                    ToastServices.success(
-                      "Success",
-                      "Regularization request submitted",
-                    );
+                    ToastServices.success(AppStrings.successText,
+                        AppStrings.regularizationRequestText);
                   }
                 },
               ),
@@ -157,7 +156,7 @@ class AttendanceRegularizationBottomSheet extends StatelessWidget {
                         Row(
                           children: [
                             Text(
-                              "AM",
+                              AppStrings.amText,
                               style: AppTextStyle.mediumNormalText.copyWith(
                                 color: selectedTime != null &&
                                         selectedTime.period == DayPeriod.am
@@ -173,7 +172,7 @@ class AttendanceRegularizationBottomSheet extends StatelessWidget {
                               ),
                             ),
                             Text(
-                              "PM",
+                              AppStrings.pmText,
                               style: AppTextStyle.mediumNormalText.copyWith(
                                 color: selectedTime != null &&
                                         selectedTime.period == DayPeriod.pm

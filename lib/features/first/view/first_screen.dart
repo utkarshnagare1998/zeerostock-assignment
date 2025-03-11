@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
+import 'package:office_book_app/utils/constants/app_strings.dart';
+import 'package:office_book_app/utils/constants/button_strings.dart';
 import 'package:office_book_app/utils/extension/sized_box_extension.dart';
 import 'package:go_router/go_router.dart';
 
@@ -37,7 +39,7 @@ class FirstScreen extends StatelessWidget {
                 SvgPicture.asset(AppImages.fingerPrint),
                 40.height,
                 Text(
-                  "One stop office HRMS solution for MSMEs, you can do everything from attendance, visitor management and payroll",
+                  AppStrings.onestopofficeText,
                   style: AppTextStyle.mediumNormalText
                       .copyWith(color: AppColors.whiteColor, fontSize: 15),
                 ),
@@ -46,7 +48,7 @@ class FirstScreen extends StatelessWidget {
                   mainAxisAlignment: MainAxisAlignment.end,
                   children: [
                     PrimaryElevatedButton(
-                      label: "Log In",
+                      label: ButtonStrings.loginBtnText,
                       fontSize: 15,
                       iconPath: AppImages.coreArrowRight,
                       showIcon: true,
@@ -60,7 +62,7 @@ class FirstScreen extends StatelessWidget {
                 ),
                 20.height,
                 const BottomNavBarStatic(
-                  titleText: "Login screen ...",
+                  titleText: ButtonStrings.loginScreenText,
                 ),
               ],
             ),

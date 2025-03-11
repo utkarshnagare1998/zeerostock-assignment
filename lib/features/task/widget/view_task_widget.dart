@@ -3,6 +3,7 @@ import 'package:flutter_svg/svg.dart';
 import 'package:get/get.dart';
 import 'package:office_book_app/features/task/controller/task_controller.dart';
 import 'package:office_book_app/utils/constants/app_images.dart';
+import 'package:office_book_app/utils/constants/app_strings.dart';
 import 'package:office_book_app/utils/extension/sized_box_extension.dart';
 import 'package:office_book_app/utils/themes/app_text_style.dart';
 
@@ -33,7 +34,7 @@ class ViewTaskWidget extends StatelessWidget {
             ),
             5.width,
             Text(
-              "TASK DETAILS",
+             AppStrings.taskdetailsText,
               style: AppTextStyle.regularTextStyle.copyWith(
                   fontSize: 15,
                   color: AppColors.white,
@@ -46,7 +47,7 @@ class ViewTaskWidget extends StatelessWidget {
         Divider(color: AppColors.textGreyColor),
         10.height,
         Text(
-          "Get Building Permissions",
+        AppStrings.getText,
           style: AppTextStyle.mediumHeader.copyWith(
               color: AppColors.white,
               fontSize: 16,
@@ -54,8 +55,8 @@ class ViewTaskWidget extends StatelessWidget {
         ),
         10.height,
         Text(
-          "We need to get building permission in the next two days urgently for planning our next leave. There are many things we need.",
-          style: AppTextStyle.smallNormalText.copyWith(
+          AppStrings.descText,
+           style: AppTextStyle.smallNormalText.copyWith(
             color: AppColors.textGreyColor,
             fontSize: 15,
             fontWeight: FontWeight.w300,
@@ -68,14 +69,14 @@ class ViewTaskWidget extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  "Date Created",
+                 AppStrings.datecardText,
                   style: AppTextStyle.smallNormalText.copyWith(
                       color: AppColors.textGreyColor,
                       fontSize: 15,
                       fontWeight: FontWeight.w400),
                 ),
                 Text(
-                  "03 March, 2025",
+                 AppStrings.dateText,
                   style: AppTextStyle.mediumHeader.copyWith(
                       color: AppColors.white,
                       fontSize: 16,
@@ -88,14 +89,14 @@ class ViewTaskWidget extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  "Due On",
+                  AppStrings.dueonText,
                   style: AppTextStyle.smallNormalText.copyWith(
                       color: AppColors.textGreyColor,
                       fontSize: 15,
                       fontWeight: FontWeight.w300),
                 ),
                 Text(
-                  "03 March, 2025",
+                  AppStrings.dateText,
                   style: AppTextStyle.mediumHeader.copyWith(
                       color: AppColors.white,
                       fontSize: 16,
@@ -107,7 +108,7 @@ class ViewTaskWidget extends StatelessWidget {
         ),
         20.height,
         Text(
-          "Update Status",
+        AppStrings.updatestatusText ,
           style: AppTextStyle.mediumHeader.copyWith(
               color: AppColors.textGreyColor,
               fontSize: 15,

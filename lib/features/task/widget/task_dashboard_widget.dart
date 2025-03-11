@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:office_book_app/features/task/controller/task_controller.dart';
+import 'package:office_book_app/utils/constants/app_strings.dart';
 import 'package:office_book_app/utils/extension/sized_box_extension.dart';
 
 import '../../../utils/constants/app_colors.dart';
@@ -18,7 +19,7 @@ class TaskDashboardWidget extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          "MY TASKS",
+         AppStrings.mytaskText,
           style: AppTextStyle.mediumNormalText.copyWith(
               color: AppColors.white,
               fontSize: 15,
@@ -44,7 +45,7 @@ class TaskDashboardWidget extends StatelessWidget {
         ),
         20.height,
         Text(
-          "DETAILS",
+      AppStrings.detailsText,
           style: AppTextStyle.mediumNormalText.copyWith(
               color: AppColors.white,
               fontSize: 15,

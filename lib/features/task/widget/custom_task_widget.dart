@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:office_book_app/utils/constants/app_strings.dart';
 import 'package:office_book_app/utils/extension/sized_box_extension.dart';
 
 import '../../../utils/constants/app_colors.dart';
@@ -48,7 +49,7 @@ class CustomTaskWidget extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    "Priority",
+                  priority,
                     style: AppTextStyle.mediumNormalText
                         .copyWith(color: AppColors.textGreyColor, fontSize: 13),
                   ),
@@ -65,7 +66,7 @@ class CustomTaskWidget extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    "Due on",
+                    AppStrings.dueonText,
                     style: AppTextStyle.mediumNormalText
                         .copyWith(color: AppColors.textGreyColor, fontSize: 13),
                   ),

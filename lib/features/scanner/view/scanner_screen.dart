@@ -11,6 +11,7 @@ import 'package:office_book_app/utils/widgets/hc_app_bar_widget.dart';
 
 import '../../../utils/constants/app_colors.dart';
 import '../../../utils/constants/app_images.dart';
+import '../../../utils/constants/app_strings.dart';
 import '../../../utils/widgets/backgourn_image_widget.dart';
 import '../controller/scanner_controller.dart';
 
@@ -48,8 +49,8 @@ class ScannerScreen extends StatelessWidget {
                         builder: (controller) {
                           return Text(
                             controller.capturedImage == null
-                                ? "STAND STILL"
-                                : "CAPTURED",
+                                ? AppStrings.sTANDSTILLText
+                                : AppStrings.cAPTUREDText,
                             style: AppTextStyle.largeHeader.copyWith(
                               fontSize: 16,
                               fontWeight: FontWeight.bold,
@@ -130,7 +131,7 @@ class ScannerScreen extends StatelessWidget {
                 const Spacer(),
                 10.height,
                 const BottomNavBarStatic(
-                  titleText: "Scanner screen ...",
+                  titleText: AppStrings.scannerScreenText,
                 ),
               ],
             ),

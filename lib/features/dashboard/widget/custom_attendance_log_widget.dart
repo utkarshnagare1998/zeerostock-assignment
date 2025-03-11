@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:get/get.dart';
+import 'package:office_book_app/utils/constants/app_strings.dart';
 import 'package:office_book_app/utils/extension/sized_box_extension.dart';
 
 import '../../../utils/constants/app_colors.dart';
@@ -42,7 +43,7 @@ class CustomAttendanceLogWidget extends StatelessWidget {
                 child: SvgPicture.asset(AppImages.coreArrowLeft)),
             10.width,
             Text(
-              "ATTENDANCE LOG",
+              AppStrings.attendanceLogText,
               style: AppTextStyle.mediumNormalText.copyWith(
                   color: AppColors.white,
                   fontSize: 15,
@@ -59,7 +60,7 @@ class CustomAttendanceLogWidget extends StatelessWidget {
                 );
               },
               child: Text(
-                "Regularize ?",
+                 AppStrings.regularizeText,
                 style: AppTextStyle.mediumNormalText.copyWith(
                     color: AppColors.parentBgColor,
                     fontSize: 15,
@@ -91,17 +92,17 @@ class CustomAttendanceLogWidget extends StatelessWidget {
           child: Row(
             children: [
               CustomTimeTrackerWidget(
-                title: "In time",
+                title:  AppStrings.lnTimeText,
                 time: inTime,
               ),
               20.width,
               CustomTimeTrackerWidget(
-                title: "Out time",
+                title:  AppStrings.historyText,
                 time: outTime,
               ),
               20.width,
               CustomTimeTrackerWidget(
-                title: "Total Time",
+                title:  AppStrings.totalTimeText,
                 time: totalTime,
               ),
             ],
@@ -109,7 +110,7 @@ class CustomAttendanceLogWidget extends StatelessWidget {
         ),
         40.height,
         Text(
-          "HISTORY",
+          AppStrings.historyText,
           style: AppTextStyle.mediumNormalText.copyWith(
               color: AppColors.white,
               fontSize: 15,

@@ -4,6 +4,8 @@ import 'package:get/get.dart';
 import 'package:office_book_app/features/bottom_nav_bar/bottom_nav_bar_static.dart';
 import 'package:office_book_app/features/login/controller/login_controller.dart';
 import 'package:office_book_app/utils/constants/app_images.dart';
+import 'package:office_book_app/utils/constants/app_strings.dart';
+import 'package:office_book_app/utils/constants/button_strings.dart';
 import 'package:office_book_app/utils/extension/sized_box_extension.dart';
 import 'package:office_book_app/utils/widgets/header_widget.dart';
 
@@ -44,7 +46,7 @@ class LoginScreen extends StatelessWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            "Login",
+                            AppStrings.loginText,
                             style: AppTextStyle.mediumNormalText.copyWith(
                               color: AppColors.whiteColor,
                               fontSize: 27,
@@ -52,7 +54,7 @@ class LoginScreen extends StatelessWidget {
                             ),
                           ),
                           Text(
-                            "Authenticate yourself with your phone number",
+                            AppStrings.authenticateYourselfText,
                             style: AppTextStyle.mediumNormalText.copyWith(
                               color: AppColors.textGreyColor,
                               fontSize: 15,
@@ -67,7 +69,7 @@ class LoginScreen extends StatelessWidget {
                             id: loginController.phoneValidationKey,
                             builder: (controller) {
                               return CustomTextField(
-                                hintText: "Enter your phone number",
+                                hintText: AppStrings.enterNumberText,
                                 controller:
                                     controller.phoneNumberEditingController,
                                 focusNode:
@@ -114,7 +116,8 @@ class LoginScreen extends StatelessWidget {
                                       builder: (controller) {
                                         return CustomTextField(
                                           keyboardType: TextInputType.phone,
-                                          hintText: "Enter Password",
+                                          hintText:
+                                              AppStrings.enterPasswordText,
                                           controller: controller
                                               .passwordTextEditingController,
                                           focusNode:
@@ -162,7 +165,7 @@ class LoginScreen extends StatelessWidget {
                                       mainAxisAlignment: MainAxisAlignment.end,
                                       children: [
                                         PrimaryElevatedButton(
-                                          label: "Log In",
+                                          label: ButtonStrings.loginBtnText,
                                           fontSize: 15,
                                           buttonColor: AppColors.parentBgColor,
                                           iconPath: AppImages.coreArrowRight,
@@ -187,7 +190,7 @@ class LoginScreen extends StatelessWidget {
                 const Padding(
                   padding: EdgeInsets.only(left: 20, bottom: 20),
                   child: BottomNavBarStatic(
-                    titleText: "Login screen ...",
+                    titleText: AppStrings.loginScreenText,
                   ),
                 ),
               ],
