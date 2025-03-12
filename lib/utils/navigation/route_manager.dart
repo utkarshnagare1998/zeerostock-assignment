@@ -53,7 +53,7 @@ class AppRouter {
   // Define routes
   static final GoRouter router = GoRouter(
     navigatorKey: LocalStorageKeyStrings.appNavKey,
-    initialLocation: leaveRequest,
+    initialLocation: defaultLocation,
     routes: [
       GoRoute(
         path: defaultLocation,
@@ -97,15 +97,6 @@ class AppRouter {
           return hcCustomTransitionPage(const LoginScreen());
         },
       ),
-      // GoRoute(
-      //   path: leaveRequest,
-      //   pageBuilder: (context, state) {
-      //     // Get.lazyPut<LeaveRequestController>(
-      //     //   () => LeaveRequestController(),
-      //     // );
-      //     return hcCustomTransitionPage(const LeaveRequestScreen());
-      //   },
-      // ),
       GoRoute(
         path: group,
         pageBuilder: (context, state) {

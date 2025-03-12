@@ -53,9 +53,9 @@ class LeaveRequest extends StatelessWidget {
                         toDate: "12/05/2025",
                         reason: "My bike was punctured so I was late.",
                         showApprovalButtons:
-                            index % 2 == 0, // Show buttons on alternate items
+                            index % 2 == 0, 
                         isApproved:
-                            index % 2 != 0, // Mark approved on alternate items
+                            index % 2 != 0, 
                       );
                     },
                   ),
