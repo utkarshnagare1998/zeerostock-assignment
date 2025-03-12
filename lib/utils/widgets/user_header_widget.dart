@@ -39,21 +39,32 @@ class UserHeaderWidget extends StatelessWidget {
               _buildProfileImage(),
             ],
           ),
-          Text(
-            "Team Leader",
-            style: AppTextStyle.mediumNormalText.copyWith(
-                color: AppColors.whiteColor,
-                fontSize: 14,
-                fontWeight: FontWeight.bold),
+          Row(
+            children: [
+              Text(
+                "Team Leader,",
+                style: AppTextStyle.mediumNormalText.copyWith(
+                  color: AppColors.whiteColor,
+                  fontSize: 16,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+              5.width,
+              Expanded(
+                child: Text(
+                  " Bhanudas Dere English Medium SchoolBhanudas Dere English Medium School",
+                  style: AppTextStyle.mediumNormalText.copyWith(
+                    color: AppColors.black,
+                    fontSize: 16,
+                    fontWeight: FontWeight.w800,
+                  ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+            ],
           ),
           3.height,
-          Text(
-            "Bhanudas Dere English Medium School",
-            style: AppTextStyle.mediumNormalText.copyWith(
-                color: AppColors.black,
-                fontSize: 16,
-                fontWeight: FontWeight.w800),
-          ),
         ],
       ),
     );
