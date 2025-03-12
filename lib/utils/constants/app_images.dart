@@ -6,6 +6,7 @@ static const String googleimage="assets/images/googleimage.png";
 static const String backgroundimage="assets/images/bg.svg";
 static const String simplifyicon="assets/images/simplify-icon.svg";
 static const String manimage="assets/images/Group 1010109776.svg";
+static const String backgroundStyleImage="assets/images/background_style_image.svg";
 
   static const List<String>  bottomNavIconPaths = [
     "assets/images/Icon feather-calendar.svg",

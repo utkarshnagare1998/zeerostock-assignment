@@ -20,6 +20,8 @@ import '../../features/group/view/group_screen.dart';
 import '../../features/leave/controller/leave_controller.dart';
 import '../../features/leave/view/leave_screen.dart';
 import '../../features/leave/widget/apply_leave_widget.dart';
+import '../../features/leave_request/controller/leave_request_controller.dart';
+import '../../features/leave_request/view/leave_request_screen.dart';
 import '../../features/login/controller/login_controller.dart';
 import '../../features/login/view/login_screen.dart';
 import '../../features/scanner/controller/scanner_controller.dart';
@@ -47,6 +49,7 @@ class AppRouter {
   static const String leaveApplyScreen = '/leave-apply-screen';
   static const String regularizationRequestScreen ='/regularization-request-screen';
   static const String visitorAddScreen='/visitor-add-screen';
+  static const String leaveRequest='/leave-request';
   // Define routes
   static final GoRouter router = GoRouter(
     navigatorKey: LocalStorageKeyStrings.appNavKey,
@@ -125,6 +128,15 @@ class AppRouter {
             () => LeaveController(),
           );
           return hcCustomTransitionPage(const LeaveScreen());
+        },
+      ),
+      GoRoute(
+        path: leaveRequest,
+        pageBuilder: (context, state) {
+          // Get.lazyPut<LeaveController>(
+          //   () => LeaveController(),
+          // );
+          return hcCustomTransitionPage(const LeaveRequest());
         },
       ),
       GoRoute(

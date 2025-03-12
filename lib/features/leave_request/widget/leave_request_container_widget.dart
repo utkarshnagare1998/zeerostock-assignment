@@ -1,0 +1,176 @@
+import 'package:flutter/material.dart';
+import 'package:office_book_app/utils/constants/app_colors.dart';
+import 'package:office_book_app/utils/extension/sized_box_extension.dart';
+import 'package:office_book_app/utils/themes/app_text_style.dart';
+
+class LeaveRequestContainerWidget extends StatelessWidget {
+  final String name;
+  final String leaveType;
+  final String fromDate;
+  final String toDate;
+  final String reason;
+  final bool showApprovalButtons;
+  final bool isApproved;
+  final VoidCallback? onApprove;
+  final VoidCallback? onReject;
+
+
+  const LeaveRequestContainerWidget({
+    Key? key,
+    required this.name,
+    required this.leaveType,
+    required this.fromDate,
+    required this.toDate,
+    required this.reason,
+     this.onApprove,
+    this.onReject,
+    this.showApprovalButtons = true,
+    this.isApproved = false,
+  }) : super(key: key);
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+  margin: EdgeInsets.symmetric(vertical: 5),
+      padding: const EdgeInsets.all(10),
+      decoration: BoxDecoration(
+        color: AppColors.bottomBarBackColor,
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    name,
+                    style:  AppTextStyle.largeHeader.copyWith(
+                      color: Colors.white,
+                      fontSize: 16,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  10.height,
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                       Text(
+                        "From Date",
+                        style: AppTextStyle.largeHeader.copyWith(color:AppColors.textGreyColor, fontSize:13),
+                      ),
+                      Text(
+                        fromDate,
+                        style:  AppTextStyle.largeHeader.copyWith(
+                            color: AppColors.parentBgColor, fontWeight: FontWeight.bold,fontSize: 14),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+              Column(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Container(
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                    decoration: BoxDecoration(
+                      color: AppColors.regularizationPendingColor,
+                      borderRadius: BorderRadius.circular(5),
+                    ),
+                    child: Text(
+                      leaveType,
+                      style: AppTextStyle.largeHeader.copyWith(color: AppColors.orangeColor,fontSize: 14),
+                    ),
+                  ),
+                  10.height,
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                       Text(
+                        "To Date",
+                        style: AppTextStyle.largeHeader.copyWith(color:AppColors.textGreyColor,fontSize: 13),
+                      ),
+                      Text(
+                        toDate,
+                        style:  AppTextStyle.largeHeader.copyWith(
+                            color: AppColors.parentBgColor, fontWeight: FontWeight.bold,fontSize: 14),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+              10.width,
+              if (showApprovalButtons)
+                Expanded(
+                  flex: 2,
+                  child: Column(
+                    children: [
+                      _actionButton("Reject", AppColors.buttonBackgroundColor, AppColors.redColorDark, onReject,),
+                      10.height,
+                      _actionButton("Approve", AppColors.buttonBackgroundColor, AppColors.parentBgColor,onApprove),
+                    ],
+                  ),
+                )
+              else
+                Column(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    MaterialButton(
+                      color: AppColors.parentBgColor,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(5),
+                      ),
+                      onPressed: () {},
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(
+                             vertical: 5),
+                        child:Text("Approved",
+                                style: AppTextStyle.largeHeader.copyWith(color: Colors.white,fontSize: 14)),
+                      ),
+                    ),
+                    47.height,
+                  ],
+                ),
+            ],
+          ),
+         16.width,
+           Text(
+            "Reason",
+            style: AppTextStyle.largeHeader.copyWith(color:AppColors.textGreyColor,fontSize: 13),
+          ),
+          Text(
+            reason,
+            style: AppTextStyle.largeHeader.copyWith(color: Colors.white,fontSize: 16),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _actionButton(String text, Color color,Color buttonTextColor, VoidCallback? onPressed) {
+    return SizedBox(
+   
+      child: ElevatedButton(
+        onPressed: onPressed,
+        style: ElevatedButton.styleFrom(
+          backgroundColor: color,
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+        ),
+        child: Row(
+          children: [
+            Text(text,
+                style: AppTextStyle.mediumNormalText
+                    .copyWith(color:buttonTextColor, fontWeight: FontWeight.bold)),
+            5.width,
+            Icon(Icons.arrow_forward, color: buttonTextColor, size: 16),
+          ],
+        ),
+      ),
+    );
+  }
+}
