@@ -123,8 +123,10 @@ class LoginScreen extends StatelessWidget {
                                           focusNode:
                                               controller.passwordFocusNode,
                                           isPassword: true,
-                                          suffixIconPath:
-                                              AppImages.coreArrowRight,
+                                          obscureText: controller
+                                              .isObscure,   
+                                          toggleObscureText: controller
+                                              .togglePasswordVisibility,
                                           cursorColor: Colors.green,
                                           inputFormatters: [
                                             LengthLimitingTextInputFormatter(6),
