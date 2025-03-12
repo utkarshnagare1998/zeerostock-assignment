@@ -56,7 +56,7 @@ class AppRouter {
   // Define routes
   static final GoRouter router = GoRouter(
     navigatorKey: LocalStorageKeyStrings.appNavKey,
-    initialLocation: defaultLocation,
+    initialLocation: visitorAddScreen,
     routes: [
       GoRoute(
         path: defaultLocation,
@@ -70,8 +70,8 @@ class AppRouter {
           if (isLogin) {
             Get.lazyPut<DashboardController>(
               () => DashboardController(),
-            );    
-            Get.lazyPut<AttendanceRegularizationController>( 
+            );
+            Get.lazyPut<AttendanceRegularizationController>(
               () => AttendanceRegularizationController(),
             );
             Get.lazyPut<CalendarController>(
@@ -204,12 +204,12 @@ class AppRouter {
           );
         },
       ),
-       GoRoute(
+      GoRoute(
         path: visitorAddScreen,
         pageBuilder: (context, state) {
           Get.lazyPut<NewVisitorController>(() => NewVisitorController());
           return hcCustomTransitionPage(
-             NewVisitorScreen(),
+            NewVisitorScreen(),
           );
         },
       ),
