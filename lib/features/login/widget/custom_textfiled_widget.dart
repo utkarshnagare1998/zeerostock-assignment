@@ -54,7 +54,8 @@ class CustomTextField extends StatelessWidget {
           cursorColor: cursorColor,
           keyboardType: keyboardType,
           style: AppTextStyle.mediumNormalText.copyWith(
-            color: AppColors.textGreyColor,
+            color: AppColors.white,
+            fontWeight: FontWeight.bold,
             fontSize: 15,
           ),
           focusNode: focusNode,

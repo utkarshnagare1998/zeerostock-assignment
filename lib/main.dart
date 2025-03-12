@@ -39,8 +39,8 @@ Future<void> main() async {
   // Set system UI overlay style to transparent
   SystemChrome.setSystemUIOverlayStyle(
     const SystemUiOverlayStyle(
-      systemNavigationBarColor: Colors.transparent,
-      systemNavigationBarDividerColor: Colors.transparent,
+      systemNavigationBarColor: AppColors.backgroundColor,
+      systemNavigationBarDividerColor: AppColors.transparent,
     ),
   );
 
@@ -83,7 +83,7 @@ class _MyAppState extends State<MyApp> {
 
   @override
   void initState() {
-    // subscribe();
+    subscribe();
     super.initState();
     // Initialize notification service only if not already initialized
     _notificationService.initialize(context);
@@ -131,10 +131,10 @@ class _MyAppState extends State<MyApp> {
     );
   }
 
-  // void subscribe() {
-  //   _notificationService.messaging.subscribeToTopic('all');
-  //   debugPrint("Subscribe to all topic");
-  // }
+  void subscribe() {
+    _notificationService.messaging.subscribeToTopic('all');
+    debugPrint("Subscribe to all topic");
+  }
 }
 
 // Property to track if custom sound is playing
@@ -179,7 +179,7 @@ Future<void> playCustomSoundForVisitor() async {
 void stopCustomSound() {
   if (isCustomSoundPlaying) {
     _audioPlayer.stop();
-    Vibration.cancel(); 
+    Vibration.cancel();
     _soundTimer?.cancel();
     _soundTimer = null;
     isCustomSoundPlaying = false;

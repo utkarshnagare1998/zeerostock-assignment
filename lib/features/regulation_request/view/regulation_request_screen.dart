@@ -3,6 +3,7 @@ import 'package:office_book_app/utils/extension/sized_box_extension.dart';
 import 'package:office_book_app/utils/widgets/hc_normal_appbar_widget.dart';
 import '../../../utils/constants/app_colors.dart';
 import '../../../utils/constants/app_images.dart';
+import '../../../utils/themes/app_text_style.dart';
 import '../../../utils/widgets/backgourn_image_widget.dart';
 import '../widget/regulation_widget.dart';
 
@@ -31,19 +32,27 @@ class RegulationRequestScreen extends StatelessWidget {
               children: [
                 HcNormalAppbarWidget(title: 'Regularization'),
                 20.height,
+                Text(
+                  "REQUESTS",
+                  style: AppTextStyle.mediumHeader.copyWith(
+                    fontSize: 15,
+                    color: AppColors.white,
+                  ),
+                ),
+                const Divider(
+                  color:AppColors.white,
+                  thickness: 1,
+                ),
                 Expanded(
                   child: ListView.builder(
-                    physics: const BouncingScrollPhysics(), // Bouncing effect
-                    itemCount: 10, // Showing 10 items
+                    physics: const BouncingScrollPhysics(),
+                    itemCount: 10,
                     itemBuilder: (context, index) {
                       return Padding(
-                        padding: const EdgeInsets.only(
-                            bottom: 15.0), // Space between items
+                        padding: const EdgeInsets.only(bottom: 15.0),
                         child: RegulationWidget(
                           employeeName: "Abhay Roham",
-                          status: index % 2 == 0
-                              ? "Pending"
-                              : "Approve", // Alternating status
+                          status: index % 2 == 0 ? "Pending" : "Approve",
                           date: "12/03/2025",
                           inTime: "10:10",
                           outTime: "10:30",

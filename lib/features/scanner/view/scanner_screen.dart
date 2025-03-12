@@ -7,7 +7,7 @@ import 'package:get/get.dart';
 import 'package:office_book_app/features/bottom_nav_bar/bottom_nav_bar_static.dart';
 import 'package:office_book_app/utils/extension/sized_box_extension.dart';
 import 'package:office_book_app/utils/themes/app_text_style.dart';
-import 'package:office_book_app/utils/widgets/hc_app_bar_widget.dart';
+import 'package:office_book_app/utils/widgets/hc_normal_appbar_widget.dart';
 
 import '../../../utils/constants/app_colors.dart';
 import '../../../utils/constants/app_images.dart';
@@ -38,7 +38,7 @@ class ScannerScreen extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.center,
               children: [
                 20.height,
-                HcAppBarWidget(),
+                HcNormalAppbarWidget(title: 'Visitor Screen',),
                 const Spacer(),
                 SingleChildScrollView(
                   child: Column(

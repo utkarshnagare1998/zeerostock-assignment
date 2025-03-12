@@ -66,7 +66,7 @@ class ScannerDataShowScreen extends StatelessWidget {
                           "SEEMA PUROHIT",
                           style: AppTextStyle.largeHeader.copyWith(
                               fontSize: 43,
-                              color: AppColors.black,
+                              color: AppColors.white,
                               fontWeight: FontWeight.w900),
                         ),
                         10.height,
@@ -74,7 +74,7 @@ class ScannerDataShowScreen extends StatelessWidget {
                           "MANAGER",
                           style: AppTextStyle.largeHeader.copyWith(
                               fontSize: 16,
-                              color: AppColors.black,
+                              color: AppColors.white,
                               fontWeight: FontWeight.w500),
                         ),
                         40.height,

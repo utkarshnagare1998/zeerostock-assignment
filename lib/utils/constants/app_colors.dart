@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 class AppColors {
-    static const Color transparent = Colors.transparent;
+  static const Color transparent = Colors.transparent;
   static const Color black = Color(0XFF000000);
   static const Color hintTextColor = Color(0XFFBFBFBF);
   static const Color white = Colors.white;
@@ -65,9 +65,9 @@ class AppColors {
   static const Color bottomBarBackColor = Color(0xff353845);
   static const Color cardBackgroundColor = Color(0xff363843);
   static const Color backgroundColor = Color(0xFF2B2D38);
-  static const Color outButtonColor=Color(0xffFFAF5F);
+  static const Color outButtonColor = Color(0xffFFAF5F);
 
-  // calendar color 
+  // calendar color
   static const Color presentColor = Color(0xFFc6e1c6);
   static const Color absentColor = Color(0xFFeba3a3);
   static const Color pendingColor = Color(0xFFf8dda7);
@@ -82,10 +82,9 @@ class AppColors {
   static const Color priorityMedium = Color(0xff7A44F5);
   static const Color priorityLow = Color(0xffE7F544);
   static const Color yellowColors = Color.fromARGB(255, 250, 246, 0);
-  static const Color drawerBgColor=Color(0xff5C7113);
+  static const Color drawerBgColor = Color(0xff5C7113);
 
-
-  // status color 
- static const Color regularizationPendingColor=Color(0xffFFDC8E);
-
+  // status color
+  static const Color regularizationPendingColor = Color(0xffFFDC8E);
+  static const Color divideColor = Color(0XFF484848);
 }

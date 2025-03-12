@@ -30,9 +30,9 @@ class BottomNavBarController extends GetxController {
       case 2:
         LocalStorageKeyStrings.appNavKey.currentContext?.go(AppRouter.leave);
       case 3:
-        LocalStorageKeyStrings.appNavKey.currentContext?.go(AppRouter.leave);
-      default:
         LocalStorageKeyStrings.appNavKey.currentContext?.go(AppRouter.taskScreen);
+      default:
+        LocalStorageKeyStrings.appNavKey.currentContext?.go(AppRouter.dashboardScreen);
     }
   }
 }

@@ -16,12 +16,7 @@ class CustomDrawer extends StatelessWidget {
   Widget build(BuildContext context) {
     return Drawer(
       width: MediaQuery.of(context).size.width * 0.7,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.only(
-          topRight: Radius.circular(30),
-          bottomRight: Radius.circular(30),
-        ),
-      ),
+      shape: const RoundedRectangleBorder(),
       child: Container(
         color: AppColors.drawerBgColor,
         padding: const EdgeInsets.symmetric(vertical: 40, horizontal: 20),
@@ -55,11 +50,31 @@ class CustomDrawer extends StatelessWidget {
                   LocalStorageKeyStrings.appNavKey.currentContext
                       ?.push(AppRouter.scannerScreen);
                 }),
-            _drawerItem(title: "Profile", onTap: () {}),
-            _drawerItem(title: "Leave Application", onTap: () {}),
-            _drawerItem(title: "Regularization", onTap: () {
-             LocalStorageKeyStrings.appNavKey.currentContext?.push(AppRouter.regularizationRequestScreen);
-            }),
+            _drawerItem(
+                title: "Profile",
+                onTap: () {
+                  LocalStorageKeyStrings.appNavKey.currentContext
+                      ?.push(AppRouter.profileScreen);
+                }),
+            _drawerItem(
+                title: "Leave Application",
+                onTap: () {
+                  LocalStorageKeyStrings.appNavKey.currentContext
+                      ?.push(AppRouter.leaveRequest);
+                }),
+            _drawerItem(
+                title: "Regularization",
+                onTap: () {
+                  LocalStorageKeyStrings.appNavKey.currentContext
+                      ?.push(AppRouter.regularizationRequestScreen);
+                }),
+            _drawerItem(
+                title: "Visitor",
+                onTap: () {
+                  LocalStorageKeyStrings.appNavKey.currentContext
+                      ?.push(AppRouter.visitorAddScreen);
+                }),
+
             Spacer(),
             _drawerItem(
                 title: "Log Out",

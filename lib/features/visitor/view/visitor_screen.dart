@@ -55,9 +55,8 @@ class VisitorScreen extends StatelessWidget {
                                 ),
                               ),
                               InkWell(
-                                onTap: (){
-                                  LocalStorageKeyStrings.appNavKey?.currentContext?.push(AppRouter.visitorAddScreen);                                },
-                                child: Icon(Icons.calendar_month)),
+                                onTap: (){},
+                                child: Icon(Icons.calendar_month,color: AppColors.white,)),
                             ],
                           ),
                           10.height,

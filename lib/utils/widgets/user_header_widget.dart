@@ -1,10 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
+import 'package:office_book_app/utils/constants/local_storage_key_strings.dart';
 import 'package:office_book_app/utils/extension/sized_box_extension.dart';
 
 import '../constants/app_colors.dart';
 import '../constants/app_images.dart';
+import '../navigation/route_manager.dart';
 import '../themes/app_text_style.dart';
+import 'package:go_router/go_router.dart';
 
 class UserHeaderWidget extends StatelessWidget {
   final GlobalKey<ScaffoldState> scaffoldKey;
@@ -39,21 +42,32 @@ class UserHeaderWidget extends StatelessWidget {
               _buildProfileImage(),
             ],
           ),
-          Text(
-            "Team Leader",
-            style: AppTextStyle.mediumNormalText.copyWith(
-                color: AppColors.whiteColor,
-                fontSize: 14,
-                fontWeight: FontWeight.bold),
+          Row(
+            children: [
+              Text(
+                "Team Leader,",
+                style: AppTextStyle.mediumNormalText.copyWith(
+                  color: AppColors.whiteColor,
+                  fontSize: 16,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+              5.width,
+              Expanded(
+                child: Text(
+                  " Bhanudas Dere English Medium SchoolBhanudas Dere English Medium School",
+                  style: AppTextStyle.mediumNormalText.copyWith(
+                    color: AppColors.black,
+                    fontSize: 16,
+                    fontWeight: FontWeight.w800,
+                  ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+            ],
           ),
           3.height,
-          Text(
-            "Bhanudas Dere English Medium School",
-            style: AppTextStyle.mediumNormalText.copyWith(
-                color: AppColors.black,
-                fontSize: 16,
-                fontWeight: FontWeight.w800),
-          ),
         ],
       ),
     );
@@ -73,15 +87,20 @@ class UserHeaderWidget extends StatelessWidget {
 
   /// Creates a circular profile image
   Widget _buildProfileImage() {
-    return Container(
-      height: 28,
-      width: 28,
-      decoration: const BoxDecoration(
-        shape: BoxShape.circle,
-        image: DecorationImage(
-          image: NetworkImage(
-              "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSAzBE_P3rPclK8gJnC-y1Mq7kNOvyL8yUHlg&s"),
-          fit: BoxFit.cover,
+    return InkWell(
+      onTap: (){
+        LocalStorageKeyStrings.appNavKey.currentContext?.push(AppRouter.profileScreen);
+      },
+      child: Container(
+        height: 28,
+        width: 28,
+        decoration: const BoxDecoration(
+          shape: BoxShape.circle,
+          image: DecorationImage(
+            image: NetworkImage(
+                "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSAzBE_P3rPclK8gJnC-y1Mq7kNOvyL8yUHlg&s"),
+            fit: BoxFit.cover,
+          ),
         ),
       ),
     );
