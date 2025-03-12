@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:office_book_app/features/visitor/widget/custome_dropdown.dart';
 import 'package:office_book_app/utils/constants/app_strings.dart';
@@ -40,65 +41,70 @@ class NewVisitorScreen extends StatelessWidget {
                 Expanded(
                   child: SingleChildScrollView(
                     physics: const BouncingScrollPhysics(),
-                    child: Padding(
-                      padding: const EdgeInsets.all(20.0),
-                      child: Form(
-                        key: controller.formKey,
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              "New Visitor",
-                              style: AppTextStyle.largeHeader.copyWith(
-                                  color: AppColors.white, fontSize: 25),
-                            ),
-                            _buildNameField(),
-                            10.height,
-                            _buildDesignationField(),
-                            10.height,
-                            _buildReasonField(),
-                            10.height,
-                            _buildPhoneField(),
-                            10.height,
-                            _buildEmailField(),
-                            15.height,
-                            CustomDropdown(
-                              id: controller.visitorTypeId,
-                              hint: "Whom to Meet",
-                              items: controller.peopleToMeet,
-                              onChanged: (value) {
-                                controller.selectVisitorType(value);
-                              },
-                              controller: controller,
-                            ),
-                            10.height,
-                            20.height,
-                            Row(
-                              children: [
-                                const Icon(
-                                  Icons.access_time_filled_rounded,
-                                  color: AppColors.white,
-                                ),
-                                10.width,
-                                Text(
-                                  "Waiting For Approval",
-                                  style: AppTextStyle.largeNormalText
-                                      .copyWith(color: AppColors.white),
-                                )
-                              ],
-                            ),
-                            20.height,
-                            _buildApprovalStatus(),
-                            20.height,
-                            _buildActionButtons(),
-                            10.height,
-                            _buildActionButtons1(),
-                          ],
-                        ),
+                    child: Form(
+                      key: controller.formKey,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            "New Visitor",
+                            style: AppTextStyle.largeHeader
+                                .copyWith(color: AppColors.white, fontSize: 25),
+                          ),
+                          _buildNameField(),
+                          10.height,
+                          _buildDesignationField(),
+                          10.height,
+                          _buildReasonField(),
+                          10.height,
+                          _buildPhoneField(),
+                          10.height,
+                          _buildEmailField(),
+                          15.height,
+                          CustomDropdown(
+                            id: controller.visitorTypeId,
+                            hint: "Whom to Meet",
+                            items: controller.peopleToMeet,
+                            onChanged: (value) {
+                              controller.selectVisitorType(value);
+                            },
+                            controller: controller,
+                          ),
+                          10.height,
+                          20.height,
+                          Row(
+                            children: [
+                              const Icon(
+                                Icons.access_time_filled_rounded,
+                                color: AppColors.white,
+                              ),
+                              10.width,
+                              Text(
+                                "Waiting For Approval",
+                                style: AppTextStyle.largeNormalText
+                                    .copyWith(color: AppColors.white),
+                              )
+                            ],
+                          ),
+                        ],
                       ),
                     ),
                   ),
                 ),
+                // Spacer to push the buttons to the bottom
+                // const Spacer(),
+                Row(
+                  children: [
+                    Expanded(child: _buildActionButtons()),
+                  ],
+                ),
+                20.height,
+                Row(
+                  children: [
+                    Expanded(child: _buildActionButtons1()),
+                  ],
+                ),
+                20.height,
               ],
             ),
           ),
@@ -146,7 +152,10 @@ class NewVisitorScreen extends StatelessWidget {
                 children: [
                   InkWell(
                     onTap: controller.retakeImage,
-                    child: const Text(AppStrings.retakeText),
+                    child: Text(
+                      AppStrings.retakeText,
+                      style: AppTextStyle.mediumHeader,
+                    ),
                   ),
                   20.width,
                 ],
@@ -172,11 +181,14 @@ class NewVisitorScreen extends StatelessWidget {
                       ],
                     ),
                   )
-                : Image.file(
-                    controller.visitorImage!,
-                    width: 200,
-                    height: 200,
-                    fit: BoxFit.cover,
+                : ClipRRect(
+                    borderRadius: BorderRadius.circular(20),
+                    child: Image.file(
+                      controller.visitorImage!,
+                      width: 150,
+                      height: 150,
+                      fit: BoxFit.cover,
+                    ),
                   ),
           ],
         );
@@ -190,6 +202,10 @@ class NewVisitorScreen extends StatelessWidget {
       controller: controller.phoneController,
       keyboardType: TextInputType.phone,
       validator: controller.validatePhone,
+      inputFormatters: [
+        LengthLimitingTextInputFormatter(10),
+        FilteringTextInputFormatter.digitsOnly
+      ],
       autovalidateMode: AutovalidateMode.onUserInteraction,
     );
   }
@@ -256,6 +272,7 @@ class NewVisitorScreen extends StatelessWidget {
       buttonColor: AppColors.whiteLight,
       iconPath: AppImages.coreArrowRight,
       label: AppStrings.requestApproval,
+      fontSize: 16,
       onPressed: controller.requestApproval,
     );
   }
@@ -267,6 +284,7 @@ class NewVisitorScreen extends StatelessWidget {
       buttonColor: AppColors.parentBgColor,
       iconPath: AppImages.coreArrowRight,
       label: AppStrings.getPassAndAllow,
+      fontSize: 16,
       onPressed: controller.generateGatePass,
     );
   }

@@ -69,7 +69,7 @@ class AppStrings {
   static const String requestApproved = "Request Approved";
   static const String requestDenied = "Request Denied";
   static const String requestApproval = "Request Approval";
-  static const String getPassAndAllow = "Get Pass And Allow";
+  static const String getPassAndAllow = "Get Pass & Allow";
   static const String success = 'Success';
   static const String gatePassGenerated = 'Gate pass generated successfully';
   static const String rightsReserved = 'All rights reserved @ baap company';
