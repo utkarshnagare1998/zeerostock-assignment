@@ -1,9 +1,12 @@
+// ignore_for_file: no_leading_underscores_for_local_identifiers
+
 import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:image_picker/image_picker.dart';
-import 'package:office_book_app/utils/constants/app_strings.dart';
-import 'package:office_book_app/utils/constants/app_colors.dart';
+
+import '../../../utils/constants/app_colors.dart';
+import '../../../utils/constants/app_strings.dart';
 
 class NewVisitorController extends GetxController {
   final formKey = GlobalKey<FormState>();
@@ -87,7 +90,8 @@ class NewVisitorController extends GetxController {
       isWaiting = true;
       isApproved = false;
       isDenied = false;
-      update([approvalStatusId]);
+      update([approvalStatusId],
+      );
 
       Future.delayed(const Duration(seconds: 2), () {
         isWaiting = false;
@@ -162,8 +166,9 @@ class NewVisitorController extends GetxController {
   }
 
   String? validateDesignation(String? value) {
-    if (value == null || value.trim().isEmpty)
+    if (value == null || value.trim().isEmpty) {
       return AppStrings.designationRequired;
+    }
     return null;
   }
 
@@ -174,8 +179,9 @@ class NewVisitorController extends GetxController {
 
   String? validatePhone(String? value) {
     if (value == null || value.trim().isEmpty) return AppStrings.phoneRequired;
-    if (!RegExp(r'^\d{10}$').hasMatch(value))
+    if (!RegExp(r'^\d{10}$').hasMatch(value)) {
       return AppStrings.validPhoneRequired;
+    }
     return null;
   }
 

@@ -1,17 +1,17 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:go_router/go_router.dart';
-import 'package:office_book_app/features/leave/controller/leave_controller.dart';
-import 'package:office_book_app/utils/constants/app_strings.dart';
-import 'package:office_book_app/utils/constants/button_strings.dart';
-import 'package:office_book_app/utils/constants/local_storage_key_strings.dart';
 import 'package:office_book_app/utils/extension/sized_box_extension.dart';
-import 'package:office_book_app/utils/navigation/route_manager.dart';
 
 import '../../../utils/constants/app_colors.dart';
 import '../../../utils/constants/app_images.dart';
+import '../../../utils/constants/app_strings.dart';
+import '../../../utils/constants/button_strings.dart';
+import '../../../utils/constants/local_storage_key_strings.dart';
+import '../../../utils/navigation/route_manager.dart';
 import '../../../utils/themes/app_text_style.dart';
 import '../../../utils/widgets/buttons/primary_elevated_button.dart';
+import '../controller/leave_controller.dart';
 import 'custom_leave_balance_card_widget.dart';
 import 'custom_leave_history_card_widget.dart';
 
@@ -44,6 +44,7 @@ class LeaveDashboardWidget extends StatelessWidget {
         ),
         10.height,
         SingleChildScrollView(
+          physics: const BouncingScrollPhysics(),
           scrollDirection: Axis.horizontal,
           child: Row(
             children: [
@@ -54,7 +55,10 @@ class LeaveDashboardWidget extends StatelessWidget {
                   title: "Sick Leave", used: 6, total: 6),
               10.width,
               const CustomLeaveBalanceCardWidget(
-                  title: "Special Day", used: 2, total: 2),
+                  title: "Special Leave", used: 2, total: 2),
+              10.width,
+              const CustomLeaveBalanceCardWidget(
+                  title: "Mendarity Leave", used: 2, total: 4),
             ],
           ),
         ),
@@ -85,7 +89,8 @@ class LeaveDashboardWidget extends StatelessWidget {
           children: [
             PrimaryElevatedButton(
               label: ButtonStrings.applyLeaveText,
-              onPressed: ()=> LocalStorageKeyStrings.appNavKey.currentContext?.push(AppRouter.leaveApplyScreen),
+              onPressed: () => LocalStorageKeyStrings.appNavKey.currentContext
+                  ?.push(AppRouter.leaveApplyScreen),
               buttonColor: AppColors.parentBgColor,
               showIcon: true,
               iconPath: AppImages.coreArrowRight,

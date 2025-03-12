@@ -37,8 +37,8 @@ class AttendanceRegularizationController extends GetxController {
               hourMinuteTextColor: AppColors.backgroundColor,
               dialHandColor: const Color(0xFF98BE12),
               dialBackgroundColor: Colors.grey[700],
-              dayPeriodColor: MaterialStateColor.resolveWith(
-                (states) => states.contains(MaterialState.selected)
+              dayPeriodColor: WidgetStateColor.resolveWith(
+                (states) => states.contains(WidgetState.selected)
                     ? AppColors.parentBgColor
                     : AppColors.bottomBarBackColor,
               ),

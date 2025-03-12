@@ -36,6 +36,7 @@ class TaskScreen extends StatelessWidget {
                   id: taskController.taskUiUpdateKey,
                   builder: (controller) {
                     return SingleChildScrollView(
+                      physics: const BouncingScrollPhysics(),
                       child: Padding(
                         padding: const EdgeInsets.symmetric(horizontal: 20),
                         child: Column(

@@ -17,7 +17,12 @@ class HcNormalAppbarWidget extends StatelessWidget {
       mainAxisAlignment: MainAxisAlignment.start,
       children: [
         IconButton(
-          icon: const Icon(Icons.arrow_back_ios, color: AppColors.black, size: 20,),
+          padding: EdgeInsets.zero,
+          icon: const Icon(
+            Icons.arrow_back_ios,
+            color: AppColors.black,
+            size: 20,
+          ),
           onPressed: () {
             if (LocalStorageKeyStrings.appNavKey.currentContext?.canPop() ??
                 false) {
@@ -29,7 +34,7 @@ class HcNormalAppbarWidget extends StatelessWidget {
           },
         ),
         Text(
-          title ?? "Office Book",
+          title,
           style: AppTextStyle.largeHeader.copyWith(
               color: AppColors.black,
               fontSize: 20,

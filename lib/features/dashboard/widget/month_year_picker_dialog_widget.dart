@@ -7,7 +7,7 @@ import 'package:office_book_app/utils/themes/app_text_style.dart';
 
 class MonthYearPickerDialog extends StatelessWidget {
   final DateTime initialDate;
-  final CalendarController controller = Get.put(CalendarController());
+  final CalendarController controller = Get.find<CalendarController>();
 
   MonthYearPickerDialog({
     super.key,

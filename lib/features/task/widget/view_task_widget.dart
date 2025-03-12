@@ -34,7 +34,7 @@ class ViewTaskWidget extends StatelessWidget {
             ),
             5.width,
             Text(
-             AppStrings.taskdetailsText,
+              AppStrings.taskdetailsText,
               style: AppTextStyle.regularTextStyle.copyWith(
                   fontSize: 15,
                   color: AppColors.white,
@@ -47,7 +47,7 @@ class ViewTaskWidget extends StatelessWidget {
         Divider(color: AppColors.textGreyColor),
         10.height,
         Text(
-        AppStrings.getText,
+          AppStrings.getText,
           style: AppTextStyle.mediumHeader.copyWith(
               color: AppColors.white,
               fontSize: 16,
@@ -56,7 +56,7 @@ class ViewTaskWidget extends StatelessWidget {
         10.height,
         Text(
           AppStrings.descText,
-           style: AppTextStyle.smallNormalText.copyWith(
+          style: AppTextStyle.smallNormalText.copyWith(
             color: AppColors.textGreyColor,
             fontSize: 15,
             fontWeight: FontWeight.w300,
@@ -69,14 +69,14 @@ class ViewTaskWidget extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                 AppStrings.datecardText,
+                  AppStrings.datecardText,
                   style: AppTextStyle.smallNormalText.copyWith(
                       color: AppColors.textGreyColor,
                       fontSize: 15,
                       fontWeight: FontWeight.w400),
                 ),
                 Text(
-                 AppStrings.dateText,
+                  AppStrings.dateText,
                   style: AppTextStyle.mediumHeader.copyWith(
                       color: AppColors.white,
                       fontSize: 16,
@@ -108,7 +108,7 @@ class ViewTaskWidget extends StatelessWidget {
         ),
         20.height,
         Text(
-        AppStrings.updatestatusText ,
+          AppStrings.updatestatusText,
           style: AppTextStyle.mediumHeader.copyWith(
               color: AppColors.textGreyColor,
               fontSize: 15,

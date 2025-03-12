@@ -27,7 +27,7 @@ class CustomDropdown extends StatelessWidget {
       children: [
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 0, vertical: 1),
-          decoration: BoxDecoration(
+          decoration: const BoxDecoration(
             border: Border(bottom: BorderSide(color: AppColors.lightGrey)),
           ),
           child: GetBuilder<NewVisitorController>(
@@ -35,7 +35,7 @@ class CustomDropdown extends StatelessWidget {
             builder: (controller) => DropdownButtonHideUnderline(
               child: DropdownButton<String>(
                 isExpanded: true,
-                hint: Text(hint, style: TextStyle(color: AppColors.lightGrey)),
+                hint: Text(hint, style: const TextStyle(color: AppColors.lightGrey)),
                 value: id == 'visitorType'
                     ? controller.selectedVisitorType
                     : controller.selectedManager,

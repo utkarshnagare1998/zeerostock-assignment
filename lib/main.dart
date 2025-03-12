@@ -132,7 +132,7 @@ class _MyAppState extends State<MyApp> {
   }
 
   void subscribe() {
-    _notificationService.messaging.subscribeToTopic('all');
+    _notificationService.messaging.subscribeToTopic('test');
     debugPrint("Subscribe to all topic");
   }
 }

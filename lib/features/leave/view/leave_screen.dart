@@ -30,6 +30,7 @@ class LeaveScreen extends StatelessWidget {
                 children: [
                   Expanded(
                     child: SingleChildScrollView(
+                      physics: BouncingScrollPhysics(),
                       child: Padding(
                         padding: EdgeInsets.symmetric(horizontal: 20),
                         child: Column(

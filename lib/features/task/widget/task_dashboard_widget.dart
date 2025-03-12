@@ -29,6 +29,7 @@ class TaskDashboardWidget extends StatelessWidget {
         const Divider(color: AppColors.textGreyColor),
         10.height,
         SingleChildScrollView(
+          physics: const BouncingScrollPhysics(),
           scrollDirection: Axis.horizontal,
           child: Row(
             children: [

@@ -16,7 +16,7 @@ class LeaveRequestContainerWidget extends StatelessWidget {
 
 
   const LeaveRequestContainerWidget({
-    Key? key,
+    super.key,
     required this.name,
     required this.leaveType,
     required this.fromDate,
@@ -26,12 +26,12 @@ class LeaveRequestContainerWidget extends StatelessWidget {
     this.onReject,
     this.showApprovalButtons = true,
     this.isApproved = false,
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context) {
     return Container(
-  margin: EdgeInsets.symmetric(vertical: 5),
+  margin: const EdgeInsets.symmetric(vertical: 5),
       padding: const EdgeInsets.all(10),
       decoration: BoxDecoration(
         color: AppColors.bottomBarBackColor,

@@ -1,20 +1,23 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
-import 'package:office_book_app/features/visitor/widget/custome_dropdown.dart';
-import 'package:office_book_app/utils/constants/app_strings.dart';
 import 'package:office_book_app/utils/extension/sized_box_extension.dart';
-import 'package:office_book_app/utils/widgets/buttons/primary_elevated_button.dart';
+import 'package:go_router/go_router.dart';
 import '../../../utils/constants/app_colors.dart';
 import '../../../utils/constants/app_images.dart';
+import '../../../utils/constants/app_strings.dart';
+import '../../../utils/constants/local_storage_key_strings.dart';
+import '../../../utils/navigation/route_manager.dart';
 import '../../../utils/themes/app_text_style.dart';
 import '../../../utils/widgets/backgourn_image_widget.dart';
+import '../../../utils/widgets/buttons/primary_elevated_button.dart';
 import '../../../utils/widgets/hc_normal_appbar_widget.dart';
 import '../../login/widget/custom_textfiled_widget.dart';
 import '../controller/new_visitor_controller.dart';
+import '../widget/custome_dropdown.dart';
 
 class NewVisitorScreen extends StatelessWidget {
-  final NewVisitorController controller = Get.put(NewVisitorController());
+  final NewVisitorController controller = Get.find<NewVisitorController>();
 
   NewVisitorScreen({super.key});
 
@@ -220,50 +223,7 @@ class NewVisitorScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildApprovalStatus() {
-    return GetBuilder<NewVisitorController>(
-      id: AppStrings.approvalStatusId,
-      builder: (controller) {
-        return Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            _buildStatusItem(
-              icon: Icons.check_circle,
-              color: AppColors.parentBgColor,
-              text: AppStrings.requestApproved,
-            ),
-            _buildStatusItem(
-              icon: Icons.warning,
-              color: AppColors.redColorDark,
-              text: AppStrings.requestDenied,
-            ),
-          ],
-        );
-      },
-    );
-  }
 
-  Widget _buildStatusItem({
-    required IconData icon,
-    required Color color,
-    required String text,
-  }) {
-    return Row(
-      children: [
-        PrimaryElevatedButton(
-          label:
-              controller.isDenied ? "Request Approval" : "Get Pass And Allow",
-          textColor: AppColors.white,
-          buttonColor: controller.isDenied ? null : AppColors.parentBgColor,
-          showIcon: true,
-          onPressed: controller.isDenied
-              ? controller.requestApproval
-              : controller.generateGatePass,
-          iconPath: AppImages.coreArrowRight,
-        ),
-      ],
-    );
-  }
 
   Widget _buildActionButtons() {
     return PrimaryElevatedButton(
@@ -273,7 +233,10 @@ class NewVisitorScreen extends StatelessWidget {
       iconPath: AppImages.coreArrowRight,
       label: AppStrings.requestApproval,
       fontSize: 16,
-      onPressed: controller.requestApproval,
+      onPressed: (){controller.requestApproval;
+            LocalStorageKeyStrings.appNavKey.currentContext?.go(AppRouter.leave);
+
+},
     );
   }
 

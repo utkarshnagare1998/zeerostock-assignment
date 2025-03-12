@@ -15,7 +15,7 @@ class RegulationWidget extends StatelessWidget {
   final VoidCallback? onReject;
 
   const RegulationWidget({
-    Key? key,
+    super.key,
     required this.employeeName,
     required this.status,
     required this.date,
@@ -25,7 +25,7 @@ class RegulationWidget extends StatelessWidget {
     required this.isApproved,
     this.onApprove,
     this.onReject,
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -111,7 +111,7 @@ class RegulationWidget extends StatelessWidget {
                       _actionButton("Approve", AppColors.buttonBackgroundColor, AppColors.parentBgColor,onApprove),
                     ],
                   ),
-                ) : SizedBox.shrink(),
+                ) : const SizedBox.shrink(),
             ],
           ),
           10.height,

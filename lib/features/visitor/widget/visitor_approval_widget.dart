@@ -1,8 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/svg.dart';
-import 'package:office_book_app/utils/constants/app_colors.dart';
-import 'package:office_book_app/utils/constants/app_images.dart';
 import 'package:office_book_app/utils/extension/sized_box_extension.dart';
+import '../../../utils/constants/app_colors.dart';
 import '../../../utils/themes/app_text_style.dart';
 
 class InformationContainerWidget extends StatelessWidget {
@@ -83,7 +81,7 @@ class InformationContainerWidget extends StatelessWidget {
                 children: [
                   _buildInfoRow("Phone No", phonenumbervalue),
                   _buildInfoRow("Email", emailvalue),
-                  SizedBox(),
+                  const SizedBox(),
                 ],
               ),
               10.height,
@@ -133,7 +131,7 @@ class InformationContainerWidget extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 5),
       child: Container(
-        padding: EdgeInsets.all(15),
+        padding: const EdgeInsets.all(15),
         decoration: BoxDecoration(
           color: bgColor,
           borderRadius: BorderRadius.circular(10),
@@ -144,7 +142,7 @@ class InformationContainerWidget extends StatelessWidget {
             Text(title,
                 style: AppTextStyle.veryLargeHeader
                     .copyWith(color: AppColors.white, fontSize: 16)),
-            Icon(Icons.arrow_forward, color: AppColors.white, size: 15),
+            const Icon(Icons.arrow_forward, color: AppColors.white, size: 15),
           ],
         ),
       ),

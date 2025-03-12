@@ -75,6 +75,7 @@ class CustomDrawer extends StatelessWidget {
                       ?.push(AppRouter.visitorAddScreen);
                 }),
 
+            // ignore: prefer_const_constructors
             Spacer(),
             _drawerItem(
                 title: "Log Out",

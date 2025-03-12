@@ -56,7 +56,7 @@ class VisitorScreen extends StatelessWidget {
                               ),
                               InkWell(
                                 onTap: (){},
-                                child: Icon(Icons.calendar_month,color: AppColors.white,)),
+                                child: const Icon(Icons.calendar_month,color: AppColors.white,)),
                             ],
                           ),
                           10.height,
@@ -67,11 +67,16 @@ class VisitorScreen extends StatelessWidget {
                               physics: const BouncingScrollPhysics(), // Enable scrolling
                               itemBuilder: (context, index) {
                                 final visitor = controller.visitors[index];
-                                return VisitorCard(
-                                  visitor: visitor,
-                                  onApproveToggle: () {
-                                    controller.toggleApproval(visitor.id);
+                                return InkWell(
+                                  onTap: (){
+                                    LocalStorageKeyStrings.appNavKey.currentContext?.push(AppRouter.visiterApprovelScreen);
                                   },
+                                  child: VisitorCard(
+                                    visitor: visitor,
+                                    onApproveToggle: () {
+                                      controller.toggleApproval(visitor.id);
+                                    },
+                                  ),
                                 );
                               },
                             ),
