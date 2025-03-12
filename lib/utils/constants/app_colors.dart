@@ -84,4 +84,8 @@ class AppColors {
   static const Color yellowColors = Color.fromARGB(255, 250, 246, 0);
   static const Color drawerBgColor=Color(0xff5C7113);
 
+
+  // status color 
+ static const Color regularizationPendingColor=Color(0xffFFDC8E);
+
 }

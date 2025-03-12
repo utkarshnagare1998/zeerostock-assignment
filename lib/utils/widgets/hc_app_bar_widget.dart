@@ -27,7 +27,7 @@ class HcAppBarWidget extends StatelessWidget {
             }
           },
         ),
-        const Spacer(),
+        // const Spacer(),
         Text("Office",
             style: AppTextStyle.largeHeader.copyWith(
                 color: AppColors.whiteColor,

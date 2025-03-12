@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:office_book_app/utils/constants/app_colors.dart';
 import 'package:office_book_app/utils/extension/sized_box_extension.dart';
 import 'package:office_book_app/utils/themes/app_text_style.dart';
 
@@ -10,6 +11,9 @@ class LeaveRequestContainerWidget extends StatelessWidget {
   final String reason;
   final bool showApprovalButtons;
   final bool isApproved;
+  final VoidCallback? onApprove;
+  final VoidCallback? onReject;
+
 
   const LeaveRequestContainerWidget({
     Key? key,
@@ -18,6 +22,8 @@ class LeaveRequestContainerWidget extends StatelessWidget {
     required this.fromDate,
     required this.toDate,
     required this.reason,
+     this.onApprove,
+    this.onReject,
     this.showApprovalButtons = true,
     this.isApproved = false,
   }) : super(key: key);
@@ -25,10 +31,10 @@ class LeaveRequestContainerWidget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      margin: const EdgeInsets.symmetric(vertical: 8, horizontal: 16),
+  margin: EdgeInsets.symmetric(vertical: 5),
       padding: const EdgeInsets.all(10),
       decoration: BoxDecoration(
-        color: Colors.grey[900],
+        color: AppColors.bottomBarBackColor,
         borderRadius: BorderRadius.circular(12),
       ),
       child: Column(
@@ -54,12 +60,12 @@ class LeaveRequestContainerWidget extends StatelessWidget {
                     children: [
                        Text(
                         "From Date",
-                        style: AppTextStyle.largeHeader.copyWith(color: Colors.grey, fontSize:13),
+                        style: AppTextStyle.largeHeader.copyWith(color:AppColors.textGreyColor, fontSize:13),
                       ),
                       Text(
                         fromDate,
                         style:  AppTextStyle.largeHeader.copyWith(
-                            color: Colors.green, fontWeight: FontWeight.bold,fontSize: 14),
+                            color: AppColors.parentBgColor, fontWeight: FontWeight.bold,fontSize: 14),
                       ),
                     ],
                   ),
@@ -71,14 +77,14 @@ class LeaveRequestContainerWidget extends StatelessWidget {
                 children: [
                   Container(
                     padding:
-                        const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+                        const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
                     decoration: BoxDecoration(
-                      color: Colors.amber,
+                      color: AppColors.regularizationPendingColor,
                       borderRadius: BorderRadius.circular(5),
                     ),
                     child: Text(
                       leaveType,
-                      style: AppTextStyle.largeHeader.copyWith(color: Colors.black,fontSize: 14),
+                      style: AppTextStyle.largeHeader.copyWith(color: AppColors.orangeColor,fontSize: 14),
                     ),
                   ),
                   10.height,
@@ -87,80 +93,42 @@ class LeaveRequestContainerWidget extends StatelessWidget {
                     children: [
                        Text(
                         "To Date",
-                        style: AppTextStyle.largeHeader.copyWith(color: Colors.grey,fontSize: 13),
+                        style: AppTextStyle.largeHeader.copyWith(color:AppColors.textGreyColor,fontSize: 13),
                       ),
                       Text(
                         toDate,
                         style:  AppTextStyle.largeHeader.copyWith(
-                            color: Colors.green, fontWeight: FontWeight.bold,fontSize: 14),
+                            color: AppColors.parentBgColor, fontWeight: FontWeight.bold,fontSize: 14),
                       ),
                     ],
                   ),
                 ],
               ),
+              10.width,
               if (showApprovalButtons)
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisAlignment: MainAxisAlignment.end,
-                  children: [
-                   MaterialButton(
-                      color: Colors.grey[800],
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(5),
-                      ),
-                      onPressed: () {},
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(
-                           vertical: 10),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Text("Reject",
-                                style: AppTextStyle.largeHeader.copyWith(color: Colors.white,fontSize: 14)),
-                            25.width,
-                            Icon(Icons.arrow_forward,
-                                size: 16, color: Colors.white),
-                          ],
-                        ),
-                      ),
-                    ),
-                    8.height,
-                    MaterialButton(
-                      color: Colors.grey[800],
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(5),
-                      ),
-                      onPressed: () {},
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(
-                             vertical: 10),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Text("Approve",
-                                style: AppTextStyle.largeHeader.copyWith(color: Colors.white,fontSize: 14)),
-                            15.width,
-                            Icon(Icons.arrow_forward,
-                                size: 16, color: Colors.white),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ],
+                Expanded(
+                  flex: 2,
+                  child: Column(
+                    children: [
+                      _actionButton("Reject", AppColors.buttonBackgroundColor, AppColors.redColorDark, onReject,),
+                      10.height,
+                      _actionButton("Approve", AppColors.buttonBackgroundColor, AppColors.parentBgColor,onApprove),
+                    ],
+                  ),
                 )
               else
                 Column(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     MaterialButton(
-                      color: Colors.green,
+                      color: AppColors.parentBgColor,
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(5),
                       ),
                       onPressed: () {},
                       child: Padding(
                         padding: const EdgeInsets.symmetric(
-                             vertical: 7),
+                             vertical: 5),
                         child:Text("Approved",
                                 style: AppTextStyle.largeHeader.copyWith(color: Colors.white,fontSize: 14)),
                       ),
@@ -173,13 +141,35 @@ class LeaveRequestContainerWidget extends StatelessWidget {
          16.width,
            Text(
             "Reason",
-            style: AppTextStyle.largeHeader.copyWith(color: Colors.grey,fontSize: 13),
+            style: AppTextStyle.largeHeader.copyWith(color:AppColors.textGreyColor,fontSize: 13),
           ),
           Text(
             reason,
             style: AppTextStyle.largeHeader.copyWith(color: Colors.white,fontSize: 16),
           ),
         ],
+      ),
+    );
+  }
+
+  Widget _actionButton(String text, Color color,Color buttonTextColor, VoidCallback? onPressed) {
+    return SizedBox(
+   
+      child: ElevatedButton(
+        onPressed: onPressed,
+        style: ElevatedButton.styleFrom(
+          backgroundColor: color,
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+        ),
+        child: Row(
+          children: [
+            Text(text,
+                style: AppTextStyle.mediumNormalText
+                    .copyWith(color:buttonTextColor, fontWeight: FontWeight.bold)),
+            5.width,
+            Icon(Icons.arrow_forward, color: buttonTextColor, size: 16),
+          ],
+        ),
       ),
     );
   }

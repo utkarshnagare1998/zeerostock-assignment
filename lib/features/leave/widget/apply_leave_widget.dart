@@ -21,6 +21,7 @@ class ApplyLeaveWidget extends StatelessWidget {
   Widget build(BuildContext context) {
     final LeaveController controller = Get.find<LeaveController>();
     return Scaffold(
+      backgroundColor: AppColors.backgroundColor,
       body: Stack(
         children: [
           Column(
@@ -102,8 +103,11 @@ class ApplyLeaveWidget extends StatelessWidget {
                   ),
                 ),
               ),
-              const BottomNavBarStatic(
-                titleText: "Leave Apply Screen ...",
+              Padding(
+                padding: const EdgeInsets.only(bottom: 20,left: 20),
+                child: const BottomNavBarStatic(
+                  titleText: "Leave Apply Screen ...",
+                ),
               ), // Footer fixed at the bottom
             ],
           ),
@@ -111,7 +115,7 @@ class ApplyLeaveWidget extends StatelessWidget {
             top: 40,
             left: 20,
             right: 20,
-            child: HcAppBarWidget(), // Header fixed at the top
+            child: HcAppBarWidget(),
           ),
         ],
       ),
