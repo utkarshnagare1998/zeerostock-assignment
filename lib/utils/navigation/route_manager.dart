@@ -67,8 +67,8 @@ class AppRouter {
           if (isLogin) {
             Get.lazyPut<DashboardController>(
               () => DashboardController(),
-            );
-            Get.lazyPut<AttendanceRegularizationController>(
+            );    
+            Get.lazyPut<AttendanceRegularizationController>( 
               () => AttendanceRegularizationController(),
             );
             Get.lazyPut<CalendarController>(
