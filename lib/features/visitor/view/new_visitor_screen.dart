@@ -234,9 +234,17 @@ class NewVisitorScreen extends StatelessWidget {
   }) {
     return Row(
       children: [
-        Icon(icon, color: color),
-        10.width,
-        Text(text, style: TextStyle(color: color)),
+        PrimaryElevatedButton(
+          label:
+              controller.isDenied ? "Request Approval" : "Get Pass And Allow",
+          textColor: AppColors.white,
+          buttonColor: controller.isDenied ? null : AppColors.parentBgColor,
+          showIcon: true,
+          onPressed: controller.isDenied
+              ? controller.requestApproval
+              : controller.generateGatePass,
+          iconPath: AppImages.coreArrowRight,
+        ),
       ],
     );
   }
