@@ -1,10 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:get/get.dart';
+import 'package:office_book_app/features/visitor/widget/custome_dropdown.dart';
 import 'package:office_book_app/utils/constants/app_strings.dart';
 import 'package:office_book_app/utils/extension/sized_box_extension.dart';
 import 'package:office_book_app/utils/widgets/buttons/primary_elevated_button.dart';
-import 'package:office_book_app/utils/widgets/dropdown/title_dropdown_widget.dart';
 import '../../../utils/constants/app_colors.dart';
 import '../../../utils/constants/app_images.dart';
 import '../../../utils/themes/app_text_style.dart';
@@ -14,9 +13,9 @@ import '../../login/widget/custom_textfiled_widget.dart';
 import '../controller/new_visitor_controller.dart';
 
 class NewVisitorScreen extends StatelessWidget {
-  NewVisitorScreen({super.key});
-
   final NewVisitorController controller = Get.put(NewVisitorController());
+
+  NewVisitorScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -34,22 +33,9 @@ class NewVisitorScreen extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.center,
               children: [
-                HcNormalAppbarWidget(title: "Visitor's Entry Screen"),
-                20.height,
-                InkWell(
-                  onTap: controller.pickImage,
-                  child: const Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Icon(Icons.camera_alt, color: Colors.white, size: 32),
-                      SizedBox(height: 8),
-                      Text(
-                        'Click Picture',
-                        style: TextStyle(color: Colors.white, fontSize: 12),
-                      ),
-                    ],
-                  ),
-                ),
+                10.height,
+                HcNormalAppbarWidget(title: AppStrings.visitorEntryTitle),
+                _buildHeader(),
                 10.height,
                 Expanded(
                   child: SingleChildScrollView(
@@ -61,51 +47,52 @@ class NewVisitorScreen extends StatelessWidget {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Row(
-                              children: [
-                                const Icon(Icons.arrow_back,
-                                    color: Colors.white),
-                                const SizedBox(width: 20),
-                                Text(
-                                  'NEW VISITOR',
-                                  style: AppTextStyle.mediumNormalText.copyWith(
-                                    color: Colors.white,
-                                    fontSize: 18,
-                                    fontWeight: FontWeight.bold,
-                                  ),
-                                ),
-                              ],
+                            Text(
+                              "New Visitor",
+                              style: AppTextStyle.largeHeader.copyWith(
+                                  color: AppColors.white, fontSize: 25),
                             ),
-                            const Divider(
-                              color: AppColors.divideColor,
-                            ),
-                            20.height,
                             _buildNameField(),
                             10.height,
                             _buildDesignationField(),
                             10.height,
                             _buildReasonField(),
-                            15.height,
-                            _buildWhomToMeetDropdown(),
                             10.height,
                             _buildPhoneField(),
                             10.height,
                             _buildEmailField(),
+                            15.height,
+                            CustomDropdown(
+                              id: controller.visitorTypeId,
+                              hint: "Whom to Meet",
+                              items: controller.peopleToMeet,
+                              onChanged: (value) {
+                                controller.selectVisitorType(value);
+                              },
+                              controller: controller,
+                            ),
                             10.height,
+                            20.height,
+                            Row(
+                              children: [
+                                const Icon(
+                                  Icons.access_time_filled_rounded,
+                                  color: AppColors.white,
+                                ),
+                                10.width,
+                                Text(
+                                  "Waiting For Approval",
+                                  style: AppTextStyle.largeNormalText
+                                      .copyWith(color: AppColors.white),
+                                )
+                              ],
+                            ),
+                            20.height,
                             _buildApprovalStatus(),
-                            10.height,
+                            20.height,
                             _buildActionButtons(),
                             10.height,
-                            const Center(
-                              child: Text(
-                                'All rights reserved @ baap company',
-                                style: TextStyle(
-                                  color: Colors.grey,
-                                  fontSize: 12,
-                                ),
-                              ),
-                            ),
-                            const SizedBox(height: 20),
+                            _buildActionButtons1(),
                           ],
                         ),
                       ),
@@ -131,7 +118,7 @@ class NewVisitorScreen extends StatelessWidget {
 
   Widget _buildDesignationField() {
     return CustomTextField(
-      hintText: 'Type Designation',
+      hintText: AppStrings.designationText,
       controller: controller.designationController,
       validator: controller.validateDesignation,
       autovalidateMode: AutovalidateMode.onUserInteraction,
@@ -140,30 +127,58 @@ class NewVisitorScreen extends StatelessWidget {
 
   Widget _buildReasonField() {
     return CustomTextField(
-      hintText: 'Reason for Visit',
+      hintText: AppStrings.reasonText,
       controller: controller.reasonController,
       validator: controller.validateReason,
       autovalidateMode: AutovalidateMode.onUserInteraction,
     );
   }
 
-  Widget _buildWhomToMeetDropdown() {
+  Widget _buildHeader() {
     return GetBuilder<NewVisitorController>(
-      id: controller.whomToMeetKey,
+      id: AppStrings.visitorImageId,
       builder: (controller) {
-        return TitleDropdownWidget(
-          hintTextColor: AppColors.textGreyColor,
-          items: controller.peopleToMeet,
-          selectedValue: controller.selectedPerson,
-          hintText: AppStrings.punchOutText,
-          paddingRight: 0,
-          paddingLeft: 0,
-          backgroundColor: Colors.transparent,
-          borderColor: Colors.transparent,
-          iconsData: const Icon(Icons.arrow_drop_down),
-          onChanged: (value) {
-            controller.setPerson(value.toString());
-          },
+        return Column(
+          children: [
+            if (controller.visitorImage != null)
+              Row(
+                mainAxisAlignment: MainAxisAlignment.end,
+                children: [
+                  InkWell(
+                    onTap: controller.retakeImage,
+                    child: const Text(AppStrings.retakeText),
+                  ),
+                  20.width,
+                ],
+              ),
+            10.height,
+            controller.visitorImage == null
+                ? InkWell(
+                    onTap: controller.pickImage,
+                    child: Column(
+                      children: [
+                        20.height,
+                        const Icon(Icons.camera_alt,
+                            color: Colors.white, size: 32),
+                        8.height,
+                        const Text(
+                          AppStrings.clickPicture,
+                          style: TextStyle(
+                            color: Colors.white,
+                            fontSize: 12,
+                          ),
+                        ),
+                        20.height,
+                      ],
+                    ),
+                  )
+                : Image.file(
+                    controller.visitorImage!,
+                    width: 200,
+                    height: 200,
+                    fit: BoxFit.cover,
+                  ),
+          ],
         );
       },
     );
@@ -171,21 +186,17 @@ class NewVisitorScreen extends StatelessWidget {
 
   Widget _buildPhoneField() {
     return CustomTextField(
-      hintText: 'Phone Number',
+      hintText: AppStrings.phoneText,
       controller: controller.phoneController,
       keyboardType: TextInputType.phone,
       validator: controller.validatePhone,
       autovalidateMode: AutovalidateMode.onUserInteraction,
-      inputFormatters: [
-        FilteringTextInputFormatter.digitsOnly,
-        LengthLimitingTextInputFormatter(10),
-      ],
     );
   }
 
   Widget _buildEmailField() {
     return CustomTextField(
-      hintText: 'Email',
+      hintText: AppStrings.emailText,
       controller: controller.emailController,
       keyboardType: TextInputType.emailAddress,
       validator: controller.validateEmail,
@@ -195,67 +206,60 @@ class NewVisitorScreen extends StatelessWidget {
 
   Widget _buildApprovalStatus() {
     return GetBuilder<NewVisitorController>(
-      id: 'approval_status',
+      id: AppStrings.approvalStatusId,
       builder: (controller) {
-        return Column(
+        return Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            if (controller.isWaiting)
-              Row(
-                children: [
-                  const Icon(
-                    Icons.watch_later_outlined,
-                    color: Colors.white,
-                    size: 20,
-                  ),
-                  10.width,
-                  const Text(
-                    'Waiting for Approval',
-                    style: TextStyle(color: Colors.white, fontSize: 14),
-                  ),
-                ],
-              ),
-            Row(
-              children: [
-                Icon(
-                  size: 18,
-                  controller.isApproved ? Icons.check_circle : Icons.warning,
-                  color: controller.isApproved
-                      ? AppColors.greenColor
-                      : AppColors.redColor,
-                ),
-                10.width,
-                Text(
-                  controller.isApproved ? "Request Approved" : "Request Denied",
-                  style: AppTextStyle.largeHeader.copyWith(
-                    color: controller.isApproved
-                        ? AppColors.greenColor
-                        : AppColors.redColor,
-                  ),
-                )
-              ],
+            _buildStatusItem(
+              icon: Icons.check_circle,
+              color: AppColors.parentBgColor,
+              text: AppStrings.requestApproved,
             ),
-            const SizedBox(height: 16),
+            _buildStatusItem(
+              icon: Icons.warning,
+              color: AppColors.redColorDark,
+              text: AppStrings.requestDenied,
+            ),
           ],
         );
       },
     );
   }
 
-  Widget _buildActionButtons() {
+  Widget _buildStatusItem({
+    required IconData icon,
+    required Color color,
+    required String text,
+  }) {
     return Row(
       children: [
-        PrimaryElevatedButton(
-          label:
-              controller.isDenied ? "Request Approval" : "Get Pass And Allow",
-          textColor: AppColors.white,
-          buttonColor: controller.isDenied ? null : AppColors.greenColor,
-          showIcon: true,
-          onPressed: controller.isDenied
-              ? controller.requestApproval
-              : controller.generateGatePass,
-          iconPath: AppImages.coreArrowRight,
-        ),
+        Icon(icon, color: color),
+        10.width,
+        Text(text, style: TextStyle(color: color)),
       ],
+    );
+  }
+
+  Widget _buildActionButtons() {
+    return PrimaryElevatedButton(
+      borderRadius: 10,
+      showIcon: true,
+      buttonColor: AppColors.whiteLight,
+      iconPath: AppImages.coreArrowRight,
+      label: AppStrings.requestApproval,
+      onPressed: controller.requestApproval,
+    );
+  }
+
+  Widget _buildActionButtons1() {
+    return PrimaryElevatedButton(
+      borderRadius: 10,
+      showIcon: true,
+      buttonColor: AppColors.parentBgColor,
+      iconPath: AppImages.coreArrowRight,
+      label: AppStrings.getPassAndAllow,
+      onPressed: controller.generateGatePass,
     );
   }
 }

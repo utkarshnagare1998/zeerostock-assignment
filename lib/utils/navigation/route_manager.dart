@@ -47,13 +47,14 @@ class AppRouter {
   static const String scannerScreen = '/scanner-screen';
   static const String scnnerDataShowScreen = '/scanner-data-show';
   static const String leaveApplyScreen = '/leave-apply-screen';
-  static const String regularizationRequestScreen ='/regularization-request-screen';
-  static const String visitorAddScreen='/visitor-add-screen';
-  static const String leaveRequest='/leave-request';
+  static const String regularizationRequestScreen =
+      '/regularization-request-screen';
+  static const String visitorAddScreen = '/visitor-add-screen';
+  static const String leaveRequest = '/leave-request';
   // Define routes
   static final GoRouter router = GoRouter(
     navigatorKey: LocalStorageKeyStrings.appNavKey,
-    initialLocation: defaultLocation,
+    initialLocation: visitorAddScreen,
     routes: [
       GoRoute(
         path: defaultLocation,
@@ -67,8 +68,8 @@ class AppRouter {
           if (isLogin) {
             Get.lazyPut<DashboardController>(
               () => DashboardController(),
-            );    
-            Get.lazyPut<AttendanceRegularizationController>( 
+            );
+            Get.lazyPut<AttendanceRegularizationController>(
               () => AttendanceRegularizationController(),
             );
             Get.lazyPut<CalendarController>(
@@ -192,12 +193,12 @@ class AppRouter {
           );
         },
       ),
-       GoRoute(
+      GoRoute(
         path: visitorAddScreen,
         pageBuilder: (context, state) {
           Get.lazyPut<NewVisitorController>(() => NewVisitorController());
           return hcCustomTransitionPage(
-             NewVisitorScreen(),
+            NewVisitorScreen(),
           );
         },
       ),
