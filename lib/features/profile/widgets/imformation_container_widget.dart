@@ -1,0 +1,175 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_svg/svg.dart';
+import 'package:office_book_app/utils/constants/app_colors.dart';
+import 'package:office_book_app/utils/constants/app_images.dart';
+import 'package:office_book_app/utils/extension/sized_box_extension.dart';
+import '../../../utils/themes/app_text_style.dart';
+
+class InformationContainerWidget extends StatelessWidget {
+  final String statusLabel;
+  final String phonenumbervalue;
+  final String datebirthvalue;
+  final String emailvalue;
+  final String locationvalue;
+  final String deptvalue;
+  final String empIdvalue;
+  final String managervalue;
+  final String joiningDatevalue;
+
+  const InformationContainerWidget({
+    super.key,
+    required this.phonenumbervalue,
+    required this.datebirthvalue,
+    required this.emailvalue,
+    required this.locationvalue,
+    required this.deptvalue,
+    required this.managervalue,
+    required this.joiningDatevalue,
+    required this.empIdvalue,
+    required this.statusLabel,
+  });
+
+  Widget _buildInfoRow(String label, String value) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(label,
+            style: AppTextStyle.veryLargeHeader
+                .copyWith(color: AppColors.textGreyColor, fontSize: 13)),
+        Text(value,
+            style: AppTextStyle.veryLargeHeader
+                .copyWith(color: AppColors.white, fontSize: 14)),
+      ],
+    );
+  }
+
+  Widget _buildContainer(
+      {required String title, required Widget child, Widget? trailing}) {
+    return Container(
+      padding: const EdgeInsets.all(10),
+      decoration: BoxDecoration(
+        color: AppColors.bottomBarBackColor,
+        borderRadius: BorderRadius.circular(10),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 5),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Text(title,
+                    style: AppTextStyle.veryLargeHeader
+                        .copyWith(color: AppColors.white, fontSize: 15)),
+                if (trailing != null) trailing,
+              ],
+            ),
+          ),
+          10.height,
+          child,
+        ],
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      children: [
+        _buildContainer(
+          title: "PERSONAL DETAILS",
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  _buildInfoRow("Phone No", phonenumbervalue),
+                  _buildInfoRow("Email", emailvalue),
+                  SizedBox(),
+                ],
+              ),
+              10.height,
+              _buildInfoRow("Date of Birth", datebirthvalue),
+            ],
+          ),
+        ),
+        15.height,
+        _buildContainer(
+          title: "OFFICIAL INFORMATION",
+          trailing: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+            decoration: BoxDecoration(
+              color: AppColors.parentBgColor,
+              borderRadius: BorderRadius.circular(5),
+            ),
+            child: Text(statusLabel,
+                style: AppTextStyle.veryLargeHeader
+                    .copyWith(color: AppColors.white, fontSize: 14)),
+          ),
+          child: Column(
+            children: [
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      _buildInfoRow("Employee ID", empIdvalue),
+                      10.height,
+                      _buildInfoRow("Manager", managervalue),
+                    ],
+                  ),
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      _buildInfoRow("Joining Date", joiningDatevalue),
+                      10.height,
+                      _buildInfoRow("Dept", deptvalue),
+                    ],
+                  ),
+                  20.height,
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      43.height,
+                      _buildInfoRow("Location", locationvalue),
+                    ],
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+        10.height,
+        _buildMenuItem("Banking Information"),
+        _buildMenuItem("Preferences"),
+        _buildMenuItem("Log Out"),
+      ],
+    );
+  }
+
+  Widget _buildMenuItem(String title) {
+    return Padding(
+      padding: const EdgeInsets.symmetric( vertical: 5),
+      child: Container(
+        padding: EdgeInsets.all(15),
+        decoration: BoxDecoration(
+          color: AppColors.bottomBarBackColor,
+          borderRadius: BorderRadius.circular(10),
+        ),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Text(
+              title,
+             style: AppTextStyle.veryLargeHeader
+                    .copyWith(color: AppColors.white, fontSize: 16)),
+            Icon(Icons.arrow_forward, color: AppColors.white, size: 15),
+          ],
+        ),
+      ),
+    );
+  }
+}
