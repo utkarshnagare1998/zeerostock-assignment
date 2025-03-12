@@ -47,5 +47,6 @@ class AppStrings {
   static const String updatestatusText = "Update Status";
   static const String getStartedWithText = "Get started with …";
   static const String onestopofficeText =   "One stop office HRMS solution for MSMEs, you can do everything from attendance, visitor management and payroll";
+  static const String vistorList="VISITOR LIST";
                 
 }

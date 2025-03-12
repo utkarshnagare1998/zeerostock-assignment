@@ -1,0 +1,66 @@
+import 'package:flutter/material.dart';
+import 'package:office_book_app/utils/extension/sized_box_extension.dart';
+import 'package:office_book_app/utils/widgets/hc_normal_appbar_widget.dart';
+import '../../../utils/constants/app_colors.dart';
+import '../../../utils/constants/app_images.dart';
+import '../../../utils/widgets/backgourn_image_widget.dart';
+import '../widget/regulation_widget.dart';
+
+class RegulationRequestScreen extends StatelessWidget {
+  const RegulationRequestScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: AppColors.backgroundColor,
+      body: Stack(
+        children: [
+          const Column(
+            children: [
+              BackgroundImageWidget(
+                mobileHeightFactor: 0.25,
+                webHeight: 0.2,
+                imagePath: AppImages.dashboardScreenBgImage,
+              ),
+            ],
+          ),
+          Padding(
+            padding: const EdgeInsets.only(top: 20, left: 20, right: 20),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                HcNormalAppbarWidget(title: 'Regularization'),
+                20.height,
+                Expanded(
+                  child: ListView.builder(
+                    physics: const BouncingScrollPhysics(), // Bouncing effect
+                    itemCount: 10, // Showing 10 items
+                    itemBuilder: (context, index) {
+                      return Padding(
+                        padding: const EdgeInsets.only(
+                            bottom: 15.0), // Space between items
+                        child: RegulationWidget(
+                          employeeName: "Abhay Roham",
+                          status: index % 2 == 0
+                              ? "Pending"
+                              : "Approve", // Alternating status
+                          date: "12/03/2025",
+                          inTime: "10:10",
+                          outTime: "10:30",
+                          reason: "My bike was punctured so I was late.",
+                          isApproved: index % 2 != 0,
+                          onApprove: () {},
+                          onReject: () {},
+                        ),
+                      );
+                    },
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}

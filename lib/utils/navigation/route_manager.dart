@@ -4,7 +4,11 @@ import 'package:get_storage/get_storage.dart';
 import 'package:go_router/go_router.dart';
 import 'package:office_book_app/features/dashboard/controller/attendance_regularization_controller.dart';
 import 'package:office_book_app/features/dashboard/controller/calendar_controller.dart';
+import 'package:office_book_app/features/regulation_request/controller/regulation_controller.dart';
+import 'package:office_book_app/features/regulation_request/view/regulation_request_screen.dart';
 import 'package:office_book_app/features/scanner/view/scanner_data_show_screen.dart';
+import 'package:office_book_app/features/visitor/controller/new_visitor_controller.dart';
+import 'package:office_book_app/features/visitor/view/new_visitor_screen.dart';
 
 import '../../features/bottom_nav_bar/bottom_nav_bar.dart';
 import '../../features/bottom_nav_bar/bottom_nav_bar_controller.dart';
@@ -40,7 +44,9 @@ class AppRouter {
   static const String visitorScreen = '/visitor-screen';
   static const String scannerScreen = '/scanner-screen';
   static const String scnnerDataShowScreen = '/scanner-data-show';
-  static const String leaveApplyScreen = '/lealve-apply-screen';
+  static const String leaveApplyScreen = '/leave-apply-screen';
+  static const String regularizationRequestScreen ='/regularization-request-screen';
+  static const String visitorAddScreen='/visitor-add-screen';
   // Define routes
   static final GoRouter router = GoRouter(
     navigatorKey: LocalStorageKeyStrings.appNavKey,
@@ -65,7 +71,7 @@ class AppRouter {
             Get.lazyPut<CalendarController>(
               () => CalendarController(),
             );
-            return DashboardScreen();
+            return const DashboardScreen();
           } else {
             return const SplashScreen();
           }
@@ -163,6 +169,24 @@ class AppRouter {
             () => ScannerController(),
           );
           return hcCustomTransitionPage(const ScannerScreen());
+        },
+      ),
+      GoRoute(
+        path: regularizationRequestScreen,
+        pageBuilder: (context, state) {
+          Get.lazyPut<RegulationController>(() => RegulationController());
+          return hcCustomTransitionPage(
+            const RegulationRequestScreen(),
+          );
+        },
+      ),
+       GoRoute(
+        path: visitorAddScreen,
+        pageBuilder: (context, state) {
+          Get.lazyPut<NewVisitorController>(() => NewVisitorController());
+          return hcCustomTransitionPage(
+             NewVisitorScreen(),
+          );
         },
       ),
       GoRoute(
