@@ -7,6 +7,8 @@ static const String backgroundimage="assets/images/bg.svg";
 static const String simplifyicon="assets/images/simplify-icon.svg";
 static const String manimage="assets/images/Group 1010109776.svg";
 static const String backgroundStyleImage="assets/images/background_style_image.svg";
+static const String backArrowIosIcon="assets/images/back_arro_icon.svg";
+static const String cameraIcon="assets/images/camera_icon.svg";
 
   static const List<String>  bottomNavIconPaths = [
     "assets/images/Icon feather-calendar.svg",

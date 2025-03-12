@@ -4,6 +4,7 @@ import 'package:get_storage/get_storage.dart';
 import 'package:go_router/go_router.dart';
 import 'package:office_book_app/features/dashboard/controller/attendance_regularization_controller.dart';
 import 'package:office_book_app/features/dashboard/controller/calendar_controller.dart';
+import 'package:office_book_app/features/profile/view/profile_screen.dart';
 import 'package:office_book_app/features/regulation_request/controller/regulation_controller.dart';
 import 'package:office_book_app/features/regulation_request/view/regulation_request_screen.dart';
 import 'package:office_book_app/features/scanner/view/scanner_data_show_screen.dart';
@@ -24,6 +25,7 @@ import '../../features/leave_request/controller/leave_request_controller.dart';
 import '../../features/leave_request/view/leave_request_screen.dart';
 import '../../features/login/controller/login_controller.dart';
 import '../../features/login/view/login_screen.dart';
+import '../../features/profile/controller/profile_controller.dart';
 import '../../features/scanner/controller/scanner_controller.dart';
 import '../../features/scanner/view/scanner_screen.dart';
 import '../../features/splash/view/splash_screen.dart';
@@ -50,6 +52,7 @@ class AppRouter {
   static const String regularizationRequestScreen ='/regularization-request-screen';
   static const String visitorAddScreen='/visitor-add-screen';
   static const String leaveRequest='/leave-request';
+  static const String profileScreen='/profile-screen';
   // Define routes
   static final GoRouter router = GoRouter(
     navigatorKey: LocalStorageKeyStrings.appNavKey,
@@ -137,6 +140,15 @@ class AppRouter {
           //   () => LeaveController(),
           // );
           return hcCustomTransitionPage(const LeaveRequest());
+        },
+      ),
+      GoRoute(
+        path: profileScreen,
+        pageBuilder: (context, state) {
+          Get.lazyPut<ProfileController>(
+            () => ProfileController()
+          );
+          return hcCustomTransitionPage(const ProfileScreen());
         },
       ),
       GoRoute(
