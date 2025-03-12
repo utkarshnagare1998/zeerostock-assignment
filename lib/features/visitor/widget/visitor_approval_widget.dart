@@ -1,0 +1,153 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_svg/svg.dart';
+import 'package:office_book_app/utils/constants/app_colors.dart';
+import 'package:office_book_app/utils/constants/app_images.dart';
+import 'package:office_book_app/utils/extension/sized_box_extension.dart';
+import '../../../utils/themes/app_text_style.dart';
+
+class InformationContainerWidget extends StatelessWidget {
+  final String phonenumbervalue;
+  final String reasonvalue;
+  final String emailvalue;
+  final String withmeetNamevalue;
+  final String arrivalDatevalue;
+  final String requestNamevalue;
+  final String arrivalTimevalue;
+
+  const InformationContainerWidget({
+    super.key,
+    required this.phonenumbervalue,
+    required this.reasonvalue,
+    required this.emailvalue,
+    required this.withmeetNamevalue,
+    required this.requestNamevalue,
+    required this.arrivalTimevalue,
+    required this.arrivalDatevalue,
+  });
+
+  Widget _buildInfoRow(String label, String value) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(label,
+            style: AppTextStyle.veryLargeHeader
+                .copyWith(color: AppColors.textGreyColor, fontSize: 13)),
+        Text(value,
+            style: AppTextStyle.veryLargeHeader
+                .copyWith(color: AppColors.white, fontSize: 14)),
+      ],
+    );
+  }
+
+  Widget _buildContainer(
+      {required String title, required Widget child, Widget? trailing}) {
+    return Container(
+      padding: const EdgeInsets.all(10),
+      decoration: BoxDecoration(
+        color: AppColors.bottomBarBackColor,
+        borderRadius: BorderRadius.circular(10),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 5),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Text(title,
+                    style: AppTextStyle.veryLargeHeader
+                        .copyWith(color: AppColors.white, fontSize: 15)),
+                if (trailing != null) trailing,
+              ],
+            ),
+          ),
+          10.height,
+          child,
+        ],
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      children: [
+        _buildContainer(
+          title: "PERSONAL DETAILS",
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  _buildInfoRow("Phone No", phonenumbervalue),
+                  _buildInfoRow("Email", emailvalue),
+                  SizedBox(),
+                ],
+              ),
+              10.height,
+              _buildInfoRow("Reason", reasonvalue),
+            ],
+          ),
+        ),
+        15.height,
+        _buildContainer(
+          title: "OTHER DETAILS",
+          //
+          child: Column(
+            children: [
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      _buildInfoRow("Arrival Date", arrivalDatevalue),
+                      10.height,
+                      _buildInfoRow("Arrival Time", arrivalTimevalue),
+                    ],
+                  ),
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      _buildInfoRow("Request By", requestNamevalue),
+                      10.height,
+                      _buildInfoRow("Meeting With", withmeetNamevalue),
+                    ],
+                  ),
+                  30.width,
+                ],
+              ),
+            ],
+          ),
+        ),
+        10.height,
+        _buildMenuItem("APPROVE",AppColors.parentBgColor),
+        _buildMenuItem("REJECT",AppColors.orangeColor),
+      ],
+    );
+  }
+
+  Widget _buildMenuItem(String title,Color bgColor ) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 5),
+      child: Container(
+        padding: EdgeInsets.all(15),
+        decoration: BoxDecoration(
+          color: bgColor,
+          borderRadius: BorderRadius.circular(10),
+        ),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Text(title,
+                style: AppTextStyle.veryLargeHeader
+                    .copyWith(color: AppColors.white, fontSize: 16)),
+            Icon(Icons.arrow_forward, color: AppColors.white, size: 15),
+          ],
+        ),
+      ),
+    );
+  }
+}

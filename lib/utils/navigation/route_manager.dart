@@ -32,6 +32,7 @@ import '../../features/splash/view/splash_screen.dart';
 import '../../features/task/controller/task_controller.dart';
 import '../../features/task/view/task_screen.dart';
 import '../../features/visitor/controller/visitor_controller.dart';
+import '../../features/visitor/view/visitor_approval_screen.dart';
 import '../../features/visitor/view/visitor_screen.dart';
 import '../constants/local_storage_key_strings.dart';
 
@@ -49,10 +50,12 @@ class AppRouter {
   static const String scannerScreen = '/scanner-screen';
   static const String scnnerDataShowScreen = '/scanner-data-show';
   static const String leaveApplyScreen = '/leave-apply-screen';
-  static const String regularizationRequestScreen ='/regularization-request-screen';
-  static const String visitorAddScreen='/visitor-add-screen';
-  static const String leaveRequest='/leave-request';
-  static const String profileScreen='/profile-screen';
+  static const String regularizationRequestScreen =
+      '/regularization-request-screen';
+  static const String visitorAddScreen = '/visitor-add-screen';
+  static const String leaveRequest = '/leave-request';
+  static const String profileScreen = '/profile-screen';
+  static const String visiterApprovelScreen = "/visitor-approvel-screen";
   // Define routes
   static final GoRouter router = GoRouter(
     navigatorKey: LocalStorageKeyStrings.appNavKey,
@@ -145,10 +148,15 @@ class AppRouter {
       GoRoute(
         path: profileScreen,
         pageBuilder: (context, state) {
-          Get.lazyPut<ProfileController>(
-            () => ProfileController()
-          );
+          Get.lazyPut<ProfileController>(() => ProfileController());
           return hcCustomTransitionPage(const ProfileScreen());
+        },
+      ),
+      GoRoute(
+        path: visiterApprovelScreen,
+        pageBuilder: (context, state) {
+          // Get.lazyPut<ProfileController>(() => ProfileController());
+          return hcCustomTransitionPage(const VisitorApprovalScreen());
         },
       ),
       GoRoute(
@@ -204,12 +212,12 @@ class AppRouter {
           );
         },
       ),
-       GoRoute(
+      GoRoute(
         path: visitorAddScreen,
         pageBuilder: (context, state) {
           Get.lazyPut<NewVisitorController>(() => NewVisitorController());
           return hcCustomTransitionPage(
-             NewVisitorScreen(),
+            NewVisitorScreen(),
           );
         },
       ),
