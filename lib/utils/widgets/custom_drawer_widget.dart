@@ -17,10 +17,7 @@ class CustomDrawer extends StatelessWidget {
     return Drawer(
       width: MediaQuery.of(context).size.width * 0.7,
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.only(
-          topRight: Radius.circular(30),
-          bottomRight: Radius.circular(30),
-        ),
+
       ),
       child: Container(
         color: AppColors.drawerBgColor,

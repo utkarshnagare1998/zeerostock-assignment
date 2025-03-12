@@ -248,7 +248,7 @@ class NewVisitorScreen extends StatelessWidget {
           label:
               controller.isDenied ? "Request Approval" : "Get Pass And Allow",
           textColor: AppColors.white,
-          buttonColor: controller.isDenied ? null : AppColors.greenColor,
+          buttonColor: controller.isDenied ? null : AppColors.parentBgColor,
           showIcon: true,
           onPressed: controller.isDenied
               ? controller.requestApproval
