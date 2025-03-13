@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:get_storage/get_storage.dart';
 import 'package:go_router/go_router.dart';
 
 import '../constants/app_colors.dart';
@@ -18,7 +17,7 @@ class CustomDrawer extends StatelessWidget {
       width: MediaQuery.of(context).size.width * 0.7,
       shape: const RoundedRectangleBorder(),
       child: Container(
-        color: AppColors.drawerBgColor,
+        color: AppColors.backgroundColor,
         padding: const EdgeInsets.symmetric(vertical: 40, horizontal: 20),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -75,16 +74,6 @@ class CustomDrawer extends StatelessWidget {
                       ?.push(AppRouter.visitorAddScreen);
                 }),
 
-            // ignore: prefer_const_constructors
-            Spacer(),
-            _drawerItem(
-                title: "Log Out",
-                textColor: AppColors.black,
-                onTap: () async {
-                  await GetStorage().erase();
-                  LocalStorageKeyStrings.appNavKey.currentContext
-                      ?.go(AppRouter.splash);
-                }),
           ],
         ),
       ),

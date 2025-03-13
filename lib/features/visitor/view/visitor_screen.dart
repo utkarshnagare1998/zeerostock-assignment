@@ -63,8 +63,9 @@ class VisitorScreen extends StatelessWidget {
                           const Divider(color: AppColors.textGreyColor),
                           Expanded(
                             child: ListView.builder(
+                              padding: EdgeInsets.zero,
                               itemCount: controller.visitors.length,
-                              physics: const BouncingScrollPhysics(), // Enable scrolling
+                              physics: const BouncingScrollPhysics(), 
                               itemBuilder: (context, index) {
                                 final visitor = controller.visitors[index];
                                 return InkWell(

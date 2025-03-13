@@ -1,7 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:get_storage/get_storage.dart';
 import 'package:office_book_app/utils/extension/sized_box_extension.dart';
 import '../../../utils/constants/app_colors.dart';
+import '../../../utils/constants/local_storage_key_strings.dart';
+import '../../../utils/navigation/route_manager.dart';
 import '../../../utils/themes/app_text_style.dart';
+import 'package:go_router/go_router.dart';
 
 class InformationContainerWidget extends StatelessWidget {
   final String statusLabel;
@@ -141,31 +145,36 @@ class InformationContainerWidget extends StatelessWidget {
           ),
         ),
         10.height,
-        _buildMenuItem("Banking Information"),
-        _buildMenuItem("Preferences"),
-        _buildMenuItem("Log Out"),
+        _buildMenuItem("Banking Information", () {}),
+        _buildMenuItem("Preferences", () {}),
+        _buildMenuItem("Log Out", () async {
+          await GetStorage().erase();
+          LocalStorageKeyStrings.appNavKey.currentContext?.go(AppRouter.splash);
+        }),
       ],
     );
   }
 
-  Widget _buildMenuItem(String title) {
+  Widget _buildMenuItem(String title, Function() onTap) {
     return Padding(
-      padding: const EdgeInsets.symmetric( vertical: 5),
-      child: Container(
-        padding: const EdgeInsets.all(15),
-        decoration: BoxDecoration(
-          color: AppColors.bottomBarBackColor,
-          borderRadius: BorderRadius.circular(10),
-        ),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Text(
-              title,
-             style: AppTextStyle.veryLargeHeader
-                    .copyWith(color: AppColors.white, fontSize: 16)),
-            const Icon(Icons.arrow_forward, color: AppColors.white, size: 15),
-          ],
+      padding: EdgeInsets.symmetric(vertical: 5),
+      child: InkWell(
+        onTap: onTap,
+        child: Container(
+          padding: const EdgeInsets.all(15),
+          decoration: BoxDecoration(
+            color: AppColors.bottomBarBackColor,
+            borderRadius: BorderRadius.circular(10),
+          ),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text(title,
+                  style: AppTextStyle.veryLargeHeader
+                      .copyWith(color: AppColors.white, fontSize: 16)),
+              const Icon(Icons.arrow_forward, color: AppColors.white, size: 15),
+            ],
+          ),
         ),
       ),
     );
