@@ -1,5 +1,6 @@
 import 'dart:io';
 import 'package:flutter/material.dart';
+import 'package:office_book_app/utils/extension/sized_box_extension.dart';
 import '../constants/app_colors.dart';
 
 class BackgroundProfileWidget extends StatelessWidget {
@@ -44,38 +45,37 @@ class BackgroundProfileWidget extends StatelessWidget {
             ),
           ),
         ),
-        SafeArea(
-          child: Column(
-            children: [
-              headerWidget ?? const SizedBox.shrink(),
-              Expanded(
-                child: Container(
-                  margin: margin ??
-                      EdgeInsets.only(
-                        top: MediaQuery.of(context).size.height * 0.2 -
-                            MediaQuery.of(context).padding.top,
-                      ),
-                  padding: const EdgeInsets.all(20.0),
-                  width: double.infinity,
-                  decoration: BoxDecoration(
-                    color: AppColors.backgroundColor,
-                    borderRadius: const BorderRadius.only(
-                        topLeft: Radius.circular(30),
-                        topRight: Radius.circular(30)),
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.black.withOpacity(0.2),
-                        blurRadius: 8.0,
-                        spreadRadius: 2.0,
-                        offset: const Offset(0, 4),
-                      ),
-                    ],
-                  ),
-                  child: bodyWidget,
+        Column(
+          children: [
+            30.height,
+            headerWidget ?? const SizedBox.shrink(),
+            Expanded(
+              child: Container(
+                margin: margin ??
+                    EdgeInsets.only(
+                      top: MediaQuery.of(context).size.height * 0.2 -
+                          MediaQuery.of(context).padding.top,
+                    ),
+                padding: const EdgeInsets.all(20.0),
+                width: double.infinity,
+                decoration: BoxDecoration(
+                  color: AppColors.backgroundColor,
+                  borderRadius: const BorderRadius.only(
+                      topLeft: Radius.circular(30),
+                      topRight: Radius.circular(30)),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withOpacity(0.2),
+                      blurRadius: 8.0,
+                      spreadRadius: 2.0,
+                      offset: const Offset(0, 4),
+                    ),
+                  ],
                 ),
-              )
-            ],
-          ),
+                child: bodyWidget,
+              ),
+            )
+          ],
         ),
       ],
     );
