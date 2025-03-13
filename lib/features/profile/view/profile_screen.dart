@@ -20,27 +20,24 @@ class ProfileScreen extends StatelessWidget {
       builder: (controller) {
         return Scaffold(
           body: BackgroundProfileWidget(
-            backgroundImageUrl: controller.profileImage.value != null
-                ? controller.profileImage.value!.path
-                : "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSAzBE_P3rPclK8gJnC-y1Mq7kNOvyL8yUHlg&s",
+            backgroundImageUrl: controller.profileImage.value?.path ??
+                "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSAzBE_P3rPclK8gJnC-y1Mq7kNOvyL8yUHlg&s",
             headerWidget: Padding(
               padding: const EdgeInsets.all(20.0),
-              child: Column(
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      InkWell(
-                        onTap: () {
-                          LocalStorageKeyStrings.appNavKey.currentContext?.pop();
-                        },
-                        child: SvgPicture.asset(AppImages.backArrowIosIcon),
-                      ),
-                      InkWell(
-                        onTap: () => controller.showImagePickerDialog(context),
-                        child: SvgPicture.asset(AppImages.cameraIcon),
-                      ),
-                    ],
+                  InkWell(
+                    onTap: () {
+                      LocalStorageKeyStrings.appNavKey.currentContext?.pop();
+                    },
+                    child: SizedBox(
+                      width: 20,height: 20,
+                      child: SvgPicture.asset(AppImages.backArrowIosIcon,height: 10,width: 10,)),
+                  ),
+                  InkWell(
+                    onTap: () => controller.showImagePickerDialog(context),
+                    child: SvgPicture.asset(AppImages.cameraIcon),
                   ),
                 ],
               ),
@@ -93,8 +90,10 @@ class ProfileScreen extends StatelessWidget {
                 ),
                 Text(
                   "All rights reserved ©baapcompany",
-                  style: AppTextStyle.veryLargeHeader
-                      .copyWith(color: AppColors.textGreyColor, fontSize: 15),
+                  style: AppTextStyle.veryLargeHeader.copyWith(
+                    color: AppColors.textGreyColor,
+                    fontSize: 15,
+                  ),
                 ),
               ],
             ),

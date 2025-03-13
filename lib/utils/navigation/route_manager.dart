@@ -25,6 +25,7 @@ import '../../features/regulation_request/view/regulation_request_screen.dart';
 import '../../features/scanner/controller/scanner_controller.dart';
 import '../../features/scanner/view/scanner_data_show_screen.dart';
 import '../../features/scanner/view/scanner_screen.dart';
+import '../../features/splash/controllers/splash_controller.dart';
 import '../../features/splash/view/splash_screen.dart';
 import '../../features/task/controller/task_controller.dart';
 import '../../features/task/view/task_screen.dart';
@@ -81,6 +82,10 @@ class AppRouter {
             );
             return const DashboardScreen();
           } else {
+                        Get.lazyPut<SplashController>(
+              () => SplashController(),
+            );
+
             return const SplashScreen();
           }
         },
