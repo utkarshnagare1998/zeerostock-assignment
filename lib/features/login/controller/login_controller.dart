@@ -73,6 +73,14 @@ class LoginController extends GetxController {
     }
   }
 
+var isObscure = true; // Password visibility toggle variable
+
+  void togglePasswordVisibility() {
+    isObscure = !isObscure;
+    update([otpValidationKey]); 
+  }
+
+
   void submitForm() {
     if (isPhoneValid && isOtpValid) {
       debugPrint("Phone Number: ${phoneNumberEditingController.text}");

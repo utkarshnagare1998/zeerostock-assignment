@@ -80,6 +80,7 @@ class CustomTextField extends StatelessWidget {
                     ),
                     onPressed: toggleObscureText,
                   )
+                  
                 : (suffixIconPath != null
                     ? InkWell(
                         onTap: ontap,
