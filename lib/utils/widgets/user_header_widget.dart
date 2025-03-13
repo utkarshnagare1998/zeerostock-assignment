@@ -23,7 +23,7 @@ class UserHeaderWidget extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          10.height,
+          20.height,
           Row(
             mainAxisAlignment: MainAxisAlignment.start,
             children: [

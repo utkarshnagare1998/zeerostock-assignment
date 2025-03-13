@@ -95,12 +95,12 @@ class CustomAttendanceLogWidget extends StatelessWidget {
                 title:  AppStrings.lnTimeText,
                 time: inTime,
               ),
-              20.width,
+              10.width,
               CustomTimeTrackerWidget(
                 title:  AppStrings.historyText,
                 time: outTime,
               ),
-              20.width,
+              10.width,
               CustomTimeTrackerWidget(
                 title:  AppStrings.totalTimeText,
                 time: totalTime,

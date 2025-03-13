@@ -39,12 +39,10 @@ class RegulationRequestScreen extends StatelessWidget {
                     color: AppColors.white,
                   ),
                 ),
-                const Divider(
-                  color:AppColors.white,
-                  thickness: 1,
-                ),
+                20.height,
                 Expanded(
                   child: ListView.builder(
+                    padding: EdgeInsets.zero,
                     physics: const BouncingScrollPhysics(),
                     itemCount: 10,
                     itemBuilder: (context, index) {

@@ -88,13 +88,7 @@ class ProfileScreen extends StatelessWidget {
                     ),
                   ),
                 ),
-                Text(
-                  "All rights reserved ©baapcompany",
-                  style: AppTextStyle.veryLargeHeader.copyWith(
-                    color: AppColors.textGreyColor,
-                    fontSize: 15,
-                  ),
-                ),
+               
               ],
             ),
           ),

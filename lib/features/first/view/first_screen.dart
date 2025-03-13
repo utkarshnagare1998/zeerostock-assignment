@@ -34,6 +34,7 @@ class FirstScreen extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
+                20.height,
                 const HeaderWidget(),
                 50.height,
                 SvgPicture.asset(AppImages.fingerPrint),

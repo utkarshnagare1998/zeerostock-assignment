@@ -40,7 +40,7 @@ class BottomNavBarStatic extends StatelessWidget {
             ),
           ),
         ),
-        20.height,
+        10.height,
         Text(AppStrings.breservedBaapCompanyText,
             style: AppTextStyle.mediumNormalText
                 .copyWith(color: AppColors.textGreyColor, fontSize: 15)),

@@ -38,11 +38,10 @@ class LeaveRequest extends StatelessWidget {
                   style: AppTextStyle.mediumHeader
                       .copyWith(fontSize: 15, color: AppColors.white),
                 ),
-                const Divider(
-                  color: Color.fromARGB(255, 99, 97, 97),
-                ),
+                20.height,
                 Expanded(
                   child: ListView.builder(
+                    padding: EdgeInsets.zero,
                     physics: const BouncingScrollPhysics(),
                     itemCount: 10,
                     itemBuilder: (context, index) {
@@ -52,10 +51,8 @@ class LeaveRequest extends StatelessWidget {
                         fromDate: "12/03/2025",
                         toDate: "12/05/2025",
                         reason: "My bike was punctured so I was late.",
-                        showApprovalButtons:
-                            index % 2 == 0, 
-                        isApproved:
-                            index % 2 != 0, 
+                        showApprovalButtons: index % 2 == 0,
+                        isApproved: index % 2 != 0,
                       );
                     },
                   ),

@@ -13,35 +13,40 @@ class HcNormalAppbarWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.start,
+    return Column(
       children: [
-        IconButton(
-          padding: EdgeInsets.zero,
-          icon: const Icon(
-            Icons.arrow_back_ios,
-            color: AppColors.black,
-            size: 20,
-          ),
-          onPressed: () {
-            if (LocalStorageKeyStrings.appNavKey.currentContext?.canPop() ??
-                false) {
-              LocalStorageKeyStrings.appNavKey.currentContext?.pop();
-            } else {
-              debugPrint("handele is not working");
-              // Handle case where pop is not possible
-            }
-          },
+        30.height,
+        Row(
+          mainAxisAlignment: MainAxisAlignment.start,
+          children: [
+            InkWell(
+              onTap: () {
+                if (LocalStorageKeyStrings.appNavKey.currentContext?.canPop() ??
+                    false) {
+                  LocalStorageKeyStrings.appNavKey.currentContext?.pop();
+                } else {
+                  debugPrint("handle is not working");
+                  // Handle case where pop is not possible
+                }
+              },
+              child: const Icon(
+                Icons.arrow_back_ios,
+                color: AppColors.black,
+                // size: 20,
+              ),
+            ),
+            20.width,
+            Text(
+              title,
+              style: AppTextStyle.largeHeader.copyWith(
+                  color: AppColors.black,
+                  fontSize: 20,
+                  fontWeight: FontWeight.bold),
+            ),
+            const Spacer(),
+            50.width,
+          ],
         ),
-        Text(
-          title,
-          style: AppTextStyle.largeHeader.copyWith(
-              color: AppColors.black,
-              fontSize: 20,
-              fontWeight: FontWeight.bold),
-        ),
-        const Spacer(),
-        50.width,
       ],
     );
   }

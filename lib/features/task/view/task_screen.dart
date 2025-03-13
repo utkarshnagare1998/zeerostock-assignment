@@ -16,7 +16,7 @@ class TaskScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final TaskController taskController = Get.find<TaskController>();
-        final GlobalKey<ScaffoldState> scaffoldKey = GlobalKey<ScaffoldState>();
+    final GlobalKey<ScaffoldState> scaffoldKey = GlobalKey<ScaffoldState>();
 
     return Scaffold(
       key: scaffoldKey,
@@ -35,17 +35,11 @@ class TaskScreen extends StatelessWidget {
                 child: GetBuilder<TaskController>(
                   id: taskController.taskUiUpdateKey,
                   builder: (controller) {
-                    return SingleChildScrollView(
-                      physics: const BouncingScrollPhysics(),
+                    return const SingleChildScrollView(
+                      physics: BouncingScrollPhysics(),
                       child: Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 20),
-                        child: Column(
-                          children: [
-                            controller.isActive
-                                ? const ViewTaskWidget()
-                                : const TaskDashboardWidget(),
-                          ],
-                        ),
+                        padding: EdgeInsets.symmetric(horizontal: 20),
+                        child: TaskDashboardWidget(),
                       ),
                     );
                   },
@@ -64,12 +58,14 @@ class TaskScreen extends StatelessWidget {
               ),
             ],
           ),
-           Padding(
+          Padding(
             padding: const EdgeInsets.all(20),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                UserHeaderWidget(scaffoldKey: scaffoldKey,),
+                UserHeaderWidget(
+                  scaffoldKey: scaffoldKey,
+                ),
               ],
             ),
           ),

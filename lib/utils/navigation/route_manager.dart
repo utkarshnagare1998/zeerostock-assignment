@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:go_router/go_router.dart';
+import 'package:office_book_app/features/task/widget/view_task_widget.dart';
 
 import '../../features/bottom_nav_bar/bottom_nav_bar.dart';
 import '../../features/bottom_nav_bar/bottom_nav_bar_controller.dart';
@@ -56,6 +57,7 @@ class AppRouter {
   static const String leaveRequest = '/leave-request';
   static const String profileScreen = '/profile-screen';
   static const String visiterApprovelScreen = "/visitor-approvel-screen";
+  static const String viewTaskScreen="/view-task-screen";
   // Define routes
   static final GoRouter router = GoRouter(
     navigatorKey: LocalStorageKeyStrings.appNavKey,
@@ -82,10 +84,9 @@ class AppRouter {
             );
             return const DashboardScreen();
           } else {
-                        Get.lazyPut<SplashController>(
+            Get.lazyPut<SplashController>(
               () => SplashController(),
             );
-
             return const SplashScreen();
           }
         },
@@ -226,14 +227,22 @@ class AppRouter {
         },
       ),
       GoRoute(
-        path: splash,
-        pageBuilder: (context, state) =>
-            hcCustomTransitionPage(const SplashScreen()),
-      ),
+          path: splash,
+          pageBuilder: (context, state) {
+            Get.lazyPut<SplashController>(
+              () => SplashController(),
+            );
+            return hcCustomTransitionPage(const SplashScreen());
+          }),
       GoRoute(
         path: firstScreen,
         pageBuilder: (context, state) =>
             hcCustomTransitionPage(const FirstScreen()),
+      ),
+       GoRoute(
+        path: viewTaskScreen,
+        pageBuilder: (context, state) =>
+            hcCustomTransitionPage(const ViewTaskWidget()),
       ),
     ],
   );

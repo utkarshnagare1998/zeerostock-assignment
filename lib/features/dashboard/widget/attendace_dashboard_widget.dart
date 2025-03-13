@@ -45,12 +45,12 @@ class AttendaceDashboardWidget extends StatelessWidget {
                 title: AppStrings.lnTimeText,
                 time: "08:00 AM",
               ),
-              20.width,
+              10.width,
               const CustomTimeTrackerWidget(
                 title: AppStrings.outTimeText,
                 time: "08:00 PM",
               ),
-              20.width,
+              10.width,
               const CustomTimeTrackerWidget(
                 title: AppStrings.totalTimeText,
                 time: "08:00 Hour",

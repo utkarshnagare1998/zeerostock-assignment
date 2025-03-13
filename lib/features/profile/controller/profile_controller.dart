@@ -2,6 +2,9 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:office_book_app/utils/themes/app_text_style.dart';
+
+import '../../../utils/constants/app_colors.dart';
 
 class ProfileController extends GetxController {
   var profileImage = Rx<File?>(null);
@@ -20,16 +23,16 @@ class ProfileController extends GetxController {
       builder: (context) => Wrap(
         children: [
           ListTile(
-            leading: const Icon(Icons.camera_alt),
-            title: const Text("Camera"),
+            leading: const Icon(Icons.camera_alt,color: AppColors.white,),
+            title:  Text("Camera",style: AppTextStyle.mediumNormalText.copyWith(color: AppColors.white,fontSize: 14),),
             onTap: () {
               Navigator.pop(context);
               pickImage(ImageSource.camera);
             },
           ),
           ListTile(
-            leading: const Icon(Icons.photo_library),
-            title: const Text("Gallery"),
+            leading: const Icon(Icons.photo_library,color: AppColors.white,),
+            title:  Text("Gallery",style: AppTextStyle.mediumNormalText.copyWith(color: AppColors.white,fontSize: 14)),
             onTap: () {
               Navigator.pop(context);
               pickImage(ImageSource.gallery);
