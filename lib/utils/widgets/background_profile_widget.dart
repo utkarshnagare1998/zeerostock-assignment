@@ -1,3 +1,4 @@
+import 'dart:io';
 import 'package:flutter/material.dart';
 import '../constants/app_colors.dart';
 
@@ -32,7 +33,9 @@ class BackgroundProfileWidget extends StatelessWidget {
           height: MediaQuery.sizeOf(context).height * 0.4,
           decoration: BoxDecoration(
             image: DecorationImage(
-              image: NetworkImage(backgroundImageUrl),
+              image: backgroundImageUrl.startsWith("http")
+                  ? NetworkImage(backgroundImageUrl)
+                  : FileImage(File(backgroundImageUrl)) as ImageProvider,
               fit: BoxFit.cover,
             ),
             borderRadius: const BorderRadius.only(
