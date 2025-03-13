@@ -234,7 +234,7 @@ class NewVisitorScreen extends StatelessWidget {
       label: AppStrings.requestApproval,
       fontSize: 16,
       onPressed: (){controller.requestApproval;
-            LocalStorageKeyStrings.appNavKey.currentContext?.go(AppRouter.leave);
+            // LocalStorageKeyStrings.appNavKey.currentContext?.go(AppRouter.leave);
 
 },
     );
