@@ -1,20 +1,21 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:office_book_app/utils/constants/local_storage_key_strings.dart';
 import 'package:office_book_app/utils/extension/sized_box_extension.dart';
-import 'package:office_book_app/utils/navigation/route_manager.dart';
-import 'package:office_book_app/utils/widgets/custom_drawer_widget.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../../utils/constants/app_colors.dart';
 import '../../../utils/constants/app_images.dart';
 import '../../../utils/constants/app_strings.dart';
+import '../../../utils/constants/local_storage_key_strings.dart';
+import '../../../utils/navigation/route_manager.dart';
 import '../../../utils/themes/app_text_style.dart';
 import '../../../utils/widgets/backgourn_image_widget.dart';
+import '../../../utils/widgets/custom_drawer_widget.dart';
 import '../../../utils/widgets/footer_widget.dart';
 import '../../../utils/widgets/user_header_widget.dart';
+import '../../shimmer/visitor_shimmer_loadder.dart';
 import '../controller/visitor_controller.dart';
 import '../widget/visitor_list_card_widget.dart';
-import 'package:go_router/go_router.dart';
 
 class VisitorScreen extends StatelessWidget {
   const VisitorScreen({super.key});
@@ -38,7 +39,14 @@ class VisitorScreen extends StatelessWidget {
               ),
               Expanded(
                 child: GetBuilder<VisitorController>(
+                  id: VisitorController().visitorUiChangeKey,
                   builder: (controller) {
+                    if (controller.isLoading) {
+                      return const Padding(
+                        padding: EdgeInsets.symmetric(horizontal: 20),
+                        child: VisitorShimmerLoader(),
+                      );
+                    }
                     return Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 20),
                       child: Column(
@@ -55,8 +63,12 @@ class VisitorScreen extends StatelessWidget {
                                 ),
                               ),
                               InkWell(
-                                onTap: (){},
-                                child: const Icon(Icons.calendar_month,color: AppColors.white,)),
+                                onTap: () {},
+                                child: const Icon(
+                                  Icons.calendar_month,
+                                  color: AppColors.white,
+                                ),
+                              ),
                             ],
                           ),
                           10.height,
@@ -65,12 +77,14 @@ class VisitorScreen extends StatelessWidget {
                             child: ListView.builder(
                               padding: EdgeInsets.zero,
                               itemCount: controller.visitors.length,
-                              physics: const BouncingScrollPhysics(), 
+                              physics: const BouncingScrollPhysics(),
                               itemBuilder: (context, index) {
                                 final visitor = controller.visitors[index];
                                 return InkWell(
-                                  onTap: (){
-                                    LocalStorageKeyStrings.appNavKey.currentContext?.push(AppRouter.visiterApprovelScreen);
+                                  onTap: () {
+                                    LocalStorageKeyStrings
+                                        .appNavKey.currentContext
+                                        ?.push(AppRouter.visiterApprovelScreen);
                                   },
                                   child: VisitorCard(
                                     visitor: visitor,

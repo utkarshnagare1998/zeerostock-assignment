@@ -17,7 +17,7 @@ class TaskDashboardWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final TaskController taskController = Get.find<TaskController>();
+    Get.find<TaskController>();
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [

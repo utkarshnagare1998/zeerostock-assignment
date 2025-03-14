@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:go_router/go_router.dart';
-import 'package:office_book_app/features/task/widget/view_task_widget.dart';
 
 import '../../features/bottom_nav_bar/bottom_nav_bar.dart';
 import '../../features/bottom_nav_bar/bottom_nav_bar_controller.dart';
@@ -16,6 +15,7 @@ import '../../features/group/view/group_screen.dart';
 import '../../features/leave/controller/leave_controller.dart';
 import '../../features/leave/view/leave_screen.dart';
 import '../../features/leave/widget/apply_leave_widget.dart';
+import '../../features/leave_request/controller/leave_request_controller.dart';
 import '../../features/leave_request/view/leave_request_screen.dart';
 import '../../features/login/controller/login_controller.dart';
 import '../../features/login/view/login_screen.dart';
@@ -30,6 +30,7 @@ import '../../features/splash/controllers/splash_controller.dart';
 import '../../features/splash/view/splash_screen.dart';
 import '../../features/task/controller/task_controller.dart';
 import '../../features/task/view/task_screen.dart';
+import '../../features/task/widget/view_task_widget.dart';
 import '../../features/visitor/controller/new_visitor_controller.dart';
 import '../../features/visitor/controller/visitor_controller.dart';
 import '../../features/visitor/view/new_visitor_screen.dart';
@@ -144,9 +145,9 @@ class AppRouter {
       GoRoute(
         path: leaveRequest,
         pageBuilder: (context, state) {
-          // Get.lazyPut<LeaveController>(
-          //   () => LeaveController(),
-          // );
+          Get.lazyPut<LeaveRequestController>(
+            () => LeaveRequestController(),
+          );
           return hcCustomTransitionPage(const LeaveRequest());
         },
       ),

@@ -10,6 +10,7 @@ import '../../../utils/constants/local_storage_key_strings.dart';
 import '../../../utils/themes/app_text_style.dart';
 import '../controller/profile_controller.dart';
 import '../widgets/imformation_container_widget.dart';
+
 class ProfileScreen extends StatelessWidget {
   const ProfileScreen({super.key});
 
@@ -32,8 +33,13 @@ class ProfileScreen extends StatelessWidget {
                       LocalStorageKeyStrings.appNavKey.currentContext?.pop();
                     },
                     child: SizedBox(
-                      width: 20,height: 20,
-                      child: SvgPicture.asset(AppImages.backArrowIosIcon,height: 10,width: 10,)),
+                        width: 20,
+                        height: 20,
+                        child: SvgPicture.asset(
+                          AppImages.backArrowIosIcon,
+                          height: 10,
+                          width: 10,
+                        )),
                   ),
                   InkWell(
                     onTap: () => controller.showImagePickerDialog(context),
@@ -88,7 +94,6 @@ class ProfileScreen extends StatelessWidget {
                     ),
                   ),
                 ),
-               
               ],
             ),
           ),

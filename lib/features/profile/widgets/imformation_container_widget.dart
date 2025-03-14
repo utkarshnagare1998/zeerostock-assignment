@@ -148,8 +148,7 @@ class InformationContainerWidget extends StatelessWidget {
         _buildMenuItem("Banking Information", () {}),
         _buildMenuItem("Preferences", () {}),
         _buildMenuItem("Log Out", () async {
-          await GetStorage().erase();
-          LocalStorageKeyStrings.appNavKey.currentContext?.go(AppRouter.splash);
+          _exitAppDialog(context);
         }),
       ],
     );
@@ -157,7 +156,7 @@ class InformationContainerWidget extends StatelessWidget {
 
   Widget _buildMenuItem(String title, Function() onTap) {
     return Padding(
-      padding: EdgeInsets.symmetric(vertical: 5),
+      padding: const EdgeInsets.symmetric(vertical: 5),
       child: InkWell(
         onTap: onTap,
         child: Container(
@@ -178,5 +177,47 @@ class InformationContainerWidget extends StatelessWidget {
         ),
       ),
     );
+  }
+
+  Future<bool> _exitAppDialog(BuildContext context) async {
+    return await showDialog(
+          barrierDismissible: false,
+          context: context,
+          builder: (context) => AlertDialog(
+            backgroundColor: AppColors.bottomBarBackColor,
+            title:  Row(
+              children: [
+                Icon(Icons.exit_to_app, color: Colors.red),
+                SizedBox(width: 5),
+                Text(
+                  "Exit",
+                  style: AppTextStyle.mediumNormalText.copyWith(
+                      fontSize: 22,
+                      fontWeight: FontWeight.bold,
+                      color: Colors.white),
+                ),
+              ],
+            ),
+            content:  Text(
+              "Are you sure you want to log out?",
+              style: AppTextStyle.mediumNormalText.copyWith(fontSize: 18,color: Colors.white),
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.of(context).pop(false),
+                child:  Text("No", style: AppTextStyle.mediumNormalText.copyWith(color: Colors.white,fontSize: 14)),
+              ),
+              TextButton(
+                onPressed: () async {
+                  await GetStorage().erase();
+                  LocalStorageKeyStrings.appNavKey.currentContext
+                      ?.go(AppRouter.splash);
+                },
+                child:  Text("Yes", style: AppTextStyle.mediumNormalText.copyWith(color: Colors.red,fontSize: 16)),
+              ),
+            ],
+          ),
+        ) ??
+        false;
   }
 }

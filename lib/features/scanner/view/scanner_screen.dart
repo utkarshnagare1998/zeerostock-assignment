@@ -21,7 +21,7 @@ class ScannerScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     // Initialize the controller
-    final ScannerController controller = Get.find<ScannerController>();
+    Get.find<ScannerController>();
 
     return Scaffold(
       backgroundColor: AppColors.backgroundColor,

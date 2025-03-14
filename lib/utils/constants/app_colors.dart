@@ -87,4 +87,10 @@ class AppColors {
   // status color
   static const Color regularizationPendingColor = Color(0xffFFDC8E);
   static const Color divideColor = Color(0XFF484848);
+
+ // shimmer 
+static const Color shimmerBaseColor = Color(0xFF2A2D3E);
+static final Color shimmmerHighlightColor = const Color(0xFF98BD13).withOpacity(0.3);
+static const Color shimmerGreyDark = Color(0xFF424242);
+
 }

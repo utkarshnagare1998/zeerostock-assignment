@@ -1,14 +1,24 @@
+import 'dart:async';
+
 import 'package:get/state_manager.dart';
 
 import '../model/visitor_model.dart';
 
-class VisitorController  extends GetxController{
-    final List<VisitorModel> visitors = [];
+class VisitorController extends GetxController {
+  // widget rebuild key
+  final String visitorUiChangeKey = 'visitorUiChangeKey';
+  final List<VisitorModel> visitors = [];
+  bool isLoading = true;
 
   @override
   void onInit() {
     super.onInit();
     // Add sample data
+    Timer(const Duration(seconds: 2), () {
+      isLoading = false;
+      update([visitorUiChangeKey]);
+    });
+
     addVisitor(VisitorModel(
       id: '1',
       name: 'Seema Karkera',
@@ -19,7 +29,7 @@ class VisitorController  extends GetxController{
       imageUrl: 'assets/profile_image.jpg',
       isApproved: true,
     ));
-     addVisitor(VisitorModel(
+    addVisitor(VisitorModel(
       id: '1',
       name: 'Seema Karkera',
       role: 'Student',
@@ -28,7 +38,8 @@ class VisitorController  extends GetxController{
       location: 'Sangamner',
       imageUrl: 'assets/profile_image.jpg',
       isApproved: true,
-    )); addVisitor(VisitorModel(
+    ));
+    addVisitor(VisitorModel(
       id: '1',
       name: 'Seema Karkera',
       role: 'Student',
@@ -37,7 +48,8 @@ class VisitorController  extends GetxController{
       location: 'Sangamner',
       imageUrl: 'assets/profile_image.jpg',
       isApproved: true,
-    )); addVisitor(VisitorModel(
+    ));
+    addVisitor(VisitorModel(
       id: '1',
       name: 'Seema Karkera',
       role: 'Student',
@@ -46,7 +58,8 @@ class VisitorController  extends GetxController{
       location: 'Sangamner',
       imageUrl: 'assets/profile_image.jpg',
       isApproved: true,
-    )); addVisitor(VisitorModel(
+    ));
+    addVisitor(VisitorModel(
       id: '1',
       name: 'Seema Karkera',
       role: 'Student',
@@ -55,7 +68,8 @@ class VisitorController  extends GetxController{
       location: 'Sangamner',
       imageUrl: 'assets/profile_image.jpg',
       isApproved: true,
-    )); addVisitor(VisitorModel(
+    ));
+    addVisitor(VisitorModel(
       id: '1',
       name: 'Seema Karkera',
       role: 'Student',
@@ -95,5 +109,4 @@ class VisitorController  extends GetxController{
       update();
     }
   }
-
 }

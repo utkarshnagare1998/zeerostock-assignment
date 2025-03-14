@@ -1,11 +1,14 @@
 import 'package:flutter/material.dart';
-import 'package:office_book_app/utils/widgets/custom_drawer_widget.dart';
+import 'package:get/get.dart';
 import '../../../utils/constants/app_colors.dart';
 import '../../../utils/constants/app_images.dart';
 import '../../../utils/widgets/backgourn_image_widget.dart';
+import '../../../utils/widgets/custom_drawer_widget.dart';
 import '../../../utils/widgets/footer_widget.dart';
 import '../../../utils/widgets/user_header_widget.dart';
+import '../../shimmer/leave_shimmer_loadder.dart';
 import '../widget/leave_dashboard_widget.dart';
+import '../controller/leave_controller.dart';
 
 class LeaveScreen extends StatelessWidget {
   const LeaveScreen({super.key});
@@ -15,40 +18,50 @@ class LeaveScreen extends StatelessWidget {
     final GlobalKey<ScaffoldState> scaffoldKey = GlobalKey<ScaffoldState>();
 
     return Scaffold(
-        key: scaffoldKey,
-        backgroundColor: AppColors.backgroundColor,
-        drawer: const CustomDrawer(),
-        body: Stack(children: [
-          const Column(children: [
-            BackgroundImageWidget(
-              mobileHeightFactor: 0.25,
-              webHeight: 0.2,
-              imagePath: AppImages.dashboardScreenBgImage,
-            ),
-            Expanded(
-              child: Column(
-                children: [
-                  Expanded(
-                    child: SingleChildScrollView(
-                      physics: BouncingScrollPhysics(),
-                      child: Padding(
-                        padding: EdgeInsets.symmetric(horizontal: 20),
-                        child: Column(
-                          children: [
-                            LeaveDashboardWidget(),
-                          ],
+      key: scaffoldKey,
+      backgroundColor: AppColors.backgroundColor,
+      drawer: const CustomDrawer(),
+      body: Stack(
+        children: [
+          Column(
+            children: [
+              const BackgroundImageWidget(
+                mobileHeightFactor: 0.25,
+                webHeight: 0.2,
+                imagePath: AppImages.dashboardScreenBgImage,
+              ),
+              Expanded(
+                child: Column(
+                  children: [
+                    Expanded(
+                      child: SingleChildScrollView(
+                        physics: const BouncingScrollPhysics(),
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 20),
+                          child: GetBuilder<LeaveController>(
+                            id: LeaveController().leaveShimmerKey,
+                            builder: (controller) {
+                              return controller.isLoading
+                                  ? const LeaveShimmerLoader()
+                                  : const Column(
+                                      children: [
+                                        LeaveDashboardWidget(),
+                                      ],
+                                    );
+                            },
+                          ),
                         ),
                       ),
                     ),
-                  ),
-                  Padding(
-                    padding: EdgeInsets.only(left: 20, bottom: 20),
-                    child: FooterWidget(getStart: false),
-                  ),
-                ],
-              ),
-            )
-          ]),
+                    const Padding(
+                      padding: EdgeInsets.only(left: 20, bottom: 20),
+                      child: FooterWidget(getStart: false),
+                    ),
+                  ],
+                ),
+              )
+            ],
+          ),
           Padding(
             padding: const EdgeInsets.all(20),
             child: Column(
@@ -60,6 +73,8 @@ class LeaveScreen extends StatelessWidget {
               ],
             ),
           ),
-        ]));
+        ],
+      ),
+    );
   }
 }

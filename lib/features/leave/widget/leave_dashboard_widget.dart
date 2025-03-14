@@ -20,7 +20,7 @@ class LeaveDashboardWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final LeaveController controller = Get.find<LeaveController>();
+    Get.find<LeaveController>();
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
