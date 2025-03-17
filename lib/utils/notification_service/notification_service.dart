@@ -3,10 +3,11 @@ import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
-import 'package:office_book_app/main.dart';
 import 'package:office_book_app/utils/constants/local_storage_key_strings.dart';
 import 'package:office_book_app/utils/navigation/route_manager.dart';
 import 'package:go_router/go_router.dart';
+
+import '../../environment_config/app_loader.dart';
 
 class NotificationService {
   // Singleton instance
