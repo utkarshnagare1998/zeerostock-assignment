@@ -1,4 +1,4 @@
-package com.example.office_book_app
+package com.office.book.app
 
 import io.flutter.embedding.android.FlutterActivity
 

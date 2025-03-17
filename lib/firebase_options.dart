@@ -41,48 +41,46 @@ class DefaultFirebaseOptions {
   }
 
   static const FirebaseOptions web = FirebaseOptions(
-    apiKey: 'AIzaSyCs87Kwb05L4v0ayM_ZCGUqihYwA4rcQwA',
-    appId: '1:470858155491:web:e3c5e96badf5b725ccccd6',
-    messagingSenderId: '470858155491',
-    projectId: 'office-book-app',
-    authDomain: 'office-book-app.firebaseapp.com',
-    storageBucket: 'office-book-app.firebasestorage.app',
-    measurementId: 'G-VGZZN75THF',
+    apiKey: 'AIzaSyATM2L5dYxD6DIWqu7PwtZ88c-8qjpq240',
+    appId: '1:816649563759:web:6c2f7f82f20f539076679a',
+    messagingSenderId: '816649563759',
+    projectId: 'office-book-app-9e676',
+    authDomain: 'office-book-app-9e676.firebaseapp.com',
+    storageBucket: 'office-book-app-9e676.firebasestorage.app',
   );
 
   static const FirebaseOptions android = FirebaseOptions(
-    apiKey: 'AIzaSyBThdt2NggwSvgYpwwTRu4B0srxXzzEh4c',
-    appId: '1:470858155491:android:96b1e810c815530dccccd6',
-    messagingSenderId: '470858155491',
-    projectId: 'office-book-app',
-    storageBucket: 'office-book-app.firebasestorage.app',
+    apiKey: 'AIzaSyDiZvHwoqWjdnc1MiuYT8P4e82pxooQyGQ',
+    appId: '1:816649563759:android:6cc8fe5450cb77bd76679a',
+    messagingSenderId: '816649563759',
+    projectId: 'office-book-app-9e676',
+    storageBucket: 'office-book-app-9e676.firebasestorage.app',
   );
 
   static const FirebaseOptions ios = FirebaseOptions(
-    apiKey: 'AIzaSyCoFPZVe99Mgh23NqqvZbc9ic1hbKOjCUA',
-    appId: '1:470858155491:ios:01110fd872fc1e93ccccd6',
-    messagingSenderId: '470858155491',
-    projectId: 'office-book-app',
-    storageBucket: 'office-book-app.firebasestorage.app',
-    iosBundleId: 'com.example.officeBookApp',
+    apiKey: 'AIzaSyBvaqiGFnNWcProNQm8tYJNNPFoN5h7zFw',
+    appId: '1:816649563759:ios:e80805849bf931af76679a',
+    messagingSenderId: '816649563759',
+    projectId: 'office-book-app-9e676',
+    storageBucket: 'office-book-app-9e676.firebasestorage.app',
+    iosBundleId: 'com.office.book.app.ios',
   );
 
   static const FirebaseOptions macos = FirebaseOptions(
-    apiKey: 'AIzaSyCoFPZVe99Mgh23NqqvZbc9ic1hbKOjCUA',
-    appId: '1:470858155491:ios:01110fd872fc1e93ccccd6',
-    messagingSenderId: '470858155491',
-    projectId: 'office-book-app',
-    storageBucket: 'office-book-app.firebasestorage.app',
+    apiKey: 'AIzaSyBvaqiGFnNWcProNQm8tYJNNPFoN5h7zFw',
+    appId: '1:816649563759:ios:1e8d17df6159cf7776679a',
+    messagingSenderId: '816649563759',
+    projectId: 'office-book-app-9e676',
+    storageBucket: 'office-book-app-9e676.firebasestorage.app',
     iosBundleId: 'com.example.officeBookApp',
   );
 
   static const FirebaseOptions windows = FirebaseOptions(
-    apiKey: 'AIzaSyCs87Kwb05L4v0ayM_ZCGUqihYwA4rcQwA',
-    appId: '1:470858155491:web:1ea5cce7de7396edccccd6',
-    messagingSenderId: '470858155491',
-    projectId: 'office-book-app',
-    authDomain: 'office-book-app.firebaseapp.com',
-    storageBucket: 'office-book-app.firebasestorage.app',
-    measurementId: 'G-D3QEQVCHZV',
+    apiKey: 'AIzaSyATM2L5dYxD6DIWqu7PwtZ88c-8qjpq240',
+    appId: '1:816649563759:web:c5abac9607e5068876679a',
+    messagingSenderId: '816649563759',
+    projectId: 'office-book-app-9e676',
+    authDomain: 'office-book-app-9e676.firebaseapp.com',
+    storageBucket: 'office-book-app-9e676.firebasestorage.app',
   );
 }

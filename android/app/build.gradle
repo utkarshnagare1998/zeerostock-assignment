@@ -27,7 +27,7 @@ def flutterVersionCode = localProperties.getProperty('flutter.versionCode', '1')
 def flutterVersionName = localProperties.getProperty('flutter.versionName', '1.0')
 
 android {
-    namespace "com.example.office_book_app"
+    namespace "com.office.book.app"
     compileSdk 35
 
     ndkVersion localProperties.getProperty('flutter.ndkVersion', '21.3.6528147')
@@ -42,7 +42,7 @@ android {
     }
 
     defaultConfig {
-        applicationId "com.example.office_book_app"
+        applicationId "com.office.book.app"
         minSdk 23
         targetSdk localProperties.getProperty('flutter.targetSdkVersion', '34').toInteger()
         versionCode flutterVersionCode
