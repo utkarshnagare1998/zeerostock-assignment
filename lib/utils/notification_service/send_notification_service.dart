@@ -26,6 +26,7 @@ class SendNotificationService {
     Map<String, dynamic> message = {
       "message": {
         "token": token,
+        // "topic":"all",
         "notification": {"body": body, "title": title},
         "data": data,
       }

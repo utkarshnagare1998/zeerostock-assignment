@@ -22,6 +22,11 @@ class TitleDropdownWidget extends StatelessWidget {
   final double? width;
   final double? paddingLeft;
   final bool? isDence;
+  final Color? hintTextColor;
+  final Color? backgroundColor;
+  final Color? borderColor;
+  final double? paddingRight;
+  final Icon? iconsData;
 
   const TitleDropdownWidget({
     super.key,
@@ -39,6 +44,11 @@ class TitleDropdownWidget extends StatelessWidget {
     this.width,
     this.paddingLeft,
     this.isDence,
+    this.hintTextColor,
+    this.backgroundColor,
+    this.borderColor,
+    this.paddingRight,
+    this.iconsData,
   });
 
   @override
@@ -71,7 +81,8 @@ class TitleDropdownWidget extends StatelessWidget {
 
         /// ✅ **Wrap DropdownButton2 inside FormField for Validation**
         FormField<String>(
-          autovalidateMode: autovalidateMode ?? AutovalidateMode.onUserInteraction,
+          autovalidateMode:
+              autovalidateMode ?? AutovalidateMode.onUserInteraction,
           validator: validator,
           builder: (FormFieldState<String> state) {
             return Column(
@@ -85,9 +96,11 @@ class TitleDropdownWidget extends StatelessWidget {
                         ? Align(
                             alignment: AlignmentDirectional.centerStart,
                             child: Text(
+                              textAlign: TextAlign.left,
                               hintText!,
-                              style: AppTextStyle.largeNormalText
-                                  .copyWith(color: AppColors.textGreyColor),
+                              style: AppTextStyle.largeNormalText.copyWith(
+                                  color:
+                                      hintTextColor ?? AppColors.textGreyColor),
                             ),
                           )
                         : null,
@@ -106,22 +119,24 @@ class TitleDropdownWidget extends StatelessWidget {
                     value: items.contains(selectedValue) ? selectedValue : null,
                     onChanged: (newValue) {
                       onChanged?.call(newValue);
-                      state.didChange(newValue); 
+                      state.didChange(newValue);
                     },
                     buttonStyleData: ButtonStyleData(
                       width: width,
-                      padding: EdgeInsets.only(left: paddingLeft ?? 0, right: 14),
+                      padding: EdgeInsets.only(
+                          left: paddingLeft ?? 0, right: paddingRight ?? 14),
                       decoration: BoxDecoration(
                         borderRadius: BorderRadius.circular(8),
                         border: Border.all(
-                          color: AppColors.lightGreyColor,
+                          color: borderColor ?? AppColors.lightGreyColor,
                         ),
-                        color: AppColors.whiteColor,
+                        color: backgroundColor ?? AppColors.whiteColor,
                       ),
                       elevation: 0,
                     ),
                     iconStyleData: IconStyleData(
-                      icon: SvgPicture.asset(AppImages.downOutlineIcon),
+                      icon: iconsData ??
+                          SvgPicture.asset(AppImages.downOutlineIcon),
                     ),
                     alignment: AlignmentDirectional.center,
                     dropdownStyleData: DropdownStyleData(

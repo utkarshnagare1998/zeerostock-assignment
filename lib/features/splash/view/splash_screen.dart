@@ -14,7 +14,7 @@ class SplashScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final SplashController splashController = Get.put(SplashController());
+    final SplashController splashController = Get.find<SplashController>();
     splashController.navigateToOnboarding(context);
 
     return Scaffold(

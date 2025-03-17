@@ -32,13 +32,19 @@ class AttendanceRegularizationController extends GetxController {
         return Theme(
           data: ThemeData.dark().copyWith(
             primaryColor: AppColors.parentBgColor,
+            colorScheme: ColorScheme.dark(
+              primary: AppColors.parentBgColor,
+              onPrimary: Colors.white,
+              surface: Colors.grey[800]!,
+              onSurface: Colors.white,
+            ),
             timePickerTheme: TimePickerThemeData(
               backgroundColor: const Color(0xFF363845),
               hourMinuteTextColor: AppColors.backgroundColor,
-              dialHandColor: const Color(0xFF98BE12),
+              dialHandColor: AppColors.parentBgColor,
               dialBackgroundColor: Colors.grey[700],
-              dayPeriodColor: MaterialStateColor.resolveWith(
-                (states) => states.contains(MaterialState.selected)
+              dayPeriodColor: WidgetStateColor.resolveWith(
+                (states) => states.contains(WidgetState.selected)
                     ? AppColors.parentBgColor
                     : AppColors.bottomBarBackColor,
               ),
@@ -63,7 +69,6 @@ class AttendanceRegularizationController extends GetxController {
         errorMessage = "";
       } else {
         if (startTime != null) {
-          // Compare hours and minutes to ensure end time is later than start time
           if (pickedTime.hour > startTime!.hour ||
               (pickedTime.hour == startTime!.hour &&
                   pickedTime.minute > startTime!.minute)) {
@@ -77,7 +82,7 @@ class AttendanceRegularizationController extends GetxController {
           errorMessage = "Please select start time first";
         }
       }
-      update([timePickerWidgetKey, errorWidgetkey]); // Update UI
+      update([timePickerWidgetKey, errorWidgetkey]); 
     }
   }
 

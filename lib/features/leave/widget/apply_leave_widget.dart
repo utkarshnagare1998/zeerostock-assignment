@@ -1,15 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:office_book_app/features/bottom_nav_bar/bottom_nav_bar_static.dart';
-import 'package:office_book_app/features/leave/controller/leave_controller.dart';
 import 'package:office_book_app/utils/extension/sized_box_extension.dart';
-import 'package:office_book_app/utils/widgets/hc_app_bar_widget.dart';
 
 import '../../../utils/constants/app_colors.dart';
 import '../../../utils/constants/app_images.dart';
 import '../../../utils/themes/app_text_style.dart';
 import '../../../utils/widgets/backgourn_image_widget.dart';
 import '../../../utils/widgets/buttons/primary_elevated_button.dart';
+import '../../../utils/widgets/hc_normal_appbar_widget.dart';
+import '../../bottom_nav_bar/bottom_nav_bar_static.dart';
+import '../controller/leave_controller.dart';
 import 'custom_datepicked_filed_widget.dart';
 import 'custom_dropdown_widget.dart';
 import 'custom_textfiled_widget.dart';
@@ -21,6 +21,7 @@ class ApplyLeaveWidget extends StatelessWidget {
   Widget build(BuildContext context) {
     final LeaveController controller = Get.find<LeaveController>();
     return Scaffold(
+      backgroundColor: AppColors.backgroundColor,
       body: Stack(
         children: [
           Column(
@@ -34,6 +35,7 @@ class ApplyLeaveWidget extends StatelessWidget {
                 child: Padding(
                   padding: const EdgeInsets.all(20.0),
                   child: SingleChildScrollView(
+                    physics:const BouncingScrollPhysics(),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
@@ -102,8 +104,11 @@ class ApplyLeaveWidget extends StatelessWidget {
                   ),
                 ),
               ),
-              const BottomNavBarStatic(
-                titleText: "Leave Apply Screen ...",
+              const Padding(
+                padding: EdgeInsets.only(bottom: 20,left: 20),
+                child: BottomNavBarStatic(
+                  titleText: "Leave Apply Screen ...",
+                ),
               ), // Footer fixed at the bottom
             ],
           ),
@@ -111,7 +116,7 @@ class ApplyLeaveWidget extends StatelessWidget {
             top: 40,
             left: 20,
             right: 20,
-            child: HcAppBarWidget(), // Header fixed at the top
+            child: HcNormalAppbarWidget(title: 'Apply Leave',),
           ),
         ],
       ),

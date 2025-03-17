@@ -1,14 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:office_book_app/utils/widgets/custom_drawer_widget.dart';
 import '../../../utils/constants/app_colors.dart';
 import '../../../utils/constants/app_images.dart';
 import '../../../utils/widgets/backgourn_image_widget.dart';
+import '../../../utils/widgets/custom_drawer_widget.dart';
 import '../../../utils/widgets/footer_widget.dart';
 import '../../../utils/widgets/user_header_widget.dart';
+import '../../shimmer/task_shimmer_loadder.dart';
 import '../controller/task_controller.dart';
 import '../widget/task_dashboard_widget.dart';
-import '../widget/view_task_widget.dart';
 
 class TaskScreen extends StatelessWidget {
   const TaskScreen({super.key});
@@ -16,7 +16,7 @@ class TaskScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final TaskController taskController = Get.find<TaskController>();
-        final GlobalKey<ScaffoldState> scaffoldKey = GlobalKey<ScaffoldState>();
+    final GlobalKey<ScaffoldState> scaffoldKey = GlobalKey<ScaffoldState>();
 
     return Scaffold(
       key: scaffoldKey,
@@ -36,16 +36,17 @@ class TaskScreen extends StatelessWidget {
                   id: taskController.taskUiUpdateKey,
                   builder: (controller) {
                     return SingleChildScrollView(
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 20),
-                        child: Column(
-                          children: [
-                            controller.isActive
-                                ? const ViewTaskWidget()
-                                : const TaskDashboardWidget(),
-                          ],
-                        ),
-                      ),
+                      physics: const BouncingScrollPhysics(),
+                      child: taskController.isLoading
+                          ? SizedBox(
+                              height: MediaQuery.of(context).size.height *
+                                  0.7,
+                              child: const TaskShimmerLoader(),
+                            )
+                          : const Padding(
+                              padding: EdgeInsets.symmetric(horizontal: 20),
+                              child: TaskDashboardWidget(),
+                            ),
                     );
                   },
                 ),
@@ -63,12 +64,14 @@ class TaskScreen extends StatelessWidget {
               ),
             ],
           ),
-           Padding(
+          Padding(
             padding: const EdgeInsets.all(20),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                UserHeaderWidget(scaffoldKey: scaffoldKey,),
+                UserHeaderWidget(
+                  scaffoldKey: scaffoldKey,
+                ),
               ],
             ),
           ),

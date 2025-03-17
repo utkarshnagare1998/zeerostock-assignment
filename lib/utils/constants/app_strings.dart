@@ -1,7 +1,8 @@
 class AppStrings {
   static const String welcome = "Welcome";
   static const String loginText = "Login";
-  static const String authenticateYourselfText ="Authenticate yourself with your phone number";
+  static const String authenticateYourselfText =
+      "Authenticate yourself with your phone number";
   static const String enterNumberText = "Enter your phone number";
   static const String enterPasswordText = "Enter Password";
   static const String loginScreenText = "Login screen ...";
@@ -11,7 +12,8 @@ class AppStrings {
   static const String sTANDSTILLText = "STAND STILL";
   static const String scannerScreenText = "Scanner screen ..";
   static const String byBaapCompanyText = "By the baap company";
-  static const String breservedBaapCompanyText = "All right reserved @ baap company";
+  static const String breservedBaapCompanyText =
+      "All right reserved @ baap company";
   static const String leaveManagementText = "LEAVE MANAGEMENT";
   static const String leaveHistoryText = "LEAVE HISTORY";
   static const String attendanceText = "ATTENDANCE";
@@ -21,15 +23,19 @@ class AppStrings {
   static const String outTimeText = "Out time";
   static const String totalTimeText = "Total Time";
   static const String punchOutText = "Punch Out";
-  static const String attendanceRegularizationText ="Attendance Regularization";
+  static const String attendanceRegularizationText =
+      "Attendance Regularization";
   static const String startTimeText = "Start Time";
   static const String endTimeText = "End Time";
-  static const String explainTheReasonText ="Explain the reason for regularization";
+  static const String explainTheReasonText =
+      "Explain the reason for regularization";
   static const String enterReasonText = "Enter reason";
-  static const String reasonForRegularizationText ="Please enter a reason for regularization";
+  static const String reasonForRegularizationText =
+      "Please enter a reason for regularization";
   static const String pleaseenterAReasonText = "Please enter a reason";
   static const String successText = "Success";
-  static const String regularizationRequestText ="Regularization request submitted";
+  static const String regularizationRequestText =
+      "Regularization request submitted";
   static const String applyIeaveInsteadText = "Apply leave instead?";
   static const String historyText = "HISTORY";
   static const String amText = "AM";
@@ -41,11 +47,50 @@ class AppStrings {
   static const String detailsText = "DETAILS";
   static const String taskdetailsText = "TASK DETAILS";
   static const String getText = "Get Building Permissions";
-  static const String descText ="We need to get building permission in the next two days urgently for planning our next leave. There are many things we need";
+  static const String descText =
+      "We need to get building permission in the next two days urgently for planning our next leave. There are many things we need";
   static const String datecardText = "Date Created";
   static const String dateText = "03 March, 2025";
   static const String updatestatusText = "Update Status";
   static const String getStartedWithText = "Get started with …";
-  static const String onestopofficeText =   "One stop office HRMS solution for MSMEs, you can do everything from attendance, visitor management and payroll";
-                
+  static const String onestopofficeText =
+      "One stop office HRMS solution for MSMEs, you can do everything from attendance, visitor management and payroll";
+  static const String vistorList = "VISITOR LIST";
+  static const String nameText = "Name";
+  static const String visitorsEntryScreen = "Visitor's Entry Screen";
+  static const String clickPicture = 'Click Picture';
+  static const String retake = "Retake";
+  static const String newVisitor = 'NEW VISITOR';
+  static const String typeDesignation = 'Type Designation';
+  static const String reasonForVisit = 'Reason for Visit';
+  static const String phoneNumber = 'Phone Number';
+  static const String email = 'Email';
+  static const String waitingForApproval = 'Waiting for Approval';
+  static const String requestApproved = "Request Approved";
+  static const String requestDenied = "Request Denied";
+  static const String requestApproval = "Request Approval";
+  static const String getPassAndAllow = "Get Pass & Allow";
+  static const String success = 'Success';
+  static const String gatePassGenerated = 'Gate pass generated successfully';
+  static const String rightsReserved = 'All rights reserved @ baap company';
+
+  // Validation Messages
+  static const String nameRequired = 'Name is required';
+  static const String designationRequired = 'Designation is required';
+  static const String reasonRequired = 'Reason for visit is required';
+  static const String phoneRequired = 'Phone number is required';
+  static const String validPhoneRequired =
+      'Please enter a valid 10-digit phone number';
+  static const String emailRequired = 'Email is required';
+  static const String validEmailRequired = 'Please enter a valid email address';
+  static const String visitorEntryTitle = "Visitor's Entry Screen";
+  static const String retakeText = "Retake";
+  static const String designationText = 'Type Designation';
+  static const String reasonText = 'Reason for Visit';
+  static const String phoneText = 'Phone Number';
+  static const String emailText = 'Email';
+  static const String approvalStatusId = "approval_status";
+  static const String visitorImageId = "visitor_image";
+  static const String whomToMeetId = "whom_to_meet";
+  static const String footerText = "All rights reserved @ baap company";
 }

@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:get_storage/get_storage.dart';
 import 'package:go_router/go_router.dart';
 
 import '../constants/app_colors.dart';
@@ -16,14 +15,9 @@ class CustomDrawer extends StatelessWidget {
   Widget build(BuildContext context) {
     return Drawer(
       width: MediaQuery.of(context).size.width * 0.7,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.only(
-          topRight: Radius.circular(30),
-          bottomRight: Radius.circular(30),
-        ),
-      ),
+      shape: const RoundedRectangleBorder(),
       child: Container(
-        color: AppColors.drawerBgColor,
+        color: AppColors.backgroundColor,
         padding: const EdgeInsets.symmetric(vertical: 40, horizontal: 20),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -55,17 +49,31 @@ class CustomDrawer extends StatelessWidget {
                   LocalStorageKeyStrings.appNavKey.currentContext
                       ?.push(AppRouter.scannerScreen);
                 }),
-            _drawerItem(title: "Profile", onTap: () {}),
-            _drawerItem(title: "Leave Application", onTap: () {}),
-            Spacer(),
             _drawerItem(
-                title: "Log Out",
-                textColor: AppColors.black,
-                onTap: () async {
-                  await GetStorage().erase();
+                title: "Profile",
+                onTap: () {
                   LocalStorageKeyStrings.appNavKey.currentContext
-                      ?.go(AppRouter.splash);
+                      ?.push(AppRouter.profileScreen);
                 }),
+            _drawerItem(
+                title: "Leave Application",
+                onTap: () {
+                  LocalStorageKeyStrings.appNavKey.currentContext
+                      ?.push(AppRouter.leaveRequest);
+                }),
+            _drawerItem(
+                title: "Regularization",
+                onTap: () {
+                  LocalStorageKeyStrings.appNavKey.currentContext
+                      ?.push(AppRouter.regularizationRequestScreen);
+                }),
+            _drawerItem(
+                title: "Visitor",
+                onTap: () {
+                  LocalStorageKeyStrings.appNavKey.currentContext
+                      ?.push(AppRouter.visitorAddScreen);
+                }),
+
           ],
         ),
       ),

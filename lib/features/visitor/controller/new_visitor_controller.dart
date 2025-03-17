@@ -1,0 +1,193 @@
+// ignore_for_file: no_leading_underscores_for_local_identifiers
+
+import 'dart:io';
+import 'package:flutter/material.dart';
+import 'package:get/get.dart';
+import 'package:image_picker/image_picker.dart';
+
+import '../../../utils/constants/app_colors.dart';
+import '../../../utils/constants/app_strings.dart';
+
+class NewVisitorController extends GetxController {
+  final formKey = GlobalKey<FormState>();
+
+  final nameController = TextEditingController();
+  final designationController = TextEditingController();
+  final reasonController = TextEditingController();
+  final phoneController = TextEditingController();
+  final emailController = TextEditingController();
+
+  static const String visitorImageId = 'visitor_image';
+  static const String whomToMeetId = 'whom_to_meet';
+  static const String approvalStatusId = 'approval_status';
+  String visitorTypeId = 'visitorType';
+  static const String managerId = 'manager';
+  static const String visitorTypeErrorId = 'visitorTypeError';
+  static const String managerErrorId = 'managerError';
+
+  File? visitorImage;
+  String selectedPerson = '';
+
+  final List<String> peopleToMeet = [
+    "Raosaheb Ghuge",
+    "Vaibhav Baddhe",
+    "Saiprasad Jaybhay",
+    "Neha Padwal",
+    "Raosaheb Sanap"
+  ];
+
+  bool isWaiting = true;
+  bool isApproved = false;
+  bool isDenied = true;
+
+  final List<String> visitorTypes = [
+    'Guest',
+    'Employee',
+    'Contractor',
+    'Delivery Personnel'
+  ];
+
+  final List<String> managers = [
+    'John Doe',
+    'Jane Smith',
+    'Alex Johnson',
+    'Sarah Williams'
+  ];
+
+  String? selectedVisitorType;
+  String? selectedManager;
+
+  String visitorTypeError = '';
+  String managerError = '';
+
+  /// Picks an image from camera or gallery
+  void pickImage() async {
+    final ImagePicker _picker = ImagePicker();
+    final XFile? image = await _picker.pickImage(source: ImageSource.camera);
+
+    if (image != null) {
+      visitorImage = File(image.path);
+      update([visitorImageId]);
+    }
+  }
+
+  /// Retakes image using the camera
+  void retakeImage() {
+    visitorImage = null;
+    update([visitorImageId]);
+    pickImage();
+  }
+
+  /// Selects the person whom the visitor wants to meet
+  void setPerson(String person) {
+    selectedPerson = person;
+    update([whomToMeetId]);
+  }
+
+  /// Validates and submits the approval request
+  void requestApproval() {
+    if (formKey.currentState!.validate()) {
+      isWaiting = true;
+      isApproved = false;
+      isDenied = false;
+      update([approvalStatusId],
+      );
+
+      Future.delayed(const Duration(seconds: 2), () {
+        isWaiting = false;
+        isApproved = true;
+        update([approvalStatusId]);
+      });
+    }
+  }
+
+  /// Generates the gate pass
+  void generateGatePass() {
+    Get.snackbar(
+      AppStrings.success,
+      AppStrings.gatePassGenerated,
+      backgroundColor: AppColors.greenColor,
+      colorText: AppColors.white,
+    );
+  }
+
+  /// Selects the visitor type
+  void selectVisitorType(String? type) {
+    selectedVisitorType = type;
+    validateVisitorType();
+    update([visitorTypeId, visitorTypeErrorId]);
+  }
+
+  /// Selects the manager
+  void selectManager(String? manager) {
+    selectedManager = manager;
+    validateManager();
+    update([managerId, managerErrorId]);
+  }
+
+  /// Validates visitor type
+  bool validateVisitorType() {
+    if (selectedVisitorType == null) {
+      visitorTypeError = 'Please select a visitor type';
+      update([visitorTypeErrorId]);
+      return false;
+    }
+    visitorTypeError = '';
+    update([visitorTypeErrorId]);
+    return true;
+  }
+
+  /// Validates manager selection
+  bool validateManager() {
+    if (selectedManager == null) {
+      managerError = 'Please select a manager';
+      update([managerErrorId]);
+      return false;
+    }
+    managerError = '';
+    update([managerErrorId]);
+    return true;
+  }
+
+  @override
+  void onClose() {
+    nameController.dispose();
+    designationController.dispose();
+    reasonController.dispose();
+    phoneController.dispose();
+    emailController.dispose();
+    super.onClose();
+  }
+
+  /// Validators
+  String? validateName(String? value) {
+    if (value == null || value.trim().isEmpty) return AppStrings.nameRequired;
+    return null;
+  }
+
+  String? validateDesignation(String? value) {
+    if (value == null || value.trim().isEmpty) {
+      return AppStrings.designationRequired;
+    }
+    return null;
+  }
+
+  String? validateReason(String? value) {
+    if (value == null || value.trim().isEmpty) return AppStrings.reasonRequired;
+    return null;
+  }
+
+  String? validatePhone(String? value) {
+    if (value == null || value.trim().isEmpty) return AppStrings.phoneRequired;
+    if (!RegExp(r'^\d{10}$').hasMatch(value)) {
+      return AppStrings.validPhoneRequired;
+    }
+    return null;
+  }
+
+  String? validateEmail(String? value) {
+    if (value == null || value.trim().isEmpty) return AppStrings.emailRequired;
+    if (!GetUtils.isEmail(value)) return AppStrings.validEmailRequired;
+    return null;
+  }
+}

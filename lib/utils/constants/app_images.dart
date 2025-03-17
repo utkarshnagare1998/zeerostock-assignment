@@ -6,12 +6,15 @@ static const String googleimage="assets/images/googleimage.png";
 static const String backgroundimage="assets/images/bg.svg";
 static const String simplifyicon="assets/images/simplify-icon.svg";
 static const String manimage="assets/images/Group 1010109776.svg";
+static const String backgroundStyleImage="assets/images/background_style_image.svg";
+static const String backArrowIosIcon="assets/images/back_arro_icon.svg";
+static const String cameraIcon="assets/images/camera_icon.svg";
 
   static const List<String>  bottomNavIconPaths = [
     "assets/images/Icon feather-calendar.svg",
     "assets/images/Icon akar-person-check.svg",
     "assets/images/Icon weather-day-windy.svg",
-    "assets/images/Icon akar-circle-check.svg",
+    // "assets/images/Icon akar-circle-check.svg",
     "assets/images/Icon material-checklist-rtl.svg",
   ];
   // snackbar images

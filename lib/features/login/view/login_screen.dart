@@ -123,8 +123,10 @@ class LoginScreen extends StatelessWidget {
                                           focusNode:
                                               controller.passwordFocusNode,
                                           isPassword: true,
-                                          suffixIconPath:
-                                              AppImages.coreArrowRight,
+                                          obscureText: controller
+                                              .isObscure,   
+                                          toggleObscureText: controller
+                                              .togglePasswordVisibility,
                                           cursorColor: Colors.green,
                                           inputFormatters: [
                                             LengthLimitingTextInputFormatter(6),
@@ -199,7 +201,7 @@ class LoginScreen extends StatelessWidget {
           // Header
           const Padding(
             padding:
-                EdgeInsets.only(left: 20.0, bottom: 20.0, right: 20, top: 20),
+                EdgeInsets.only(left: 20.0, bottom: 20.0, right: 20, top: 40),
             child: HeaderWidget(),
           ),
         ],

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:get/get.dart';
 import 'package:get/state_manager.dart';
@@ -5,6 +7,20 @@ import 'package:intl/intl.dart';
 import 'package:office_book_app/utils/networks/toast_services/toast_services.dart';
 
 class LeaveController extends GetxController {
+
+  // widget rebuild key 
+  final String leaveShimmerKey='calendarShimmerKey';
+
+  bool isLoading = true; 
+
+  @override
+  void onInit() {
+    super.onInit();
+    Timer(const Duration(seconds: 2), () {
+      isLoading = false;
+      update([leaveShimmerKey]);
+    });
+  }
 
 
   final List<String> leaveTypes = [
@@ -125,6 +141,7 @@ class LeaveController extends GetxController {
     update(['managerError']);
     return true;
   }
+
 
   bool validateAll() {
     bool leaveTypeValid = validateLeaveType();

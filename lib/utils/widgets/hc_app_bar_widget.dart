@@ -6,6 +6,7 @@ import '../constants/local_storage_key_strings.dart';
 import '../themes/app_text_style.dart';
 import 'package:go_router/go_router.dart';
 
+// ignore: must_be_immutable
 class HcAppBarWidget extends StatelessWidget {
   BuildContext? context;
   HcAppBarWidget({super.key, this.context});
@@ -27,7 +28,7 @@ class HcAppBarWidget extends StatelessWidget {
             }
           },
         ),
-        const Spacer(),
+        // const Spacer(),
         Text("Office",
             style: AppTextStyle.largeHeader.copyWith(
                 color: AppColors.whiteColor,

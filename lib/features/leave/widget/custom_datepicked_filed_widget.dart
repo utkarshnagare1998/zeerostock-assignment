@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:intl/intl.dart';
@@ -11,13 +10,14 @@ class DatePickerField extends StatelessWidget {
   final String id;
   final String hint;
   final LeaveController controller;
-  
-  const DatePickerField({super.key, 
+
+  const DatePickerField({
+    super.key,
     required this.id,
     required this.hint,
     required this.controller,
   });
-  
+
   @override
   Widget build(BuildContext context) {
     return Column(
@@ -32,8 +32,9 @@ class DatePickerField extends StatelessWidget {
           child: GetBuilder<LeaveController>(
             id: id,
             builder: (_) {
-              DateTime? date = id == 'startDate' ? controller.startDate : controller.endDate;
-              
+              DateTime? date =
+                  id == 'startDate' ? controller.startDate : controller.endDate;
+
               return Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
@@ -42,11 +43,14 @@ class DatePickerField extends StatelessWidget {
                         ? DateFormat('MMM dd, yyyy').format(date)
                         : hint,
                     style: AppTextStyle.hintStyle.copyWith(
-                      color: date != null ? AppColors.textGreyColor : AppColors.textGreyColor,
+                      color: date != null
+                          ? AppColors.textGreyColor
+                          : AppColors.textGreyColor,
                     ),
                   ),
                   IconButton(
-                    icon: const Icon(Icons.calendar_today, color: AppColors.textGreyColor),
+                    icon: const Icon(Icons.calendar_today,
+                        color: AppColors.textGreyColor),
                     onPressed: () async {
                       final DateTime? picked = await showDatePicker(
                         context: context,
@@ -57,17 +61,17 @@ class DatePickerField extends StatelessWidget {
                           return Theme(
                             data: ThemeData.dark().copyWith(
                               colorScheme: const ColorScheme.dark(
-                                primary: Colors.lightGreen,
-                                onPrimary: Colors.white,
-                                surface: Color(0xFF383A40),
+                                primary: AppColors.parentBgColor,
+                                surface: AppColors.bottomBarBackColor,
                                 onSurface: Colors.white,
                               ),
-                              dialogBackgroundColor: const Color(0xFF2D2F36),
+                              dialogBackgroundColor: AppColors.backgroundColor,
                             ),
                             child: child!,
                           );
                         },
                       );
+
                       if (picked != null) {
                         if (id == 'startDate') {
                           controller.setStartDate(picked);
@@ -85,8 +89,10 @@ class DatePickerField extends StatelessWidget {
         GetBuilder<LeaveController>(
           id: '${id}Error',
           builder: (_) {
-            String errorText = id == 'startDate' ? controller.startDateError : controller.endDateError;
-            
+            String errorText = id == 'startDate'
+                ? controller.startDateError
+                : controller.endDateError;
+
             return errorText.isNotEmpty
                 ? Padding(
                     padding: const EdgeInsets.only(top: 8.0, left: 0),

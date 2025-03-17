@@ -1,9 +1,11 @@
+import 'dart:async';
+import 'dart:developer';
 import 'dart:ui';
 
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';  // Add this import
+import 'package:flutter/services.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:office_book_app/firebase_options.dart';
 import 'utils/constants/app_colors.dart';
@@ -11,33 +13,50 @@ import 'utils/dependency_locator.dart';
 import 'utils/navigation/route_manager.dart';
 import 'utils/notification_service/get_server_key.dart';
 import 'utils/notification_service/notification_service.dart';
-
+import 'package:just_audio/just_audio.dart';
+import 'package:vibration/vibration.dart';
 
 @pragma('vm:entry-point')
 Future<void> _firebaseBackgroundHandler(RemoteMessage message) async {
+  // Initialize Firebase
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
+
+  // Play custom sound
+  if (message.notification?.title == "Visitor") {
+    playCustomSoundForVisitor();
+  }
+
+  // Print message details for debugging
+  log("Background message received: ${message.messageId}");
+  log("Background message data: ${message.data}");
 }
+
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await GetStorage.init();
   await _preInit();
-  
+
   // Set system UI overlay style to transparent
   SystemChrome.setSystemUIOverlayStyle(
     const SystemUiOverlayStyle(
-      systemNavigationBarColor: Colors.transparent,
-      systemNavigationBarDividerColor: Colors.transparent,
+      systemNavigationBarColor: AppColors.backgroundColor,
+      systemNavigationBarDividerColor: AppColors.transparent,
     ),
   );
-  
+
   runApp(const MyApp());
 }
 
 Future<void> _preInit() async {
-  await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
-  FirebaseMessaging.onBackgroundMessage(_firebaseBackgroundHandler);
-  initDependencyLocator();
-  await getIt.allReady();
+  try {
+    await Firebase.initializeApp(
+        options: DefaultFirebaseOptions.currentPlatform);
+    FirebaseMessaging.onBackgroundMessage(_firebaseBackgroundHandler);
+    initDependencyLocator();
+    await getIt.allReady();
+  } catch (e) {
+    print("Firebase initialization error: $e");
+  }
 }
 
 // for remove scroll indicator
@@ -59,16 +78,16 @@ class MyApp extends StatefulWidget {
 }
 
 class _MyAppState extends State<MyApp> {
-    NotificationService notificationService = NotificationService();
+  final NotificationService _notificationService = NotificationService();
   final GetServerKey _getServerKey = GetServerKey();
 
   @override
   void initState() {
+    subscribe();
     super.initState();
-    notificationService.requestNotificationPermission();
-    notificationService.getDeviceToken();
-    notificationService.firebaseInit(context);
-    notificationService.setupInteractMessage(context);
+    // Initialize notification service only if not already initialized
+    _notificationService.initialize(context);
+    // Get server token
     getServiceToken();
   }
 
@@ -76,7 +95,6 @@ class _MyAppState extends State<MyApp> {
     String serverToken = await _getServerKey.getServerKeyToken();
     print("Server Token => $serverToken");
   }
-
 
   @override
   Widget build(BuildContext context) {
@@ -112,4 +130,65 @@ class _MyAppState extends State<MyApp> {
       routeInformationProvider: AppRouter.router.routeInformationProvider,
     );
   }
+
+  void subscribe() {
+    _notificationService.messaging.subscribeToTopic('test');
+    debugPrint("Subscribe to all topic");
+  }
+}
+
+// Property to track if custom sound is playing
+bool isCustomSoundPlaying = false;
+Timer? _soundTimer;
+final AudioPlayer _audioPlayer = AudioPlayer();
+
+// Play custom sound for visitor notification
+Future<void> playCustomSoundForVisitor() async {
+  if (isCustomSoundPlaying) {
+    return;
+  }
+
+  isCustomSoundPlaying = true;
+
+  try {
+    // Start vibration
+    if (await Vibration.hasVibrator() ?? false) {
+      Vibration.vibrate(
+          pattern: [500, 1000], repeat: 0); // Continuous vibration pattern
+    }
+    // Play custom sound
+    await _audioPlayer.setAsset('assets/sounds/visitor_sound.mp3');
+    await _audioPlayer.setLoopMode(LoopMode.all); // Loop the sound
+    await _audioPlayer.play();
+
+    // Set timer to stop sound after 30 seconds
+    // ignore: prefer_const_constructors
+    _soundTimer = Timer(Duration(seconds: 30), () {
+      stopCustomSound();
+    });
+
+    debugPrint("Playing custom visitor sound for 30 seconds");
+  } catch (e) {
+    debugPrint("Error playing custom sound: $e");
+    isCustomSoundPlaying = false;
+    Vibration.cancel(); // Cancel vibration in case of error
+  }
+}
+
+// Stop the custom sound
+void stopCustomSound() {
+  if (isCustomSoundPlaying) {
+    _audioPlayer.stop();
+    Vibration.cancel();
+    _soundTimer?.cancel();
+    _soundTimer = null;
+    isCustomSoundPlaying = false;
+    debugPrint("Custom sound stopped");
+  }
+}
+
+// Call this method when app is closed or visitor is handled
+void dispose() {
+  stopCustomSound();
+  _audioPlayer.dispose();
 }

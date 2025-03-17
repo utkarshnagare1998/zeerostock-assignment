@@ -1,8 +1,21 @@
+import 'dart:async';
+
 import 'package:get/get.dart';
 
 class TaskController extends GetxController {
   // Widget update key
   final String taskUiUpdateKey = "leaveUi";
+
+  bool isLoading = true;
+
+  @override
+  void onInit() {
+    super.onInit();
+    Timer(const Duration(seconds: 2), () {
+      isLoading = false;
+      update([taskUiUpdateKey]);
+    });
+  }
 
   // Main handle UI key
   bool isActive = false;

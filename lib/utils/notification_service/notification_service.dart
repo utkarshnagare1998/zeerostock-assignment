@@ -1,22 +1,55 @@
-//get token
-// ignore_for_file: avoid_print, unused_local_variable
-
 import 'dart:io';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
-import 'package:office_book_app/features/dashboard/view/dashboard_screen.dart';
+import 'package:office_book_app/main.dart';
+import 'package:office_book_app/utils/constants/local_storage_key_strings.dart';
+import 'package:office_book_app/utils/navigation/route_manager.dart';
+import 'package:go_router/go_router.dart';
 
 class NotificationService {
+  // Singleton instance
+  static final NotificationService _instance = NotificationService._internal();
+
+  // Factory constructor to return the same instance
+  factory NotificationService() {
+    return _instance;
+  }
+
+  // Private constructor
+  NotificationService._internal();
+
+  // Flag to track if service is initialized
+  bool _isInitialized = false;
+
   //initialising firebase message plugin
-  FirebaseMessaging messaging = FirebaseMessaging.instance;
+  final FirebaseMessaging messaging = FirebaseMessaging.instance;
   //initialising firebase message plugin
   final FlutterLocalNotificationsPlugin _flutterLocalNotificationsPlugin =
       FlutterLocalNotificationsPlugin();
 
-  //send notificartion request
-  void requestNotificationPermission() async {
+  // Initialize the service only once
+  Future<void> initialize(BuildContext context) async {
+    if (_isInitialized) {
+      print('NotificationService already initialized, skipping initialization');
+      return;
+    }
+
+    // Initialize the service
+    await requestNotificationPermission();
+    await getDeviceToken();
+    firebaseInit(context);
+    setupInteractMessage(context);
+    _isInitialized = true;
+    print('NotificationService initialized successfully');
+  }
+
+  // Check if service is initialized
+  bool get isInitialized => _isInitialized;
+
+  //send notification request
+  Future<void> requestNotificationPermission() async {
     NotificationSettings settings = await messaging.requestPermission(
       alert: true,
       announcement: true,
@@ -44,7 +77,7 @@ class NotificationService {
     }
   }
 
-//Fetch FCM Token
+  //Fetch FCM Token
   Future<String> getDeviceToken() async {
     NotificationSettings settings = await messaging.requestPermission(
       alert: true,
@@ -74,7 +107,6 @@ class NotificationService {
     });
   }
 
-//
   void firebaseInit(BuildContext context) {
     FirebaseMessaging.onMessage.listen((message) {
       RemoteNotification? notification = message.notification;
@@ -100,14 +132,6 @@ class NotificationService {
 
   //handle tap on notification when app is in background or terminated
   Future<void> setupInteractMessage(BuildContext context) async {
-    // // when app is terminated
-    // RemoteMessage? initialMessage =
-    //     await FirebaseMessaging.instance.getInitialMessage();
-
-    // if (initialMessage != null) {
-    //   handleMessage(context, initialMessage);
-    // }
-
     //when app ins background
     FirebaseMessaging.onMessageOpenedApp.listen((event) {
       handleMessage(context, event);
@@ -181,30 +205,58 @@ class NotificationService {
     BuildContext context,
     RemoteMessage message,
   ) async {
+    stopCustomSound();
     print(
         "Navigating to appointments screen. Hit here to handle the message. Message data: ${message.data}");
-
-    // Navigator.push(
-    //   context,
-    //   MaterialPageRoute(
-    //     builder: (context) => DashboardScreen(),
-    //   ),
-    // );
-
-    // if (message.data['screen'] == 'cart') {
-    //   Navigator.push(
-    //     context,
-    //     MaterialPageRoute(
-    //       builder: (context) => const CartScreen(),
-    //     ),
-    //   );
-    // } else {
-    //   Navigator.push(
-    //     context,
-    //     MaterialPageRoute(
-    //       builder: (context) => NotificationScreen(message: message),
-    //     ),
-    //   );
-    // }
+    // Extract title and visitorId (only if it exists in the data)
+    String? title = message.notification?.title;
+    String? visitorId = title == 'Visitor' ? message.data['visitorId'] : null;
+    await Future.delayed(Duration.zero, () {
+      if (title != null) {
+        switch (title) {
+          case 'Splash':
+            LocalStorageKeyStrings.appNavKey.currentContext
+                ?.push(AppRouter.splash);
+            break;
+          // case 'Visitor':
+          //   if (visitorId != null) {
+          //     navigatorContext.go(
+          //       Routes.visitorRequest,
+          //       extra: {"visitorId": visitorId},
+          //     );
+          //   } else {
+          //     if (kDebugMode) {
+          //       print("Visitor ID is null or invalid.");
+          //     }
+          //   }
+          //   break;
+          // case 'Attendance':
+          //   navigatorContext.go(Routes.bottomScreen);
+          //   break;
+          // case 'Regularization Request':
+          //   navigatorContext.go(Routes.attendanceRequest);
+          //   break;
+          // case 'Task':
+          //   navigatorContext.go(Routes.bottomScreen);
+          //   _bottomnavbar.changeTabIndex(2);
+          //   break;
+          // case 'Leave Request':
+          //   navigatorContext.go(Routes.leaveaprovalScreen);
+          //   break;
+          // case 'Leave Status':
+          //   navigatorContext.go(Routes.bottomScreen);
+          //   _bottomnavbar.changeTabIndex(1);
+          //   break;
+          default:
+            LocalStorageKeyStrings.appNavKey.currentContext
+                ?.push(AppRouter.defaultLocation);
+            break;
+        }
+      } else {
+        if (kDebugMode) {
+          print("Navigator context is null. Unable to navigate.");
+        }
+      }
+    });
   }
 }
