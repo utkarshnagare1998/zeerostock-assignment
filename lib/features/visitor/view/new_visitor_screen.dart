@@ -2,12 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:office_book_app/utils/extension/sized_box_extension.dart';
-import 'package:go_router/go_router.dart';
 import '../../../utils/constants/app_colors.dart';
 import '../../../utils/constants/app_images.dart';
 import '../../../utils/constants/app_strings.dart';
-import '../../../utils/constants/local_storage_key_strings.dart';
-import '../../../utils/navigation/route_manager.dart';
 import '../../../utils/themes/app_text_style.dart';
 import '../../../utils/widgets/backgourn_image_widget.dart';
 import '../../../utils/widgets/buttons/primary_elevated_button.dart';
@@ -94,20 +91,12 @@ class NewVisitorScreen extends StatelessWidget {
                     ),
                   ),
                 ),
-                // Spacer to push the buttons to the bottom
-                // const Spacer(),
                 Row(
                   children: [
                     Expanded(child: _buildActionButtons()),
                   ],
                 ),
-                20.height,
-                Row(
-                  children: [
-                    Expanded(child: _buildActionButtons1()),
-                  ],
-                ),
-                20.height,
+                30.height,
               ],
             ),
           ),
@@ -223,8 +212,6 @@ class NewVisitorScreen extends StatelessWidget {
     );
   }
 
-
-
   Widget _buildActionButtons() {
     return PrimaryElevatedButton(
       borderRadius: 10,
@@ -233,22 +220,10 @@ class NewVisitorScreen extends StatelessWidget {
       iconPath: AppImages.coreArrowRight,
       label: AppStrings.requestApproval,
       fontSize: 16,
-      onPressed: (){controller.requestApproval;
-            // LocalStorageKeyStrings.appNavKey.currentContext?.go(AppRouter.leave);
-
-},
+      onPressed: () {
+        controller.requestApproval();
+      },
     );
   }
 
-  Widget _buildActionButtons1() {
-    return PrimaryElevatedButton(
-      borderRadius: 10,
-      showIcon: true,
-      buttonColor: AppColors.parentBgColor,
-      iconPath: AppImages.coreArrowRight,
-      label: AppStrings.getPassAndAllow,
-      fontSize: 16,
-      onPressed: controller.generateGatePass,
-    );
-  }
 }

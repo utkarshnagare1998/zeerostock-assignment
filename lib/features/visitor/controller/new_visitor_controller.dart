@@ -7,9 +7,15 @@ import 'package:image_picker/image_picker.dart';
 
 import '../../../utils/constants/app_colors.dart';
 import '../../../utils/constants/app_strings.dart';
+import '../../../utils/constants/local_storage_key_strings.dart';
+import '../../../utils/navigation/route_manager.dart';
+import '../../bottom_nav_bar/bottom_nav_bar_controller.dart';
+import 'package:go_router/go_router.dart';
 
 class NewVisitorController extends GetxController {
   final formKey = GlobalKey<FormState>();
+  final BottomNavBarController bottomNavBarController =
+      Get.find<BottomNavBarController>();
 
   final nameController = TextEditingController();
   final designationController = TextEditingController();
@@ -90,8 +96,13 @@ class NewVisitorController extends GetxController {
       isWaiting = true;
       isApproved = false;
       isDenied = false;
-      update([approvalStatusId],
+      update(
+        [approvalStatusId],
       );
+
+      bottomNavBarController.updateBottomNavIndex(1);
+      LocalStorageKeyStrings.appNavKey.currentContext
+          ?.go(AppRouter.visitorScreen);
 
       Future.delayed(const Duration(seconds: 2), () {
         isWaiting = false;
