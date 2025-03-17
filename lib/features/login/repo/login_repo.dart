@@ -1,0 +1,36 @@
+import 'dart:developer';
+import '../../../utils/dependency_locator.dart';
+import '../../../utils/networks/end_point.dart';
+import '../../../utils/networks/network_service.dart';
+
+class LoginRepo {
+  static final LoginRepo _instance = LoginRepo._internal();
+  LoginRepo._internal();
+  factory LoginRepo() {
+    return _instance;
+  }
+
+  final NetworkService _service = getIt<NetworkService>();
+
+  // Send OTP API
+  Future<void> sendOtp({required Map<String, dynamic> data}) async {
+    try {
+      final response = await _service.postRequest(EndPoint.acceptRejectShift, body: data);
+      log("Send OTP Response: $response");
+    } catch (e) {
+      log("Error in sendOtp: $e");
+      throw Exception("Failed to send OTP.");
+    }
+  }
+
+  // Verify OTP API
+  Future<void> verifyOtp({required Map<String, dynamic> data}) async {
+    try {
+      final response = await _service.postRequest(EndPoint.appBaseUrl, body: data);
+      log("Verify OTP Response: $response");
+    } catch (e) {
+      log("Error in verifyOtp: $e");
+      throw Exception("Failed to verify OTP.");
+    }
+  }
+}

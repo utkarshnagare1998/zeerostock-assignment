@@ -73,7 +73,7 @@ class LoginScreen extends StatelessWidget {
                                 controller:
                                     controller.phoneNumberEditingController,
                                 focusNode:
-                                    controller.phoneFocusNode, // Add this line
+                                    controller.phoneFocusNode,
                                 suffixIconPath: AppImages.coreArrowRight,
                                 cursorColor: AppColors.parentBgColor,
                                 keyboardType: TextInputType.phone,
