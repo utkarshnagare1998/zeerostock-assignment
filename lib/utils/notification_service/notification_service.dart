@@ -79,23 +79,37 @@ class NotificationService {
   }
 
   //Fetch FCM Token
-  Future<String> getDeviceToken() async {
-    NotificationSettings settings = await messaging.requestPermission(
-      alert: true,
-      badge: true,
-      sound: true,
-    );
+Future<String?> getDeviceToken() async {
+  // Request permission
+  NotificationSettings settings = await messaging.requestPermission(
+    alert: true,
+    badge: true,
+    sound: true,
+  );
 
-    String? token = await messaging.getToken();
-    print("token=> $token");
-    return token!;
+  // Ensure permissions are granted
+  if (settings.authorizationStatus != AuthorizationStatus.authorized) {
+    print("User denied notifications permission.");
+    return null;
   }
 
+
+
+  // Retrieve FCM token
+  String? token = await messaging.getToken();
+  if (token == null) {
+    print("FCM Token is null.");
+    return null;
+  }
+
+  print("FCM Token => $token");
+  return token;
+}
   //function to initialise flutter local notification plugin to show notifications for android when app is active
   void initLocalNotifications(
       BuildContext context, RemoteMessage message) async {
     var androidInitializationSettings =
-        const AndroidInitializationSettings('@mipmap/ic_launcher');
+        const AndroidInitializationSettings('@mipmap/launcher_icon');
     var iosInitializationSettings = const DarwinInitializationSettings();
 
     var initializationSetting = InitializationSettings(
