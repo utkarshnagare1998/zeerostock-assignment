@@ -65,10 +65,10 @@ class NewVisitorScreen extends StatelessWidget {
                             id: controller.visitorTypeId,
                             hint: "Whom to Meet",
                             items: controller.peopleToMeet,
+                            controller: controller,
                             onChanged: (value) {
                               controller.selectVisitorType(value);
                             },
-                            controller: controller,
                           ),
                           10.height,
                           20.height,
@@ -225,5 +225,4 @@ class NewVisitorScreen extends StatelessWidget {
       },
     );
   }
-
 }
