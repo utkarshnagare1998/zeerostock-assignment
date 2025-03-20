@@ -34,9 +34,17 @@
 		<true/>
 	</dict>
 	<key>NSCameraUsageDescription</key>
-	<string>This app needs camera access to scan documents and take photos</string>
+	<string>This app needs access to your camera to capture a photo for your profile picture. For example, you can use the camera to take a photo to personalize your account and make your profile unique.</string>
+	<key>NSDocumentsFolderUsageDescription</key>
+	<string>This app needs access to your documents folder to save and retrieve important files such as attendance records, task-related reports, and exported data. For example, you can download detailed attendance reports and task updates to your device.</string>
+	<key>NSFaceIDUsageDescription</key>
+	<string>This app uses Face ID for secure authentication to ensure only you can log in to your account. For example, you can use Face ID to quickly and securely access your account instead of entering your password.</string>
+	<key>NSLocationAlwaysUsageDescription</key>
+	<string>We need continuous access to your location to ensure attendance accuracy and to track work-related activities, such as confirming your location for outdoor tasks.</string>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>This app uses your location to verify your attendance at the workplace by confirming your presence at a specific location. For example, your live location is checked to ensure you are at the office when marking your attendance.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
-	<string>This app needs photo library access to save and access captured images</string>
+	<string>This app requires access to your photo library to upload a profile picture. For example, you can select a photo from your gallery to update your profile photo and personalize your account.</string>
 	<key>NSPushNotificationsUsageDescription</key>
 	<string>This app uses push notifications to keep you informed about important updates such as attendance confirmations, leave approvals, task reminders, and visitor updates. For example, you'll receive notifications when your attendance is successfully marked, a leave request is approved, or a task update is available.</string>
 	<key>UIApplicationSupportsIndirectInputEvents</key>
@@ -50,8 +58,6 @@
 	<string>LaunchScreen</string>
 	<key>UIMainStoryboardFile</key>
 	<string>Main</string>
-	<key>UIStatusBarHidden</key>
-	<false/>
 	<key>UISupportedInterfaceOrientations</key>
 	<array>
 		<string>UIInterfaceOrientationPortrait</string>
