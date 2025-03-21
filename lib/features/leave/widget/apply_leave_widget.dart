@@ -4,15 +4,16 @@ import 'package:office_book_app/utils/extension/sized_box_extension.dart';
 
 import '../../../utils/constants/app_colors.dart';
 import '../../../utils/constants/app_images.dart';
+import '../../../utils/constants/app_strings.dart';
 import '../../../utils/themes/app_text_style.dart';
 import '../../../utils/widgets/backgourn_image_widget.dart';
 import '../../../utils/widgets/buttons/primary_elevated_button.dart';
+import '../../../utils/widgets/custom_text_fieldform_widget/custom_text_fieldform_widget.dart';
 import '../../../utils/widgets/hc_normal_appbar_widget.dart';
 import '../../bottom_nav_bar/bottom_nav_bar_static.dart';
 import '../controller/leave_controller.dart';
 import 'custom_datepicked_filed_widget.dart';
 import 'custom_dropdown_widget.dart';
-import 'custom_textfiled_widget.dart';
 
 class ApplyLeaveWidget extends StatelessWidget {
   const ApplyLeaveWidget({super.key});
@@ -35,7 +36,7 @@ class ApplyLeaveWidget extends StatelessWidget {
                 child: Padding(
                   padding: const EdgeInsets.all(20.0),
                   child: SingleChildScrollView(
-                    physics:const BouncingScrollPhysics(),
+                    physics: const BouncingScrollPhysics(),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
@@ -56,13 +57,13 @@ class ApplyLeaveWidget extends StatelessWidget {
                           controller: controller,
                         ),
                         20.height,
-                        // Reason Text Field
+
                         CustomTextField(
-                          id: 'reason',
-                          hint: 'Reason',
+                          hintText: 'reason',
+                          controller: SearchController(),
                           onChanged: controller.setReason,
-                          controller: controller,
                         ),
+
                         20.height,
                         // Date Pickers
                         DatePickerField(
@@ -105,7 +106,7 @@ class ApplyLeaveWidget extends StatelessWidget {
                 ),
               ),
               const Padding(
-                padding: EdgeInsets.only(bottom: 20,left: 20),
+                padding: EdgeInsets.only(bottom: 20, left: 20),
                 child: BottomNavBarStatic(
                   titleText: "Leave Apply Screen ...",
                 ),
@@ -116,7 +117,9 @@ class ApplyLeaveWidget extends StatelessWidget {
             top: 40,
             left: 20,
             right: 20,
-            child: HcNormalAppbarWidget(title: 'Apply Leave',),
+            child: HcNormalAppbarWidget(
+              title: 'Apply Leave',
+            ),
           ),
         ],
       ),

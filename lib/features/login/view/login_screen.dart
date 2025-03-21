@@ -14,7 +14,8 @@ import '../../../utils/constants/validator_error_msg.dart';
 import '../../../utils/themes/app_text_style.dart';
 import '../../../utils/widgets/backgourn_image_widget.dart';
 import '../../../utils/widgets/buttons/primary_elevated_button.dart';
-import '../widget/custom_textfiled_widget.dart';
+import '../../../utils/widgets/custom_text_fieldform_widget/custom_text_fieldform_widget.dart';
+
 
 class LoginScreen extends StatelessWidget {
   const LoginScreen({super.key});
