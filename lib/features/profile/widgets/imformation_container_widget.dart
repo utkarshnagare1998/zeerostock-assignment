@@ -185,7 +185,7 @@ class InformationContainerWidget extends StatelessWidget {
           context: context,
           builder: (context) => AlertDialog(
             backgroundColor: AppColors.bottomBarBackColor,
-            title:  Row(
+            title: Row(
               children: [
                 Icon(Icons.exit_to_app, color: Colors.red),
                 SizedBox(width: 5),
@@ -198,22 +198,28 @@ class InformationContainerWidget extends StatelessWidget {
                 ),
               ],
             ),
-            content:  Text(
+            content: Text(
               "Are you sure you want to log out?",
-              style: AppTextStyle.mediumNormalText.copyWith(fontSize: 18,color: Colors.white),
+              style: AppTextStyle.mediumNormalText
+                  .copyWith(fontSize: 18, color: Colors.white),
             ),
             actions: [
               TextButton(
                 onPressed: () => Navigator.of(context).pop(false),
-                child:  Text("No", style: AppTextStyle.mediumNormalText.copyWith(color: Colors.white,fontSize: 14)),
+                child: Text("No",
+                    style: AppTextStyle.mediumNormalText
+                        .copyWith(color: Colors.white, fontSize: 14)),
               ),
               TextButton(
                 onPressed: () async {
                   await GetStorage().erase();
+                  Navigator.pop(context);
                   LocalStorageKeyStrings.appNavKey.currentContext
                       ?.go(AppRouter.splash);
                 },
-                child:  Text("Yes", style: AppTextStyle.mediumNormalText.copyWith(color: Colors.red,fontSize: 16)),
+                child: Text("Yes",
+                    style: AppTextStyle.mediumNormalText
+                        .copyWith(color: Colors.red, fontSize: 16)),
               ),
             ],
           ),
