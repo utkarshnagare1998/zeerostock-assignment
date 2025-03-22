@@ -11,6 +11,7 @@ class CustomDropdown extends StatelessWidget {
   final List<String> items;
   final Function(String?) onChanged;
   final NewVisitorController controller;
+  final String? Function(String?)? validator; 
 
   const CustomDropdown({
     super.key,
@@ -19,6 +20,7 @@ class CustomDropdown extends StatelessWidget {
     required this.items,
     required this.onChanged,
     required this.controller,
+    this.validator, // Make validator optional
   });
 
   @override
@@ -33,22 +35,34 @@ class CustomDropdown extends StatelessWidget {
             popupProps: PopupProps.menu(
               fit: FlexFit.loose,
               showSearchBox: true,
-              searchFieldProps: const TextFieldProps(
-                style: TextStyle(color: AppColors.white),
+              searchFieldProps: TextFieldProps(
+                style: AppTextStyle.mediumNormalText.copyWith(
+                  color: AppColors.white,
+                  fontWeight: FontWeight.bold,
+                  fontSize: 15,
+                ),
                 decoration: InputDecoration(
                   hintText: "Search",
-                  hintStyle: TextStyle(color: AppColors.white),
+                  hintStyle: AppTextStyle.mediumNormalText.copyWith(
+                    color: AppColors.white,
+                    fontWeight: FontWeight.bold,
+                    fontSize: 15,
+                  ),
                 ),
               ),
               menuProps: const MenuProps(
-                backgroundColor: Color(0xFF383A40),
+                backgroundColor: AppColors.bottomBarBackColor,
               ),
               itemBuilder: (context, item, isDisabled, isSelected) {
                 return Padding(
                   padding: const EdgeInsets.all(8.0),
                   child: Text(
                     item,
-                    style: const TextStyle(color: AppColors.white),
+                    style: AppTextStyle.mediumNormalText.copyWith(
+                      color: AppColors.white,
+                      fontWeight: FontWeight.bold,
+                      fontSize: 15,
+                    ),
                   ),
                 );
               },
@@ -56,14 +70,16 @@ class CustomDropdown extends StatelessWidget {
             dropdownBuilder: (context, item) {
               return Text(
                 item ?? hint,
-                style: const TextStyle(
-                    color: AppColors.textGreyColor, fontSize: 12),
+                style: AppTextStyle.mediumNormalText.copyWith(
+                    color: AppColors.white,
+                    fontWeight: FontWeight.bold,
+                    fontSize: 15),
               );
             },
             decoratorProps: DropDownDecoratorProps(
               decoration: InputDecoration(
-                hintStyle: AppTextStyle.hintStyle.copyWith(
-                  color: AppColors.textGreyColor,
+                hintStyle: AppTextStyle.mediumNormalText.copyWith(
+                  color: AppColors.white,
                   fontWeight: FontWeight.bold,
                 ),
                 enabledBorder: const UnderlineInputBorder(
@@ -73,18 +89,20 @@ class CustomDropdown extends StatelessWidget {
                 ),
                 focusedBorder: const UnderlineInputBorder(
                   borderSide: BorderSide(
-                    color: AppColors.textGreyColor,
+                    color: AppColors.white,
                   ),
                 ),
               ),
             ),
             suffixProps: const DropdownSuffixProps(
-              dropdownButtonProps: DropdownButtonProps(
-                  iconSize: 20, color: AppColors.textGreyColor),
+              dropdownButtonProps:
+                  DropdownButtonProps(iconSize: 20, color: AppColors.white),
             ),
             onChanged: (value) {
               onChanged(value);
             },
+            validator: validator,
+            autoValidateMode: AutovalidateMode.onUserInteraction,
           ),
         ),
         GetBuilder<NewVisitorController>(

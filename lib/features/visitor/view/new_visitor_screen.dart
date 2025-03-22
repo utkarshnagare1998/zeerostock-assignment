@@ -69,6 +69,12 @@ class NewVisitorScreen extends StatelessWidget {
                             onChanged: (value) {
                               controller.selectVisitorType(value);
                             },
+                            validator: (value) {
+                              if (value == null || value.isEmpty) {
+                                return "Please select an option";
+                              }
+                              return null;
+                            },
                           ),
                           10.height,
                           20.height,
