@@ -11,7 +11,7 @@ class CustomDropdown extends StatelessWidget {
   final List<String> items;
   final Function(String?) onChanged;
   final NewVisitorController controller;
-  final String? Function(String?)? validator; 
+  final String? Function(String?)? validator;
 
   const CustomDropdown({
     super.key,
@@ -41,12 +41,22 @@ class CustomDropdown extends StatelessWidget {
                   fontWeight: FontWeight.bold,
                   fontSize: 15,
                 ),
+                enabled: true,
+                cursorColor: AppColors.parentBgColor,
                 decoration: InputDecoration(
                   hintText: "Search",
                   hintStyle: AppTextStyle.mediumNormalText.copyWith(
                     color: AppColors.white,
                     fontWeight: FontWeight.bold,
                     fontSize: 15,
+                  ),
+                  enabledBorder: const UnderlineInputBorder(
+                    borderSide:
+                        BorderSide(color: AppColors.textGreyColor, width: 2),
+                  ),
+                  focusedBorder: const UnderlineInputBorder(
+                    borderSide:
+                        BorderSide(color: AppColors.parentBgColor, width: 2),
                   ),
                 ),
               ),
