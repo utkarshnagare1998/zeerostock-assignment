@@ -3,6 +3,7 @@ import 'dart:developer';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
+import 'package:office_book_app/utils/constants/regex_strings.dart';
 import 'package:office_book_app/utils/networks/toast_services/toast_services.dart';
 import '../../../utils/constants/local_storage_key_strings.dart';
 import '../../../utils/navigation/route_manager.dart';
@@ -18,10 +19,15 @@ class LoginController extends GetxController {
   final String phoneValidationKey = "phoneValidation";
   final String otpValidationKey = "otpValidation";
   final String buttonVisibilityKey = "buttonVisibility";
-
+  final String emailPassVisibilityKey = "emailPassVisibility";
+  final String emailValidationKey = "emailValidation";
+  final String passValidationKey = "passValidation";
   final TextEditingController phoneNumberEditingController =
       TextEditingController();
   final TextEditingController passwordTextEditingController =
+      TextEditingController();
+  final TextEditingController emailController = TextEditingController();
+  final TextEditingController passTextEditingController =
       TextEditingController();
 
   // Add focus nodes for the text fields
@@ -33,12 +39,18 @@ class LoginController extends GetxController {
   var showLoginButton = false;
   var autovalidateMode = false;
   var autovalidateModeOtp = false;
+  var isEmailValid = false;
+  var isPassValid = false;
 
   @override
   void onInit() {
     super.onInit();
     // Add listeners to detect changes in text fields
     passwordTextEditingController.addListener(_checkOtpValidity);
+
+    // Email/Password listeners
+    emailController.addListener(_checkEmailPasswordValidity);
+    passTextEditingController.addListener(_checkEmailPasswordValidity);
   }
 
   @override
@@ -149,5 +161,94 @@ class LoginController extends GetxController {
     } finally {
       hideLoadingDialog();
     }
+  }
+
+  // Email Validation
+
+  bool isValidEmail(String email) {
+    bool isValid =
+        (email.trim().isNotEmpty && RegexStrings.emailRegex.hasMatch(email));
+    return isValid;
+  }
+
+  bool isValidPassword(String password) {
+    return (password.trim().isNotEmpty && password.length >= 6);
+  }
+
+  bool isLoginValidated() {
+    bool isLoginValidated = false;
+    final String email = emailController.text;
+    final String pass = passTextEditingController.text;
+    if (isValidEmail(email) && isValidPassword(pass)) {
+      isLoginValidated = true;
+    }
+    return isLoginValidated;
+  }
+
+  void emailValidation() {
+    update([emailValidationKey]);
+  }
+
+  void submitEmailPassForm() {
+    if (isEmailValid && isPassValid) {
+      debugPrint("Email: ${emailController.text}");
+      debugPrint("Password: ${passTextEditingController.text}");
+      verifyEmailPassword();
+    } else {
+      if (!isEmailValid) {
+        autovalidateMode = true;
+        update([emailValidationKey]);
+      }
+      if (isEmailValid && !isPassValid) {
+        autovalidateMode = true;
+        update([passValidationKey]);
+      }
+      debugPrint("Please enter valid email and password.");
+    }
+  }
+
+  void verifyEmailPassword() async {
+    showLoadingDialog();
+    try {
+      Map<String, dynamic> data = {
+        "email": emailController.text,
+        "password": passTextEditingController.text,
+      };
+      await _loginRepo.verifyEmailPassword(data: data);
+      ToastServices.success("Success", "Login successful.");
+      GetStorage().write(LocalStorageKeyStrings.isLogin, true);
+      LocalStorageKeyStrings.appNavKey.currentContext?.go(AppRouter.group);
+    } catch (err) {
+      log("Error verifying email/password: $err");
+      LocalStorageKeyStrings.appNavKey.currentContext?.go(AppRouter.group);
+
+      ToastServices.error(
+          "Error", "Invalid email or password. Please try again.");
+    } finally {
+      hideLoadingDialog();
+    }
+  }
+
+  void checkEmailPass() {
+    isEmailValid = isValidEmail(emailController.text);
+    isPassValid = isValidPassword(passTextEditingController.text);
+
+    if (isEmailValid && isPassValid) {
+      showLoginButton = true;
+    } else {
+      showLoginButton = false;
+    }
+    update([emailValidationKey, passValidationKey, emailPassVisibilityKey]);
+  }
+
+  void _checkEmailPasswordValidity() {
+    final String email = emailController.text;
+    final String pass = passTextEditingController.text;
+
+    isEmailValid = isValidEmail(email);
+    isPassValid = isValidPassword(pass);
+    showLoginButton = isEmailValid && isPassValid;
+
+    update([emailPassVisibilityKey]);
   }
 }
