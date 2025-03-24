@@ -12,7 +12,8 @@ class CustomDropdown extends StatelessWidget {
   final Function(String?) onChanged;
   final LeaveController controller;
 
-  const CustomDropdown({super.key, 
+  const CustomDropdown({
+    super.key,
     required this.id,
     required this.hint,
     required this.items,
@@ -48,14 +49,24 @@ class CustomDropdown extends StatelessWidget {
                 ),
                 iconSize: 24,
                 elevation: 16,
-                dropdownColor: const Color(0xFF383A40),
+                dropdownColor: Colors.transparent,
                 style: AppTextStyle.hintStyle,
                 onChanged: onChanged,
                 items: items.map<DropdownMenuItem<String>>((String item) {
                   return DropdownMenuItem<String>(
-                    value: item,
-                    child: Text(item),
-                  );
+                      value: item,
+                      child: Container(
+                        padding: const EdgeInsets.all(15),
+                        height: MediaQuery.of(context).size.height,
+                        width: double.infinity,
+                        decoration: const BoxDecoration(
+                          color: AppColors.buttonBackgroundColor,
+                        ),
+                        child: Text(item,
+                            style: AppTextStyle.hintStyle.copyWith(
+                                color: AppColors.whiteColor,
+                                fontWeight: FontWeight.bold)),
+                      ));
                 }).toList(),
               ),
             ),
