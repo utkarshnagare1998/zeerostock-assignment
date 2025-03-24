@@ -1,14 +1,15 @@
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 import 'package:go_router/go_router.dart';
-import 'package:office_book_app/features/bottom_nav_bar/bottom_nav_bar_static.dart';
-import 'package:office_book_app/utils/constants/button_strings.dart';
-
 import '../../../utils/constants/app_colors.dart';
 import '../../../utils/constants/app_images.dart';
 import '../../../utils/constants/local_storage_key_strings.dart';
 import '../../../utils/navigation/route_manager.dart';
 import '../../../utils/widgets/backgourn_image_widget.dart';
+import '../../../utils/widgets/footer_widget.dart';
 import '../../../utils/widgets/header_widget.dart';
+import '../../shimmer/group_simmer_loadder.dart';
+import '../controller/group_controller.dart';
 import '../widget/custom_group_card_widget.dart';
 
 class GroupScreen extends StatelessWidget {
@@ -27,35 +28,49 @@ class GroupScreen extends StatelessWidget {
               imagePath: AppImages.loginScreenBgImage,
             ),
             Expanded(
-              child: Padding(
-                padding: const EdgeInsets.all(20.0),
-                child: Column(
-                  children: [
-                    GroupCustomWidget(
-                      title: "Bhanudas Dere English Medium School",
-                      subtitle: "Karhe Ghat, Sangmaner",
-                      path: AppImages.akarTextAlignLeft,
-                      onTap: () {
-                        LocalStorageKeyStrings.appNavKey.currentContext
-                            ?.go(AppRouter.dashboardScreen);
-                        debugPrint("Tapped!");
-                      },
+              child: Column(
+                children: [
+                  Expanded(
+                    child: SingleChildScrollView(
+                      physics: const BouncingScrollPhysics(),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 20),
+                        child: GetBuilder<GroupController>(
+                          id: GroupController
+                              .grupShimmerKey, 
+                          builder: (controller) {
+                            return controller.isLoading
+                                ? const GroupShimmerEffect()
+                                : GroupCustomWidget(
+                                    title:
+                                        "Bhanudas Dere English Medium School",
+                                    subtitle: "Karhe Ghat, Sangmaner",
+                                    path: AppImages.akarTextAlignLeft,
+                                    onTap: () {
+                                      LocalStorageKeyStrings
+                                          .appNavKey.currentContext
+                                          ?.go(AppRouter.dashboardScreen);
+                                      debugPrint("Tapped!");
+                                    },
+                                  );
+                          },
+                        ),
+                      ),
                     ),
-                    const Spacer(),
-                    const BottomNavBarStatic(
-                      titleText: ButtonStrings.groupScreenText,
-                    ),
-                  ],
-                ),
+                  ),
+                  const Padding(
+                    padding: EdgeInsets.only(left: 20, bottom: 20),
+                    child: FooterWidget(getStart: false),
+                  ),
+                ],
               ),
             )
           ],
         ),
-        // ignore: prefer_const_constructors
-        Padding(
-          padding: const EdgeInsets.only(
+        const Padding(
+          padding: EdgeInsets.only(
               left: 20.0, bottom: 20.0, right: 20, top: 40),
-          child: const HeaderWidget(),
+          child: HeaderWidget(),
         ),
       ]),
     );
