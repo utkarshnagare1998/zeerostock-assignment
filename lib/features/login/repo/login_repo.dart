@@ -15,7 +15,8 @@ class LoginRepo {
   // Send OTP API
   Future<void> sendOtp({required Map<String, dynamic> data}) async {
     try {
-      final response = await _service.postRequest(EndPoint.acceptRejectShift, body: data);
+      final response =
+          await _service.postRequest(EndPoint.acceptRejectShift, body: data);
       log("Send OTP Response: $response");
     } catch (e) {
       log("Error in sendOtp: $e");
@@ -26,11 +27,23 @@ class LoginRepo {
   // Verify OTP API
   Future<void> verifyOtp({required Map<String, dynamic> data}) async {
     try {
-      final response = await _service.postRequest(EndPoint.appBaseUrl, body: data);
+      final response =
+          await _service.postRequest(EndPoint.appBaseUrl, body: data);
       log("Verify OTP Response: $response");
     } catch (e) {
       log("Error in verifyOtp: $e");
       throw Exception("Failed to verify OTP.");
+    }
+  }
+
+  Future<void> verifyEmailPassword({required Map<String, dynamic> data}) async {
+    try {
+      final response =
+          await _service.postRequest(EndPoint.loginUrl, body: data);
+      log("Verify Email And Password Response: $response ");
+    } catch (e) {
+      log("Error in Verifying Email and Password");
+      throw Exception("Failed to verify email and password");
     }
   }
 }

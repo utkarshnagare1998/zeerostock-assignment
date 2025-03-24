@@ -28,9 +28,10 @@ class RegexStrings {
   static final gradeRegEx = RegExp(r'^[1-9]$|^10$|^11$|^12$');
   static final ifscRegEx = RegExp("^[A-Z]{4}0[A-Z0-9]{6}");
   static final normalizationRegEx = RegExp('-|_');
-    static final RegExp emailRegex = RegExp(r"^[a-zA-Z0-9.a-zA-Z0-9.!#$%&'*+-/=?^_`{|}~]+@[a-zA-Z0-9]+\.[a-zA-Z]+");
+  static final RegExp emailRegex = RegExp(
+      r"^[a-zA-Z0-9.a-zA-Z0-9.!#$%&'*+-/=?^_`{|}~]+@[a-zA-Z0-9]+\.[a-zA-Z]+");
   static const space = ' ';
-
+  static final RegExp passwordRegEx = RegExp(r'^\d{6}$');
 
   static final internationalNumber = RegExp(
       r'^\+?\d{1,4}?[-.\s]?\(?\d{1,3}?\)?[-.\s]?\d{1,4}[-.\s]?\d{1,4}[-.\s]?\d{1,9}$');

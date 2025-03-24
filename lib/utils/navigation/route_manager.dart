@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:go_router/go_router.dart';
+import 'package:office_book_app/features/login/view/login_fields.dart';
 
 import '../../features/bottom_nav_bar/bottom_nav_bar.dart';
 import '../../features/bottom_nav_bar/bottom_nav_bar_controller.dart';
@@ -42,6 +43,7 @@ class AppRouter {
   static const String defaultLocation = "/";
   static const String splash = '/splash';
   static const String login = '/login';
+  static const String loginFields = '/login-fields';
   static const String firstScreen = '/first';
   static const String bottomBar = '/bottom-bar';
   static const String group = '/group-screen';
@@ -58,7 +60,8 @@ class AppRouter {
   static const String leaveRequest = '/leave-request';
   static const String profileScreen = '/profile-screen';
   static const String visiterApprovelScreen = "/visitor-approvel-screen";
-  static const String viewTaskScreen="/view-task-screen";
+  static const String viewTaskScreen = "/view-task-screen";
+
   // Define routes
   static final GoRouter router = GoRouter(
     navigatorKey: LocalStorageKeyStrings.appNavKey,
@@ -107,6 +110,15 @@ class AppRouter {
             () => LoginController(),
           );
           return hcCustomTransitionPage(const LoginScreen());
+        },
+      ),
+      GoRoute(
+        path: loginFields,
+        pageBuilder: (context, state) {
+          Get.lazyPut<LoginController>(
+            () => LoginController(),
+          );
+          return hcCustomTransitionPage(const LoginFields());
         },
       ),
       GoRoute(
@@ -240,7 +252,7 @@ class AppRouter {
         pageBuilder: (context, state) =>
             hcCustomTransitionPage(const FirstScreen()),
       ),
-       GoRoute(
+      GoRoute(
         path: viewTaskScreen,
         pageBuilder: (context, state) =>
             hcCustomTransitionPage(const ViewTaskWidget()),
