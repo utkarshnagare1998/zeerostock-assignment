@@ -1,8 +1,10 @@
+import '../../environment_config/environment_config.dart';
+
 class EndPoint {
   
   // static const String baseUrl = 'ssp-dev.simplifysandbox.net';
-  static const String appBaseUrl = 'v4-dev.simplifysandbox.net';
-  static const String loginUrl = '/auth/v1/api/user/login';
+  static var appBaseUrl = EnvironmentConfiguration.baseUrlApi!;
+  static const String loginUrl = '/auth/api/auth/login';
   static const String getAllShiftUrl = '/teai/worker/shifts';
   static const String shiftLog = '/teai/shift-log';
   static const String getShiftLog = '/teai/shift-logs';
