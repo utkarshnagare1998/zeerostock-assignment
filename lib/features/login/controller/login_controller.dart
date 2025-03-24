@@ -26,9 +26,10 @@ class LoginController extends GetxController {
       TextEditingController();
   final TextEditingController passwordTextEditingController =
       TextEditingController();
-  final TextEditingController emailController = TextEditingController();
+  final TextEditingController emailController =
+      TextEditingController(text: "raoghuge@gmail.com");
   final TextEditingController passTextEditingController =
-      TextEditingController();
+      TextEditingController(text: "raosir@2025");
 
   // Add focus nodes for the text fields
   final FocusNode phoneFocusNode = FocusNode();
@@ -51,6 +52,7 @@ class LoginController extends GetxController {
     // Email/Password listeners
     emailController.addListener(_checkEmailPasswordValidity);
     passTextEditingController.addListener(_checkEmailPasswordValidity);
+    checkEmailPass();
   }
 
   @override
@@ -172,7 +174,7 @@ class LoginController extends GetxController {
   }
 
   bool isValidPassword(String password) {
-    return (password.trim().isNotEmpty && password.length >= 6);
+    return (password.trim().isNotEmpty && password.length >= 2);
   }
 
   bool isLoginValidated() {
@@ -214,6 +216,7 @@ class LoginController extends GetxController {
         "email": emailController.text,
         "password": passTextEditingController.text,
       };
+      print(data);
       await _loginRepo.verifyEmailPassword(data: data);
       ToastServices.success("Success", "Login successful.");
       GetStorage().write(LocalStorageKeyStrings.isLogin, true);
@@ -221,7 +224,6 @@ class LoginController extends GetxController {
     } catch (err) {
       log("Error verifying email/password: $err");
       LocalStorageKeyStrings.appNavKey.currentContext?.go(AppRouter.group);
-
       ToastServices.error(
           "Error", "Invalid email or password. Please try again.");
     } finally {
@@ -244,7 +246,6 @@ class LoginController extends GetxController {
   void _checkEmailPasswordValidity() {
     final String email = emailController.text;
     final String pass = passTextEditingController.text;
-
     isEmailValid = isValidEmail(email);
     isPassValid = isValidPassword(pass);
     showLoginButton = isEmailValid && isPassValid;

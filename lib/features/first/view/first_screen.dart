@@ -56,7 +56,7 @@ class FirstScreen extends StatelessWidget {
                       buttonColor: AppColors.parentBgColor,
                       onPressed: () {
                         LocalStorageKeyStrings.appNavKey.currentContext
-                            ?.go(AppRouter.login);
+                            ?.go(AppRouter.loginFields);
                       },
                     ),
                   ],

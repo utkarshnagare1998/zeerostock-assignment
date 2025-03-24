@@ -104,27 +104,24 @@ class LoginFields extends StatelessWidget {
                             builder: (controller) {
                               return CustomTextField(
                                 hintText: AppStrings.enterPassText,
-                                keyboardType: TextInputType.number,
+                                keyboardType: TextInputType.text,
                                 obscureText: true,
                                 controller:
                                     controller.passTextEditingController,
                                 inputFormatters: [
-                                  FilteringTextInputFormatter.allow(
-                                    RegExp(r'\S'),
-                                  ),
-                                  LengthLimitingTextInputFormatter(6),
+                                  FilteringTextInputFormatter.allow(RegExp(
+                                      r'[\S]')), // Allows non-whitespace characters
                                 ],
                                 autovalidateMode: controller.autovalidateModeOtp
                                     ? AutovalidateMode.always
                                     : AutovalidateMode.onUserInteraction,
                                 validator: (value) {
-                                  String pattern = r'^\d{6}$';
+                                  String pattern =
+                                      r'^(?=.*[A-Za-z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,}$';
                                   RegExp regExp = RegExp(pattern);
+
                                   if (value == null || value.isEmpty) {
-                                    return ValidatorErrorMsg.otpIsRequired;
-                                  } else if (value.length != 6 ||
-                                      !regExp.hasMatch(value)) {
-                                    return ValidatorErrorMsg.otpValidMessage;
+                                    return ValidatorErrorMsg.passwordRequired;
                                   }
                                   return null;
                                 },
