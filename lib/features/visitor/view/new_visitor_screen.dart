@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:office_book_app/utils/extension/sized_box_extension.dart';
+import 'package:office_book_app/utils/widgets/custom_text_fieldform_widget/custom_text_fieldform_widget.dart';
 import '../../../utils/constants/app_colors.dart';
 import '../../../utils/constants/app_images.dart';
 import '../../../utils/constants/app_strings.dart';
@@ -9,7 +10,6 @@ import '../../../utils/themes/app_text_style.dart';
 import '../../../utils/widgets/backgourn_image_widget.dart';
 import '../../../utils/widgets/buttons/primary_elevated_button.dart';
 import '../../../utils/widgets/hc_normal_appbar_widget.dart';
-import '../../login/widget/custom_textfiled_widget.dart';
 import '../controller/new_visitor_controller.dart';
 import '../widget/custome_dropdown.dart';
 
@@ -65,10 +65,16 @@ class NewVisitorScreen extends StatelessWidget {
                             id: controller.visitorTypeId,
                             hint: "Whom to Meet",
                             items: controller.peopleToMeet,
+                            controller: controller,
                             onChanged: (value) {
                               controller.selectVisitorType(value);
                             },
-                            controller: controller,
+                            validator: (value) {
+                              if (value == null || value.isEmpty) {
+                                return "Please select an option";
+                              }
+                              return null;
+                            },
                           ),
                           10.height,
                           20.height,
@@ -225,5 +231,4 @@ class NewVisitorScreen extends StatelessWidget {
       },
     );
   }
-
 }

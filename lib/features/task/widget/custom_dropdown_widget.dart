@@ -1,3 +1,4 @@
+import 'package:dropdown_search/dropdown_search.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:office_book_app/features/task/controller/task_controller.dart';
@@ -25,42 +26,70 @@ class CustomDropdown extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Container(
-          padding: const EdgeInsets.symmetric(horizontal: 0, vertical: 4),
-          decoration: BoxDecoration(
-            border: Border(bottom: BorderSide(color: Colors.grey.shade600)),
-          ),
-          child: GetBuilder<TaskController>(
-            id: id, // Ensure correct ID is used
-            builder: (_) => DropdownButtonHideUnderline(
-              child: DropdownButton<String>(
-                isExpanded: true,
-                hint: Text(
-                  hint,
-                  style: AppTextStyle.hintStyle.copyWith(
-                      color: AppColors.textGreyColor,
-                      fontWeight: FontWeight.bold),
+        GetBuilder<TaskController>(
+          id: id,
+          builder: (_) => DropdownSearch<String>(
+            items: (filter, loadProps) => items,
+            selectedItem: id == 'leaveType'
+                ? controller.selectedLeaveType
+                : controller.selectedManager,
+            popupProps: PopupProps.menu(
+              fit: FlexFit.loose,
+              showSearchBox: true,
+              searchFieldProps: const TextFieldProps(
+                style: TextStyle(color: AppColors.white),
+                decoration: InputDecoration(
+                  hintText: "Search",
+                  hintStyle: TextStyle(color: AppColors.white),
                 ),
-                value: id == 'leaveType'
-                    ? controller.selectedLeaveType
-                    : controller.selectedManager,
-                icon: const Icon(
-                  Icons.keyboard_arrow_down,
+              ),
+              menuProps: const MenuProps(
+                backgroundColor: Color(0xFF383A40),
+              ),
+              itemBuilder: (context, item, isDisabled, isSelected) {
+                return Padding(
+                  padding: const EdgeInsets.all(8.0),
+                  child: Text(
+                    item,
+                    style: const TextStyle(color: AppColors.white),
+                  ),
+                );
+              },
+            ),
+            dropdownBuilder: (context, item) {
+              return Text(
+                item ?? hint,
+                style: const TextStyle(
                   color: AppColors.white,
+                  fontWeight: FontWeight.bold,
                 ),
-                iconSize: 24,
-                elevation: 16,
-                dropdownColor: const Color(0xFF383A40),
-                style: AppTextStyle.hintStyle,
-                onChanged: onChanged,
-                items: items.map<DropdownMenuItem<String>>((String item) {
-                  return DropdownMenuItem<String>(
-                    value: item,
-                    child: Text(item),
-                  );
-                }).toList(),
+              );
+            },
+            decoratorProps: DropDownDecoratorProps(
+              decoration: InputDecoration(
+                hintStyle: AppTextStyle.hintStyle.copyWith(
+                  color: AppColors.white,
+                  fontWeight: FontWeight.bold,
+                ),
+                enabledBorder: const UnderlineInputBorder(
+                  borderSide: BorderSide(
+                    color: AppColors.whiteColor,
+                  ),
+                ),
+                focusedBorder: const UnderlineInputBorder(
+                  borderSide: BorderSide(
+                    color: AppColors.whiteColor,
+                  ),
+                ),
               ),
             ),
+            suffixProps: const DropdownSuffixProps(
+              dropdownButtonProps:
+                  DropdownButtonProps(iconSize: 20, color: AppColors.white),
+            ),
+            onChanged: (value) {
+              onChanged(value);
+            },
           ),
         ),
         GetBuilder<TaskController>(
@@ -72,7 +101,6 @@ class CustomDropdown extends StatelessWidget {
             } else if (id == 'manager') {
               errorText = controller.managerError;
             }
-
             return errorText.isNotEmpty
                 ? Padding(
                     padding: const EdgeInsets.only(top: 8.0, left: 0),

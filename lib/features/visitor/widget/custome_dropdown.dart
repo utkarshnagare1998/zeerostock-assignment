@@ -1,3 +1,4 @@
+import 'package:dropdown_search/dropdown_search.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:office_book_app/features/visitor/controller/new_visitor_controller.dart';
@@ -10,6 +11,7 @@ class CustomDropdown extends StatelessWidget {
   final List<String> items;
   final Function(String?) onChanged;
   final NewVisitorController controller;
+  final String? Function(String?)? validator;
 
   const CustomDropdown({
     super.key,
@@ -18,6 +20,7 @@ class CustomDropdown extends StatelessWidget {
     required this.items,
     required this.onChanged,
     required this.controller,
+    this.validator, // Make validator optional
   });
 
   @override
@@ -25,35 +28,91 @@ class CustomDropdown extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Container(
-          padding: const EdgeInsets.symmetric(horizontal: 0, vertical: 1),
-          decoration: const BoxDecoration(
-            border: Border(bottom: BorderSide(color: AppColors.lightGrey)),
-          ),
-          child: GetBuilder<NewVisitorController>(
-            id: id,
-            builder: (controller) => DropdownButtonHideUnderline(
-              child: DropdownButton<String>(
-                isExpanded: true,
-                hint: Text(hint, style: const TextStyle(color: AppColors.lightGrey)),
-                value: id == 'visitorType'
-                    ? controller.selectedVisitorType
-                    : controller.selectedManager,
-                icon: const Icon(Icons.keyboard_arrow_down,
-                    color: AppColors.white),
-                iconSize: 24,
-                elevation: 16,
-                dropdownColor: const Color(0xFF383A40),
-                style: AppTextStyle.hintStyle,
-                onChanged: onChanged,
-                items: items.map<DropdownMenuItem<String>>((String item) {
-                  return DropdownMenuItem<String>(
-                    value: item,
-                    child: Text(item),
-                  );
-                }).toList(),
+        GetBuilder<NewVisitorController>(
+          id: id,
+          builder: (_) => DropdownSearch<String>(
+            items: (filter, loadProps) => items,
+            popupProps: PopupProps.menu(
+              fit: FlexFit.loose,
+              showSearchBox: true,
+              searchFieldProps: TextFieldProps(
+                style: AppTextStyle.mediumNormalText.copyWith(
+                  color: AppColors.white,
+                  fontWeight: FontWeight.bold,
+                  fontSize: 15,
+                ),
+                enabled: true,
+                cursorColor: AppColors.parentBgColor,
+                decoration: InputDecoration(
+                  hintText: "Search",
+                  hintStyle: AppTextStyle.mediumNormalText.copyWith(
+                    color: AppColors.white,
+                    fontWeight: FontWeight.bold,
+                    fontSize: 15,
+                  ),
+                  enabledBorder: const UnderlineInputBorder(
+                    borderSide:
+                        BorderSide(color: AppColors.textGreyColor, width: 2),
+                  ),
+                  focusedBorder: const UnderlineInputBorder(
+                    borderSide:
+                        BorderSide(color: AppColors.parentBgColor, width: 2),
+                  ),
+                ),
+              ),
+              menuProps: const MenuProps(
+                backgroundColor: AppColors.bottomBarBackColor,
+              ),
+              itemBuilder: (context, item, isDisabled, isSelected) {
+                return Padding(
+                  padding: const EdgeInsets.all(8.0),
+                  child: Text(
+                    item,
+                    style: AppTextStyle.mediumNormalText.copyWith(
+                      color: AppColors.white,
+                      fontWeight: FontWeight.bold,
+                      fontSize: 15,
+                    ),
+                  ),
+                );
+              },
+            ),
+            dropdownBuilder: (context, item) {
+              return Text(
+                item ?? hint,
+                style: AppTextStyle.mediumNormalText.copyWith(
+                    color: AppColors.white,
+                    fontWeight: FontWeight.bold,
+                    fontSize: 15),
+              );
+            },
+            decoratorProps: DropDownDecoratorProps(
+              decoration: InputDecoration(
+                hintStyle: AppTextStyle.mediumNormalText.copyWith(
+                  color: AppColors.white,
+                  fontWeight: FontWeight.bold,
+                ),
+                enabledBorder: const UnderlineInputBorder(
+                  borderSide: BorderSide(
+                    color: AppColors.textGreyColor,
+                  ),
+                ),
+                focusedBorder: const UnderlineInputBorder(
+                  borderSide: BorderSide(
+                    color: AppColors.white,
+                  ),
+                ),
               ),
             ),
+            suffixProps: const DropdownSuffixProps(
+              dropdownButtonProps:
+                  DropdownButtonProps(iconSize: 20, color: AppColors.white),
+            ),
+            onChanged: (value) {
+              onChanged(value);
+            },
+            validator: validator,
+            autoValidateMode: AutovalidateMode.onUserInteraction,
           ),
         ),
         GetBuilder<NewVisitorController>(
