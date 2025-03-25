@@ -3,15 +3,21 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:get/get.dart';
 import 'package:get/state_manager.dart';
+import 'package:get_storage/get_storage.dart';
 import 'package:intl/intl.dart';
-import 'package:office_book_app/utils/networks/toast_services/toast_services.dart';
+import 'package:go_router/go_router.dart';
+import 'package:office_book_app/utils/widgets/loader/show_loading_dialog.dart';
+
+import '../../../utils/constants/local_storage_key_strings.dart';
+import '../../../utils/networks/toast_services/toast_services.dart';
+import '../repo/leave_repo.dart';
 
 class LeaveController extends GetxController {
+  final LeaveRepo _leaveRepo = LeaveRepo();
+  // widget rebuild key
+  final String leaveShimmerKey = 'calendarShimmerKey';
 
-  // widget rebuild key 
-  final String leaveShimmerKey='calendarShimmerKey';
-
-  bool isLoading = true; 
+  bool isLoading = true;
 
   @override
   void onInit() {
@@ -21,7 +27,6 @@ class LeaveController extends GetxController {
       update([leaveShimmerKey]);
     });
   }
-
 
   final List<String> leaveTypes = [
     'Annual Leave',
@@ -142,7 +147,6 @@ class LeaveController extends GetxController {
     return true;
   }
 
-
   bool validateAll() {
     bool leaveTypeValid = validateLeaveType();
     bool reasonValid = validateReason();
@@ -163,6 +167,7 @@ class LeaveController extends GetxController {
       debugPrint('Start Date: ${DateFormat('yyyy-MM-dd').format(startDate!)}');
       debugPrint('End Date: ${DateFormat('yyyy-MM-dd').format(endDate!)}');
       debugPrint('Manager: $selectedManager');
+      leaveCreate();
     } else {
       ToastServices.error(
         'Error',
@@ -170,4 +175,50 @@ class LeaveController extends GetxController {
       );
     }
   }
+
+  void leaveCreate() async {
+    showLoadingDialog();
+    try {
+      Map<String, dynamic> data = {
+        "id":
+            GetStorage().read(LocalStorageKeyStrings.loggedInUserId).toString(),
+        "leaveType": selectedLeaveType.toString(),
+        "dateFrom": DateFormat('yyyy-MM-dd').format(startDate!).toString(),
+        "dateTo": DateFormat('yyyy-MM-dd').format(endDate!).toString(),
+        "leaveReason": reason.toString(),
+        "searchApproverArray": ["$endDate{selectedManager.toString()}"],
+        "clientId":
+            GetStorage().read(LocalStorageKeyStrings.clientId).toString(),
+      };
+      debugPrint("payload data : $data");
+      final response = await _leaveRepo.applyLeave(data: data);
+      if (response['success'] == true) {
+        ToastServices.success("Success", response['message'].toString());
+        LocalStorageKeyStrings.appNavKey.currentContext?.pop();
+        clearFormData();
+      } else {
+        ToastServices.error("Error", response['message'].toString());
+      }
+    } catch (e) {
+      ToastServices.error(
+          "Error", "Somethings Wents Wrong Please Try AfterSome Time !");
+    } finally {
+      hideLoadingDialog();
+    }
+  }
+  void clearFormData() {
+  selectedLeaveType = null;
+  reason = '';
+  startDate = null;
+  endDate = null;
+  selectedManager = null;
+
+  leaveTypeError = '';
+  reasonError = '';
+  startDateError = '';
+  endDateError = '';
+  managerError = '';
+
+  update(['leaveType', 'reason', 'startDate', 'endDate', 'manager']);
+}
 }
