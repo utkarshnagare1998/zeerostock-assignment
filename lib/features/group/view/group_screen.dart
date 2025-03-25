@@ -8,6 +8,7 @@ import '../../../utils/constants/app_images.dart';
 import '../../../utils/constants/local_storage_key_strings.dart';
 import '../../../utils/navigation/route_manager.dart';
 import '../../../utils/widgets/backgourn_image_widget.dart';
+import '../../../utils/widgets/footer_widget.dart';
 import '../../../utils/widgets/header_widget.dart';
 import '../controller/group_controller.dart';
 import '../widget/custom_group_card_widget.dart';
