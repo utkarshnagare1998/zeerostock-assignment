@@ -217,13 +217,17 @@ class LoginController extends GetxController {
         "password": passTextEditingController.text,
       };
       print(data);
-      await _loginRepo.verifyEmailPassword(data: data);
-      ToastServices.success("Success", "Login successful.");
-      GetStorage().write(LocalStorageKeyStrings.isLogin, true);
-      LocalStorageKeyStrings.appNavKey.currentContext?.go(AppRouter.group);
+      final response = await _loginRepo.verifyEmailPassword(data: data);
+      if (response) {
+        ToastServices.success("Success", "Login successful.");
+        GetStorage().write(LocalStorageKeyStrings.isLogin, true);
+        LocalStorageKeyStrings.appNavKey.currentContext?.go(AppRouter.group);
+      } else {
+        ToastServices.error(
+            "Error", "Invalid email or password. Please try again.");
+      }
     } catch (err) {
       log("Error verifying email/password: $err");
-      LocalStorageKeyStrings.appNavKey.currentContext?.go(AppRouter.group);
       ToastServices.error(
           "Error", "Invalid email or password. Please try again.");
     } finally {

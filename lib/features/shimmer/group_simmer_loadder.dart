@@ -35,7 +35,7 @@ class GroupShimmerEffect extends StatelessWidget {
                       height: 16,
                       decoration: BoxDecoration(
                         color: AppColors.shimmerGreyDark,
-                        borderRadius: BorderRadius.circular(4),
+                        borderRadius: BorderRadius.circular(5),
                       ),
                     ),
                     Row(

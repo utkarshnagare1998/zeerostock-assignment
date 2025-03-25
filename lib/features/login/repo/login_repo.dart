@@ -1,4 +1,7 @@
 import 'dart:developer';
+import 'package:get_storage/get_storage.dart';
+
+import '../../../utils/constants/local_storage_key_strings.dart';
 import '../../../utils/dependency_locator.dart';
 import '../../../utils/networks/end_point.dart';
 import '../../../utils/networks/network_service.dart';
@@ -36,14 +39,27 @@ class LoginRepo {
     }
   }
 
-  Future<void> verifyEmailPassword({required Map<String, dynamic> data}) async {
+  Future<bool> verifyEmailPassword({required Map<String, dynamic> data}) async {
     try {
       final response =
           await _service.postRequest(EndPoint.loginUrl, body: data);
-      log("Verify Email And Password Response: $response ");
-    } catch (e) {
-      log("Error in Verifying Email and Password");
-      throw Exception("Failed to verify email and password");
+      if (response != null && response.containsKey('user')) {
+        GetStorage().write(
+            LocalStorageKeyStrings.loggedInUserId, response['user']['id']);
+        final userName =
+            response['user']['firstName'] + " " + response['user']['lastName'];
+        GetStorage().write(LocalStorageKeyStrings.userName, userName);
+        GetStorage()
+            .write(LocalStorageKeyStrings.accessToken, response['accessToken']);
+        log("Verify Email And Password Response: $response");
+        return true;
+      } else {
+        throw Exception("Invalid response from server");
+      }
+    } catch (e, stackTrace) {
+      log("Error in Verifying Email and Password: $e");
+      log(stackTrace.toString());
+      return false;
     }
   }
 }

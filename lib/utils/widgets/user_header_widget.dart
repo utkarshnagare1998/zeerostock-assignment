@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
+import 'package:get_storage/get_storage.dart';
 import 'package:office_book_app/utils/constants/local_storage_key_strings.dart';
 import 'package:office_book_app/utils/extension/sized_box_extension.dart';
 
@@ -28,7 +29,7 @@ class UserHeaderWidget extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.start,
             children: [
               Expanded(
-                child: Text("Raosaheb Ghuge",
+                child: Text(GetStorage().read(LocalStorageKeyStrings.userName.toString())??"Raosaheb Ghuge",
                     style: AppTextStyle.largeHeader.copyWith(
                         color: AppColors.black,
                         fontSize: 34,
@@ -55,7 +56,7 @@ class UserHeaderWidget extends StatelessWidget {
               5.width,
               Expanded(
                 child: Text(
-                  " Bhanudas Dere English Medium SchoolBhanudas Dere English Medium School",
+                  GetStorage().read(LocalStorageKeyStrings.clientName.toString())?? " Bhanudas Dere English Medium SchoolBhanudas Dere English Medium School",
                   style: AppTextStyle.mediumNormalText.copyWith(
                     color: AppColors.black,
                     fontSize: 16,
