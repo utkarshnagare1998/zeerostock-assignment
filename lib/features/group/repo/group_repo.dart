@@ -1,4 +1,7 @@
+import 'package:office_book_app/features/group/model/group_reponse_model.dart';
+
 import '../../../utils/dependency_locator.dart';
+import '../../../utils/networks/end_point.dart';
 import '../../../utils/networks/network_service.dart';
 
 class GroupRepo {
@@ -9,4 +12,20 @@ class GroupRepo {
   }
 
   final NetworkService _service = getIt<NetworkService>();
+
+  Future<GroupReponseModel?> getGroupData({required String? userId}) async {
+    try {
+      GroupReponseModel? groupReponseData;
+      print("inilized repo");
+      print("Fetching data from: ${EndPoint.groupUrl}/$userId");
+      final response = await _service.getRequest(EndPoint.groupUrl,
+          baseUrl: EndPoint.appBaseUrl);
+      print("API Response: $response");
+      groupReponseData = GroupReponseModel.fromJson(response);
+      print("return response");
+      return groupReponseData;
+    } catch (e) {
+      return null;
+    }
+  }
 }
