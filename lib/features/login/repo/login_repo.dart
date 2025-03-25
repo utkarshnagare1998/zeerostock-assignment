@@ -40,26 +40,22 @@ class LoginRepo {
   }
 
   Future<bool> verifyEmailPassword({required Map<String, dynamic> data}) async {
-    try {
-      final response =
-          await _service.postRequest(EndPoint.loginUrl, body: data);
-      if (response != null && response.containsKey('user')) {
-        GetStorage().write(
-            LocalStorageKeyStrings.loggedInUserId, response['user']['id']);
-        final userName =
-            response['user']['firstName'] + " " + response['user']['lastName'];
-        GetStorage().write(LocalStorageKeyStrings.userName, userName);
-        GetStorage()
-            .write(LocalStorageKeyStrings.accessToken, response['accessToken']);
-        log("Verify Email And Password Response: $response");
-        return true;
-      } else {
-        throw Exception("Invalid response from server");
-      }
-    } catch (e, stackTrace) {
-      log("Error in Verifying Email and Password: $e");
-      log(stackTrace.toString());
-      return false;
+  try {
+    final response = await _service.postRequest(EndPoint.loginUrl, body: data);
+    if (response != null && response.containsKey('user')) {
+      GetStorage().write(LocalStorageKeyStrings.loggedInUserId, response['user']['id']); 
+      final userName = response['user']['first_name'] + " " + response['user']['last_name'];
+      GetStorage().write(LocalStorageKeyStrings.userName, userName);
+      GetStorage().write(LocalStorageKeyStrings.accessToken, response['access_token']);
+      log("Verify Email And Password Response: $response");
+      return true;
+    } else {
+      throw Exception("Invalid response from server");
     }
+  } catch (e, stackTrace) {
+    log("Error in Verifying Email and Password: $e");
+    log(stackTrace.toString());
+    return false;
   }
+}
 }

@@ -13,15 +13,15 @@ class GroupRepo {
 
   final NetworkService _service = getIt<NetworkService>();
 
-  Future<GroupReponseModel?> getGroupData({required String? userId}) async {
+  Future<GroupResponseModel?> getGroupData({required String? userId}) async {
     try {
-      GroupReponseModel? groupReponseData;
+      GroupResponseModel? groupReponseData;
       print("inilized repo");
       print("Fetching data from: ${EndPoint.groupUrl}/$userId");
       final response = await _service.getRequest(EndPoint.groupUrl,
           baseUrl: EndPoint.appBaseUrl);
       print("API Response: $response");
-      groupReponseData = GroupReponseModel.fromJson(response);
+      groupReponseData = GroupResponseModel.fromJson(response);
       print("return response");
       return groupReponseData;
     } catch (e) {

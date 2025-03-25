@@ -18,11 +18,11 @@ class GroupController extends GetxController {
     super.onInit();
   }
 
-  GroupReponseModel? _groupResopnsedata;
+  GroupResponseModel? _groupResopnsedata;
   bool isLoading = false; // Add loading state
 
   /// Getter for _groupResopnsedata
-  GroupReponseModel? get groupDataResponse => _groupResopnsedata;
+  GroupResponseModel? get groupDataResponse => _groupResopnsedata;
 
   Future getAllGroupData() async {
     print("call");

@@ -5,7 +5,7 @@ class EndPoint {
   // static const String baseUrl = 'ssp-dev.simplifysandbox.net';
   static var appBaseUrl = EnvironmentConfiguration.baseUrlApi!;
   static const String loginUrl = '/auth/api/auth/login';
-  static const String groupUrl='/auth/api/clients/';
+  static const String groupUrl='/auth/api/clients';
   static const String getAllShiftUrl = '/teai/worker/shifts';
   static const String shiftLog = '/teai/shift-log';
   static const String getUserInfo = '/auth/v1/api/user';
