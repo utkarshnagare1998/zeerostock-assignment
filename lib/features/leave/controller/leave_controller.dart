@@ -32,7 +32,7 @@ class LeaveController extends GetxController {
     getAllLeaveData();
     getAllLeaveRequest();
     super.onInit();
-    Timer(const Duration(seconds: 10), () {
+    Timer(const Duration(seconds: 2), () {
       isLoading = false;
       update([leaveShimmerKey]);
     });

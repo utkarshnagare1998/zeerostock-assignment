@@ -94,45 +94,6 @@ class LeaveShimmerLoader extends StatelessWidget {
            ),
          ),
          ],),
-          // GridView.count(
-          //   shrinkWrap: true,
-          //   physics: const NeverScrollableScrollPhysics(),
-          //   crossAxisCount: 2,
-          //   mainAxisSpacing: 16,
-          //   crossAxisSpacing: 16,
-          //   childAspectRatio: 1.5,
-          //   children: List.generate(
-          //     4,
-          //     (index) => Container(
-          //       decoration: BoxDecoration(
-          //         color: AppColors.shimmerGreyDark,
-          //         borderRadius: BorderRadius.circular(4),
-          //       ),
-          //       child: Column(
-          //         mainAxisAlignment: MainAxisAlignment.center,
-          //         children: [
-          //           Container(
-          //             width: 100,
-          //             height: 16,
-          //             margin: const EdgeInsets.only(bottom: 16),
-          //             decoration: BoxDecoration(
-          //               color: AppColors.shimmerGreyDark,
-          //               borderRadius: BorderRadius.circular(4),
-          //             ),
-          //           ),
-          //           Container(
-          //             width: 60,
-          //             height: 16,
-          //             decoration: BoxDecoration(
-          //               color: AppColors.shimmerGreyDark,
-          //               borderRadius: BorderRadius.circular(4),
-          //             ),
-          //           ),
-          //         ],
-          //       ),
-          //     ),
-          //   ),
-          // ),
           10.height,
           Container(
             width: 120,
