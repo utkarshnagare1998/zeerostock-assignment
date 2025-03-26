@@ -44,6 +44,31 @@ class LeaveController extends GetxController {
 
   LeaveMasterResponseModel? get leaveDataResponse => _leaveResponseData;
 
+  List<Map<String, String>> get leaveTypes {
+    if (_leaveResponseData?.leaveConfigs != null &&
+        _leaveResponseData!.leaveConfigs!.isNotEmpty) {
+      return _leaveResponseData!.leaveConfigs!.map((leaveConfig) {
+        return {
+          'id': leaveConfig.id ?? '',
+          'name': leaveConfig.name ?? '',
+        };
+      }).toList();
+    }
+    return [];
+  }
+
+// Use this method if your dropdown only needs the names as strings
+  List<String> get leaveTypeNames {
+    if (_leaveResponseData?.leaveConfigs != null &&
+        _leaveResponseData!.leaveConfigs!.isNotEmpty) {
+      return _leaveResponseData!.leaveConfigs!
+          .map((leaveConfig) => leaveConfig.name ?? '')
+          .where((name) => name.isNotEmpty)
+          .toList();
+    }
+    return [];
+  }
+
   Future getAllLeaveData() async {
     isLoading = true;
     update([leaveDataWidgetKey]);
@@ -75,13 +100,6 @@ class LeaveController extends GetxController {
     }
   }
 
-  final List<String> leaveTypes = [
-    'Annual Leave',
-    'Sick Leave',
-    'Personal Leave',
-    'Maternity Leave',
-    'Paternity Leave'
-  ];
   final List<String> managers = [
     'John Doe',
     'Jane Smith',
@@ -90,6 +108,7 @@ class LeaveController extends GetxController {
   ];
 
   String? selectedLeaveType;
+  String? selectedLeaveTypeId;
   String reason = '';
   DateTime? startDate;
   DateTime? endDate;
@@ -103,6 +122,18 @@ class LeaveController extends GetxController {
 
   void selectLeaveType(String? type) {
     selectedLeaveType = type;
+
+    if (type != null && _leaveResponseData?.leaveConfigs != null) {
+      final matchingConfig = _leaveResponseData!.leaveConfigs!.firstWhere(
+        (config) => config.name == type,
+        orElse: () => LeaveConfig(),
+      );
+      selectedLeaveTypeId = matchingConfig.name;
+      debugPrint('Selected Leave Type ID: $selectedLeaveTypeId');
+    } else {
+      selectedLeaveTypeId = null;
+    }
+
     validateLeaveType();
     update(['leaveType']);
   }
@@ -210,6 +241,7 @@ class LeaveController extends GetxController {
   void submitApplication() {
     if (validateAll()) {
       debugPrint('Leave Type: $selectedLeaveType');
+      debugPrint('Leave Type ID: $selectedLeaveTypeId');
       debugPrint('Reason: $reason');
       debugPrint('Start Date: ${DateFormat('yyyy-MM-dd').format(startDate!)}');
       debugPrint('End Date: ${DateFormat('yyyy-MM-dd').format(endDate!)}');
@@ -227,7 +259,8 @@ class LeaveController extends GetxController {
     showLoadingDialog();
     try {
       Map<String, dynamic> data = {
-        "leave_type": selectedLeaveType.toString(),
+        "leave_type":
+            selectedLeaveTypeId.toString(), // Using ID instead of name
         "date_from": DateFormat('yyyy-MM-dd').format(startDate!).toString(),
         "date_to": DateFormat('yyyy-MM-dd').format(endDate!).toString(),
         "leave_reason": reason.toString(),
@@ -256,6 +289,7 @@ class LeaveController extends GetxController {
 
   void clearFormData() {
     selectedLeaveType = null;
+    selectedLeaveTypeId = null;
     reason = '';
     startDate = null;
     endDate = null;
