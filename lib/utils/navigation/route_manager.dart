@@ -67,7 +67,7 @@ class AppRouter {
   // Define routes
   static final GoRouter router = GoRouter(
     navigatorKey: LocalStorageKeyStrings.appNavKey,
-    initialLocation: defaultLocation,
+    initialLocation: feesDetailsScreen,
     routes: [
       GoRoute(
         path: defaultLocation,
@@ -108,7 +108,7 @@ class AppRouter {
       GoRoute(
         path: feesDetailsScreen,
         pageBuilder: (context, state) {
-          return hcCustomTransitionPage(const FeesDetailsScreen());
+          return hcCustomTransitionPage( FeesDetailsScreen());
         },
       ),
       GoRoute(
