@@ -3,6 +3,7 @@ import 'package:get_storage/get_storage.dart';
 import 'package:office_book_app/features/group/model/group_reponse_model.dart';
 import 'package:office_book_app/features/group/repo/group_repo.dart';
 import 'package:office_book_app/utils/constants/local_storage_key_strings.dart';
+import 'package:office_book_app/utils/networks/toast_services/toast_services.dart';
 
 class GroupController extends GetxController {
   /// Widget Id
@@ -25,17 +26,17 @@ class GroupController extends GetxController {
   GroupResponseModel? get groupDataResponse => _groupResopnsedata;
 
   Future getAllGroupData() async {
-    print("call");
-    isLoading = true;
-    update([groupDataWidgetKey]); // Update UI to show loader
-
-    String? userId = GetStorage().read(LocalStorageKeyStrings.loggedInUserId.toString());
-    print("getting userid $userId");
-
-    _groupResopnsedata = await shiftDetailRepo.getGroupData(userId: userId);
-    print("call end");
-
-    isLoading = false;
-    update([groupDataWidgetKey]); // Update UI to hide loader
+    try {
+      isLoading = true;
+      update([groupDataWidgetKey]);
+      String? userId =
+          GetStorage().read(LocalStorageKeyStrings.loggedInUserId.toString());
+      _groupResopnsedata = await shiftDetailRepo.getGroupData(userId: userId);
+      isLoading = false;
+      update([groupDataWidgetKey]);
+    } catch (e) {
+      ToastServices.error(
+          "Error ", "Somethings Went's Wrong Please Try Aftersome Time !");
+    }
   }
 }

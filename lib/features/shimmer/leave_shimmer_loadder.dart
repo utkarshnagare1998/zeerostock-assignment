@@ -33,53 +33,74 @@ class LeaveShimmerLoader extends StatelessWidget {
               borderRadius: BorderRadius.circular(4),
             ),
           ),
-          GridView.count(
-            shrinkWrap: true,
-            physics: const NeverScrollableScrollPhysics(),
-            crossAxisCount: 2,
-            mainAxisSpacing: 16,
-            crossAxisSpacing: 16,
-            childAspectRatio: 1.5,
-            children: List.generate(
-              4,
-              (index) => Container(
-                decoration: BoxDecoration(
-                  color: AppColors.shimmerGreyDark,
-                  borderRadius: BorderRadius.circular(4),
+
+          Column(children: [
+         SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+           child: Row(
+             children: [
+               Container(
+                  width: 80,
+                  height: 80,
+                  margin: const EdgeInsets.only(bottom: 24),
+                  decoration: BoxDecoration(
+                    color: AppColors.shimmerGreyDark,
+                    borderRadius: BorderRadius.circular(10),
+                  ),
                 ),
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Container(
-                      width: 100,
-                      height: 16,
-                      margin: const EdgeInsets.only(bottom: 16),
-                      decoration: BoxDecoration(
-                        color: AppColors.shimmerGreyDark,
-                        borderRadius: BorderRadius.circular(4),
-                      ),
-                    ),
-                    Container(
-                      width: 60,
-                      height: 16,
-                      decoration: BoxDecoration(
-                        color: AppColors.shimmerGreyDark,
-                        borderRadius: BorderRadius.circular(4),
-                      ),
-                    ),
-                  ],
+           10.width,
+                  Container(
+                  width:  80,
+                  height:  80,
+                  margin: const EdgeInsets.only(bottom: 24),
+                  decoration: BoxDecoration(
+                    color: AppColors.shimmerGreyDark,
+                    borderRadius: BorderRadius.circular(10),
+                  ),
                 ),
-              ),
-            ),
-          ),
-          32.height,
+                  10.width,
+                  Container(
+                  width: 80,
+                  height: 80,
+                  margin: const EdgeInsets.only(bottom: 24),
+                  decoration: BoxDecoration(
+                    color: AppColors.shimmerGreyDark,
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                ),
+                  10.width,
+                  Container(
+                  width: 80,
+                  height: 80,
+                  margin: const EdgeInsets.only(bottom: 24),
+                  decoration: BoxDecoration(
+                    color: AppColors.shimmerGreyDark,
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+       
+                ),
+                      10.width,
+                  Container(
+                  width: 80,
+                  height: 80,
+                  margin: const EdgeInsets.only(bottom: 24),
+                  decoration: BoxDecoration(
+                    color: AppColors.shimmerGreyDark,
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                ),
+             ],
+           ),
+         ),
+         ],),
+          10.height,
           Container(
             width: 120,
             height: 20,
             margin: const EdgeInsets.only(bottom: 16),
             decoration: BoxDecoration(
               color: AppColors.shimmerGreyDark,
-              borderRadius: BorderRadius.circular(4),
+              borderRadius: BorderRadius.circular(5),
             ),
           ),
           ListView.builder(
@@ -93,7 +114,7 @@ class LeaveShimmerLoader extends StatelessWidget {
                 padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(
                   color: AppColors.shimmerGreyDark,
-                  borderRadius: BorderRadius.circular(4),
+                  borderRadius: BorderRadius.circular(10),
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -104,7 +125,7 @@ class LeaveShimmerLoader extends StatelessWidget {
                       height: 16,
                       decoration: BoxDecoration(
                         color: AppColors.shimmerGreyDark,
-                        borderRadius: BorderRadius.circular(4),
+                        borderRadius: BorderRadius.circular(10),
                       ),
                     ),
                     Row(
@@ -115,7 +136,7 @@ class LeaveShimmerLoader extends StatelessWidget {
                           height: 14,
                           decoration: BoxDecoration(
                             color: AppColors.shimmerGreyDark,
-                            borderRadius: BorderRadius.circular(4),
+                            borderRadius: BorderRadius.circular(10),
                           ),
                         ),
                         Container(
@@ -123,7 +144,7 @@ class LeaveShimmerLoader extends StatelessWidget {
                           height: 30,
                           decoration: BoxDecoration(
                             color: AppColors.shimmerGreyDark,
-                            borderRadius: BorderRadius.circular(4),
+                            borderRadius: BorderRadius.circular(10),
                           ),
                         ),
                       ],
@@ -140,7 +161,7 @@ class LeaveShimmerLoader extends StatelessWidget {
               height: 48,
               decoration: BoxDecoration(
                 color: AppColors.shimmerGreyDark,
-                borderRadius: BorderRadius.circular(4),
+                borderRadius: BorderRadius.circular(10),
               ),
             ),
           ),
