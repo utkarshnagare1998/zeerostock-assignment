@@ -64,11 +64,8 @@ class GroupShimmerEffect extends StatelessWidget {
               );
             },
           ),
-
-          
         ],
       ),
     );
   }
 }
-
