@@ -3,12 +3,12 @@ import 'package:get/get.dart';
 import 'package:intl/intl.dart';
 import 'package:office_book_app/utils/constants/app_colors.dart';
 import 'package:office_book_app/utils/constants/app_strings.dart';
+import 'package:office_book_app/utils/extension/sized_box_extension.dart';
 import 'package:office_book_app/utils/themes/app_text_style.dart';
-
+import '../../../utils/constants/app_images.dart';
+import '../../../utils/widgets/backgourn_image_widget.dart';
+import '../../../utils/widgets/hc_normal_appbar_widget.dart';
 import '../controller/fees_details_controller.dart';
-
-// Import the controller we created
-// import 'fees_details_controller.dart';
 
 class FeesDetailsScreen extends StatelessWidget {
   const FeesDetailsScreen({Key? key}) : super(key: key);
@@ -17,97 +17,101 @@ class FeesDetailsScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     // Initialize the controller
     final FeesDetailsController controller = Get.put(FeesDetailsController());
-
     return Scaffold(
-      backgroundColor: AppColors.bgColor,
-      appBar: AppBar(
-        backgroundColor: AppColors.whiteColor,
-        elevation: 0,
-        centerTitle: false,
-        title: Text(
-          AppStrings.feesDetailsTitle,
-          style: AppTextStyle.mediumHeader.copyWith(
-              fontSize: 18,
-              fontWeight: FontWeight.w600,
-              color: AppColors.textHeadingColor),
-        ),
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: AppColors.textHeadingColor),
-          onPressed: () => Get.back(),
-        ),
-      ),
-      body: GetBuilder<FeesDetailsController>(
-          id: FeesDetailsController.feeDetailsId,
-          builder: (controller) {
-            if (controller.isLoading) {
-              return const Center(
-                  child: CircularProgressIndicator(
-                color: AppColors.blue,
-              ));
-            }
-
-            return SingleChildScrollView(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  // Summary card
-                  _buildSummaryCard(controller),
-
-                  // Fees list header
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 24, 16, 8),
-                    child: Text(
-                      AppStrings.allFeesText,
-                      style: AppTextStyle.largeHeader.copyWith(
-                        fontSize: 16,
-                        color: AppColors.greyTextColor,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                  ),
-
-                  // Fees list
-                  GetBuilder<FeesDetailsController>(
-                    id: FeesDetailsController.feeDetailsId,
-                    builder: (_) {
-                      return ListView.builder(
-                        shrinkWrap: true,
-                        physics: const NeverScrollableScrollPhysics(),
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 16, vertical: 8),
-                        itemCount: controller.feesList.length,
-                        itemBuilder: (context, index) {
-                          return _buildFeeCard(context, controller, index);
-                        },
-                      );
-                    },
-                  ),
-
-                  const SizedBox(height: 32),
-                ],
+      backgroundColor: AppColors.backgroundColor,
+      body: Stack(
+        children: [
+          const Column(
+            children: [
+              BackgroundImageWidget(
+                mobileHeightFactor: 0.25,
+                webHeight: 0.2,
+                imagePath: AppImages.dashboardScreenBgImage,
               ),
-            );
-          }),
+            ],
+          ),
+          Padding(
+            padding: const EdgeInsets.only(top: 20, left: 20, right: 20),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                HcNormalAppbarWidget(title: 'Fees Details'),
+                20.height,
+                Text(
+                  "Total Fees",
+                  style: AppTextStyle.mediumHeader.copyWith(
+                    fontSize: 16,
+                    fontWeight: FontWeight.bold,
+                    color: AppColors.black,
+                  ),
+                ),
+                 _buildSummaryCard(controller),
+                            Text(
+                              AppStrings.allFeesText,
+                              style: AppTextStyle.largeHeader.copyWith(
+                                fontSize: 16,
+                                color: AppColors.white,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                10.height,
+                GetBuilder<FeesDetailsController>(
+                    id: FeesDetailsController.feeDetailsId,
+                    builder: (controller) {
+                      if (controller.isLoading) {
+                        return const Center(
+                            child: CircularProgressIndicator(
+                          color: AppColors.parentBgColor,
+                        ));
+                      }
+
+                      return Expanded(
+                        child: SingleChildScrollView(
+                          physics: const BouncingScrollPhysics(),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              GetBuilder<FeesDetailsController>(
+                                id: FeesDetailsController.feeDetailsId,
+                                builder: (_) {
+                                  return ListView.builder(
+                                    shrinkWrap: true,
+                                    scrollDirection: Axis.vertical,
+                                    physics: const NeverScrollableScrollPhysics(),
+                                    padding: const EdgeInsets.symmetric(
+                                         vertical: 8),
+                                    itemCount: controller.feesList.length,
+                                    itemBuilder: (context, index) {
+                                      return _buildFeeCard(
+                                          context, controller, index);
+                                    },
+                                  );
+                                },
+                              ),
+                          
+                              const SizedBox(height: 32),
+                            ],
+                          ),
+                        ),
+                      );
+                    }),
+              ],
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
 
-// Summary card showing total, paid and pending amounts
 Widget _buildSummaryCard(FeesDetailsController controller) {
   return Container(
-    margin: const EdgeInsets.all(16),
     padding: const EdgeInsets.all(16),
+    margin: const EdgeInsets.symmetric(vertical: 10),
     decoration: BoxDecoration(
-      color: AppColors.white,
+      color: AppColors.cardBackgroundColor,
       borderRadius: BorderRadius.circular(8),
-      boxShadow: [
-        BoxShadow(
-          color: AppColors.greyTextColor.withOpacity(0.1),
-          spreadRadius: 1,
-          blurRadius: 4,
-          offset: const Offset(0, 2),
-        ),
-      ],
+      
     ),
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -119,7 +123,7 @@ Widget _buildSummaryCard(FeesDetailsController controller) {
               AppStrings.totalDueText,
               style: AppTextStyle.largeNormalText.copyWith(
                 fontSize: 14,
-                color: AppColors.greyTextColor,
+                color: AppColors.white,
               ),
             ),
             Text(
@@ -127,7 +131,7 @@ Widget _buildSummaryCard(FeesDetailsController controller) {
               style: AppTextStyle.largeNormalText.copyWith(
                 fontSize: 16,
                 fontWeight: FontWeight.bold,
-                color: AppColors.blue,
+                color: AppColors.parentBgColor,
               ),
             ),
           ],
@@ -138,19 +142,19 @@ Widget _buildSummaryCard(FeesDetailsController controller) {
             _buildSummaryItem(
               AppStrings.totalText,
               controller.totalAmount,
-              AppColors.greyTextColor,
+              AppColors.white,
               flex: 1,
             ),
             Container(
               height: 40,
               width: 1,
-              color: AppColors.greyTextColor.withOpacity(0.2),
+              color: AppColors.white,
               margin: const EdgeInsets.symmetric(horizontal: 16),
             ),
             _buildSummaryItem(
               AppStrings.paidText,
               controller.paidAmount,
-              AppColors.greenColor,
+              AppColors.parentBgColor,
               flex: 1,
             ),
           ],
@@ -172,7 +176,7 @@ Widget _buildSummaryItem(String label, double amount, Color color,
           label,
           style: AppTextStyle.smallNormalText.copyWith(
             fontSize: 13,
-            color: AppColors.greyTextColor,
+            color: AppColors.white,
           ),
         ),
         const SizedBox(height: 6),
@@ -209,7 +213,7 @@ Widget _buildFeeCard(
 
   switch (fee.status) {
     case AppStrings.paidText:
-      statusColor = AppColors.greenColor;
+      statusColor = AppColors.parentBgColor;
       break;
     case AppStrings.pendingText:
       statusColor = AppColors.orangeColor;
@@ -225,16 +229,9 @@ Widget _buildFeeCard(
   return Container(
     margin: const EdgeInsets.only(bottom: 12),
     decoration: BoxDecoration(
-      color: AppColors.white,
+      color: AppColors.cardBackgroundColor,
       borderRadius: BorderRadius.circular(8),
-      boxShadow: [
-        BoxShadow(
-          color: AppColors.greyTextColor.withOpacity(0.1),
-          spreadRadius: 1,
-          blurRadius: 4,
-          offset: const Offset(0, 2),
-        ),
-      ],
+     
     ),
     child: Column(
       children: [
@@ -253,7 +250,7 @@ Widget _buildFeeCard(
                       style: const TextStyle(
                         fontSize: 15,
                         fontWeight: FontWeight.w600,
-                        color: AppColors.greyTextColor,
+                        color: AppColors.white,
                       ),
                     ),
                   ),
@@ -286,7 +283,7 @@ Widget _buildFeeCard(
                           AppStrings.amountText,
                           style: AppTextStyle.largeNormalText.copyWith(
                             fontSize: 14,
-                            color: AppColors.greyTextColor,
+                            color: AppColors.white,
                           ),
                         ),
                         const SizedBox(height: 4),
@@ -295,7 +292,7 @@ Widget _buildFeeCard(
                           style: AppTextStyle.mediumNormalText.copyWith(
                             fontSize: 15,
                             fontWeight: FontWeight.w600,
-                            color: AppColors.blue,
+                            color: AppColors.parentBgColor,
                           ),
                         ),
                       ],
@@ -309,7 +306,7 @@ Widget _buildFeeCard(
                           AppStrings.totalDueText,
                           style: AppTextStyle.largeNormalText.copyWith(
                             fontSize: 14,
-                            color: AppColors.greyTextColor,
+                            color: AppColors.white,
                           ),
                         ),
                         const SizedBox(height: 4),
@@ -320,7 +317,7 @@ Widget _buildFeeCard(
                             fontWeight: FontWeight.w500,
                             color: fee.status == AppStrings.overdueText
                                 ? AppColors.redColor
-                                : AppColors.greyTextColor,
+                                : AppColors.white,
                           ),
                         ),
                       ],
@@ -337,7 +334,7 @@ Widget _buildFeeCard(
                         AppStrings.paymentDate,
                         style: AppTextStyle.largeNormalText.copyWith(
                           fontSize: 15,
-                          color: AppColors.greyTextColor,
+                          color: AppColors.white,
                         ),
                       ),
                       Text(
@@ -345,7 +342,7 @@ Widget _buildFeeCard(
                         style: AppTextStyle.largeNormalText.copyWith(
                           fontSize: 15,
                           fontWeight: FontWeight.w500,
-                          color: AppColors.greyTextColor,
+                          color: AppColors.white,
                         ),
                       ),
                     ],
@@ -359,9 +356,7 @@ Widget _buildFeeCard(
         if (fee.status != AppStrings.paidText)
           Container(
             decoration: const BoxDecoration(
-              border: Border(
-                top: BorderSide(color: AppColors.lightGrey),
-              ),
+            
             ),
             child: InkWell(
               onTap: () => controller.payFee(index),
@@ -369,14 +364,14 @@ Widget _buildFeeCard(
                 padding: const EdgeInsets.symmetric(vertical: 12),
                 width: double.infinity,
                 alignment: Alignment.center,
-                decoration: BoxDecoration(
+                decoration: const BoxDecoration(
                   gradient: LinearGradient(
                     colors: [
-                      AppColors.blue,
-                      AppColors.blue.withOpacity(0.8),
+                      AppColors.parentBgColor,
+                      AppColors.parentBgColor
                     ],
                   ),
-                  borderRadius: const BorderRadius.only(
+                  borderRadius: BorderRadius.only(
                     bottomLeft: Radius.circular(8),
                     bottomRight: Radius.circular(8),
                   ),
