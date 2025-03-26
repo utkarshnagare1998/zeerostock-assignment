@@ -9,10 +9,12 @@ import 'package:go_router/go_router.dart';
 import 'package:office_book_app/utils/widgets/loader/show_loading_dialog.dart';
 
 import '../../../utils/constants/local_storage_key_strings.dart';
+import '../../../utils/navigation/route_manager.dart';
 import '../../../utils/networks/toast_services/toast_services.dart';
+import '../model/leave_request_response_model.dart';
 import '../repo/leave_repo.dart';
 
-import '../model/leave_dashboard_model.dart';
+import '../model/leave_master_model.dart';
 
 class LeaveController extends GetxController {
   final LeaveRepo _leaveRepo = LeaveRepo();
@@ -21,39 +23,56 @@ class LeaveController extends GetxController {
 
   static const String leaveDataWidgetKey = 'leaveDataWidgetKey';
   static const String checkApplyScreen = 'checkApplyScreen';
+  static const String leaveRequestWidgetKey = 'leaveRequestWidgetKey';
 
-  bool isLoading = true; 
-
+  bool isLoading = true;
 
   @override
   void onInit() {
+    getAllLeaveData();
+    getAllLeaveRequest();
     super.onInit();
     Timer(const Duration(seconds: 2), () {
       isLoading = false;
       update([leaveShimmerKey]);
     });
-    getAllLeaveData();
   }
 
-  LeaveRepo leaveRepo = LeaveRepo();
+  final LeaveRepo leaveRepo = LeaveRepo();
 
-  LeaveModel? _leaveResponseData;
+  LeaveMasterResponseModel? _leaveResponseData;
 
-  LeaveModel? get leaveDataResponse => _leaveResponseData;
+  LeaveMasterResponseModel? get leaveDataResponse => _leaveResponseData;
 
   Future getAllLeaveData() async {
-    print("Call");
     isLoading = true;
-    update([leaveDataWidgetKey]); 
-
-    String? userId = GetStorage().read(LocalStorageKeyStrings.loggedInUserId.toString());
-    print("Getting userId: \$userId");
-
-    _leaveResponseData = await leaveRepo.getLeaveData(userId: userId);
-    print("Call end");
-
+    update([leaveDataWidgetKey]);
+    String? clientId =
+        GetStorage().read(LocalStorageKeyStrings.clientId.toString());
+    Map<String, dynamic> data = {"client_id": clientId};
+    _leaveResponseData = await leaveRepo.getLeaveData(data: data);
     isLoading = false;
     update([leaveDataWidgetKey]);
+  }
+
+  LeaveRequestResponseModel? _leaveRequestResponse;
+
+  LeaveRequestResponseModel? get leaveRequestResponse => _leaveRequestResponse;
+
+  Future getAllLeaveRequest() async {
+    try {
+      isLoading = true;
+      update([leaveRequestWidgetKey]);
+      String? clientId =
+          GetStorage().read(LocalStorageKeyStrings.clientId.toString());
+      Map<String, dynamic> data = {"client_id": clientId};
+      _leaveRequestResponse = await leaveRepo.getLeaveRequest(data: data);
+      isLoading = false;
+      update([leaveRequestWidgetKey]);
+    } catch (e) {
+      ToastServices.error(
+          "Error", "Somethings Went's Wrong Please Try After Some time !");
+    }
   }
 
   final List<String> leaveTypes = [
@@ -208,21 +227,21 @@ class LeaveController extends GetxController {
     showLoadingDialog();
     try {
       Map<String, dynamic> data = {
-        "id":
-            GetStorage().read(LocalStorageKeyStrings.loggedInUserId).toString(),
-        "leaveType": selectedLeaveType.toString(),
-        "dateFrom": DateFormat('yyyy-MM-dd').format(startDate!).toString(),
-        "dateTo": DateFormat('yyyy-MM-dd').format(endDate!).toString(),
-        "leaveReason": reason.toString(),
-        "searchApproverArray": ["$endDate{selectedManager.toString()}"],
-        "clientId":
+        "leave_type": selectedLeaveType.toString(),
+        "date_from": DateFormat('yyyy-MM-dd').format(startDate!).toString(),
+        "date_to": DateFormat('yyyy-MM-dd').format(endDate!).toString(),
+        "leave_reason": reason.toString(),
+        "search_approver_array": ["$selectedManager"],
+        "client_id":
             GetStorage().read(LocalStorageKeyStrings.clientId).toString(),
       };
       debugPrint("payload data : $data");
       final response = await _leaveRepo.applyLeave(data: data);
       if (response['success'] == true) {
         ToastServices.success("Success", response['message'].toString());
-        LocalStorageKeyStrings.appNavKey.currentContext?.pop();
+        LocalStorageKeyStrings.appNavKey.currentContext?.go(AppRouter.leave);
+        getAllLeaveData();
+        getAllLeaveRequest();
         clearFormData();
       } else {
         ToastServices.error("Error", response['message'].toString());
@@ -234,19 +253,19 @@ class LeaveController extends GetxController {
       hideLoadingDialog();
     }
   }
+
   void clearFormData() {
-  selectedLeaveType = null;
-  reason = '';
-  startDate = null;
-  endDate = null;
-  selectedManager = null;
+    selectedLeaveType = null;
+    reason = '';
+    startDate = null;
+    endDate = null;
+    selectedManager = null;
+    leaveTypeError = '';
+    reasonError = '';
+    startDateError = '';
+    endDateError = '';
+    managerError = '';
 
-  leaveTypeError = '';
-  reasonError = '';
-  startDateError = '';
-  endDateError = '';
-  managerError = '';
-
-  update(['leaveType', 'reason', 'startDate', 'endDate', 'manager']);
-}
+    update(['leaveType', 'reason', 'startDate', 'endDate', 'manager']);
+  }
 }

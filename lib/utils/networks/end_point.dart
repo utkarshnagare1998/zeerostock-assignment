@@ -14,5 +14,6 @@ class EndPoint {
   static const String refreshTokenUrl = '/auth/v1/api/user/refresh-token';
   static const String applyShift = 'teai/shift';
   static const String acceptRejectShift = 'teai/shift';
-  static const String leaveMasterUrl = 'auth/api/leave-config?client_id=eeccafd3-18fc-4fc8-b032-a6460872a6da&page=1&limit=10';
+  static const String leaveMasterUrl = '/auth/api/leave-config';
+  static const String leaveRequestUrl='/auth/api/leave-management';
 }

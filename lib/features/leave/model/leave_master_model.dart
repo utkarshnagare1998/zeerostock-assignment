@@ -1,21 +1,12 @@
-// To parse this JSON data, do
-//
-//     final leaveModel = leaveModelFromJson(jsonString);
 
-import 'dart:convert';
-
-LeaveModel leaveModelFromJson(String str) => LeaveModel.fromJson(json.decode(str));
-
-String leaveModelToJson(LeaveModel data) => json.encode(data.toJson());
-
-class LeaveModel {
+class LeaveMasterResponseModel {
     String? message;
     List<LeaveConfig>? leaveConfigs;
     int? totalLeaveConfigs;
     int? totalPages;
     int? currentPage;
 
-    LeaveModel({
+    LeaveMasterResponseModel({
         this.message,
         this.leaveConfigs,
         this.totalLeaveConfigs,
@@ -23,7 +14,7 @@ class LeaveModel {
         this.currentPage,
     });
 
-    factory LeaveModel.fromJson(Map<String, dynamic> json) => LeaveModel(
+    factory LeaveMasterResponseModel.fromJson(Map<String, dynamic> json) => LeaveMasterResponseModel(
         message: json["message"],
         leaveConfigs: json["leaveConfigs"] == null ? [] : List<LeaveConfig>.from(json["leaveConfigs"]!.map((x) => LeaveConfig.fromJson(x))),
         totalLeaveConfigs: json["totalLeaveConfigs"],
