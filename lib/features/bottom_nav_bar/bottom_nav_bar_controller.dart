@@ -29,9 +29,9 @@ class BottomNavBarController extends GetxController {
         LocalStorageKeyStrings.appNavKey.currentContext?.go(AppRouter.visitorScreen);
       case 2:
         LocalStorageKeyStrings.appNavKey.currentContext?.go(AppRouter.leave);
+      // case 3:
+        // LocalStorageKeyStrings.appNavKey.currentContext?.go(AppRouter.feesDetailsScreen);
       case 3:
-        LocalStorageKeyStrings.appNavKey.currentContext?.go(AppRouter.feesDetailsScreen);
-      case 4:
         LocalStorageKeyStrings.appNavKey.currentContext?.go(AppRouter.taskScreen);
       default:
         LocalStorageKeyStrings.appNavKey.currentContext?.go(AppRouter.dashboardScreen);

@@ -67,7 +67,7 @@ class AppRouter {
   // Define routes
   static final GoRouter router = GoRouter(
     navigatorKey: LocalStorageKeyStrings.appNavKey,
-    initialLocation: feesDetailsScreen,
+    initialLocation: defaultLocation,
     routes: [
       GoRoute(
         path: defaultLocation,

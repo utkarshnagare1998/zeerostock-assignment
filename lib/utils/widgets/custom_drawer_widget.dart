@@ -67,6 +67,12 @@ class CustomDrawer extends StatelessWidget {
                   LocalStorageKeyStrings.appNavKey.currentContext
                       ?.push(AppRouter.regularizationRequestScreen);
                 }),
+                 _drawerItem(
+                title: "Fees Details",
+                onTap: () {
+                  LocalStorageKeyStrings.appNavKey.currentContext
+                      ?.push(AppRouter.feesDetailsScreen);
+                }),
             _drawerItem(
                 title: "Visitor",
                 onTap: () {
