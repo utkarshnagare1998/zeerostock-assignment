@@ -12,12 +12,18 @@ import '../../../utils/constants/local_storage_key_strings.dart';
 import '../../../utils/networks/toast_services/toast_services.dart';
 import '../repo/leave_repo.dart';
 
+import '../model/leave_dashboard_model.dart';
+
 class LeaveController extends GetxController {
   final LeaveRepo _leaveRepo = LeaveRepo();
   // widget rebuild key
   final String leaveShimmerKey = 'calendarShimmerKey';
 
-  bool isLoading = true;
+  static const String leaveDataWidgetKey = 'leaveDataWidgetKey';
+  static const String checkApplyScreen = 'checkApplyScreen';
+
+  bool isLoading = true; 
+
 
   @override
   void onInit() {
@@ -26,6 +32,28 @@ class LeaveController extends GetxController {
       isLoading = false;
       update([leaveShimmerKey]);
     });
+    getAllLeaveData();
+  }
+
+  LeaveRepo leaveRepo = LeaveRepo();
+
+  LeaveModel? _leaveResponseData;
+
+  LeaveModel? get leaveDataResponse => _leaveResponseData;
+
+  Future getAllLeaveData() async {
+    print("Call");
+    isLoading = true;
+    update([leaveDataWidgetKey]); 
+
+    String? userId = GetStorage().read(LocalStorageKeyStrings.loggedInUserId.toString());
+    print("Getting userId: \$userId");
+
+    _leaveResponseData = await leaveRepo.getLeaveData(userId: userId);
+    print("Call end");
+
+    isLoading = false;
+    update([leaveDataWidgetKey]);
   }
 
   final List<String> leaveTypes = [
