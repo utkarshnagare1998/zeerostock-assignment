@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:go_router/go_router.dart';
+import 'package:office_book_app/features/fees/view/fees_details_screen.dart';
 import 'package:office_book_app/features/login/view/login_fields.dart';
 
 import '../../features/bottom_nav_bar/bottom_nav_bar.dart';
@@ -61,6 +62,7 @@ class AppRouter {
   static const String profileScreen = '/profile-screen';
   static const String visiterApprovelScreen = "/visitor-approvel-screen";
   static const String viewTaskScreen = "/view-task-screen";
+  static const String feesDetailsScreen = "/fees-details-screen";
 
   // Define routes
   static final GoRouter router = GoRouter(
@@ -101,6 +103,12 @@ class AppRouter {
           Get.put<BottomNavBarController>(BottomNavBarController(),
               permanent: true);
           return hcCustomTransitionPage(const BottomNavBar());
+        },
+      ),
+      GoRoute(
+        path: feesDetailsScreen,
+        pageBuilder: (context, state) {
+          return hcCustomTransitionPage(const FeesDetailsScreen());
         },
       ),
       GoRoute(

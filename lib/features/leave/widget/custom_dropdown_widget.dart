@@ -1,11 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:office_book_app/features/leave/controller/leave_controller.dart';
-import 'package:office_book_app/utils/themes/app_text_style.dart';
-
 import '../../../utils/constants/app_colors.dart';
+import '../../../utils/themes/app_text_style.dart';
+import '../controller/leave_controller.dart';
 
-class CustomDropdown extends StatelessWidget {
+class CustomDropdown extends StatefulWidget {
   final String id;
   final String hint;
   final List<String> items;
@@ -22,72 +21,152 @@ class CustomDropdown extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Container(
-          padding: const EdgeInsets.symmetric(horizontal: 0, vertical: 4),
-          decoration: BoxDecoration(
-            border: Border(bottom: BorderSide(color: Colors.grey.shade600)),
-          ),
-          child: GetBuilder<LeaveController>(
-            id: id,
-            builder: (_) => DropdownButtonHideUnderline(
-              child: DropdownButton<String>(
-                isExpanded: true,
-                hint: Text(
-                  hint,
-                  style: TextStyle(color: Colors.grey.shade400),
-                ),
-                value: id == 'leaveType'
-                    ? controller.selectedLeaveType
-                    : controller.selectedManager,
-                icon: const Icon(
-                  Icons.keyboard_arrow_down,
-                  color: Colors.white,
-                ),
-                iconSize: 24,
-                elevation: 16,
-                dropdownColor: Colors.transparent,
-                style: AppTextStyle.hintStyle,
-                onChanged: onChanged,
-                items: items.map<DropdownMenuItem<String>>((String item) {
-                  return DropdownMenuItem<String>(
-                      value: item,
-                      child: Container(
-                        padding: const EdgeInsets.all(15),
-                        height: MediaQuery.of(context).size.height,
-                        width: double.infinity,
-                        decoration: const BoxDecoration(
-                          color: AppColors.buttonBackgroundColor,
+  State<CustomDropdown> createState() => _CustomDropdownState();
+}
+
+class _CustomDropdownState extends State<CustomDropdown> {
+  final LayerLink _layerLink = LayerLink();
+  OverlayEntry? _overlayEntry;
+  bool _isOpen = false;
+
+  @override
+  void dispose() {
+    _removeOverlay();
+    super.dispose();
+  }
+
+  void _removeOverlay() {
+    _overlayEntry?.remove();
+    _overlayEntry = null;
+  }
+
+  void _toggleDropdown() {
+    if (_isOpen) {
+      _removeOverlay();
+    } else {
+      _createOverlay();
+    }
+    setState(() {
+      _isOpen = !_isOpen;
+    });
+  }
+
+  void _createOverlay() {
+    _overlayEntry = _buildOverlayEntry();
+    Overlay.of(context).insert(_overlayEntry!);
+  }
+
+  OverlayEntry _buildOverlayEntry() {
+    final RenderBox renderBox = context.findRenderObject() as RenderBox;
+    final size = renderBox.size;
+
+    return OverlayEntry(
+      builder: (context) => Positioned(
+        width: size.width,
+        child: CompositedTransformFollower(
+          link: _layerLink,
+          showWhenUnlinked: false,
+          offset: Offset(0.0, size.height),
+          child: Material(
+            elevation: 4.0,
+            color: Colors.transparent,
+            child: Container(
+              constraints: BoxConstraints(
+                maxHeight: 200,
+              ),
+              child: ListView(
+                padding: EdgeInsets.zero,
+                shrinkWrap: true,
+                children: widget.items.map<Widget>((String item) {
+                  return InkWell(
+                    onTap: () {
+                      widget.onChanged(item);
+                      _toggleDropdown();
+                    },
+                    child: Container(
+                      padding: const EdgeInsets.all(15), // Always apply padding for menu items
+                      width: double.infinity,
+                      decoration: const BoxDecoration(
+                        color: AppColors.buttonBackgroundColor,
+                      ),
+                      child: Text(
+                        item,
+                        style: AppTextStyle.hintStyle.copyWith(
+                          color: AppColors.whiteColor,
+                          fontWeight: FontWeight.bold,
                         ),
-                        child: Text(item,
-                            style: AppTextStyle.hintStyle.copyWith(
-                                color: AppColors.whiteColor,
-                                fontWeight: FontWeight.bold)),
-                      ));
+                      ),
+                    ),
+                  );
                 }).toList(),
               ),
             ),
           ),
         ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    String currentValue = widget.id == 'leaveType'
+        ? widget.controller.selectedLeaveType ?? ''
+        : widget.controller.selectedManager ?? '';
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        CompositedTransformTarget(
+          link: _layerLink,
+          child: GestureDetector(
+            onTap: _toggleDropdown,
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 0, vertical: 4),
+              decoration: BoxDecoration(
+                border: Border(bottom: BorderSide(color: Colors.grey.shade600)),
+              ),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Expanded(
+                    child: Text(
+                      currentValue.isEmpty ? widget.hint : currentValue,
+                      style: currentValue.isEmpty
+                          ? AppTextStyle.hintStyle
+                          : AppTextStyle.mediumNormalText.copyWith(
+                            color: AppColors.white,
+                            fontWeight: FontWeight.bold,
+                            fontSize: 15,
+                          ),
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                  Icon(
+                    _isOpen ? Icons.keyboard_arrow_up : Icons.keyboard_arrow_down,
+                    color: Colors.white,
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
         GetBuilder<LeaveController>(
-          id: '${id}Error',
+          id: '${widget.id}Error',
           builder: (_) {
             String errorText = '';
-            if (id == 'leaveType') {
-              errorText = controller.leaveTypeError;
-            } else if (id == 'manager') {
-              errorText = controller.managerError;
+            if (widget.id == 'leaveType') {
+              errorText = widget.controller.leaveTypeError;
+            } else if (widget.id == 'manager') {
+              errorText = widget.controller.managerError;
             }
 
             return errorText.isNotEmpty
                 ? Padding(
                     padding: const EdgeInsets.only(top: 8.0, left: 0),
-                    child: Text(errorText,
-                        style: AppTextStyle.hintStyle
-                            .copyWith(color: AppColors.redColor)),
+                    child: Text(
+                      errorText,
+                      style: AppTextStyle.hintStyle.copyWith(color: AppColors.redColor),
+                    ),
                   )
                 : const SizedBox.shrink();
           },

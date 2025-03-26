@@ -1,6 +1,8 @@
 import 'dart:io';
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
+import 'package:get_storage/get_storage.dart';
+import '../constants/local_storage_key_strings.dart';
 import '../dependency_locator.dart';
 import 'app_interceptor.dart';
 import 'end_point.dart';
@@ -33,12 +35,11 @@ class NetworkService {
       'platform': _platform,
     };
 
-    /*  UserLogin? userLogin = _secureStorageNotifier.secureStorage.userLogin;
-    String accessToken = userLogin?.accessToken ?? '';
+    String accessToken = GetStorage().read(LocalStorageKeyStrings.accessToken) ?? '';
 
     if (accessToken.isNotEmpty) {
       headers[HttpHeaders.authorizationHeader] = 'Bearer $accessToken';
-    } */
+    } 
 
     return headers;
   }

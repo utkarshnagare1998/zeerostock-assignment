@@ -42,11 +42,15 @@ class DatePickerField extends StatelessWidget {
                     date != null
                         ? DateFormat('MMM dd, yyyy').format(date)
                         : hint,
-                    style: AppTextStyle.hintStyle.copyWith(
-                      color: date != null
-                          ? AppColors.textGreyColor
-                          : AppColors.textGreyColor,
-                    ),
+                    style: date == null
+                        ? AppTextStyle.hintStyle.copyWith(
+                            color: AppColors.textGreyColor,
+                          )
+                        : AppTextStyle.mediumNormalText.copyWith(
+                            color: AppColors.white,
+                            fontWeight: FontWeight.bold,
+                            fontSize: 15,
+                          ),
                   ),
                   IconButton(
                     icon: const Icon(Icons.calendar_today,

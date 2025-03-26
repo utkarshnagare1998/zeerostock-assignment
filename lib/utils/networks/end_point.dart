@@ -6,6 +6,8 @@ class EndPoint {
   static var appBaseUrl = EnvironmentConfiguration.baseUrlApi!;
   static const String loginUrl = '/auth/api/auth/login';
   static const String groupUrl='/auth/api/clients';
+  static const String attendanceInOut='/auth/api/attendance/';
+  static const String leaveApplyUrl='/auth/api/leave-management/';
   static const String getAllShiftUrl = '/teai/worker/shifts';
   static const String shiftLog = '/teai/shift-log';
   static const String getUserInfo = '/auth/v1/api/user';
