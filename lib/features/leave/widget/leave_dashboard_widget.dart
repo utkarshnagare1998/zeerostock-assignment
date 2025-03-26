@@ -1,13 +1,13 @@
+import 'dart:ui';
+
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:go_router/go_router.dart';
 import 'package:office_book_app/utils/extension/sized_box_extension.dart';
-
 import '../../../utils/constants/app_colors.dart';
 import '../../../utils/constants/app_images.dart';
 import '../../../utils/constants/app_strings.dart';
 import '../../../utils/constants/button_strings.dart';
-import '../../../utils/constants/local_storage_key_strings.dart';
 import '../../../utils/navigation/route_manager.dart';
 import '../../../utils/themes/app_text_style.dart';
 import '../../../utils/widgets/buttons/primary_elevated_button.dart';
@@ -20,77 +20,121 @@ class LeaveDashboardWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    Get.find<LeaveController>();
-
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
           AppStrings.leaveManagementText,
           style: AppTextStyle.mediumNormalText.copyWith(
-              color: AppColors.white,
-              fontSize: 15,
-              fontWeight: FontWeight.bold),
+            color: AppColors.white,
+            fontSize: 15,
+            fontWeight: FontWeight.bold,
+          ),
         ),
-        10.height,
+        const SizedBox(height: 10),
         const Divider(color: AppColors.textGreyColor),
-        10.height,
+        const SizedBox(height: 10),
         Text(
           "2025-26",
           style: AppTextStyle.mediumNormalText.copyWith(
-              color: AppColors.white,
-              fontSize: 18,
-              fontWeight: FontWeight.bold),
-        ),
-        10.height,
-        SingleChildScrollView(
-          physics: const BouncingScrollPhysics(),
-          scrollDirection: Axis.horizontal,
-          child: Row(
-            children: [
-              const CustomLeaveBalanceCardWidget(
-                  title: "Casual Leave", used: 10, total: 12),
-              10.width,
-              const CustomLeaveBalanceCardWidget(
-                  title: "Sick Leave", used: 6, total: 6),
-              10.width,
-              const CustomLeaveBalanceCardWidget(
-                  title: "Special Leave", used: 2, total: 2),
-              10.width,
-              const CustomLeaveBalanceCardWidget(
-                  title: "Mendarity Leave", used: 2, total: 4),
-            ],
+            color: AppColors.white,
+            fontSize: 18,
+            fontWeight: FontWeight.bold,
           ),
         ),
-        20.height,
+        10.height,
+        SizedBox(
+          height: 85,
+          child: GetBuilder<LeaveController>(
+            id: LeaveController.leaveDataWidgetKey,
+            builder: (controller) {
+              if (controller.isLoading) {
+                return const Center(child: CircularProgressIndicator());
+              }
+              final leaveConfigs = controller.leaveDataResponse?.leaveConfigs;
+              if (leaveConfigs == null || leaveConfigs.isEmpty) {
+                return const Center(child: Text("No Leave Available"));
+              }
+              return Expanded(
+                child: ListView.builder(
+                  padding: EdgeInsets.zero,
+                  physics: const BouncingScrollPhysics(),
+                  scrollDirection: Axis.horizontal,
+                  itemCount: leaveConfigs.length,
+                  itemBuilder: (context, index) {
+                    final group = leaveConfigs[index];
+                
+                    if (group.createdAt == null ||
+                        group.carryForward == null) {
+                      return const SizedBox();
+                    }
+                    return CustomLeaveBalanceCardWidget(
+                      title: group.name ?? "Unknown Leave",
+                      used: group.department?.length ?? 0,
+                      total: group.total ?? 0,
+                    );
+                  },
+                ),
+              );
+            },
+          ),
+        ),
+        const SizedBox(height: 20),
         Text(
           AppStrings.leaveHistoryText,
           style: AppTextStyle.mediumNormalText.copyWith(
-              color: AppColors.white,
-              fontSize: 15,
-              fontWeight: FontWeight.bold),
+            color: AppColors.white,
+            fontSize: 15,
+            fontWeight: FontWeight.bold,
+          ),
         ),
-        10.height,
+        const SizedBox(height: 10),
         const Divider(color: AppColors.textGreyColor),
-        10.height,
-        const CustomLeaveHistoryCardWidget(
-            title: "Sick Leave",
-            days: "2 Days",
-            dateRange: "12/03/2024 - 14/03/2024",
-            status: "Approved"),
-        const CustomLeaveHistoryCardWidget(
-            title: "Casual Leave",
-            days: "2 Days",
-            dateRange: "12/03/2024 - 14/03/2024",
-            status: "Denied"),
-        20.height,
+        const SizedBox(height: 10),
+        SizedBox(
+          height: 300,
+          child: GetBuilder<LeaveController>(
+              id: LeaveController.leaveRequestWidgetKey,
+              builder: (controller) {
+                if (controller.isLoading) {
+                  return const Center(child: CircularProgressIndicator());
+                }
+                final leaveRequest =
+                    controller.leaveRequestResponse?.leaveRequests;
+                if (leaveRequest == null || leaveRequest.isEmpty) {
+                  return const Center(child: Text("No Leave Available"));
+                }
+                return ListView.builder(
+                  shrinkWrap: true,
+                  padding: EdgeInsets.zero,
+                  physics: const BouncingScrollPhysics(),
+                  itemCount: leaveRequest.length,
+                  itemBuilder: (context, index) {
+                    String formattedDateFrom = leaveRequest[index].dateFrom !=
+                            null
+                        ? "${leaveRequest[index].dateFrom!.year}-${leaveRequest[index].dateFrom!.month.toString().padLeft(2, '0')}-${leaveRequest[index].dateFrom!.day.toString().padLeft(2, '0')}"
+                        : "";
+                    String formattedDateTo = leaveRequest[index].dateTo != null
+                        ? "${leaveRequest[index].dateTo!.year}-${leaveRequest[index].dateTo!.month.toString().padLeft(2, '0')}-${leaveRequest[index].dateTo!.day.toString().padLeft(2, '0')}"
+                        : "";
+
+                    return CustomLeaveHistoryCardWidget(
+                        title: leaveRequest[index].leaveType.toString() ?? "",
+                        days: leaveRequest[index].id ?? "",
+                        dateRange: "$formattedDateFrom, $formattedDateTo",
+                        status: leaveRequest[index].status.toString() ?? "");
+                  },
+                );
+              }),
+        ),
+        const SizedBox(height: 20),
         Row(
           mainAxisAlignment: MainAxisAlignment.end,
           children: [
             PrimaryElevatedButton(
               label: ButtonStrings.applyLeaveText,
-              onPressed: () => LocalStorageKeyStrings.appNavKey.currentContext
-                  ?.push(AppRouter.leaveApplyScreen),
+              onPressed: () =>
+                  GoRouter.of(context).push(AppRouter.leaveApplyScreen),
               buttonColor: AppColors.parentBgColor,
               showIcon: true,
               iconPath: AppImages.coreArrowRight,

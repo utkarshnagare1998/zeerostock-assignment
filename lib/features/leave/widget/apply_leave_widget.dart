@@ -47,16 +47,15 @@ class ApplyLeaveWidget extends StatelessWidget {
                               fontWeight: FontWeight.bold),
                         ),
                         20.height,
-                        // Leave Type Dropdown
                         CustomDropdown(
                           id: 'leaveType',
                           hint: 'Leave Type',
-                          items: controller.leaveTypes,
+                          items: controller
+                              .leaveTypeNames,
                           onChanged: controller.selectLeaveType,
                           controller: controller,
                         ),
                         20.height,
-
                         CustomTextField(
                           hintText: 'reason',
                           controller: SearchController(),

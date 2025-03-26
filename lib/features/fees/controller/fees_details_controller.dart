@@ -20,13 +20,13 @@ class FeesModel {
 class FeesDetailsController extends GetxController {
   // Unique ID for GetBuilder
   static const String feeDetailsId = 'fees_details_id';
-  
+
   // Observable properties
-  final RxList<FeesModel> feesList = <FeesModel>[].obs;
-  final RxDouble totalAmount = 0.0.obs;
-  final RxDouble paidAmount = 0.0.obs;
-  final RxDouble pendingAmount = 0.0.obs;
-  final RxBool isLoading = true.obs;
+  List<FeesModel> feesList = <FeesModel>[];
+  double totalAmount = 0.0;
+  double paidAmount = 0.0;
+  double pendingAmount = 0.0;
+  bool isLoading = true;
 
   @override
   void onInit() {
@@ -37,13 +37,13 @@ class FeesDetailsController extends GetxController {
   // Fetch fees details from API or local storage
   void fetchFeesDetails() async {
     try {
-      isLoading.value = true;
-      
+      isLoading = true;
+
       // Simulate API call with a delay
       await Future.delayed(const Duration(seconds: 1));
-      
+
       // Mock data for demonstration
-      feesList.value = [
+      feesList = [
         FeesModel(
           feeType: "Tuition Fee - Term 1",
           dueDate: "15 Sep 2024",
@@ -77,15 +77,15 @@ class FeesDetailsController extends GetxController {
           status: "Pending",
         ),
       ];
-      
+
       // Calculate summary amounts
       _calculateSummary();
-      
+
       // Update UI
-      isLoading.value = false;
+      isLoading = false;
       update([feeDetailsId]);
     } catch (e) {
-      isLoading.value = false;
+      isLoading = false;
       Get.snackbar('Error', 'Failed to load fees details: ${e.toString()}');
       update([feeDetailsId]);
     }
@@ -96,49 +96,60 @@ class FeesDetailsController extends GetxController {
     double total = 0.0;
     double paid = 0.0;
     double pending = 0.0;
-    
+
     for (var fee in feesList) {
       total += fee.amount;
-      
+
       if (fee.status == "Paid") {
         paid += fee.amount;
       } else {
         pending += fee.amount;
       }
     }
-    
-    totalAmount.value = total;
-    paidAmount.value = paid;
-    pendingAmount.value = pending;
+
+    totalAmount = total;
+    paidAmount = paid;
+    pendingAmount = pending;
   }
-  
+
   // Method to pay a pending fee
   void payFee(int index) {
     if (index >= 0 && index < feesList.length) {
       if (feesList[index].status != "Paid") {
         // In a real app, integrate payment gateway here
-        
+
         // Update the fee status after successful payment
         final updatedFee = FeesModel(
           feeType: feesList[index].feeType,
           dueDate: feesList[index].dueDate,
           amount: feesList[index].amount,
           status: "Paid",
-          paymentDate: "${DateTime.now().day} ${_getMonthName(DateTime.now().month)} ${DateTime.now().year}",
+          paymentDate:
+              "${DateTime.now().day} ${_getMonthName(DateTime.now().month)} ${DateTime.now().year}",
         );
-        
+
         feesList[index] = updatedFee;
         _calculateSummary();
         update([feeDetailsId]);
       }
     }
   }
-  
+
   // Helper method to get month name
   String _getMonthName(int month) {
     const months = [
-      "Jan", "Feb", "Mar", "Apr", "May", "Jun", 
-      "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"
+      "Jan",
+      "Feb",
+      "Mar",
+      "Apr",
+      "May",
+      "Jun",
+      "Jul",
+      "Aug",
+      "Sep",
+      "Oct",
+      "Nov",
+      "Dec"
     ];
     return months[month - 1];
   }
