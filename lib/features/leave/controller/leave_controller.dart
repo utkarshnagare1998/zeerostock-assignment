@@ -3,13 +3,19 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:get/get.dart';
 import 'package:get/state_manager.dart';
+import 'package:get_storage/get_storage.dart';
 import 'package:intl/intl.dart';
 import 'package:office_book_app/utils/networks/toast_services/toast_services.dart';
 
+import '../../../utils/constants/local_storage_key_strings.dart';
+import '../model/leave_dashboard_model.dart';
+import '../repo/leave_repo.dart';
+
 class LeaveController extends GetxController {
 
-  // widget rebuild key 
-  final String leaveShimmerKey='calendarShimmerKey';
+  final String leaveShimmerKey = 'calendarShimmerKey';
+  static const String leaveDataWidgetKey = 'leaveDataWidgetKey';
+  static const String checkApplyScreen = 'checkApplyScreen';
 
   bool isLoading = true; 
 
@@ -20,6 +26,28 @@ class LeaveController extends GetxController {
       isLoading = false;
       update([leaveShimmerKey]);
     });
+    getAllLeaveData();
+  }
+
+  LeaveRepo leaveRepo = LeaveRepo();
+
+  LeaveModel? _leaveResponseData;
+
+  LeaveModel? get leaveDataResponse => _leaveResponseData;
+
+  Future getAllLeaveData() async {
+    print("Call");
+    isLoading = true;
+    update([leaveDataWidgetKey]); 
+
+    String? userId = GetStorage().read(LocalStorageKeyStrings.loggedInUserId.toString());
+    print("Getting userId: \$userId");
+
+    _leaveResponseData = await leaveRepo.getLeaveData(userId: userId);
+    print("Call end");
+
+    isLoading = false;
+    update([leaveDataWidgetKey]);
   }
 
 
