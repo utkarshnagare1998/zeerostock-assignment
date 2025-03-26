@@ -18,8 +18,7 @@ class GroupRepo {
     try {
       GroupResponseModel? groupReponseData;
       debugPrint("Fetching data from: ${EndPoint.groupUrl}/$userId");
-      final response = await _service.getRequest(EndPoint.groupUrl,
-          baseUrl: EndPoint.appBaseUrl);
+      final response = await _service.getRequest(EndPoint.groupUrl,);
       debugPrint("API Response: $response");
       groupReponseData = GroupResponseModel.fromJson(response);
       debugPrint("return response");
