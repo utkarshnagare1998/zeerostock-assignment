@@ -95,4 +95,17 @@ class AppStrings {
   static const String visitorImageId = "visitor_image";
   static const String whomToMeetId = "whom_to_meet";
   static const String footerText = "All rights reserved @ baap company";
+
+  // Fees Datails Screen Strings
+
+  static const String feesDetailsTitle = "Fees Details";
+  static const String allFeesText = "All Fees";
+  static const String totalDueText = "Total Due";
+  static const String totalText = "Total";
+  static const String paidText = "Paid";
+  static const String pendingText = "Pending";
+  static const String overdueText = "Overdue";
+  static const String amountText = "Amount";
+  static const String paymentDate = "Payment Date: ";
+  static const String payNowText = "Pay Now";
 }

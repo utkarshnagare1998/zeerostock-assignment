@@ -1,11 +1,12 @@
 import 'package:flutter/material.dart';
 
 class AppColors {
+  static const Color bgColor = Color(0xFFEFF1F3);
   static const Color transparent = Colors.transparent;
   static const Color black = Color(0XFF000000);
   static const Color hintTextColor = Color(0XFFBFBFBF);
   static const Color white = Colors.white;
-  static const Color blue = Colors.blue;
+  static const Color blue = Color(0xFF2196F3);
   static const Color whiteLight = Color.fromARGB(97, 194, 185, 185);
   static const Color purpul = Color.fromARGB(255, 77, 4, 160);
   static const Color teal = Colors.teal;
@@ -13,6 +14,8 @@ class AppColors {
   static const Color indigo = Colors.indigo;
   static const Color orange = Colors.orange;
   static const Color lightGreen = Color.fromARGB(255, 144, 238, 144);
+  static const Color textHeadingColor = Color(0xFF333333);
+  static const Color greyTextColor = Color(0xFF616161);
 
   static const Color screenbgColor = Color.fromARGB(255, 245, 245, 245);
   static const Color whiteColor = Color(0xFFFFFFFF);
@@ -88,9 +91,9 @@ class AppColors {
   static const Color regularizationPendingColor = Color(0xffFFDC8E);
   static const Color divideColor = Color(0XFF484848);
 
- // shimmer 
-static const Color shimmerBaseColor = Color(0xFF2A2D3E);
-static final Color shimmmerHighlightColor = const Color(0xFF98BD13).withOpacity(0.3);
-static const Color shimmerGreyDark = Color(0xFF424242);
-
+  // shimmer
+  static const Color shimmerBaseColor = Color(0xFF2A2D3E);
+  static final Color shimmmerHighlightColor =
+      const Color(0xFF98BD13).withOpacity(0.3);
+  static const Color shimmerGreyDark = Color(0xFF424242);
 }
