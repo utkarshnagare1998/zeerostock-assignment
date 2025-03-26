@@ -21,7 +21,7 @@ class VisitorController extends GetxController {
 
     addVisitor(VisitorModel(
       id: '1',
-      name: 'Seema Karkera',
+      name: 'Uddhav Dabhade',
       role: 'Student',
       visitDate: '12/2/2024',
       visitTime: '10:30 AM',
@@ -31,7 +31,7 @@ class VisitorController extends GetxController {
     ));
     addVisitor(VisitorModel(
       id: '1',
-      name: 'Seema Karkera',
+      name: 'Krushna Gangurde',
       role: 'Student',
       visitDate: '12/2/2024',
       visitTime: '10:30 AM',
