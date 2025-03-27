@@ -5,7 +5,6 @@ import 'package:office_book_app/utils/constants/app_strings.dart';
 import 'package:office_book_app/utils/constants/local_storage_key_strings.dart';
 import 'package:office_book_app/utils/extension/sized_box_extension.dart';
 import 'package:office_book_app/utils/navigation/route_manager.dart';
-
 import '../../../utils/constants/app_colors.dart';
 import '../../../utils/themes/app_text_style.dart';
 import 'custom_task_balance_card_widget.dart';
@@ -22,7 +21,7 @@ class TaskDashboardWidget extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-         AppStrings.mytaskText,
+          AppStrings.mytaskText,
           style: AppTextStyle.mediumNormalText.copyWith(
               color: AppColors.white,
               fontSize: 15,
@@ -49,7 +48,7 @@ class TaskDashboardWidget extends StatelessWidget {
         ),
         20.height,
         Text(
-      AppStrings.detailsText,
+          AppStrings.detailsText,
           style: AppTextStyle.mediumNormalText.copyWith(
               color: AppColors.white,
               fontSize: 15,
@@ -60,24 +59,45 @@ class TaskDashboardWidget extends StatelessWidget {
         10.height,
         InkWell(
           onTap: () {
-           LocalStorageKeyStrings.appNavKey.currentContext?.push(AppRouter.viewTaskScreen);
+            LocalStorageKeyStrings.appNavKey.currentContext
+                ?.push(AppRouter.viewTaskScreen);
           },
           splashColor: Colors.transparent,
           highlightColor: Colors.transparent,
-          child: const CustomTaskWidget(
-            title: "Get Building Permissions",
-            priority: "High",
-            dueDate: "12/2/2024",
-            status: "In Progress",
-            statusColor: AppColors.parentBgColor,
+          child: GetBuilder<TaskController>(
+            id: TaskController.taskDataWidgetKey,
+            builder: (controller) {
+              if (controller.isLoading) {
+                return const Center(child: CircularProgressIndicator());
+              }
+              final tasksConfigs = controller.taskDataResponse?.tasks;
+              if (tasksConfigs == null || tasksConfigs.isEmpty) {
+                return const Center(child: Text("No Leave Available"));
+              }
+              return Expanded(
+                child: ListView.builder(
+                  padding: EdgeInsets.zero,
+                  physics: const BouncingScrollPhysics(),
+                  scrollDirection: Axis.horizontal,
+                  itemCount: tasksConfigs.length,
+                  itemBuilder: (context, index) {
+                    final group = tasksConfigs[index];
+
+                    if (group.createdAt == null || group.updatedAt == null) {
+                      return const SizedBox();
+                    }
+                    return CustomTaskWidget(
+                      title: group.title ?? "Unknown Task",
+                      priority: group.milestone ?? "Unknown Milestone", 
+                      dueDate: group.dueDate.toString(),
+                      status: group.status ?? "Unknown Status",
+                      statusColor: AppColors.parentBgColor,
+                    );
+                  },
+                ),
+              );
+            },
           ),
-        ),
-        const CustomTaskWidget(
-          title: "Build Gaogotha Foundation Company",
-          priority: "High",
-          dueDate: "12/2/2024",
-          status: "Blocked",
-          statusColor: AppColors.outButtonColor,
         ),
       ],
     );

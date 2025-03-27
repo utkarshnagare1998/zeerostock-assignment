@@ -16,4 +16,5 @@ class EndPoint {
   static const String acceptRejectShift = 'teai/shift';
   static const String leaveMasterUrl = '/auth/api/leave-config';
   static const String leaveRequestUrl='/auth/api/leave-management';
+  static const String taskDetailsUrl='/auth/api/task';
 }
