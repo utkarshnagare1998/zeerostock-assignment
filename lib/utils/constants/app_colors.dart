@@ -11,6 +11,7 @@ class AppColors {
   static const Color purpul = Color.fromARGB(255, 77, 4, 160);
   static const Color teal = Colors.teal;
   static const Color pink = Colors.pink;
+  static const Color buttonBlueDark = Color(0xff1677FF);
   static const Color indigo = Colors.indigo;
   static const Color orange = Colors.orange;
   static const Color lightGreen = Color.fromARGB(255, 144, 238, 144);

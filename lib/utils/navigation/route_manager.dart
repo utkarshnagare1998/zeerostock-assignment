@@ -21,6 +21,7 @@ import '../../features/leave_request/controller/leave_request_controller.dart';
 import '../../features/leave_request/view/leave_request_screen.dart';
 import '../../features/login/controller/login_controller.dart';
 import '../../features/login/view/login_screen.dart';
+import '../../features/notifications/screen/notification_screen.dart';
 import '../../features/profile/controller/profile_controller.dart';
 import '../../features/profile/view/profile_screen.dart';
 import '../../features/regulation_request/controller/regulation_controller.dart';
@@ -63,11 +64,12 @@ class AppRouter {
   static const String visiterApprovelScreen = "/visitor-approvel-screen";
   static const String viewTaskScreen = "/view-task-screen";
   static const String feesDetailsScreen = "/fees-details-screen";
+  static const String notificationScreen = "/notification-screen";
 
   // Define routes
   static final GoRouter router = GoRouter(
     navigatorKey: LocalStorageKeyStrings.appNavKey,
-    initialLocation: defaultLocation,
+    initialLocation: notificationScreen,
     routes: [
       GoRoute(
         path: defaultLocation,
@@ -264,6 +266,11 @@ class AppRouter {
         path: viewTaskScreen,
         pageBuilder: (context, state) =>
             hcCustomTransitionPage(const ViewTaskWidget()),
+      ),
+       GoRoute(
+        path: notificationScreen,
+        pageBuilder: (context, state) =>
+            hcCustomTransitionPage(const NotificationScreen()),
       ),
     ],
   );
