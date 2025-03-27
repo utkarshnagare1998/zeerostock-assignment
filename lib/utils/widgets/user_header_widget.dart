@@ -77,7 +77,9 @@ class UserHeaderWidget extends StatelessWidget {
   /// Builds an action icon with navigation
   Widget _buildIcon(BuildContext context, String asset) {
     return InkWell(
-      onTap: () {},
+      onTap: () {
+        LocalStorageKeyStrings.appNavKey.currentContext?.push(AppRouter.notificationScreen);
+      },
       child: SvgPicture.asset(
         asset,
         height: 28,
