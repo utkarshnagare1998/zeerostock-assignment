@@ -7,7 +7,7 @@ class EndPoint {
   static const String loginUrl = '/auth/api/auth/login';
   static const String groupUrl='/auth/api/clients';
   static const String attendanceInOut='/auth/api/attendance/';
-  static const String leaveApplyUrl='/auth/api/leave-management/';
+  static const String leaveUrl='/auth/api/leave-management/';
   static const String getAllShiftUrl = '/teai/worker/shifts';
   static const String shiftLog = '/teai/shift-log';
   static const String getUserInfo = '/auth/v1/api/user';
@@ -16,7 +16,8 @@ class EndPoint {
   static const String acceptRejectShift = 'teai/shift';
   static const String leaveMasterUrl = '/auth/api/leave-config';
   static const String attendanceGetUrl='/auth/api/attendance';
-  static const String leaveRequestUrl='/auth/api/leave-management';
   static const String taskDetailsUrl='/auth/api/task';
+  static const String leaveApproveRejectRequestsUrl='/auth/api/leave-management/pending-approvals';
+  static const String leaveApproveRejectUrl='/auth/api/leave-management/status';
   static const String getManagerResponseUrl ='/auth/api/users/client/';
 }

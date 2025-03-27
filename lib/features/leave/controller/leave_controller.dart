@@ -102,50 +102,47 @@ class LeaveController extends GetxController {
     }
   }
 
-GetManagerResponseModel? _managerResponseModelData;
-GetManagerResponseModel? get managerResponseModelData => _managerResponseModelData;
+  GetManagerResponseModel? _managerResponseModelData;
+  GetManagerResponseModel? get managerResponseModelData =>
+      _managerResponseModelData;
 
 // Get managers for dropdown - returns a list of maps with id and name
-List<Map<String, String>> get managerMaps {
-  if (_managerResponseModelData?.users != null &&
-      _managerResponseModelData!.users!.isNotEmpty) {
-    return _managerResponseModelData!.users!.map((user) {
-      return {
-        'id': user.user?.id ?? '',
-        'name': '${user.user?.firstName ?? ''} ${user.user?.lastName ?? ''}'.trim(),
-      };
-    }).toList();
+  List<Map<String, String>> get managerMaps {
+    if (_managerResponseModelData?.users != null &&
+        _managerResponseModelData!.users!.isNotEmpty) {
+      return _managerResponseModelData!.users!.map((user) {
+        return {
+          'id': user.user?.id ?? '',
+          'name': '${user.user?.firstName ?? ''} ${user.user?.lastName ?? ''}'
+              .trim(),
+        };
+      }).toList();
+    }
+    return [];
   }
-  return [];
-}
 
 // Get only manager names as strings
-List<String> get managerNames {
-  if (_managerResponseModelData?.users != null &&
-      _managerResponseModelData!.users!.isNotEmpty) {
-    return _managerResponseModelData!.users!
-        .map((user) => '${user.user?.firstName ?? ''} ${user.user?.lastName ?? ''}'.trim())
-        .where((name) => name.isNotEmpty)
-        .toList();
+  List<String> get managerNames {
+    if (_managerResponseModelData?.users != null &&
+        _managerResponseModelData!.users!.isNotEmpty) {
+      return _managerResponseModelData!.users!
+          .map((user) =>
+              '${user.user?.firstName ?? ''} ${user.user?.lastName ?? ''}'
+                  .trim())
+          .where((name) => name.isNotEmpty)
+          .toList();
+    }
+    return [];
   }
-  return [];
-}
 
-Future<void> getAllManagerResponse() async {
-  try {
-    _managerResponseModelData = await leaveRepo.getManagerResponse();
-  } catch (e) {
-    ToastServices.error("Error", "$e");
+  Future<void> getAllManagerResponse() async {
+    try {
+      _managerResponseModelData = await leaveRepo.getManagerResponse();
+    } catch (e) {
+      ToastServices.error("Error", "$e");
+    }
   }
-}
 
-
-  // final List<String> managers = [
-  //   'John Doe',
-  //   'Jane Smith',
-  //   'Alex Johnson',
-  //   'Sarah Williams'
-  // ];
 
   String? selectedLeaveType;
   String? selectedLeaveTypeId;
@@ -198,32 +195,28 @@ Future<void> getAllManagerResponse() async {
     update(['endDate']);
   }
 
-  // void selectManager(String? manager) {
-  //   selectedManager = manager;
-  //   validateManager();
-  //   update(['manager']);
-  // }
- void selectManager(String? managerName) {
-  if (managerName != null && _managerResponseModelData?.users != null) {
-    // Find the user by full name
-    final matchingUser = _managerResponseModelData!.users!.firstWhere(
-      (user) => '${user.user?.firstName ?? ''} ${user.user?.lastName ?? ''}'.trim() == managerName,
-      orElse: () => UserElement(),
-    );
-    
-    selectedManager = managerName;
-    selectedManagerId=matchingUser.user?.id;
-    debugPrint('Selected Manager Name: $managerName');
-    debugPrint('Selected Manager ID: $selectedManager');
-  } else {
-    selectedManager = null;
-  }
-  
-  validateManager();
-  update(['manager']);
-}
 
-  
+  void selectManager(String? managerName) {
+    if (managerName != null && _managerResponseModelData?.users != null) {
+      final matchingUser = _managerResponseModelData!.users!.firstWhere(
+        (user) =>
+            '${user.user?.firstName ?? ''} ${user.user?.lastName ?? ''}'
+                .trim() ==
+            managerName,
+        orElse: () => UserElement(),
+      );
+
+      selectedManager = managerName;
+      selectedManagerId = matchingUser.user?.id;
+      debugPrint('Selected Manager Name: $managerName');
+      debugPrint('Selected Manager ID: $selectedManager');
+    } else {
+      selectedManager = null;
+    }
+
+    validateManager();
+    update(['manager']);
+  }
 
   bool validateLeaveType() {
     if (selectedLeaveType == null) {
@@ -321,8 +314,7 @@ Future<void> getAllManagerResponse() async {
     showLoadingDialog();
     try {
       Map<String, dynamic> data = {
-        "leave_type":
-            selectedLeaveTypeId.toString(),
+        "leave_type": selectedLeaveTypeId.toString(),
         "date_from": DateFormat('yyyy-MM-dd').format(startDate!).toString(),
         "date_to": DateFormat('yyyy-MM-dd').format(endDate!).toString(),
         "leave_reason": reason.toString(),
