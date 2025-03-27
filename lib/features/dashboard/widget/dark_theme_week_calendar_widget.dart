@@ -138,21 +138,25 @@ class DarkThemeWeekCalendarWidget extends StatelessWidget {
                 final dayNumber = date.day.toString();
                 final isSelected = controller.isSelected(date);
                 final isToday = controller.isToday(date);
-                final shiftStatus = controller.getShiftStatus(date);
+                final attendanceStatus = controller.getShiftStatus(date);
 
+                // Determine color based on attendance status
                 Color textColor;
                 if (isSelected) {
                   textColor = Colors.white;
                 } else {
-                  switch (shiftStatus) {
-                    case "available":
-                      textColor = const Color(0xFF4CAF50);
+                  switch (attendanceStatus) {
+                    case "present":
+                      textColor = AppColors.parentBgColor; // Green for present
                       break;
-                    case "n/a":
-                      textColor = const Color(0xFFF6921E);
+                    case "absent":
+                      textColor = AppColors.redColorDark; // Red for absent
+                      break;
+                    case "leave":
+                      textColor = AppColors.leavesColor; // Yellow for leave
                       break;
                     default:
-                      textColor = Colors.white;
+                      textColor = Colors.white; // Default color
                   }
                 }
 

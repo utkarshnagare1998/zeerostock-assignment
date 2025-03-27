@@ -11,6 +11,7 @@ import 'package:office_book_app/utils/widgets/loader/show_loading_dialog.dart';
 import '../../../utils/constants/local_storage_key_strings.dart';
 import '../../../utils/navigation/route_manager.dart';
 import '../../../utils/networks/toast_services/toast_services.dart';
+import '../model/get_manager_response_model.dart';
 import '../model/leave_request_response_model.dart';
 import '../repo/leave_repo.dart';
 
@@ -31,6 +32,7 @@ class LeaveController extends GetxController {
   void onInit() {
     getAllLeaveData();
     getAllLeaveRequest();
+    getAllManagerResponse();
     super.onInit();
     Timer(const Duration(seconds: 2), () {
       isLoading = false;
@@ -100,12 +102,50 @@ class LeaveController extends GetxController {
     }
   }
 
-  final List<String> managers = [
-    'John Doe',
-    'Jane Smith',
-    'Alex Johnson',
-    'Sarah Williams'
-  ];
+GetManagerResponseModel? _managerResponseModelData;
+GetManagerResponseModel? get managerResponseModelData => _managerResponseModelData;
+
+// Get managers for dropdown - returns a list of maps with id and name
+List<Map<String, String>> get managerMaps {
+  if (_managerResponseModelData?.users != null &&
+      _managerResponseModelData!.users!.isNotEmpty) {
+    return _managerResponseModelData!.users!.map((user) {
+      return {
+        'id': user.user?.id ?? '',
+        'name': '${user.user?.firstName ?? ''} ${user.user?.lastName ?? ''}'.trim(),
+      };
+    }).toList();
+  }
+  return [];
+}
+
+// Get only manager names as strings
+List<String> get managerNames {
+  if (_managerResponseModelData?.users != null &&
+      _managerResponseModelData!.users!.isNotEmpty) {
+    return _managerResponseModelData!.users!
+        .map((user) => '${user.user?.firstName ?? ''} ${user.user?.lastName ?? ''}'.trim())
+        .where((name) => name.isNotEmpty)
+        .toList();
+  }
+  return [];
+}
+
+Future<void> getAllManagerResponse() async {
+  try {
+    _managerResponseModelData = await leaveRepo.getManagerResponse();
+  } catch (e) {
+    ToastServices.error("Error", "$e");
+  }
+}
+
+
+  // final List<String> managers = [
+  //   'John Doe',
+  //   'Jane Smith',
+  //   'Alex Johnson',
+  //   'Sarah Williams'
+  // ];
 
   String? selectedLeaveType;
   String? selectedLeaveTypeId;
@@ -113,6 +153,7 @@ class LeaveController extends GetxController {
   DateTime? startDate;
   DateTime? endDate;
   String? selectedManager;
+  String? selectedManagerId;
 
   String leaveTypeError = '';
   String reasonError = '';
@@ -157,11 +198,32 @@ class LeaveController extends GetxController {
     update(['endDate']);
   }
 
-  void selectManager(String? manager) {
-    selectedManager = manager;
-    validateManager();
-    update(['manager']);
+  // void selectManager(String? manager) {
+  //   selectedManager = manager;
+  //   validateManager();
+  //   update(['manager']);
+  // }
+ void selectManager(String? managerName) {
+  if (managerName != null && _managerResponseModelData?.users != null) {
+    // Find the user by full name
+    final matchingUser = _managerResponseModelData!.users!.firstWhere(
+      (user) => '${user.user?.firstName ?? ''} ${user.user?.lastName ?? ''}'.trim() == managerName,
+      orElse: () => UserElement(),
+    );
+    
+    selectedManager = managerName;
+    selectedManagerId=matchingUser.user?.id;
+    debugPrint('Selected Manager Name: $managerName');
+    debugPrint('Selected Manager ID: $selectedManager');
+  } else {
+    selectedManager = null;
   }
+  
+  validateManager();
+  update(['manager']);
+}
+
+  
 
   bool validateLeaveType() {
     if (selectedLeaveType == null) {
@@ -260,11 +322,11 @@ class LeaveController extends GetxController {
     try {
       Map<String, dynamic> data = {
         "leave_type":
-            selectedLeaveTypeId.toString(), // Using ID instead of name
+            selectedLeaveTypeId.toString(),
         "date_from": DateFormat('yyyy-MM-dd').format(startDate!).toString(),
         "date_to": DateFormat('yyyy-MM-dd').format(endDate!).toString(),
         "leave_reason": reason.toString(),
-        "search_approver_array": ["$selectedManager"],
+        "search_approver_array": [selectedManagerId],
         "client_id":
             GetStorage().read(LocalStorageKeyStrings.clientId).toString(),
       };

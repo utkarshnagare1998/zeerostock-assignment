@@ -55,26 +55,23 @@ class LeaveDashboardWidget extends StatelessWidget {
               if (leaveConfigs == null || leaveConfigs.isEmpty) {
                 return const Center(child: Text("No Leave Available"));
               }
-              return Expanded(
-                child: ListView.builder(
-                  padding: EdgeInsets.zero,
-                  physics: const BouncingScrollPhysics(),
-                  scrollDirection: Axis.horizontal,
-                  itemCount: leaveConfigs.length,
-                  itemBuilder: (context, index) {
-                    final group = leaveConfigs[index];
-                
-                    if (group.createdAt == null ||
-                        group.carryForward == null) {
-                      return const SizedBox();
-                    }
-                    return CustomLeaveBalanceCardWidget(
-                      title: group.name ?? "Unknown Leave",
-                      used: group.department?.length ?? 0,
-                      total: group.total ?? 0,
-                    );
-                  },
-                ),
+              return ListView.builder(
+                padding: EdgeInsets.zero,
+                physics: const BouncingScrollPhysics(),
+                scrollDirection: Axis.horizontal,
+                itemCount: leaveConfigs.length,
+                itemBuilder: (context, index) {
+                  final group = leaveConfigs[index];
+
+                  if (group.createdAt == null || group.carryForward == null) {
+                    return const SizedBox();
+                  }
+                  return CustomLeaveBalanceCardWidget(
+                    title: group.name ?? "Unknown Leave",
+                    used: group.department?.length ?? 0,
+                    total: group.total ?? 0,
+                  );
+                },
               );
             },
           ),
@@ -120,7 +117,7 @@ class LeaveDashboardWidget extends StatelessWidget {
 
                     return CustomLeaveHistoryCardWidget(
                         title: leaveRequest[index].leaveType.toString() ?? "",
-                        days: leaveRequest[index].id ?? "",
+                        days: leaveRequest[index].noOfDays.toString() ?? "",
                         dateRange: "$formattedDateFrom, $formattedDateTo",
                         status: leaveRequest[index].status.toString() ?? "");
                   },

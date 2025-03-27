@@ -50,8 +50,7 @@ class ApplyLeaveWidget extends StatelessWidget {
                         CustomDropdown(
                           id: 'leaveType',
                           hint: 'Leave Type',
-                          items: controller
-                              .leaveTypeNames,
+                          items: controller.leaveTypeNames,
                           onChanged: controller.selectLeaveType,
                           controller: controller,
                         ),
@@ -80,7 +79,7 @@ class ApplyLeaveWidget extends StatelessWidget {
                         CustomDropdown(
                           id: 'manager',
                           hint: 'Manager',
-                          items: controller.managers,
+                          items: controller.managerNames,
                           onChanged: controller.selectManager,
                           controller: controller,
                         ),

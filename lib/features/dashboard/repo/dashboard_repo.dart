@@ -3,6 +3,7 @@ import 'dart:developer';
 import '../../../utils/dependency_locator.dart';
 import '../../../utils/networks/end_point.dart';
 import '../../../utils/networks/network_service.dart';
+import '../model/attendance_response_model.dart';
 
 class DashboardRepo {
   static final _instance = DashboardRepo._internal();
@@ -21,6 +22,21 @@ class DashboardRepo {
     } catch (e) {
       log("Error in verifyOtp: $e");
       return e;
+    }
+  }
+
+
+
+  Future<AttendenaceResponseModel?> getAttendanceData(
+      {required Map<String, dynamic> data}) async {
+    try {
+      AttendenaceResponseModel? getAttendanceResponseData;
+      final response = await _service.getRequest(EndPoint.attendanceGetUrl,
+          queryParameters: data, baseUrl: EndPoint.appBaseUrl);
+      getAttendanceResponseData = AttendenaceResponseModel.fromJson(response);
+      return getAttendanceResponseData;
+    } catch (e) {
+      return null;
     }
   }
 }

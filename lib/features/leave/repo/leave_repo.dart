@@ -1,8 +1,12 @@
 import 'dart:developer';
 
+import 'package:get_storage/get_storage.dart';
+
+import '../../../utils/constants/local_storage_key_strings.dart';
 import '../../../utils/dependency_locator.dart';
 import '../../../utils/networks/end_point.dart';
 import '../../../utils/networks/network_service.dart';
+import '../model/get_manager_response_model.dart';
 import '../model/leave_master_model.dart';
 import '../model/leave_request_response_model.dart';
 
@@ -21,7 +25,7 @@ class LeaveRepo {
     try {
       LeaveMasterResponseModel? leaveResponseData;
       final response = await _service.getRequest(EndPoint.leaveMasterUrl,
-          queryParameters: data, baseUrl: EndPoint.appBaseUrl);
+          queryParameters: data,);
       leaveResponseData = LeaveMasterResponseModel.fromJson(response);
       return leaveResponseData;
     } catch (e) {
@@ -34,7 +38,7 @@ class LeaveRepo {
     try {
       LeaveRequestResponseModel? leaveResponseData;
       final response = await _service.getRequest(EndPoint.leaveRequestUrl,
-          queryParameters: data, baseUrl: EndPoint.appBaseUrl);
+          queryParameters: data,);
       leaveResponseData = LeaveRequestResponseModel.fromJson(response);
       return leaveResponseData;
     } catch (e) {
@@ -52,6 +56,20 @@ class LeaveRepo {
     } catch (e) {
       log("Error in verifyOtp: $e");
       throw (e.toString());
+    }
+  }
+    /// get manager master data
+  Future<GetManagerResponseModel?> getManagerResponse(
+      ) async {
+    try {
+          String? clientId = GetStorage().read(LocalStorageKeyStrings.clientId.toString());
+      GetManagerResponseModel? getManagerResponseData;
+      final response = await _service.getRequest("${EndPoint.getManagerResponseUrl}$clientId",
+          );
+      getManagerResponseData = GetManagerResponseModel.fromJson(response);
+      return getManagerResponseData;
+    } catch (e) {
+      return null;
     }
   }
 }

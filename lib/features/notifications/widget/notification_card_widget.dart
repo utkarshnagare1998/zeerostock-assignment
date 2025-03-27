@@ -101,22 +101,26 @@ class NotificationCard extends StatelessWidget {
   Widget _buildActions() {
     return Row(
       children: [
-        PrimaryOutlinedButton(
-          padding: const EdgeInsets.symmetric(vertical: 0, horizontal: 10),
-          fontSize: 14,
-          label: 'Ignore',
-          onPressed: ignore,
-          borderColor: AppColors.redColorDark,
-          textColor: AppColors.redColorDark,
+        Expanded(
+          child: PrimaryOutlinedButton(
+            padding: const EdgeInsets.symmetric(vertical: 0, horizontal: 10),
+            fontSize: 14,
+            label: 'Ignore',
+            onPressed: ignore,
+            borderColor: AppColors.redColorDark,
+            textColor: AppColors.redColorDark,
+          ),
         ),
         20.width,
-        PrimaryElevatedButton(
-          label: 'Clock In',
-          fontSize: 14,
-          padding: const EdgeInsets.symmetric(vertical: 0, horizontal: 10),
-          onPressed: clockIn,
-          buttonColor: AppColors.parentBgColor,
-          textColor: AppColors.white,
+        Expanded(
+          child: PrimaryElevatedButton(
+            label: 'Clock In',
+            fontSize: 14,
+            padding: const EdgeInsets.symmetric(vertical: 0, horizontal: 10),
+            onPressed: clockIn,
+            buttonColor: AppColors.parentBgColor,
+            textColor: AppColors.white,
+          ),
         ),
       ],
     );

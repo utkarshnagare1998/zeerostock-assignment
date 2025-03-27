@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:get/get.dart';
+import 'package:intl/intl.dart';
 import 'package:office_book_app/utils/constants/app_strings.dart';
 import 'package:office_book_app/utils/extension/sized_box_extension.dart';
 
@@ -8,6 +9,7 @@ import '../../../utils/constants/app_colors.dart';
 import '../../../utils/constants/app_images.dart';
 import '../../../utils/themes/app_text_style.dart';
 import '../../../utils/widgets/bottomSheet/common_bottom_sheet.dart';
+import '../controller/calendar_controller.dart';
 import '../controller/dashboard_controller.dart';
 import '../model/history_log_model.dart';
 import 'attendance_regulization_bottomsheet_widget.dart';
@@ -33,6 +35,7 @@ class CustomAttendanceLogWidget extends StatelessWidget {
   Widget build(BuildContext context) {
     final DashboardController dashboardController =
         Get.find<DashboardController>();
+        final CalendarController calendarController =Get.find<CalendarController>();
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -60,7 +63,7 @@ class CustomAttendanceLogWidget extends StatelessWidget {
                 );
               },
               child: Text(
-                 AppStrings.regularizeText,
+                AppStrings.regularizeText,
                 style: AppTextStyle.mediumNormalText.copyWith(
                     color: AppColors.parentBgColor,
                     fontSize: 15,
@@ -89,24 +92,51 @@ class CustomAttendanceLogWidget extends StatelessWidget {
         10.height,
         SingleChildScrollView(
           scrollDirection: Axis.horizontal,
-          child: Row(
-            children: [
-              CustomTimeTrackerWidget(
-                title:  AppStrings.lnTimeText,
-                time: inTime,
-              ),
-              10.width,
-              CustomTimeTrackerWidget(
-                title:  AppStrings.historyText,
-                time: outTime,
-              ),
-              10.width,
-              CustomTimeTrackerWidget(
-                title:  AppStrings.totalTimeText,
-                time: totalTime,
-              ),
-            ],
-          ),
+          child: GetBuilder<CalendarController>(
+              id: calendarController.calendarWidgetKey,
+              builder: (controller) {
+                // Format the time from API response
+                String formatTimeString(String? timeString) {
+                  if (timeString == null || timeString == "null") return "N/A";
+                  try {
+                    // Parse the ISO time string
+                    DateTime dateTime = DateTime.parse(timeString);
+                    // Format to 12-hour time
+                    return DateFormat('hh:mm a').format(dateTime);
+                  } catch (e) {
+                    print("Error formatting time: $e");
+                    return "N/A";
+                  }
+                }
+
+                // Get the attendance data for selected date
+                final attendance = controller.selectedDateAttendance;
+                print("Attendance in widget: $attendance");
+
+                return Row(
+                  children: [
+                    CustomTimeTrackerWidget(
+                      title: AppStrings.lnTimeText,
+                      time: formatTimeString(attendance?.inTime),
+                    ),
+                    10.width,
+                    CustomTimeTrackerWidget(
+                      title: AppStrings.outTimeText,
+                      time: formatTimeString(attendance?.outTime),
+                    ),
+                    10.width,
+                    CustomTimeTrackerWidget(
+                      title: AppStrings.totalTimeText,
+                      time: attendance?.totalHours ?? "N/A",
+                    ),
+                    10.width,
+                    CustomTimeTrackerWidget(
+                      title: AppStrings.totalTimeText,
+                      time: attendance?.totalBreak ?? "N/A",
+                    ),
+                  ],
+                );
+              }),
         ),
         40.height,
         Text(
