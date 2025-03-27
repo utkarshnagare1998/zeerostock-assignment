@@ -27,7 +27,6 @@ class DashboardScreen extends StatelessWidget {
 
     return Scaffold(
       key: scaffoldKey,
-      resizeToAvoidBottomInset: false,
       drawer: const CustomDrawer(),
       backgroundColor: AppColors.backgroundColor,
       body: Stack(

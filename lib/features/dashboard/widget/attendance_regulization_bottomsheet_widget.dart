@@ -21,95 +21,104 @@ class AttendanceRegularizationBottomSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: const BoxDecoration(
-        color: AppColors.bottomBarBackColor,
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+    return Padding(
+      padding: EdgeInsets.only(
+        bottom: MediaQuery.of(context).viewInsets.bottom,
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Text(
-            AppStrings.attendanceRegularizationText,
-            style: AppTextStyle.mediumNormalText.copyWith(
-                fontSize: 24,
-                fontWeight: FontWeight.bold,
-                color: AppColors.white),
+      child: SingleChildScrollView(
+        child: Container(
+          padding: const EdgeInsets.all(16),
+          decoration: const BoxDecoration(
+            color: AppColors.bottomBarBackColor,
+            borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
           ),
-          10.height,
-          Text(calencontroller.formatHeaderDate(),
-              style: AppTextStyle.mediumNormalText.copyWith(
-                  fontWeight: FontWeight.bold, color: AppColors.white)),
-          20.height,
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
             children: [
-              _buildTimePicker(AppStrings.startTimeText, true, context),
-              _buildTimePicker(AppStrings.endTimeText, false, context),
-            ],
-          ),
-          20.height,
-          TitleTextFormField(
-            isStarTitleRequired: true,
-            title: AppStrings.reasonForRegularizationText,
-            hintText: AppStrings.enterReasonText,
-            borderColor: AppColors.textGreyColor,
-            maxLines: 3,
-            controller: controller.reasonController,
-            validator: (value) {
-              if (value == null || value.isEmpty) {
-                return AppStrings.pleaseenterAReasonText;
-              }
-              return null;
-            },
-          ),
-          10.height,
-          GetBuilder<AttendanceRegularizationController>(
-            id: controller.errorWidgetkey,
-            builder: (controller) => Visibility(
-              visible: controller.errorMessage.isNotEmpty,
-              child: Text(
-                controller.errorMessage,
-                style:
-                    AppTextStyle.mediumHeader.copyWith(color: Colors.redAccent),
+              Text(
+                AppStrings.attendanceRegularizationText,
+                style: AppTextStyle.mediumNormalText.copyWith(
+                    fontSize: 24,
+                    fontWeight: FontWeight.bold,
+                    color: AppColors.white),
               ),
-            ),
-          ),
-          20.height,
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Text(AppStrings.applyIeaveInsteadText,
-                  style: AppTextStyle.mediumHeader
-                      .copyWith(color: AppColors.textGreyColor)),
-              PrimaryElevatedButton(
-                label: ButtonStrings.saveText,
-                buttonColor: const Color(0xFF98BE12),
-                onPressed: () {
-                  if (controller.reasonController.text.isEmpty) {
-                    controller.errorMessage = AppStrings.pleaseenterAReasonText;
-                    controller.update([controller.errorWidgetkey]);
-                    return;
+              10.height,
+              Text(calencontroller.formatHeaderDate(),
+                  style: AppTextStyle.mediumNormalText.copyWith(
+                      fontWeight: FontWeight.bold, color: AppColors.white)),
+              20.height,
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  _buildTimePicker(AppStrings.startTimeText, true, context),
+                  _buildTimePicker(AppStrings.endTimeText, false, context),
+                ],
+              ),
+              20.height,
+              TitleTextFormField(
+                isStarTitleRequired: true,
+                title: AppStrings.reasonForRegularizationText,
+                hintText: AppStrings.enterReasonText,
+                borderColor: AppColors.textGreyColor,
+                maxLines: 3,
+                controller: controller.reasonController,
+                validator: (value) {
+                  if (value == null || value.isEmpty) {
+                    return AppStrings.pleaseenterAReasonText;
                   }
-
-                  if (controller.validate()) {
-                    debugPrint(
-                        "Start Time: ${controller.startTime?.format(context)}");
-                    debugPrint(
-                        "End Time: ${controller.endTime?.format(context)}");
-                    debugPrint("Reason: ${controller.reasonController.text}");
-                    LocalStorageKeyStrings.appNavKey.currentContext?.pop();
-                    ToastServices.success(AppStrings.successText,
-                        AppStrings.regularizationRequestText);
-                  }
+                  return null;
                 },
               ),
+              10.height,
+              GetBuilder<AttendanceRegularizationController>(
+                id: controller.errorWidgetkey,
+                builder: (controller) => Visibility(
+                  visible: controller.errorMessage.isNotEmpty,
+                  child: Text(
+                    controller.errorMessage,
+                    style: AppTextStyle.mediumHeader
+                        .copyWith(color: Colors.redAccent),
+                  ),
+                ),
+              ),
+              20.height,
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text(AppStrings.applyIeaveInsteadText,
+                      style: AppTextStyle.mediumHeader
+                          .copyWith(color: AppColors.textGreyColor)),
+                  PrimaryElevatedButton(
+                    label: ButtonStrings.saveText,
+                    buttonColor: const Color(0xFF98BE12),
+                    onPressed: () {
+                      if (controller.reasonController.text.isEmpty) {
+                        controller.errorMessage =
+                            AppStrings.pleaseenterAReasonText;
+                        controller.update([controller.errorWidgetkey]);
+                        return;
+                      }
+
+                      if (controller.validate()) {
+                        debugPrint(
+                            "Start Time: ${controller.startTime?.format(context)}");
+                        debugPrint(
+                            "End Time: ${controller.endTime?.format(context)}");
+                        debugPrint(
+                            "Reason: ${controller.reasonController.text}");
+                        LocalStorageKeyStrings.appNavKey.currentContext?.pop();
+                        ToastServices.success(AppStrings.successText,
+                            AppStrings.regularizationRequestText);
+                      }
+                    },
+                  ),
+                ],
+              ),
+              20.height,
             ],
           ),
-          20.height,
-        ],
+        ),
       ),
     );
   }

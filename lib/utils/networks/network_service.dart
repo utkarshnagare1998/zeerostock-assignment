@@ -53,6 +53,7 @@ class NetworkService {
       {Logging(_dio), appInterceptor},
     );
     Uri endpoint = Uri.https(baseUrl ?? _baseUrl, url, queryParameters);
+    Uri.decodeQueryComponent(endpoint.toString());
     Response response = await _dio.getUri(endpoint);
     // Logging(_dio);
     return response.data;

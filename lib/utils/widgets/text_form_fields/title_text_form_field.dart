@@ -101,7 +101,7 @@ class TitleTextFormField extends StatelessWidget {
           controller: controller,
           validator: validator,
           obscureText: obscureText ?? false,
-
+          cursorColor: AppColors.parentBgColor,
           /// onTap: onTap,
           onChanged: onChanged,
           keyboardType: keyboardType,
