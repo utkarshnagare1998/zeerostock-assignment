@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:intl/intl.dart';
 import 'package:office_book_app/utils/extension/sized_box_extension.dart';
 
 import '../../../utils/constants/app_colors.dart';
@@ -9,6 +10,7 @@ import '../../../utils/constants/button_strings.dart';
 import '../../../utils/themes/app_text_style.dart';
 import '../../../utils/widgets/buttons/primary_elevated_button.dart';
 import '../controller/dashboard_controller.dart';
+import '../controller/calendar_controller.dart';
 import 'custom_time_tracker_widget.dart';
 import 'dark_theme_week_calendar_widget.dart';
 
@@ -19,6 +21,14 @@ class AttendaceDashboardWidget extends StatelessWidget {
   Widget build(BuildContext context) {
     final DashboardController dashboardController =
         Get.find<DashboardController>();
+    final CalendarController calendarController =
+        Get.find<CalendarController>();
+
+    // Ensure attendance data is loaded
+    if (calendarController.leaveRequestResponse == null) {
+      calendarController.getAllLeaveRequest();
+    }
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -41,26 +51,81 @@ class AttendaceDashboardWidget extends StatelessWidget {
         10.height,
         DarkThemeWeekCalendarWidget(),
         30.height,
+        GetBuilder<CalendarController>(
+          id: calendarController.calendarWidgetKey,
+          builder: (controller) {
+            // Display selected date attendance information
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  "Selected Date: ${controller.formatHeaderDate()}",
+                  style: AppTextStyle.mediumNormalText.copyWith(
+                    color: Colors.white,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                5.height,
+                Text(
+                  "Status: ${controller.getShiftStatus(controller.selectedDate).toUpperCase()}",
+                  style: AppTextStyle.mediumNormalText.copyWith(
+                    color: _getStatusColor(
+                        controller.getShiftStatus(controller.selectedDate)),
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                20.height,
+              ],
+            );
+          },
+        ),
         SingleChildScrollView(
           scrollDirection: Axis.horizontal,
-          child: Row(
-            children: [
-              const CustomTimeTrackerWidget(
-                title: AppStrings.lnTimeText,
-                time: "08:00 AM",
-              ),
-              10.width,
-              const CustomTimeTrackerWidget(
-                title: AppStrings.outTimeText,
-                time: "08:00 PM",
-              ),
-              10.width,
-              const CustomTimeTrackerWidget(
-                title: AppStrings.totalTimeText,
-                time: "08:00 Hour",
-              ),
-            ],
-          ),
+          child: GetBuilder<CalendarController>(
+              id: calendarController.calendarWidgetKey,
+              builder: (controller) {
+                // Format the time from API response
+                String formatTimeString(String? timeString) {
+                  if (timeString == null || timeString == "null") return "N/A";
+                  try {
+                    // Parse the ISO time string
+                    DateTime dateTime = DateTime.parse(timeString);
+                    // Format to 12-hour time
+                    return DateFormat('hh:mm a').format(dateTime);
+                  } catch (e) {
+                    print("Error formatting time: $e");
+                    return "N/A";
+                  }
+                }
+
+                // Get the attendance data for selected date
+                final attendance = controller.selectedDateAttendance;
+                print("Attendance in widget: $attendance");
+
+                return Row(
+                  children: [
+                    CustomTimeTrackerWidget(
+                      title: AppStrings.lnTimeText,
+                      time: formatTimeString(attendance?.inTime),
+                    ),
+                    10.width,
+                    CustomTimeTrackerWidget(
+                      title: AppStrings.outTimeText,
+                      time: formatTimeString(attendance?.outTime),
+                    ),
+                    10.width,
+                    CustomTimeTrackerWidget(
+                      title: AppStrings.totalTimeText,
+                      time: attendance?.totalHours ?? "N/A",
+                    ),
+                    10.width,
+                    CustomTimeTrackerWidget(
+                      title: AppStrings.totalTimeText,
+                      time: attendance?.totalBreak ?? "N/A",
+                    ),
+                  ],
+                );
+              }),
         ),
         20.height,
         Row(
@@ -87,5 +152,18 @@ class AttendaceDashboardWidget extends StatelessWidget {
         )
       ],
     );
+  }
+
+  Color _getStatusColor(String status) {
+    switch (status) {
+      case "present":
+        return AppColors.parentBgColor;
+      case "absent":
+        return AppColors.redColor.withOpacity(0.9);
+      case "leave":
+        return Colors.yellow;
+      default:
+        return Colors.white;
+    }
   }
 }

@@ -1,7 +1,14 @@
+import 'dart:developer';
+
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:get_storage/get_storage.dart';
 import 'package:intl/intl.dart';
+import 'package:office_book_app/features/dashboard/model/attendance_response_model.dart';
+import 'package:office_book_app/features/dashboard/repo/dashboard_repo.dart';
 
+import '../../../utils/constants/local_storage_key_strings.dart';
+import '../../../utils/networks/toast_services/toast_services.dart';
 import '../widget/month_year_picker_dialog_widget.dart';
 
 class CalendarController extends GetxController {
@@ -16,6 +23,12 @@ class CalendarController extends GetxController {
   // For navigation
   late PageController pageController;
 
+  // For attendance data
+  AttendenaceResponseModel? _attendenaceResponseData;
+  AttendenaceResponseModel? get leaveRequestResponse =>
+      _attendenaceResponseData;
+  List<dynamic> attendances = [];
+
   @override
   void onInit() {
     super.onInit();
@@ -24,6 +37,7 @@ class CalendarController extends GetxController {
     focusedDate = now;
     pageController = PageController(initialPage: 0);
     _generateVisibleDates();
+    getAllLeaveRequest();
   }
 
   @override
@@ -46,6 +60,51 @@ class CalendarController extends GetxController {
   // Select a date
   void selectDate(DateTime date) {
     selectedDate = date;
+    // Print the attendance data for the selected date
+    printAttendanceForDate(date);
+    update([calendarWidgetKey]);
+  }
+
+  Attendance? _selectedDateAttendance;
+  Attendance? get selectedDateAttendance => _selectedDateAttendance;
+
+  void printAttendanceForDate(DateTime date) {
+    if (_attendenaceResponseData == null ||
+        _attendenaceResponseData!.attendances == null) {
+      print("No attendance data available");
+      _selectedDateAttendance = null;
+      update([calendarWidgetKey]);
+      return;
+    }
+
+    String formattedDate = DateFormat('yyyy-MM-dd').format(date);
+    _selectedDateAttendance = _attendenaceResponseData!.attendances!.firstWhere(
+      (attendance) => attendance.dateInIsoFormat == formattedDate,
+      orElse: () => Attendance(),
+    );
+    var attendanceForDate = _attendenaceResponseData!.attendances!.firstWhere(
+      (attendance) => attendance.dateInIsoFormat == formattedDate,
+      orElse: () => Attendance(),
+    );
+
+    if (attendanceForDate.dateInIsoFormat != null) {
+      print("=== Attendance for $formattedDate ===");
+      print("ID: ${attendanceForDate.id ?? 'N/A'}");
+      print("Status: ${attendanceForDate.status ?? 'N/A'}");
+      print("In Time: ${attendanceForDate.inTime ?? 'N/A'}");
+      print("Out Time: ${attendanceForDate.outTime ?? 'N/A'}");
+      print("Total Hours: ${attendanceForDate.totalHours ?? 'N/A'}");
+      print("Total Break: ${attendanceForDate.totalBreak ?? 'N/A'}");
+      print("Client ID: ${attendanceForDate.clientId ?? 'N/A'}");
+      print("Created By: ${attendanceForDate.createdBy ?? 'N/A'}");
+      print("Approver By: ${attendanceForDate.approverBy ?? 'N/A'}");
+      print("Created At: ${attendanceForDate.createdAt ?? 'N/A'}");
+      print("Updated At: ${attendanceForDate.updatedAt ?? 'N/A'}");
+      print("================================");
+    } else {
+      print("No attendance data for $formattedDate");
+    }
+    print("Selected attendance data: $_selectedDateAttendance");
     update([calendarWidgetKey]);
   }
 
@@ -81,28 +140,23 @@ class CalendarController extends GetxController {
         date.day == selectedDate.day;
   }
 
-  // Get the shift status for a date (available, my shift, less pref, N/A, open)
+  // Get the status for a date from the API response
   String getShiftStatus(DateTime date) {
-    // This would typically come from your API or database
-    // For demo purposes, we'll return a fixed status based on the day of the week
-    switch (date.weekday) {
-      case 1: // Monday
-        return "available";
-      case 2: // Tuesday
-        return "my_shift";
-      case 3: // Wednesday
-        return "available";
-      case 4: // Thursday
-        return "less_pref";
-      case 5: // Friday
-        return "n/a";
-      case 6: // Saturday
-        return "open";
-      case 7: // Sunday
-        return "available";
-      default:
-        return "available";
+    if (_attendenaceResponseData == null ||
+        _attendenaceResponseData!.attendances == null) {
+      return "unavailable"; // Default status if no data is available
     }
+
+    String formattedDate = DateFormat('yyyy-MM-dd').format(date);
+
+    var attendanceForDate = _attendenaceResponseData?.attendances?.firstWhere(
+      (attendance) => attendance.dateInIsoFormat == formattedDate,
+    );
+
+    if (attendanceForDate != null) {
+      return attendanceForDate.status.toString() ?? "unavailable";
+    }
+    return "unavailable";
   }
 
   // Handle page changed event from PageView
@@ -143,44 +197,84 @@ class CalendarController extends GetxController {
     }
   }
 
-
   /// this is for calendar moth and year widget controller
 
-
   final String monthYearPickerKey = "monthYearPicker";
-  
+
   late DateTime selectedDates;
   late int currentYear;
   late int currentMonth;
-  
+
   final List<String> months = [
-    'January', 'February', 'March', 'April', 'May', 'June',
-    'July', 'August', 'September', 'October', 'November', 'December'
+    'January',
+    'February',
+    'March',
+    'April',
+    'May',
+    'June',
+    'July',
+    'August',
+    'September',
+    'October',
+    'November',
+    'December'
   ];
-  
+
   void init(DateTime initialDate) {
     selectedDate = initialDate;
     currentYear = selectedDate.year;
     currentMonth = selectedDate.month;
   }
-  
+
   void decrementYear() {
     currentYear--;
     update([monthYearPickerKey]);
   }
-  
+
   void incrementYear() {
     currentYear++;
     update([monthYearPickerKey]);
   }
-  
+
   void selectMonth(int month) {
     currentMonth = month;
     update([monthYearPickerKey]);
   }
-  
+
   DateTime getSelectedDate() {
     return DateTime(currentYear, currentMonth, 1);
   }
- 
+
+  final DashboardRepo dashboardRepo = DashboardRepo();
+
+// Function to fetch attendance data with the exact URL format
+  Future<void> getAllLeaveRequest() async {
+    try {
+      String? clientId =
+          GetStorage().read(LocalStorageKeyStrings.clientId.toString());
+
+      // Format the month and year
+      String month = focusedDate.month.toString().padLeft(2, '0');
+      String year = focusedDate.year.toString();
+
+      Map<String, dynamic> data = {
+        "client_id": clientId,
+        "month": month,
+        "year": year
+      };
+
+      _attendenaceResponseData =
+          await dashboardRepo.getAttendanceData(data: data);
+
+      print("attendance data :=> : $_attendenaceResponseData");
+      print("attendance data :=> : $_attendenaceResponseData");
+      if (_attendenaceResponseData != null) {
+        printAttendanceForDate(selectedDate);
+        update([calendarWidgetKey]);
+      }
+    } catch (e) {
+      ToastServices.error("Error", "Error Fetching Attendance Data");
+      log("Error fetching attendance data: $e");
+    }
+  }
 }
