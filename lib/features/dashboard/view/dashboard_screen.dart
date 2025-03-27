@@ -60,7 +60,11 @@ class DashboardScreen extends StatelessWidget {
                                           HistoryLogModel(
                                             buttonText: "In",
                                             location: "Paregaon Office",
-                                            time: "10:30 AM",
+                                            time: calendarController
+                                                    .selectedDateAttendance
+                                                    ?.inTime
+                                                    ?.toString() ??
+                                                "N/A",
                                             buttonColor:
                                                 AppColors.parentBgColor,
                                             onTap: () {},
@@ -68,7 +72,11 @@ class DashboardScreen extends StatelessWidget {
                                           HistoryLogModel(
                                             buttonText: "Out",
                                             location: "Paregaon Office",
-                                            time: "06:00 PM",
+                                            time: calendarController
+                                                    .selectedDateAttendance
+                                                    ?.outTime
+                                                    ?.toString() ??
+                                                "N/A",
                                             buttonColor:
                                                 AppColors.outButtonColor,
                                             onTap: () {},
