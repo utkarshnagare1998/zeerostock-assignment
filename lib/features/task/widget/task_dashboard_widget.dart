@@ -74,7 +74,7 @@ class TaskDashboardWidget extends StatelessWidget {
                 }
                 final tasksConfigs = controller.taskDataResponse?.tasks;
                 if (tasksConfigs == null || tasksConfigs.isEmpty) {
-                  return const Center(child: Text("No Leave Available"));
+                  return  Center(child: Text("No Task Request Available",style: AppTextStyle.largeHeader.copyWith(color: AppColors.white)));
                 }
                 return ListView.builder(
                   shrinkWrap: true,

@@ -58,12 +58,16 @@ class DateTimeConversion {
      return DateFormat('yyyy-MM-dd').format(dateTime);
   }
 
-
 // foramat 03:24 am
-  String formatTimestamp(int timestamp) {
-  DateTime dateTime = DateTime.fromMillisecondsSinceEpoch(timestamp * 1000);
-  String formattedTime = DateFormat('hh:mm a').format(dateTime);
-  return formattedTime;
+String formatTimestamp(String? timestamp) {
+  if (timestamp == null || timestamp.isEmpty) return "";
+  try {
+    DateTime dateTime = DateTime.parse(timestamp);
+    String formattedTime = DateFormat('hh:mm a').format(dateTime);
+    return formattedTime;
+  } catch (e) {
+    return "";
+  }
 }
 
 // format string type

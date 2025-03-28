@@ -3,6 +3,7 @@ import 'package:flutter_svg/svg.dart';
 import 'package:get/get.dart';
 import 'package:intl/intl.dart';
 import 'package:office_book_app/utils/constants/app_strings.dart';
+import 'package:office_book_app/utils/date_conversion.dart';
 import 'package:office_book_app/utils/extension/sized_box_extension.dart';
 
 import '../../../utils/constants/app_colors.dart';
@@ -35,7 +36,8 @@ class CustomAttendanceLogWidget extends StatelessWidget {
   Widget build(BuildContext context) {
     final DashboardController dashboardController =
         Get.find<DashboardController>();
-        final CalendarController calendarController =Get.find<CalendarController>();
+    final CalendarController calendarController =
+        Get.find<CalendarController>();
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -155,20 +157,45 @@ class CustomAttendanceLogWidget extends StatelessWidget {
           ],
         ),
         10.height,
-        Column(
-          children: historyLogs
-              .map((log) => Padding(
-                    padding: const EdgeInsets.only(bottom: 10),
-                    child: CustomInOutRowHistoryWidget(
-                      buttonColor: log.buttonColor,
-                      buttonText: log.buttonText,
-                      location: log.location,
-                      onTap: log.onTap,
-                      title: log.time,
+        10.height,
+        historyLogs.where((log) => log.status != "absent").toList().isEmpty
+            ? Center(
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    const Icon(
+                      Icons.history_outlined,
+                      size: 40,
+                      color: AppColors.textGreyColor,
                     ),
-                  ))
-              .toList(),
-        ),
+                    10.height,
+                    Text(
+                      "No history log data",
+                      style: AppTextStyle.mediumNormalText.copyWith(
+                        color: AppColors.textGreyColor,
+                        fontSize: 16,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                  ],
+                ),
+              )
+            : Column(
+                children: historyLogs
+                    .where((log) => log.status != "absent")
+                    .map((log) => Padding(
+                          padding: const EdgeInsets.only(bottom: 10),
+                          child: CustomInOutRowHistoryWidget(
+                            buttonColor: log.buttonColor,
+                            buttonText: log.buttonText,
+                            location: log.location,
+                            onTap: log.onTap,
+                            title:
+                                DateTimeConversion().formatTimestamp(log.time),
+                          ),
+                        ))
+                    .toList(),
+              ),
       ],
     );
   }

@@ -23,10 +23,9 @@ class AttendaceDashboardWidget extends StatelessWidget {
         Get.find<DashboardController>();
     final CalendarController calendarController =
         Get.find<CalendarController>();
-
     // Ensure attendance data is loaded
     if (calendarController.leaveRequestResponse == null) {
-      calendarController.getAllLeaveRequest();
+      calendarController.getAttendanceData();
     }
 
     return Column(
@@ -66,14 +65,18 @@ class AttendaceDashboardWidget extends StatelessWidget {
                   ),
                 ),
                 5.height,
-                Text(
-                  "Status: ${controller.getShiftStatus(controller.selectedDate).toUpperCase()}",
-                  style: AppTextStyle.mediumNormalText.copyWith(
-                    color: _getStatusColor(
-                        controller.getShiftStatus(controller.selectedDate)),
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
+                GetBuilder<CalendarController>(
+                    id: calendarController.calendarWidgetKey,
+                    builder: (controller) {
+                      return Text(
+                        "Status: ${controller.getShiftStatus(controller.selectedDate).toUpperCase()}",
+                        style: AppTextStyle.mediumNormalText.copyWith(
+                          color: _getStatusColor(controller
+                              .getShiftStatus(controller.selectedDate)),
+                          fontWeight: FontWeight.bold,
+                        ),
+                      );
+                    }),
                 20.height,
               ],
             );

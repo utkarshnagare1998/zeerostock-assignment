@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:office_book_app/utils/extension/sized_box_extension.dart';
-import 'package:intl/intl.dart'; 
+import 'package:intl/intl.dart';
 
 import '../../../utils/constants/app_colors.dart';
 import '../../../utils/constants/app_images.dart';
@@ -63,11 +63,12 @@ class LeaveRequest extends StatelessWidget {
                         controller.leaveRequestResponse?.leaveRequests;
 
                     if (leaveRequests == null || leaveRequests.isEmpty) {
-                      return const Expanded(
+                      return Expanded(
                         child: Center(
                           child: Text(
                             "No leave requests available",
-                            style: TextStyle(color: AppColors.white),
+                            style: AppTextStyle.largeHeader
+                                .copyWith(color: AppColors.white),
                           ),
                         ),
                       );
@@ -80,13 +81,11 @@ class LeaveRequest extends StatelessWidget {
                         itemCount: leaveRequests.length,
                         itemBuilder: (context, index) {
                           final request = leaveRequests[index];
-
                           // Format dates properly
                           final fromDate = request.dateFrom != null
                               ? DateFormat('dd/MM/yyyy')
                                   .format(request.dateFrom!)
                               : "N/A";
-
                           final toDate = request.dateTo != null
                               ? DateFormat('dd/MM/yyyy').format(request.dateTo!)
                               : "N/A";
