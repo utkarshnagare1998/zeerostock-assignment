@@ -32,6 +32,8 @@ import '../../features/scanner/view/scanner_screen.dart';
 import '../../features/splash/controllers/splash_controller.dart';
 import '../../features/splash/view/splash_screen.dart';
 import '../../features/task/controller/task_controller.dart';
+import '../../features/task/controller/task_create_controller.dart';
+import '../../features/task/view/task_create_screen.dart';
 import '../../features/task/view/task_screen.dart';
 import '../../features/task/widget/view_task_widget.dart';
 import '../../features/visitor/controller/new_visitor_controller.dart';
@@ -65,6 +67,7 @@ class AppRouter {
   static const String viewTaskScreen = "/view-task-screen";
   static const String feesDetailsScreen = "/fees-details-screen";
   static const String notificationScreen = "/notification-screen";
+  static const String taskCreateScreen ="/task-create-screen";
 
   // Define routes
   static final GoRouter router = GoRouter(
@@ -199,6 +202,13 @@ class AppRouter {
             () => TaskController(),
           );
           return hcCustomTransitionPage(const TaskScreen());
+        },
+      ),
+      GoRoute(
+        path: taskCreateScreen,
+        pageBuilder: (context, state) {
+          Get.lazyPut<TaskCreateController>(() => TaskCreateController(),);
+          return hcCustomTransitionPage( TaskCreateScreen());
         },
       ),
       GoRoute(
