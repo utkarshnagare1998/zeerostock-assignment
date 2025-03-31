@@ -133,26 +133,38 @@ class AttendaceDashboardWidget extends StatelessWidget {
         20.height,
         Row(
           children: [
-            PrimaryElevatedButton(
-              label: ButtonStrings.inOfficeText,
-              onPressed: () {
-                dashboardController.puntchInOut("in_time", "punch_in");
+            GetBuilder<DashboardController>(
+              id: DashboardController.punchInKey,
+              builder: (controller) {
+                return PrimaryElevatedButton(
+                  label: controller.isPunchIn
+                      ? (controller.isOnBreak ? "Resume" : "Break")
+                      : AppStrings.inOfficeText,
+                  onPressed: () {
+                    if (dashboardController.isPunchIn) {
+                      dashboardController.toggleBreak();
+                    } else {
+                      dashboardController.punchIn();
+                      dashboardController.puntchInOut("in_time", "punch_in");
+                    }
+                  },
+                  buttonColor: AppColors.parentBgColor,
+                );
               },
-              buttonColor: AppColors.parentBgColor,
             ),
             20.width,
             PrimaryElevatedButton(
               label: ButtonStrings.punchOutText,
               onPressed: () {
+                dashboardController.punchOut();
                 dashboardController.puntchInOut("out_time", "punch_out");
               },
               iconPath: AppImages.coreArrowRight,
               showIcon: true,
-              // ignore: prefer_const_constructors
               buttonColor: Color(0xff767676),
-            )
+            ),
           ],
-        )
+        ),
       ],
     );
   }
