@@ -74,7 +74,28 @@ class TaskDashboardWidget extends StatelessWidget {
                 }
                 final tasksConfigs = controller.taskDataResponse?.tasks;
                 if (tasksConfigs == null || tasksConfigs.isEmpty) {
-                  return  Center(child: Text("No Task Request Available",style: AppTextStyle.largeHeader.copyWith(color: AppColors.white)));
+                  return Column(
+                    children: [
+                      100.height,
+                      30.height,
+                      const Icon(
+                        size: 60,
+                        Icons.history_outlined,
+                        color: AppColors.textGreyColor,
+                      ),
+                      10.height,
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Text("No Task Request Available",
+                              style: AppTextStyle.mediumNormalText.copyWith(
+                                  color: AppColors.textGreyColor,
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.w500)),
+                        ],
+                      ),
+                    ],
+                  );
                 }
                 return ListView.builder(
                   shrinkWrap: true,

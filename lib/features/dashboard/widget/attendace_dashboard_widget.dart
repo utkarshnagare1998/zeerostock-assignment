@@ -162,7 +162,7 @@ class AttendaceDashboardWidget extends StatelessWidget {
       case "present":
         return AppColors.parentBgColor;
       case "absent":
-        return AppColors.redColor.withOpacity(0.9);
+        return AppColors.redColorDark.withOpacity(0.5);
       case "leave":
         return Colors.yellow;
       default:

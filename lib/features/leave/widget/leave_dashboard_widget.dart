@@ -56,8 +56,10 @@ class LeaveDashboardWidget extends StatelessWidget {
                 return Center(
                     child: Text(
                   "No Leave Type Available",
-                  style:
-                      AppTextStyle.largeHeader.copyWith(color: AppColors.white),
+                  style: AppTextStyle.mediumNormalText.copyWith(
+                      color: AppColors.textGreyColor,
+                      fontSize: 16,
+                      fontWeight: FontWeight.w500),
                 ));
               }
               return ListView.builder(
@@ -82,7 +84,6 @@ class LeaveDashboardWidget extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 20),
-
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
@@ -117,9 +118,23 @@ class LeaveDashboardWidget extends StatelessWidget {
                   controller.leaveRequestResponse?.leaveRequests;
               if (leaveRequest == null || leaveRequest.isEmpty) {
                 return Center(
-                    child: Text("No Leave Request Available",
-                        style: AppTextStyle.largeHeader
-                            .copyWith(color: AppColors.white)));
+                    child: Column(
+                  children: [
+                    100.height,
+                    30.height,
+                    const Icon(
+                      size: 60,
+                      Icons.history_outlined,
+                      color: AppColors.textGreyColor,
+                    ),
+                    10.height,
+                    Text("No Leave Request Available",
+                        style: AppTextStyle.mediumNormalText.copyWith(
+                            color: AppColors.textGreyColor,
+                            fontSize: 16,
+                            fontWeight: FontWeight.w500)),
+                  ],
+                ));
               }
               return ListView.builder(
                 shrinkWrap: true,

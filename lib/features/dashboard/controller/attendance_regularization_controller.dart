@@ -158,8 +158,7 @@ class AttendanceRegularizationController extends GetxController {
       "client_id":
           GetStorage().read(LocalStorageKeyStrings.clientId).toString(),
       "approver_by": [
-        "550e8400-e29b-41d4-a716-446655440001",
-        "550e8400-e29b-41d4-a716-446655440002"
+        GetStorage().read(LocalStorageKeyStrings.searchManager).toString(),
       ],
       "created_by":
           GetStorage().read(LocalStorageKeyStrings.loggedInUserId).toString(),

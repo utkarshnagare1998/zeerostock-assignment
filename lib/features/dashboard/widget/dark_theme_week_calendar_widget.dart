@@ -36,21 +36,24 @@ class DarkThemeWeekCalendarWidget extends StatelessWidget {
           return Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              GestureDetector(
-                onTap: () => controller.showMonthYearPicker(context),
-                child: Row(
-                  children: [
-                    Text(
-                      controller.formatHeaderDate(),
-                      style: AppTextStyle.mediumNormalText.copyWith(
-                        color: Colors.white,
-                        fontSize: 22,
-                        fontWeight: FontWeight.bold,
+              Expanded(
+                child: GestureDetector(
+                  onTap: () => controller.showMonthYearPicker(context),
+                  child: Row(
+                    children: [
+                      Flexible(
+                        child: Text(
+                          controller.formatHeaderDate(),
+                          style: AppTextStyle.mediumNormalText.copyWith(
+                            color: Colors.white,
+                            fontSize: 20,
+                            fontWeight: FontWeight.bold,
+                          ),
+                          overflow: TextOverflow.ellipsis,
+                        ),
                       ),
-                    ),
-                    // const SizedBox(width: 5),
-                    // const Icon(Icons.arrow_drop_down, color: Colors.white),
-                  ],
+                    ],
+                  ),
                 ),
               ),
               Row(
@@ -150,7 +153,7 @@ class DarkThemeWeekCalendarWidget extends StatelessWidget {
                       textColor = AppColors.parentBgColor;
                       break;
                     case "absent":
-                      textColor = AppColors.redColorDark;
+                      textColor = AppColors.redColorDark.withOpacity(0.7);
                       break;
                     case "leave":
                       textColor = AppColors.yellowColor;

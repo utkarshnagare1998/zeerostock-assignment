@@ -2,7 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:go_router/go_router.dart';
-
+import 'package:office_book_app/features/profile/repo/profile_repo.dart';
+import 'package:office_book_app/utils/networks/toast_services/toast_services.dart';
 import '../../../utils/constants/app_colors.dart';
 import '../../../utils/constants/app_images.dart';
 import '../../../utils/constants/local_storage_key_strings.dart';
@@ -13,10 +14,11 @@ import '../controller/group_controller.dart';
 import '../widget/custom_group_card_widget.dart';
 
 class GroupScreen extends StatelessWidget {
-  const GroupScreen({super.key});
+  GroupScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
+    final ProfileRepo profileRepo = ProfileRepo();
     return Scaffold(
       backgroundColor: AppColors.backgroundColor,
       body: Stack(
@@ -51,40 +53,43 @@ class GroupScreen extends StatelessWidget {
                                 final group = controller
                                     .groupDataResponse?.clients?[index];
 
-                                if (group == null ||
-                                    group.primaryContact == null ||
-                                    group.primaryContact!.isEmpty) {
+                                if (group?.primaryContact?.isEmpty ?? true) {
                                   return const SizedBox();
                                 }
 
-                                final orgnDetails = group.orgnDetails!.first;
+                                final orgnDetails = group!.orgnDetails!.first;
 
                                 return Padding(
                                   padding: const EdgeInsets.only(bottom: 8.0),
                                   child: GroupCustomWidget(
                                     title:
-                                        orgnDetails.orgnName?.toString() ??
-                                            "",
+                                        orgnDetails.orgnName?.toString() ?? "",
                                     subtitle:
-                                        orgnDetails.address?.toString() ??
-                                            "",
+                                        orgnDetails.address?.toString() ?? "",
                                     path: AppImages.akarTextAlignLeft,
-                                    onTap: () {
-                                      String? clientId = controller
-                                          .groupDataResponse?.clients?[index].id
-                                          .toString();
-                                      debugPrint(clientId);
-                                      GetStorage().write(
-                                          LocalStorageKeyStrings.clientId,
-                                          clientId);
-                                      GetStorage().write(
-                                          LocalStorageKeyStrings.clientName,
-                                          orgnDetails.orgnName);
-                                      LocalStorageKeyStrings
-                                          .appNavKey.currentContext
-                                          ?.go(AppRouter.dashboardScreen);
-                                      debugPrint(
-                                          "Tapped on ${orgnDetails.orgnName ?? ""}!");
+                                    onTap: () async {
+                                      final clientId = group.id?.toString();
+                                      final response = await profileRepo
+                                          .getProfileUserData();
+                                if (response != null) {
+                                        if (clientId != null) {
+                                          debugPrint(clientId);
+                                          GetStorage().write(
+                                              LocalStorageKeyStrings.clientId,
+                                              clientId);
+                                          GetStorage().write(
+                                              LocalStorageKeyStrings.clientName,
+                                              orgnDetails.orgnName);
+                                          LocalStorageKeyStrings
+                                              .appNavKey.currentContext
+                                              ?.go(AppRouter.dashboardScreen);
+                                          debugPrint(
+                                              "Tapped on ${orgnDetails.orgnName ?? ""}!");
+                                        }
+                                      } else {
+                                        ToastServices.error("Error",
+                                            "Somethings Went's Wrong , Please Try Aftersome Time !");
+                                      }
                                     },
                                   ),
                                 );
@@ -95,15 +100,11 @@ class GroupScreen extends StatelessWidget {
                   ),
                 ),
               ),
-              // const Spacer(),
-              // const BottomNavBarStatic(
-              //   titleText: ButtonStrings.groupScreenText,
-              // ),
             ],
           ),
           const Padding(
-            padding: EdgeInsets.only(
-                left: 20.0, bottom: 20.0, right: 20, top: 40),
+            padding:
+                EdgeInsets.only(left: 20.0, bottom: 20.0, right: 20, top: 40),
             child: HeaderWidget(),
           ),
         ],
