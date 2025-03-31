@@ -1,12 +1,22 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:get_storage/get_storage.dart';
+import 'package:intl/intl.dart';
+import 'package:office_book_app/features/dashboard/repo/dashboard_repo.dart';
 import 'package:office_book_app/utils/constants/app_colors.dart';
+import 'package:office_book_app/utils/constants/local_storage_key_strings.dart';
+import 'package:go_router/go_router.dart';
+import 'package:office_book_app/utils/widgets/loader/show_loading_dialog.dart';
+
+import '../../../utils/constants/app_strings.dart';
+import '../../../utils/networks/toast_services/toast_services.dart';
 
 class AttendanceRegularizationController extends GetxController {
   /// widget rebuild key
   final String timePickerWidgetKey = "timePicker";
   final String errorWidgetkey = 'error';
 
+  final DashboardRepo dashboardRepo = DashboardRepo();
   final TextEditingController reasonController = TextEditingController();
 
   TimeOfDay? startTime;
@@ -82,7 +92,7 @@ class AttendanceRegularizationController extends GetxController {
           errorMessage = "Please select start time first";
         }
       }
-      update([timePickerWidgetKey, errorWidgetkey]); 
+      update([timePickerWidgetKey, errorWidgetkey]);
     }
   }
 
@@ -103,6 +113,81 @@ class AttendanceRegularizationController extends GetxController {
     errorMessage = "";
     update([errorWidgetkey]);
     return true;
+  }
+
+  // Format date to ISO string
+  String formatDateToISO(DateTime date) {
+    return DateFormat("yyyy-MM-dd'T00:00:00.000Z'").format(date);
+  }
+
+  // Helper method to format TimeOfDay to string (HH:MM)
+  String formatTimeOfDay(TimeOfDay? time) {
+    if (time == null) return '';
+
+    String hour = time.hour.toString().padLeft(2, '0');
+    String minute = time.minute.toString().padLeft(2, '0');
+    return '$hour:$minute';
+  }
+
+  // Reset all form values
+  void resetForm() {
+    reasonController.clear();
+    startTime = TimeOfDay.now();
+    endTime = null;
+    errorMessage = "";
+    update([timePickerWidgetKey, errorWidgetkey]);
+  }
+
+  void regularizationRequest(String date) async {
+    if (!validate()) {
+      return;
+    }
+    String formattedDate = date;
+    if (!date.contains("T00:00:00.000Z")) {
+      try {
+        DateTime parsedDate = DateTime.parse(date);
+        formattedDate =
+            DateFormat("yyyy-MM-dd'T00:00:00.000Z'").format(parsedDate);
+      } catch (e) {
+        // If parsing fails, keep the original value
+        print("Date parsing error: $e");
+      }
+    }
+
+    Map<String, dynamic> payload = {
+      "client_id":
+          GetStorage().read(LocalStorageKeyStrings.clientId).toString(),
+      "approver_by": [
+        "550e8400-e29b-41d4-a716-446655440001",
+        "550e8400-e29b-41d4-a716-446655440002"
+      ],
+      "created_by":
+          GetStorage().read(LocalStorageKeyStrings.loggedInUserId).toString(),
+      "in_time": formatTimeOfDay(startTime),
+      "out_time": formatTimeOfDay(endTime),
+      "date": formattedDate,
+      "reason": reasonController.text.trim(),
+      "status": "pending"
+    };
+    showLoadingDialog();
+    try {
+      print("Sending regularization request: $payload");
+      bool response = await dashboardRepo.regulationalRequest(data: payload);
+      if (response) {
+        resetForm();
+        LocalStorageKeyStrings.appNavKey.currentContext?.pop();
+        ToastServices.success(
+            AppStrings.successText, AppStrings.regularizationRequestText);
+      } else {
+        ToastServices.error(
+            "Error", "Somethings Went's Wrong , Please Try Aftersome Time !");
+      }
+    } catch (e) {
+      ToastServices.error(
+          "Error", "Somethings Went's Wrong , Please Try Aftersome Time !");
+    } finally {
+      hideLoadingDialog();
+    }
   }
 
   @override

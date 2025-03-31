@@ -45,6 +45,7 @@ class RegulationRequestScreen extends StatelessWidget {
                   ),
                 ),
                 20.height,
+                
                 GetBuilder<RegulationController>(
                   id: controller.regulationRequestShimmerKey,
                   builder: (controller) {

@@ -58,7 +58,6 @@ class LeaveRequest extends StatelessWidget {
                         child: const LeaveRequestShimmerLoader(),
                       );
                     }
-
                     final leaveRequests =
                         controller.leaveRequestResponse?.leaveRequests;
 

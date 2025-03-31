@@ -25,8 +25,7 @@ class DashboardRepo {
     }
   }
 
-
-
+// get attendace data
   Future<AttendenaceResponseModel?> getAttendanceData(
       {required Map<String, dynamic> data}) async {
     try {
@@ -37,6 +36,18 @@ class DashboardRepo {
       return getAttendanceResponseData;
     } catch (e) {
       return null;
+    }
+  }
+
+  // regulization api call
+  // Verify OTP API
+  Future<bool> regulationalRequest({required Map<String, dynamic> data}) async {
+    try {
+      final response = await _service
+          .postRequest(EndPoint.regulizationRequestUrl, body: data);
+      return true;
+    } catch (e) {
+      return false;
     }
   }
 }
