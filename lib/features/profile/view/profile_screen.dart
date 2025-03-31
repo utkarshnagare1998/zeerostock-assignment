@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:get/get.dart';
+import 'package:office_book_app/utils/date_conversion.dart';
 import 'package:office_book_app/utils/extension/sized_box_extension.dart';
 import 'package:office_book_app/utils/widgets/background_profile_widget.dart';
 import '../../../utils/constants/app_colors.dart';
@@ -20,8 +21,7 @@ class ProfileScreen extends StatelessWidget {
         final profileData = controller.profileUserDataResponse;
         return Scaffold(
           body: BackgroundProfileWidget(
-            backgroundImageUrl: profileData
-                    ?.officialInformation?.first.officialEmail ??
+            backgroundImageUrl:
                 "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSAzBE_P3rPclK8gJnC-y1Mq7kNOvyL8yUHlg&s",
             headerWidget: Padding(
               padding: const EdgeInsets.all(20.0),
@@ -100,19 +100,23 @@ class ProfileScreen extends StatelessWidget {
                               InformationContainerWidget(
                                 phonenumbervalue: profileData.phone ?? 'N/A',
                                 datebirthvalue:
-                                    profileData.createdAt?.toString() ?? 'N/A',
+                                    DateTimeConversion.formatShiftRangeDate(
+                                        profileData.createdAt?.toString() ??
+                                            'N/A'),
                                 emailvalue: profileData.email ?? 'N/A',
                                 locationvalue: 'Paregaon LIVE',
                                 deptvalue: profileData.officialInformation
                                         ?.first.department ??
                                     'N/A',
                                 managervalue: profileData.officialInformation
-                                        ?.first.searchManager ??
+                                        ?.first.department ??
                                     'N/A',
-                                joiningDatevalue: profileData
-                                        .customFields?.first.joiningDate
-                                        ?.toString() ??
-                                    'N/A',
+                                joiningDatevalue:
+                                    DateTimeConversion.formatShiftRangeDate(
+                                        profileData
+                                                .customFields?.first.joiningDate
+                                                .toString() ??
+                                            "N/A"),
                                 empIdvalue: profileData.officialInformation
                                         ?.first.employeeId ??
                                     'N/A',
