@@ -107,9 +107,7 @@ class AttendanceRegularizationBottomSheet extends StatelessWidget {
                             "End Time: ${controller.endTime?.format(context)}");
                         debugPrint(
                             "Reason: ${controller.reasonController.text}");
-                        LocalStorageKeyStrings.appNavKey.currentContext?.pop();
-                        ToastServices.success(AppStrings.successText,
-                            AppStrings.regularizationRequestText);
+                            controller.regularizationRequest(calencontroller.formatHeaderDate());
                       }
                     },
                   ),

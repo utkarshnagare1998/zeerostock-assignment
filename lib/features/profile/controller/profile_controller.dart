@@ -25,10 +25,10 @@ ProfileUserModel? get profileUserDataResponse => _profileUserResponseData;
 @override
 void onInit() {
   super.onInit();
-  getAllProfileUserData(onSuccess: () {});
+  getAllProfileUserData();
 }
 
-Future<void> getAllProfileUserData({required Function() onSuccess}) async {
+Future<void> getAllProfileUserData() async {
   try {
     isLoading = true;
     update([profileUserDataWidgetKey]);
@@ -36,8 +36,7 @@ Future<void> getAllProfileUserData({required Function() onSuccess}) async {
     String? userId = GetStorage().read(LocalStorageKeyStrings.loggedInUserId.toString());
     if (userId != null) {
       final data = {"userId": userId};
-      _profileUserResponseData = await _profileRepo.getProfileUserData(data: data);
-      onSuccess();
+      _profileUserResponseData = await _profileRepo.getProfileUserData();
     }
 
     isLoading = false;

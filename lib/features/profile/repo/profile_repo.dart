@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:get_storage/get_storage.dart';
 import 'package:office_book_app/utils/constants/local_storage_key_strings.dart';
 
@@ -13,14 +15,45 @@ class ProfileRepo {
 
   final NetworkService _service = getIt<NetworkService>();
 
-  Future<ProfileUserModel?> getProfileUserData(
-      {required Map<String, dynamic> data}) async {
+  Future<ProfileUserModel?> getProfileUserData() async {
     String userId =
         GetStorage().read(LocalStorageKeyStrings.loggedInUserId).toString();
     try {
       final response = await _service.getRequest(
-          "${EndPoint.profileUserUrl} $userId",
-          queryParameters: data);
+        "${EndPoint.profileUserUrl}$userId",
+      );
+
+      // Check if the data exists and has official_information
+      if (response.containsKey('data') &&
+          response['data'] is List &&
+          response['data'].isNotEmpty) {
+        final userData = response['data'][0];
+
+        if (userData.containsKey('official_information') &&
+            userData['official_information'] is List &&
+            userData['official_information'].isNotEmpty) {
+          // Extract all search_manager values
+          List<String> searchManagerList = [];
+
+          for (var info in userData['official_information']) {
+            if (info.containsKey('search_manager') &&
+                info['search_manager'] != null) {
+              // Add non-empty search_manager values
+              String searchManager = info['search_manager'].toString();
+              if (searchManager.isNotEmpty) {
+                searchManagerList.add(searchManager);
+              }
+            }
+          }
+          // Store the list as a JSON string
+          GetStorage().write(LocalStorageKeyStrings.searchManager,
+              json.encode(searchManagerList));
+          print("Stored search_manager list: $searchManagerList");
+        }
+      }
+      GetStorage().read(
+        LocalStorageKeyStrings.searchManager,
+      );
       return ProfileUserModel.fromJson(response);
     } catch (e) {
       print("Error fetching profile data: \$e");

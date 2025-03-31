@@ -20,5 +20,7 @@ class EndPoint {
   static const String leaveApproveRejectRequestsUrl='/auth/api/leave-management/pending-approvals';
   static const String leaveApproveRejectUrl='/auth/api/leave-management/status';
   static const String getManagerResponseUrl ='/auth/api/users/client/';
+  static const String regulizationRequestUrl='/auth/api/regularizations';
+  static const String regulizationPendingRequestUrl='/auth/api/regularizations/pending/regularization';
   static const String profileUserUrl ='/auth/api/users/';
 }

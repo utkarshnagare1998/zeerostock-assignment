@@ -163,6 +163,7 @@ class CustomAttendanceLogWidget extends StatelessWidget {
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
+                    30.height,
                     const Icon(
                       Icons.history_outlined,
                       size: 40,
