@@ -39,19 +39,14 @@ class GroupScreen extends StatelessWidget {
                       if (controller.isLoading) {
                         return const Center(child: CircularProgressIndicator());
                       }
-                      return (controller
-                                  .groupDataResponse?.clients?.isNotEmpty ??
-                              false)
+                      return (controller.groupDataResponse?.clients?.isNotEmpty ?? false)
                           ? ListView.builder(
                               padding: EdgeInsets.zero,
                               physics: const BouncingScrollPhysics(),
                               shrinkWrap: true,
-                              itemCount: controller
-                                      .groupDataResponse?.clients?.length ??
-                                  0,
+                              itemCount: controller.groupDataResponse?.clients?.length ?? 0,
                               itemBuilder: (context, index) {
-                                final group = controller
-                                    .groupDataResponse?.clients?[index];
+                                final group = controller.groupDataResponse?.clients?[index];
 
                                 if (group?.primaryContact?.isEmpty ?? true) {
                                   return const SizedBox();
