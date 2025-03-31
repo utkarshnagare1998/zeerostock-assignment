@@ -59,62 +59,60 @@ class TaskDashboardWidget extends StatelessWidget {
           const Divider(color: AppColors.textGreyColor),
           10.height,
           // With this:
-          InkWell(
-            onTap: () {
-              LocalStorageKeyStrings.appNavKey.currentContext
+          GetBuilder<TaskController>(
+            id: TaskController.taskDataWidgetKey,
+            builder: (controller) {
+              if (controller.isLoading) {
+                return const Center(child: CircularProgressIndicator());
+              }
+              final tasksConfigs = controller.taskDataResponse?.tasks;
+              if (tasksConfigs == null || tasksConfigs.isEmpty) {
+                return Column(
+                  children: [
+                    100.height,
+                    30.height,
+                    const Icon(
+                      size: 60,
+                      Icons.history_outlined,
+                      color: AppColors.textGreyColor,
+                    ),
+                    10.height,
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Text("No Task Request Available",
+                            style: AppTextStyle.mediumNormalText.copyWith(
+                                color: AppColors.textGreyColor,
+                                fontSize: 16,
+                                fontWeight: FontWeight.w500)),
+                      ],
+                    ),
+                  ],
+                );
+              }
+              return ListView.builder(
+                shrinkWrap: true,
+                padding: EdgeInsets.zero,
+                physics: const BouncingScrollPhysics(),
+                itemCount: tasksConfigs.length,
+                itemBuilder: (context, index) {
+                  final task = tasksConfigs[index];
+                  return InkWell(
+                    onTap: (){
+                       LocalStorageKeyStrings.appNavKey.currentContext
                   ?.push(AppRouter.viewTaskScreen);
-            },
-            splashColor: Colors.transparent,
-            highlightColor: Colors.transparent,
-            child: GetBuilder<TaskController>(
-              id: TaskController.taskDataWidgetKey,
-              builder: (controller) {
-                if (controller.isLoading) {
-                  return const Center(child: CircularProgressIndicator());
-                }
-                final tasksConfigs = controller.taskDataResponse?.tasks;
-                if (tasksConfigs == null || tasksConfigs.isEmpty) {
-                  return Column(
-                    children: [
-                      100.height,
-                      30.height,
-                      const Icon(
-                        size: 60,
-                        Icons.history_outlined,
-                        color: AppColors.textGreyColor,
-                      ),
-                      10.height,
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Text("No Task Request Available",
-                              style: AppTextStyle.mediumNormalText.copyWith(
-                                  color: AppColors.textGreyColor,
-                                  fontSize: 16,
-                                  fontWeight: FontWeight.w500)),
-                        ],
-                      ),
-                    ],
-                  );
-                }
-                return ListView.builder(
-                  shrinkWrap: true,
-                  padding: EdgeInsets.zero,
-                  physics: const BouncingScrollPhysics(),
-                  itemCount: tasksConfigs.length,
-                  itemBuilder: (context, index) {
-                    final task = tasksConfigs[index];
-                    return CustomTaskWidget(
+                  },
+                    child: CustomTaskWidget(
                       title: task.title ?? "Unknown Task",
                       priority: task.milestone ?? "Unknown Milestone",
                       dueDate: task.dueDate.toString(),
                       status: task.status ?? "Unknown Status",
                       statusColor: AppColors.parentBgColor,
-                    );
-                  },
-                );
-              },
-            ),
+                    ),
+                  );
+                },
+              );
+            },
           ),
         ],
       ),

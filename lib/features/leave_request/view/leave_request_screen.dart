@@ -28,9 +28,9 @@ class LeaveRequest extends StatelessWidget {
           const Column(
             children: [
               BackgroundImageWidget(
-                mobileHeightFactor: 0.15,
+                mobileHeightFactor: 0.25,
                 webHeight: 0.2,
-                imagePath: AppImages.backgroundStyleImage,
+                imagePath: AppImages.dashboardScreenBgImage,
               ),
             ],
           ),

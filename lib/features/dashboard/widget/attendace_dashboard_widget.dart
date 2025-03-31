@@ -24,10 +24,7 @@ class AttendaceDashboardWidget extends StatelessWidget {
     final CalendarController calendarController =
         Get.find<CalendarController>();
     // Ensure attendance data is loaded
-    if (calendarController.leaveRequestResponse == null) {
       calendarController.getAttendanceData();
-    }
-
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [

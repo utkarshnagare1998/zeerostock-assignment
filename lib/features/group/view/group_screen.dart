@@ -32,7 +32,6 @@ class GroupScreen extends StatelessWidget {
               ),
               Expanded(
                 child: Padding(
-                  
                   padding: const EdgeInsets.all(20.0),
                   child: GetBuilder<GroupController>(
                     id: GroupController.groupDataWidgetKey,
@@ -40,14 +39,19 @@ class GroupScreen extends StatelessWidget {
                       if (controller.isLoading) {
                         return const Center(child: CircularProgressIndicator());
                       }
-                      return (controller.groupDataResponse?.clients?.isNotEmpty ?? false)
+                      return (controller
+                                  .groupDataResponse?.clients?.isNotEmpty ??
+                              false)
                           ? ListView.builder(
                               padding: EdgeInsets.zero,
                               physics: const BouncingScrollPhysics(),
                               shrinkWrap: true,
-                              itemCount: controller.groupDataResponse?.clients?.length ?? 0,
+                              itemCount: controller
+                                      .groupDataResponse?.clients?.length ??
+                                  0,
                               itemBuilder: (context, index) {
-                                final group = controller.groupDataResponse?.clients?[index];
+                                final group = controller
+                                    .groupDataResponse?.clients?[index];
 
                                 if (group?.primaryContact?.isEmpty ?? true) {
                                   return const SizedBox();
@@ -67,7 +71,7 @@ class GroupScreen extends StatelessWidget {
                                       final clientId = group.id?.toString();
                                       final response = await profileRepo
                                           .getProfileUserData();
-                                if (response != null) {
+                                      if (response != null) {
                                         if (clientId != null) {
                                           debugPrint(clientId);
                                           GetStorage().write(
@@ -76,6 +80,9 @@ class GroupScreen extends StatelessWidget {
                                           GetStorage().write(
                                               LocalStorageKeyStrings.clientName,
                                               orgnDetails.orgnName);
+                                          GetStorage().write(
+                                              LocalStorageKeyStrings.isLogin,
+                                              true);
                                           LocalStorageKeyStrings
                                               .appNavKey.currentContext
                                               ?.go(AppRouter.dashboardScreen);

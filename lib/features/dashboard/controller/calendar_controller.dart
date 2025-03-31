@@ -29,7 +29,7 @@ class CalendarController extends GetxController {
 
   // For attendance data
   AttendenaceResponseModel? _attendenaceResponseData;
-  AttendenaceResponseModel? get leaveRequestResponse =>
+  AttendenaceResponseModel? get attendanceResponse =>
       _attendenaceResponseData;
   List<dynamic> attendances = [];
 
