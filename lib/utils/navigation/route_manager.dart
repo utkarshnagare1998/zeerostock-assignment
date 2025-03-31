@@ -139,7 +139,7 @@ class AppRouter {
           Get.lazyPut<GroupController>(
             () => GroupController(),
           );
-          return hcCustomTransitionPage(const GroupScreen());
+          return hcCustomTransitionPage( GroupScreen());
         },
       ),
       GoRoute(
