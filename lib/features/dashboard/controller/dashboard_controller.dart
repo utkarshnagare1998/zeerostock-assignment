@@ -15,6 +15,7 @@ class DashboardController extends GetxController {
   // Widget rebuild keys
   final String dashboardUiChangeKey = "leaveUi";
   final String calendarShimmerKey = 'calendarShimmerKey';
+  final GetStorage storage = GetStorage();
 
   DateTime selectedDate = DateTime.now();
   bool isActive = false;
@@ -29,6 +30,8 @@ class DashboardController extends GetxController {
 
   @override
   void onInit() {
+    isPunchIn = storage.read(isPunchInKey) ?? false;
+    isOnBreak = storage.read(isOnBreakKey) ?? false;
     super.onInit();
     Timer(const Duration(seconds: 2), () {
       isLoading = false;
@@ -62,21 +65,29 @@ class DashboardController extends GetxController {
   /// Punch In, Break, and Punch Out
   /// -------------------------------
   static const String punchInKey = "punchInKey";
+  static const String isPunchInKey = "isPunchIn"; // Key for local storage
+  static const String isOnBreakKey = "isOnBreak";
+
   bool isPunchIn = false;
   bool isOnBreak = false;
 
   void punchIn() {
+    storage.write(isPunchInKey, true);
     isPunchIn = true;
+    storage.write(isOnBreakKey, false);
     isOnBreak = false;
     update([punchInKey]);
   }
 
   void toggleBreak() {
     isOnBreak = !isOnBreak;
+    storage.write(isOnBreakKey, isOnBreak);
     update([punchInKey]);
   }
 
   void punchOut() {
+    storage.write(isOnBreakKey, false);
+    storage.write(isPunchInKey, false);
     isPunchIn = false;
     isOnBreak = false;
     update([punchInKey]);
