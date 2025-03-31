@@ -71,6 +71,7 @@ class LeaveRequestContainerWidget extends StatelessWidget {
                   ),
                 ],
               ),
+              10.width,
               Column(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -106,15 +107,12 @@ class LeaveRequestContainerWidget extends StatelessWidget {
               ),
               10.width,
               if (showApprovalButtons)
-                Expanded(
-                  flex: 2,
-                  child: Column(
-                    children: [
-                      _actionButton("Reject", AppColors.buttonBackgroundColor, AppColors.redColorDark, onReject,),
-                      10.height,
-                      _actionButton("Approve", AppColors.buttonBackgroundColor, AppColors.parentBgColor,onApprove),
-                    ],
-                  ),
+                Column(crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    _actionButton("Reject", AppColors.buttonBackgroundColor, AppColors.redColorDark, onReject,context),
+                    10.height,
+                    _actionButton("Approve", AppColors.buttonBackgroundColor, AppColors.parentBgColor,onApprove,context),
+                  ],
                 )
               else
                 Column(
@@ -152,9 +150,9 @@ class LeaveRequestContainerWidget extends StatelessWidget {
     );
   }
 
-  Widget _actionButton(String text, Color color,Color buttonTextColor, VoidCallback? onPressed) {
+  Widget _actionButton(String text, Color color,Color buttonTextColor, VoidCallback? onPressed, BuildContext context) {
     return SizedBox(
-   
+      width: MediaQuery.of(context).size.width * 0.3,
       child: ElevatedButton(
         onPressed: onPressed,
         style: ElevatedButton.styleFrom(

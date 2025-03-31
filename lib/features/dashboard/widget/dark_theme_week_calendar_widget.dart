@@ -147,16 +147,19 @@ class DarkThemeWeekCalendarWidget extends StatelessWidget {
                 } else {
                   switch (attendanceStatus) {
                     case "present":
-                      textColor = AppColors.parentBgColor; // Green for present
+                      textColor = AppColors.parentBgColor;
                       break;
                     case "absent":
-                      textColor = AppColors.redColorDark; // Red for absent
+                      textColor = AppColors.redColorDark;
                       break;
                     case "leave":
-                      textColor = AppColors.leavesColor; // Yellow for leave
+                      textColor = AppColors.yellowColor;
+                      break;
+                    case "pending":
+                      textColor = AppColors.pendingColor;
                       break;
                     default:
-                      textColor = Colors.white; // Default color
+                      textColor = Colors.white;
                   }
                 }
 

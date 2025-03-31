@@ -1,4 +1,4 @@
-import 'package:get/state_manager.dart';
+import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
 import 'dart:async';
 
@@ -6,6 +6,7 @@ import '../../../utils/constants/local_storage_key_strings.dart';
 import '../../../utils/networks/toast_services/toast_services.dart';
 import '../../../utils/widgets/loader/show_loading_dialog.dart';
 import '../repo/dashboard_repo.dart';
+import 'calendar_controller.dart';
 
 class DashboardController extends GetxController {
   final DashboardRepo dashboardRepo = DashboardRepo();
@@ -13,6 +14,8 @@ class DashboardController extends GetxController {
   // widget rebuild key
   final String dashboardUiChangeKey = "leaveUi";
   final String calendarShimmerKey = 'calendarShimmerKey';
+
+  final CalendarController calendarController=Get.find<CalendarController>();
 
   DateTime selectedDate = DateTime.now();
   bool isActive = false;
@@ -67,6 +70,7 @@ class DashboardController extends GetxController {
       final response = await dashboardRepo.puntchInOut(data: data);
       if (response['success'] == true) {
         ToastServices.success("Success", response['message'].toString());
+        await calendarController.getAttendanceData();
       } else {
         ToastServices.error("Error", response['message'].toString());
       }

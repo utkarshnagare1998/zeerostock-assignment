@@ -53,7 +53,12 @@ class LeaveDashboardWidget extends StatelessWidget {
               }
               final leaveConfigs = controller.leaveDataResponse?.leaveConfigs;
               if (leaveConfigs == null || leaveConfigs.isEmpty) {
-                return const Center(child: Text("No Leave Available"));
+                return Center(
+                    child: Text(
+                  "No Leave Type Available",
+                  style:
+                      AppTextStyle.largeHeader.copyWith(color: AppColors.white),
+                ));
               }
               return ListView.builder(
                 padding: EdgeInsets.zero,
@@ -77,67 +82,67 @@ class LeaveDashboardWidget extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 20),
-        Text(
-          AppStrings.leaveHistoryText,
-          style: AppTextStyle.mediumNormalText.copyWith(
-            color: AppColors.white,
-            fontSize: 15,
-            fontWeight: FontWeight.bold,
-          ),
-        ),
-        const SizedBox(height: 10),
-        const Divider(color: AppColors.textGreyColor),
-        const SizedBox(height: 10),
-        SizedBox(
-          height: 300,
-          child: GetBuilder<LeaveController>(
-              id: LeaveController.leaveRequestWidgetKey,
-              builder: (controller) {
-                if (controller.isLoading) {
-                  return const Center(child: CircularProgressIndicator());
-                }
-                final leaveRequest =
-                    controller.leaveRequestResponse?.leaveRequests;
-                if (leaveRequest == null || leaveRequest.isEmpty) {
-                  return const Center(child: Text("No Leave Available"));
-                }
-                return ListView.builder(
-                  shrinkWrap: true,
-                  padding: EdgeInsets.zero,
-                  physics: const BouncingScrollPhysics(),
-                  itemCount: leaveRequest.length,
-                  itemBuilder: (context, index) {
-                    String formattedDateFrom = leaveRequest[index].dateFrom !=
-                            null
-                        ? "${leaveRequest[index].dateFrom!.year}-${leaveRequest[index].dateFrom!.month.toString().padLeft(2, '0')}-${leaveRequest[index].dateFrom!.day.toString().padLeft(2, '0')}"
-                        : "";
-                    String formattedDateTo = leaveRequest[index].dateTo != null
-                        ? "${leaveRequest[index].dateTo!.year}-${leaveRequest[index].dateTo!.month.toString().padLeft(2, '0')}-${leaveRequest[index].dateTo!.day.toString().padLeft(2, '0')}"
-                        : "";
 
-                    return CustomLeaveHistoryCardWidget(
-                        title: leaveRequest[index].leaveType.toString() ?? "",
-                        days: leaveRequest[index].noOfDays.toString() ?? "",
-                        dateRange: "$formattedDateFrom, $formattedDateTo",
-                        status: leaveRequest[index].status.toString() ?? "");
-                  },
-                );
-              }),
-        ),
-        const SizedBox(height: 20),
         Row(
-          mainAxisAlignment: MainAxisAlignment.end,
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
+            Text(
+              AppStrings.leaveHistoryText,
+              style: AppTextStyle.mediumNormalText.copyWith(
+                color: AppColors.white,
+                fontSize: 15,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
             PrimaryElevatedButton(
               label: ButtonStrings.applyLeaveText,
               onPressed: () =>
                   GoRouter.of(context).push(AppRouter.leaveApplyScreen),
-              buttonColor: AppColors.parentBgColor,
+              buttonColor: AppColors.bottomBarBackColor,
               showIcon: true,
               iconPath: AppImages.coreArrowRight,
             ),
           ],
         ),
+        const SizedBox(height: 10),
+        const Divider(color: AppColors.textGreyColor),
+        const SizedBox(height: 10),
+        GetBuilder<LeaveController>(
+            id: LeaveController.leaveRequestWidgetKey,
+            builder: (controller) {
+              if (controller.isLoading) {
+                return const Center(child: CircularProgressIndicator());
+              }
+              final leaveRequest =
+                  controller.leaveRequestResponse?.leaveRequests;
+              if (leaveRequest == null || leaveRequest.isEmpty) {
+                return Center(
+                    child: Text("No Leave Request Available",
+                        style: AppTextStyle.largeHeader
+                            .copyWith(color: AppColors.white)));
+              }
+              return ListView.builder(
+                shrinkWrap: true,
+                padding: EdgeInsets.zero,
+                physics: const BouncingScrollPhysics(),
+                itemCount: leaveRequest.length,
+                itemBuilder: (context, index) {
+                  String formattedDateFrom = leaveRequest[index].dateFrom !=
+                          null
+                      ? "${leaveRequest[index].dateFrom!.year}-${leaveRequest[index].dateFrom!.month.toString().padLeft(2, '0')}-${leaveRequest[index].dateFrom!.day.toString().padLeft(2, '0')}"
+                      : "";
+                  String formattedDateTo = leaveRequest[index].dateTo != null
+                      ? "${leaveRequest[index].dateTo!.year}-${leaveRequest[index].dateTo!.month.toString().padLeft(2, '0')}-${leaveRequest[index].dateTo!.day.toString().padLeft(2, '0')}"
+                      : "";
+
+                  return CustomLeaveHistoryCardWidget(
+                      title: leaveRequest[index].leaveType.toString() ?? "",
+                      days: leaveRequest[index].noOfDays.toString() ?? "",
+                      dateRange: "$formattedDateFrom, $formattedDateTo",
+                      status: leaveRequest[index].status.toString() ?? "");
+                },
+              );
+            }),
       ],
     );
   }

@@ -58,21 +58,37 @@ class DashboardScreen extends StatelessWidget {
                                         totalTime: "08:00 Hour",
                                         historyLogs: [
                                           HistoryLogModel(
-                                            buttonText: "In",
-                                            location: "Paregaon Office",
-                                            time: "10:30 AM",
-                                            buttonColor:
-                                                AppColors.parentBgColor,
-                                            onTap: () {},
-                                          ),
+                                              buttonText: "In",
+                                              location: "Paregaon Office",
+                                              time: calendarController
+                                                      .selectedDateAttendance
+                                                      ?.inTime
+                                                      ?.toString() ??
+                                                  "N/A",
+                                              buttonColor:
+                                                  AppColors.parentBgColor,
+                                              onTap: () {},
+                                              status: calendarController
+                                                      .selectedDateAttendance
+                                                      ?.status
+                                                      ?.toString() ??
+                                                  ""),
                                           HistoryLogModel(
-                                            buttonText: "Out",
-                                            location: "Paregaon Office",
-                                            time: "06:00 PM",
-                                            buttonColor:
-                                                AppColors.outButtonColor,
-                                            onTap: () {},
-                                          ),
+                                              buttonText: "Out",
+                                              location: "Paregaon Office",
+                                              time: calendarController
+                                                      .selectedDateAttendance
+                                                      ?.outTime
+                                                      ?.toString() ??
+                                                  "N/A",
+                                              buttonColor:
+                                                  AppColors.outButtonColor,
+                                              onTap: () {},
+                                              status: calendarController
+                                                      .selectedDateAttendance
+                                                      ?.status
+                                                      ?.toString() ??
+                                                  ""),
                                         ],
                                       )
                                     : const AttendaceDashboardWidget(),

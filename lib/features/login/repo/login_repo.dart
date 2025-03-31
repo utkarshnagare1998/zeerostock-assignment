@@ -45,9 +45,11 @@ class LoginRepo {
     if (response != null && response.containsKey('user')) {
       GetStorage().write(LocalStorageKeyStrings.loggedInUserId, response['user']['id']); 
       final userName = response['user']['first_name'] + " " + response['user']['last_name'];
-      GetStorage().write(LocalStorageKeyStrings.userName, userName);
-      GetStorage().write(LocalStorageKeyStrings.accessToken, response['access_token']);
+      await GetStorage().write(LocalStorageKeyStrings.userName, userName);
+      await  GetStorage().write(LocalStorageKeyStrings.accessToken, response['access_token']);
       log("Verify Email And Password Response: $response");
+            // Update the Dio service with the new token
+      _service.updateAuthToken(response['access_token']);
       return true;
     } else {
       throw Exception("Invalid response from server");

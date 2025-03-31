@@ -37,7 +37,7 @@ class CalendarController extends GetxController {
     focusedDate = now;
     pageController = PageController(initialPage: 0);
     _generateVisibleDates();
-    getAllLeaveRequest();
+    getAttendanceData();
   }
 
   @override
@@ -248,7 +248,7 @@ class CalendarController extends GetxController {
   final DashboardRepo dashboardRepo = DashboardRepo();
 
 // Function to fetch attendance data with the exact URL format
-  Future<void> getAllLeaveRequest() async {
+  Future<void> getAttendanceData() async {
     try {
       String? clientId =
           GetStorage().read(LocalStorageKeyStrings.clientId.toString());

@@ -86,6 +86,7 @@ class AppStrings {
   static const String emailRequired = 'Email is required';
   static const String validEmailRequired = 'Please enter a valid email address';
   static const String visitorEntryTitle = "Visitor's Entry Screen";
+  static const String taskEntryTitle = "Task's Entry Screen";
   static const String retakeText = "Retake";
   static const String designationText = 'Type Designation';
   static const String reasonText = 'Reason for Visit';

@@ -37,7 +37,7 @@ class LeaveRepo {
       {required Map<String, dynamic> data}) async {
     try {
       LeaveRequestResponseModel? leaveResponseData;
-      final response = await _service.getRequest(EndPoint.leaveRequestUrl,
+      final response = await _service.getRequest(EndPoint.leaveUrl,
           queryParameters: data,);
       leaveResponseData = LeaveRequestResponseModel.fromJson(response);
       return leaveResponseData;
@@ -50,7 +50,7 @@ class LeaveRepo {
   Future applyLeave({required Map<String, dynamic> data}) async {
     try {
       final response =
-          await _service.postRequest(EndPoint.leaveApplyUrl, body: data);
+          await _service.postRequest(EndPoint.leaveUrl, body: data);
       log("Verify OTP Response: $response");
       return response;
     } catch (e) {

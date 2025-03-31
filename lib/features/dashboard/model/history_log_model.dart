@@ -7,6 +7,7 @@ class HistoryLogModel {
   final String time;
   final Color buttonColor;
   final VoidCallback onTap;
+  final String status;
 
   HistoryLogModel({
     required this.buttonText,
@@ -14,5 +15,6 @@ class HistoryLogModel {
     required this.time,
     required this.buttonColor,
     required this.onTap,
+    required this.status
   });
 }

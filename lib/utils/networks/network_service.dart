@@ -18,6 +18,12 @@ class NetworkService {
   final String _platform = kIsWeb ? "web" : (Platform.isAndroid ? 'Android' : 'IOS');
   final String _baseUrl =  EndPoint.appBaseUrl;
 
+
+  void updateAuthToken(String token) {
+    // Update authorization header with new token
+    _dio.options.headers[HttpHeaders.authorizationHeader] = 'Bearer $token';
+  }
+  
   BaseOptions _getOptions() => BaseOptions(
         headers: _getHeaders(),
         connectTimeout: const Duration(seconds: 60),
