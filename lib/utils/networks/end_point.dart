@@ -13,10 +13,11 @@ class EndPoint {
   static const String getUserInfo = '/auth/v1/api/user';
   static const String refreshTokenUrl = '/auth/v1/api/user/refresh-token';
   static const String applyShift = 'teai/shift';
-  static const String acceptRejectShift = 'teai/shift';
+  static const String acceptRejectShift = 'teai/shift'; 
   static const String leaveMasterUrl = '/auth/api/leave-config';
   static const String attendanceGetUrl='/auth/api/attendance';
   static const String leaveRequestUrl='/auth/api/leave-management';
   static const String taskDetailsUrl='/auth/api/task';
   static const String getManagerResponseUrl ='/auth/api/users/client/';
+  static const String profileUserUrl ='/auth/api/users/';
 }
