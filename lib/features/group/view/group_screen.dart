@@ -32,6 +32,7 @@ class GroupScreen extends StatelessWidget {
               ),
               Expanded(
                 child: Padding(
+                  
                   padding: const EdgeInsets.all(20.0),
                   child: GetBuilder<GroupController>(
                     id: GroupController.groupDataWidgetKey,
