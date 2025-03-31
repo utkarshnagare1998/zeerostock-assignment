@@ -10,12 +10,11 @@ import 'calendar_controller.dart';
 
 class DashboardController extends GetxController {
   final DashboardRepo dashboardRepo = DashboardRepo();
+  final CalendarController calendarController = Get.find<CalendarController>();
 
-  // widget rebuild key
+  // Widget rebuild keys
   final String dashboardUiChangeKey = "leaveUi";
   final String calendarShimmerKey = 'calendarShimmerKey';
-
-  final CalendarController calendarController=Get.find<CalendarController>();
 
   DateTime selectedDate = DateTime.now();
   bool isActive = false;
@@ -37,6 +36,9 @@ class DashboardController extends GetxController {
     });
   }
 
+  /// -------------------------------
+  /// Date & Attendance UI Management
+  /// -------------------------------
   void updateDate(DateTime newDate) {
     selectedDate = DateTime(newDate.year, newDate.month, 1);
     update([calendarShimmerKey]);
@@ -56,18 +58,48 @@ class DashboardController extends GetxController {
     });
   }
 
+  /// -------------------------------
+  /// Punch In, Break, and Punch Out
+  /// -------------------------------
+  static const String punchInKey = "punchInKey";
+  bool isPunchIn = false;
+  bool isOnBreak = false;
+
+  void punchIn() {
+    isPunchIn = true;
+    isOnBreak = false;
+    update([punchInKey]);
+  }
+
+  void toggleBreak() {
+    isOnBreak = !isOnBreak;
+    update([punchInKey]);
+  }
+
+  void punchOut() {
+    isPunchIn = false;
+    isOnBreak = false;
+    update([punchInKey]);
+  }
+
+  /// -------------------------------
+  /// Punch In/Out API Call
+  /// -------------------------------
   void puntchInOut(String mode, String action) async {
     try {
       final now = DateTime.now();
       final formattedTime =
           "${now.hour.toString().padLeft(2, '0')}:${now.minute.toString().padLeft(2, '0')}";
+
       Map<String, dynamic> data = {
-        mode.toString(): formattedTime,
+        mode: formattedTime,
         "client_id": GetStorage().read(LocalStorageKeyStrings.clientId),
-        "action": action.toString()
+        "action": action,
       };
+
       showLoadingDialog();
       final response = await dashboardRepo.puntchInOut(data: data);
+
       if (response['success'] == true) {
         ToastServices.success("Success", response['message'].toString());
         await calendarController.getAttendanceData();
@@ -75,7 +107,7 @@ class DashboardController extends GetxController {
         ToastServices.error("Error", response['message'].toString());
       }
     } catch (e) {
-      return ToastServices.error("Error", e.toString());
+      ToastServices.error("Error", e.toString());
     } finally {
       hideLoadingDialog();
     }
