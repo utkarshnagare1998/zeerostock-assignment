@@ -1,12 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:get/get.dart';
-import 'package:go_router/go_router.dart';
 import 'package:office_book_app/utils/extension/sized_box_extension.dart';
 import 'package:office_book_app/utils/widgets/background_profile_widget.dart';
 import '../../../utils/constants/app_colors.dart';
 import '../../../utils/constants/app_images.dart';
-import '../../../utils/constants/local_storage_key_strings.dart';
 import '../../../utils/themes/app_text_style.dart';
 import '../controller/profile_controller.dart';
 import '../widgets/imformation_container_widget.dart';
@@ -17,11 +15,13 @@ class ProfileScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return GetBuilder<ProfileController>(
-      init: ProfileController(),
+      id: ProfileController.profileUserDataWidgetKey,
       builder: (controller) {
+        final profileData = controller.profileUserDataResponse;
         return Scaffold(
           body: BackgroundProfileWidget(
-            backgroundImageUrl: controller.profileImage.value?.path ??
+            backgroundImageUrl: profileData
+                    ?.officialInformation?.first.officialEmail ??
                 "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSAzBE_P3rPclK8gJnC-y1Mq7kNOvyL8yUHlg&s",
             headerWidget: Padding(
               padding: const EdgeInsets.all(20.0),
@@ -29,17 +29,12 @@ class ProfileScreen extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   InkWell(
-                    onTap: () {
-                      LocalStorageKeyStrings.appNavKey.currentContext?.pop();
-                    },
-                    child: SizedBox(
-                        width: 20,
-                        height: 20,
-                        child: SvgPicture.asset(
-                          AppImages.backArrowIosIcon,
-                          height: 10,
-                          width: 10,
-                        )),
+                    onTap: () => Get.back(),
+                    child: SvgPicture.asset(
+                      AppImages.backArrowIosIcon,
+                      height: 20,
+                      width: 20,
+                    ),
                   ),
                   InkWell(
                     onTap: () => controller.showImagePickerDialog(context),
@@ -48,54 +43,88 @@ class ProfileScreen extends StatelessWidget {
                 ],
               ),
             ),
-            bodyWidget: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Expanded(
-                  child: SingleChildScrollView(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Center(
+            bodyWidget: profileData == null
+                ? Column(
+                    children: [
+                      100.height,
+                      30.height,
+                      const Icon(
+                        size: 60,
+                        Icons.history_outlined,
+                        color: AppColors.textGreyColor,
+                      ),
+                      10.height,
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Text("No Profile Data Available",
+                              style: AppTextStyle.mediumNormalText.copyWith(
+                                  color: AppColors.textGreyColor,
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.w500)),
+                        ],
+                      ),
+                    ],
+                  )
+                : Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Expanded(
+                        child: SingleChildScrollView(
                           child: Column(
                             children: [
-                              Text(
-                                "Seema Karkera",
-                                style: AppTextStyle.veryLargeHeader.copyWith(
-                                  color: AppColors.white,
-                                  fontSize: 25,
-                                  fontWeight: FontWeight.bold,
+                              Center(
+                                child: Column(
+                                  children: [
+                                    Text(
+                                      "${profileData.firstName ?? ''} ${profileData.lastName ?? ''}",
+                                      style:
+                                          AppTextStyle.veryLargeHeader.copyWith(
+                                        color: AppColors.white,
+                                        fontSize: 25,
+                                        fontWeight: FontWeight.bold,
+                                      ),
+                                    ),
+                                    Text(
+                                      profileData.officialInformation?.first
+                                              .role ??
+                                          'Unknown',
+                                      style: AppTextStyle.mediumHeader.copyWith(
+                                        color: AppColors.white,
+                                      ),
+                                    ),
+                                    const Divider(),
+                                  ],
                                 ),
                               ),
-                              Text(
-                                "Manager",
-                                style: AppTextStyle.veryLargeHeader.copyWith(
-                                  color: AppColors.white,
-                                  fontSize: 16,
-                                ),
+                              InformationContainerWidget(
+                                phonenumbervalue: profileData.phone ?? 'N/A',
+                                datebirthvalue:
+                                    profileData.createdAt?.toString() ?? 'N/A',
+                                emailvalue: profileData.email ?? 'N/A',
+                                locationvalue: 'Paregaon LIVE',
+                                deptvalue: profileData.officialInformation
+                                        ?.first.department ??
+                                    'N/A',
+                                managervalue: profileData.officialInformation
+                                        ?.first.searchManager ??
+                                    'N/A',
+                                joiningDatevalue: profileData
+                                        .customFields?.first.joiningDate
+                                        ?.toString() ??
+                                    'N/A',
+                                empIdvalue: profileData.officialInformation
+                                        ?.first.employeeId ??
+                                    'N/A',
+                                statusLabel: profileData.status ?? 'N/A',
                               ),
-                              const Divider(),
+                              10.height,
                             ],
                           ),
                         ),
-                        const InformationContainerWidget(
-                          phonenumbervalue: "98765424567",
-                          datebirthvalue: "11 Sept, 1939",
-                          emailvalue: "seema.karke@gmail.com",
-                          locationvalue: "Paregaon LIVE",
-                          deptvalue: "Information Tech",
-                          managervalue: "Raosaheb Ghuge",
-                          joiningDatevalue: "11 August, 2024",
-                          empIdvalue: "EMP-2356",
-                          statusLabel: "Active",
-                        ),
-                        10.height,
-                      ],
-                    ),
+                      ),
+                    ],
                   ),
-                ),
-              ],
-            ),
           ),
         );
       },
