@@ -24,7 +24,7 @@ class AttendaceDashboardWidget extends StatelessWidget {
     final CalendarController calendarController =
         Get.find<CalendarController>();
     // Ensure attendance data is loaded
-      calendarController.getAttendanceData();
+    calendarController.getAttendanceData();
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -134,18 +134,39 @@ class AttendaceDashboardWidget extends StatelessWidget {
               id: DashboardController.punchInKey,
               builder: (controller) {
                 return PrimaryElevatedButton(
+                  buttonColor: AppColors.parentBgColor,
                   label: controller.isPunchIn
                       ? (controller.isOnBreak ? "Resume" : "Break")
                       : AppStrings.inOfficeText,
-                  onPressed: () {
-                    if (dashboardController.isPunchIn) {
-                      dashboardController.toggleBreak();
+                  onPressed: () async {
+                    if (controller.isPunchIn) {
+                      if (controller.isOnBreak) {
+                        await controller
+                            .puntchInOut("resume_time", "resume")
+                            .then((success) {
+                          if (success) {
+                            controller.toggleBreak();
+                          }
+                        });
+                      } else {
+                        await controller
+                            .puntchInOut("break_time", "break")
+                            .then((success) {
+                          if (success) {
+                            controller.toggleBreak();
+                          }
+                        });
+                      }
                     } else {
-                      dashboardController.punchIn();
-                      dashboardController.puntchInOut("in_time", "punch_in");
+                      await controller
+                          .puntchInOut("in_time", "punch_in")
+                          .then((success) {
+                        if (success) {
+                          controller.punchIn();
+                        }
+                      });
                     }
                   },
-                  buttonColor: AppColors.parentBgColor,
                 );
               },
             ),

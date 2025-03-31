@@ -96,7 +96,7 @@ class DashboardController extends GetxController {
   /// -------------------------------
   /// Punch In/Out API Call
   /// -------------------------------
-  void puntchInOut(String mode, String action) async {
+  Future<bool> puntchInOut(String mode, String action) async {
     try {
       final now = DateTime.now();
       final formattedTime =
@@ -110,15 +110,17 @@ class DashboardController extends GetxController {
 
       showLoadingDialog();
       final response = await dashboardRepo.puntchInOut(data: data);
-
       if (response['success'] == true) {
         ToastServices.success("Success", response['message'].toString());
         await calendarController.getAttendanceData();
+        return true; // API call succeeded
       } else {
         ToastServices.error("Error", response['message'].toString());
+        return false; // API call failed
       }
     } catch (e) {
       ToastServices.error("Error", e.toString());
+      return false; // API call failed
     } finally {
       hideLoadingDialog();
     }
