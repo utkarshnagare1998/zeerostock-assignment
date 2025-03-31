@@ -9,12 +9,11 @@ import '../../../utils/widgets/loader/show_loading_dialog.dart';
 import '../model/regulation_request_response_model.dart';
 import '../repo/regulation_repo.dart';
 
-class RegulationController  extends GetxController{
-    // widget rebuild key
+class RegulationController extends GetxController {
+  // widget rebuild key
   final regulationRequestShimmerKey = 'leaveRequestShimmerKey';
-    final String regularizationWidgetKey = 'regularizationWidgetKey';
+  final String regularizationWidgetKey = 'regularizationWidgetKey';
 
-  
   bool isLoading = true;
 
   @override
@@ -26,10 +25,12 @@ class RegulationController  extends GetxController{
       update([regulationRequestShimmerKey]);
     });
   }
+
   final RegulationRepo regulationRepo = RegulationRepo();
   RegulationRequestResponseModel? _requestResponseModelData;
 
-  RegulationRequestResponseModel? get regulationResponseData => _requestResponseModelData;
+  RegulationRequestResponseModel? get regulationResponseData =>
+      _requestResponseModelData;
 
   Future getAllRegulizationRequest() async {
     try {
@@ -49,9 +50,9 @@ class RegulationController  extends GetxController{
   }
 
   // Add approve leave functionality
-  Future<void> approveLeave(String? leaveId, String status,
+  Future<void> updateRegulizationRequest(String? regulizationId, String status,
       {String? reason}) async {
-    if (leaveId == null) {
+    if (regulizationId == null) {
       ToastServices.error("Error", "Leave ID is missing");
       return;
     }
@@ -62,11 +63,12 @@ class RegulationController  extends GetxController{
       if (reason != null && reason.isNotEmpty) {
         data["reason"] = reason;
       }
-      final response = await regulationRepo.updateLeaveStatus(
-          data: data, clientId: leaveId.toString());
+      final response = await regulationRepo.updateRegulizationRequest(
+          data: data, regulizationId: regulizationId.toString());
       if (response == true) {
         await getAllRegulizationRequest();
-        ToastServices.success("Success", "Leave request $status successfully");
+        ToastServices.success(
+            "Success", "Regulization request $status successfully");
       } else {
         ToastServices.error("Error", "Failed to $status leave");
       }
@@ -76,8 +78,8 @@ class RegulationController  extends GetxController{
       ToastServices.error(
           "Error", "Something went wrong. Please try again later!");
     } finally {
+      update([regularizationWidgetKey]);
       hideLoadingDialog();
     }
   }
-
 }

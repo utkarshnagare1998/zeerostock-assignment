@@ -28,9 +28,9 @@ class RegulationRepo {
   }
 
   // Add this method to your LeaveRequestRepo class
-Future<bool> updateLeaveStatus({required Map<String, dynamic> data,required String clientId}) async {
+Future<bool> updateRegulizationRequest({required Map<String, dynamic> data,required String regulizationId}) async {
   try {
-    final response = await _service.putRequest("${EndPoint.leaveApproveRejectUrl}/$clientId",body: data);
+    final response = await _service.putRequest("${EndPoint.regulizationApproveRejectUrl}$regulizationId",body: data);
     return true;
   } catch (e) {
     return false;

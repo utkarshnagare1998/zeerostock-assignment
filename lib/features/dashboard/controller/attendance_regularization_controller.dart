@@ -160,13 +160,10 @@ class AttendanceRegularizationController extends GetxController {
       "approver_by": [
         GetStorage().read(LocalStorageKeyStrings.searchManager).toString(),
       ],
-      "created_by":
-          GetStorage().read(LocalStorageKeyStrings.loggedInUserId).toString(),
       "in_time": formatTimeOfDay(startTime),
       "out_time": formatTimeOfDay(endTime),
       "date": formattedDate,
       "reason": reasonController.text.trim(),
-      "status": "pending"
     };
     showLoadingDialog();
     try {

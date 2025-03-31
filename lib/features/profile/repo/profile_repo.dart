@@ -1,5 +1,3 @@
-import 'dart:convert';
-
 import 'package:get_storage/get_storage.dart';
 import 'package:office_book_app/utils/constants/local_storage_key_strings.dart';
 
@@ -45,18 +43,16 @@ class ProfileRepo {
               }
             }
           }
-          // Store the list as a JSON string
-          GetStorage().write(LocalStorageKeyStrings.searchManager,
-              json.encode(searchManagerList));
-          print("Stored search_manager list: $searchManagerList");
+          // Store directly as comma-separated string, without JSON encoding
+          String searchManagerString = searchManagerList.join(',');
+          GetStorage().write(LocalStorageKeyStrings.searchManager, searchManagerString);
+          print("Stored search_manager list: $searchManagerString");
         }
       }
-      GetStorage().read(
-        LocalStorageKeyStrings.searchManager,
-      );
+      
       return ProfileUserModel.fromJson(response);
     } catch (e) {
-      print("Error fetching profile data: \$e");
+      print("Error fetching profile data: $e");
       return null;
     }
   }

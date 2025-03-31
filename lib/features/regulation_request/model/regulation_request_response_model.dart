@@ -2,16 +2,16 @@
 class RegulationRequestResponseModel {
     bool? success;
     String? message;
-    List<LeaveRequest>? leaveRequests;
-    int? totalLeaveRequests;
+    List<RegularizationRequest>? regularizationRequest;
+    int? totalRegularizationRequest;
     int? totalPages;
     int? currentPage;
 
     RegulationRequestResponseModel({
         this.success,
         this.message,
-        this.leaveRequests,
-        this.totalLeaveRequests,
+        this.regularizationRequest,
+        this.totalRegularizationRequest,
         this.totalPages,
         this.currentPage,
     });
@@ -19,8 +19,8 @@ class RegulationRequestResponseModel {
     factory RegulationRequestResponseModel.fromJson(Map<String, dynamic> json) => RegulationRequestResponseModel(
         success: json["success"],
         message: json["message"],
-        leaveRequests: json["leaveRequests"] == null ? [] : List<LeaveRequest>.from(json["leaveRequests"]!.map((x) => LeaveRequest.fromJson(x))),
-        totalLeaveRequests: json["totalLeaveRequests"],
+        regularizationRequest: json["regularizationRequest"] == null ? [] : List<RegularizationRequest>.from(json["regularizationRequest"]!.map((x) => RegularizationRequest.fromJson(x))),
+        totalRegularizationRequest: json["totalRegularizationRequest"],
         totalPages: json["totalPages"],
         currentPage: json["currentPage"],
     );
@@ -28,113 +28,65 @@ class RegulationRequestResponseModel {
     Map<String, dynamic> toJson() => {
         "success": success,
         "message": message,
-        "leaveRequests": leaveRequests == null ? [] : List<dynamic>.from(leaveRequests!.map((x) => x.toJson())),
-        "totalLeaveRequests": totalLeaveRequests,
+        "regularizationRequest": regularizationRequest == null ? [] : List<dynamic>.from(regularizationRequest!.map((x) => x.toJson())),
+        "totalRegularizationRequest": totalRegularizationRequest,
         "totalPages": totalPages,
         "currentPage": currentPage,
     };
 }
 
-class LeaveRequest {
+class RegularizationRequest {
     String? id;
-    String? leaveType;
-    DateTime? dateFrom;
-    DateTime? dateTo;
-    String? leaveReason;
-    List<String>? searchApproverArray;
-    String? status;
     String? clientId;
-    String? userId;
-    int? noOfDays;
+    List<String>? approverBy;
     String? createdBy;
+    DateTime? inTime;
+    DateTime? outTime;
+    DateTime? date;
+    String? reason;
+    String? status;
     DateTime? createdAt;
     DateTime? updatedAt;
-    User? user;
 
-    LeaveRequest({
+    RegularizationRequest({
         this.id,
-        this.leaveType,
-        this.dateFrom,
-        this.dateTo,
-        this.leaveReason,
-        this.searchApproverArray,
-        this.status,
         this.clientId,
-        this.userId,
-        this.noOfDays,
+        this.approverBy,
         this.createdBy,
+        this.inTime,
+        this.outTime,
+        this.date,
+        this.reason,
+        this.status,
         this.createdAt,
         this.updatedAt,
-        this.user,
     });
 
-    factory LeaveRequest.fromJson(Map<String, dynamic> json) => LeaveRequest(
+    factory RegularizationRequest.fromJson(Map<String, dynamic> json) => RegularizationRequest(
         id: json["id"],
-        leaveType: json["leave_type"],
-        dateFrom: json["date_from"] == null ? null : DateTime.parse(json["date_from"]),
-        dateTo: json["date_to"] == null ? null : DateTime.parse(json["date_to"]),
-        leaveReason: json["leave_reason"],
-        searchApproverArray: json["search_approver_array"] == null ? [] : List<String>.from(json["search_approver_array"]!.map((x) => x)),
-        status: json["status"],
         clientId: json["client_id"],
-        userId: json["user_id"],
-        noOfDays: json["no_of_days"],
+        approverBy: json["approver_by"] == null ? [] : List<String>.from(json["approver_by"]!.map((x) => x)),
         createdBy: json["created_by"],
+        inTime: json["in_time"] == null ? null : DateTime.parse(json["in_time"]),
+        outTime: json["out_time"] == null ? null : DateTime.parse(json["out_time"]),
+        date: json["date"] == null ? null : DateTime.parse(json["date"]),
+        reason: json["reason"],
+        status: json["status"],
         createdAt: json["created_at"] == null ? null : DateTime.parse(json["created_at"]),
         updatedAt: json["updated_at"] == null ? null : DateTime.parse(json["updated_at"]),
-        user: json["user"] == null ? null : User.fromJson(json["user"]),
     );
 
     Map<String, dynamic> toJson() => {
         "id": id,
-        "leave_type": leaveType,
-        "date_from": "${dateFrom!.year.toString().padLeft(4, '0')}-${dateFrom!.month.toString().padLeft(2, '0')}-${dateFrom!.day.toString().padLeft(2, '0')}",
-        "date_to": "${dateTo!.year.toString().padLeft(4, '0')}-${dateTo!.month.toString().padLeft(2, '0')}-${dateTo!.day.toString().padLeft(2, '0')}",
-        "leave_reason": leaveReason,
-        "search_approver_array": searchApproverArray == null ? [] : List<dynamic>.from(searchApproverArray!.map((x) => x)),
-        "status": status,
         "client_id": clientId,
-        "user_id": userId,
-        "no_of_days": noOfDays,
+        "approver_by": approverBy == null ? [] : List<dynamic>.from(approverBy!.map((x) => x)),
         "created_by": createdBy,
+        "in_time": inTime?.toIso8601String(),
+        "out_time": outTime?.toIso8601String(),
+        "date": date?.toIso8601String(),
+        "reason": reason,
+        "status": status,
         "created_at": createdAt?.toIso8601String(),
         "updated_at": updatedAt?.toIso8601String(),
-        "user": user?.toJson(),
-    };
-}
-
-class User {
-    String? id;
-    String? firstName;
-    String? middleName;
-    String? lastName;
-    String? email;
-    String? phone;
-
-    User({
-        this.id,
-        this.firstName,
-        this.middleName,
-        this.lastName,
-        this.email,
-        this.phone,
-    });
-
-    factory User.fromJson(Map<String, dynamic> json) => User(
-        id: json["id"],
-        firstName: json["first_name"],
-        middleName: json["middle_name"],
-        lastName: json["last_name"],
-        email: json["email"],
-        phone: json["phone"],
-    );
-
-    Map<String, dynamic> toJson() => {
-        "id": id,
-        "first_name": firstName,
-        "middle_name": middleName,
-        "last_name": lastName,
-        "email": email,
-        "phone": phone,
     };
 }

@@ -22,5 +22,6 @@ class EndPoint {
   static const String getManagerResponseUrl ='/auth/api/users/client/';
   static const String regulizationRequestUrl='/auth/api/regularizations';
   static const String regulizationPendingRequestUrl='/auth/api/regularizations/pending/regularization';
+  static const String regulizationApproveRejectUrl='/auth/api/regularizations/approve/regularization/';
   static const String profileUserUrl ='/auth/api/users/';
 }

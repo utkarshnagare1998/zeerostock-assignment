@@ -99,7 +99,7 @@ class LeaveDashboardWidget extends StatelessWidget {
               label: ButtonStrings.applyLeaveText,
               onPressed: () =>
                   GoRouter.of(context).push(AppRouter.leaveApplyScreen),
-              buttonColor: AppColors.bottomBarBackColor,
+              buttonColor: AppColors.parentBgColor,
               showIcon: true,
               iconPath: AppImages.coreArrowRight,
             ),
