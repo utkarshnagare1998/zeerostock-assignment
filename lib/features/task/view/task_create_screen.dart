@@ -1,9 +1,9 @@
-
-
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:get/get.dart';
+import 'package:office_book_app/features/task/widget/task_custom_dropdown_widget.dart';
 import 'package:office_book_app/utils/extension/sized_box_extension.dart';
+import 'package:office_book_app/utils/widgets/custom_text_fieldform_widget/custom_text_fieldform_widget.dart';
 
 import '../../../utils/constants/app_colors.dart';
 import '../../../utils/constants/app_images.dart';
@@ -12,9 +12,7 @@ import '../../../utils/themes/app_text_style.dart';
 import '../../../utils/widgets/backgourn_image_widget.dart';
 import '../../../utils/widgets/buttons/primary_elevated_button.dart';
 import '../../../utils/widgets/buttons/primary_outlined_button.dart';
-import '../../../utils/widgets/dropdown/title_dropdown_widget.dart';
 import '../../../utils/widgets/hc_normal_appbar_widget.dart';
-import '../../../utils/widgets/text_form_fields/title_text_form_field.dart';
 import '../../dashboard/controller/calendar_controller.dart';
 import '../controller/task_create_controller.dart';
 
@@ -27,7 +25,6 @@ class TaskCreateScreen extends StatelessWidget {
         Get.find<TaskCreateController>();
     final CalendarController calendarController =
         Get.find<CalendarController>();
-    // final Validations validations = Validations();
 
     return Scaffold(
       backgroundColor: AppColors.backgroundColor,
@@ -64,24 +61,20 @@ class TaskCreateScreen extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
+                        // Task type dropdown
                         GetBuilder<TaskCreateController>(
                           id: taskCreateController.taskTypeKey,
                           builder: (controller) {
-                            return TitleDropdownWidget(
+                            return TaskCustomDropdownWidget(
+                              id: taskCreateController.taskTypeKey,
+                              hint: AppStrings.taskTypeText,
                               items: taskCreateController.taskTypeOptions,
-                              selectedValue:
-                                  taskCreateController.taskTypeValue,
-                              hintText: AppStrings.taskTypeText,
-                              hintTextColor: AppColors.greyTextColor,
-                              backgroundColor: AppColors.transparent,
-                              borderColor: AppColors.greyTextColor,
+                              controller: taskCreateController,
                               onChanged: (value) {
-                                taskCreateController
-                                    .selectTaskType(value.toString());
+                                if (value != null) {
+                                  taskCreateController.selectTaskType(value);
+                                }
                               },
-                              dropdownBackgroundColor:
-                                  AppColors.buttonBackgroundColor,
-                              itemTextColor: AppColors.greyTextColor,
                               validator: (value) {
                                 if (value == null || value.isEmpty) {
                                   return 'Please select an option';
@@ -91,62 +84,57 @@ class TaskCreateScreen extends StatelessWidget {
                             );
                           },
                         ),
-                        TitleTextFormField(
-                          controller:
-                              taskCreateController.taskTitleController,
+                        10.height,
+                        
+                        // Task title field
+                        CustomTextField(
                           hintText: AppStrings.titleText,
-                          hintTextColor: AppColors.greyTextColor,
-                          borderColor: AppColors.greyTextColor,
+                          controller: taskCreateController.taskTitleController,
                           validator: (value) {
                             if (value == null || value.isEmpty) {
                               return 'This field is required';
                             }
                             return null;
                           },
+                          autovalidateMode: AutovalidateMode.onUserInteraction,
                         ),
-                        TitleTextFormField(
-                          maxLines: 5,
-                          controller:
-                              taskCreateController.taskDetailsController,
+                        10.height,
+                        
+                        // Task details field
+                        CustomTextField(
                           hintText: AppStrings.taskDetailsText,
-                          hintTextColor: AppColors.greyTextColor,
-                          borderColor: AppColors.greyTextColor,
+                          controller: taskCreateController.taskDetailsController,
+                          // maxLines: 5,
                           validator: (value) {
                             if (value == null || value.isEmpty) {
                               return 'This field is required';
                             }
                             return null;
                           },
+                          autovalidateMode: AutovalidateMode.onUserInteraction,
                         ),
                         20.height,
+                        
                         Text(
                           AppStrings.assignedToText,
                           style: AppTextStyle.largeNormalText.copyWith(
                               color: AppColors.greyTextColor, fontSize: 19),
                         ),
-                  
-                        // search functionality
+                        
+                        // Assigned to dropdown
                         GetBuilder<TaskCreateController>(
                           id: taskCreateController.emailKey,
                           builder: (controller) {
-                            return TitleDropdownWidget(
-                              // items: controller.managerNames,
-                              selectedValue:
-                                  taskCreateController.emailNameValues,
-                              //onChanged: controller.selectManager,
-                  
+                            return TaskCustomDropdownWidget(
+                              id: taskCreateController.emailKey,
+                              hint: AppStrings.parsonNameEmail,
                               items: taskCreateController.emailNameOptions,
+                              controller: taskCreateController,
                               onChanged: (value) {
-                                taskCreateController
-                                    .selectEmailName(value.toString());
+                                if (value != null) {
+                                  taskCreateController.selectEmailName(value);
+                                }
                               },
-                              hintText: AppStrings.parsonNameEmail,
-                              borderColor: AppColors.greyTextColor,
-                              hintTextColor: AppColors.greyTextColor,
-                              backgroundColor: AppColors.transparent,
-                              dropdownBackgroundColor:
-                                  AppColors.buttonBackgroundColor,
-                              itemTextColor: AppColors.greyTextColor,
                               validator: (value) {
                                 if (value == null || value.isEmpty) {
                                   return 'Please select an option';
@@ -156,56 +144,57 @@ class TaskCreateScreen extends StatelessWidget {
                             );
                           },
                         ),
+                        10.height,
+                        
+                        // Due date field
                         GetBuilder<CalendarController>(
                           id: calendarController.calendarWidgetKey,
                           builder: (controller) {
-                            return TitleTextFormField(
-                              showCalenderIcon: true,
+                            return CustomTextField(
                               hintText: AppStrings.dueDate,
-                              borderColor: AppColors.greyTextColor,
-                              hintTextColor: AppColors.greyTextColor,
                               controller: controller.dateController,
-                              suffixIcon: SvgPicture.asset(
-                                AppImages.calender,
-                                color: AppColors.greyTextColor,
-                              ),
-                              onTap: () async {
-                                DateTime? pickedDate = await showDatePicker(
-                                  context: context,
-                                  firstDate: DateTime(2000),
-                                  lastDate: DateTime(2100),
-                                );
-                                if (pickedDate != null) {
-                                  controller.selectDate(pickedDate);
-                                }
-                              },
+                              // suffixIcon: InkWell(
+                              //   onTap: () async {
+                              //     DateTime? pickedDate = await showDatePicker(
+                              //       context: context,
+                              //       firstDate: DateTime(2000),
+                              //       lastDate: DateTime(2100),
+                              //     );
+                              //     if (pickedDate != null) {
+                              //       controller.selectDate(pickedDate);
+                              //     }
+                              //   },
+                              //   child: SvgPicture.asset(
+                              //     AppImages.calender,
+                              //     color: AppColors.greyTextColor,
+                              //   ),
+                              // ),
                               validator: (value) {
                                 if (value == null || value.isEmpty) {
                                   return 'This field is required';
                                 }
                                 return null;
                               },
+                              autovalidateMode: AutovalidateMode.onUserInteraction,
                             );
                           },
                         ),
+                        10.height,
+                        
+                        // Status dropdown
                         GetBuilder<TaskCreateController>(
                           id: taskCreateController.statusKey,
                           builder: (controller) {
-                            return TitleDropdownWidget(
+                            return TaskCustomDropdownWidget(
+                              id: taskCreateController.statusKey,
+                              hint: AppStrings.statusText,
                               items: taskCreateController.statusOptions,
-                              selectedValue:
-                                  taskCreateController.statusValues,
-                              hintText: AppStrings.statusText,
-                              hintTextColor: AppColors.greyTextColor,
-                              backgroundColor: AppColors.transparent,
-                              borderColor: AppColors.greyTextColor,
+                              controller: taskCreateController,
                               onChanged: (value) {
-                                taskCreateController
-                                    .selectStatus(value.toString());
+                                if (value != null) {
+                                  taskCreateController.selectStatus(value);
+                                }
                               },
-                              dropdownBackgroundColor:
-                                  AppColors.buttonBackgroundColor,
-                              itemTextColor: AppColors.greyTextColor,
                               validator: (value) {
                                 if (value == null || value.isEmpty) {
                                   return 'Please select an option';
@@ -215,24 +204,22 @@ class TaskCreateScreen extends StatelessWidget {
                             );
                           },
                         ),
+                        10.height,
+                        
+                        // Project dropdown
                         GetBuilder<TaskCreateController>(
                           id: taskCreateController.projectStateKey,
                           builder: (controller) {
-                            return TitleDropdownWidget(
+                            return TaskCustomDropdownWidget(
+                              id: taskCreateController.projectStateKey,
+                              hint: AppStrings.projectText,
                               items: taskCreateController.projectOptions,
-                              selectedValue:
-                                  taskCreateController.projectValues,
-                              hintText: AppStrings.projectText,
-                              hintTextColor: AppColors.greyTextColor,
-                              backgroundColor: AppColors.transparent,
-                              borderColor: AppColors.greyTextColor,
+                              controller: taskCreateController,
                               onChanged: (value) {
-                                taskCreateController
-                                    .selectProject(value.toString());
+                                if (value != null) {
+                                  taskCreateController.selectProject(value);
+                                }
                               },
-                              dropdownBackgroundColor:
-                                  AppColors.buttonBackgroundColor,
-                              itemTextColor: AppColors.greyTextColor,
                               validator: (value) {
                                 if (value == null || value.isEmpty) {
                                   return 'Please select an option';
@@ -242,25 +229,22 @@ class TaskCreateScreen extends StatelessWidget {
                             );
                           },
                         ),
+                        10.height,
+                        
+                        // Milestone/Sprint dropdown
                         GetBuilder<TaskCreateController>(
                           id: taskCreateController.milestoneSprintKey,
                           builder: (controller) {
-                            return TitleDropdownWidget(
-                              items:
-                                  taskCreateController.milestoneSprintOptions,
-                              selectedValue:
-                                  taskCreateController.milestoneSprintValues,
-                              hintText: AppStrings.milestoneSprintText,
-                              hintTextColor: AppColors.greyTextColor,
-                              backgroundColor: AppColors.transparent,
-                              borderColor: AppColors.greyTextColor,
+                            return TaskCustomDropdownWidget(
+                              id: taskCreateController.milestoneSprintKey,
+                              hint: AppStrings.milestoneSprintText,
+                              items: taskCreateController.milestoneSprintOptions,
+                              controller: taskCreateController,
                               onChanged: (value) {
-                                taskCreateController
-                                    .selectMilestoneSprint(value.toString());
+                                if (value != null) {
+                                  taskCreateController.selectMilestoneSprint(value);
+                                }
                               },
-                              dropdownBackgroundColor:
-                                  AppColors.buttonBackgroundColor,
-                              itemTextColor: AppColors.greyTextColor,
                               validator: (value) {
                                 if (value == null || value.isEmpty) {
                                   return 'Please select an option';
@@ -270,29 +254,22 @@ class TaskCreateScreen extends StatelessWidget {
                             );
                           },
                         ),
-                  
-                        // search functionality
+                        10.height,
+                        
+                        // Parent task dropdown
                         GetBuilder<TaskCreateController>(
                           id: taskCreateController.parentTaskKey,
                           builder: (controller) {
-                            return TitleDropdownWidget(
-                              //items: controller.managerNames,
-                              selectedValue:
-                                  taskCreateController.parentTaskValues,
-                              //onChanged: controller.selectManager,
-                  
+                            return TaskCustomDropdownWidget(
+                              id: taskCreateController.parentTaskKey,
+                              hint: AppStrings.parentTask,
                               items: taskCreateController.parentTaskOptions,
+                              controller: taskCreateController,
                               onChanged: (value) {
-                                taskCreateController
-                                    .selectParetTask(value.toString());
+                                if (value != null) {
+                                  taskCreateController.selectParetTask(value);
+                                }
                               },
-                              hintText: AppStrings.parentTask,
-                              borderColor: AppColors.greyTextColor,
-                              hintTextColor: AppColors.greyTextColor,
-                              backgroundColor: AppColors.transparent,
-                              dropdownBackgroundColor:
-                                  AppColors.buttonBackgroundColor,
-                              itemTextColor: AppColors.greyTextColor,
                               validator: (value) {
                                 if (value == null || value.isEmpty) {
                                   return 'Please select an option';
@@ -302,23 +279,22 @@ class TaskCreateScreen extends StatelessWidget {
                             );
                           },
                         ),
+                        10.height,
+                        
+                        // Tags dropdown
                         GetBuilder<TaskCreateController>(
                           id: taskCreateController.tagsStateKey,
                           builder: (controller) {
-                            return TitleDropdownWidget(
+                            return TaskCustomDropdownWidget(
+                              id: taskCreateController.tagsStateKey,
+                              hint: AppStrings.tagsText,
                               items: taskCreateController.tagsOptions,
-                              selectedValue: taskCreateController.tagsValues,
-                              hintText: AppStrings.tagsText,
-                              hintTextColor: AppColors.greyTextColor,
-                              backgroundColor: AppColors.transparent,
-                              borderColor: AppColors.greyTextColor,
+                              controller: taskCreateController,
                               onChanged: (value) {
-                                taskCreateController
-                                    .selectTags(value.toString());
+                                if (value != null) {
+                                  taskCreateController.selectTags(value);
+                                }
                               },
-                              dropdownBackgroundColor:
-                                  AppColors.buttonBackgroundColor,
-                              itemTextColor: AppColors.greyTextColor,
                               validator: (value) {
                                 if (value == null || value.isEmpty) {
                                   return 'Please select an option';
@@ -329,33 +305,27 @@ class TaskCreateScreen extends StatelessWidget {
                           },
                         ),
                         20.height,
+                        
                         Text(
                           AppStrings.observerText,
                           style: AppTextStyle.largeNormalText.copyWith(
                               color: AppColors.greyTextColor, fontSize: 19),
                         ),
-                  
-                        // search functionality
+                        
+                        // Observer dropdown
                         GetBuilder<TaskCreateController>(
                           id: taskCreateController.nameKey,
                           builder: (controller) {
-                            return TitleDropdownWidget(
-                              // items: controller.managerNames,         // search
-                              selectedValue: taskCreateController.nameValues,
-                              // onChanged: controller.selectManager,    // search
-                  
+                            return TaskCustomDropdownWidget(
+                              id: taskCreateController.nameKey,
+                              hint: AppStrings.parsonNameEmail,
                               items: taskCreateController.nameOptions,
+                              controller: taskCreateController,
                               onChanged: (value) {
-                                taskCreateController
-                                    .selectName(value.toString());
+                                if (value != null) {
+                                  taskCreateController.selectName(value);
+                                }
                               },
-                              hintText: AppStrings.parsonNameEmail,
-                              borderColor: AppColors.greyTextColor,
-                              hintTextColor: AppColors.greyTextColor,
-                              backgroundColor: AppColors.transparent,
-                              dropdownBackgroundColor:
-                                  AppColors.buttonBackgroundColor,
-                              itemTextColor: AppColors.greyTextColor,
                               validator: (value) {
                                 if (value == null || value.isEmpty) {
                                   return 'Please select an option';
