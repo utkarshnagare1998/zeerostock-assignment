@@ -24,21 +24,27 @@ class LeaveRepo {
       {required Map<String, dynamic> data}) async {
     try {
       LeaveMasterResponseModel? leaveResponseData;
-      final response = await _service.getRequest(EndPoint.leaveMasterUrl,
-          queryParameters: data,);
+
+      final response = await _service.getRequest(
+        EndPoint.leaveMasterUrl,
+        queryParameters: data,
+      );
       leaveResponseData = LeaveMasterResponseModel.fromJson(response);
       return leaveResponseData;
     } catch (e) {
       return null;
     }
   }
+
   /// get leave master data
   Future<LeaveRequestResponseModel?> getLeaveRequest(
       {required Map<String, dynamic> data}) async {
     try {
       LeaveRequestResponseModel? leaveResponseData;
-      final response = await _service.getRequest(EndPoint.leaveUrl,
-          queryParameters: data,);
+      final response = await _service.getRequest(
+        EndPoint.leaveUrl,
+        queryParameters: data,
+      );
       leaveResponseData = LeaveRequestResponseModel.fromJson(response);
       return leaveResponseData;
     } catch (e) {
@@ -58,14 +64,16 @@ class LeaveRepo {
       throw (e.toString());
     }
   }
-    /// get manager master data
-  Future<GetManagerResponseModel?> getManagerResponse(
-      ) async {
+
+  /// get manager master data
+  Future<GetManagerResponseModel?> getManagerResponse() async {
     try {
-          String? clientId = GetStorage().read(LocalStorageKeyStrings.clientId.toString());
+      String? clientId =
+          GetStorage().read(LocalStorageKeyStrings.clientId.toString());
       GetManagerResponseModel? getManagerResponseData;
-      final response = await _service.getRequest("${EndPoint.getManagerResponseUrl}$clientId",
-          );
+      final response = await _service.getRequest(
+        "${EndPoint.getManagerResponseUrl}$clientId",
+      );
       getManagerResponseData = GetManagerResponseModel.fromJson(response);
       return getManagerResponseData;
     } catch (e) {

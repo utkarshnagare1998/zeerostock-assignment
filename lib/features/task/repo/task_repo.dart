@@ -1,3 +1,6 @@
+import 'package:get_storage/get_storage.dart';
+import 'package:office_book_app/features/leave/model/get_manager_response_model.dart';
+import 'package:office_book_app/utils/constants/local_storage_key_strings.dart';
 
 import '../../../utils/dependency_locator.dart';
 import '../../../utils/networks/end_point.dart';
@@ -12,7 +15,7 @@ class TaskRepo {
   }
 
   NetworkService _service = getIt<NetworkService>();
-  
+
   Future<TaskDetailsModel?> getTaskData(
       {required Map<String, dynamic> data}) async {
     try {
@@ -26,4 +29,19 @@ class TaskRepo {
       return null;
     }
   }
+
+  // Future<GetManagerResponseModel?> getManagerResponse() async {
+  //   try {
+  //     String? clientId =
+  //         GetStorage().read(LocalStorageKeyStrings.clientId.toString());
+  //     GetManagerResponseModel? getManagerResponseData;
+  //     final response = await _service.getRequest(
+  //       "${EndPoint.getManagerResponseUrl}$clientId",
+  //     );
+  //     getManagerResponseData = GetManagerResponseModel.fromJson(response);
+  //     return getManagerResponseData;
+  //   } catch (e) {
+  //     return null;
+  //   }
+  // }
 }

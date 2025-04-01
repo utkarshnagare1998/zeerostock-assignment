@@ -14,6 +14,7 @@ import '../widget/month_year_picker_dialog_widget.dart';
 class CalendarController extends GetxController {
   // Keys for rebuilding specific widgets
   final String calendarWidgetKey = "calendarWidget";
+  final TextEditingController dateController = TextEditingController();
 
   // Current date
   late DateTime selectedDate;
@@ -87,8 +88,13 @@ class CalendarController extends GetxController {
   void selectDate(DateTime date) {
     selectedDate = date;
     // Print the attendance data for the selected date
+    updateDateField();
     printAttendanceForDate(date);
     update([calendarWidgetKey]);
+  }
+
+  void updateDateField() {
+    dateController.text = DateFormat('yyyy-MM-dd').format(selectedDate);
   }
 
   Attendance? _selectedDateAttendance;

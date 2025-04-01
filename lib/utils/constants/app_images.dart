@@ -78,4 +78,5 @@ class AppImages {
   static const String notificationEmptyImage =
       "assets/images/push-notification_empty_image.svg";
   static const String calendarIcon = "assets/images/calender.svg";
+  static const String searchIcon = "assets/images/search_icon.svg";
 }
