@@ -20,13 +20,17 @@ class CalendarController extends GetxController {
   late DateTime selectedDate;
   late DateTime focusedDate;
   late List<DateTime> visibleDates;
+  
+  // Track the current month and year for API calls
+  late String currentApiMonth;
+  late String currentApiYear;
 
   // For navigation
   late PageController pageController;
 
   // For attendance data
   AttendenaceResponseModel? _attendenaceResponseData;
-  AttendenaceResponseModel? get leaveRequestResponse =>
+  AttendenaceResponseModel? get attendanceResponse =>
       _attendenaceResponseData;
   List<dynamic> attendances = [];
 
@@ -36,6 +40,11 @@ class CalendarController extends GetxController {
     final now = DateTime.now();
     selectedDate = now;
     focusedDate = now;
+    
+    // Initialize the current API month and year
+    currentApiMonth = now.month.toString().padLeft(2, '0');
+    currentApiYear = now.year.toString();
+    
     pageController = PageController(initialPage: 0);
     _generateVisibleDates();
     getAttendanceData();
@@ -51,7 +60,24 @@ class CalendarController extends GetxController {
     final DateTime startOfWeek = _findFirstDateOfTheWeek(focusedDate);
     visibleDates =
         List.generate(7, (index) => startOfWeek.add(Duration(days: index)));
+    
+    // Check if month has changed and update API call if needed
+    _checkAndUpdateMonthData();
+    
     update([calendarWidgetKey]);
+  }
+
+  // Check if the month or year has changed and update data if needed
+  void _checkAndUpdateMonthData() {
+    String newMonth = focusedDate.month.toString().padLeft(2, '0');
+    String newYear = focusedDate.year.toString();
+    
+    // If month or year has changed, fetch new data
+    if (newMonth != currentApiMonth || newYear != currentApiYear) {
+      currentApiMonth = newMonth;
+      currentApiYear = newYear;
+      getAttendanceData();
+    }
   }
 
   DateTime _findFirstDateOfTheWeek(DateTime date) {
@@ -128,7 +154,12 @@ class CalendarController extends GetxController {
 
   // Format date for display
   String formatHeaderDate() {
-    return DateFormat('E, MMMM d').format(selectedDate);
+    // Get the current month and year
+    final month = DateFormat('MMMM').format(focusedDate);
+    final year = focusedDate.year.toString();
+    
+    // When displaying the header, show day name, month day along with the current month and year
+    return '${DateFormat('E, d').format(selectedDate)}, $month $year';
   }
 
   // Check if a date is today
@@ -157,6 +188,7 @@ class CalendarController extends GetxController {
 
     var attendanceForDate = _attendenaceResponseData?.attendances?.firstWhere(
       (attendance) => attendance.dateInIsoFormat == formattedDate,
+      orElse: () => Attendance(),
     );
 
     if (attendanceForDate != null) {
@@ -244,6 +276,16 @@ class CalendarController extends GetxController {
 
   void selectMonth(int month) {
     currentMonth = month;
+    
+    // When month is manually selected from picker, update immediately
+    final DateTime newDate = DateTime(currentYear, currentMonth, 1);
+    
+    // Update the focused date
+    focusedDate = newDate;
+    
+    // Generate visible dates and check if API call is needed
+    _generateVisibleDates();
+    
     update([monthYearPickerKey]);
   }
 
@@ -253,27 +295,26 @@ class CalendarController extends GetxController {
 
   final DashboardRepo dashboardRepo = DashboardRepo();
 
-// Function to fetch attendance data with the exact URL format
+  // Function to fetch attendance data with the exact URL format
   Future<void> getAttendanceData() async {
     try {
       String? clientId =
           GetStorage().read(LocalStorageKeyStrings.clientId.toString());
 
-      // Format the month and year
-      String month = focusedDate.month.toString().padLeft(2, '0');
-      String year = focusedDate.year.toString();
-
+      // Use the current API month and year for the request
       Map<String, dynamic> data = {
         "client_id": clientId,
-        "month": month,
-        "year": year
+        "month": currentApiMonth,
+        "year": currentApiYear
       };
 
+      log("Fetching attendance data for Month: $currentApiMonth, Year: $currentApiYear");
+      
       _attendenaceResponseData =
           await dashboardRepo.getAttendanceData(data: data);
 
-      print("attendance data :=> : $_attendenaceResponseData");
-      print("attendance data :=> : $_attendenaceResponseData");
+      print("attendance data: $_attendenaceResponseData");
+      
       if (_attendenaceResponseData != null) {
         printAttendanceForDate(selectedDate);
         update([calendarWidgetKey]);

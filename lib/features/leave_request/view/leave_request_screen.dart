@@ -28,9 +28,9 @@ class LeaveRequest extends StatelessWidget {
           const Column(
             children: [
               BackgroundImageWidget(
-                mobileHeightFactor: 0.15,
+                mobileHeightFactor: 0.25,
                 webHeight: 0.2,
-                imagePath: AppImages.backgroundStyleImage,
+                imagePath: AppImages.dashboardScreenBgImage,
               ),
             ],
           ),
@@ -58,18 +58,29 @@ class LeaveRequest extends StatelessWidget {
                         child: const LeaveRequestShimmerLoader(),
                       );
                     }
-
                     final leaveRequests =
                         controller.leaveRequestResponse?.leaveRequests;
 
                     if (leaveRequests == null || leaveRequests.isEmpty) {
                       return Expanded(
-                        child: Center(
-                          child: Text(
-                            "No leave requests available",
-                            style: AppTextStyle.largeHeader
-                                .copyWith(color: AppColors.white),
-                          ),
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            const Icon(
+                              size: 50,
+                              Icons.history_outlined,
+                              color: AppColors.textGreyColor,
+                            ),
+                            Center(
+                              child: Text(
+                                "No leave requests available",
+                                style: AppTextStyle.mediumNormalText.copyWith(
+                                    color: AppColors.textGreyColor,
+                                    fontSize: 16,
+                                    fontWeight: FontWeight.w500),
+                              ),
+                            ),
+                          ],
                         ),
                       );
                     }

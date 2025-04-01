@@ -24,10 +24,7 @@ class AttendaceDashboardWidget extends StatelessWidget {
     final CalendarController calendarController =
         Get.find<CalendarController>();
     // Ensure attendance data is loaded
-    if (calendarController.leaveRequestResponse == null) {
-      calendarController.getAttendanceData();
-    }
-
+    calendarController.getAttendanceData();
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -133,26 +130,59 @@ class AttendaceDashboardWidget extends StatelessWidget {
         20.height,
         Row(
           children: [
-            PrimaryElevatedButton(
-              label: ButtonStrings.inOfficeText,
-              onPressed: () {
-                dashboardController.puntchInOut("in_time", "punch_in");
+            GetBuilder<DashboardController>(
+              id: DashboardController.punchInKey,
+              builder: (controller) {
+                return PrimaryElevatedButton(
+                  buttonColor: AppColors.parentBgColor,
+                  label: controller.isPunchIn
+                      ? (controller.isOnBreak ? "Resume" : "Break")
+                      : AppStrings.inOfficeText,
+                  onPressed: () async {
+                    if (controller.isPunchIn) {
+                      if (controller.isOnBreak) {
+                        await controller
+                            .puntchInOut("resume_time", "resume")
+                            .then((success) {
+                          if (success) {
+                            controller.toggleBreak();
+                          }
+                        });
+                      } else {
+                        await controller
+                            .puntchInOut("break_time", "break")
+                            .then((success) {
+                          if (success) {
+                            controller.toggleBreak();
+                          }
+                        });
+                      }
+                    } else {
+                      await controller
+                          .puntchInOut("in_time", "punch_in")
+                          .then((success) {
+                        if (success) {
+                          controller.punchIn();
+                        }
+                      });
+                    }
+                  },
+                );
               },
-              buttonColor: AppColors.parentBgColor,
             ),
             20.width,
             PrimaryElevatedButton(
               label: ButtonStrings.punchOutText,
               onPressed: () {
+                dashboardController.punchOut();
                 dashboardController.puntchInOut("out_time", "punch_out");
               },
               iconPath: AppImages.coreArrowRight,
               showIcon: true,
-              // ignore: prefer_const_constructors
               buttonColor: Color(0xff767676),
-            )
+            ),
           ],
-        )
+        ),
       ],
     );
   }
@@ -162,7 +192,7 @@ class AttendaceDashboardWidget extends StatelessWidget {
       case "present":
         return AppColors.parentBgColor;
       case "absent":
-        return AppColors.redColor.withOpacity(0.9);
+        return AppColors.redColorDark.withOpacity(0.5);
       case "leave":
         return Colors.yellow;
       default:

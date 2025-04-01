@@ -54,9 +54,11 @@ class DateTimeConversion {
   }
 
   ///Format 2024-12-26
-  static String formatShiftRangeDate(DateTime dateTime) {
-     return DateFormat('yyyy-MM-dd').format(dateTime);
-  }
+static String formatShiftRangeDate(String dateTime) {
+  DateTime parsedDate = DateTime.parse(dateTime);
+  return DateFormat('yyyy-MM-dd').format(parsedDate);
+}
+
 
 // foramat 03:24 am
 String formatTimestamp(String? timestamp) {

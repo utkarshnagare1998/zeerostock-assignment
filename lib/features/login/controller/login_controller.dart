@@ -220,7 +220,6 @@ class LoginController extends GetxController {
       final response = await _loginRepo.verifyEmailPassword(data: data);
       if (response) {
         ToastServices.success("Success", "Login successful.");
-        GetStorage().write(LocalStorageKeyStrings.isLogin, true);
         LocalStorageKeyStrings.appNavKey.currentContext?.go(AppRouter.group);
       } else {
         ToastServices.error(

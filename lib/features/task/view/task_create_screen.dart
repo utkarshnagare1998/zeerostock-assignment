@@ -121,7 +121,7 @@ class TaskCreateScreen extends StatelessWidget {
                           return null;
                         },
                       ),
-                      10.height,
+                      20.height,
                       Text(
                         AppStrings.assignedToText,
                         style: AppTextStyle.largeNormalText.copyWith(

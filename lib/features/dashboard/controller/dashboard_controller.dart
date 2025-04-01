@@ -10,12 +10,12 @@ import 'calendar_controller.dart';
 
 class DashboardController extends GetxController {
   final DashboardRepo dashboardRepo = DashboardRepo();
+  final CalendarController calendarController = Get.find<CalendarController>();
 
-  // widget rebuild key
+  // Widget rebuild keys
   final String dashboardUiChangeKey = "leaveUi";
   final String calendarShimmerKey = 'calendarShimmerKey';
-
-  final CalendarController calendarController=Get.find<CalendarController>();
+  final GetStorage storage = GetStorage();
 
   DateTime selectedDate = DateTime.now();
   bool isActive = false;
@@ -30,6 +30,8 @@ class DashboardController extends GetxController {
 
   @override
   void onInit() {
+    isPunchIn = storage.read(isPunchInKey) ?? false;
+    isOnBreak = storage.read(isOnBreakKey) ?? false;
     super.onInit();
     Timer(const Duration(seconds: 2), () {
       isLoading = false;
@@ -37,6 +39,9 @@ class DashboardController extends GetxController {
     });
   }
 
+  /// -------------------------------
+  /// Date & Attendance UI Management
+  /// -------------------------------
   void updateDate(DateTime newDate) {
     selectedDate = DateTime(newDate.year, newDate.month, 1);
     update([calendarShimmerKey]);
@@ -56,26 +61,66 @@ class DashboardController extends GetxController {
     });
   }
 
-  void puntchInOut(String mode, String action) async {
+  /// -------------------------------
+  /// Punch In, Break, and Punch Out
+  /// -------------------------------
+  static const String punchInKey = "punchInKey";
+  static const String isPunchInKey = "isPunchIn"; // Key for local storage
+  static const String isOnBreakKey = "isOnBreak";
+
+  bool isPunchIn = false;
+  bool isOnBreak = false;
+
+  void punchIn() {
+    storage.write(isPunchInKey, true);
+    isPunchIn = true;
+    storage.write(isOnBreakKey, false);
+    isOnBreak = false;
+    update([punchInKey]);
+  }
+
+  void toggleBreak() {
+    isOnBreak = !isOnBreak;
+    storage.write(isOnBreakKey, isOnBreak);
+    update([punchInKey]);
+  }
+
+  void punchOut() {
+    storage.write(isOnBreakKey, false);
+    storage.write(isPunchInKey, false);
+    isPunchIn = false;
+    isOnBreak = false;
+    update([punchInKey]);
+  }
+
+  /// -------------------------------
+  /// Punch In/Out API Call
+  /// -------------------------------
+  Future<bool> puntchInOut(String mode, String action) async {
     try {
       final now = DateTime.now();
       final formattedTime =
           "${now.hour.toString().padLeft(2, '0')}:${now.minute.toString().padLeft(2, '0')}";
+
       Map<String, dynamic> data = {
-        mode.toString(): formattedTime,
+        mode: formattedTime,
         "client_id": GetStorage().read(LocalStorageKeyStrings.clientId),
-        "action": action.toString()
+        "action": action,
       };
+
       showLoadingDialog();
       final response = await dashboardRepo.puntchInOut(data: data);
       if (response['success'] == true) {
         ToastServices.success("Success", response['message'].toString());
         await calendarController.getAttendanceData();
+        return true; // API call succeeded
       } else {
         ToastServices.error("Error", response['message'].toString());
+        return false; // API call failed
       }
     } catch (e) {
-      return ToastServices.error("Error", e.toString());
+      ToastServices.error("Error", e.toString());
+      return false; // API call failed
     } finally {
       hideLoadingDialog();
     }
