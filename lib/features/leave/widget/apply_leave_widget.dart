@@ -60,7 +60,6 @@ class ApplyLeaveWidget extends StatelessWidget {
                           controller: SearchController(),
                           onChanged: controller.setReason,
                         ),
-
                         20.height,
                         // Date Pickers
                         DatePickerField(

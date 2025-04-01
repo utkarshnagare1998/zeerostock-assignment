@@ -27,6 +27,8 @@ class TitleDropdownWidget extends StatelessWidget {
   final Color? borderColor;
   final double? paddingRight;
   final Icon? iconsData;
+  final Color? dropdownBackgroundColor;
+  final Color? itemTextColor;
 
   const TitleDropdownWidget({
     super.key,
@@ -49,6 +51,8 @@ class TitleDropdownWidget extends StatelessWidget {
     this.borderColor,
     this.paddingRight,
     this.iconsData,
+    this.dropdownBackgroundColor,
+    this.itemTextColor,
   });
 
   @override
@@ -110,8 +114,10 @@ class TitleDropdownWidget extends StatelessWidget {
                             value: item,
                             child: Text(
                               item,
-                              style: AppTextStyle.largeNormalText
-                                  .copyWith(fontWeight: FontWeight.w400),
+                              style: AppTextStyle.largeNormalText.copyWith(
+                                  fontWeight: FontWeight.w400,
+                                  color:
+                                      itemTextColor ?? AppColors.textGreyColor),
                             ),
                           ),
                         )
@@ -142,7 +148,7 @@ class TitleDropdownWidget extends StatelessWidget {
                     dropdownStyleData: DropdownStyleData(
                       decoration: BoxDecoration(
                         borderRadius: BorderRadius.circular(8),
-                        color: AppColors.whiteColor,
+                        color: dropdownBackgroundColor ?? AppColors.whiteColor,
                       ),
                       offset: const Offset(0, 0),
                     ),

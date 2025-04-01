@@ -143,7 +143,6 @@ class LeaveController extends GetxController {
     }
   }
 
-
   String? selectedLeaveType;
   String? selectedLeaveTypeId;
   String reason = '';
@@ -194,7 +193,6 @@ class LeaveController extends GetxController {
     validateEndDate();
     update(['endDate']);
   }
-
 
   void selectManager(String? managerName) {
     if (managerName != null && _managerResponseModelData?.users != null) {

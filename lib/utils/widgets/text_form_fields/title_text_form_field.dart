@@ -26,35 +26,40 @@ class TitleTextFormField extends StatelessWidget {
   final TextStyle? errorTextstyle;
   final bool? readOnly;
   final int? maxLines;
+  final bool showCalenderIcon;
+  final Color? hintTextColor;
 
-  const TitleTextFormField(
-      {super.key,
-      this.inputFormatters,
-      this.validator,
-      this.contentPadding,
-      this.borderColor,
-      this.hintText,
-      this.onTap,
-      this.onChanged,
-      this.controller,
-      this.keyboardType,
-      this.prefixIcon,
-      this.suffixIcon,
-      this.border,
-      this.obscureText,
-      this.title,
-      this.isStarTitleRequired = false,
-      this.isOptional = false,
-      this.usertextStyle,
-      this.errorTextstyle,
-      this.readOnly,
-      this.maxLines});
+  const TitleTextFormField({
+    super.key,
+    this.inputFormatters,
+    this.validator,
+    this.contentPadding,
+    this.borderColor,
+    this.hintText,
+    this.onTap,
+    this.onChanged,
+    this.controller,
+    this.keyboardType,
+    this.prefixIcon,
+    this.suffixIcon,
+    this.border,
+    this.obscureText,
+    this.title,
+    this.isStarTitleRequired = false,
+    this.isOptional = false,
+    this.usertextStyle,
+    this.errorTextstyle,
+    this.readOnly,
+    this.maxLines,
+    this.showCalenderIcon = false,
+    this.hintTextColor,
+  });
 
   @override
   Widget build(BuildContext context) {
     final OutlineInputBorder outlineInputBorder = OutlineInputBorder(
       borderRadius: BorderRadius.circular(8),
-      borderSide: const BorderSide(color: AppColors.textGreyColor),
+      borderSide: BorderSide(color: borderColor ?? AppColors.textGreyColor),
     );
     final InputDecoration inputDecoration = InputDecoration(
         contentPadding: const EdgeInsets.all(10.0),
@@ -65,10 +70,16 @@ class TitleTextFormField extends StatelessWidget {
         focusedBorder: outlineInputBorder,
         errorMaxLines: 1,
         focusedErrorBorder: outlineInputBorder,
-        suffixIcon: suffixIcon,
+        suffixIcon: showCalenderIcon
+            ? IconButton(
+                icon: const Icon(Icons.calendar_today, color: Colors.grey),
+                onPressed: onTap,
+              )
+            : null,
         hintText: hintText ?? "Write here...",
         hintStyle: AppTextStyle.largeNormalText.copyWith(
-            fontWeight: FontWeight.w400, color: AppColors.textGreyColor));
+            fontWeight: FontWeight.w400,
+            color: hintTextColor ?? AppColors.textGreyColor));
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -102,12 +113,13 @@ class TitleTextFormField extends StatelessWidget {
           validator: validator,
           obscureText: obscureText ?? false,
           cursorColor: AppColors.parentBgColor,
+
           /// onTap: onTap,
           onChanged: onChanged,
           keyboardType: keyboardType,
           style: usertextStyle ??
-              AppTextStyle.mediumHeader
-                  .copyWith(color: AppColors.white, fontSize: 14),
+              AppTextStyle.mediumHeader.copyWith(
+                  color: hintTextColor ?? AppColors.white, fontSize: 14),
           decoration: inputDecoration,
         ),
 

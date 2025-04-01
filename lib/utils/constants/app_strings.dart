@@ -109,4 +109,21 @@ class AppStrings {
   static const String amountText = "Amount";
   static const String paymentDate = "Payment Date: ";
   static const String payNowText = "Pay Now";
+
+  // Task Screen Strings
+  static const String taskTypeText = "Task Type";
+  static const String titleText = "Title";
+  static const String taskDetailsText = "Task Details";
+  static const String assignedToText = "Assigned To";
+  static const String parsonNameEmail = "Person name or email";
+  static const String dueDate = "Due Date";
+  static const String statusText = "Status";
+  static const String projectText = "Project";
+  static const String milestoneSprintText = "Milestone / Sprint";
+  static const String parentTask = "Parent Task";
+  static const String tagsText = "Tags";
+  static const String observerText = "Observer";
+  static const String uploadFiles = "Upload Files";
+  static const String createText = "Create";
+  static const String cancleText = "Cancle";
 }

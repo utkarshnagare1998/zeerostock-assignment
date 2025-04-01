@@ -67,18 +67,19 @@ class AppRouter {
   static const String viewTaskScreen = "/view-task-screen";
   static const String feesDetailsScreen = "/fees-details-screen";
   static const String notificationScreen = "/notification-screen";
-  static const String taskCreateScreen ="/task-create-screen";
+  static const String taskCreateScreen = "/task-create-screen";
 
   // Define routes
   static final GoRouter router = GoRouter(
     navigatorKey: LocalStorageKeyStrings.appNavKey,
-    initialLocation: defaultLocation,
+    initialLocation: taskCreateScreen,
     routes: [
       GoRoute(
         path: defaultLocation,
         builder: (context, state) {
           Get.put<BottomNavBarController>(BottomNavBarController(),
               permanent: true);
+
           ///If logged in and not onboarded
           bool isLogin =
               GetStorage().read(LocalStorageKeyStrings.isLogin) ?? false;
@@ -112,7 +113,7 @@ class AppRouter {
       GoRoute(
         path: feesDetailsScreen,
         pageBuilder: (context, state) {
-          return hcCustomTransitionPage( FeesDetailsScreen());
+          return hcCustomTransitionPage(FeesDetailsScreen());
         },
       ),
       GoRoute(
@@ -192,6 +193,7 @@ class AppRouter {
       GoRoute(
         path: leaveApplyScreen,
         pageBuilder: (context, state) {
+          // Get.lazyPut<LeaveController>(() => LeaveController());
           return hcCustomTransitionPage(const ApplyLeaveWidget());
         },
       ),
@@ -207,8 +209,11 @@ class AppRouter {
       GoRoute(
         path: taskCreateScreen,
         pageBuilder: (context, state) {
-          Get.lazyPut<TaskCreateController>(() => TaskCreateController(),);
-          return hcCustomTransitionPage( TaskCreateScreen());
+          Get.lazyPut<TaskCreateController>(
+            () => TaskCreateController(),
+          );
+          Get.lazyPut<CalendarController>(() => CalendarController());
+          return hcCustomTransitionPage(TaskCreateScreen());
         },
       ),
       GoRoute(
@@ -276,7 +281,7 @@ class AppRouter {
         pageBuilder: (context, state) =>
             hcCustomTransitionPage(const ViewTaskWidget()),
       ),
-       GoRoute(
+      GoRoute(
         path: notificationScreen,
         pageBuilder: (context, state) =>
             hcCustomTransitionPage(const NotificationScreen()),

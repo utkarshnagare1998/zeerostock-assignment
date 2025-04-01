@@ -1,4 +1,3 @@
-
 import '../../../utils/dependency_locator.dart';
 import '../../../utils/networks/end_point.dart';
 import '../../../utils/networks/network_service.dart';
@@ -12,7 +11,7 @@ class TaskRepo {
   }
 
   NetworkService _service = getIt<NetworkService>();
-  
+
   Future<TaskDetailsModel?> getTaskData(
       {required Map<String, dynamic> data}) async {
     try {

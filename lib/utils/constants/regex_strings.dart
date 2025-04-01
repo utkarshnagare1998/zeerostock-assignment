@@ -32,7 +32,7 @@ class RegexStrings {
       r"^[a-zA-Z0-9.a-zA-Z0-9.!#$%&'*+-/=?^_`{|}~]+@[a-zA-Z0-9]+\.[a-zA-Z]+");
   static const space = ' ';
   static final RegExp passwordRegEx = RegExp(r'^\d{6}$');
-
+  static final RegExp isName = RegExp(r"^[a-zA-Z\s]{2,}$");
   static final internationalNumber = RegExp(
       r'^\+?\d{1,4}?[-.\s]?\(?\d{1,3}?\)?[-.\s]?\d{1,4}[-.\s]?\d{1,4}[-.\s]?\d{1,9}$');
 }
