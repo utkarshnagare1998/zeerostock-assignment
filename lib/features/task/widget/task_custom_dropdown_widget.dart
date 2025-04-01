@@ -77,28 +77,28 @@ class TaskCustomDropdownWidget extends StatelessWidget {
                 );
               },
             ),
-            dropdownBuilder: (context, item) {
+            dropdownBuilder: (context, selectedItem) {
               return Text(
-                item ?? "",  // Changed from 'item ?? hint' to 'item ?? ""'
-                style: AppTextStyle.mediumNormalText.copyWith(
-                    color: AppColors.white,
-                    fontWeight: FontWeight.bold,
-                    fontSize: 15),
+                selectedItem ?? hint,
+                style: selectedItem == null
+                    ? AppTextStyle.hintStyle.copyWith(
+                        color: AppColors.textGreyColor,
+                      )
+                    : AppTextStyle.mediumNormalText.copyWith(
+                        color: AppColors.white,
+                        fontWeight: FontWeight.bold,
+                        fontSize: 15,
+                      ),
               );
             },
-            decoratorProps: DropDownDecoratorProps(
+            decoratorProps: const DropDownDecoratorProps(
               decoration: InputDecoration(
-                hintText: hint,  // Keep this hint text
-                hintStyle: AppTextStyle.mediumNormalText.copyWith(
-                  color: AppColors.white,
-                  fontWeight: FontWeight.bold,
-                ),
-                enabledBorder: const UnderlineInputBorder(
+                enabledBorder: UnderlineInputBorder(
                   borderSide: BorderSide(
                     color: AppColors.textGreyColor,
                   ),
                 ),
-                focusedBorder: const UnderlineInputBorder(
+                focusedBorder: UnderlineInputBorder(
                   borderSide: BorderSide(
                     color: AppColors.white,
                   ),
