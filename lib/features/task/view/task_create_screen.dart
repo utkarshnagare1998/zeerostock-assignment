@@ -46,7 +46,7 @@ class TaskCreateScreen extends StatelessWidget {
             padding: const EdgeInsets.only(top: 20, left: 20, right: 20),
             child:
                 Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              HcNormalAppbarWidget(title: 'Regularization'),
+              HcNormalAppbarWidget(title: 'Task Create'),
               20.height,
               Text(
                 "Create Task",
