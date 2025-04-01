@@ -104,7 +104,7 @@ class TaskCreateScreen extends StatelessWidget {
                         CustomTextField(
                           hintText: AppStrings.taskDetailsText,
                           controller: taskCreateController.taskDetailsController,
-                          // maxLines: 5,
+                          maxLines: 5,
                           validator: (value) {
                             if (value == null || value.isEmpty) {
                               return 'This field is required';
@@ -153,22 +153,22 @@ class TaskCreateScreen extends StatelessWidget {
                             return CustomTextField(
                               hintText: AppStrings.dueDate,
                               controller: controller.dateController,
-                              // suffixIcon: InkWell(
-                              //   onTap: () async {
-                              //     DateTime? pickedDate = await showDatePicker(
-                              //       context: context,
-                              //       firstDate: DateTime(2000),
-                              //       lastDate: DateTime(2100),
-                              //     );
-                              //     if (pickedDate != null) {
-                              //       controller.selectDate(pickedDate);
-                              //     }
-                              //   },
-                              //   child: SvgPicture.asset(
-                              //     AppImages.calender,
-                              //     color: AppColors.greyTextColor,
-                              //   ),
-                              // ),
+                              suffixIcon: InkWell(
+                                onTap: () async {
+                                  DateTime? pickedDate = await showDatePicker(
+                                    context: context,
+                                    firstDate: DateTime(2000),
+                                    lastDate: DateTime(2100),
+                                  );
+                                  if (pickedDate != null) {
+                                    controller.selectDate(pickedDate);
+                                  }
+                                },
+                                child: SvgPicture.asset(
+                                  AppImages.calender,
+                                  color: AppColors.greyTextColor,
+                                ),
+                              ),
                               validator: (value) {
                                 if (value == null || value.isEmpty) {
                                   return 'This field is required';

@@ -10,6 +10,7 @@ class CustomTextField extends StatelessWidget {
   final TextEditingController? controller;
   final bool isPassword;
   final String? suffixIconPath;
+  final Widget? suffixIcon; 
   final TextInputType keyboardType;
   final Color cursorColor;
   final Function(String)? onChanged;
@@ -20,13 +21,15 @@ class CustomTextField extends StatelessWidget {
   final bool obscureText;
   final VoidCallback? toggleObscureText;
   final FocusNode? focusNode;
-
+  final int? maxLines;
+  final bool expands; 
   const CustomTextField({
     super.key,
     required this.hintText,
     this.controller,
     this.isPassword = false,
     this.suffixIconPath,
+    this.suffixIcon, 
     this.keyboardType = TextInputType.text,
     this.cursorColor = Colors.green,
     this.onChanged,
@@ -37,6 +40,8 @@ class CustomTextField extends StatelessWidget {
     this.obscureText = true,
     this.toggleObscureText,
     this.focusNode,
+    this.maxLines = 1, 
+    this.expands = false, 
   });
 
   @override
@@ -60,6 +65,8 @@ class CustomTextField extends StatelessWidget {
           ),
           focusNode: focusNode,
           onChanged: onChanged,
+          maxLines: isPassword ? 1 : maxLines,  
+          expands: expands,
           decoration: InputDecoration(
             enabledBorder: const UnderlineInputBorder(
               borderSide: BorderSide(color: Colors.grey),
@@ -72,31 +79,43 @@ class CustomTextField extends StatelessWidget {
               color: AppColors.textGreyColor,
               fontSize: 15,
             ),
-            suffixIcon: isPassword
-                ? IconButton(
-                    icon: Icon(
-                      obscureText ? Icons.visibility_off : Icons.visibility,
-                      color: Colors.white,
-                    ),
-                    onPressed: toggleObscureText,
-                  )
-                  
-                : (suffixIconPath != null
-                    ? InkWell(
-                        onTap: ontap,
-                        child: Padding(
-                          padding: const EdgeInsets.all(12.0),
-                          child: SvgPicture.asset(
-                            suffixIconPath!,
-                            colorFilter: const ColorFilter.mode(
-                                Colors.white, BlendMode.srcIn),
-                          ),
-                        ),
-                      )
-                    : null),
+            suffixIcon: _buildSuffixIcon(),
           ),
         ),
       ],
     );
+  }
+
+  Widget? _buildSuffixIcon() {
+    if (suffixIcon != null) {
+      return suffixIcon;
+    }
+    
+    // Password visibility toggle
+    if (isPassword) {
+      return IconButton(
+        icon: Icon(
+          obscureText ? Icons.visibility_off : Icons.visibility,
+          color: Colors.white,
+        ),
+        onPressed: toggleObscureText,
+      );
+    }
+    
+    // SVG icon path
+    if (suffixIconPath != null) {
+      return InkWell(
+        onTap: ontap,
+        child: Padding(
+          padding: const EdgeInsets.all(12.0),
+          child: SvgPicture.asset(
+            suffixIconPath!,
+            colorFilter: const ColorFilter.mode(Colors.white, BlendMode.srcIn),
+          ),
+        ),
+      );
+    }
+    
+    return null;
   }
 }
