@@ -72,7 +72,7 @@ class AppRouter {
   // Define routes
   static final GoRouter router = GoRouter(
     navigatorKey: LocalStorageKeyStrings.appNavKey,
-    initialLocation: taskCreateScreen,
+    initialLocation: defaultLocation,
     routes: [
       GoRoute(
         path: defaultLocation,
