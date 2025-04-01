@@ -1,4 +1,3 @@
-import 'dart:developer';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:get/get.dart';
@@ -127,14 +126,36 @@ class TaskCreateScreen extends StatelessWidget {
                         style: AppTextStyle.largeNormalText.copyWith(
                             color: AppColors.greyTextColor, fontSize: 19),
                       ),
-                      TitleTextFormField(
-                        controller: taskCreateController.emailController,
-                        hintText: AppStrings.parsonNameEmail,
-                        borderColor: AppColors.greyTextColor,
-                        hintTextColor: AppColors.greyTextColor,
-                        suffixIcon: Icon(Icons.search),
-                        validator: (value) =>
-                            validations.validationForEmail(value),
+
+                      // search functionality
+                      GetBuilder<TaskCreateController>(
+                        id: taskCreateController.emailKey,
+                        builder: (controller) {
+                          return TitleDropdownWidget(
+                            // items: controller.managerNames,
+                            selectedValue: taskCreateController.emailNameValues,
+                            //onChanged: controller.selectManager,
+
+                            items: taskCreateController.emailNameOptions,
+                            onChanged: (value) {
+                              taskCreateController
+                                  .selectEmailName(value.toString());
+                            },
+                            hintText: AppStrings.parsonNameEmail,
+                            borderColor: AppColors.greyTextColor,
+                            hintTextColor: AppColors.greyTextColor,
+                            backgroundColor: AppColors.transparent,
+                            dropdownBackgroundColor:
+                                AppColors.buttonBackgroundColor,
+                            itemTextColor: AppColors.greyTextColor,
+                            validator: (value) {
+                              if (value == null || value.isEmpty) {
+                                return 'Please select an option';
+                              }
+                              return null;
+                            },
+                          );
+                        },
                       ),
                       GetBuilder<CalendarController>(
                         id: calendarController.calendarWidgetKey,
@@ -247,17 +268,36 @@ class TaskCreateScreen extends StatelessWidget {
                           );
                         },
                       ),
-                      TitleTextFormField(
-                        controller: taskCreateController.parentTaskController,
-                        hintText: AppStrings.parentTask,
-                        suffixIcon: Icon(Icons.search),
-                        hintTextColor: AppColors.greyTextColor,
-                        borderColor: AppColors.greyTextColor,
-                        validator: (value) {
-                          if (value == null || value.isEmpty) {
-                            return 'This field is required';
-                          }
-                          return null;
+
+                      // search functionality
+                      GetBuilder<TaskCreateController>(
+                        id: taskCreateController.parentTaskKey,
+                        builder: (controller) {
+                          return TitleDropdownWidget(
+                            //items: controller.managerNames,
+                            selectedValue:
+                                taskCreateController.parentTaskValues,
+                            //onChanged: controller.selectManager,
+
+                            items: taskCreateController.parentTaskOptions,
+                            onChanged: (value) {
+                              taskCreateController
+                                  .selectParetTask(value.toString());
+                            },
+                            hintText: AppStrings.parentTask,
+                            borderColor: AppColors.greyTextColor,
+                            hintTextColor: AppColors.greyTextColor,
+                            backgroundColor: AppColors.transparent,
+                            dropdownBackgroundColor:
+                                AppColors.buttonBackgroundColor,
+                            itemTextColor: AppColors.greyTextColor,
+                            validator: (value) {
+                              if (value == null || value.isEmpty) {
+                                return 'Please select an option';
+                              }
+                              return null;
+                            },
+                          );
                         },
                       ),
                       GetBuilder<TaskCreateController>(
@@ -291,14 +331,35 @@ class TaskCreateScreen extends StatelessWidget {
                         style: AppTextStyle.largeNormalText.copyWith(
                             color: AppColors.greyTextColor, fontSize: 19),
                       ),
-                      TitleTextFormField(
-                        controller: taskCreateController.nameController,
-                        hintText: AppStrings.parsonNameEmail,
-                        hintTextColor: AppColors.greyTextColor,
-                        borderColor: AppColors.greyTextColor,
-                        suffixIcon: const Icon(Icons.search),
-                        validator: (value) =>
-                            validations.validationForEmail(value),
+
+                      // search functionality
+                      GetBuilder<TaskCreateController>(
+                        id: taskCreateController.nameKey,
+                        builder: (controller) {
+                          return TitleDropdownWidget(
+                            // items: controller.managerNames,         // search
+                            selectedValue: taskCreateController.nameValues,
+                            // onChanged: controller.selectManager,    // search
+
+                            items: taskCreateController.nameOptions,
+                            onChanged: (value) {
+                              taskCreateController.selectName(value.toString());
+                            },
+                            hintText: AppStrings.parsonNameEmail,
+                            borderColor: AppColors.greyTextColor,
+                            hintTextColor: AppColors.greyTextColor,
+                            backgroundColor: AppColors.transparent,
+                            dropdownBackgroundColor:
+                                AppColors.buttonBackgroundColor,
+                            itemTextColor: AppColors.greyTextColor,
+                            validator: (value) {
+                              if (value == null || value.isEmpty) {
+                                return 'Please select an option';
+                              }
+                              return null;
+                            },
+                          );
+                        },
                       ),
                     ],
                   ),
@@ -325,19 +386,18 @@ Widget _buildActionButtons(TaskCreateController taskCreateController) {
       PrimaryElevatedButton(
         label: AppStrings.createText,
         buttonColor: AppColors.bottomBarBackColor,
-        textColor: AppColors.white,
+        textColor: AppColors.greyTextColor,
         borderRadius: 5,
         onPressed: () => taskCreateController.printFormValues(),
         showIcon: true,
         iconPath: AppImages.calendarIcon,
       ),
       10.width,
-      PrimaryOutlinedButton(
-        onPressed: () => taskCreateController.printFormValues(),
+      const PrimaryOutlinedButton(
         label: AppStrings.cancleText,
         borderRadius: 5,
         buttonColor: AppColors.bottomBarBackColor,
-        textColor: AppColors.white,
+        textColor: AppColors.textGreyColor,
         borderColor: AppColors.textGreyColor,
       ),
     ],

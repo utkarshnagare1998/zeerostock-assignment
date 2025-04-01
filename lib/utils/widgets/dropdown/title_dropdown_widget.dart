@@ -142,7 +142,9 @@ class TitleDropdownWidget extends StatelessWidget {
                     ),
                     iconStyleData: IconStyleData(
                       icon: iconsData ??
-                          SvgPicture.asset(AppImages.downOutlineIcon),
+                          SvgPicture.asset(
+                            AppImages.downOutlineIcon,
+                          ),
                     ),
                     alignment: AlignmentDirectional.center,
                     dropdownStyleData: DropdownStyleData(
