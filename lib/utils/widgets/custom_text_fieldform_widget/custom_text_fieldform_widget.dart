@@ -10,7 +10,7 @@ class CustomTextField extends StatelessWidget {
   final TextEditingController? controller;
   final bool isPassword;
   final String? suffixIconPath;
-  final Widget? suffixIcon; 
+  final Widget? suffixIcon;
   final TextInputType keyboardType;
   final Color cursorColor;
   final Function(String)? onChanged;
@@ -22,14 +22,16 @@ class CustomTextField extends StatelessWidget {
   final VoidCallback? toggleObscureText;
   final FocusNode? focusNode;
   final int? maxLines;
-  final bool expands; 
+  final bool expands;
+  final bool? readOnly;
+  final double? suffixIconHeight;
   const CustomTextField({
     super.key,
     required this.hintText,
     this.controller,
     this.isPassword = false,
     this.suffixIconPath,
-    this.suffixIcon, 
+    this.suffixIcon,
     this.keyboardType = TextInputType.text,
     this.cursorColor = Colors.green,
     this.onChanged,
@@ -40,8 +42,9 @@ class CustomTextField extends StatelessWidget {
     this.obscureText = true,
     this.toggleObscureText,
     this.focusNode,
-    this.maxLines = 1, 
-    this.expands = false, 
+    this.maxLines = 1,
+    this.expands = false,
+    this.readOnly, this.suffixIconHeight,
   });
 
   @override
@@ -50,6 +53,7 @@ class CustomTextField extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         TextFormField(
+          readOnly: readOnly ?? false,
           inputFormatters: inputFormatters ??
               [FilteringTextInputFormatter.deny(RegExp(r'^\s+'))],
           autovalidateMode: autovalidateMode,
@@ -65,7 +69,7 @@ class CustomTextField extends StatelessWidget {
           ),
           focusNode: focusNode,
           onChanged: onChanged,
-          maxLines: isPassword ? 1 : maxLines,  
+          maxLines: isPassword ? 1 : maxLines,
           expands: expands,
           decoration: InputDecoration(
             enabledBorder: const UnderlineInputBorder(
@@ -90,7 +94,7 @@ class CustomTextField extends StatelessWidget {
     if (suffixIcon != null) {
       return suffixIcon;
     }
-    
+
     // Password visibility toggle
     if (isPassword) {
       return IconButton(
@@ -101,7 +105,7 @@ class CustomTextField extends StatelessWidget {
         onPressed: toggleObscureText,
       );
     }
-    
+
     // SVG icon path
     if (suffixIconPath != null) {
       return InkWell(
@@ -109,13 +113,14 @@ class CustomTextField extends StatelessWidget {
         child: Padding(
           padding: const EdgeInsets.all(12.0),
           child: SvgPicture.asset(
+            height: suffixIconHeight,
             suffixIconPath!,
             colorFilter: const ColorFilter.mode(Colors.white, BlendMode.srcIn),
           ),
         ),
       );
     }
-    
+
     return null;
   }
 }

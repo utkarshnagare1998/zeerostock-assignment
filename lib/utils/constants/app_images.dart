@@ -42,7 +42,7 @@ class AppImages {
   static const String bagIcon = 'assets/images/bag_icon.svg';
   static const String threeDotIcon = 'assets/images/three_dot_icon.svg';
   static const String suitcaseIcon = 'assets/images/suitcase_icon.svg';
-  static const String calender = 'assets/images/calendar_icon.svg';
+  static const String calender = 'assets/images/calender.svg';
   static const String userScanIcon = 'assets/images/user_scan_icon.svg';
   static const String vectorIcon = 'assets/images/Vector.svg';
   static const String walletIcon = 'assets/images/wallet_icon.svg';
