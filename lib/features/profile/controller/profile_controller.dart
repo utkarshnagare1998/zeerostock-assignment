@@ -24,8 +24,8 @@ ProfileUserModel? get profileUserDataResponse => _profileUserResponseData;
 
 @override
 void onInit() {
+    getAllProfileUserData();
   super.onInit();
-  getAllProfileUserData();
 }
 
 Future<void> getAllProfileUserData() async {

@@ -324,4 +324,19 @@ class CalendarController extends GetxController {
       log("Error fetching attendance data: $e");
     }
   }
+
+void resetToCurrentDate() {
+  final now = DateTime.now();
+  selectedDate = now;
+  focusedDate = now;
+  
+  currentApiMonth = now.month.toString().padLeft(2, '0');
+  currentApiYear = now.year.toString();
+  
+  _generateVisibleDates();
+  
+  printAttendanceForDate(now);
+  
+  update([calendarWidgetKey]);
+}
 }

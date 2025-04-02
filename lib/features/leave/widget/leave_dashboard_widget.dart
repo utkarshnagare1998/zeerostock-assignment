@@ -53,14 +53,17 @@ class LeaveDashboardWidget extends StatelessWidget {
               }
               final leaveConfigs = controller.leaveDataResponse?.leaveConfigs;
               if (leaveConfigs == null || leaveConfigs.isEmpty) {
-                return Center(
-                    child: Text(
-                  "No Leave Type Available",
-                  style: AppTextStyle.mediumNormalText.copyWith(
-                      color: AppColors.textGreyColor,
-                      fontSize: 16,
-                      fontWeight: FontWeight.w500),
-                ));
+                return Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Text(
+                        "No Leave Type Available",
+                        style: AppTextStyle.mediumNormalText.copyWith(
+                            color: AppColors.textGreyColor,
+                            fontSize: 16,
+                            fontWeight: FontWeight.w500),
+                      ),
+                    ]);
               }
               return ListView.builder(
                 padding: EdgeInsets.zero,
