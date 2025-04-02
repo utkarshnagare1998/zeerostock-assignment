@@ -1,10 +1,17 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:office_book_app/features/bottom_nav_bar/bottom_nav_bar_controller.dart';
 import 'package:office_book_app/features/dashboard/controller/calendar_controller.dart';
+
+import '../../../utils/constants/local_storage_key_strings.dart';
+import '../../../utils/navigation/route_manager.dart';
+import 'package:go_router/go_router.dart';
 
 
 class TaskCreateController extends GetxController {
   final formKey = GlobalKey<FormState>();
+
+  final BottomNavBarController bottomNavBarController=Get.find<BottomNavBarController>();
 
   String taskTypeKey = "taskType";
   String statusKey = 'statusState';
@@ -118,6 +125,10 @@ class TaskCreateController extends GetxController {
       print("Due Date: ${Get.find<CalendarController>().dateController.text}");
       print("Parent Task: $parentTaskValues");
       print("Observer Person Name and email : $nameValues");
+            bottomNavBarController.updateBottomNavIndex(3);
+      LocalStorageKeyStrings.appNavKey.currentContext
+          ?.go(AppRouter.visitorScreen);
+
     } else {
       print("Form validation failed.");
     }

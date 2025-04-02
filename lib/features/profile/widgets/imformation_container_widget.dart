@@ -214,7 +214,7 @@ class InformationContainerWidget extends StatelessWidget {
               TextButton(
                 onPressed: () async {
                   await GetStorage().erase();
-                  await Get.deleteAll();
+                  await Get.deleteAll(force: true);
                   Navigator.pop(context);
                   LocalStorageKeyStrings.appNavKey.currentContext
                       ?.go(AppRouter.splash);

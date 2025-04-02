@@ -49,6 +49,7 @@ class DashboardController extends GetxController {
 
   void toggleAttendanceView() {
     isActive = !isActive;
+    calendarController.resetToCurrentDate();
     update([dashboardUiChangeKey]);
   }
 

@@ -47,38 +47,38 @@ class AttendaceDashboardWidget extends StatelessWidget {
         10.height,
         DarkThemeWeekCalendarWidget(),
         30.height,
-        GetBuilder<CalendarController>(
-          id: calendarController.calendarWidgetKey,
-          builder: (controller) {
-            // Display selected date attendance information
-            return Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  "Selected Date: ${controller.formatHeaderDate()}",
-                  style: AppTextStyle.mediumNormalText.copyWith(
-                    color: Colors.white,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-                5.height,
-                GetBuilder<CalendarController>(
-                    id: calendarController.calendarWidgetKey,
-                    builder: (controller) {
-                      return Text(
-                        "Status: ${controller.getShiftStatus(controller.selectedDate).toUpperCase()}",
-                        style: AppTextStyle.mediumNormalText.copyWith(
-                          color: _getStatusColor(controller
-                              .getShiftStatus(controller.selectedDate)),
-                          fontWeight: FontWeight.bold,
-                        ),
-                      );
-                    }),
-                20.height,
-              ],
-            );
-          },
-        ),
+        // GetBuilder<CalendarController>(
+        //   id: calendarController.calendarWidgetKey,
+        //   builder: (controller) {
+        //     // Display selected date attendance information
+        //     return Column(
+        //       crossAxisAlignment: CrossAxisAlignment.start,
+        //       children: [
+        //         Text(
+        //           "Selected Date: ${controller.formatHeaderDate()}",
+        //           style: AppTextStyle.mediumNormalText.copyWith(
+        //             color: Colors.white,
+        //             fontWeight: FontWeight.bold,
+        //           ),
+        //         ),
+        //         5.height,
+        //         GetBuilder<CalendarController>(
+        //             id: calendarController.calendarWidgetKey,
+        //             builder: (controller) {
+        //               return Text(
+        //                 "Status: ${controller.getShiftStatus(controller.selectedDate).toUpperCase()}",
+        //                 style: AppTextStyle.mediumNormalText.copyWith(
+        //                   color: _getStatusColor(controller
+        //                       .getShiftStatus(controller.selectedDate)),
+        //                   fontWeight: FontWeight.bold,
+        //                 ),
+        //               );
+        //             }),
+        //         20.height,
+        //       ],
+        //     );
+        //   },
+        // ),
         SingleChildScrollView(
           scrollDirection: Axis.horizontal,
           child: GetBuilder<CalendarController>(

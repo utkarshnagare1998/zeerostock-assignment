@@ -1,19 +1,22 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:office_book_app/features/task/widget/task_custom_dropdown_widget.dart';
 import 'package:office_book_app/utils/extension/sized_box_extension.dart';
-import 'package:office_book_app/utils/widgets/custom_text_fieldform_widget/custom_text_fieldform_widget.dart';
 
 import '../../../utils/constants/app_colors.dart';
 import '../../../utils/constants/app_images.dart';
 import '../../../utils/constants/app_strings.dart';
+import '../../../utils/constants/local_storage_key_strings.dart';
 import '../../../utils/themes/app_text_style.dart';
 import '../../../utils/widgets/backgourn_image_widget.dart';
 import '../../../utils/widgets/buttons/primary_elevated_button.dart';
 import '../../../utils/widgets/buttons/primary_outlined_button.dart';
+import '../../../utils/widgets/custom_text_fieldform_widget/custom_text_fieldform_widget.dart';
 import '../../../utils/widgets/hc_normal_appbar_widget.dart';
 import '../../dashboard/controller/calendar_controller.dart';
 import '../controller/task_create_controller.dart';
+import 'package:go_router/go_router.dart';
+
+import '../widget/task_custom_dropdown_widget.dart';
 
 class TaskCreateScreen extends StatelessWidget {
   const TaskCreateScreen({super.key});
@@ -51,7 +54,7 @@ class TaskCreateScreen extends StatelessWidget {
                   color: AppColors.white,
                 ),
               ),
-              20.height,
+              40.height,
               Expanded(
                 child: SingleChildScrollView(
                   physics: const BouncingScrollPhysics(),
@@ -83,7 +86,7 @@ class TaskCreateScreen extends StatelessWidget {
                             );
                           },
                         ),
-                        10.height,
+                        20.height,
 
                         // Task title field
                         CustomTextField(
@@ -97,7 +100,7 @@ class TaskCreateScreen extends StatelessWidget {
                           },
                           autovalidateMode: AutovalidateMode.onUserInteraction,
                         ),
-                        10.height,
+                        20.height,
 
                         // Task details field
                         CustomTextField(
@@ -118,9 +121,8 @@ class TaskCreateScreen extends StatelessWidget {
                         Text(
                           AppStrings.assignedToText,
                           style: AppTextStyle.largeNormalText.copyWith(
-                              color: AppColors.greyTextColor, fontSize: 19),
+                              color: AppColors.hintTextColor, fontSize: 16),
                         ),
-
                         // Assigned to dropdown
                         GetBuilder<TaskCreateController>(
                           id: taskCreateController.emailKey,
@@ -144,9 +146,7 @@ class TaskCreateScreen extends StatelessWidget {
                             );
                           },
                         ),
-                        10.height,
-
-                        // Due date field
+                        20.height,
                         GetBuilder<CalendarController>(
                           id: calendarController.calendarWidgetKey,
                           builder: (controller) {
@@ -163,22 +163,17 @@ class TaskCreateScreen extends StatelessWidget {
                                   builder: (context, child) {
                                     return Theme(
                                         data: ThemeData(
-                                          primaryColor: Colors
-                                              .green, // App bar & highlights
-                                          hintColor: Colors
-                                              .green, // Unselected date color
-                                          colorScheme: ColorScheme.light(
-                                            primary: Colors
-                                                .green, // Selected date color
-                                            onPrimary: Colors
-                                                .white, // Text color on selected date
-                                            onSurface: Colors
-                                                .black, // Default text color
+                                          primaryColor: AppColors.greenColor,
+                                          hintColor: AppColors.greenColor,
+                                          colorScheme: const ColorScheme.light(
+                                            primary: AppColors.greenColor,
+                                            onPrimary: AppColors.whiteColor,
+                                            onSurface: AppColors.black,
                                           ),
                                           textButtonTheme: TextButtonThemeData(
                                             style: TextButton.styleFrom(
-                                              foregroundColor: Colors
-                                                  .green, // Button text color
+                                              foregroundColor:
+                                                  AppColors.greenColor,
                                             ),
                                           ),
                                         ),
@@ -201,7 +196,7 @@ class TaskCreateScreen extends StatelessWidget {
                             );
                           },
                         ),
-                        10.height,
+                        20.height,
 
                         // Status dropdown
                         GetBuilder<TaskCreateController>(
@@ -226,7 +221,7 @@ class TaskCreateScreen extends StatelessWidget {
                             );
                           },
                         ),
-                        10.height,
+                        20.height,
 
                         // Project dropdown
                         GetBuilder<TaskCreateController>(
@@ -251,7 +246,7 @@ class TaskCreateScreen extends StatelessWidget {
                             );
                           },
                         ),
-                        10.height,
+                        20.height,
 
                         // Milestone/Sprint dropdown
                         GetBuilder<TaskCreateController>(
@@ -278,7 +273,7 @@ class TaskCreateScreen extends StatelessWidget {
                             );
                           },
                         ),
-                        10.height,
+                        20.height,
 
                         // Parent task dropdown
                         GetBuilder<TaskCreateController>(
@@ -303,7 +298,7 @@ class TaskCreateScreen extends StatelessWidget {
                             );
                           },
                         ),
-                        10.height,
+                        20.height,
 
                         // Tags dropdown
                         GetBuilder<TaskCreateController>(
@@ -378,8 +373,11 @@ class TaskCreateScreen extends StatelessWidget {
     return Row(
       children: [
         Expanded(
-          child: const PrimaryOutlinedButton(
+          child: PrimaryOutlinedButton(
             label: AppStrings.cancleText,
+            onPressed: () {
+              LocalStorageKeyStrings.appNavKey.currentContext?.pop();
+            },
             borderRadius: 5,
             buttonColor: AppColors.bottomBarBackColor,
             textColor: AppColors.textGreyColor,
