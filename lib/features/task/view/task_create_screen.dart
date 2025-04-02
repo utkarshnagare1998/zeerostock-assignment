@@ -147,50 +147,44 @@ class TaskCreateScreen extends StatelessWidget {
                           },
                         ),
                         20.height,
-
-                        // Due date field
                         GetBuilder<CalendarController>(
                           id: calendarController.calendarWidgetKey,
                           builder: (controller) {
                             return CustomTextField(
+                              suffixIconPath: AppImages.calendarIcon,
+                              readOnly: true,
                               hintText: AppStrings.dueDate,
                               controller: controller.dateController,
-                              suffixIcon: InkWell(
-                                onTap: () async {
-                                  DateTime? pickedDate = await showDatePicker(
-                                    context: context,
-                                    firstDate: DateTime(2000),
-                                    lastDate: DateTime(2100),
-                                    builder:
-                                        (BuildContext context, Widget? child) {
-                                      return Theme(
-                                        data: ThemeData.dark().copyWith(
-                                          colorScheme: const ColorScheme.dark(
-                                            primary: AppColors.parentBgColor,
-                                            surface:
-                                                AppColors.bottomBarBackColor,
-                                            onSurface: Colors.white,
+                              ontap: () async {
+                                DateTime? pickedDate = await showDatePicker(
+                                  context: context,
+                                  firstDate: DateTime(2000),
+                                  lastDate: DateTime(2100),
+                                  builder: (context, child) {
+                                    return Theme(
+                                        data: ThemeData(
+                                          primaryColor: AppColors.greenColor,
+                                          hintColor: AppColors.greenColor,
+                                          colorScheme: const ColorScheme.light(
+                                            primary: AppColors.greenColor,
+                                            onPrimary: AppColors.whiteColor,
+                                            onSurface: AppColors.black,
                                           ),
-                                          dialogBackgroundColor:
-                                              AppColors.backgroundColor,
+                                          textButtonTheme: TextButtonThemeData(
+                                            style: TextButton.styleFrom(
+                                              foregroundColor:
+                                                  AppColors.greenColor,
+                                            ),
+                                          ),
                                         ),
-                                        child: child!,
-                                      );
-                                    },
-                                  );
-                                  if (pickedDate != null) {
-                                    controller.selectDate(pickedDate);
-                                  }
-                                },
-                                // child: SvgPicture.asset(
-                                //   AppImages.calender,
-                                //   color: AppColors.greyTextColor,
-                                // ),
-                                child: Icon(
-                                  Icons.calendar_month,
-                                  color: AppColors.textGreyColor,
-                                ),
-                              ),
+                                        child: child!);
+                                  },
+                                );
+                                if (pickedDate != null) {
+                                  controller.selectDate(pickedDate);
+                                }
+                              },
+                              suffixIconHeight: 20,
                               validator: (value) {
                                 if (value == null || value.isEmpty) {
                                   return 'This field is required';
