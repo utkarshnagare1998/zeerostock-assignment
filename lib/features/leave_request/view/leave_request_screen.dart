@@ -7,6 +7,7 @@ import '../../../utils/constants/app_colors.dart';
 import '../../../utils/constants/app_images.dart';
 import '../../../utils/themes/app_text_style.dart';
 import '../../../utils/widgets/backgourn_image_widget.dart';
+import '../../../utils/widgets/data_not_found/data_not_found_button_widget.dart';
 import '../../../utils/widgets/hc_normal_appbar_widget.dart';
 import '../../leave_request/widget/leave_request_container_widget.dart';
 import '../../shimmer/leave_request_shimmer_lodder.dart';
@@ -62,26 +63,8 @@ class LeaveRequest extends StatelessWidget {
                         controller.leaveRequestResponse?.leaveRequests;
 
                     if (leaveRequests == null || leaveRequests.isEmpty) {
-                      return Expanded(
-                        child: Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            const Icon(
-                              size: 50,
-                              Icons.history_outlined,
-                              color: AppColors.textGreyColor,
-                            ),
-                            Center(
-                              child: Text(
-                                "No leave requests available",
-                                style: AppTextStyle.mediumNormalText.copyWith(
-                                    color: AppColors.textGreyColor,
-                                    fontSize: 16,
-                                    fontWeight: FontWeight.w500),
-                              ),
-                            ),
-                          ],
-                        ),
+                      return const Expanded(
+                        child: DataNotFoundButtonWidget(),
                       );
                     }
 

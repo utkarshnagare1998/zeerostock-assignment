@@ -162,22 +162,17 @@ class TaskCreateScreen extends StatelessWidget {
                                   lastDate: DateTime(2100),
                                   builder: (context, child) {
                                     return Theme(
-                                        data: ThemeData(
-                                          primaryColor: AppColors.greenColor,
-                                          hintColor: AppColors.greenColor,
-                                          colorScheme: const ColorScheme.light(
-                                            primary: AppColors.greenColor,
-                                            onPrimary: AppColors.whiteColor,
-                                            onSurface: AppColors.black,
-                                          ),
-                                          textButtonTheme: TextButtonThemeData(
-                                            style: TextButton.styleFrom(
-                                              foregroundColor:
-                                                  AppColors.greenColor,
-                                            ),
-                                          ),
+                                      data: ThemeData.dark().copyWith(
+                                        colorScheme: const ColorScheme.dark(
+                                          primary: AppColors.parentBgColor,
+                                          surface: AppColors.bottomBarBackColor,
+                                          onSurface: Colors.white,
                                         ),
-                                        child: child!);
+                                        dialogBackgroundColor:
+                                            AppColors.backgroundColor,
+                                      ),
+                                      child: child!,
+                                    );
                                   },
                                 );
                                 if (pickedDate != null) {

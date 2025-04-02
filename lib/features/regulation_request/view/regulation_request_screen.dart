@@ -6,6 +6,7 @@ import '../../../utils/constants/app_colors.dart';
 import '../../../utils/constants/app_images.dart';
 import '../../../utils/themes/app_text_style.dart';
 import '../../../utils/widgets/backgourn_image_widget.dart';
+import '../../../utils/widgets/data_not_found/data_not_found_button_widget.dart';
 import '../../../utils/widgets/hc_normal_appbar_widget.dart';
 import '../../leave_request/widget/comment_bottom_sheet_widget.dart';
 import '../../shimmer/leave_request_shimmer_lodder.dart';
@@ -61,26 +62,8 @@ class RegulationRequestScreen extends StatelessWidget {
                         .regulationResponseData?.regularizationRequest;
 
                     if (requests == null || requests.isEmpty) {
-                      return Expanded(
-                        child: Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            const Icon(
-                              size: 50,
-                              Icons.history_outlined,
-                              color: AppColors.textGreyColor,
-                            ),
-                            Center(
-                              child: Text(
-                                "No regularization requests available",
-                                style: AppTextStyle.mediumNormalText.copyWith(
-                                    color: AppColors.textGreyColor,
-                                    fontSize: 16,
-                                    fontWeight: FontWeight.w500),
-                              ),
-                            ),
-                          ],
-                        ),
+                      return const Expanded(
+                        child: DataNotFoundButtonWidget(),
                       );
                     }
 
@@ -148,7 +131,8 @@ class RegulationRequestScreen extends StatelessWidget {
                                                     reason: value);
                                           }
                                         },
-                                      );                                    }
+                                      );
+                                    }
                                   : null,
                             ),
                           );

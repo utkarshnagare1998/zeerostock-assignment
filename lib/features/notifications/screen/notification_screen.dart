@@ -53,7 +53,8 @@ class _NotificationScreenState extends State<NotificationScreen>
             ],
           ),
           Padding(
-            padding: const EdgeInsets.only(top: 20, left: 20, right: 20,bottom: 20),
+            padding:
+                const EdgeInsets.only(top: 20, left: 20, right: 20, bottom: 20),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -66,11 +67,10 @@ class _NotificationScreenState extends State<NotificationScreen>
                       TabBar(
                         controller: _tabController,
                         isScrollable: true,
-                                  
+                        labelPadding: EdgeInsets.zero,
                         dividerHeight: 0.0,
                         tabAlignment: TabAlignment.start,
-                        indicator:
-                            const BoxDecoration(), 
+                        indicator: const BoxDecoration(),
                         onTap: (index) => setState(() {}),
                         tabs: tabs.asMap().entries.map((entry) {
                           int index = entry.key;
@@ -80,6 +80,8 @@ class _NotificationScreenState extends State<NotificationScreen>
                             child: Container(
                               padding: const EdgeInsets.symmetric(
                                   horizontal: 20, vertical: 8),
+                              // ignore: prefer_const_constructors
+                              margin: EdgeInsets.only(right: 12),
                               decoration: BoxDecoration(
                                 color: isSelected
                                     ? AppColors.white.withOpacity(0.6)

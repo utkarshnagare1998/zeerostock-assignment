@@ -1,5 +1,3 @@
-import 'dart:ui';
-
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:go_router/go_router.dart';
@@ -11,6 +9,7 @@ import '../../../utils/constants/button_strings.dart';
 import '../../../utils/navigation/route_manager.dart';
 import '../../../utils/themes/app_text_style.dart';
 import '../../../utils/widgets/buttons/primary_elevated_button.dart';
+import '../../../utils/widgets/data_not_found/data_not_found_button_widget.dart';
 import '../controller/leave_controller.dart';
 import 'custom_leave_balance_card_widget.dart';
 import 'custom_leave_history_card_widget.dart';
@@ -120,24 +119,7 @@ class LeaveDashboardWidget extends StatelessWidget {
               final leaveRequest =
                   controller.leaveRequestResponse?.leaveRequests;
               if (leaveRequest == null || leaveRequest.isEmpty) {
-                return Center(
-                    child: Column(
-                  children: [
-                    100.height,
-                    30.height,
-                    const Icon(
-                      size: 60,
-                      Icons.history_outlined,
-                      color: AppColors.textGreyColor,
-                    ),
-                    10.height,
-                    Text("No Leave Request Available",
-                        style: AppTextStyle.mediumNormalText.copyWith(
-                            color: AppColors.textGreyColor,
-                            fontSize: 16,
-                            fontWeight: FontWeight.w500)),
-                  ],
-                ));
+                return const DataNotFoundButtonWidget(buttonActive: false,);
               }
               return ListView.builder(
                 shrinkWrap: true,

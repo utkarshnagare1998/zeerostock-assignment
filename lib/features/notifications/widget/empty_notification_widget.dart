@@ -6,7 +6,7 @@ import '../../../utils/constants/app_images.dart';
 import '../../../utils/themes/app_text_style.dart';
 
 class EmptyNotificationWidget extends StatelessWidget {
- const EmptyNotificationWidget({super.key});
+  const EmptyNotificationWidget({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -15,7 +15,10 @@ class EmptyNotificationWidget extends StatelessWidget {
       children: [
         SvgPicture.asset(
           AppImages.notificationEmptyImage,
-          color: AppColors.white.withOpacity(0.3),
+          colorFilter: const ColorFilter.mode(
+            AppColors.parentBgColor, 
+            BlendMode.srcIn,
+          ),
         ),
         Text(
           "You Have No New Notifications 🔔 ",

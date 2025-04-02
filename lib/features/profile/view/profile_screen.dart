@@ -8,6 +8,7 @@ import '../../../utils/constants/app_colors.dart';
 import '../../../utils/constants/app_images.dart';
 import '../../../utils/constants/local_storage_key_strings.dart';
 import '../../../utils/themes/app_text_style.dart';
+import '../../../utils/widgets/data_not_found/data_not_found_button_widget.dart';
 import '../controller/profile_controller.dart';
 import '../widgets/imformation_container_widget.dart';
 import 'package:go_router/go_router.dart';
@@ -31,7 +32,8 @@ class ProfileScreen extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   InkWell(
-                    onTap: () =>LocalStorageKeyStrings.appNavKey.currentContext?.pop(),
+                    onTap: () =>
+                        LocalStorageKeyStrings.appNavKey.currentContext?.pop(),
                     child: SvgPicture.asset(
                       AppImages.backArrowIosIcon,
                       height: 20,
@@ -46,28 +48,7 @@ class ProfileScreen extends StatelessWidget {
               ),
             ),
             bodyWidget: profileData == null
-                ? Column(
-                    children: [
-                      100.height,
-                      30.height,
-                      const Icon(
-                        size: 60,
-                        Icons.history_outlined,
-                        color: AppColors.textGreyColor,
-                      ),
-                      10.height,
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Text("No Profile Data Available",
-                              style: AppTextStyle.mediumNormalText.copyWith(
-                                  color: AppColors.textGreyColor,
-                                  fontSize: 16,
-                                  fontWeight: FontWeight.w500)),
-                        ],
-                      ),
-                    ],
-                  )
+                ? const DataNotFoundButtonWidget()
                 : Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
