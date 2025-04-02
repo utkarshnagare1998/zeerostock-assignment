@@ -39,7 +39,7 @@ const DataNotFoundButtonWidget({super.key, this.buttonActive = true});
           Text(
             "No information is available at this time.",
             style: AppTextStyle.mediumNormalText.copyWith(
-                color: AppColors.white,
+                color: AppColors.lightGreyColor,
                 fontSize: 16,
                 fontWeight: FontWeight.w500),
           ),

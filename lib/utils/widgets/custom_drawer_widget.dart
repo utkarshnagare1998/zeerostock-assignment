@@ -79,13 +79,6 @@ class CustomDrawer extends StatelessWidget {
                   LocalStorageKeyStrings.appNavKey.currentContext
                       ?.push(AppRouter.visitorAddScreen);
                 }),
-                _drawerItem(
-                title: "Task Create",
-                onTap: () {
-                  LocalStorageKeyStrings.appNavKey.currentContext
-                      ?.push(AppRouter.taskCreateScreen);
-                }),
-
           ],
         ),
       ),

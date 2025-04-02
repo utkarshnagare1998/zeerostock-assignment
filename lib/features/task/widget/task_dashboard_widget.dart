@@ -1,13 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:office_book_app/features/task/controller/task_controller.dart';
-import 'package:office_book_app/utils/constants/app_strings.dart';
-import 'package:office_book_app/utils/constants/local_storage_key_strings.dart';
 import 'package:office_book_app/utils/extension/sized_box_extension.dart';
-import 'package:office_book_app/utils/navigation/route_manager.dart';
 import '../../../utils/constants/app_colors.dart';
+import '../../../utils/constants/app_strings.dart';
+import '../../../utils/constants/local_storage_key_strings.dart';
+import '../../../utils/navigation/route_manager.dart';
 import '../../../utils/themes/app_text_style.dart';
+import '../../../utils/widgets/buttons/primary_elevated_button.dart';
 import '../../../utils/widgets/data_not_found/data_not_found_button_widget.dart';
+import '../controller/task_controller.dart';
 import 'custom_task_balance_card_widget.dart';
 import 'custom_task_widget.dart';
 import 'package:go_router/go_router.dart';
@@ -49,14 +50,28 @@ class TaskDashboardWidget extends StatelessWidget {
             ),
           ),
           20.height,
-          Text(
-            AppStrings.detailsText,
-            style: AppTextStyle.mediumNormalText.copyWith(
-                color: AppColors.white,
-                fontSize: 15,
-                fontWeight: FontWeight.bold),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text(
+                AppStrings.detailsText,
+                style: AppTextStyle.mediumNormalText.copyWith(
+                    color: AppColors.white,
+                    fontSize: 15,
+                    fontWeight: FontWeight.bold),
+              ),
+              PrimaryElevatedButton(
+                label: "Create",
+                padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 10),
+                onPressed: () {
+                  LocalStorageKeyStrings.appNavKey.currentContext
+                      ?.push(AppRouter.taskCreateScreen);
+                },
+                buttonColor: AppColors.parentBgColor,
+              )
+            ],
           ),
-          10.height,
+          // 10.height,
           const Divider(color: AppColors.textGreyColor),
           10.height,
           // With this:
@@ -68,7 +83,9 @@ class TaskDashboardWidget extends StatelessWidget {
               }
               final tasksConfigs = controller.taskDataResponse?.tasks;
               if (tasksConfigs == null || tasksConfigs.isEmpty) {
-                return const DataNotFoundButtonWidget(buttonActive: false,);
+                return const DataNotFoundButtonWidget(
+                  buttonActive: false,
+                );
               }
               return ListView.builder(
                 shrinkWrap: true,
@@ -78,10 +95,10 @@ class TaskDashboardWidget extends StatelessWidget {
                 itemBuilder: (context, index) {
                   final task = tasksConfigs[index];
                   return InkWell(
-                    onTap: (){
-                       LocalStorageKeyStrings.appNavKey.currentContext
-                  ?.push(AppRouter.viewTaskScreen);
-                  },
+                    onTap: () {
+                      LocalStorageKeyStrings.appNavKey.currentContext
+                          ?.push(AppRouter.viewTaskScreen);
+                    },
                     child: CustomTaskWidget(
                       title: task.title ?? "Unknown Task",
                       priority: task.milestone ?? "Unknown Milestone",

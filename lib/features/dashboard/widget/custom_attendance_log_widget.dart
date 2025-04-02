@@ -2,14 +2,15 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:get/get.dart';
 import 'package:intl/intl.dart';
-import 'package:office_book_app/utils/constants/app_strings.dart';
-import 'package:office_book_app/utils/date_conversion.dart';
 import 'package:office_book_app/utils/extension/sized_box_extension.dart';
 
 import '../../../utils/constants/app_colors.dart';
 import '../../../utils/constants/app_images.dart';
+import '../../../utils/constants/app_strings.dart';
+import '../../../utils/date_conversion.dart';
 import '../../../utils/themes/app_text_style.dart';
 import '../../../utils/widgets/bottomSheet/common_bottom_sheet.dart';
+import '../../../utils/widgets/data_not_found/data_not_found_button_widget.dart';
 import '../controller/calendar_controller.dart';
 import '../controller/dashboard_controller.dart';
 import '../model/history_log_model.dart';
@@ -159,28 +160,7 @@ class CustomAttendanceLogWidget extends StatelessWidget {
         10.height,
         10.height,
         historyLogs.where((log) => log.status != "absent").toList().isEmpty
-            ? Center(
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    30.height,
-                    const Icon(
-                      Icons.history_outlined,
-                      size: 40,
-                      color: AppColors.textGreyColor,
-                    ),
-                    10.height,
-                    Text(
-                      "No history log data",
-                      style: AppTextStyle.mediumNormalText.copyWith(
-                        color: AppColors.textGreyColor,
-                        fontSize: 16,
-                        fontWeight: FontWeight.w500,
-                      ),
-                    ),
-                  ],
-                ),
-              )
+            ? const DataNotFoundButtonWidget(buttonActive: false,)
             : Column(
                 children: historyLogs
                     .where((log) => log.status != "absent")
