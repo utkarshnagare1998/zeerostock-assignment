@@ -131,12 +131,6 @@ class LoginController extends GetxController {
     } catch (e) {
       log("Error sending OTP: $e");
       ToastServices.error("Error", "Failed to send OTP. Try again.");
-      passwordTextEditingController.clear();
-      isPhoneValid = true;
-      update([phoneValidationKey]);
-      isOtpValid = false;
-      showLoginButton = false;
-      update([otpValidationKey, buttonVisibilityKey]);
     } finally {
       hideLoadingDialog();
     }
@@ -153,13 +147,10 @@ class LoginController extends GetxController {
       await _loginRepo.verifyOtp(data: data);
       ToastServices.success("Success", "Login successful.");
       // Store login status
-      GetStorage().write(LocalStorageKeyStrings.isLogin, true);
       LocalStorageKeyStrings.appNavKey.currentContext?.go(AppRouter.group);
     } catch (e) {
       log("Error verifying OTP: $e");
       ToastServices.success("Error", "Invalid OTP. Please try again.");
-      GetStorage().write(LocalStorageKeyStrings.isLogin, true);
-      LocalStorageKeyStrings.appNavKey.currentContext?.go(AppRouter.group);
     } finally {
       hideLoadingDialog();
     }

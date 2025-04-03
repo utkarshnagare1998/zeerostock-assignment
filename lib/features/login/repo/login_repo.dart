@@ -19,7 +19,7 @@ class LoginRepo {
   Future<void> sendOtp({required Map<String, dynamic> data}) async {
     try {
       final response =
-          await _service.postRequest(EndPoint.acceptRejectShift, body: data);
+          await _service.postRequest(EndPoint.sendOtpUrl, body: data);
       log("Send OTP Response: $response");
     } catch (e) {
       log("Error in sendOtp: $e");
@@ -31,7 +31,7 @@ class LoginRepo {
   Future<void> verifyOtp({required Map<String, dynamic> data}) async {
     try {
       final response =
-          await _service.postRequest(EndPoint.appBaseUrl, body: data);
+          await _service.postRequest(EndPoint.verifyOtpUrl, body: data);
       log("Verify OTP Response: $response");
     } catch (e) {
       log("Error in verifyOtp: $e");
