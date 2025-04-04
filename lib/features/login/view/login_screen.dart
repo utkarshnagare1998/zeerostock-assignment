@@ -16,7 +16,6 @@ import '../../../utils/widgets/backgourn_image_widget.dart';
 import '../../../utils/widgets/buttons/primary_elevated_button.dart';
 import '../../../utils/widgets/custom_text_fieldform_widget/custom_text_fieldform_widget.dart';
 
-
 class LoginScreen extends StatelessWidget {
   const LoginScreen({super.key});
 
@@ -73,8 +72,7 @@ class LoginScreen extends StatelessWidget {
                                 hintText: AppStrings.enterNumberText,
                                 controller:
                                     controller.phoneNumberEditingController,
-                                focusNode:
-                                    controller.phoneFocusNode,
+                                focusNode: controller.phoneFocusNode,
                                 suffixIconPath: AppImages.coreArrowRight,
                                 cursorColor: AppColors.parentBgColor,
                                 keyboardType: TextInputType.phone,
@@ -82,9 +80,14 @@ class LoginScreen extends StatelessWidget {
                                   LengthLimitingTextInputFormatter(10),
                                   FilteringTextInputFormatter.digitsOnly
                                 ],
+                                onChanged: (p0) {
+                                  controller.showLoginButton = false;
+                                  controller
+                                      .update([controller.buttonVisibilityKey]);
+                                },
                                 autovalidateMode: controller.autovalidateMode
                                     ? AutovalidateMode.always
-                                    : AutovalidateMode.onUserInteraction,
+                                    : AutovalidateMode.onUserInteraction, 
                                 validator: (value) {
                                   String pattern =
                                       r'(^(?:[+0]9)?[0-9]{10,12}$)';
@@ -124,8 +127,7 @@ class LoginScreen extends StatelessWidget {
                                           focusNode:
                                               controller.passwordFocusNode,
                                           isPassword: true,
-                                          obscureText: controller
-                                              .isObscure,   
+                                          obscureText: controller.isObscure,
                                           toggleObscureText: controller
                                               .togglePasswordVisibility,
                                           cursorColor: Colors.green,
