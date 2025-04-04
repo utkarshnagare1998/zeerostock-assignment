@@ -54,6 +54,7 @@ class ProfileScreen extends StatelessWidget {
                     children: [
                       Expanded(
                         child: SingleChildScrollView(
+                          physics: const BouncingScrollPhysics(),
                           child: Column(
                             children: [
                               Center(
