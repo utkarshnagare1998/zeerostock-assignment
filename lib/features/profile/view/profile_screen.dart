@@ -18,6 +18,12 @@ class ProfileScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final ProfileController profileController = Get.find<ProfileController>();
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      profileController.getAllProfileUserData();
+    });
+
     return GetBuilder<ProfileController>(
       id: ProfileController.profileUserDataWidgetKey,
       builder: (controller) {

@@ -22,12 +22,6 @@ bool isLoading = false;
 
 ProfileUserModel? get profileUserDataResponse => _profileUserResponseData;
 
-@override
-void onInit() {
-    getAllProfileUserData();
-  super.onInit();
-}
-
 Future<void> getAllProfileUserData() async {
   try {
     isLoading = true;

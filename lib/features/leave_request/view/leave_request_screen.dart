@@ -21,7 +21,9 @@ class LeaveRequest extends StatelessWidget {
   Widget build(BuildContext context) {
     final LeaveRequestController leaveRequestController =
         Get.find<LeaveRequestController>();
-
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      leaveRequestController.getAllLeaveRequest();
+    });
     return Scaffold(
       backgroundColor: AppColors.backgroundColor,
       body: Stack(

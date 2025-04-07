@@ -18,7 +18,6 @@ class LeaveRequestController extends GetxController {
 
   @override
   void onInit() {
-    getAllLeaveRequest();
     super.onInit();
     Timer(const Duration(seconds: 2), () {
       isLoading = false;

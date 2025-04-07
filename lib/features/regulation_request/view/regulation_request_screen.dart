@@ -19,7 +19,9 @@ class RegulationRequestScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final RegulationController controller = Get.find<RegulationController>();
-
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      controller.getAllRegulizationRequest();
+    });
     return Scaffold(
       backgroundColor: AppColors.backgroundColor,
       body: Stack(

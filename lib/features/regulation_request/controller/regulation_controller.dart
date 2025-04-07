@@ -18,7 +18,6 @@ class RegulationController extends GetxController {
 
   @override
   void onInit() {
-    getAllRegulizationRequest();
     super.onInit();
     Timer(const Duration(seconds: 2), () {
       isLoading = false;
