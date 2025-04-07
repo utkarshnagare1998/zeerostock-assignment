@@ -3,6 +3,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get/get.dart';
 import 'package:go_router/go_router.dart';
 import 'package:office_book_app/features/visitor/controller/visitor_controller.dart';
+import 'package:office_book_app/utils/date_conversion.dart';
 import 'package:office_book_app/utils/widgets/data_not_found/data_not_found_button_widget.dart';
 import '../../../utils/constants/app_colors.dart';
 import '../../../utils/constants/app_images.dart';
@@ -127,11 +128,11 @@ class VisitorApprovalScreen extends StatelessWidget {
                                             ?.visitor
                                             ?.createdBy ??
                                         "N/A",
-                                    arrivalTimevalue: _formatTime(controller
+                                    arrivalTimevalue:DateTimeConversion. formatTime(controller
                                         .visitorResponseDataById
                                         ?.visitor
                                         ?.createdAt),
-                                    arrivalDatevalue: _formatDate(controller
+                                    arrivalDatevalue:DateTimeConversion.formatDate(controller
                                         .visitorResponseDataById
                                         ?.visitor
                                         ?.createdAt),
@@ -164,21 +165,10 @@ class VisitorApprovalScreen extends StatelessWidget {
 
   bool _isValidImageUrl(String? url) {
     if (url == null || url.isEmpty) return false;
-
     // Basic check for URL format
     return url.startsWith('http://') ||
         url.startsWith('https://') ||
         url.startsWith('asset:');
   }
 
-  // Helper functions to format date and time
-  String _formatDate(DateTime? dateTime) {
-    if (dateTime == null) return "N/A";
-    return "${dateTime.day.toString().padLeft(2, '0')} / ${dateTime.month.toString().padLeft(2, '0')} / ${dateTime.year}";
-  }
-
-  String _formatTime(DateTime? dateTime) {
-    if (dateTime == null) return "N/A";
-    return "${dateTime.hour.toString().padLeft(2, '0')}: ${dateTime.minute.toString().padLeft(2, '0')}";
-  }
 }

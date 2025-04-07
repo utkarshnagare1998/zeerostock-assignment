@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:office_book_app/utils/date_conversion.dart';
 import 'package:office_book_app/utils/extension/sized_box_extension.dart';
 import 'package:intl/intl.dart';
 
@@ -79,11 +80,10 @@ class LeaveRequest extends StatelessWidget {
                           final request = leaveRequests[index];
                           // Format dates properly
                           final fromDate = request.dateFrom != null
-                              ? DateFormat('dd/MM/yyyy')
-                                  .format(request.dateFrom!)
+                              ? DateTimeConversion.formatShiftRangeDate(request.dateFrom.toString())
                               : "N/A";
                           final toDate = request.dateTo != null
-                              ? DateFormat('dd/MM/yyyy').format(request.dateTo!)
+                              ? DateTimeConversion.formatShiftRangeDate(request.dateTo.toString())
                               : "N/A";
 
                           // Get user's full name
