@@ -1,9 +1,8 @@
-// ignore_for_file: no_leading_underscores_for_local_identifiers
-
 import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
+import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:office_book_app/utils/networks/toast_services/toast_services.dart';
 import 'package:office_book_app/utils/widgets/loader/show_loading_dialog.dart';
@@ -13,8 +12,7 @@ import '../../../utils/constants/app_strings.dart';
 import '../../../utils/constants/local_storage_key_strings.dart';
 import '../../../utils/navigation/route_manager.dart';
 import '../../bottom_nav_bar/bottom_nav_bar_controller.dart';
-import 'package:go_router/go_router.dart';
-
+import '../../leave/model/get_manager_response_model.dart';
 import '../repo/visitor_repo.dart';
 
 class NewVisitorController extends GetxController {
@@ -73,6 +71,9 @@ class NewVisitorController extends GetxController {
   String visitorTypeError = '';
   String managerError = '';
 
+  // Map to hold selected items for visitor types and managers
+  Map<String, List<String>> selectedItemsMap = {};
+
   /// Picks an image from camera or gallery
   void pickImage() async {
     final ImagePicker _picker = ImagePicker();
@@ -103,9 +104,7 @@ class NewVisitorController extends GetxController {
       isWaiting = true;
       isApproved = false;
       isDenied = false;
-      update(
-        [approvalStatusId],
-      );
+      update([approvalStatusId]);
       createVisitor();
       bottomNavBarController.updateBottomNavIndex(1);
       LocalStorageKeyStrings.appNavKey.currentContext
@@ -166,6 +165,39 @@ class NewVisitorController extends GetxController {
     return true;
   }
 
+  /// Clears the error for a specific field
+  void clearError(String id) {
+    if (id == visitorTypeId) {
+      visitorTypeError = '';
+      update([visitorTypeErrorId]);
+    } else if (id == managerId) {
+      managerError = '';
+      update([managerErrorId]);
+    }
+  }
+
+  /// Sets an error message for a specific field
+  void setError(String id, String error) {
+    if (id == visitorTypeId) {
+      visitorTypeError = error;
+      update([visitorTypeErrorId]);
+    } else if (id == managerId) {
+      managerError = error;
+      update([managerErrorId]);
+    }
+  }
+
+  /// Updates selected items for a specific dropdown
+  void updateSelectedItems(String id, List<String> values) {
+    selectedItemsMap[id] = values;
+    update([id]);
+  }
+
+  /// Gets selected items for a specific dropdown
+  List<String> getSelectedItems(String id) {
+    return selectedItemsMap[id] ?? [];
+  }
+
   @override
   void onClose() {
     nameController.dispose();
@@ -208,6 +240,34 @@ class NewVisitorController extends GetxController {
     return null;
   }
 
+
+  
+
+  GetManagerResponseModel? _managerResponseModelData;
+  GetManagerResponseModel? get managerResponseModelData =>
+      _managerResponseModelData;
+// Get only manager names as strings
+  List<String> get managerNames {
+    if (_managerResponseModelData?.users != null &&
+        _managerResponseModelData!.users!.isNotEmpty) {
+      return _managerResponseModelData!.users!
+          .map((user) =>
+              '${user.user?.firstName ?? ''} ${user.user?.lastName ?? ''}'
+                  .trim())
+          .where((name) => name.isNotEmpty)
+          .toList();
+    }
+    return [];
+  }
+
+  Future<void> getAllManagerResponse() async {
+    try {
+      _managerResponseModelData = await _visitorRepo.getManagerResponse();
+    } catch (e) {
+      ToastServices.error("Error", "$e");
+    }
+  }
+
   Future<void> createVisitor() async {
     showLoadingDialog();
     try {
@@ -216,14 +276,16 @@ class NewVisitorController extends GetxController {
         "profile": selectedVisitorType ?? "Guest",
         "designation": designationController.text,
         "reason": reasonController.text,
-        "whom_to_meet": [GetStorage().read(LocalStorageKeyStrings.loggedInUserId)],
+        "whom_to_meet": [
+          GetStorage().read(LocalStorageKeyStrings.loggedInUserId)
+        ],
         "approver_by": GetStorage().read(LocalStorageKeyStrings.loggedInUserId),
         "phone": phoneController.text,
         "email": emailController.text,
         "client_id":
             GetStorage().read(LocalStorageKeyStrings.clientId).toString()
       };
-      final response = _visitorRepo.createVisitor(data: visitorPayload);
+      final response = await _visitorRepo.createVisitor(data: visitorPayload);
       ToastServices.success("Success", "Visitor Created Successfully !");
     } catch (e) {
       ToastServices.success(
