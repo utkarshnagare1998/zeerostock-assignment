@@ -1,10 +1,13 @@
 import 'dart:developer';
 
+import 'package:get_storage/get_storage.dart';
 import 'package:office_book_app/features/visitor/model/visitor_reponse_model_by_id.dart';
 
+import '../../../utils/constants/local_storage_key_strings.dart';
 import '../../../utils/dependency_locator.dart';
 import '../../../utils/networks/end_point.dart';
 import '../../../utils/networks/network_service.dart';
+import '../../leave/model/get_manager_response_model.dart';
 import '../model/visitor_response_model.dart';
 
 class VisitorRepo {
@@ -63,4 +66,21 @@ class VisitorRepo {
       return false;
     }
   }
+
+  /// get manager master data
+  Future<GetManagerResponseModel?> getManagerResponse() async {
+    try {
+      String? clientId =
+          GetStorage().read(LocalStorageKeyStrings.clientId.toString());
+      GetManagerResponseModel? getManagerResponseData;
+      final response = await _service.getRequest(
+        "${EndPoint.getManagerResponseUrl}$clientId",
+      );
+      getManagerResponseData = GetManagerResponseModel.fromJson(response);
+      return getManagerResponseData;
+    } catch (e) {
+      return null;
+    }
+  }
+
 }
