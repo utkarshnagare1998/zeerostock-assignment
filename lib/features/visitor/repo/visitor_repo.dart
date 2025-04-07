@@ -1,5 +1,11 @@
+import 'dart:developer';
+
+import 'package:office_book_app/features/visitor/model/visitor_reponse_model_by_id.dart';
+
 import '../../../utils/dependency_locator.dart';
+import '../../../utils/networks/end_point.dart';
 import '../../../utils/networks/network_service.dart';
+import '../model/visitor_response_model.dart';
 
 class VisitorRepo {
   static final _instance = VisitorRepo._internal();
@@ -9,4 +15,52 @@ class VisitorRepo {
   }
 
   NetworkService _service = getIt<NetworkService>();
+
+  // Create Visitor API
+  Future<void> createVisitor({required Map<String, dynamic> data}) async {
+    try {
+      final response =
+          await _service.postRequest(EndPoint.createVisitorUrl, body: data);
+      log("Visitor Created response: $response");
+    } catch (e) {
+      log("Error in Creating Visitor: $e");
+    }
+  }
+
+  Future<VisitorResponseModel?> getVisitorData(
+      {required Map<String, dynamic> data}) async {
+    try {
+      VisitorResponseModel? visitorResponseModel;
+      final response = await _service.getRequest(EndPoint.createVisitorUrl,
+          queryParameters: data);
+      visitorResponseModel = VisitorResponseModel.fromJson(response);
+      print("Vistor Response Data: $visitorResponseModel");
+      return visitorResponseModel;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  Future<VisitorResponseModelById?> getVisitorDataById(
+      {required String visitorId}) async {
+    try {
+      VisitorResponseModelById? visitorResponseModelById;
+      final response = await _service.getRequest("${EndPoint.createVisitorUrl}$visitorId",
+          );
+      visitorResponseModelById = VisitorResponseModelById.fromJson(response);
+      print("Vistor Response Data: $visitorResponseModelById");
+      return visitorResponseModelById;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  Future<bool> updateVisitor(Map<String,dynamic> body,String visitorId) async {
+    try {
+      final response = await _service.putRequest("${EndPoint.updateVisitorUrl}/$visitorId",body: body);
+      return true;
+    }catch(e){
+      return false;
+    }
+  }
 }

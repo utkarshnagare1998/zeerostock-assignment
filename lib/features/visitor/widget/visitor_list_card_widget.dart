@@ -8,12 +8,10 @@ import '../model/visitor_model.dart';
 
 class VisitorCard extends StatelessWidget {
   final VisitorModel visitor;
-  final VoidCallback onApproveToggle;
 
   const VisitorCard({
     super.key,
     required this.visitor,
-    required this.onApproveToggle,
   });
 
   @override

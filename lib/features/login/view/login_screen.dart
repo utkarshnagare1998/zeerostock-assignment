@@ -6,7 +6,9 @@ import 'package:office_book_app/features/login/controller/login_controller.dart'
 import 'package:office_book_app/utils/constants/app_images.dart';
 import 'package:office_book_app/utils/constants/app_strings.dart';
 import 'package:office_book_app/utils/constants/button_strings.dart';
+import 'package:office_book_app/utils/constants/local_storage_key_strings.dart';
 import 'package:office_book_app/utils/extension/sized_box_extension.dart';
+import 'package:office_book_app/utils/navigation/route_manager.dart';
 import 'package:office_book_app/utils/widgets/header_widget.dart';
 
 import '../../../utils/constants/app_colors.dart';
@@ -15,6 +17,7 @@ import '../../../utils/themes/app_text_style.dart';
 import '../../../utils/widgets/backgourn_image_widget.dart';
 import '../../../utils/widgets/buttons/primary_elevated_button.dart';
 import '../../../utils/widgets/custom_text_fieldform_widget/custom_text_fieldform_widget.dart';
+import 'package:go_router/go_router.dart';
 
 class LoginScreen extends StatelessWidget {
   const LoginScreen({super.key});
@@ -161,6 +164,7 @@ class LoginScreen extends StatelessWidget {
                                   : const SizedBox();
                             },
                           ),
+
                           100.height,
                           GetBuilder<LoginController>(
                             id: loginController.buttonVisibilityKey,
@@ -187,6 +191,16 @@ class LoginScreen extends StatelessWidget {
                                   : const SizedBox();
                             },
                           ),
+                          50.height,
+                           InkWell(
+                            onTap: (){
+                              LocalStorageKeyStrings.appNavKey.currentContext?.push(AppRouter.loginFields);
+                            },
+                             child: Text("Loding with gmail & password", style: AppTextStyle.mediumNormalText.copyWith(
+                                color: AppColors.white  ,
+                                fontSize: 16,
+                              ),),
+                           ),
                         ],
                       ),
                     ),

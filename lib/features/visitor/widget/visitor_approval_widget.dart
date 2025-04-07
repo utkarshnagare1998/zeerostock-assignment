@@ -11,6 +11,8 @@ class InformationContainerWidget extends StatelessWidget {
   final String arrivalDatevalue;
   final String requestNamevalue;
   final String arrivalTimevalue;
+  final Function() successOntap;
+  final Function() rejctOntap;
 
   const InformationContainerWidget({
     super.key,
@@ -21,6 +23,8 @@ class InformationContainerWidget extends StatelessWidget {
     required this.requestNamevalue,
     required this.arrivalTimevalue,
     required this.arrivalDatevalue,
+    required this.successOntap,
+    required this.rejctOntap,
   });
 
   Widget _buildInfoRow(String label, String value) {
@@ -121,29 +125,32 @@ class InformationContainerWidget extends StatelessWidget {
           ),
         ),
         10.height,
-        _buildMenuItem("APPROVE",AppColors.parentBgColor),
-        _buildMenuItem("REJECT",AppColors.orangeColor),
+        _buildMenuItem("APPROVE",AppColors.parentBgColor,successOntap),
+        _buildMenuItem("REJECT",AppColors.orangeColor, rejctOntap),
       ],
     );
   }
 
-  Widget _buildMenuItem(String title,Color bgColor ) {
+  Widget _buildMenuItem(String title,Color bgColor ,Function() ontap) {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 5),
-      child: Container(
-        padding: const EdgeInsets.all(15),
-        decoration: BoxDecoration(
-          color: bgColor,
-          borderRadius: BorderRadius.circular(10),
-        ),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Text(title,
-                style: AppTextStyle.veryLargeHeader
-                    .copyWith(color: AppColors.white, fontSize: 16)),
-            const Icon(Icons.arrow_forward, color: AppColors.white, size: 15),
-          ],
+      child: InkWell(
+        onTap: ontap,
+        child: Container(
+          padding: const EdgeInsets.all(15),
+          decoration: BoxDecoration(
+            color: bgColor,
+            borderRadius: BorderRadius.circular(10),
+          ),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text(title,
+                  style: AppTextStyle.veryLargeHeader
+                      .copyWith(color: AppColors.white, fontSize: 16)),
+              const Icon(Icons.arrow_forward, color: AppColors.white, size: 15),
+            ],
+          ),
         ),
       ),
     );

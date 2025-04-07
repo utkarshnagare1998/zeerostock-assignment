@@ -11,6 +11,7 @@ import '../../../utils/navigation/route_manager.dart';
 import '../../../utils/themes/app_text_style.dart';
 import '../../../utils/widgets/backgourn_image_widget.dart';
 import '../../../utils/widgets/custom_drawer_widget.dart';
+import '../../../utils/widgets/data_not_found/data_not_found_button_widget.dart';
 import '../../../utils/widgets/footer_widget.dart';
 import '../../../utils/widgets/user_header_widget.dart';
 import '../../shimmer/visitor_shimmer_loadder.dart';
@@ -73,29 +74,37 @@ class VisitorScreen extends StatelessWidget {
                           ),
                           10.height,
                           const Divider(color: AppColors.textGreyColor),
-                          Expanded(
-                            child: ListView.builder(
-                              padding: EdgeInsets.zero,
-                              itemCount: controller.visitors.length,
-                              physics: const BouncingScrollPhysics(),
-                              itemBuilder: (context, index) {
-                                final visitor = controller.visitors[index];
-                                return InkWell(
-                                  onTap: () {
-                                    LocalStorageKeyStrings
-                                        .appNavKey.currentContext
-                                        ?.push(AppRouter.visiterApprovelScreen);
-                                  },
-                                  child: VisitorCard(
-                                    visitor: visitor,
-                                    onApproveToggle: () {
-                                      controller.toggleApproval(visitor.id);
+
+                          // Show empty state if no visitors
+                          if (controller.visitors.isEmpty)
+                            const Expanded(
+                                child: DataNotFoundButtonWidget(
+                              title: "No visitors found",
+                              buttonActive: false,
+                            ))
+                          else
+                            Expanded(
+                              child: ListView.builder(
+                                padding: EdgeInsets.zero,
+                                itemCount: controller.visitors.length,
+                                physics: const AlwaysScrollableScrollPhysics(),
+                                itemBuilder: (context, index) {
+                                  final visitor = controller.visitors[index];
+                                  return InkWell(
+                                    onTap: () {
+                                      final visitorId = visitor.id.toString();
+                                      LocalStorageKeyStrings
+                                          .appNavKey.currentContext
+                                          ?.push(
+                                              "${AppRouter.visiterApprovelScreen}/$visitorId");
                                     },
-                                  ),
-                                );
-                              },
+                                    child: VisitorCard(
+                                      visitor: visitor,
+                                    ),
+                                  );
+                                },
+                              ),
                             ),
-                          ),
                         ],
                       ),
                     );

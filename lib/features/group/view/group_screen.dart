@@ -39,66 +39,75 @@ class GroupScreen extends StatelessWidget {
                       if (controller.isLoading) {
                         return const Center(child: CircularProgressIndicator());
                       }
-                      return (controller
-                                  .groupDataResponse?.clients?.isNotEmpty ??
-                              false)
-                          ? ListView.builder(
-                              padding: EdgeInsets.zero,
-                              physics: const BouncingScrollPhysics(),
-                              shrinkWrap: true,
-                              itemCount: controller
-                                      .groupDataResponse?.clients?.length ??
-                                  0,
-                              itemBuilder: (context, index) {
-                                final group = controller
-                                    .groupDataResponse?.clients?[index];
-
-                                if (group?.primaryContact?.isEmpty ?? true) {
-                                  return const SizedBox();
+                      
+                      // Check if we have clients data
+                      final clients = controller.groupDataResponse?.clients;
+                      
+                      if (clients == null || clients.isEmpty) {
+                        return const Center(child: Text("No Groups Available"));
+                      }
+                      
+                      // Filter out any null or invalid clients
+                      final validClients = clients.where((client) => 
+                        client != null && 
+                        client.orgnDetails != null && 
+                        client.orgnDetails!.isNotEmpty).toList();
+                      
+                      if (validClients.isEmpty) {
+                        return const Center(child: Text("No Groups Available"));
+                      }
+                      
+                      return ListView.builder(
+                        padding: EdgeInsets.zero,
+                        physics: const BouncingScrollPhysics(),
+                        shrinkWrap: true,
+                        itemCount: validClients.length,
+                        itemBuilder: (context, index) {
+                          final group = validClients[index];
+                          final orgnDetails = group.orgnDetails!.first;
+                          
+                          // Skip entries with empty organization name
+                          if (orgnDetails.orgnName == null || orgnDetails.orgnName!.isEmpty) {
+                            return const SizedBox();
+                          }
+                          
+                          return Padding(
+                            padding: const EdgeInsets.only(bottom: 8.0),
+                            child: GroupCustomWidget(
+                              title: orgnDetails.orgnName ?? "",
+                              subtitle: orgnDetails.address ?? "",
+                              path: AppImages.akarTextAlignLeft,
+                              onTap: () async {
+                                final clientId = group.id;
+                                final response = await profileRepo.getProfileUserData();
+                                
+                                if (response != null) {
+                                  if (clientId != null) {
+                                    debugPrint(clientId);
+                                    GetStorage().write(
+                                        LocalStorageKeyStrings.clientId,
+                                        clientId);
+                                    GetStorage().write(
+                                        LocalStorageKeyStrings.clientName,
+                                        orgnDetails.orgnName);
+                                    GetStorage().write(
+                                        LocalStorageKeyStrings.isLogin,
+                                        true);
+                                    LocalStorageKeyStrings
+                                        .appNavKey.currentContext
+                                        ?.go(AppRouter.dashboardScreen);
+                                    debugPrint(
+                                        "Tapped on ${orgnDetails.orgnName ?? ""}!");
+                                  }
+                                } else {
+                                  ToastServices.error("Error",
+                                      "Something Went Wrong, Please Try Again Later!");
                                 }
-
-                                final orgnDetails = group!.orgnDetails!.first;
-
-                                return Padding(
-                                  padding: const EdgeInsets.only(bottom: 8.0),
-                                  child: GroupCustomWidget(
-                                    title:
-                                        orgnDetails.orgnName?.toString() ?? "",
-                                    subtitle:
-                                        orgnDetails.address?.toString() ?? "",
-                                    path: AppImages.akarTextAlignLeft,
-                                    onTap: () async {
-                                      final clientId = group.id?.toString();
-                                      final response = await profileRepo
-                                          .getProfileUserData();
-                                      if (response != null) {
-                                        if (clientId != null) {
-                                          debugPrint(clientId);
-                                          GetStorage().write(
-                                              LocalStorageKeyStrings.clientId,
-                                              clientId);
-                                          GetStorage().write(
-                                              LocalStorageKeyStrings.clientName,
-                                              orgnDetails.orgnName);
-                                          GetStorage().write(
-                                              LocalStorageKeyStrings.isLogin,
-                                              true);
-                                          LocalStorageKeyStrings
-                                              .appNavKey.currentContext
-                                              ?.go(AppRouter.dashboardScreen);
-                                          debugPrint(
-                                              "Tapped on ${orgnDetails.orgnName ?? ""}!");
-                                        }
-                                      } else {
-                                        ToastServices.error("Error",
-                                            "Somethings Went's Wrong , Please Try Aftersome Time !");
-                                      }
-                                    },
-                                  ),
-                                );
                               },
-                            )
-                          : const Center(child: Text("No Groups Available"));
+                            ),
+                          );
+                        },
+                      );
                     },
                   ),
                 ),

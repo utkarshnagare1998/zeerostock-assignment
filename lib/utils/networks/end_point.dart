@@ -26,4 +26,6 @@ class EndPoint {
   static const String profileUserUrl ='/auth/api/users/';
   static const String sendOtpUrl='/auth/api/auth/request-otp';
   static const String verifyOtpUrl='/auth/api/auth/verify-otp';
+  static const String createVisitorUrl='/auth/api/visitors/';
+  static const String updateVisitorUrl='/auth/api/visitors/approve/visitor';
 }

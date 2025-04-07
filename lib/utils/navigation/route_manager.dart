@@ -140,7 +140,7 @@ class AppRouter {
           Get.lazyPut<GroupController>(
             () => GroupController(),
           );
-          return hcCustomTransitionPage( GroupScreen());
+          return hcCustomTransitionPage(GroupScreen());
         },
       ),
       GoRoute(
@@ -184,10 +184,11 @@ class AppRouter {
         },
       ),
       GoRoute(
-        path: visiterApprovelScreen,
+        path: "${visiterApprovelScreen}/:id",
         pageBuilder: (context, state) {
-          // Get.lazyPut<ProfileController>(() => ProfileController());
-          return hcCustomTransitionPage(const VisitorApprovalScreen());
+          return hcCustomTransitionPage(VisitorApprovalScreen(
+            visitorId: state.pathParameters['id']!,
+          ));
         },
       ),
       GoRoute(

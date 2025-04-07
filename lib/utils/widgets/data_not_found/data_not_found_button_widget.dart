@@ -10,8 +10,9 @@ import 'package:go_router/go_router.dart';
 
 class DataNotFoundButtonWidget extends StatelessWidget {
   final bool buttonActive;
+  final String? title;
   
-const DataNotFoundButtonWidget({super.key, this.buttonActive = true});
+const DataNotFoundButtonWidget({super.key, this.buttonActive = true,this.title});
 
   @override
   Widget build(BuildContext context) {
@@ -29,7 +30,7 @@ const DataNotFoundButtonWidget({super.key, this.buttonActive = true});
           ),
           10.height,
           Text(
-            "No Data Available",
+           title ?? "No Data Available",
             style: AppTextStyle.mediumNormalText.copyWith(
                 color: AppColors.white,
                 fontSize: 18,

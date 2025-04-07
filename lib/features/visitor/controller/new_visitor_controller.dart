@@ -3,7 +3,10 @@
 import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:get_storage/get_storage.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:office_book_app/utils/networks/toast_services/toast_services.dart';
+import 'package:office_book_app/utils/widgets/loader/show_loading_dialog.dart';
 
 import '../../../utils/constants/app_colors.dart';
 import '../../../utils/constants/app_strings.dart';
@@ -12,10 +15,14 @@ import '../../../utils/navigation/route_manager.dart';
 import '../../bottom_nav_bar/bottom_nav_bar_controller.dart';
 import 'package:go_router/go_router.dart';
 
+import '../repo/visitor_repo.dart';
+
 class NewVisitorController extends GetxController {
   final formKey = GlobalKey<FormState>();
   final BottomNavBarController bottomNavBarController =
       Get.find<BottomNavBarController>();
+
+  final VisitorRepo _visitorRepo = VisitorRepo();
 
   final nameController = TextEditingController();
   final designationController = TextEditingController();
@@ -99,11 +106,10 @@ class NewVisitorController extends GetxController {
       update(
         [approvalStatusId],
       );
-
+      createVisitor();
       bottomNavBarController.updateBottomNavIndex(1);
       LocalStorageKeyStrings.appNavKey.currentContext
           ?.go(AppRouter.visitorScreen);
-
       Future.delayed(const Duration(seconds: 2), () {
         isWaiting = false;
         isApproved = true;
@@ -200,5 +206,30 @@ class NewVisitorController extends GetxController {
     if (value == null || value.trim().isEmpty) return AppStrings.emailRequired;
     if (!GetUtils.isEmail(value)) return AppStrings.validEmailRequired;
     return null;
+  }
+
+  Future<void> createVisitor() async {
+    showLoadingDialog();
+    try {
+      Map<String, dynamic> visitorPayload = {
+        "name": nameController.text,
+        "profile": selectedVisitorType ?? "Guest",
+        "designation": designationController.text,
+        "reason": reasonController.text,
+        "whom_to_meet": [GetStorage().read(LocalStorageKeyStrings.loggedInUserId)],
+        "approver_by": GetStorage().read(LocalStorageKeyStrings.loggedInUserId),
+        "phone": phoneController.text,
+        "email": emailController.text,
+        "client_id":
+            GetStorage().read(LocalStorageKeyStrings.clientId).toString()
+      };
+      final response = _visitorRepo.createVisitor(data: visitorPayload);
+      ToastServices.success("Success", "Visitor Created Successfully !");
+    } catch (e) {
+      ToastServices.success(
+          "Error", "Somethings Went's Wrong Please Try After Sometime !");
+    } finally {
+      hideLoadingDialog();
+    }
   }
 }

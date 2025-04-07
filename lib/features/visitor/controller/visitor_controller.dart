@@ -1,112 +1,130 @@
 import 'dart:async';
-
 import 'package:get/state_manager.dart';
+import 'package:get_storage/get_storage.dart';
+import 'package:office_book_app/utils/widgets/loader/show_loading_dialog.dart';
 
+import '../../../utils/constants/local_storage_key_strings.dart';
+import '../../../utils/networks/toast_services/toast_services.dart';
 import '../model/visitor_model.dart';
+import '../model/visitor_reponse_model_by_id.dart';
+import '../model/visitor_response_model.dart';
+import '../repo/visitor_repo.dart';
 
 class VisitorController extends GetxController {
   // widget rebuild key
   final String visitorUiChangeKey = 'visitorUiChangeKey';
-  final List<VisitorModel> visitors = [];
+  final String visitorUiApproveChangeKey = 'visitorUiApproveChangeKey';
+
+  // List to store visitors from API
+  List<VisitorModel> visitors = [];
+
   bool isLoading = true;
+
+  // Add response model to store API data
+  VisitorResponseModel? _visitorResponseData;
+  VisitorResponseModel? get visitorDataResponse => _visitorResponseData;
+  final VisitorRepo _visitorRepo = VisitorRepo();
 
   @override
   void onInit() {
+    getAllVisitors();
     super.onInit();
-    // Add sample data
-    Timer(const Duration(seconds: 2), () {
+  }
+
+  VisitorModel _convertToVisitorModel(Visitor visitor) {
+    return VisitorModel(
+      id: visitor.id ?? '',
+      name: visitor.name ?? 'Unknown',
+      role: visitor.profile ?? 'Guest', 
+      visitDate: visitor.createdAt != null
+          ? '${visitor.createdAt!.day}/${visitor.createdAt!.month}/${visitor.createdAt!.year}'
+          : 'Unknown date',
+      visitTime: visitor.createdAt != null
+          ? '${visitor.createdAt!.hour}:${visitor.createdAt!.minute}'
+          : 'Unknown time',
+      location: visitor.designation ??
+          'Unknown',
+      imageUrl: visitor.profile.toString(), 
+      isApproved: visitor.status == 'approved',
+    );
+  }
+
+  // Get all visitors from API
+  Future<void> getAllVisitors() async {
+    try {
+      isLoading = true;
+      update([visitorUiChangeKey]);
+      String? clientId =
+          GetStorage().read(LocalStorageKeyStrings.clientId.toString());
+      if (clientId == null) {
+        throw Exception("Client ID not found");
+      }
+
+      Map<String, dynamic> data = {"client_id": clientId};
+      _visitorResponseData = await _visitorRepo.getVisitorData(data: data);
+
+      visitors.clear();
+
+      if (_visitorResponseData?.visitors != null) {
+        for (var visitor in _visitorResponseData!.visitors!) {
+          visitors.add(_convertToVisitorModel(visitor));
+        }
+      }
+
       isLoading = false;
       update([visitorUiChangeKey]);
-    });
-
-    addVisitor(VisitorModel(
-      id: '1',
-      name: 'Uddhav Dabhade',
-      role: 'Student',
-      visitDate: '12/2/2024',
-      visitTime: '10:30 AM',
-      location: 'Sangamner',
-      imageUrl: 'assets/profile_image.jpg',
-      isApproved: true,
-    ));
-    addVisitor(VisitorModel(
-      id: '1',
-      name: 'Krushna Gangurde',
-      role: 'Student',
-      visitDate: '12/2/2024',
-      visitTime: '10:30 AM',
-      location: 'Sangamner',
-      imageUrl: 'assets/profile_image.jpg',
-      isApproved: true,
-    ));
-    addVisitor(VisitorModel(
-      id: '1',
-      name: 'Seema Karkera',
-      role: 'Student',
-      visitDate: '12/2/2024',
-      visitTime: '10:30 AM',
-      location: 'Sangamner',
-      imageUrl: 'assets/profile_image.jpg',
-      isApproved: true,
-    ));
-    addVisitor(VisitorModel(
-      id: '1',
-      name: 'Seema Karkera',
-      role: 'Student',
-      visitDate: '12/2/2024',
-      visitTime: '10:30 AM',
-      location: 'Sangamner',
-      imageUrl: 'assets/profile_image.jpg',
-      isApproved: true,
-    ));
-    addVisitor(VisitorModel(
-      id: '1',
-      name: 'Seema Karkera',
-      role: 'Student',
-      visitDate: '12/2/2024',
-      visitTime: '10:30 AM',
-      location: 'Sangamner',
-      imageUrl: 'assets/profile_image.jpg',
-      isApproved: true,
-    ));
-    addVisitor(VisitorModel(
-      id: '1',
-      name: 'Seema Karkera',
-      role: 'Student',
-      visitDate: '12/2/2024',
-      visitTime: '10:30 AM',
-      location: 'Sangamner',
-      imageUrl: 'assets/profile_image.jpg',
-      isApproved: true,
-    ));
-    // Duplicate entry for demonstration
-    addVisitor(VisitorModel(
-      id: '2',
-      name: 'Seema Karkera',
-      role: 'Student',
-      visitDate: '12/2/2024',
-      visitTime: '10:30 AM',
-      location: 'Sangamner',
-      imageUrl: 'assets/profile_image.jpg',
-      isApproved: true,
-    ));
+    } catch (e) {
+      isLoading = false;
+      update([visitorUiChangeKey]);
+      ToastServices.error(
+          "Error", "Something Went Wrong! Please Try After Some Time.");
+    }
   }
 
-  void addVisitor(VisitorModel visitor) {
-    visitors.add(visitor);
-    update();
+  VisitorResponseModelById? _visitorResponseDataById;
+  VisitorResponseModelById? get visitorResponseDataById =>
+      _visitorResponseDataById;
+
+  Future<void> getAllVisitorsById(String visitorId) async {
+    try {
+      isLoading = true;
+      update([visitorUiApproveChangeKey]);
+      _visitorResponseDataById =
+          await _visitorRepo.getVisitorDataById(visitorId: visitorId);
+      visitors.clear();
+      isLoading = false;
+      print("successfuly api call done");
+      print(_visitorResponseDataById);
+      update([visitorUiApproveChangeKey]);
+    } catch (e) {
+      isLoading = false;
+      update([visitorUiApproveChangeKey]);
+      ToastServices.error(
+          "Error", "Something Went Wrong! Please Try After Some Time.");
+    }
   }
 
-  void removeVisitor(String id) {
-    visitors.removeWhere((visitor) => visitor.id == id);
-    update();
-  }
-
-  void toggleApproval(String id) {
-    final index = visitors.indexWhere((visitor) => visitor.id == id);
-    if (index != -1) {
-      visitors[index].isApproved = !visitors[index].isApproved;
-      update();
+  // Optional: Method to update visitor status via API
+  Future<void> updateVisitorStatus(String visitorId, bool isApproved) async {
+    try {
+      showLoadingDialog();
+      Map<String, dynamic> body = {
+        "status": isApproved ? "approved" : "rejected"
+      };
+      final response = await _visitorRepo.updateVisitor(body, visitorId);
+      if (response) {
+        getAllVisitorsById(visitorId);
+        ToastServices.success(
+            "Success", "Visitor status updated successfully!");
+      } else {
+        ToastServices.error(
+            "Error", "Failed to update visitor status. Please try again.");
+      }
+    } catch (e) {
+      ToastServices.error(
+          "Error", "Failed to update visitor status. Please try again.");
+    } finally {
+      hideLoadingDialog();
     }
   }
 }

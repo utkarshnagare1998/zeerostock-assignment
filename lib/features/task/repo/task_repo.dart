@@ -21,7 +21,7 @@ class TaskRepo {
     try {
       TaskDetailsModel? taskResponseData;
       final response = await _service.getRequest(EndPoint.taskDetailsUrl,
-          queryParameters: data, baseUrl: EndPoint.appBaseUrl);
+          queryParameters: data,);
       taskResponseData = TaskDetailsModel.fromJson(response);
       print("Task Response Data: $taskResponseData");
       return taskResponseData;
