@@ -36,6 +36,7 @@ import '../../features/task/controller/task_create_controller.dart';
 import '../../features/task/view/task_create_screen.dart';
 import '../../features/task/view/task_screen.dart';
 import '../../features/task/widget/view_task_widget.dart';
+import '../../features/visitor/controller/image_upload_controller.dart';
 import '../../features/visitor/controller/new_visitor_controller.dart';
 import '../../features/visitor/controller/visitor_controller.dart';
 import '../../features/visitor/view/new_visitor_screen.dart';
@@ -259,6 +260,7 @@ class AppRouter {
         path: visitorAddScreen,
         pageBuilder: (context, state) {
           Get.lazyPut<NewVisitorController>(() => NewVisitorController());
+          Get.lazyPut<ImageUploadController>(() => ImageUploadController());
           return hcCustomTransitionPage(
             NewVisitorScreen(),
           );

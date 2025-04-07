@@ -36,7 +36,7 @@ class InformationContainerWidget extends StatelessWidget {
                 .copyWith(color: AppColors.textGreyColor, fontSize: 13)),
         Text(value,
             style: AppTextStyle.veryLargeHeader
-                .copyWith(color: AppColors.white, fontSize: 14)),
+                .copyWith(color: AppColors.white, fontSize: 14,)),
       ],
     );
   }

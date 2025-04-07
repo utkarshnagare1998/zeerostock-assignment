@@ -60,7 +60,7 @@ class VisitorApprovalScreen extends StatelessWidget {
                     ? controller.visitorResponseDataById?.visitor?.profile ?? ""
                     : "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSAzBE_P3rPclK8gJnC-y1Mq7kNOvyL8yUHlg&s",
             bodyWidget: controller.isLoading
-                ? const Center(child: CircularProgressIndicator())
+                ? const Center(child: CircularProgressIndicator(color: AppColors.parentBgColor,))
                 : controller.visitorResponseDataById?.visitor == null
                     ? const Center(
                         child: DataNotFoundButtonWidget(
@@ -120,13 +120,12 @@ class VisitorApprovalScreen extends StatelessWidget {
                                     withmeetNamevalue: controller
                                             .visitorResponseDataById
                                             ?.visitor
-                                            ?.whomToMeet
-                                            ?.first ??
+                                            ?.email ??
                                         "N/A",
                                     requestNamevalue: controller
                                             .visitorResponseDataById
                                             ?.visitor
-                                            ?.createdBy ??
+                                            ?.email ??
                                         "N/A",
                                     arrivalTimevalue:DateTimeConversion. formatTime(controller
                                         .visitorResponseDataById
@@ -170,5 +169,4 @@ class VisitorApprovalScreen extends StatelessWidget {
         url.startsWith('https://') ||
         url.startsWith('asset:');
   }
-
 }

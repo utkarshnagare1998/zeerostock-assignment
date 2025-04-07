@@ -35,6 +35,7 @@ class NewVisitorController extends GetxController {
   static const String managerId = 'manager';
   static const String visitorTypeErrorId = 'visitorTypeError';
   static const String managerErrorId = 'managerError';
+  
 
   File? visitorImage;
   String selectedPerson = '';
@@ -56,13 +57,6 @@ class NewVisitorController extends GetxController {
     'Employee',
     'Contractor',
     'Delivery Personnel'
-  ];
-
-  final List<String> managers = [
-    'John Doe',
-    'Jane Smith',
-    'Alex Johnson',
-    'Sarah Williams'
   ];
 
   String? selectedVisitorType;
@@ -99,13 +93,13 @@ class NewVisitorController extends GetxController {
   }
 
   /// Validates and submits the approval request
-  void requestApproval() {
+  void requestApproval(String imageUrl) {
     if (formKey.currentState!.validate()) {
       isWaiting = true;
       isApproved = false;
       isDenied = false;
       update([approvalStatusId]);
-      createVisitor();
+      createVisitor(imageUrl);
       bottomNavBarController.updateBottomNavIndex(1);
       LocalStorageKeyStrings.appNavKey.currentContext
           ?.go(AppRouter.visitorScreen);
@@ -134,12 +128,12 @@ class NewVisitorController extends GetxController {
     update([visitorTypeId, visitorTypeErrorId]);
   }
 
-  /// Selects the manager
-  void selectManager(String? manager) {
-    selectedManager = manager;
-    validateManager();
-    update([managerId, managerErrorId]);
-  }
+  // /// Selects the manager
+  // void selectManager(String? manager) {
+  //   selectedManager = manager;
+  //   validateManager();
+  //   update([managerId, managerErrorId]);
+  // }
 
   /// Validates visitor type
   bool validateVisitorType() {
@@ -193,10 +187,14 @@ class NewVisitorController extends GetxController {
     update([id]);
   }
 
-  /// Gets selected items for a specific dropdown
-  List<String> getSelectedItems(String id) {
-    return selectedItemsMap[id] ?? [];
+// Update getSelectedItems to return all selected managers
+List<String> getSelectedItems(String id) {
+  if (id == 'manager') {
+    return selectedManagers;
   }
+  return selectedItemsMap[id] ?? [];
+}
+
 
   @override
   void onClose() {
@@ -240,8 +238,54 @@ class NewVisitorController extends GetxController {
     return null;
   }
 
+  List<String> selectedManagers = []; // Store the selected manager names
+List<String> selectedManagerIds = []; // Store the selected manager IDs
 
+// 4. Update the selectManager method to properly update the UI
+void updateSelectedManagers(List<String> managerNames) {
+  if (managerNames.isNotEmpty && _managerResponseModelData?.users != null) {
+    // Clear previous selections
+    selectedManagers = managerNames;
+    selectedManagerIds = [];
+    
+    // Find the IDs for all selected managers
+    for (String managerName in managerNames) {
+      final matchingUser = _managerResponseModelData!.users!.firstWhere(
+        (user) =>
+            '${user.user?.firstName ?? ''} ${user.user?.lastName ?? ''}'
+                .trim() ==
+            managerName,
+        orElse: () => UserElement(),
+      );
+      
+      if (matchingUser.user?.id != null) {
+        selectedManagerIds.add(matchingUser.user!.id!);
+      }
+    }
+    
+    debugPrint('Selected Manager Names: $selectedManagers');
+    debugPrint('Selected Manager IDs: $selectedManagerIds');
+  } else {
+    selectedManagers = [];
+    selectedManagerIds = [];
+  }
   
+  validateManagerSelection();
+  update(['manager']);
+}
+
+bool validateManagerSelection() {
+  if (selectedManagers.isEmpty) {
+    managerError = 'Please select at least one manager';
+    update([managerErrorId]);
+    return false;
+  }
+  managerError = '';
+  update([managerErrorId]);
+  return true;
+}
+
+
 
   GetManagerResponseModel? _managerResponseModelData;
   GetManagerResponseModel? get managerResponseModelData =>
@@ -262,23 +306,27 @@ class NewVisitorController extends GetxController {
 
   Future<void> getAllManagerResponse() async {
     try {
+      showLoadingDialog(); // Show loading if you have this method
       _managerResponseModelData = await _visitorRepo.getManagerResponse();
+      update(['manager']); // Update specifically for the manager dropdown
     } catch (e) {
       ToastServices.error("Error", "$e");
+    } finally {
+      hideLoadingDialog(); // Hide loading if you have this method
     }
   }
 
-  Future<void> createVisitor() async {
+  Future<void> createVisitor(String imageUrl) async {
     showLoadingDialog();
     try {
       Map<String, dynamic> visitorPayload = {
         "name": nameController.text,
-        "profile": selectedVisitorType ?? "Guest",
+        "profile": imageUrl ?? "Guest",
         "designation": designationController.text,
         "reason": reasonController.text,
-        "whom_to_meet": [
-          GetStorage().read(LocalStorageKeyStrings.loggedInUserId)
-        ],
+        "whom_to_meet": selectedManagerIds.isNotEmpty 
+          ? selectedManagerIds 
+          : [],
         "approver_by": GetStorage().read(LocalStorageKeyStrings.loggedInUserId),
         "phone": phoneController.text,
         "email": emailController.text,
@@ -286,6 +334,8 @@ class NewVisitorController extends GetxController {
             GetStorage().read(LocalStorageKeyStrings.clientId).toString()
       };
       final response = await _visitorRepo.createVisitor(data: visitorPayload);
+      clearForm
+      ();
       ToastServices.success("Success", "Visitor Created Successfully !");
     } catch (e) {
       ToastServices.success(
@@ -294,4 +344,40 @@ class NewVisitorController extends GetxController {
       hideLoadingDialog();
     }
   }
+
+  void clearForm() {
+  nameController.clear();
+  designationController.clear();
+  reasonController.clear();
+  phoneController.clear();
+  emailController.clear();
+
+  selectedVisitorType = null;
+  selectedManager = null;
+  selectedManagers.clear();
+  selectedManagerIds.clear();
+
+  visitorImage = null;
+  selectedPerson = '';
+
+  visitorTypeError = '';
+  managerError = '';
+
+  selectedItemsMap.clear();
+
+  isWaiting = true;
+  isApproved = false;
+  isDenied = true;
+
+  update([
+    visitorImageId,
+    visitorTypeId,
+    visitorTypeErrorId,
+    managerId,
+    managerErrorId,
+    whomToMeetId,
+    approvalStatusId
+  ]);
+}
+
 }

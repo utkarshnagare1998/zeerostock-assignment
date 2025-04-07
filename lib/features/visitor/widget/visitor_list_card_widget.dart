@@ -29,22 +29,10 @@ class VisitorCard extends StatelessWidget {
           children: [
             ClipRRect(
               borderRadius: BorderRadius.circular(8),
-              child: Image.asset(
-                visitor.imageUrl,
-                fit: BoxFit.cover,
-                errorBuilder: (context, error, stackTrace) {
-                  return Container(
-                    width: 68,
-                    height: 88,
-                    color: AppColors.backgroundColor,
-                    child: const Icon(
-                      Icons.person,
-                      size: 40,
-                      color: Colors.white,
-                    ),
-                  );
-                },
-              ),
+              child: ClipRRect(
+  borderRadius: BorderRadius.circular(8),
+  child: _buildVisitorImage(visitor.imageUrl),
+),
             ),
             16.width,
             Expanded(
@@ -98,6 +86,59 @@ class VisitorCard extends StatelessWidget {
       ),
     );
   }
+
+  Widget _buildVisitorImage(String? imageUrl) {
+  final bool isNetworkImage = imageUrl != null && 
+      (imageUrl.startsWith('http://') || imageUrl.startsWith('https://'));
+  
+  if (isNetworkImage) {
+    return Image.network(
+      imageUrl,
+      width: 68,
+      height: 88,
+      fit: BoxFit.cover,
+      errorBuilder: (context, error, stackTrace) {
+        return _buildFallbackImage();
+      },
+      loadingBuilder: (context, child, loadingProgress) {
+        if (loadingProgress == null) return child;
+        
+        return Container(
+          width: 68,
+          height: 88,
+          color: AppColors.backgroundColor,
+          child: const Center(
+            child: CircularProgressIndicator(color: AppColors.parentBgColor,),
+          ),
+        );
+      },
+    );
+  } else {
+    return Image.asset(
+      visitor.imageUrl,
+      width: 68,
+      height: 88,
+      fit: BoxFit.cover,
+      errorBuilder: (context, error, stackTrace) {
+        return _buildFallbackImage();
+      },
+    );
+  }
+}
+
+Widget _buildFallbackImage() {
+  return Container(
+    width: 68,
+    height: 88,
+    color: AppColors.backgroundColor,
+    child: const Icon(
+      Icons.person,
+      size: 40,
+      color: Colors.white,
+    ),
+  );
+}
+
 
   Widget _buildInfoItem(String label, String value) {
     return Expanded(

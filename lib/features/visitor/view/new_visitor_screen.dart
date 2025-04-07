@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:office_book_app/features/visitor/widget/multi_options_select_dropdown.dart';
 import 'package:office_book_app/utils/extension/sized_box_extension.dart';
+import 'package:office_book_app/utils/networks/toast_services/toast_services.dart';
 import 'package:office_book_app/utils/widgets/custom_text_fieldform_widget/custom_text_fieldform_widget.dart';
 import '../../../utils/constants/app_colors.dart';
 import '../../../utils/constants/app_images.dart';
@@ -11,15 +12,21 @@ import '../../../utils/themes/app_text_style.dart';
 import '../../../utils/widgets/backgourn_image_widget.dart';
 import '../../../utils/widgets/buttons/primary_elevated_button.dart';
 import '../../../utils/widgets/hc_normal_appbar_widget.dart';
+import '../controller/image_upload_controller.dart';
 import '../controller/new_visitor_controller.dart';
 
 class NewVisitorScreen extends StatelessWidget {
-  final NewVisitorController controller = Get.find<NewVisitorController>();
-
   NewVisitorScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
+    final NewVisitorController controller = Get.find<NewVisitorController>();
+    final ImageUploadController imageUploadController =
+        Get.find<ImageUploadController>();
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      controller.getAllManagerResponse();
+    });
     return Scaffold(
       backgroundColor: AppColors.backgroundColor,
       body: Stack(
@@ -36,7 +43,7 @@ class NewVisitorScreen extends StatelessWidget {
               children: [
                 10.height,
                 HcNormalAppbarWidget(title: AppStrings.visitorEntryTitle),
-                _buildHeader(),
+                _buildHeader(context),
                 10.height,
                 Expanded(
                   child: SingleChildScrollView(
@@ -61,15 +68,20 @@ class NewVisitorScreen extends StatelessWidget {
                           10.height,
                           _buildEmailField(),
                           15.height,
-                          MultipleOptionDropdown(
-                            id: controller.visitorTypeId,
-                            hint: "Whom to Meet",
-                            items: controller.managerNames,
-                            onChanged: (value) {
-                              controller.selectVisitorType(value.toString());
-                            },
-                            controller: controller,
-                          ),
+                          GetBuilder<NewVisitorController>(
+                              id: 'manager',
+                              builder: (controller) {
+                                return MultipleOptionDropdown(
+                                  id: 'manager',
+                                  hint: "Whom to Meet",
+                                  items: controller.managerNames,
+                                  onChanged: (selectedManagers) {
+                                    controller.updateSelectedManagers(
+                                        selectedManagers);
+                                  },
+                                  controller: controller,
+                                );
+                              }),
                           20.height,
                           Row(
                             children: [
@@ -92,7 +104,7 @@ class NewVisitorScreen extends StatelessWidget {
                 ),
                 Row(
                   children: [
-                    Expanded(child: _buildActionButtons()),
+                    Expanded(child: _buildActionButtons(imageUploadController)),
                   ],
                 ),
                 30.height,
@@ -131,59 +143,97 @@ class NewVisitorScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildHeader() {
-    return GetBuilder<NewVisitorController>(
-      id: AppStrings.visitorImageId,
+  Widget _buildHeader(BuildContext context) {
+    return GetBuilder<ImageUploadController>(
+      id: 'profileImage',
       builder: (controller) {
+        final bool hasImage = controller.uploadedImageUrl.isNotEmpty;
+
         return Column(
           children: [
-            if (controller.visitorImage != null)
-              Row(
-                mainAxisAlignment: MainAxisAlignment.end,
-                children: [
-                  InkWell(
-                    onTap: controller.retakeImage,
+            if (hasImage)
+              Align(
+                alignment: Alignment.centerRight,
+                child: Padding(
+                  padding: const EdgeInsets.only(bottom: 10),
+                  child: GestureDetector(
+                    onTap: () => controller.pickImage(context, 0),
                     child: Text(
                       AppStrings.retakeText,
                       style: AppTextStyle.mediumHeader,
                     ),
                   ),
-                  20.width,
-                ],
+                ),
               ),
-            10.height,
-            controller.visitorImage == null
-                ? InkWell(
-                    onTap: controller.pickImage,
-                    child: Column(
-                      children: [
-                        20.height,
-                        const Icon(Icons.camera_alt,
-                            color: Colors.white, size: 32),
-                        8.height,
-                        const Text(
-                          AppStrings.clickPicture,
-                          style: TextStyle(
-                            color: Colors.white,
-                            fontSize: 12,
-                          ),
-                        ),
-                        20.height,
-                      ],
-                    ),
-                  )
-                : ClipRRect(
-                    borderRadius: BorderRadius.circular(20),
-                    child: Image.file(
-                      controller.visitorImage!,
-                      width: 150,
-                      height: 150,
-                      fit: BoxFit.cover,
-                    ),
-                  ),
+
+            _buildImageSection(context, controller, hasImage),
           ],
         );
       },
+    );
+  }
+
+  Widget _buildImageSection(
+      BuildContext context, ImageUploadController controller, bool hasImage) {
+    if (controller.isLoading) {
+      return const SizedBox(
+          height: 150,
+          child: Center(child: CircularProgressIndicator(color: Colors.white)));
+    }
+
+    if (!hasImage) {
+      return GestureDetector(
+        onTap: () => controller.pickImage(context, 0),
+        child:  Column(
+          children: [
+            20.height,
+            Icon(Icons.camera_alt, color: Colors.white, size: 32),
+            8.height,
+            Text(
+              AppStrings.clickPicture,
+              style: AppTextStyle.mediumNormalText.copyWith(
+                color: Colors.white,
+                fontSize: 12,
+              ),
+            ),
+            20.height,
+          ],
+        ),
+      );
+    }
+
+    // Image display state
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(20),
+      child: Image.network(
+        controller.uploadedImageUrl,
+        width: 150,
+        height: 150,
+        fit: BoxFit.cover,
+        errorBuilder: (_, __, ___) => Container(
+          width: 150,
+          height: 150,
+          color: Colors.grey.shade300,
+          child: const Icon(Icons.broken_image, size: 50),
+        ),
+        loadingBuilder: (_, child, loadingProgress) {
+          if (loadingProgress == null) return child;
+
+          return Container(
+            width: 150,
+            height: 150,
+            color: Colors.grey.shade200,
+            child: Center(
+              child: CircularProgressIndicator(
+                value: loadingProgress.expectedTotalBytes != null
+                    ? loadingProgress.cumulativeBytesLoaded /
+                        loadingProgress.expectedTotalBytes!
+                    : null,
+              ),
+            ),
+          );
+        },
+      ),
     );
   }
 
@@ -211,7 +261,7 @@ class NewVisitorScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildActionButtons() {
+  Widget _buildActionButtons(ImageUploadController imageUploadController) {
     return PrimaryElevatedButton(
       borderRadius: 10,
       showIcon: true,
@@ -220,7 +270,11 @@ class NewVisitorScreen extends StatelessWidget {
       label: AppStrings.requestApproval,
       fontSize: 16,
       onPressed: () {
-        controller.requestApproval();
+        if (imageUploadController.uploadedImageUrl.isNotEmpty) {
+          controller.requestApproval(imageUploadController.uploadedImageUrl);
+        } else {
+          ToastServices.error("Error", "Please Select Image Of Visitor");
+        }
       },
     );
   }

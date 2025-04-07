@@ -35,14 +35,14 @@ class VisitorController extends GetxController {
     return VisitorModel(
       id: visitor.id ?? '',
       name: visitor.name ?? 'Unknown',
-      role: visitor.profile ?? 'Guest', 
+      role: visitor.reason ?? 'Guest', 
       visitDate: visitor.createdAt != null
           ? '${visitor.createdAt!.day}/${visitor.createdAt!.month}/${visitor.createdAt!.year}'
           : 'Unknown date',
       visitTime: visitor.createdAt != null
           ? '${visitor.createdAt!.hour}:${visitor.createdAt!.minute}'
           : 'Unknown time',
-      location: visitor.designation ??
+       location: visitor.designation ??
           'Unknown',
       imageUrl: visitor.profile.toString(), 
       isApproved: visitor.status == 'approved',

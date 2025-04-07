@@ -36,6 +36,7 @@ class MultipleOptionDropdown extends StatelessWidget {
         GetBuilder<NewVisitorController>(
           id: id,
           builder: (_) => DropdownSearch<String>.multiSelection(
+          
             items: (filter, loadProps) => items,
             selectedItems: controller.getSelectedItems(id),
             onChanged: (List<String> selected) {
@@ -48,6 +49,7 @@ class MultipleOptionDropdown extends StatelessWidget {
                 controller.clearError(id);
               }
             },
+            
             popupProps: PopupPropsMultiSelection.menu(
               showSearchBox: true,
               searchFieldProps: TextFieldProps(
@@ -56,25 +58,26 @@ class MultipleOptionDropdown extends StatelessWidget {
                   fontWeight: FontWeight.w400,
                   fontSize: 15,
                 ),
-                cursorColor: Colors.blueGrey,
-                decoration: const InputDecoration(
+                cursorColor: AppColors.parentBgColor,
+                decoration:  InputDecoration(
                   hintText: "Search Here",
-                  enabledBorder: UnderlineInputBorder(
+                  hintStyle: AppTextStyle.hintStyle,
+                  enabledBorder: const UnderlineInputBorder(
                     borderSide: BorderSide(
                       color: AppColors.textGreyColor,
                       width: 2,
                     ),
                   ),
-                  focusedBorder: UnderlineInputBorder(
+                  focusedBorder: const UnderlineInputBorder(
                     borderSide: BorderSide(
-                      color: AppColors.greyTextColor,
+                      color: AppColors.parentBgColor,
                       width: 2,
                     ),
                   ),
                 ),
               ),
               menuProps: const MenuProps(
-                backgroundColor: Colors.black,
+                backgroundColor: AppColors.bottomBarBackColor,
               ),
               itemBuilder: (context, item, isDisabled, isSelected) {
                 return Padding(

@@ -57,6 +57,7 @@ dependencies:
   firebase_messaging: ^15.2.4
   shimmer: ^3.0.0
   dropdown_search: ^6.0.2
+  mime: ^2.0.0
 
 
 dev_dependencies:
