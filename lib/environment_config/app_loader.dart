@@ -86,7 +86,7 @@ class _MyAppState extends State<MyApp> {
 
   @override
   void initState() {
-    // subscribe();
+    subscribe();
     super.initState();
     // Initialize notification service only if not already initialized
     _notificationService.initialize(context);
@@ -135,7 +135,7 @@ class _MyAppState extends State<MyApp> {
   }
 
   void subscribe() {
-    _notificationService.messaging.subscribeToTopic('all');
+    _notificationService.messaging.subscribeToTopic('Admin');
     debugPrint("Subscribe to all topic");
   }
 }

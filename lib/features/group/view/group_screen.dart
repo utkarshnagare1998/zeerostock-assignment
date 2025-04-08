@@ -83,6 +83,7 @@ class GroupScreen extends StatelessWidget {
                                 
                                 if (response != null) {
                                   if (clientId != null) {
+                                    controller.fetchUserRole();
                                     debugPrint(clientId);
                                     GetStorage().write(
                                         LocalStorageKeyStrings.clientId,

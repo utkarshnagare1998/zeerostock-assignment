@@ -11,7 +11,7 @@ class GroupController extends GetxController {
   static const String checkApplyScreen = 'checkApplyScreen';
 
   /// Network Service
-  GroupRepo shiftDetailRepo = GroupRepo();
+  GroupRepo groupRepo = GroupRepo();
 
   @override
   void onInit() {
@@ -31,12 +31,18 @@ class GroupController extends GetxController {
       update([groupDataWidgetKey]);
       String? userId =
           GetStorage().read(LocalStorageKeyStrings.loggedInUserId.toString());
-      _groupResopnsedata = await shiftDetailRepo.getGroupData(userId: userId);
+      _groupResopnsedata = await groupRepo.getGroupData(userId: userId);
       isLoading = false;
       update([groupDataWidgetKey]);
     } catch (e) {
       ToastServices.error(
           "Error ", "Somethings Went's Wrong Please Try Aftersome Time !");
     }
+  }
+
+  Future<void> fetchUserRole() async {
+    String? userId =
+        GetStorage().read(LocalStorageKeyStrings.loggedInUserId.toString());
+    await groupRepo.getUserRole(userId: userId);
   }
 }

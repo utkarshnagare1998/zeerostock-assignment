@@ -65,7 +65,7 @@ class CustomTextField extends StatelessWidget {
           style: AppTextStyle.mediumNormalText.copyWith(
             color: AppColors.white,
             fontWeight: FontWeight.bold,
-            fontSize: 15,
+            fontSize: 18,
           ),
           focusNode: focusNode,
           onChanged: onChanged,
