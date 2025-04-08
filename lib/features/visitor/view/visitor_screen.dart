@@ -24,7 +24,10 @@ class VisitorScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final GlobalKey<ScaffoldState> scaffoldKey = GlobalKey<ScaffoldState>();
-
+    final VisitorController visitorController = Get.find<VisitorController>();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      visitorController.getAllVisitors();
+    });
     return Scaffold(
       key: scaffoldKey,
       drawer: const CustomDrawer(),
@@ -74,7 +77,6 @@ class VisitorScreen extends StatelessWidget {
                           ),
                           10.height,
                           const Divider(color: AppColors.textGreyColor),
-
                           // Show empty state if no visitors
                           if (controller.visitors.isEmpty)
                             const Expanded(

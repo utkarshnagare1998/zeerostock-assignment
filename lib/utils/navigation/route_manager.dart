@@ -187,6 +187,7 @@ class AppRouter {
       GoRoute(
         path: "${visiterApprovelScreen}/:id",
         pageBuilder: (context, state) {
+          Get.lazyPut<VisitorController>(() => VisitorController());
           return hcCustomTransitionPage(VisitorApprovalScreen(
             visitorId: state.pathParameters['id']!,
           ));

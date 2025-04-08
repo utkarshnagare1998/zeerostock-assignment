@@ -5,7 +5,6 @@ import 'package:office_book_app/utils/themes/app_text_style.dart';
 import '../../../utils/constants/app_colors.dart';
 import '../model/visitor_model.dart';
 
-
 class VisitorCard extends StatelessWidget {
   final VisitorModel visitor;
 
@@ -30,9 +29,9 @@ class VisitorCard extends StatelessWidget {
             ClipRRect(
               borderRadius: BorderRadius.circular(8),
               child: ClipRRect(
-  borderRadius: BorderRadius.circular(8),
-  child: _buildVisitorImage(visitor.imageUrl),
-),
+                borderRadius: BorderRadius.circular(8),
+                child: _buildVisitorImage(visitor.imageUrl),
+              ),
             ),
             16.width,
             Expanded(
@@ -51,11 +50,9 @@ class VisitorCard extends StatelessWidget {
                         ),
                       ),
                       Text(
-                        visitor.isApproved ? 'Approved' : 'Pending',
+                        _getStatusText(visitor.status),
                         style: AppTextStyle.mediumNormalText.copyWith(
-                          color: visitor.isApproved
-                              ? AppColors.parentBgColor
-                              : AppColors.redColor,
+                          color: _getStatusColor(visitor.status),
                           fontSize: 14,
                           fontWeight: FontWeight.bold,
                         ),
@@ -87,58 +84,83 @@ class VisitorCard extends StatelessWidget {
     );
   }
 
+  String _getStatusText(String status) {
+    switch (status.toLowerCase()) {
+      case "approved":
+        return "Approved";
+      case "rejected":
+        return "Rejected";
+      case "pending":
+      default:
+        return "Pending";
+    }
+  }
+
+  Color _getStatusColor(String status) {
+    switch (status.toLowerCase()) {
+      case "approved":
+        return AppColors.parentBgColor;
+      case "rejected":
+        return AppColors.redColor;
+      case "pending":
+      default:
+        return Colors.amber;
+    }
+  }
+
   Widget _buildVisitorImage(String? imageUrl) {
-  final bool isNetworkImage = imageUrl != null && 
-      (imageUrl.startsWith('http://') || imageUrl.startsWith('https://'));
-  
-  if (isNetworkImage) {
-    return Image.network(
-      imageUrl,
+    final bool isNetworkImage = imageUrl != null &&
+        (imageUrl.startsWith('http://') || imageUrl.startsWith('https://'));
+
+    if (isNetworkImage) {
+      return Image.network(
+        imageUrl,
+        width: 68,
+        height: 88,
+        fit: BoxFit.cover,
+        errorBuilder: (context, error, stackTrace) {
+          return _buildFallbackImage();
+        },
+        loadingBuilder: (context, child, loadingProgress) {
+          if (loadingProgress == null) return child;
+
+          return Container(
+            width: 68,
+            height: 88,
+            color: AppColors.backgroundColor,
+            child: const Center(
+              child: CircularProgressIndicator(
+                color: AppColors.parentBgColor,
+              ),
+            ),
+          );
+        },
+      );
+    } else {
+      return Image.asset(
+        visitor.imageUrl,
+        width: 68,
+        height: 88,
+        fit: BoxFit.cover,
+        errorBuilder: (context, error, stackTrace) {
+          return _buildFallbackImage();
+        },
+      );
+    }
+  }
+
+  Widget _buildFallbackImage() {
+    return Container(
       width: 68,
       height: 88,
-      fit: BoxFit.cover,
-      errorBuilder: (context, error, stackTrace) {
-        return _buildFallbackImage();
-      },
-      loadingBuilder: (context, child, loadingProgress) {
-        if (loadingProgress == null) return child;
-        
-        return Container(
-          width: 68,
-          height: 88,
-          color: AppColors.backgroundColor,
-          child: const Center(
-            child: CircularProgressIndicator(color: AppColors.parentBgColor,),
-          ),
-        );
-      },
-    );
-  } else {
-    return Image.asset(
-      visitor.imageUrl,
-      width: 68,
-      height: 88,
-      fit: BoxFit.cover,
-      errorBuilder: (context, error, stackTrace) {
-        return _buildFallbackImage();
-      },
+      color: AppColors.backgroundColor,
+      child: const Icon(
+        Icons.person,
+        size: 40,
+        color: Colors.white,
+      ),
     );
   }
-}
-
-Widget _buildFallbackImage() {
-  return Container(
-    width: 68,
-    height: 88,
-    color: AppColors.backgroundColor,
-    child: const Icon(
-      Icons.person,
-      size: 40,
-      color: Colors.white,
-    ),
-  );
-}
-
 
   Widget _buildInfoItem(String label, String value) {
     return Expanded(

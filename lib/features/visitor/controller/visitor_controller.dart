@@ -46,6 +46,7 @@ class VisitorController extends GetxController {
           'Unknown',
       imageUrl: visitor.profile.toString(), 
       isApproved: visitor.status == 'approved',
+      status: visitor.status.toString(),
     );
   }
 
@@ -62,9 +63,7 @@ class VisitorController extends GetxController {
 
       Map<String, dynamic> data = {"client_id": clientId};
       _visitorResponseData = await _visitorRepo.getVisitorData(data: data);
-
       visitors.clear();
-
       if (_visitorResponseData?.visitors != null) {
         for (var visitor in _visitorResponseData!.visitors!) {
           visitors.add(_convertToVisitorModel(visitor));
@@ -114,6 +113,7 @@ class VisitorController extends GetxController {
       final response = await _visitorRepo.updateVisitor(body, visitorId);
       if (response) {
         getAllVisitorsById(visitorId);
+        getAllVisitors();
         ToastServices.success(
             "Success", "Visitor status updated successfully!");
       } else {

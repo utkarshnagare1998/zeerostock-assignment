@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:office_book_app/utils/extension/sized_box_extension.dart';
+import 'package:office_book_app/utils/networks/toast_services/toast_services.dart';
 import '../../../utils/constants/app_colors.dart';
 import '../../../utils/themes/app_text_style.dart';
 
@@ -13,6 +14,7 @@ class InformationContainerWidget extends StatelessWidget {
   final String arrivalTimevalue;
   final Function() successOntap;
   final Function() rejctOntap;
+  final String status;
 
   const InformationContainerWidget({
     super.key,
@@ -25,6 +27,7 @@ class InformationContainerWidget extends StatelessWidget {
     required this.arrivalDatevalue,
     required this.successOntap,
     required this.rejctOntap,
+    required this .status,
   });
 
   Widget _buildInfoRow(String label, String value) {
@@ -125,8 +128,7 @@ class InformationContainerWidget extends StatelessWidget {
           ),
         ),
         10.height,
-        _buildMenuItem("APPROVE",AppColors.parentBgColor,successOntap),
-        _buildMenuItem("REJECT",AppColors.orangeColor, rejctOntap),
+..._buildMenuItemsBasedOnStatus(),
       ],
     );
   }
@@ -155,4 +157,30 @@ class InformationContainerWidget extends StatelessWidget {
       ),
     );
   }
+  List<Widget> _buildMenuItemsBasedOnStatus() {
+  switch (status.toLowerCase()) {
+    case "pending":
+      return [
+        _buildMenuItem("APPROVE", AppColors.parentBgColor, successOntap),
+        _buildMenuItem("REJECT", AppColors.orangeColor, rejctOntap),
+      ];
+case "approved":
+  return [
+    _buildMenuItem("APPROVE", AppColors.parentBgColor, () {
+      ToastServices.error("Notice", "This request has already been approved.");
+    }),
+  ];
+
+case "rejected":
+  return [
+    _buildMenuItem("REJECT", AppColors.orangeColor, () {
+      ToastServices.error("Notice", "This request has already been rejected.");
+  
+        }),
+      ];
+    default:
+      return [];
+  }
+}
+
 }

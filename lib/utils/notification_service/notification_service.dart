@@ -125,7 +125,7 @@ class NotificationService {
     FirebaseMessaging.onMessage.listen((message) {
       RemoteNotification? notification = message.notification;
       AndroidNotification? android = message.notification!.android;
-
+   
       if (kDebugMode) {
         print("notifications title:${notification!.title}");
         print("notifications body:${notification.body}");
@@ -217,62 +217,109 @@ class NotificationService {
     );
   }
 
+  // Future<void> handleMessage(
+  //   BuildContext context,
+  //   RemoteMessage message,
+  // ) async {
+  //   stopCustomSound();
+  //   print(
+  //       "Navigating to appointments screen. Hit here to handle the message. Message data: ${message.data}");
+  //   // Extract title and visitorId (only if it exists in the data)
+  //   String? title = message.notification?.title;
+  //   String visitorId = title == 'Visitor' ? message.data['visitorId'] : null;
+  //   await Future.delayed(Duration.zero, () {
+  //     if (title != null) {
+  //       switch (title) {
+  //         case 'Splash':
+  //           LocalStorageKeyStrings.appNavKey.currentContext
+  //               ?.push(AppRouter.splash);
+  //           break;
+  //         case 'Visitor':
+  //           LocalStorageKeyStrings.appNavKey.currentContext
+  //               ?.push("${AppRouter.visiterApprovelScreen}/$visitorId");
+  //         // case 'Visitor':
+  //         //   if (visitorId != null) {
+  //         //     navigatorContext.go(
+  //         //       Routes.visitorRequest,
+  //         //       extra: {"visitorId": visitorId},
+  //         //     );
+  //         //   } else {
+  //         //     if (kDebugMode) {
+  //         //       print("Visitor ID is null or invalid.");
+  //         //     }
+  //         //   }
+  //         //   break;
+  //         // case 'Attendance':
+  //         //   navigatorContext.go(Routes.bottomScreen);
+  //         //   break;
+  //         // case 'Regularization Request':
+  //         //   navigatorContext.go(Routes.attendanceRequest);
+  //         //   break;
+  //         // case 'Task':
+  //         //   navigatorContext.go(Routes.bottomScreen);
+  //         //   _bottomnavbar.changeTabIndex(2);
+  //         //   break;
+  //         // case 'Leave Request':
+  //         //   navigatorContext.go(Routes.leaveaprovalScreen);
+  //         //   break;
+  //         // case 'Leave Status':
+  //         //   navigatorContext.go(Routes.bottomScreen);
+  //         //   _bottomnavbar.changeTabIndex(1);
+  //         //   break;
+  //         default:
+  //           LocalStorageKeyStrings.appNavKey.currentContext
+  //               ?.push(AppRouter.defaultLocation);
+  //           break;
+  //       }
+  //     } else {
+  //       if (kDebugMode) {
+  //         print("Navigator context is null. Unable to navigate.");
+  //       }
+  //     }
+  //   });
+  // }
   Future<void> handleMessage(
-    BuildContext context,
-    RemoteMessage message,
-  ) async {
-    stopCustomSound();
-    print(
-        "Navigating to appointments screen. Hit here to handle the message. Message data: ${message.data}");
-    // Extract title and visitorId (only if it exists in the data)
-    String? title = message.notification?.title;
-    String? visitorId = title == 'Visitor' ? message.data['visitorId'] : null;
-    await Future.delayed(Duration.zero, () {
-      if (title != null) {
-        switch (title) {
-          case 'Splash':
+  BuildContext context,
+  RemoteMessage message,
+) async {
+  stopCustomSound();
+  print(
+      "Navigating to appointments screen. Hit here to handle the message. Message data: ${message.data}");
+  
+  // Extract title and visitorId
+  String? title = message.notification?.title;
+  String? visitorId = message.data['visitorId'];
+  
+  print("Title: $title, VisitorId: $visitorId"); // Debug print
+  
+  await Future.delayed(Duration.zero, () {
+    if (title != null) {
+      switch (title) {
+        case 'Splash':
+          LocalStorageKeyStrings.appNavKey.currentContext
+              ?.push(AppRouter.splash);
+          break;
+        case 'Visitor':
+          if (visitorId != null && visitorId.isNotEmpty) {
+            print("Navigating to visitor approval with ID: $visitorId"); // Debug print
             LocalStorageKeyStrings.appNavKey.currentContext
-                ?.push(AppRouter.splash);
-            break;
-          // case 'Visitor':
-          //   if (visitorId != null) {
-          //     navigatorContext.go(
-          //       Routes.visitorRequest,
-          //       extra: {"visitorId": visitorId},
-          //     );
-          //   } else {
-          //     if (kDebugMode) {
-          //       print("Visitor ID is null or invalid.");
-          //     }
-          //   }
-          //   break;
-          // case 'Attendance':
-          //   navigatorContext.go(Routes.bottomScreen);
-          //   break;
-          // case 'Regularization Request':
-          //   navigatorContext.go(Routes.attendanceRequest);
-          //   break;
-          // case 'Task':
-          //   navigatorContext.go(Routes.bottomScreen);
-          //   _bottomnavbar.changeTabIndex(2);
-          //   break;
-          // case 'Leave Request':
-          //   navigatorContext.go(Routes.leaveaprovalScreen);
-          //   break;
-          // case 'Leave Status':
-          //   navigatorContext.go(Routes.bottomScreen);
-          //   _bottomnavbar.changeTabIndex(1);
-          //   break;
-          default:
-            LocalStorageKeyStrings.appNavKey.currentContext
-                ?.push(AppRouter.defaultLocation);
-            break;
-        }
-      } else {
-        if (kDebugMode) {
-          print("Navigator context is null. Unable to navigate.");
-        }
+                ?.push("${AppRouter.visiterApprovelScreen}/$visitorId");
+          } else {
+            if (kDebugMode) {
+              print("Visitor ID is null or invalid.");
+            }
+          }
+          break;
+        default:
+          LocalStorageKeyStrings.appNavKey.currentContext
+              ?.push(AppRouter.defaultLocation);
+          break;
       }
-    });
-  }
+    } else {
+      if (kDebugMode) {
+        print("Title is null. Unable to navigate properly.");
+      }
+    }
+  });
+}
 }

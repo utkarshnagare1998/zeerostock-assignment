@@ -7,6 +7,7 @@ class VisitorModel {
   final String location;
   final String imageUrl;
   bool isApproved;
+  final String status;
 
   VisitorModel({
     required this.id,
@@ -17,5 +18,6 @@ class VisitorModel {
     required this.location,
     required this.imageUrl,
     this.isApproved = false,
+    required this.status,
   });
 }

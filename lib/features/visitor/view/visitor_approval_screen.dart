@@ -60,7 +60,10 @@ class VisitorApprovalScreen extends StatelessWidget {
                     ? controller.visitorResponseDataById?.visitor?.profile ?? ""
                     : "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSAzBE_P3rPclK8gJnC-y1Mq7kNOvyL8yUHlg&s",
             bodyWidget: controller.isLoading
-                ? const Center(child: CircularProgressIndicator(color: AppColors.parentBgColor,))
+                ? const Center(
+                    child: CircularProgressIndicator(
+                    color: AppColors.parentBgColor,
+                  ))
                 : controller.visitorResponseDataById?.visitor == null
                     ? const Center(
                         child: DataNotFoundButtonWidget(
@@ -127,18 +130,21 @@ class VisitorApprovalScreen extends StatelessWidget {
                                             ?.visitor
                                             ?.email ??
                                         "N/A",
-                                    arrivalTimevalue:DateTimeConversion. formatTime(controller
-                                        .visitorResponseDataById
-                                        ?.visitor
-                                        ?.createdAt),
-                                    arrivalDatevalue:DateTimeConversion.formatDate(controller
-                                        .visitorResponseDataById
-                                        ?.visitor
-                                        ?.createdAt),
+                                    arrivalTimevalue:
+                                        DateTimeConversion.formatTime(controller
+                                            .visitorResponseDataById
+                                            ?.visitor
+                                            ?.createdAt),
+                                    arrivalDatevalue:
+                                        DateTimeConversion.formatDate(controller
+                                            .visitorResponseDataById
+                                            ?.visitor
+                                            ?.createdAt),
                                     successOntap: () => controller
                                         .updateVisitorStatus(visitorId, true),
                                     rejctOntap: () => controller
                                         .updateVisitorStatus(visitorId, false),
+                                        status: controller.visitorResponseDataById?.visitor?.status.toString()??"",
                                   ),
                                 ],
                               ),
