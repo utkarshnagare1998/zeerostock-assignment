@@ -37,8 +37,8 @@ class NetworkService {
     Map<String, String?> headers = {
       HttpHeaders.contentTypeHeader: 'application/json',
       HttpHeaders.userAgentHeader: 'dio',
-      'api-key': apiKey,
-      'platform': _platform,
+      // 'api-key': apiKey,
+      // 'platform': _platform,
     };
 
     String accessToken = GetStorage().read(LocalStorageKeyStrings.accessToken) ?? '';
