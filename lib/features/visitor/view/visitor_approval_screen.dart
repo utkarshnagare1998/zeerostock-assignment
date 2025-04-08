@@ -25,145 +25,155 @@ class VisitorApprovalScreen extends StatelessWidget {
       visitorController.getAllVisitorsById(visitorId);
     });
 
-    return Scaffold(
-      body: GetBuilder<VisitorController>(
-        id: visitorController.visitorUiApproveChangeKey,
-        builder: (controller) {
-          return BackgroundProfileWidget(
-            headerWidget: Padding(
-              padding: const EdgeInsets.all(20.0),
-              child: Column(
-                children: [
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      InkWell(
-                        onTap: () {
-                          LocalStorageKeyStrings.appNavKey.currentContext
-                              ?.pop();
-                        },
-                        child: SvgPicture.asset(
-                          AppImages.backArrowIosIcon,
-                          height: 20,
-                          width: 20,
+    return WillPopScope(
+      onWillPop: () async {
+        visitorController.getAllVisitors(); 
+        return true; 
+      },
+      child: Scaffold(
+        body: GetBuilder<VisitorController>(
+          id: visitorController.visitorUiApproveChangeKey,
+          builder: (controller) {
+            return BackgroundProfileWidget(
+              headerWidget: Padding(
+                padding: const EdgeInsets.all(20.0),
+                child: Column(
+                  children: [
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        InkWell(
+                          onTap: () {
+                            visitorController
+                                .getAllVisitors(); // refresh previous screen
+                            context.pop(); // Go back
+                          },
+                          child: SvgPicture.asset(
+                            AppImages.backArrowIosIcon,
+                            height: 20,
+                            width: 20,
+                          ),
                         ),
-                      ),
-                    ],
-                  ),
-                ],
+                      ],
+                    ),
+                  ],
+                ),
               ),
-            ),
-            backgroundImageUrl: controller.isLoading
-                ? "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSAzBE_P3rPclK8gJnC-y1Mq7kNOvyL8yUHlg&s"
-                : _isValidImageUrl(
-                        controller.visitorResponseDataById?.visitor?.profile)
-                    ? controller.visitorResponseDataById?.visitor?.profile ?? ""
-                    : "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSAzBE_P3rPclK8gJnC-y1Mq7kNOvyL8yUHlg&s",
-            bodyWidget: controller.isLoading
-                ? const Center(
-                    child: CircularProgressIndicator(
-                    color: AppColors.parentBgColor,
-                  ))
-                : controller.visitorResponseDataById?.visitor == null
-                    ? const Center(
-                        child: DataNotFoundButtonWidget(
-                        title: "No visitors found",
-                        buttonActive: true,
-                      ))
-                    : Column(
-                        children: [
-                          Expanded(
-                            child: SingleChildScrollView(
-                              physics: const BouncingScrollPhysics(),
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Column(
-                                    children: [
-                                      Text(
-                                        controller.visitorResponseDataById
-                                                ?.visitor?.name ??
-                                            "N/A",
-                                        style: AppTextStyle.veryLargeHeader
-                                            .copyWith(
-                                          color: AppColors.white,
-                                          fontSize: 25,
-                                          fontWeight: FontWeight.bold,
+              backgroundImageUrl: controller.isLoading
+                  ? "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSAzBE_P3rPclK8gJnC-y1Mq7kNOvyL8yUHlg&s"
+                  : _isValidImageUrl(
+                          controller.visitorResponseDataById?.visitor?.profile)
+                      ? controller.visitorResponseDataById?.visitor?.profile ??
+                          ""
+                      : "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSAzBE_P3rPclK8gJnC-y1Mq7kNOvyL8yUHlg&s",
+              bodyWidget: controller.isLoading
+                  ? const Center(
+                      child: CircularProgressIndicator(
+                      color: AppColors.parentBgColor,
+                    ))
+                  : controller.visitorResponseDataById?.visitor == null
+                      ? const Center(
+                          child: DataNotFoundButtonWidget(
+                          title: "No visitors found",
+                          buttonActive: true,
+                        ))
+                      : Column(
+                          children: [
+                            Expanded(
+                              child: SingleChildScrollView(
+                                physics: const BouncingScrollPhysics(),
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Column(
+                                      children: [
+                                        Text(
+                                          controller.visitorResponseDataById
+                                                  ?.visitor?.name ??
+                                              "N/A",
+                                          style: AppTextStyle.veryLargeHeader
+                                              .copyWith(
+                                            color: AppColors.white,
+                                            fontSize: 25,
+                                            fontWeight: FontWeight.bold,
+                                          ),
                                         ),
-                                      ),
-                                      Text(
-                                        controller.visitorResponseDataById
-                                                ?.visitor?.designation ??
-                                            "N/A",
-                                        style: AppTextStyle.veryLargeHeader
-                                            .copyWith(
-                                          color: AppColors.white,
-                                          fontSize: 16,
+                                        Text(
+                                          controller.visitorResponseDataById
+                                                  ?.visitor?.designation ??
+                                              "N/A",
+                                          style: AppTextStyle.veryLargeHeader
+                                              .copyWith(
+                                            color: AppColors.white,
+                                            fontSize: 16,
+                                          ),
                                         ),
-                                      ),
-                                      const Divider(),
-                                    ],
-                                  ),
-                                  InformationContainerWidget(
-                                    phonenumbervalue: controller
-                                            .visitorResponseDataById
-                                            ?.visitor
-                                            ?.phone ??
-                                        "N/A",
-                                    reasonvalue: controller
-                                            .visitorResponseDataById
-                                            ?.visitor
-                                            ?.reason ??
-                                        "N/A",
-                                    emailvalue: controller
-                                            .visitorResponseDataById
-                                            ?.visitor
-                                            ?.email ??
-                                        "N/A",
-                                    withmeetNamevalue: controller
-                                            .visitorResponseDataById
-                                            ?.visitor
-                                            ?.email ??
-                                        "N/A",
-                                    requestNamevalue: controller
-                                            .visitorResponseDataById
-                                            ?.visitor
-                                            ?.email ??
-                                        "N/A",
-                                    arrivalTimevalue:
-                                        DateTimeConversion.formatTime(controller
-                                            .visitorResponseDataById
-                                            ?.visitor
-                                            ?.createdAt),
-                                    arrivalDatevalue:
-                                        DateTimeConversion.formatDate(controller
-                                            .visitorResponseDataById
-                                            ?.visitor
-                                            ?.createdAt),
-                                    successOntap: () => controller
-                                        .updateVisitorStatus(visitorId, true),
-                                    rejctOntap: () => controller
-                                        .updateVisitorStatus(visitorId, false),
-                                        status: controller.visitorResponseDataById?.visitor?.status.toString()??"",
-                                  ),
-                                ],
+                                        const Divider(),
+                                      ],
+                                    ),
+                                    InformationContainerWidget(
+                                      phonenumbervalue: controller
+                                              .visitorResponseDataById
+                                              ?.visitor
+                                              ?.phone ??
+                                          "N/A",
+                                      reasonvalue: controller
+                                              .visitorResponseDataById
+                                              ?.visitor
+                                              ?.reason ??
+                                          "N/A",
+                                      emailvalue: controller
+                                              .visitorResponseDataById
+                                              ?.visitor
+                                              ?.email ??
+                                          "N/A",
+                                      withmeetNamevalue: controller
+                                              .visitorResponseDataById
+                                              ?.visitor
+                                              ?.email ??
+                                          "N/A",
+                                      requestNamevalue: controller
+                                              .visitorResponseDataById
+                                              ?.visitor
+                                              ?.email ??
+                                          "N/A",
+                                      arrivalTimevalue:
+                                          DateTimeConversion.formatTime(
+                                              controller.visitorResponseDataById
+                                                  ?.visitor?.createdAt),
+                                      arrivalDatevalue:
+                                          DateTimeConversion.formatDate(
+                                              controller.visitorResponseDataById
+                                                  ?.visitor?.createdAt),
+                                      successOntap: () => controller
+                                          .updateVisitorStatus(visitorId, true),
+                                      rejctOntap: () =>
+                                          controller.updateVisitorStatus(
+                                              visitorId, false),
+                                      status: controller.visitorResponseDataById
+                                              ?.visitor?.status
+                                              .toString() ??
+                                          "",
+                                    ),
+                                  ],
+                                ),
                               ),
                             ),
-                          ),
-                          Row(
-                            children: [
-                              Text(
-                                "All rights reserved ©baapcompany",
-                                style: AppTextStyle.veryLargeHeader.copyWith(
-                                    color: AppColors.textGreyColor,
-                                    fontSize: 15),
-                              ),
-                            ],
-                          ),
-                        ],
-                      ),
-          );
-        },
+                            Row(
+                              children: [
+                                Text(
+                                  "All rights reserved ©baapcompany",
+                                  style: AppTextStyle.veryLargeHeader.copyWith(
+                                      color: AppColors.textGreyColor,
+                                      fontSize: 15),
+                                ),
+                              ],
+                            ),
+                          ],
+                        ),
+            );
+          },
+        ),
       ),
     );
   }
