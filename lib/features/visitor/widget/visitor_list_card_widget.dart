@@ -1,3 +1,4 @@
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:office_book_app/utils/extension/sized_box_extension.dart';
 import 'package:office_book_app/utils/themes/app_text_style.dart';
@@ -108,46 +109,38 @@ class VisitorCard extends StatelessWidget {
     }
   }
 
-  Widget _buildVisitorImage(String? imageUrl) {
-    final bool isNetworkImage = imageUrl != null &&
-        (imageUrl.startsWith('http://') || imageUrl.startsWith('https://'));
-
-    if (isNetworkImage) {
-      return Image.network(
-        imageUrl,
+Widget _buildVisitorImage(String? imageUrl) {
+  if (imageUrl != null && imageUrl.isNotEmpty) {
+    return CachedNetworkImage(
+      imageUrl: imageUrl,
+      width: 68,
+      height: 88,
+      fit: BoxFit.cover,
+      placeholder: (context, url) => Container(
         width: 68,
         height: 88,
-        fit: BoxFit.cover,
-        errorBuilder: (context, error, stackTrace) {
-          return _buildFallbackImage();
-        },
-        loadingBuilder: (context, child, loadingProgress) {
-          if (loadingProgress == null) return child;
-
-          return Container(
-            width: 68,
-            height: 88,
-            color: AppColors.backgroundColor,
-            child: const Center(
-              child: CircularProgressIndicator(
-                color: AppColors.parentBgColor,
-              ),
-            ),
-          );
-        },
-      );
-    } else {
-      return Image.asset(
-        visitor.imageUrl,
-        width: 68,
-        height: 88,
-        fit: BoxFit.cover,
-        errorBuilder: (context, error, stackTrace) {
-          return _buildFallbackImage();
-        },
-      );
-    }
+        color: Colors.grey.shade300,
+        child: const Center(
+          child: CircularProgressIndicator(
+            color: AppColors.parentBgColor,
+            strokeWidth: 2,
+          ),
+        ),
+      ),
+      errorWidget: (context, url, error) => _buildFallbackImage(),
+    );
+  } else {
+    return Image.asset(
+      visitor.imageUrl,
+      width: 68,
+      height: 88,
+      fit: BoxFit.cover,
+      errorBuilder: (context, error, stackTrace) {
+        return _buildFallbackImage();
+      },
+    );
   }
+}
 
   Widget _buildFallbackImage() {
     return Container(

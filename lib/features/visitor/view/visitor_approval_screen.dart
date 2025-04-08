@@ -7,7 +7,6 @@ import 'package:office_book_app/utils/date_conversion.dart';
 import 'package:office_book_app/utils/widgets/data_not_found/data_not_found_button_widget.dart';
 import '../../../utils/constants/app_colors.dart';
 import '../../../utils/constants/app_images.dart';
-import '../../../utils/constants/local_storage_key_strings.dart';
 import '../../../utils/themes/app_text_style.dart';
 import '../../../utils/widgets/background_profile_widget.dart';
 import '../widget/visitor_approval_widget.dart';
@@ -130,12 +129,12 @@ class VisitorApprovalScreen extends StatelessWidget {
                                       withmeetNamevalue: controller
                                               .visitorResponseDataById
                                               ?.visitor
-                                              ?.email ??
+                                              ?.whomToMeet?.first.removeAllWhitespace  ??
                                           "N/A",
                                       requestNamevalue: controller
                                               .visitorResponseDataById
                                               ?.visitor
-                                              ?.email ??
+                                              ?.approverBy ??
                                           "N/A",
                                       arrivalTimevalue:
                                           DateTimeConversion.formatTime(

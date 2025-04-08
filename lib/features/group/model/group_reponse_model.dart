@@ -80,7 +80,7 @@ class AdminDetail {
     String? adminName;
     String? adminEmail;
     String? adminPhone;
-    dynamic profileImg;
+    String? profileImg;
 
     AdminDetail({
         this.role,
@@ -128,31 +128,39 @@ class CustomField {
 }
 
 class LegalInfo {
+    String? legalOrgnName;
     String? gstNo;
     String? panNo;
-    String? legalOrgnName;
+    String? legalInfoGstNo;
+    String? legalInfoPanNo;
 
     LegalInfo({
+        this.legalOrgnName,
         this.gstNo,
         this.panNo,
-        this.legalOrgnName,
+        this.legalInfoGstNo,
+        this.legalInfoPanNo,
     });
 
     factory LegalInfo.fromJson(Map<String, dynamic> json) => LegalInfo(
-        gstNo: json["gst_no"],
-        panNo: json["pan_no"],
         legalOrgnName: json["legal_orgn_name"],
+        gstNo: json["gstNo"],
+        panNo: json["panNo"],
+        legalInfoGstNo: json["gst_no"],
+        legalInfoPanNo: json["pan_no"],
     );
 
     Map<String, dynamic> toJson() => {
-        "gst_no": gstNo,
-        "pan_no": panNo,
         "legal_orgn_name": legalOrgnName,
+        "gstNo": gstNo,
+        "panNo": panNo,
+        "gst_no": legalInfoGstNo,
+        "pan_no": legalInfoPanNo,
     };
 }
 
 class OrgnDetail {
-    dynamic logo;
+    String? logo;
     String? address;
     String? orgnName;
     String? orgnType;
@@ -180,88 +188,88 @@ class OrgnDetail {
 }
 
 class PrimaryContact {
-    String? city;
     String? name;
     String? email;
-    String? website;
     String? phoneNumber;
+    String? website;
+    String? city;
     String? officialEmail;
     String? officialPhone;
 
     PrimaryContact({
-        this.city,
         this.name,
         this.email,
-        this.website,
         this.phoneNumber,
+        this.website,
+        this.city,
         this.officialEmail,
         this.officialPhone,
     });
 
     factory PrimaryContact.fromJson(Map<String, dynamic> json) => PrimaryContact(
-        city: json["city"],
         name: json["name"],
         email: json["email"],
-        website: json["website"],
         phoneNumber: json["phone_number"],
+        website: json["website"],
+        city: json["city"],
         officialEmail: json["official_email"],
         officialPhone: json["official_phone"],
     );
 
     Map<String, dynamic> toJson() => {
-        "city": city,
         "name": name,
         "email": email,
-        "website": website,
         "phone_number": phoneNumber,
+        "website": website,
+        "city": city,
         "official_email": officialEmail,
         "official_phone": officialPhone,
     };
 }
 
 class PrimaryInfo {
-    String? domain;
     List<Location>? locations;
     String? orgnEmail;
     String? orgnPhone;
     String? shortName;
-    dynamic parentOrgn;
+    String? parentOrgn;
     String? orgnWebsite;
+    String? domain;
 
     PrimaryInfo({
-        this.domain,
         this.locations,
         this.orgnEmail,
         this.orgnPhone,
         this.shortName,
         this.parentOrgn,
         this.orgnWebsite,
+        this.domain,
     });
 
     factory PrimaryInfo.fromJson(Map<String, dynamic> json) => PrimaryInfo(
-        domain: json["domain"],
         locations: json["locations"] == null ? [] : List<Location>.from(json["locations"]!.map((x) => Location.fromJson(x))),
         orgnEmail: json["orgn_email"],
         orgnPhone: json["orgn_phone"],
         shortName: json["short_name"],
         parentOrgn: json["parent_orgn"],
         orgnWebsite: json["orgn_website"],
+        domain: json["domain"],
     );
 
     Map<String, dynamic> toJson() => {
-        "domain": domain,
         "locations": locations == null ? [] : List<dynamic>.from(locations!.map((x) => x.toJson())),
         "orgn_email": orgnEmail,
         "orgn_phone": orgnPhone,
         "short_name": shortName,
         "parent_orgn": parentOrgn,
         "orgn_website": orgnWebsite,
+        "domain": domain,
     };
 }
 
 class Location {
-    double? latitude;
-    double? longitude;
+    dynamic latitude;
+    dynamic longitude;
 
     Location({
         this.latitude,
@@ -269,8 +277,8 @@ class Location {
     });
 
     factory Location.fromJson(Map<String, dynamic> json) => Location(
-        latitude: json["latitude"]?.toDouble(),
-        longitude: json["longitude"]?.toDouble(),
+        latitude: json["latitude"],
+        longitude: json["longitude"],
     );
 
     Map<String, dynamic> toJson() => {
