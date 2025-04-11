@@ -70,13 +70,13 @@ class AppRouter {
   static const String feesDetailsScreen = "/fees-details-screen";
   static const String notificationScreen = "/notification-screen";
   static const String taskCreateScreen = "/task-create-screen";
-  static const String editProfileScreen =  '/edit-profile';
+  static const String editProfileScreen = '/edit-profile';
 
   // Define routes
   static final GoRouter router = GoRouter(
     navigatorKey: LocalStorageKeyStrings.appNavKey,
     initialLocation: defaultLocation,
-    routes: [ 
+    routes: [
       GoRoute(
         path: defaultLocation,
         builder: (context, state) {
@@ -169,13 +169,15 @@ class AppRouter {
           );
           return hcCustomTransitionPage(const LeaveScreen());
         },
-      ),GoRoute(
-        path: editProfileScreen,
+      ),
+      GoRoute(
+        path: "${editProfileScreen}/:id",
         pageBuilder: (context, state) {
           Get.lazyPut<ProfileController>(
             () => ProfileController(),
           );
-          return hcCustomTransitionPage(const EditProfileScreen());
+          return hcCustomTransitionPage(
+              EditProfileScreen(uuid: state.pathParameters['id']!));
         },
       ),
       GoRoute(

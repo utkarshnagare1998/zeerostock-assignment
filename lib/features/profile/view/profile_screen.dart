@@ -54,7 +54,7 @@ class ProfileScreen extends StatelessWidget {
                       ),
                       15.width,
                       InkWell(
-                        onTap: () => controller.navigateToEditProfile(),
+                        onTap: () => controller.navigateToEditProfile(controller.profileUserDataResponse?.id.toString()??""),
                         child: Container(
                           padding: const EdgeInsets.all(8),
                           decoration: BoxDecoration(
@@ -110,7 +110,7 @@ class ProfileScreen extends StatelessWidget {
                               InformationContainerWidget(
                                 phonenumbervalue: profileData.phone ?? 'N/A',
                                 datebirthvalue:
-                                    DateTimeConversion.formatShiftRangeDate(
+                                    DateTimeConversion.formatDateSafe(
                                         profileData.createdAt?.toString() ??
                                             'N/A'),
                                 emailvalue: profileData.email ?? 'N/A',
@@ -122,7 +122,7 @@ class ProfileScreen extends StatelessWidget {
                                         ?.first.department ??
                                     'N/A',
                                 joiningDatevalue:
-                                    DateTimeConversion.formatShiftRangeDate(
+                                    DateTimeConversion.formatDateSafe(
                                         profileData
                                                 .customFields?.first.joiningDate
                                                 .toString() ??

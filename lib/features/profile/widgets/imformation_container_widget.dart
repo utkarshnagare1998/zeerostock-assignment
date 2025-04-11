@@ -185,11 +185,11 @@ class InformationContainerWidget extends StatelessWidget {
           barrierDismissible: false,
           context: context,
           builder: (context) => AlertDialog(
-            backgroundColor: AppColors.bottomBarBackColor,
+            backgroundColor: AppColors.backgroundColor,
             title: Row(
               children: [
-                Icon(Icons.exit_to_app, color: Colors.red),
-                SizedBox(width: 5),
+                const Icon(Icons.exit_to_app, color: AppColors.parentBgColor),
+                5.width,
                 Text(
                   "Exit",
                   style: AppTextStyle.mediumNormalText.copyWith(
@@ -221,7 +221,7 @@ class InformationContainerWidget extends StatelessWidget {
                 },
                 child: Text("Yes",
                     style: AppTextStyle.mediumNormalText
-                        .copyWith(color: Colors.red, fontSize: 16)),
+                        .copyWith(color: AppColors.redColorDark, fontSize: 16)),
               ),
             ],
           ),

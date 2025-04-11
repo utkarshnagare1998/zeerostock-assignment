@@ -46,11 +46,12 @@ class ProfileRepo {
           }
           // Store directly as comma-separated string, without JSON encoding
           String searchManagerString = searchManagerList.join(',');
-          GetStorage().write(LocalStorageKeyStrings.searchManager, searchManagerString);
+          GetStorage()
+              .write(LocalStorageKeyStrings.searchManager, searchManagerString);
           print("Stored search_manager list: $searchManagerString");
         }
       }
-      
+
       return ProfileUserModel.fromJson(response);
     } catch (e) {
       print("Error fetching profile data: $e");
@@ -58,23 +59,13 @@ class ProfileRepo {
     }
   }
 
-    Future<bool> updateProfileUserData(Map<String, dynamic> data) async {
-    // final String? userId = _storage.read(LocalStorageKeyStrings.loggedInUserId.toString());
-    // final String? token = _storage.read(LocalStorageKeyStrings.token.toString());
-    
-    // // Add userId to data if not already present
-    // if (!data.containsKey('userId')) {
-    //   data['userId'] = userId;
-    // }
-    
-    // final response = await PostApiServices.postData(
-    //   url: BackendUrls.updateProfileUserData, // Make sure this URL is defined in your BackendUrls class
-    //   jsonBody: data,
-    //   token: token ?? '',
-    // );
-    return true;
-    
-    // return response['success'] == true;
+  Future<void> updateProfileUserData(
+      Map<String, dynamic> data, String uuid) async {
+    try {
+      final response = await _service
+          .putRequest("${EndPoint.profileUserUrl}/$uuid sds", body: data);
+    } catch (e) {
+      
+    }
   }
-
 }

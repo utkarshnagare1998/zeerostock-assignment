@@ -56,40 +56,7 @@ class DashboardScreen extends StatelessWidget {
                                         inTime: "08:00 AM",
                                         outTime: "08:00 PM",
                                         totalTime: "08:00 Hour",
-                                        historyLogs: [
-                                          HistoryLogModel(
-                                              buttonText: "In",
-                                              location: "Paregaon Office",
-                                              time: calendarController
-                                                      .selectedDateAttendance
-                                                      ?.inTime
-                                                      ?.toString() ??
-                                                  "N/A",
-                                              buttonColor:
-                                                  AppColors.parentBgColor,
-                                              onTap: () {},
-                                              status: calendarController
-                                                      .selectedDateAttendance
-                                                      ?.status
-                                                      ?.toString() ??
-                                                  ""),
-                                          HistoryLogModel(
-                                              buttonText: "Out",
-                                              location: "Paregaon Office",
-                                              time: calendarController
-                                                      .selectedDateAttendance
-                                                      ?.outTime
-                                                      ?.toString() ??
-                                                  "N/A",
-                                              buttonColor:
-                                                  AppColors.outButtonColor,
-                                              onTap: () {},
-                                              status: calendarController
-                                                      .selectedDateAttendance
-                                                      ?.status
-                                                      ?.toString() ??
-                                                  ""),
-                                        ],
+                                        historyLogs: _buildHistoryLogs(calendarController),
                                       )
                                     : const AttendaceDashboardWidget(),
                           ],
@@ -122,4 +89,119 @@ class DashboardScreen extends StatelessWidget {
       ),
     );
   }
+  
+  // Helper method to build history logs conditionally
+  List<HistoryLogModel> _buildHistoryLogs(CalendarController calendarController) {
+    final List<HistoryLogModel> logs = [];
+    
+    // Add In Time log if data exists
+    final String? inTime = calendarController.selectedDateAttendance?.inTime?.toString();
+    final String? inStatus = calendarController.selectedDateAttendance?.status?.toString();
+    
+    if (inTime != null && inTime.isNotEmpty && inTime != "N/A") {
+      logs.add(
+        HistoryLogModel(
+          buttonText: "In",
+          location: "Paregaon Office",
+          time: inTime,
+          buttonColor: AppColors.parentBgColor,
+          onTap: () {},
+          status: inStatus ?? "",
+        ),
+      );
+    }
+    
+    // Add Out Time log if data exists
+    final String? outTime = calendarController.selectedDateAttendance?.outTime?.toString();
+    final String? outStatus = calendarController.selectedDateAttendance?.status?.toString();
+    
+    if (outTime != null && outTime.isNotEmpty && outTime != "N/A") {
+      logs.add(
+        HistoryLogModel(
+          buttonText: "Out",
+          location: "Paregaon Office",
+          time: outTime,
+          buttonColor: AppColors.outButtonColor,
+          onTap: () {},
+          status: outStatus ?? "",
+        ),
+      );
+    }
+    return logs;
+  }
+  //   // Helper method to build history logs conditionally including Break and Resume
+  // List<HistoryLogModel> _buildHistoryLogs(CalendarController calendarController) {
+  //   final List<HistoryLogModel> logs = [];
+    
+  //   // Add In Time log if data exists
+  //   final String? inTime = calendarController.selectedDateAttendance?.inTime?.toString();
+  //   final String? inStatus = calendarController.selectedDateAttendance?.status?.toString();
+    
+  //   if (inTime != null && inTime.isNotEmpty && inTime != "N/A") {
+  //     logs.add(
+  //       HistoryLogModel(
+  //         buttonText: "In",
+  //         location: "Paregaon Office",
+  //         time: inTime,
+  //         buttonColor: AppColors.parentBgColor,
+  //         onTap: () {},
+  //         status: inStatus ?? "",
+  //       ),
+  //     );
+  //   }
+    
+  //   // Add Break Time log if data exists
+  //   final String? breakTime = calendarController.selectedDateAttendance?.breakTime?.toString();
+  //   final String? breakStatus = calendarController.selectedDateAttendance?.breakStatus?.toString();
+    
+  //   if (breakTime != null && breakTime.isNotEmpty && breakTime != "N/A") {
+  //     logs.add(
+  //       HistoryLogModel(
+  //         buttonText: "Break",
+  //         location: "Paregaon Office",
+  //         time: breakTime,
+  //         buttonColor: Colors.orange, // Orange color for break
+  //         onTap: () {},
+  //         status: breakStatus ?? "",
+  //       ),
+  //     );
+  //   }
+    
+  //   // Add Resume Time log if data exists
+  //   final String? resumeTime = calendarController.selectedDateAttendance?.resumeTime?.toString();
+  //   final String? resumeStatus = calendarController.selectedDateAttendance?.resumeStatus?.toString();
+    
+  //   if (resumeTime != null && resumeTime.isNotEmpty && resumeTime != "N/A") {
+  //     logs.add(
+  //       HistoryLogModel(
+  //         buttonText: "Resume",
+  //         location: "Paregaon Office",
+  //         time: resumeTime,
+  //         buttonColor: Colors.green, // Green color for resume
+  //         onTap: () {},
+  //         status: resumeStatus ?? "",
+  //       ),
+  //     );
+  //   }
+    
+  //   // Add Out Time log if data exists
+  //   final String? outTime = calendarController.selectedDateAttendance?.outTime?.toString();
+  //   final String? outStatus = calendarController.selectedDateAttendance?.status?.toString();
+    
+  //   if (outTime != null && outTime.isNotEmpty && outTime != "N/A") {
+  //     logs.add(
+  //       HistoryLogModel(
+  //         buttonText: "Out",
+  //         location: "Paregaon Office",
+  //         time: outTime,
+  //         buttonColor: AppColors.outButtonColor,
+  //         onTap: () {},
+  //         status: outStatus ?? "",
+  //       ),
+  //     );
+  //   }
+    
+  //   return logs;
+  // }
+
 }

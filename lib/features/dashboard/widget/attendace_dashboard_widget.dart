@@ -4,7 +4,6 @@ import 'package:intl/intl.dart';
 import 'package:office_book_app/utils/extension/sized_box_extension.dart';
 
 import '../../../utils/constants/app_colors.dart';
-import '../../../utils/constants/app_images.dart';
 import '../../../utils/constants/app_strings.dart';
 import '../../../utils/constants/button_strings.dart';
 import '../../../utils/themes/app_text_style.dart';
@@ -130,11 +129,16 @@ class AttendaceDashboardWidget extends StatelessWidget {
         20.height,
         Row(
           children: [
+            PrimaryElevatedButton(label:AppStrings.inOfficeText,
+            buttonColor: AppColors.parentBgColor ,
+            onPressed: (){},
+            ),
+            20.width,
             GetBuilder<DashboardController>(
               id: DashboardController.punchInKey,
               builder: (controller) {
                 return PrimaryElevatedButton(
-                  buttonColor: AppColors.parentBgColor,
+                  buttonColor: const Color(0xff767676),
                   label: controller.isPunchIn
                       ? (controller.isOnBreak ? "Resume" : "Break")
                       : AppStrings.inOfficeText,
@@ -177,9 +181,9 @@ class AttendaceDashboardWidget extends StatelessWidget {
                 dashboardController.punchOut();
                 dashboardController.puntchInOut("out_time", "punch_out");
               },
-              iconPath: AppImages.coreArrowRight,
-              showIcon: true,
-              buttonColor: Color(0xff767676),
+              // iconPath: AppImages.coreArrowRight,
+              // showIcon: true,
+              buttonColor: const Color(0xff767676),
             ),
           ],
         ),

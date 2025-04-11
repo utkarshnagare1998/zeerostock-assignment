@@ -12,8 +12,8 @@ import '../../../utils/widgets/hc_normal_appbar_widget.dart';
 import '../controller/profile_controller.dart';
 
 class EditProfileScreen extends StatelessWidget {
-  const EditProfileScreen({super.key});
-
+  String uuid;
+  EditProfileScreen({super.key, required this.uuid});
   @override
   Widget build(BuildContext context) {
     return GetBuilder<ProfileController>(
@@ -28,7 +28,7 @@ class EditProfileScreen extends StatelessWidget {
               imagePath: AppImages.dashboardScreenBgImage,
             ),
             controller.isEditing
-                ? const Center(child: CircularProgressIndicator())
+                ? const Center(child: CircularProgressIndicator(color: AppColors.parentBgColor,))
                 : SingleChildScrollView(
                     padding: const EdgeInsets.all(20.0),
                     child: Column(
@@ -170,7 +170,8 @@ class EditProfileScreen extends StatelessWidget {
                               child: PrimaryElevatedButton(
                                 width: double.infinity,
                                 buttonColor: AppColors.parentBgColor,
-                                onPressed: () => controller.updateProfileData(),
+                                onPressed: () =>
+                                    controller.updateProfileData(uuid),
                                 label: 'Save Changes',
                               ),
                             ),

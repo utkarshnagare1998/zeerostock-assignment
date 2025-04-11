@@ -139,7 +139,10 @@ class LeaveDashboardWidget extends StatelessWidget {
                       title: leaveRequest[index].leaveType.toString() ?? "",
                       days: leaveRequest[index].noOfDays.toString() ?? "",
                       dateRange: "$formattedDateFrom, $formattedDateTo",
-                      status: leaveRequest[index].status.toString() ?? "");
+                      status: leaveRequest[index].status.toString() ?? "",
+                      reason: leaveRequest[index].leaveReason.toString(), 
+                      index: index, 
+);
                 },
               );
             }),

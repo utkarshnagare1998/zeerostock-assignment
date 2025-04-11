@@ -71,9 +71,9 @@ class ProfileController extends GetxController {
   var profileImage = Rx<File?>(null);
   final ImagePicker _picker = ImagePicker();
 
-  void navigateToEditProfile() {
+  void navigateToEditProfile(String uuid) {
     _initializeEditControllers();
-    LocalStorageKeyStrings.appNavKey.currentContext?.push(AppRouter.editProfileScreen);
+    LocalStorageKeyStrings.appNavKey.currentContext?.push("${AppRouter.editProfileScreen}/$uuid");
   }
 
   void _initializeEditControllers() {
@@ -94,7 +94,7 @@ class ProfileController extends GetxController {
     update([editProfileWidgetKey]);
   }
 
-  Future<void> updateProfileData() async {
+  Future<void> updateProfileData(String uuid) async {
     try {
       isEditing = true;
       update([editProfileWidgetKey]);
@@ -112,36 +112,20 @@ class ProfileController extends GetxController {
             "manager": managerController.text
           }
         ]
-      };
-
-      debugPrint("===== PROFILE UPDATE DATA =====");
-      updateData.forEach((key, value) {
-        if (key != "officialInformation") {
-          debugPrint("$key: $value");
-        } else {
-          debugPrint("$key: ${updateData['officialInformation']}");
-        }
-      });
-      if (profileImage.value != null) {
-        debugPrint("Profile Image: ${profileImage.value!.path}");
-      }
-      debugPrint("===============================");
-      
-      await _profileRepo.updateProfileUserData(updateData);
-      
+      };      
+      await _profileRepo.updateProfileUserData(updateData,uuid);
       await getAllProfileUserData();
-      
       isEditing = false;
+      LocalStorageKeyStrings.appNavKey.currentContext?.pop();
       update([editProfileWidgetKey]);
       ToastServices.success("Success", "Profile updated successfully!");
-      LocalStorageKeyStrings.appNavKey.currentContext?.pop();
     } catch (e) {
       isEditing = false;
       update([editProfileWidgetKey]);
       ToastServices.error("Error", "Failed to update profile. Please try again.");
     }
   }
-
+  
   Future<void> pickImage(ImageSource source) async {
     final pickedFile = await _picker.pickImage(source: source);
     if (pickedFile != null) {

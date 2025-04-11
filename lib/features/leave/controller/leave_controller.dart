@@ -143,6 +143,28 @@ class LeaveController extends GetxController {
       ToastServices.error("Error", "$e");
     }
   }
+    // Track the currently expanded card index
+  int? expandedCardIndex;
+  static const String leaveHistoryCardKey = 'leaveHistoryCardKey';
+
+  // Toggle expansion for a specific card
+  void toggleCardExpansion(int index) {
+    // If this card is already expanded, collapse it
+    if (expandedCardIndex == index) {
+      expandedCardIndex = null;
+    } else {
+      // Otherwise, collapse the previous card and expand this one
+      expandedCardIndex = index;
+    }
+    // Update all cards to reflect the change
+    update([leaveHistoryCardKey]);
+  }
+
+  // Check if a specific card is expanded
+  bool isCardExpanded(int index) {
+    return expandedCardIndex == index;
+  }
+
 
   String? selectedLeaveType;
   String? selectedLeaveTypeId;
