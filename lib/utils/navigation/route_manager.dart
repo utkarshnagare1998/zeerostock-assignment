@@ -23,6 +23,7 @@ import '../../features/login/controller/login_controller.dart';
 import '../../features/login/view/login_screen.dart';
 import '../../features/notifications/screen/notification_screen.dart';
 import '../../features/profile/controller/profile_controller.dart';
+import '../../features/profile/view/edit_profile_screen.dart';
 import '../../features/profile/view/profile_screen.dart';
 import '../../features/regulation_request/controller/regulation_controller.dart';
 import '../../features/regulation_request/view/regulation_request_screen.dart';
@@ -69,12 +70,13 @@ class AppRouter {
   static const String feesDetailsScreen = "/fees-details-screen";
   static const String notificationScreen = "/notification-screen";
   static const String taskCreateScreen = "/task-create-screen";
+  static const String editProfileScreen =  '/edit-profile';
 
   // Define routes
   static final GoRouter router = GoRouter(
     navigatorKey: LocalStorageKeyStrings.appNavKey,
     initialLocation: defaultLocation,
-    routes: [
+    routes: [ 
       GoRoute(
         path: defaultLocation,
         builder: (context, state) {
@@ -166,6 +168,14 @@ class AppRouter {
             () => LeaveController(),
           );
           return hcCustomTransitionPage(const LeaveScreen());
+        },
+      ),GoRoute(
+        path: editProfileScreen,
+        pageBuilder: (context, state) {
+          Get.lazyPut<ProfileController>(
+            () => ProfileController(),
+          );
+          return hcCustomTransitionPage(const EditProfileScreen());
         },
       ),
       GoRoute(

@@ -126,4 +126,5 @@ class AppStrings {
   static const String uploadFiles = "Upload Files";
   static const String createText = "Create";
   static const String cancleText = "Cancle";
+  static const String editProfileText="Edit Profile ";
 }

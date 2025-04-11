@@ -84,7 +84,7 @@ class _CustomDropdownState extends State<CustomDropdown> {
                       _toggleDropdown();
                     },
                     child: Container(
-                      padding: const EdgeInsets.all(15), // Always apply padding for menu items
+                      padding: const EdgeInsets.all(15),
                       width: double.infinity,
                       decoration: const BoxDecoration(
                         color: AppColors.buttonBackgroundColor,
@@ -94,6 +94,7 @@ class _CustomDropdownState extends State<CustomDropdown> {
                         style: AppTextStyle.hintStyle.copyWith(
                           color: AppColors.whiteColor,
                           fontWeight: FontWeight.bold,
+                          fontSize: 18,
                         ),
                       ),
                     ),
@@ -136,7 +137,7 @@ class _CustomDropdownState extends State<CustomDropdown> {
                           : AppTextStyle.mediumNormalText.copyWith(
                             color: AppColors.white,
                             fontWeight: FontWeight.bold,
-                            fontSize: 15,
+                            fontSize: 18,
                           ),
                       overflow: TextOverflow.ellipsis,
                     ),

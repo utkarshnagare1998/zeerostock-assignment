@@ -11,7 +11,7 @@ class GroupController extends GetxController {
   static const String checkApplyScreen = 'checkApplyScreen';
 
   /// Network Service
-  GroupRepo groupRepo = GroupRepo();
+  final GroupRepo groupRepo = GroupRepo();
 
   @override
   void onInit() {

@@ -10,6 +10,11 @@ import 'package:go_router/go_router.dart';
 import '../../../utils/navigation/route_manager.dart';
 
 class ScannerController extends GetxController {
+
+  static const String textFieldFocusId = 'textFieldFocus';
+
+    final FocusNode textFieldFocus = FocusNode();
+
   void backScreenFunction() {
     Future.delayed(const Duration(seconds: 5), () {
       // Clear the captured image
@@ -23,6 +28,13 @@ class ScannerController extends GetxController {
 
       LocalStorageKeyStrings.appNavKey.currentContext?.pop();
     });
+  }
+
+  void requestTextFieldFocus() {
+    if (!textFieldFocus.hasFocus) {
+      textFieldFocus.requestFocus();
+      update([textFieldFocusId]);
+    }
   }
 
   /// this is for camera

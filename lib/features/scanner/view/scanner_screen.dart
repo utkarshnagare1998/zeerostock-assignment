@@ -13,6 +13,7 @@ import '../../../utils/constants/app_colors.dart';
 import '../../../utils/constants/app_images.dart';
 import '../../../utils/constants/app_strings.dart';
 import '../../../utils/widgets/backgourn_image_widget.dart';
+import '../../../utils/widgets/custom_text_fieldform_widget/custom_text_fieldform_widget.dart';
 import '../controller/scanner_controller.dart';
 
 class ScannerScreen extends StatelessWidget {
@@ -20,8 +21,10 @@ class ScannerScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Initialize the controller
-    Get.find<ScannerController>();
+    final ScannerController controller = Get.find<ScannerController>();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      controller.requestTextFieldFocus();
+    });
 
     return Scaffold(
       backgroundColor: AppColors.backgroundColor,
@@ -38,7 +41,9 @@ class ScannerScreen extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.center,
               children: [
                 20.height,
-                HcNormalAppbarWidget(title: 'Visitor Screen',),
+                HcNormalAppbarWidget(
+                  title: 'Visitor Screen',
+                ),
                 const Spacer(),
                 SingleChildScrollView(
                   child: Column(
@@ -125,6 +130,19 @@ class ScannerScreen extends StatelessWidget {
                           );
                         },
                       ),
+                      30.height,
+                      GetBuilder<ScannerController>(
+                        id: 'textFieldFocus',
+                        builder: (controller) {
+                          return GestureDetector(
+                            onTap: controller.requestTextFieldFocus,
+                            child: CustomTextField(
+                              hintText: "RFID Details",
+                              focusNode: controller.textFieldFocus,
+                            ),
+                          );
+                        },
+                      )
                     ],
                   ),
                 ),

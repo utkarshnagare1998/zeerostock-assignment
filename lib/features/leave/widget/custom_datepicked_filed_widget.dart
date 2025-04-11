@@ -49,7 +49,7 @@ class DatePickerField extends StatelessWidget {
                         : AppTextStyle.mediumNormalText.copyWith(
                             color: AppColors.white,
                             fontWeight: FontWeight.bold,
-                            fontSize: 15,
+                            fontSize: 18,
                           ),
                   ),
                   IconButton(

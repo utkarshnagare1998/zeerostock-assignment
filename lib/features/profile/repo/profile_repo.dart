@@ -1,3 +1,4 @@
+import 'package:flutter/material.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:office_book_app/utils/constants/local_storage_key_strings.dart';
 
@@ -56,4 +57,24 @@ class ProfileRepo {
       return null;
     }
   }
+
+    Future<bool> updateProfileUserData(Map<String, dynamic> data) async {
+    // final String? userId = _storage.read(LocalStorageKeyStrings.loggedInUserId.toString());
+    // final String? token = _storage.read(LocalStorageKeyStrings.token.toString());
+    
+    // // Add userId to data if not already present
+    // if (!data.containsKey('userId')) {
+    //   data['userId'] = userId;
+    // }
+    
+    // final response = await PostApiServices.postData(
+    //   url: BackendUrls.updateProfileUserData, // Make sure this URL is defined in your BackendUrls class
+    //   jsonBody: data,
+    //   token: token ?? '',
+    // );
+    return true;
+    
+    // return response['success'] == true;
+  }
+
 }

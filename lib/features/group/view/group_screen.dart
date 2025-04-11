@@ -37,9 +37,8 @@ class GroupScreen extends StatelessWidget {
                     id: GroupController.groupDataWidgetKey,
                     builder: (controller) {
                       if (controller.isLoading) {
-                        return const Center(child: CircularProgressIndicator());
+                        return const Center(child: CircularProgressIndicator(color: AppColors.parentBgColor,));
                       }
-                      
                       // Check if we have clients data
                       final clients = controller.groupDataResponse?.clients;
                       
