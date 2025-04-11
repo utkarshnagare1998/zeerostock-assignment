@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:intl/intl.dart';
 import 'package:office_book_app/utils/extension/sized_box_extension.dart';
 import 'package:go_router/go_router.dart';
 
@@ -14,6 +15,7 @@ import '../../../utils/widgets/custom_drawer_widget.dart';
 import '../../../utils/widgets/data_not_found/data_not_found_button_widget.dart';
 import '../../../utils/widgets/footer_widget.dart';
 import '../../../utils/widgets/user_header_widget.dart';
+import '../../leave/widget/table_calender_range_widget.dart';
 import '../../shimmer/visitor_shimmer_loadder.dart';
 import '../controller/visitor_controller.dart';
 import '../widget/visitor_list_card_widget.dart';
@@ -67,7 +69,27 @@ class VisitorScreen extends StatelessWidget {
                                 ),
                               ),
                               InkWell(
-                                onTap: () {},
+                                onTap: () {
+                                  ShowCalenderRageSheet
+                                      .showCalenderRangeBottomSheet(
+                                    startDate:
+                                        null, 
+                                    endDate:
+                                        null,
+                                    onDateRangeSelected: (startDate, endDate) {
+                                      debugPrint(
+                                          'Selected date range: ${startDate.toString()} to ${endDate.toString()}');
+                                      final DateFormat formatter =
+                                          DateFormat('yyyy-MM-dd');
+                                      final String formattedStartDate =
+                                          formatter.format(startDate);
+                                      final String formattedEndDate =
+                                          formatter.format(endDate);
+                                      debugPrint(
+                                          'Formatted date range: $formattedStartDate to $formattedEndDate');
+                                    },
+                                  );
+                                },
                                 child: const Icon(
                                   Icons.calendar_month,
                                   color: AppColors.white,

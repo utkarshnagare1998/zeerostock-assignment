@@ -57,7 +57,7 @@ class ApplyLeaveWidget extends StatelessWidget {
                         ),
                         20.height,
                         CustomTextField(
-                          hintText: 'reason',
+                          hintText: 'Reason',
                           controller: SearchController(),
                           onChanged: controller.setReason,
                         ),
