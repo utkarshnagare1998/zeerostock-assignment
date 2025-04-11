@@ -13,6 +13,7 @@ import '../../bottom_nav_bar/bottom_nav_bar_static.dart';
 import '../controller/leave_controller.dart';
 import 'custom_datepicked_filed_widget.dart';
 import 'custom_dropdown_widget.dart';
+import 'multiple_select_leave_user_widget.dart';
 
 class ApplyLeaveWidget extends StatelessWidget {
   const ApplyLeaveWidget({super.key});
@@ -75,14 +76,22 @@ class ApplyLeaveWidget extends StatelessWidget {
                         ),
                         20.height,
                         // Manager Dropdown
-                        CustomDropdown(
-                          id: 'manager',
-                          hint: 'Manager',
-                          items: controller.managerNames,
-                          onChanged: controller.selectManager,
-                          controller: controller,
-                        ),
-                        40.height,
+                        GetBuilder<LeaveController>(
+                            id: 'manager',
+                            builder: (controller) {
+                              return MultipleSelectLeaveUserWidget(
+                                id: 'manager',
+                                hint: "Whom to Meet",
+                                items: controller.managerNames,
+                                onChanged: (selectedManagers) {
+                                  controller
+                                      .updateSelectedManagers(selectedManagers);
+                                },
+                                controller: controller,
+                              );
+                            }),
+                        30.height,
+
                         Row(
                           mainAxisAlignment: MainAxisAlignment.end,
                           children: [

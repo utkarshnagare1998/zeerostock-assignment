@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:get/get.dart';
-import 'package:get/state_manager.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:intl/intl.dart';
 import 'package:go_router/go_router.dart';
@@ -25,6 +24,7 @@ class LeaveController extends GetxController {
   static const String leaveDataWidgetKey = 'leaveDataWidgetKey';
   static const String checkApplyScreen = 'checkApplyScreen';
   static const String leaveRequestWidgetKey = 'leaveRequestWidgetKey';
+  static const String managerDropdownKey = 'manager';
 
   bool isLoading = true;
 
@@ -59,7 +59,7 @@ class LeaveController extends GetxController {
     return [];
   }
 
-// Use this method if your dropdown only needs the names as strings
+  // Use this method if your dropdown only needs the names as strings
   List<String> get leaveTypeNames {
     if (_leaveResponseData?.leaveConfigs != null &&
         _leaveResponseData!.leaveConfigs!.isNotEmpty) {
@@ -106,7 +106,7 @@ class LeaveController extends GetxController {
   GetManagerResponseModel? get managerResponseModelData =>
       _managerResponseModelData;
 
-// Get managers for dropdown - returns a list of maps with id and name
+  // Get managers for dropdown - returns a list of maps with id and name
   List<Map<String, String>> get managerMaps {
     if (_managerResponseModelData?.users != null &&
         _managerResponseModelData!.users!.isNotEmpty) {
@@ -121,7 +121,7 @@ class LeaveController extends GetxController {
     return [];
   }
 
-// Get only manager names as strings
+  // Get only manager names as strings for dropdown
   List<String> get managerNames {
     if (_managerResponseModelData?.users != null &&
         _managerResponseModelData!.users!.isNotEmpty) {
@@ -138,6 +138,7 @@ class LeaveController extends GetxController {
   Future<void> getAllManagerResponse() async {
     try {
       _managerResponseModelData = await leaveRepo.getManagerResponse();
+      update([managerDropdownKey]); // Update the manager dropdown when data is loaded
     } catch (e) {
       ToastServices.error("Error", "$e");
     }
@@ -148,8 +149,12 @@ class LeaveController extends GetxController {
   String reason = '';
   DateTime? startDate;
   DateTime? endDate;
-  String? selectedManager;
-  String? selectedManagerId;
+  String? selectedManager; // Single manager (for backward compatibility)
+  String? selectedManagerId; // Single manager ID (for backward compatibility)
+  
+  // For multiple manager selection
+  List<String> selectedManagers = []; // Store the selected manager names
+  List<String> selectedManagerIds = []; // Store the selected manager IDs
 
   String leaveTypeError = '';
   String reasonError = '';
@@ -194,6 +199,7 @@ class LeaveController extends GetxController {
     update(['endDate']);
   }
 
+  // Method for single manager selection (keeping for backward compatibility)
   void selectManager(String? managerName) {
     if (managerName != null && _managerResponseModelData?.users != null) {
       final matchingUser = _managerResponseModelData!.users!.firstWhere(
@@ -206,14 +212,48 @@ class LeaveController extends GetxController {
 
       selectedManager = managerName;
       selectedManagerId = matchingUser.user?.id;
-      debugPrint('Selected Manager Name: $managerName');
-      debugPrint('Selected Manager ID: $selectedManager');
+      debugPrint('Selected Manager Name: $selectedManager');
+      debugPrint('Selected Manager ID: $selectedManagerId');
     } else {
       selectedManager = null;
+      selectedManagerId = null;
     }
 
     validateManager();
-    update(['manager']);
+    update([managerDropdownKey]);
+  }
+
+  // Method for multiple manager selection
+  void updateSelectedManagers(List<String> managerNames) {
+    if (managerNames.isNotEmpty && _managerResponseModelData?.users != null) {
+      // Clear previous selections
+      selectedManagers = managerNames;
+      selectedManagerIds = [];
+      
+      // Find the IDs for all selected managers
+      for (String managerName in managerNames) {
+        final matchingUser = _managerResponseModelData!.users!.firstWhere(
+          (user) =>
+              '${user.user?.firstName ?? ''} ${user.user?.lastName ?? ''}'
+                  .trim() ==
+              managerName,
+          orElse: () => UserElement(),
+        );
+        
+        if (matchingUser.user?.id != null) {
+          selectedManagerIds.add(matchingUser.user!.id!);
+        }
+      }
+      
+      debugPrint('Selected Manager Names: $selectedManagers');
+      debugPrint('Selected Manager IDs: $selectedManagerIds');
+    } else {
+      selectedManagers = [];
+      selectedManagerIds = [];
+    }
+    
+    validateMultipleManagers(); // Validate after updating
+    update([managerDropdownKey]); // Update the UI
   }
 
   bool validateLeaveType() {
@@ -267,6 +307,7 @@ class LeaveController extends GetxController {
     return true;
   }
 
+  // For single manager validation
   bool validateManager() {
     if (selectedManager == null) {
       managerError = 'Please select a manager';
@@ -277,13 +318,27 @@ class LeaveController extends GetxController {
     update(['managerError']);
     return true;
   }
+  
+  // For multiple manager validation
+  bool validateMultipleManagers() {
+    if (selectedManagers.isEmpty) {
+      managerError = 'Please select at least one manager';
+      update(['managerError']);
+      return false;
+    }
+    managerError = '';
+    update(['managerError']);
+    return true;
+  }
 
+  // Validate all form fields - update to use multiple managers validation
   bool validateAll() {
     bool leaveTypeValid = validateLeaveType();
     bool reasonValid = validateReason();
     bool startDateValid = validateStartDate();
     bool endDateValid = validateEndDate();
-    bool managerValid = validateManager();
+    bool managerValid = validateMultipleManagers(); // Use the multiple managers validation
+    
     return leaveTypeValid &&
         reasonValid &&
         startDateValid &&
@@ -298,7 +353,8 @@ class LeaveController extends GetxController {
       debugPrint('Reason: $reason');
       debugPrint('Start Date: ${DateFormat('yyyy-MM-dd').format(startDate!)}');
       debugPrint('End Date: ${DateFormat('yyyy-MM-dd').format(endDate!)}');
-      debugPrint('Manager: $selectedManager');
+      debugPrint('Selected Managers: $selectedManagers');
+      debugPrint('Selected Manager IDs: $selectedManagerIds');
       leaveCreate();
     } else {
       ToastServices.error(
@@ -316,7 +372,7 @@ class LeaveController extends GetxController {
         "date_from": DateFormat('yyyy-MM-dd').format(startDate!).toString(),
         "date_to": DateFormat('yyyy-MM-dd').format(endDate!).toString(),
         "leave_reason": reason.toString(),
-        "search_approver_array": [selectedManagerId],
+        "search_approver_array": selectedManagerIds, // Use the list of manager IDs
         "client_id":
             GetStorage().read(LocalStorageKeyStrings.clientId).toString(),
       };
@@ -346,12 +402,80 @@ class LeaveController extends GetxController {
     startDate = null;
     endDate = null;
     selectedManager = null;
+    selectedManagerId = null;
+    selectedManagers = [];
+    selectedManagerIds = [];
     leaveTypeError = '';
     reasonError = '';
     startDateError = '';
     endDateError = '';
     managerError = '';
 
-    update(['leaveType', 'reason', 'startDate', 'endDate', 'manager']);
+    update(['leaveType', 'reason', 'startDate', 'endDate', managerDropdownKey]);
+  }
+
+  static const String visitorImageId = 'visitor_image';
+  static const String whomToMeetId = 'whom_to_meet';
+  static const String approvalStatusId = 'approval_status';
+  String visitorTypeId = 'visitorType';
+  static const String managerId = 'manager';
+  static const String visitorTypeErrorId = 'visitorTypeError';
+  static const String managerErrorId = 'managerError';
+
+  String? selectedVisitorType;
+  String visitorTypeError = '';
+
+  // Validate visitor type
+  bool validateVisitorType() {
+    if (selectedVisitorType == null) {
+      visitorTypeError = 'Please select a visitor type';
+      update([visitorTypeErrorId]);
+      return false;
+    }
+    visitorTypeError = '';
+    update([visitorTypeErrorId]);
+    return true;
+  }
+
+  // Clear error for a specific field
+  void clearError(String id) {
+    if (id == visitorTypeId) {
+      visitorTypeError = '';
+      update([visitorTypeErrorId]);
+    } else if (id == managerId) {
+      managerError = '';
+      update([managerErrorId]);
+    }
+  }
+
+  // Set error message for a specific field
+  void setError(String id, String error) {
+    if (id == visitorTypeId) {
+      visitorTypeError = error;
+      update([visitorTypeErrorId]);
+    } else if (id == managerId) {
+      managerError = error;
+      update([managerErrorId]);
+    }
+  }
+
+  // Map to hold selected items for visitor types and managers
+  Map<String, List<String>> selectedItemsMap = {};
+
+  // Update selected items for a specific dropdown
+  void updateSelectedItems(String id, List<String> values) {
+    selectedItemsMap[id] = values;
+    if (id == managerId) {
+      updateSelectedManagers(values); // Update manager selections
+    }
+    update([id]);
+  }
+
+  // Get selected items for a dropdown
+  List<String> getSelectedItems(String id) {
+    if (id == managerId) {
+      return selectedManagers;
+    }
+    return selectedItemsMap[id] ?? [];
   }
 }

@@ -152,10 +152,8 @@ class ImageUploadController extends GetxController {
 
       if (response.statusCode == 200) {
         log("File uploaded successfully");
-
         // Get the image URL without query parameters
         uploadedImageUrl = url.toString().split('?')[0];
-        
         isLoading = false;
         update(['profileImage']);
         ToastServices.success("Success", "Image uploaded successfully");
