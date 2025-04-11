@@ -55,8 +55,8 @@ class MultipleOptionDropdown extends StatelessWidget {
               searchFieldProps: TextFieldProps(
                 style: AppTextStyle.mediumNormalText.copyWith(
                   color: AppColors.white,
-                  fontWeight: FontWeight.w400,
-                  fontSize: 15,
+                  fontWeight: FontWeight.bold
+,                  fontSize: 15,
                 ),
                 cursorColor: AppColors.parentBgColor,
                 decoration:  InputDecoration(
@@ -86,7 +86,7 @@ class MultipleOptionDropdown extends StatelessWidget {
                       style: AppTextStyle.mediumNormalText.copyWith(
                         color: AppColors.whiteColor,
                         fontSize: 15,
-                        fontWeight: FontWeight.w500,
+                  fontWeight: FontWeight.bold
                       )),
                 );
               },
@@ -98,7 +98,7 @@ class MultipleOptionDropdown extends StatelessWidget {
                 style: AppTextStyle.mediumNormalText.copyWith(
                   color: AppColors.white,
                   fontSize: 15,
-                  fontWeight: FontWeight.w400,
+                  fontWeight: FontWeight.bold
                 ),
               );
             },
@@ -108,7 +108,7 @@ class MultipleOptionDropdown extends StatelessWidget {
                 hintStyle: AppTextStyle.mediumNormalText.copyWith(
                   color: AppColors.textGreyColor,
                   fontSize: 15,
-                  fontWeight: FontWeight.w400,
+                  fontWeight: FontWeight.bold
                 ),
                 enabledBorder: const UnderlineInputBorder(
                   borderSide: BorderSide(color: Colors.grey),

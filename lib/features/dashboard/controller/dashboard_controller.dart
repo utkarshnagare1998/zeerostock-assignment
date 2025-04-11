@@ -109,19 +109,23 @@ class DashboardController extends GetxController {
         "action": action,
       };
 
+      if (mode == "in_time") {
+        data["location_type"] = "office";
+      }
+
       showLoadingDialog();
       final response = await dashboardRepo.puntchInOut(data: data);
       if (response['success'] == true) {
         ToastServices.success("Success", response['message'].toString());
         await calendarController.getAttendanceData();
-        return true; // API call succeeded
+        return true;
       } else {
         ToastServices.error("Error", response['message'].toString());
-        return false; // API call failed
+        return false;
       }
     } catch (e) {
       ToastServices.error("Error", e.toString());
-      return false; // API call failed
+      return false;
     } finally {
       hideLoadingDialog();
     }

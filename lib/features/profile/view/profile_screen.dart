@@ -49,6 +49,11 @@ class ProfileScreen extends StatelessWidget {
                   Row(
                     children: [
                       InkWell(
+                        onTap: () => controller.showImagePickerDialog(context),
+                        child: SvgPicture.asset(AppImages.cameraIcon),
+                      ),
+                      15.width,
+                      InkWell(
                         onTap: () => controller.navigateToEditProfile(),
                         child: Container(
                           padding: const EdgeInsets.all(8),
@@ -62,11 +67,6 @@ class ProfileScreen extends StatelessWidget {
                             size: 20,
                           ),
                         ),
-                      ),
-                      15.width,
-                      InkWell(
-                        onTap: () => controller.showImagePickerDialog(context),
-                        child: SvgPicture.asset(AppImages.cameraIcon),
                       ),
                     ],
                   ),
