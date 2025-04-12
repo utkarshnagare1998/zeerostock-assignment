@@ -40,9 +40,7 @@ class GroupController extends GetxController {
     }
   }
 
-  Future<void> fetchUserRole() async {
-    String? userId =
-        GetStorage().read(LocalStorageKeyStrings.loggedInUserId.toString());
-    await groupRepo.getUserRole(userId: userId);
+  Future<void> fetchUserRole(String clientId) async {
+    await groupRepo.getUserRole(clientId: clientId);
   }
 }

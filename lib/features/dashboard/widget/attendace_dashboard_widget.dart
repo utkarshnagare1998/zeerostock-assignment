@@ -127,66 +127,73 @@ class AttendaceDashboardWidget extends StatelessWidget {
               }),
         ),
         20.height,
-        Row(
-          children: [
-            PrimaryElevatedButton(label:AppStrings.inOfficeText,
-            buttonColor: AppColors.parentBgColor ,
-            onPressed: (){},
-            ),
-            20.width,
-            GetBuilder<DashboardController>(
-              id: DashboardController.punchInKey,
-              builder: (controller) {
-                return PrimaryElevatedButton(
-                  buttonColor: const Color(0xff767676),
-                  label: controller.isPunchIn
-                      ? (controller.isOnBreak ? "Resume" : "Break")
-                      : AppStrings.inOfficeText,
-                  onPressed: () async {
-                    if (controller.isPunchIn) {
-                      if (controller.isOnBreak) {
-                        await controller
-                            .puntchInOut("resume_time", "resume")
-                            .then((success) {
-                          if (success) {
-                            controller.toggleBreak();
-                          }
-                        });
+        Row(children: [
+          PrimaryElevatedButton(
+            label: AppStrings.inOfficeText,
+            buttonColor: AppColors.parentBgColor,
+            onPressed: () {},
+          ),
+          20.width,
+          GetBuilder<DashboardController>(
+            id: DashboardController.punchInKey,
+            builder: (controller) {
+              return Row(
+                children: [
+                  PrimaryElevatedButton(
+                    buttonColor: const Color(0xff767676),
+                    label: controller.isPunchIn
+                        ? (controller.isOnBreak ? "Resume" : "Break")
+                        : AppStrings.inOfficeText,
+                    onPressed: () async {
+                      if (controller.isPunchIn) {
+                        if (controller.isOnBreak) {
+                          await controller
+                              .puntchInOut("resume_time", "resume")
+                              .then((success) {
+                            if (success) {
+                              controller.toggleBreak();
+                            }
+                          });
+                        } else {
+                          await controller
+                              .puntchInOut("break_time", "break")
+                              .then((success) {
+                            if (success) {
+                              controller.toggleBreak();
+                            }
+                          });
+                        }
                       } else {
                         await controller
-                            .puntchInOut("break_time", "break")
+                            .puntchInOut("in_time", "punch_in")
                             .then((success) {
                           if (success) {
-                            controller.toggleBreak();
+                            controller.punchIn();
                           }
                         });
                       }
-                    } else {
-                      await controller
-                          .puntchInOut("in_time", "punch_in")
-                          .then((success) {
-                        if (success) {
-                          controller.punchIn();
-                        }
-                      });
-                    }
-                  },
-                );
-              },
-            ),
-            20.width,
-            PrimaryElevatedButton(
-              label: ButtonStrings.punchOutText,
-              onPressed: () {
-                dashboardController.punchOut();
-                dashboardController.puntchInOut("out_time", "punch_out");
-              },
-              // iconPath: AppImages.coreArrowRight,
-              // showIcon: true,
-              buttonColor: const Color(0xff767676),
-            ),
-          ],
-        ),
+                    },
+                  ),
+                  20.width,
+                  // Only show the Punch Out button when user has punched in
+                  // (either in Break mode or actively working)
+                  if (controller.isPunchIn)
+                    PrimaryElevatedButton(
+                      label: ButtonStrings.punchOutText,
+                      onPressed: () {
+                        dashboardController.punchOut();
+                        dashboardController.puntchInOut(
+                            "out_time", "punch_out");
+                      },
+                      // iconPath: AppImages.coreArrowRight,
+                      // showIcon: true,
+                      buttonColor: const Color(0xff767676),
+                    ),
+                ],
+              );
+            },
+          )
+        ]),
       ],
     );
   }

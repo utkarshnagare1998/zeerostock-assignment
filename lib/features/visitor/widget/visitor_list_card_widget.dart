@@ -63,6 +63,7 @@ class VisitorCard extends StatelessWidget {
                   5.height,
                   Text(
                     visitor.role,
+                    maxLines: 2,
                     style: AppTextStyle.mediumNormalText.copyWith(
                       color: Colors.grey[400],
                       fontSize: 14,

@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:office_book_app/utils/extension/sized_box_extension.dart';
-import 'package:office_book_app/utils/networks/toast_services/toast_services.dart';
 import '../../../utils/constants/app_colors.dart';
 import '../../../utils/themes/app_text_style.dart';
 
@@ -27,7 +26,7 @@ class InformationContainerWidget extends StatelessWidget {
     required this.arrivalDatevalue,
     required this.successOntap,
     required this.rejctOntap,
-    required this .status,
+    required this.status,
   });
 
   Widget _buildInfoRow(String label, String value) {
@@ -38,8 +37,10 @@ class InformationContainerWidget extends StatelessWidget {
             style: AppTextStyle.veryLargeHeader
                 .copyWith(color: AppColors.textGreyColor, fontSize: 13)),
         Text(value,
-            style: AppTextStyle.veryLargeHeader
-                .copyWith(color: AppColors.white, fontSize: 14,)),
+            style: AppTextStyle.veryLargeHeader.copyWith(
+              color: AppColors.white,
+              fontSize: 14,
+            )),
       ],
     );
   }
@@ -128,12 +129,12 @@ class InformationContainerWidget extends StatelessWidget {
           ),
         ),
         10.height,
-..._buildMenuItemsBasedOnStatus(),
+        ..._buildMenuItemsBasedOnStatus(),
       ],
     );
   }
 
-  Widget _buildMenuItem(String title,Color bgColor ,Function() ontap) {
+  Widget _buildMenuItem(String title, Color bgColor, Function() ontap) {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 5),
       child: InkWell(
@@ -157,30 +158,48 @@ class InformationContainerWidget extends StatelessWidget {
       ),
     );
   }
-  List<Widget> _buildMenuItemsBasedOnStatus() {
-  switch (status.toLowerCase()) {
-    case "pending":
-      return [
-        _buildMenuItem("APPROVE", AppColors.parentBgColor, successOntap),
-        _buildMenuItem("REJECT", AppColors.orangeColor, rejctOntap),
-      ];
-case "approved":
-  return [
-    _buildMenuItem("APPROVE", AppColors.parentBgColor, () {
-      ToastServices.error("Notice", "This request has already been approved.");
-    }),
-  ];
 
-case "rejected":
-  return [
-    _buildMenuItem("REJECT", AppColors.orangeColor, () {
-      ToastServices.error("Notice", "This request has already been rejected.");
-  
-        }),
-      ];
-    default:
-      return [];
+  Widget _buildMenuItemForLable(String title, Color bgColor, Function() ontap) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 5),
+      child: InkWell(
+        onTap: ontap,
+        child: Container(
+          padding: const EdgeInsets.all(15),
+          decoration: BoxDecoration(
+            color: bgColor,
+            borderRadius: BorderRadius.circular(10),
+          ),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Text(title,
+                  style: AppTextStyle.veryLargeHeader
+                      .copyWith(color: AppColors.white, fontSize: 16)),
+            ],
+          ),
+        ),
+      ),
+    );
   }
-}
 
+  List<Widget> _buildMenuItemsBasedOnStatus() {
+    switch (status.toLowerCase()) {
+      case "pending":
+        return [
+          _buildMenuItem("APPROVE", AppColors.parentBgColor, successOntap),
+          _buildMenuItem("REJECT", AppColors.orangeColor, rejctOntap),
+        ];
+      case "approved":
+        return [
+          _buildMenuItemForLable("APPROVED", AppColors.parentBgColor, () {}),
+        ];
+      case "rejected":
+        return [
+          _buildMenuItemForLable("REJECTED", AppColors.orangeColor, () {}),
+        ];
+      default:
+        return [];
+    }
+  }
 }

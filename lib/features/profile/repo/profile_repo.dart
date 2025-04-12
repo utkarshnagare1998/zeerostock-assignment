@@ -63,9 +63,8 @@ class ProfileRepo {
       Map<String, dynamic> data, String uuid) async {
     try {
       final response = await _service
-          .putRequest("${EndPoint.profileUserUrl}/$uuid sds", body: data);
+          .putRequest("${EndPoint.profileUserUrl}/$uuid", body: data);
     } catch (e) {
-      
     }
   }
 }

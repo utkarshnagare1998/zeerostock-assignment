@@ -3,8 +3,10 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:office_book_app/features/visitor/controller/image_upload_controller.dart';
 import 'package:office_book_app/utils/navigation/route_manager.dart';
 import 'package:office_book_app/utils/themes/app_text_style.dart';
+import 'package:office_book_app/utils/widgets/loader/show_loading_dialog.dart';
 
 import '../../../utils/constants/app_colors.dart';
 import '../../../utils/constants/local_storage_key_strings.dart';
@@ -18,6 +20,7 @@ class ProfileController extends GetxController {
   static const String profileUserDataWidgetKey = 'profileUserDataWidgetKey';
   static const String editProfileWidgetKey = 'editProfileWidgetKey';
   static const String checkApplyScreen = 'checkApplyScreen';
+  static const String imageUploadWidgetKey = 'profileImage';
 
   final ProfileRepo _profileRepo = ProfileRepo();
   ProfileUserModel? _profileUserResponseData;
@@ -90,34 +93,42 @@ class ProfileController extends GetxController {
         roleController.text = _profileUserResponseData!.officialInformation![0].role ?? '';
         managerController.text = _profileUserResponseData!.officialInformation![0].department ?? ''; // Assuming manager is stored in department
       }
-          }
+      final ImageUploadController imageUploadController = Get.find<ImageUploadController>();
+      imageUploadController.uploadedImageUrl = _profileUserResponseData?.profileImage ?? "";
+    }
     update([editProfileWidgetKey]);
   }
 
-  Future<void> updateProfileData(String uuid) async {
+  Future<void> updateProfileData(String uuid, String? profileImage,bool imageTrue) async {
     try {
       isEditing = true;
       update([editProfileWidgetKey]);
-      final Map<String, dynamic> updateData = {
-        "firstName": firstNameController.text,
-        "lastName": lastNameController.text,
-        "phone": phoneController.text,
-        "email": emailController.text,
-        "address": addressController.text,
-        "officialInformation": [
-          {
-            "employeeId": empIdController.text,
-            "department": departmentController.text,
-            "role": roleController.text,
-            "manager": managerController.text
-          }
-        ]
-      };      
-      await _profileRepo.updateProfileUserData(updateData,uuid);
+            if (profileImage != null && imageTrue ==false) {
+        final Map<String, dynamic> updateImageData = {
+          "profile_image": profileImage,
+          "id": uuid,
+        };
+        await _profileRepo.updateProfileUserData(updateImageData, uuid);
+      } else {
+        final ImageUploadController imageUploadController = Get.find<ImageUploadController>();
+        final Map<String, dynamic> updateData = {
+          "profile_image": imageUploadController.uploadedImageUrl,
+          "id": uuid,
+          "first_name": firstNameController.text,
+          "last_name": lastNameController.text,
+          "phone": phoneController.text,
+          "email": emailController.text,
+          "address": addressController.text,
+        };
+        await _profileRepo.updateProfileUserData(updateData, uuid);
+      }
+      
       await getAllProfileUserData();
+      if(imageTrue){
+        LocalStorageKeyStrings.appNavKey.currentContext?.pop();
+      }
       isEditing = false;
-      LocalStorageKeyStrings.appNavKey.currentContext?.pop();
-      update([editProfileWidgetKey]);
+      update([editProfileWidgetKey, profileUserDataWidgetKey]);
       ToastServices.success("Success", "Profile updated successfully!");
     } catch (e) {
       isEditing = false;
@@ -125,16 +136,17 @@ class ProfileController extends GetxController {
       ToastServices.error("Error", "Failed to update profile. Please try again.");
     }
   }
-  
-  Future<void> pickImage(ImageSource source) async {
-    final pickedFile = await _picker.pickImage(source: source);
-    if (pickedFile != null) {
-      profileImage.value = File(pickedFile.path);
-      update([editProfileWidgetKey]);
-    }
-  }
 
   void showImagePickerDialog(BuildContext context) {
+    final String? uuid = _profileUserResponseData?.id?.toString();
+    
+    if (uuid == null) {
+      ToastServices.error("Error", "User ID not found");
+      return;
+    }
+    
+    final ImageUploadController imageUploadController = Get.find<ImageUploadController>();
+    
     CommonBottomSheet.show(
       body: Wrap(
         children: [
@@ -150,7 +162,7 @@ class ProfileController extends GetxController {
             ),
             onTap: () {
               Navigator.pop(context);
-              pickImage(ImageSource.camera);
+              _pickAndUpdateImage(ImageSource.camera, uuid, imageUploadController);
             },
           ),
           ListTile(
@@ -163,7 +175,7 @@ class ProfileController extends GetxController {
                     .copyWith(color: AppColors.white, fontSize: 14)),
             onTap: () {
               Navigator.pop(context);
-              pickImage(ImageSource.gallery);
+              _pickAndUpdateImage(ImageSource.gallery, uuid, imageUploadController);
             },
           ),
         ],
@@ -172,5 +184,25 @@ class ProfileController extends GetxController {
           maxWidth: MediaQuery.of(context).size.width,
           maxHeight: MediaQuery.of(context).size.height),
     );
+  }
+  
+  Future<void> _pickAndUpdateImage(ImageSource source, String uuid, ImageUploadController imageUploadController) async {
+    try {
+      imageUploadController.isLoading = true;
+      imageUploadController.update([imageUploadWidgetKey]);
+      showLoadingDialog();
+      final pickedFile = await _picker.pickImage(source: source);
+      if (pickedFile != null) {
+        imageUploadController.uploadedImageUrl = pickedFile.path;
+        imageUploadController.update([imageUploadWidgetKey]);
+        await updateProfileData(uuid, pickedFile.path,false);
+      }
+    } catch (e) {
+      ToastServices.error("Error", "Failed to update profile image. Please try again.");
+    } finally {
+      imageUploadController.isLoading = false;
+      imageUploadController.update([imageUploadWidgetKey]);
+      hideLoadingDialog();
+    }
   }
 }

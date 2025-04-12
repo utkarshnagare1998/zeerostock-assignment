@@ -8,7 +8,8 @@ class BackgroundProfileWidget extends StatelessWidget {
   final Widget bodyWidget;
   final EdgeInsetsGeometry? margin;
   final Color? parentBgColor;
-  final String backgroundImageUrl;
+  final String? backgroundImageUrl;
+  final String defaultNetworkImage;
 
   const BackgroundProfileWidget({
     super.key,
@@ -16,7 +17,8 @@ class BackgroundProfileWidget extends StatelessWidget {
     required this.bodyWidget,
     this.margin,
     this.parentBgColor = Colors.white,
-    required this.backgroundImageUrl,
+    this.backgroundImageUrl,
+    this.defaultNetworkImage = "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSAzBE_P3rPclK8gJnC-y1Mq7kNOvyL8yUHlg&s",
   });
 
   @override
@@ -34,10 +36,12 @@ class BackgroundProfileWidget extends StatelessWidget {
           height: MediaQuery.sizeOf(context).height * 0.4,
           decoration: BoxDecoration(
             image: DecorationImage(
-              image: backgroundImageUrl.startsWith("http")
-                  ? NetworkImage(backgroundImageUrl)
-                  : FileImage(File(backgroundImageUrl)) as ImageProvider,
+              image: _getBackgroundImage(),
               fit: BoxFit.cover,
+              colorFilter: ColorFilter.mode(
+                Colors.black.withOpacity(0.2),
+                BlendMode.darken,
+              ),
             ),
             borderRadius: const BorderRadius.only(
               bottomLeft: Radius.circular(24.0),
@@ -79,5 +83,26 @@ class BackgroundProfileWidget extends StatelessWidget {
         ),
       ],
     );
+  }
+
+  ImageProvider _getBackgroundImage() {
+    try {
+      if (backgroundImageUrl != null && backgroundImageUrl!.isNotEmpty && backgroundImageUrl != "null") {
+        if (backgroundImageUrl!.startsWith("http")) {
+          return NetworkImage(backgroundImageUrl!);
+        } else {
+          // Check if file exists before using it
+          File imageFile = File(backgroundImageUrl!);
+          if (imageFile.existsSync()) {
+            return FileImage(imageFile);
+          }
+        }
+      }
+      // Return default NETWORK image if URL is invalid or file doesn't exist
+      return NetworkImage(defaultNetworkImage);
+    } catch (e) {
+      // Fallback to default network image in case of any error
+      return NetworkImage(defaultNetworkImage);
+    }
   }
 }

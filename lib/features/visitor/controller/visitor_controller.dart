@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'package:get/state_manager.dart';
 import 'package:get_storage/get_storage.dart';
+import 'package:intl/intl.dart';
 import 'package:office_book_app/utils/widgets/loader/show_loading_dialog.dart';
 
 import '../../../utils/constants/local_storage_key_strings.dart';
@@ -35,23 +36,22 @@ class VisitorController extends GetxController {
     return VisitorModel(
       id: visitor.id ?? '',
       name: visitor.name ?? 'Unknown',
-      role: visitor.reason ?? 'Guest', 
+      role: visitor.reason ?? 'Guest',
       visitDate: visitor.createdAt != null
           ? '${visitor.createdAt!.day}/${visitor.createdAt!.month}/${visitor.createdAt!.year}'
           : 'Unknown date',
       visitTime: visitor.createdAt != null
           ? '${visitor.createdAt!.hour}:${visitor.createdAt!.minute}'
           : 'Unknown time',
-       location: visitor.designation ??
-          'Unknown',
-      imageUrl: visitor.profile.toString(), 
+      location: visitor.designation ?? 'Unknown',
+      imageUrl: visitor.profile.toString(),
       isApproved: visitor.status == 'approved',
       status: visitor.status.toString(),
     );
   }
 
   // Get all visitors from API
-  Future<void> getAllVisitors() async {
+  Future<void> getAllVisitors({DateTime? startDate, DateTime? endDate}) async {
     try {
       isLoading = true;
       update([visitorUiChangeKey]);
@@ -62,6 +62,12 @@ class VisitorController extends GetxController {
       }
 
       Map<String, dynamic> data = {"client_id": clientId};
+
+      if (startDate != null && endDate != null) {
+        final DateFormat formatter = DateFormat('yyyy-MM-dd');
+        data["startDate"] = formatter.format(startDate);
+        data["endDate"] = formatter.format(endDate);
+      }
       _visitorResponseData = await _visitorRepo.getVisitorData(data: data);
       visitors.clear();
       if (_visitorResponseData?.visitors != null) {

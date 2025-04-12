@@ -143,99 +143,100 @@ class NewVisitorScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildHeader(BuildContext context) {
-    return GetBuilder<ImageUploadController>(
-      id: 'profileImage',
-      builder: (controller) {
-        final bool hasImage = controller.uploadedImageUrl.isNotEmpty;
+    Widget _buildHeader(BuildContext context) {
+      return GetBuilder<ImageUploadController>(
+        id: 'profileImage',
+        builder: (controller) {
+          final bool hasImage = controller.uploadedImageUrl.isNotEmpty;
 
-        return Column(
-          children: [
-            if (hasImage)
-              Align(
-                alignment: Alignment.centerRight,
-                child: Padding(
-                  padding: const EdgeInsets.only(bottom: 10),
-                  child: GestureDetector(
-                    onTap: () => controller.pickImage(context, 0),
-                    child: Text(
-                      AppStrings.retakeText,
-                      style: AppTextStyle.mediumHeader,
+          return Column(
+            children: [
+              if (hasImage)
+                Align(
+                  alignment: Alignment.centerRight,
+                  child: Padding(
+                    padding: const EdgeInsets.only(bottom: 10),
+                    child: GestureDetector(
+                      onTap: () => controller.pickImage(context, 0),
+                      child: Text(
+                        AppStrings.retakeText,
+                        style: AppTextStyle.mediumHeader,
+                      ),
                     ),
                   ),
                 ),
-              ),
 
-            _buildImageSection(context, controller, hasImage),
-          ],
-        );
-      },
-    );
-  }
-
-  Widget _buildImageSection(
-      BuildContext context, ImageUploadController controller, bool hasImage) {
-    if (controller.isLoading) {
-      return const SizedBox(
-          height: 150,
-          child: Center(child: CircularProgressIndicator(color: Colors.white)));
-    }
-
-    if (!hasImage) {
-      return GestureDetector(
-        onTap: () => controller.pickImage(context, 0),
-        child:  Column(
-          children: [
-            20.height,
-            Icon(Icons.camera_alt, color: Colors.white, size: 32),
-            8.height,
-            Text(
-              AppStrings.clickPicture,
-              style: AppTextStyle.mediumNormalText.copyWith(
-                color: Colors.white,
-                fontSize: 12,
-              ),
-            ),
-            20.height,
-          ],
-        ),
+              _buildImageSection(context, controller, hasImage),
+            ],
+          );
+        },
       );
     }
 
-    // Image display state
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(20),
-      child: Image.network(
-        controller.uploadedImageUrl,
-        width: 150,
-        height: 150,
-        fit: BoxFit.cover,
-        errorBuilder: (_, __, ___) => Container(
+    Widget _buildImageSection(
+        BuildContext context, ImageUploadController controller, bool hasImage) {
+      if (controller.isLoading) {
+        return const SizedBox(
+            height: 150,
+            child: Center(child: CircularProgressIndicator(color: Colors.white)));
+      }
+
+      if (!hasImage) {
+        return GestureDetector(
+          onTap: () => controller.pickImage(context, 0),
+          child:  Column(
+            children: [
+              20.height,
+              // ignore: prefer_const_constructors
+              Icon(Icons.camera_alt, color: Colors.white, size: 32),
+              8.height,
+              Text(
+                AppStrings.clickPicture,
+                style: AppTextStyle.mediumNormalText.copyWith(
+                  color: Colors.white,
+                  fontSize: 12,
+                ),
+              ),
+              20.height,
+            ],
+          ),
+        );
+      }
+
+      // Image display state
+      return ClipRRect(
+        borderRadius: BorderRadius.circular(20),
+        child: Image.network(
+          controller.uploadedImageUrl,
           width: 150,
           height: 150,
-          color: Colors.grey.shade300,
-          child: const Icon(Icons.broken_image, size: 50),
-        ),
-        loadingBuilder: (_, child, loadingProgress) {
-          if (loadingProgress == null) return child;
-
-          return Container(
+          fit: BoxFit.cover,
+          errorBuilder: (_, __, ___) => Container(
             width: 150,
             height: 150,
-            color: Colors.grey.shade200,
-            child: Center(
-              child: CircularProgressIndicator(
-                value: loadingProgress.expectedTotalBytes != null
-                    ? loadingProgress.cumulativeBytesLoaded /
-                        loadingProgress.expectedTotalBytes!
-                    : null,
+            color: Colors.grey.shade300,
+            child: const Icon(Icons.broken_image, size: 50),
+          ),
+          loadingBuilder: (_, child, loadingProgress) {
+            if (loadingProgress == null) return child;
+
+            return Container(
+              width: 150,
+              height: 150,
+              color: Colors.grey.shade200,
+              child: Center(
+                child: CircularProgressIndicator(
+                  value: loadingProgress.expectedTotalBytes != null
+                      ? loadingProgress.cumulativeBytesLoaded /
+                          loadingProgress.expectedTotalBytes!
+                      : null,
+                ),
               ),
-            ),
-          );
-        },
-      ),
-    );
-  }
+            );
+          },
+        ),
+      );
+    }
 
   Widget _buildPhoneField() {
     return CustomTextField(

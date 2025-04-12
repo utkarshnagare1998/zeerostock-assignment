@@ -24,11 +24,11 @@ class ProfileUserModel {
     dynamic otpExpiresAt;
     bool? otpVerified;
     DateTime? lastLoginAt;
-    dynamic profileImage;
+    String? profileImage;
     List<OfficialInformation>? officialInformation;
     List<EmergencyContact>? emergencyContact;
     List<SecuritySetting>? securitySettings;
-    dynamic customFields;
+    CustomFields? customFields;
     DateTime? createdAt;
     DateTime? updatedAt;
     List<UserMapping>? userMappings;
@@ -79,7 +79,7 @@ class ProfileUserModel {
         officialInformation: json["official_information"] == null ? [] : List<OfficialInformation>.from(json["official_information"]!.map((x) => OfficialInformation.fromJson(x))),
         emergencyContact: json["emergency_contact"] == null ? [] : List<EmergencyContact>.from(json["emergency_contact"]!.map((x) => EmergencyContact.fromJson(x))),
         securitySettings: json["security_settings"] == null ? [] : List<SecuritySetting>.from(json["security_settings"]!.map((x) => SecuritySetting.fromJson(x))),
-        customFields: json["custom_fields"],
+        customFields: json["custom_fields"] == null ? null : CustomFields.fromJson(json["custom_fields"]),
         createdAt: json["createdAt"] == null ? null : DateTime.parse(json["createdAt"]),
         updatedAt: json["updatedAt"] == null ? null : DateTime.parse(json["updatedAt"]),
         userMappings: json["UserMappings"] == null ? [] : List<UserMapping>.from(json["UserMappings"]!.map((x) => UserMapping.fromJson(x))),
@@ -105,10 +105,20 @@ class ProfileUserModel {
         "official_information": officialInformation == null ? [] : List<dynamic>.from(officialInformation!.map((x) => x.toJson())),
         "emergency_contact": emergencyContact == null ? [] : List<dynamic>.from(emergencyContact!.map((x) => x.toJson())),
         "security_settings": securitySettings == null ? [] : List<dynamic>.from(securitySettings!.map((x) => x.toJson())),
-        "custom_fields": customFields,
+        "custom_fields": customFields?.toJson(),
         "createdAt": createdAt?.toIso8601String(),
         "updatedAt": updatedAt?.toIso8601String(),
         "UserMappings": userMappings == null ? [] : List<dynamic>.from(userMappings!.map((x) => x.toJson())),
+    };
+}
+
+class CustomFields {
+    CustomFields();
+
+    factory CustomFields.fromJson(Map<String, dynamic> json) => CustomFields(
+    );
+
+    Map<String, dynamic> toJson() => {
     };
 }
 
@@ -373,7 +383,7 @@ class LegalInfo {
 }
 
 class OrgnDetail {
-    dynamic logo;
+    String? logo;
     String? address;
     String? orgnName;
     String? orgnType;
@@ -446,7 +456,7 @@ class PrimaryInfo {
     String? orgnEmail;
     String? orgnPhone;
     String? shortName;
-    dynamic parentOrgn;
+    String? parentOrgn;
     String? orgnWebsite;
 
     PrimaryInfo({
@@ -481,8 +491,8 @@ class PrimaryInfo {
 }
 
 class Location {
-    double? latitude;
-    double? longitude;
+    String? latitude;
+    String? longitude;
 
     Location({
         this.latitude,
@@ -490,8 +500,8 @@ class Location {
     });
 
     factory Location.fromJson(Map<String, dynamic> json) => Location(
-        latitude: json["latitude"]?.toDouble(),
-        longitude: json["longitude"]?.toDouble(),
+        latitude: json["latitude"],
+        longitude: json["longitude"],
     );
 
     Map<String, dynamic> toJson() => {

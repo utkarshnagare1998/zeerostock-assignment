@@ -72,21 +72,14 @@ class VisitorScreen extends StatelessWidget {
                                 onTap: () {
                                   ShowCalenderRageSheet
                                       .showCalenderRangeBottomSheet(
-                                    startDate:
-                                        null, 
-                                    endDate:
-                                        null,
+                                    startDate: null,
+                                    endDate: null,
                                     onDateRangeSelected: (startDate, endDate) {
                                       debugPrint(
                                           'Selected date range: ${startDate.toString()} to ${endDate.toString()}');
-                                      final DateFormat formatter =
-                                          DateFormat('yyyy-MM-dd');
-                                      final String formattedStartDate =
-                                          formatter.format(startDate);
-                                      final String formattedEndDate =
-                                          formatter.format(endDate);
-                                      debugPrint(
-                                          'Formatted date range: $formattedStartDate to $formattedEndDate');
+                                      visitorController.getAllVisitors(
+                                          startDate: startDate,
+                                          endDate: endDate);
                                     },
                                   );
                                 },
@@ -111,7 +104,7 @@ class VisitorScreen extends StatelessWidget {
                               child: ListView.builder(
                                 padding: EdgeInsets.zero,
                                 itemCount: controller.visitors.length,
-                                physics: const AlwaysScrollableScrollPhysics(),
+                                physics: const BouncingScrollPhysics(),
                                 itemBuilder: (context, index) {
                                   final visitor = controller.visitors[index];
                                   return InkWell(

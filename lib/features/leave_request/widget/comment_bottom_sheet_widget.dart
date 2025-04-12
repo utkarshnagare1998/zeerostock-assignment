@@ -103,12 +103,14 @@ class _BottomSheetContentState extends State<BottomSheetContent> {
                   mainAxisAlignment: MainAxisAlignment.end,
                   children: [
                     PrimaryOutlinedButton(
+                      borderColor: AppColors.parentBgColor,
                       label: 'Skip',
+                      textColor: AppColors.parentBgColor,
                       padding: const EdgeInsets.symmetric(
                           horizontal: 30, vertical: 5),
                       onPressed: () {
                         Navigator.pop(context);
-                        widget.addCallBack('');
+                        widget.addCallBack(''); 
                       },
                     ),
                     10.width,

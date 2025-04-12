@@ -99,12 +99,13 @@ class DashboardController extends GetxController {
   /// -------------------------------
   Future<bool> puntchInOut(String mode, String action) async {
     try {
-      final now = DateTime.now();
-      final formattedTime =
-          "${now.hour.toString().padLeft(2, '0')}:${now.minute.toString().padLeft(2, '0')}";
+    final now = DateTime.now();
+    
+    // Format the time in ISO 8601 format, which looks like: "2025-04-12T06:59:41.290Z"
+    final isoFormattedTime = now.toUtc().toIso8601String();
 
       Map<String, dynamic> data = {
-        mode: formattedTime,
+        mode: isoFormattedTime,
         "client_id": GetStorage().read(LocalStorageKeyStrings.clientId),
         "action": action,
       };

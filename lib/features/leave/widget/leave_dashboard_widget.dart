@@ -48,7 +48,7 @@ class LeaveDashboardWidget extends StatelessWidget {
             id: LeaveController.leaveDataWidgetKey,
             builder: (controller) {
               if (controller.isLoading) {
-                return const Center(child: CircularProgressIndicator());
+                return const Center(child: CircularProgressIndicator(color: AppColors.parentBgColor,));
               }
               final leaveConfigs = controller.leaveDataResponse?.leaveConfigs;
               if (leaveConfigs == null || leaveConfigs.isEmpty) {
@@ -114,7 +114,7 @@ class LeaveDashboardWidget extends StatelessWidget {
             id: LeaveController.leaveRequestWidgetKey,
             builder: (controller) {
               if (controller.isLoading) {
-                return const Center(child: CircularProgressIndicator());
+                return const Center(child: CircularProgressIndicator(color: AppColors.parentBgColor,));
               }
               final leaveRequest =
                   controller.leaveRequestResponse?.leaveRequests;

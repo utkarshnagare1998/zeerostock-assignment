@@ -411,7 +411,7 @@ class LeaveController extends GetxController {
       }
     } catch (e) {
       ToastServices.error(
-          "Error", "Somethings Wents Wrong Please Try AfterSome Time !");
+          "Error", "You already have an leave request for these dates.");
     } finally {
       hideLoadingDialog();
     }

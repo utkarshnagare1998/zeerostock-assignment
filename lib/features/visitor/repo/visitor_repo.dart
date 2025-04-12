@@ -34,8 +34,15 @@ class VisitorRepo {
       {required Map<String, dynamic> data}) async {
     try {
       VisitorResponseModel? visitorResponseModel;
+      Map<String, dynamic> queryParams = {"client_id": data["client_id"]};
+
+      if (data.containsKey("startDate") && data.containsKey("endDate")) {
+        queryParams["startDate"] = data["startDate"];
+        queryParams["endDate"] = data["endDate"];
+      }
+
       final response = await _service.getRequest(EndPoint.createVisitorUrl,
-          queryParameters: data);
+          queryParameters: queryParams);
       visitorResponseModel = VisitorResponseModel.fromJson(response);
       print("Vistor Response Data: $visitorResponseModel");
       return visitorResponseModel;
@@ -48,8 +55,9 @@ class VisitorRepo {
       {required String visitorId}) async {
     try {
       VisitorResponseModelById? visitorResponseModelById;
-      final response = await _service.getRequest("${EndPoint.createVisitorUrl}$visitorId",
-          );
+      final response = await _service.getRequest(
+        "${EndPoint.createVisitorUrl}$visitorId",
+      );
       visitorResponseModelById = VisitorResponseModelById.fromJson(response);
       print("Vistor Response Data: $visitorResponseModelById");
       return visitorResponseModelById;
@@ -58,11 +66,13 @@ class VisitorRepo {
     }
   }
 
-  Future<bool> updateVisitor(Map<String,dynamic> body,String visitorId) async {
+  Future<bool> updateVisitor(
+      Map<String, dynamic> body, String visitorId) async {
     try {
-      final response = await _service.putRequest("${EndPoint.updateVisitorUrl}/$visitorId",body: body);
+      final response = await _service
+          .putRequest("${EndPoint.updateVisitorUrl}/$visitorId", body: body);
       return true;
-    }catch(e){
+    } catch (e) {
       return false;
     }
   }
@@ -82,5 +92,4 @@ class VisitorRepo {
       return null;
     }
   }
-
 }

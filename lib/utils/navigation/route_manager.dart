@@ -176,6 +176,9 @@ class AppRouter {
           Get.lazyPut<ProfileController>(
             () => ProfileController(),
           );
+          Get.lazyPut<ImageUploadController>(
+            () => ImageUploadController(),
+          );
           return hcCustomTransitionPage(
               EditProfileScreen(uuid: state.pathParameters['id']!));
         },
@@ -193,6 +196,9 @@ class AppRouter {
         path: profileScreen,
         pageBuilder: (context, state) {
           Get.lazyPut<ProfileController>(() => ProfileController());
+                    Get.lazyPut<ImageUploadController>(
+            () => ImageUploadController(),
+          );
           return hcCustomTransitionPage(const ProfileScreen());
         },
       ),

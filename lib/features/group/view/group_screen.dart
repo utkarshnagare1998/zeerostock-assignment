@@ -37,25 +37,30 @@ class GroupScreen extends StatelessWidget {
                     id: GroupController.groupDataWidgetKey,
                     builder: (controller) {
                       if (controller.isLoading) {
-                        return const Center(child: CircularProgressIndicator(color: AppColors.parentBgColor,));
+                        return const Center(
+                            child: CircularProgressIndicator(
+                          color: AppColors.parentBgColor,
+                        ));
                       }
                       // Check if we have clients data
                       final clients = controller.groupDataResponse?.clients;
-                      
+
                       if (clients == null || clients.isEmpty) {
                         return const Center(child: Text("No Groups Available"));
                       }
-                      
+
                       // Filter out any null or invalid clients
-                      final validClients = clients.where((client) => 
-                        client != null && 
-                        client.orgnDetails != null && 
-                        client.orgnDetails!.isNotEmpty).toList();
-                      
+                      final validClients = clients
+                          .where((client) =>
+                              client != null &&
+                              client.orgnDetails != null &&
+                              client.orgnDetails!.isNotEmpty)
+                          .toList();
+
                       if (validClients.isEmpty) {
                         return const Center(child: Text("No Groups Available"));
                       }
-                      
+
                       return ListView.builder(
                         padding: EdgeInsets.zero,
                         physics: const BouncingScrollPhysics(),
@@ -64,12 +69,13 @@ class GroupScreen extends StatelessWidget {
                         itemBuilder: (context, index) {
                           final group = validClients[index];
                           final orgnDetails = group.orgnDetails!.first;
-                          
+
                           // Skip entries with empty organization name
-                          if (orgnDetails.orgnName == null || orgnDetails.orgnName!.isEmpty) {
+                          if (orgnDetails.orgnName == null ||
+                              orgnDetails.orgnName!.isEmpty) {
                             return const SizedBox();
                           }
-                          
+
                           return Padding(
                             padding: const EdgeInsets.only(bottom: 8.0),
                             child: GroupCustomWidget(
@@ -78,11 +84,15 @@ class GroupScreen extends StatelessWidget {
                               path: AppImages.akarTextAlignLeft,
                               onTap: () async {
                                 final clientId = group.id;
-                                final response = await profileRepo.getProfileUserData();
-                                
+                                final response =
+                                    await profileRepo.getProfileUserData();
+
                                 if (response != null) {
                                   if (clientId != null) {
-                                    controller.fetchUserRole();
+                                    String clientIdUser = GetStorage()
+                                        .read(LocalStorageKeyStrings.clientId)
+                                        .toString();
+                                    controller.fetchUserRole(clientIdUser);
                                     debugPrint(clientId);
                                     GetStorage().write(
                                         LocalStorageKeyStrings.clientId,
@@ -91,8 +101,7 @@ class GroupScreen extends StatelessWidget {
                                         LocalStorageKeyStrings.clientName,
                                         orgnDetails.orgnName);
                                     GetStorage().write(
-                                        LocalStorageKeyStrings.isLogin,
-                                        true);
+                                        LocalStorageKeyStrings.isLogin, true);
                                     LocalStorageKeyStrings
                                         .appNavKey.currentContext
                                         ?.go(AppRouter.dashboardScreen);

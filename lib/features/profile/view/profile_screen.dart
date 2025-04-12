@@ -30,8 +30,7 @@ class ProfileScreen extends StatelessWidget {
         final profileData = controller.profileUserDataResponse;
         return Scaffold(
           body: BackgroundProfileWidget(
-            backgroundImageUrl:
-                "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSAzBE_P3rPclK8gJnC-y1Mq7kNOvyL8yUHlg&s",
+            backgroundImageUrl: profileData?.profileImage,
             headerWidget: Padding(
               padding: const EdgeInsets.all(20.0),
               child: Row(
@@ -54,7 +53,9 @@ class ProfileScreen extends StatelessWidget {
                       ),
                       15.width,
                       InkWell(
-                        onTap: () => controller.navigateToEditProfile(controller.profileUserDataResponse?.id.toString()??""),
+                        onTap: () => controller.navigateToEditProfile(
+                            controller.profileUserDataResponse?.id.toString() ??
+                                ""),
                         child: Container(
                           padding: const EdgeInsets.all(8),
                           decoration: BoxDecoration(
@@ -96,9 +97,13 @@ class ProfileScreen extends StatelessWidget {
                                       ),
                                     ),
                                     Text(
-                                      profileData.officialInformation?.first
-                                              .role ??
-                                          'Unknown',
+                                      profileData.officialInformation != null &&
+                                              profileData.officialInformation!
+                                                  .isNotEmpty
+                                          ? profileData.officialInformation![0]
+                                                  .role ??
+                                              'Unknown'
+                                          : 'Unknown',
                                       style: AppTextStyle.mediumHeader.copyWith(
                                         color: AppColors.white,
                                       ),
@@ -115,21 +120,41 @@ class ProfileScreen extends StatelessWidget {
                                             'N/A'),
                                 emailvalue: profileData.email ?? 'N/A',
                                 locationvalue: 'Paregaon LIVE',
-                                deptvalue: profileData.officialInformation
-                                        ?.first.department ??
-                                    'N/A',
-                                managervalue: profileData.officialInformation
-                                        ?.first.department ??
-                                    'N/A',
+                                deptvalue:
+                                    profileData.officialInformation != null &&
+                                            profileData
+                                                .officialInformation!.isNotEmpty
+                                        ? profileData.officialInformation![0]
+                                                .department ??
+                                            'N/A'
+                                        : 'N/A',
+                                managervalue:
+                                    profileData.officialInformation != null &&
+                                            profileData
+                                                .officialInformation!.isNotEmpty
+                                        ? profileData.officialInformation![0]
+                                                .department ??
+                                            'N/A'
+                                        : 'N/A',
                                 joiningDatevalue:
                                     DateTimeConversion.formatDateSafe(
-                                        profileData
-                                                .customFields?.first.joiningDate
-                                                .toString() ??
-                                            "N/A"),
-                                empIdvalue: profileData.officialInformation
-                                        ?.first.employeeId ??
-                                    'N/A',
+                                        profileData.customFields != null &&
+                                                profileData.customFields
+                                                    is List &&
+                                                (profileData.customFields
+                                                        as List)
+                                                    .isNotEmpty
+                                            ? ( 
+                                                "N/A")
+                                            : "N/A"),
+                                empIdvalue:
+                                    profileData.officialInformation != null &&
+                                            profileData
+                                                .officialInformation!.isNotEmpty
+                                        ? profileData.officialInformation![0]
+                                                .employeeId ??
+                                            'N/A'
+                                        : 'N/A',
                                 statusLabel: profileData.status ?? 'N/A',
                               ),
                               10.height,

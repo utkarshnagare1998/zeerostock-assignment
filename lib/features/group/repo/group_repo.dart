@@ -33,12 +33,12 @@ class GroupRepo {
     }
   }
 
-  Future<UserRoleResponseModel?> getUserRole({required String? userId}) async {
+  Future<UserRoleResponseModel?> getUserRole({required String? clientId}) async {
     try {
       UserRoleResponseModel? userRoleResponseModel;
-      debugPrint("Fetching data from: ${EndPoint.userRoleUrl}$userId");
+      debugPrint("Fetching data from: ${EndPoint.userRoleUrl}$clientId");
       final response = await _service.getRequest(
-        "${EndPoint.userRoleUrl}$userId",
+        "${EndPoint.userRoleUrl}$clientId",
       );
       debugPrint("API Response: $response");
       userRoleResponseModel = UserRoleResponseModel.fromJson(response);
