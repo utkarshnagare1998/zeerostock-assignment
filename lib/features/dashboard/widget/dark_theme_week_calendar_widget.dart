@@ -155,19 +155,24 @@ class DarkThemeWeekCalendarWidget extends StatelessWidget {
                 if (isSelected) {
                   textColor = Colors.white;
                 } else {
-                  // Fix the comparison here by properly handling enum values
-                  if (attendanceStatus.toLowerCase().contains("absent")) {
-                    textColor = AppColors.redColorDark.withOpacity(0.7);
-                  } else if (attendanceStatus
-                      .toLowerCase()
-                      .contains("pending")) {
-                    textColor = AppColors.pendingColor;
-                  } else if (attendanceStatus
-                      .toLowerCase()
-                      .contains("present")) {
-                    textColor = AppColors.parentBgColor;
-                  } else if (attendanceStatus.toLowerCase().contains("leave")) {
-                    textColor = AppColors.yellowColor;
+                  final status = attendanceStatus.toLowerCase();
+
+                  if (status.contains("absent")) {
+                    textColor = AppColors.redColorDark.withOpacity(0.7); // Red
+                  } else if (status.contains("punch in")) {
+                    textColor = Colors.blue.shade600; // Blue
+                  } else if (status.contains("punch out")) {
+                    textColor = Colors.indigo.shade600; // Indigo
+                  } else if (status.contains("pending")) {
+                    textColor = AppColors.pendingColor; // Orange or custom
+                  } else if (status.contains("half_day")) {
+                    textColor = Colors.amber.shade700; // Amber
+                  } else if (status.contains("present")) {
+                    textColor =
+                        AppColors.parentBgColor; // Green or your custom color
+                  } else if (status.contains("leave")) {
+                    textColor = AppColors
+                        .yellowColor; // Purple/Yellow as per your theme
                   } else {
                     textColor = Colors.white;
                   }

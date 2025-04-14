@@ -130,72 +130,85 @@ class AttendaceDashboardWidget extends StatelessWidget {
           ),
           20.width,
           GetBuilder<DashboardController>(
-            id: DashboardController.punchInKey,
-            builder: (controller) {
-              bool hasInTime =
-                  calendarController.selectedDateAttendance?.inTime != null;
-              if (hasInTime && !controller.isPunchIn) {
-                controller.punchIn();
-              }
-              return SingleChildScrollView(
-                scrollDirection: Axis.horizontal,
-                child: Row(
-                  children: [
-                    if (!hasInTime)
-                      PrimaryElevatedButton(
-                        buttonColor: const Color(0xff767676),
-                        label: AppStrings.inOfficeText,
-                        onPressed: () async {
-                          await controller
-                              .puntchInOut("in_time", "punch_in")
-                              .then((success) {
-                            if (success) {
-                              controller.punchIn();
-                            }
-                          });
-                        },
-                      ),
-                    if (controller.isPunchIn)
-                      PrimaryElevatedButton(
-                        buttonColor: const Color(0xff767676),
-                        label: controller.isOnBreak ? "Resume" : "Break",
-                        onPressed: () async {
-                          if (controller.isOnBreak) {
-                            await controller
-                                .puntchInOut("resume_time", "resume")
-                                .then((success) {
-                              if (success) {
-                                controller.toggleBreak();
-                              }
-                            });
-                          } else {
-                            await controller
-                                .puntchInOut("break_time", "break")
-                                .then((success) {
-                              if (success) {
-                                controller.toggleBreak();
-                              }
-                            });
-                          }
-                        },
-                      ),
-                
-                    if (controller.isPunchIn) 20.width,
-                    if (controller.isPunchIn)
-                      PrimaryElevatedButton(
-                        label: ButtonStrings.punchOutText,
-                        onPressed: () {
-                          dashboardController.punchOut();
-                          dashboardController.puntchInOut(
-                              "out_time", "punch_out");
-                        },
-                        buttonColor: const Color(0xff767676),
-                      ),
-                  ],
-                ),
-              );
-            },
-          )
+  id: DashboardController.punchInKey,
+  builder: (controller) {
+    // Check if there's already an in-time recorded for the selected date
+    bool hasInTime = calendarController.selectedDateAttendance?.inTime != null;
+
+    // Check if there's an out-time recorded for the selected date
+    bool hasOutTime = calendarController.selectedDateAttendance?.outTime != null;
+    
+    // Auto punch-in if in-time exists but controller state doesn't reflect it
+    if (hasInTime && !controller.isPunchIn && !hasOutTime) {
+      controller.punchIn();
+    }
+    
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      child: Row(
+        children: [
+          // Show Punch In button only when neither in-time nor out-time exists
+          // OR when both in-time and out-time exist (for a new session)
+          if (!hasInTime || (hasInTime && hasOutTime))
+            PrimaryElevatedButton(
+              buttonColor: const Color(0xff767676),
+              label: AppStrings.inOfficeText,
+              onPressed: () async {
+                await controller
+                    .puntchInOut("in_time", "punch_in")
+                    .then((success) {
+                  if (success) {
+                    controller.punchIn();
+                  }
+                });
+              },
+            ),
+          
+          // Show Break/Resume button only when punched in and not punched out
+          if (controller.isPunchIn && !hasOutTime)
+            PrimaryElevatedButton(
+              buttonColor: const Color(0xff767676),
+              label: controller.isOnBreak ? "Resume" : "Break",
+              onPressed: () async {
+                if (controller.isOnBreak) {
+                  await controller
+                      .puntchInOut("resume_time", "resume")
+                      .then((success) {
+                    if (success) {
+                      controller.toggleBreak();
+                    }
+                  });
+                } else {
+                  await controller
+                      .puntchInOut("break_time", "break")
+                      .then((success) {
+                    if (success) {
+                      controller.toggleBreak();
+                    }
+                  });
+                }
+              },
+            ),
+            
+          // Add spacing between buttons when both Break/Resume and Punch Out are shown
+          if (controller.isPunchIn && !hasOutTime) 20.width,
+          
+          // Show Punch Out button only when punched in and not punched out
+          if (controller.isPunchIn && !hasOutTime)
+            PrimaryElevatedButton(
+              label: ButtonStrings.punchOutText,
+              onPressed: () {
+                dashboardController.punchOut();
+                dashboardController.puntchInOut(
+                    "out_time", "punch_out");
+              },
+              buttonColor: const Color(0xff767676),
+            ),
+        ],
+      ),
+    );
+  },
+)
         ]),
       ],
     );
