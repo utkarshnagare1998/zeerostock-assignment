@@ -13,7 +13,10 @@ import 'package:go_router/go_router.dart';
 class UserHeaderWidget extends StatelessWidget {
   final GlobalKey<ScaffoldState> scaffoldKey;
 
-  const UserHeaderWidget({super.key, required this.scaffoldKey});
+  const UserHeaderWidget({
+    super.key,
+    required this.scaffoldKey,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -29,15 +32,19 @@ class UserHeaderWidget extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.start,
             children: [
               Expanded(
-                child: Text(GetStorage().read(LocalStorageKeyStrings.userName.toString())??"Raosaheb Ghuge",
+                child: Text(
+                    GetStorage()
+                            .read(LocalStorageKeyStrings.userName.toString()) ??
+                        "Raosaheb Ghuge",
                     style: AppTextStyle.largeHeader.copyWith(
                         color: AppColors.black,
                         fontSize: 34,
                         fontWeight: FontWeight.bold)),
               ),
-              _buildIcon(
+              _buildNotificationIcon(
                 context,
                 AppImages.bellIcon,
+                3,
               ),
               10.width,
               _buildProfileImage(),
@@ -56,7 +63,9 @@ class UserHeaderWidget extends StatelessWidget {
               5.width,
               Expanded(
                 child: Text(
-                  GetStorage().read(LocalStorageKeyStrings.clientName.toString())?? " Bhanudas Dere English Medium SchoolBhanudas Dere English Medium School",
+                  GetStorage()
+                          .read(LocalStorageKeyStrings.clientName.toString()) ??
+                      " Bhanudas Dere English Medium SchoolBhanudas Dere English Medium School",
                   style: AppTextStyle.mediumNormalText.copyWith(
                     color: AppColors.black,
                     fontSize: 16,
@@ -74,11 +83,54 @@ class UserHeaderWidget extends StatelessWidget {
     );
   }
 
-  /// Builds an action icon with navigation
+  /// Builds a notification icon with badge showing count
+  Widget _buildNotificationIcon(BuildContext context, String asset, int count) {
+    return Stack(
+      children: [
+        InkWell(
+          onTap: () {
+            LocalStorageKeyStrings.appNavKey.currentContext
+                ?.push(AppRouter.notificationScreen);
+          },
+          child: SvgPicture.asset(
+            asset,
+            height: 28,
+            width: 28,
+          ),
+        ),
+        if (count > 0)
+          Positioned(
+            right: 0,
+            top: 0,
+            child: Container(
+              decoration: const BoxDecoration(
+                color: Colors.red,
+                shape: BoxShape.circle,
+              ),
+              constraints: const BoxConstraints(
+                minWidth: 16,
+                minHeight: 16,
+              ),
+              child: Text(
+                count > 99 ? '99+' : count.toString(),
+                style: AppTextStyle.mediumNormalText.copyWith(
+                  color: Colors.white,
+                  fontSize: 11,
+                  fontWeight: FontWeight.bold,
+                ),
+                textAlign: TextAlign.center,
+              ),
+            ),
+          ),
+      ],
+    );
+  }
+
   Widget _buildIcon(BuildContext context, String asset) {
     return InkWell(
       onTap: () {
-        LocalStorageKeyStrings.appNavKey.currentContext?.push(AppRouter.notificationScreen);
+        LocalStorageKeyStrings.appNavKey.currentContext
+            ?.push(AppRouter.notificationScreen);
       },
       child: SvgPicture.asset(
         asset,
@@ -91,8 +143,9 @@ class UserHeaderWidget extends StatelessWidget {
   /// Creates a circular profile image
   Widget _buildProfileImage() {
     return InkWell(
-      onTap: (){
-        LocalStorageKeyStrings.appNavKey.currentContext?.push(AppRouter.profileScreen);
+      onTap: () {
+        LocalStorageKeyStrings.appNavKey.currentContext
+            ?.push(AppRouter.profileScreen);
       },
       child: Container(
         height: 28,

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:intl/intl.dart';
 import 'package:office_book_app/utils/constants/app_colors.dart';
 import 'package:office_book_app/utils/themes/app_text_style.dart';
 import '../controller/calendar_controller.dart';
@@ -141,28 +142,34 @@ class DarkThemeWeekCalendarWidget extends StatelessWidget {
                 final dayNumber = date.day.toString();
                 final isSelected = controller.isSelected(date);
                 final isToday = controller.isToday(date);
+
+                // Use the formatted date string to match with API data
+                final formattedDate = DateFormat('yyyy-MM-dd').format(date);
                 final attendanceStatus = controller.getShiftStatus(date);
+
+                // Debug print to check what status we're getting
+                print("Date: $formattedDate, Status: $attendanceStatus");
 
                 // Determine color based on attendance status
                 Color textColor;
                 if (isSelected) {
                   textColor = Colors.white;
                 } else {
-                  switch (attendanceStatus) {
-                    case "present":
-                      textColor = AppColors.parentBgColor;
-                      break;
-                    case "absent":
-                      textColor = AppColors.redColorDark.withOpacity(0.7);
-                      break;
-                    case "leave":
-                      textColor = AppColors.yellowColor;
-                      break;
-                    case "pending":
-                      textColor = AppColors.pendingColor;
-                      break;
-                    default:
-                      textColor = Colors.white;
+                  // Fix the comparison here by properly handling enum values
+                  if (attendanceStatus.toLowerCase().contains("absent")) {
+                    textColor = AppColors.redColorDark.withOpacity(0.7);
+                  } else if (attendanceStatus
+                      .toLowerCase()
+                      .contains("pending")) {
+                    textColor = AppColors.pendingColor;
+                  } else if (attendanceStatus
+                      .toLowerCase()
+                      .contains("present")) {
+                    textColor = AppColors.parentBgColor;
+                  } else if (attendanceStatus.toLowerCase().contains("leave")) {
+                    textColor = AppColors.yellowColor;
+                  } else {
+                    textColor = Colors.white;
                   }
                 }
 
@@ -180,9 +187,11 @@ class DarkThemeWeekCalendarWidget extends StatelessWidget {
                             ? AppColors.parentBgColor
                             : AppColors.backgroundColor,
                         borderRadius: BorderRadius.circular(12),
-                        // border: isToday
-                        //     ? Border.all(color: AppColors.parentBgColor, width: 2)
-                        //     : null,
+                        // Add a border for today's date if you want
+                        border: isToday
+                            ? Border.all(
+                                color: AppColors.parentBgColor, width: 2)
+                            : null,
                       ),
                       child: Center(
                         child: Text(

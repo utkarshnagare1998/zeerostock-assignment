@@ -29,7 +29,7 @@ class PrimaryElevatedButton extends StatelessWidget {
     this.width,
     this.fontSize,
     this.showIcon = false,
-    this.iconPath, // Pass SVG icon path
+    this.iconPath,
   });
 
   @override

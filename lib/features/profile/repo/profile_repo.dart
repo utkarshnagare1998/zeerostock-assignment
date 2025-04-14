@@ -15,56 +15,66 @@ class ProfileRepo {
   final NetworkService _service = getIt<NetworkService>();
 
   Future<ProfileUserModel?> getProfileUserData() async {
-    String userId =
-        GetStorage().read(LocalStorageKeyStrings.loggedInUserId).toString();
+    String userId = GetStorage().read(LocalStorageKeyStrings.loggedInUserId).toString();
     try {
+      debugPrint("Fetching profile data for user ID: $userId");
       final response = await _service.getRequest(
         "${EndPoint.profileUserUrl}$userId",
       );
 
-      // Check if the data exists and has official_information
-      if (response.containsKey('data') &&
-          response['data'] is List &&
-          response['data'].isNotEmpty) {
-        final userData = response['data'][0];
-
-        if (userData.containsKey('official_information') &&
-            userData['official_information'] is List &&
-            userData['official_information'].isNotEmpty) {
-          // Extract all search_manager values
-          List<String> searchManagerList = [];
-
-          for (var info in userData['official_information']) {
-            if (info.containsKey('search_manager') &&
-                info['search_manager'] != null) {
-              // Add non-empty search_manager values
-              String searchManager = info['search_manager'].toString();
-              if (searchManager.isNotEmpty) {
-                searchManagerList.add(searchManager);
-              }
-            }
-          }
-          // Store directly as comma-separated string, without JSON encoding
-          String searchManagerString = searchManagerList.join(',');
-          GetStorage()
-              .write(LocalStorageKeyStrings.searchManager, searchManagerString);
-          print("Stored search_manager list: $searchManagerString");
+      debugPrint("Got response from API");
+      
+      if (response.containsKey('official_information') && 
+          response['official_information'] is List && 
+          response['official_information'].isNotEmpty) {
+        
+        var officialInfo = response['official_information'][0];
+        
+        if (officialInfo.containsKey('search_manager') && 
+            officialInfo['search_manager'] != null &&
+            officialInfo['search_manager'].toString().isNotEmpty) {
+          
+          String searchManagerId = officialInfo['search_manager'].toString();
+          debugPrint("Found search_manager ID: $searchManagerId");
+          
+          GetStorage().write(LocalStorageKeyStrings.searchManager, searchManagerId);
+          debugPrint("Successfully stored search_manager ID in local storage");
+          String? storedValue = GetStorage().read(LocalStorageKeyStrings.searchManager);
+          debugPrint("Verification - stored searchManager: $storedValue");
+        } else {
+          debugPrint("No search_manager found in official_information");
+        }
+      } else {
+        debugPrint("No official_information found or it's empty");
+      }
+      if (response.containsKey('UserMappings') && 
+          response['UserMappings'] is List && 
+          response['UserMappings'].isNotEmpty) {
+        
+        var userMapping = response['UserMappings'][0];
+        
+        if (userMapping.containsKey('client_id') && 
+            userMapping['client_id'] != null) {
+          
+          String clientId = userMapping['client_id'].toString();
+          GetStorage().write(LocalStorageKeyStrings.clientId, clientId);
+          debugPrint("Stored client_id: $clientId");
         }
       }
 
       return ProfileUserModel.fromJson(response);
     } catch (e) {
-      print("Error fetching profile data: $e");
+      debugPrint("Error in getProfileUserData: $e");
       return null;
     }
   }
 
-  Future<void> updateProfileUserData(
-      Map<String, dynamic> data, String uuid) async {
+  Future<void> updateProfileUserData(Map<String, dynamic> data, String uuid) async {
     try {
-      final response = await _service
-          .putRequest("${EndPoint.profileUserUrl}/$uuid", body: data);
+      final response = await _service.putRequest("${EndPoint.profileUserUrl}/$uuid", body: data);
+      debugPrint("Profile update response: ${response.toString().substring(0, 100)}..."); // Truncate for readability
     } catch (e) {
+      debugPrint("Error updating profile data: $e");
     }
   }
 }

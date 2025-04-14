@@ -83,20 +83,20 @@ class NewVisitorScreen extends StatelessWidget {
                                 );
                               }),
                           20.height,
-                          Row(
-                            children: [
-                              const Icon(
-                                Icons.access_time_filled_rounded,
-                                color: AppColors.white,
-                              ),
-                              10.width,
-                              Text(
-                                "Waiting For Approval",
-                                style: AppTextStyle.largeNormalText
-                                    .copyWith(color: AppColors.white),
-                              )
-                            ],
-                          ),
+                          // Row(
+                          //   children: [
+                          //     const Icon(
+                          //       Icons.access_time_filled_rounded,
+                          //       color: AppColors.white,
+                          //     ),
+                          //     10.width,
+                          //     Text(
+                          //       "Waiting For Approval",
+                          //       style: AppTextStyle.largeNormalText
+                          //           .copyWith(color: AppColors.white),
+                          //     )
+                          //   ],
+                          // ),
                         ],
                       ),
                     ),

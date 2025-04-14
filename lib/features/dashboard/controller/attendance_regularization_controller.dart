@@ -137,55 +137,77 @@ class AttendanceRegularizationController extends GetxController {
     errorMessage = "";
     update([timePickerWidgetKey, errorWidgetkey]);
   }
-
-  void regularizationRequest(String date) async {
-    if (!validate()) {
-      return;
-    }
-    String formattedDate = date;
-    if (!date.contains("T00:00:00.000Z")) {
-      try {
-        DateTime parsedDate = DateTime.parse(date);
-        formattedDate =
-            DateFormat("yyyy-MM-dd'T00:00:00.000Z'").format(parsedDate);
-      } catch (e) {
-        // If parsing fails, keep the original value
-        print("Date parsing error: $e");
-      }
-    }
-
-    Map<String, dynamic> payload = {
-      "client_id":
-          GetStorage().read(LocalStorageKeyStrings.clientId).toString(),
-      "approver_by": [
-        GetStorage().read(LocalStorageKeyStrings.searchManager).toString(),
-      ],
-      "in_time": formatTimeOfDay(startTime),
-      "out_time": formatTimeOfDay(endTime),
-      "date": formattedDate,
-      "reason": reasonController.text.trim(),
-    };
-    showLoadingDialog();
+void regularizationRequest(String date) async {
+  if (!validate()) {
+    return;
+  }
+  
+  String formattedDate = date;
+  if (!date.contains("T00:00:00.000Z")) {
     try {
-      print("Sending regularization request: $payload");
-      bool response = await dashboardRepo.regulationalRequest(data: payload);
-      if (response) {
-        resetForm();
-        LocalStorageKeyStrings.appNavKey.currentContext?.pop();
-        ToastServices.success(
-            AppStrings.successText, AppStrings.regularizationRequestText);
-      } else {
-        ToastServices.error(
-            "Error", "Somethings Went's Wrong , Please Try Aftersome Time !");
-      }
+      DateTime parsedDate = DateTime.parse(date);
+      formattedDate = DateFormat("yyyy-MM-dd'T00:00:00.000Z'").format(parsedDate);
     } catch (e) {
-      ToastServices.error(
-          "Error", "Somethings Went's Wrong , Please Try Aftersome Time !");
-    } finally {
-      hideLoadingDialog();
+      debugPrint("Date parsing error: $e");
     }
   }
 
+  // Debug information about storage
+  debugPrint("All storage keys: ${GetStorage().getKeys()}");
+  
+  // Get the search manager ID directly
+  String? searchManagerId = GetStorage().read(LocalStorageKeyStrings.searchManager);
+  debugPrint("Search Manager ID from storage: $searchManagerId");
+  
+  // Get client ID
+  String? clientId = GetStorage().read(LocalStorageKeyStrings.clientId);
+  debugPrint("Client ID from storage: $clientId");
+  
+  // Check if we have valid IDs
+  if (searchManagerId == null || searchManagerId.isEmpty) {
+    debugPrint("No search manager ID found in storage");
+        LocalStorageKeyStrings.appNavKey.currentContext?.pop();
+    ToastServices.error("Error", "No approver found. Please contact your administrator.");
+    return;
+  }
+  
+  if (clientId == null || clientId.isEmpty) {
+    debugPrint("No client ID found in storage");
+    LocalStorageKeyStrings.appNavKey.currentContext?.pop();
+    ToastServices.error("Error", "Client information missing. Please contact your administrator.");
+    return;
+  }
+  
+  Map<String, dynamic> payload = {
+    "client_id": clientId,
+    "approver_by": [searchManagerId],
+    "in_time": formatTimeOfDay(startTime),
+    "out_time": formatTimeOfDay(endTime),
+    "date": formattedDate,
+    "reason": reasonController.text.trim(),
+  };
+  
+  debugPrint("Regularization payload: $payload");
+  
+  showLoadingDialog();
+  try {
+    bool response = await dashboardRepo.regulationalRequest(data: payload);
+    if (response) {
+      resetForm();
+      LocalStorageKeyStrings.appNavKey.currentContext?.pop();
+      ToastServices.success(AppStrings.successText, AppStrings.regularizationRequestText);
+    } else {
+      LocalStorageKeyStrings.appNavKey.currentContext?.pop();
+      ToastServices.error("Error", "Something went wrong. Please try again later!");
+    }
+  } catch (e) {
+    debugPrint("Regularization request error: $e");
+          LocalStorageKeyStrings.appNavKey.currentContext?.pop();
+    ToastServices.error("Error", "Something went wrong. Please try again later!");
+  } finally {
+    hideLoadingDialog();
+  }
+}
   @override
   void onClose() {
     reasonController.dispose();

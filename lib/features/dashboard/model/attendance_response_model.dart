@@ -1,96 +1,129 @@
-// attendance_response_model.dart
 
 class AttendenaceResponseModel {
-  final bool? success;
-  final String? message;
-  final List<Attendance>? attendances;
+    bool? success;
+    String? message;
+    List<Attendance>? attendances;
 
-  AttendenaceResponseModel({
-    this.success,
-    this.message,
-    this.attendances,
-  });
+    AttendenaceResponseModel({
+        this.success,
+        this.message,
+        this.attendances,
+    });
 
-  factory AttendenaceResponseModel.fromJson(Map<String, dynamic> json) {
-    return AttendenaceResponseModel(
-      success: json['success'],
-      message: json['message'],
-      attendances: json['attendances'] != null
-          ? List<Attendance>.from(
-              json['attendances'].map((x) => Attendance.fromJson(x)))
-          : null,
+    factory AttendenaceResponseModel.fromJson(Map<String, dynamic> json) => AttendenaceResponseModel(
+        success: json["success"],
+        message: json["message"],
+        attendances: json["attendances"] == null ? [] : List<Attendance>.from(json["attendances"]!.map((x) => Attendance.fromJson(x))),
     );
-  }
 
-  Map<String, dynamic> toJson() {
-    return {
-      'success': success,
-      'message': message,
-      'attendances': attendances?.map((x) => x.toJson()).toList(),
+    Map<String, dynamic> toJson() => {
+        "success": success,
+        "message": message,
+        "attendances": attendances == null ? [] : List<dynamic>.from(attendances!.map((x) => x.toJson())),
     };
-  }
 }
 
 class Attendance {
-  final String? id;
-  final String? inTime;
-  final String? outTime;
-  final String? totalBreak;
-  final String? totalHours;
-  final String? clientId;
-  final String? createdBy;
-  final String? dateInIsoFormat;
-  final String? approverBy;
-  final String? status;
-  final String? createdAt;
-  final String? updatedAt;
+    String? dateInIsoFormat; // Changed from DateTime to String
+    Status? status;
+    String? clientId;
+    String? createdBy;
+    List<Break>? breaks;
+    String? id;
+    DateTime? inTime;
+    DateTime? outTime;
+    String? totalBreak;
+    String? totalHours;
+    dynamic approverBy;
+    DateTime? createdAt;
+    DateTime? updatedAt;
 
-  Attendance({
-    this.id,
-    this.inTime,
-    this.outTime,
-    this.totalBreak,
-    this.totalHours,
-    this.clientId,
-    this.createdBy,
-    this.dateInIsoFormat,
-    this.approverBy,
-    this.status,
-    this.createdAt,
-    this.updatedAt,
-  });
+    Attendance({
+        this.dateInIsoFormat,
+        this.status,
+        this.clientId,
+        this.createdBy,
+        this.breaks,
+        this.id,
+        this.inTime,
+        this.outTime,
+        this.totalBreak,
+        this.totalHours,
+        this.approverBy,
+        this.createdAt,
+        this.updatedAt,
+    });
 
-  factory Attendance.fromJson(Map<String, dynamic> json) {
-    return Attendance(
-      id: json['id'],
-      inTime: json['in_time'],
-      outTime: json['out_time'],
-      totalBreak: json['total_break'],
-      totalHours: json['total_hours'],
-      clientId: json['client_id'],
-      createdBy: json['created_by'],
-      dateInIsoFormat: json['date_in_iso_format'],
-      approverBy: json['approver_by'],
-      status: json['status'],
-      createdAt: json['created_at'],
-      updatedAt: json['updated_at'],
+    factory Attendance.fromJson(Map<String, dynamic> json) => Attendance(
+        dateInIsoFormat: json["date_in_iso_format"],  // Store as String
+        status: json["status"] == null ? null : statusValues.map[json["status"]],  // Handle null case properly
+        clientId: json["client_id"],
+        createdBy: json["created_by"],
+        breaks: json["breaks"] == null ? [] : List<Break>.from(json["breaks"]!.map((x) => Break.fromJson(x))),
+        id: json["id"],
+        inTime: json["in_time"] == null ? null : DateTime.parse(json["in_time"]),
+        outTime: json["out_time"] == null ? null : DateTime.parse(json["out_time"]),
+        totalBreak: json["total_break"],
+        totalHours: json["total_hours"],
+        approverBy: json["approver_by"],
+        createdAt: json["created_at"] == null ? null : DateTime.parse(json["created_at"]),
+        updatedAt: json["updated_at"] == null ? null : DateTime.parse(json["updated_at"]),
     );
-  }
 
-  Map<String, dynamic> toJson() {
-    return {
-      'id': id,
-      'in_time': inTime,
-      'out_time': outTime,
-      'total_break': totalBreak,
-      'total_hours': totalHours,
-      'client_id': clientId,
-      'created_by': createdBy,
-      'date_in_iso_format': dateInIsoFormat,
-      'approver_by': approverBy,
-      'status': status,
-      'created_at': createdAt,
-      'updated_at': updatedAt,
+    Map<String, dynamic> toJson() => {
+        "date_in_iso_format": dateInIsoFormat,  // No need for complex formatting
+        "status": status == null ? null : statusValues.reverse[status],
+        "client_id": clientId,
+        "created_by": createdBy,
+        "breaks": breaks == null ? [] : List<dynamic>.from(breaks!.map((x) => x.toJson())),
+        "id": id,
+        "in_time": inTime?.toIso8601String(),
+        "out_time": outTime?.toIso8601String(),
+        "total_break": totalBreak,
+        "total_hours": totalHours,
+        "approver_by": approverBy,
+        "created_at": createdAt?.toIso8601String(),
+        "updated_at": updatedAt?.toIso8601String(),
     };
-  }
+}
+class Break {
+    DateTime? breakTime;
+    DateTime? resumeTime;
+
+    Break({
+        this.breakTime,
+        this.resumeTime,
+    });
+
+    factory Break.fromJson(Map<String, dynamic> json) => Break(
+        breakTime: json["break_time"] == null ? null : DateTime.parse(json["break_time"]),
+        resumeTime: json["resume_time"] == null ? null : DateTime.parse(json["resume_time"]),
+    );
+
+    Map<String, dynamic> toJson() => {
+        "break_time": breakTime?.toIso8601String(),
+        "resume_time": resumeTime?.toIso8601String(),
+    };
+}
+
+enum Status {
+    ABSENT,
+    PENDING
+}
+
+final statusValues = EnumValues({
+    "absent": Status.ABSENT,
+    "pending": Status.PENDING
+});
+
+class EnumValues<T> {
+    Map<String, T> map;
+    late Map<T, String> reverseMap;
+
+    EnumValues(this.map);
+
+    Map<T, String> get reverse {
+            reverseMap = map.map((k, v) => MapEntry(v, k));
+            return reverseMap;
+    }
 }

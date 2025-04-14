@@ -87,9 +87,9 @@ class CalendarController extends GetxController {
   // Select a date
   void selectDate(DateTime date) {
     selectedDate = date;
-    // Print the attendance data for the selected date
+    // debugPrint the attendance data for the selected date
     updateDateField();
-    printAttendanceForDate(date);
+    debugPrintAttendanceForDate(date);
     update([calendarWidgetKey]);
   }
 
@@ -100,46 +100,52 @@ class CalendarController extends GetxController {
   Attendance? _selectedDateAttendance;
   Attendance? get selectedDateAttendance => _selectedDateAttendance;
 
-  void printAttendanceForDate(DateTime date) {
-    if (_attendenaceResponseData == null ||
-        _attendenaceResponseData!.attendances == null) {
-      print("No attendance data available");
-      _selectedDateAttendance = null;
-      update([calendarWidgetKey]);
-      return;
-    }
-
-    String formattedDate = DateFormat('yyyy-MM-dd').format(date);
-    _selectedDateAttendance = _attendenaceResponseData!.attendances!.firstWhere(
-      (attendance) => attendance.dateInIsoFormat == formattedDate,
-      orElse: () => Attendance(),
-    );
-    var attendanceForDate = _attendenaceResponseData!.attendances!.firstWhere(
-      (attendance) => attendance.dateInIsoFormat == formattedDate,
-      orElse: () => Attendance(),
-    );
-
-    if (attendanceForDate.dateInIsoFormat != null) {
-      print("=== Attendance for $formattedDate ===");
-      print("ID: ${attendanceForDate.id ?? 'N/A'}");
-      print("Status: ${attendanceForDate.status ?? 'N/A'}");
-      print("In Time: ${attendanceForDate.inTime ?? 'N/A'}");
-      print("Out Time: ${attendanceForDate.outTime ?? 'N/A'}");
-      print("Total Hours: ${attendanceForDate.totalHours ?? 'N/A'}");
-      print("Total Break: ${attendanceForDate.totalBreak ?? 'N/A'}");
-      print("Client ID: ${attendanceForDate.clientId ?? 'N/A'}");
-      print("Created By: ${attendanceForDate.createdBy ?? 'N/A'}");
-      print("Approver By: ${attendanceForDate.approverBy ?? 'N/A'}");
-      print("Created At: ${attendanceForDate.createdAt ?? 'N/A'}");
-      print("Updated At: ${attendanceForDate.updatedAt ?? 'N/A'}");
-      print("================================");
-    } else {
-      print("No attendance data for $formattedDate");
-    }
-    print("Selected attendance data: $_selectedDateAttendance");
+void debugPrintAttendanceForDate(DateTime date) {
+  if (_attendenaceResponseData == null ||
+      _attendenaceResponseData!.attendances == null) {
+    debugPrint("No attendance data available");
+    _selectedDateAttendance = null;
     update([calendarWidgetKey]);
+    return;
   }
 
+  String formattedDate = DateFormat('yyyy-MM-dd').format(date);
+  _selectedDateAttendance = _attendenaceResponseData!.attendances!.firstWhere(
+    (attendance) => attendance.dateInIsoFormat == formattedDate,
+    orElse: () => Attendance(),
+  );
+  
+  if (_selectedDateAttendance?.dateInIsoFormat != null) {
+    debugPrint("=== Attendance for $formattedDate ===");
+    debugPrint("ID: ${_selectedDateAttendance?.id ?? 'N/A'}");
+    debugPrint("Status: ${_selectedDateAttendance?.status?.toString() ?? 'N/A'}");
+    debugPrint("In Time: ${_selectedDateAttendance?.inTime?.toString() ?? 'N/A'}");
+    debugPrint("Out Time: ${_selectedDateAttendance?.outTime?.toString() ?? 'N/A'}");
+    debugPrint("Total Hours: ${_selectedDateAttendance?.totalHours ?? 'N/A'}");
+    debugPrint("Total Break: ${_selectedDateAttendance?.totalBreak ?? 'N/A'}");
+    debugPrint("Client ID: ${_selectedDateAttendance?.clientId ?? 'N/A'}");
+    debugPrint("Created By: ${_selectedDateAttendance?.createdBy ?? 'N/A'}");
+    debugPrint("Approver By: ${_selectedDateAttendance?.approverBy ?? 'N/A'}");
+    debugPrint("Created At: ${_selectedDateAttendance?.createdAt?.toString() ?? 'N/A'}");
+    debugPrint("Updated At: ${_selectedDateAttendance?.updatedAt?.toString() ?? 'N/A'}");
+    
+    // debugPrint breaks information if available
+    if (_selectedDateAttendance?.breaks != null && (_selectedDateAttendance?.breaks?.isNotEmpty ?? false)) {
+      debugPrint("Breaks:");
+      for (var breakItem in _selectedDateAttendance!.breaks!) {
+        debugPrint("  Break Time: ${breakItem.breakTime?.toString() ?? 'N/A'}");
+        debugPrint("  Resume Time: ${breakItem.resumeTime?.toString() ?? 'N/A'}");
+      }
+    } else {
+      debugPrint("No breaks recorded");
+    }
+    debugPrint("================================");
+  } else {
+    debugPrint("No attendance data for $formattedDate");
+  }
+  
+  update([calendarWidgetKey]);
+}
   // Navigate to previous week
   void previousWeek() {
     focusedDate = focusedDate.subtract(const Duration(days: 7));
@@ -178,25 +184,24 @@ class CalendarController extends GetxController {
   }
 
   // Get the status for a date from the API response
-  String getShiftStatus(DateTime date) {
-    if (_attendenaceResponseData == null ||
-        _attendenaceResponseData!.attendances == null) {
-      return "unavailable"; // Default status if no data is available
-    }
-
-    String formattedDate = DateFormat('yyyy-MM-dd').format(date);
-
-    var attendanceForDate = _attendenaceResponseData?.attendances?.firstWhere(
-      (attendance) => attendance.dateInIsoFormat == formattedDate,
-      orElse: () => Attendance(),
-    );
-
-    if (attendanceForDate != null) {
-      return attendanceForDate.status.toString() ?? "unavailable";
-    }
-    return "unavailable";
+String getShiftStatus(DateTime date) {
+  if (_attendenaceResponseData == null ||
+      _attendenaceResponseData!.attendances == null) {
+    return "unavailable"; // Default status if no data is available
   }
 
+  String formattedDate = DateFormat('yyyy-MM-dd').format(date);
+
+  var attendanceForDate = _attendenaceResponseData?.attendances?.firstWhere(
+    (attendance) => attendance.dateInIsoFormat == formattedDate,
+    orElse: () => Attendance(),
+  );
+
+  if (attendanceForDate?.status != null) {
+    return attendanceForDate!.status.toString();
+  }
+  return "unavailable";
+}
   // Handle page changed event from PageView
   void onPageChanged(int page) {
     int currentPage = pageController.page?.round() ?? 0;
@@ -313,10 +318,10 @@ class CalendarController extends GetxController {
       _attendenaceResponseData =
           await dashboardRepo.getAttendanceData(data: data);
 
-      print("attendance data: $_attendenaceResponseData");
+      debugPrint("attendance data: $_attendenaceResponseData");
       
       if (_attendenaceResponseData != null) {
-        printAttendanceForDate(selectedDate);
+        debugPrintAttendanceForDate(selectedDate);
         update([calendarWidgetKey]);
       }
     } catch (e) {
@@ -335,7 +340,7 @@ void resetToCurrentDate() {
   
   _generateVisibleDates();
   
-  printAttendanceForDate(now);
+  debugPrintAttendanceForDate(now);
   
   update([calendarWidgetKey]);
 }

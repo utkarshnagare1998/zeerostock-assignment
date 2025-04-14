@@ -120,12 +120,12 @@ class CustomAttendanceLogWidget extends StatelessWidget {
                   children: [
                     CustomTimeTrackerWidget(
                       title: AppStrings.lnTimeText,
-                      time: formatTimeString(attendance?.inTime),
+                      time: formatTimeString(attendance?.inTime.toString()),
                     ),
                     10.width,
                     CustomTimeTrackerWidget(
                       title: AppStrings.outTimeText,
-                      time: formatTimeString(attendance?.outTime),
+                      time: formatTimeString(attendance?.outTime.toString()),
                     ),
                     10.width,
                     CustomTimeTrackerWidget(
@@ -165,7 +165,7 @@ class CustomAttendanceLogWidget extends StatelessWidget {
                 children: historyLogs
                     .where((log) => log.status != "absent")
                     .map((log) => Padding(
-                          padding: const EdgeInsets.only(bottom: 10),
+                          padding: const EdgeInsets.only(bottom: 20),
                           child: CustomInOutRowHistoryWidget(
                             buttonColor: log.buttonColor,
                             buttonText: log.buttonText,

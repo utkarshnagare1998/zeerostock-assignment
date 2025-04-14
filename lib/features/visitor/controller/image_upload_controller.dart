@@ -17,6 +17,15 @@ class ImageUploadController extends GetxController {
   bool isLoading = false;
   String uploadedImageUrl = "";
 
+  // Method to clear the uploaded image
+  void clearImage() {
+    imageFile = null;
+    uploadedImageUrl = "";
+    isLoading = false;
+    update(['profileImage']);
+    log('Image data cleared');
+  }
+
   // Method to show the dialog to choose the image source
   Future<ImageSource?> _showImageSourceDialog(BuildContext context) async {
     return await showDialog<ImageSource>(
@@ -181,4 +190,10 @@ class ImageUploadController extends GetxController {
   void _showToast(String title, String message) {
     ToastServices.error(title, message);
   }
+  
+  // Check if we have an image (either file or URL)
+  bool get hasImage => imageFile != null || uploadedImageUrl.isNotEmpty;
+  
+  // Get the current image URL or empty string
+  String get currentImageUrl => uploadedImageUrl;
 }

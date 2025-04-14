@@ -11,13 +11,14 @@ class CustomInOutRowHistoryWidget extends StatelessWidget {
   final String buttonText;
   final Color buttonColor;
   final Function() onTap;
-  const CustomInOutRowHistoryWidget(
-      {super.key,
-      required this.title,
-      required this.location,
-      required this.buttonText,
-      required this.buttonColor,
-      required this.onTap});
+  const CustomInOutRowHistoryWidget({
+    super.key,
+    required this.title,
+    required this.location,
+    required this.buttonText,
+    required this.buttonColor,
+    required this.onTap,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -30,31 +31,29 @@ class CustomInOutRowHistoryWidget extends StatelessWidget {
             Text(
               title,
               style: AppTextStyle.mediumNormalText.copyWith(
-                  color: AppColors.white,
-                  fontSize: 14,
-                  fontWeight: FontWeight.bold),
+                color: AppColors.white,
+                fontSize: 14,
+                fontWeight: FontWeight.bold,
+              ),
             ),
             7.height,
             Text(
               location,
               style: AppTextStyle.mediumNormalText.copyWith(
-                  color: AppColors.textGreyColor,
-                  fontSize: 14,
-                  fontWeight: FontWeight.bold),
+                color: AppColors.textGreyColor,
+                fontSize: 14,
+                fontWeight: FontWeight.bold,
+              ),
             ),
           ],
         ),
-        Column(
-          children: [
-            PrimaryElevatedButton(
-              padding: EdgeInsets.zero,
-              label: buttonText,
-              onPressed: onTap,
-              buttonColor: buttonColor,
-              borderRadius: 20,
-            )
-          ],
-        )
+        PrimaryElevatedButton(
+          label: buttonText,
+          onPressed: onTap,
+          buttonColor: buttonColor,
+          borderRadius: 20,
+          // textAlign: TextAlign.center,
+        ),
       ],
     );
   }

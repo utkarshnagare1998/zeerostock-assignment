@@ -101,8 +101,9 @@ class EditProfileScreen extends StatelessWidget {
                                           controller.pickImage(context, 0),
                                       child: Container(
                                         padding: const EdgeInsets.all(8),
-                                        decoration: const BoxDecoration(
-                                          color: AppColors.parentBgColor,
+                                        // ignore: prefer_const_constructors
+                                        decoration:  BoxDecoration(
+                                          color: AppColors.backgroundColor,
                                           shape: BoxShape.circle,
                                         ),
                                         child: const Icon(
@@ -176,7 +177,7 @@ class EditProfileScreen extends StatelessWidget {
                         //   hintText: 'Manager',
                         //   controller: controller.managerController,
                         // ),
-                        20.height,
+                        40.height,
                         Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [

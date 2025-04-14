@@ -100,14 +100,6 @@ class NewVisitorController extends GetxController {
       isDenied = false;
       update([approvalStatusId]);
       createVisitor(imageUrl);
-      bottomNavBarController.updateBottomNavIndex(1);
-      LocalStorageKeyStrings.appNavKey.currentContext
-          ?.go(AppRouter.visitorScreen);
-      Future.delayed(const Duration(seconds: 2), () {
-        isWaiting = false;
-        isApproved = true;
-        update([approvalStatusId]);
-      });
     }
   }
 
@@ -336,6 +328,14 @@ bool validateManagerSelection() {
       final response = await _visitorRepo.createVisitor(data: visitorPayload);
       clearForm
       ();
+      bottomNavBarController.updateBottomNavIndex(1);
+      LocalStorageKeyStrings.appNavKey.currentContext
+          ?.go(AppRouter.visitorScreen);
+      Future.delayed(const Duration(seconds: 2), () {
+        isWaiting = false;
+        isApproved = true;
+        update([approvalStatusId]);
+      });
       ToastServices.success("Success", "Visitor Created Successfully !");
     } catch (e) {
       ToastServices.success(

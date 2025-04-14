@@ -83,21 +83,16 @@ class AttendaceDashboardWidget extends StatelessWidget {
           child: GetBuilder<CalendarController>(
               id: calendarController.calendarWidgetKey,
               builder: (controller) {
-                // Format the time from API response
                 String formatTimeString(String? timeString) {
                   if (timeString == null || timeString == "null") return "N/A";
                   try {
-                    // Parse the ISO time string
                     DateTime dateTime = DateTime.parse(timeString);
-                    // Format to 12-hour time
                     return DateFormat('hh:mm a').format(dateTime);
                   } catch (e) {
                     print("Error formatting time: $e");
                     return "N/A";
                   }
                 }
-
-                // Get the attendance data for selected date
                 final attendance = controller.selectedDateAttendance;
                 print("Attendance in widget: $attendance");
 
@@ -105,22 +100,22 @@ class AttendaceDashboardWidget extends StatelessWidget {
                   children: [
                     CustomTimeTrackerWidget(
                       title: AppStrings.lnTimeText,
-                      time: formatTimeString(attendance?.inTime),
+                      time: formatTimeString(attendance?.inTime.toString()),
                     ),
                     10.width,
                     CustomTimeTrackerWidget(
                       title: AppStrings.outTimeText,
-                      time: formatTimeString(attendance?.outTime),
+                      time: formatTimeString(attendance?.outTime.toString()),
                     ),
                     10.width,
                     CustomTimeTrackerWidget(
                       title: AppStrings.totalBreakTimeText,
-                      time: attendance?.totalHours ?? "N/A",
+                      time: attendance?.totalBreak ?? "N/A",
                     ),
                     10.width,
                     CustomTimeTrackerWidget(
                       title: AppStrings.totalTimeText,
-                      time: attendance?.totalBreak ?? "N/A",
+                      time: attendance?.totalHours ?? "N/A",
                     ),
                   ],
                 );
@@ -137,77 +132,72 @@ class AttendaceDashboardWidget extends StatelessWidget {
           GetBuilder<DashboardController>(
             id: DashboardController.punchInKey,
             builder: (controller) {
-              return Row(
-                children: [
-                  PrimaryElevatedButton(
-                    buttonColor: const Color(0xff767676),
-                    label: controller.isPunchIn
-                        ? (controller.isOnBreak ? "Resume" : "Break")
-                        : AppStrings.inOfficeText,
-                    onPressed: () async {
-                      if (controller.isPunchIn) {
-                        if (controller.isOnBreak) {
+              bool hasInTime =
+                  calendarController.selectedDateAttendance?.inTime != null;
+              if (hasInTime && !controller.isPunchIn) {
+                controller.punchIn();
+              }
+              return SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                child: Row(
+                  children: [
+                    if (!hasInTime)
+                      PrimaryElevatedButton(
+                        buttonColor: const Color(0xff767676),
+                        label: AppStrings.inOfficeText,
+                        onPressed: () async {
                           await controller
-                              .puntchInOut("resume_time", "resume")
+                              .puntchInOut("in_time", "punch_in")
                               .then((success) {
                             if (success) {
-                              controller.toggleBreak();
+                              controller.punchIn();
                             }
                           });
-                        } else {
-                          await controller
-                              .puntchInOut("break_time", "break")
-                              .then((success) {
-                            if (success) {
-                              controller.toggleBreak();
-                            }
-                          });
-                        }
-                      } else {
-                        await controller
-                            .puntchInOut("in_time", "punch_in")
-                            .then((success) {
-                          if (success) {
-                            controller.punchIn();
+                        },
+                      ),
+                    if (controller.isPunchIn)
+                      PrimaryElevatedButton(
+                        buttonColor: const Color(0xff767676),
+                        label: controller.isOnBreak ? "Resume" : "Break",
+                        onPressed: () async {
+                          if (controller.isOnBreak) {
+                            await controller
+                                .puntchInOut("resume_time", "resume")
+                                .then((success) {
+                              if (success) {
+                                controller.toggleBreak();
+                              }
+                            });
+                          } else {
+                            await controller
+                                .puntchInOut("break_time", "break")
+                                .then((success) {
+                              if (success) {
+                                controller.toggleBreak();
+                              }
+                            });
                           }
-                        });
-                      }
-                    },
-                  ),
-                  20.width,
-                  // Only show the Punch Out button when user has punched in
-                  // (either in Break mode or actively working)
-                  if (controller.isPunchIn)
-                    PrimaryElevatedButton(
-                      label: ButtonStrings.punchOutText,
-                      onPressed: () {
-                        dashboardController.punchOut();
-                        dashboardController.puntchInOut(
-                            "out_time", "punch_out");
-                      },
-                      // iconPath: AppImages.coreArrowRight,
-                      // showIcon: true,
-                      buttonColor: const Color(0xff767676),
-                    ),
-                ],
+                        },
+                      ),
+                
+                    if (controller.isPunchIn) 20.width,
+                    if (controller.isPunchIn)
+                      PrimaryElevatedButton(
+                        label: ButtonStrings.punchOutText,
+                        onPressed: () {
+                          dashboardController.punchOut();
+                          dashboardController.puntchInOut(
+                              "out_time", "punch_out");
+                        },
+                        buttonColor: const Color(0xff767676),
+                      ),
+                  ],
+                ),
               );
             },
           )
         ]),
       ],
     );
-  }
-
-  Color _getStatusColor(String status) {
-    switch (status) {
-      case "present":
-        return AppColors.parentBgColor;
-      case "absent":
-        return AppColors.redColorDark.withOpacity(0.5);
-      case "leave":
-        return Colors.yellow;
-      default:
-        return Colors.white;
-    }
   }
 }

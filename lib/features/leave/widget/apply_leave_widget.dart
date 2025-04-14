@@ -81,7 +81,7 @@ class ApplyLeaveWidget extends StatelessWidget {
                             builder: (controller) {
                               return MultipleSelectLeaveUserWidget(
                                 id: 'manager',
-                                hint: "Whom to Meet",
+                                hint: "Manager",
                                 items: controller.managerNames,
                                 onChanged: (selectedManagers) {
                                   controller
