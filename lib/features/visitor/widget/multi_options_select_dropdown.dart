@@ -35,86 +35,108 @@ class MultipleOptionDropdown extends StatelessWidget {
       children: [
         GetBuilder<NewVisitorController>(
           id: id,
-          builder: (_) => DropdownSearch<String>.multiSelection(
-          
-            items: (filter, loadProps) => items,
-            selectedItems: controller.getSelectedItems(id),
-            onChanged: (List<String> selected) {
-              onChanged(selected);
-              controller.updateSelectedItems(id, selected);
-              final error = validator?.call(selected);
-              if (error != null && error.isNotEmpty) {
-                controller.setError(id, error);
-              } else {
-                controller.clearError(id);
-              }
-            },
-            
-            popupProps: PopupPropsMultiSelection.menu(
-              showSearchBox: true,
-              searchFieldProps: TextFieldProps(
-                style: AppTextStyle.mediumNormalText.copyWith(
-                  color: AppColors.white,
-                  fontWeight: FontWeight.bold
-,                  fontSize: 15,
+          builder: (_) => Theme(
+            data: Theme.of(context).copyWith(
+              checkboxTheme: CheckboxThemeData(
+                shape: const RoundedRectangleBorder(
+                  borderRadius: BorderRadius.all(Radius.circular(4)),
                 ),
-                cursorColor: AppColors.parentBgColor,
-                decoration:  InputDecoration(
-                  hintText: "Search Here",
-                  hintStyle: AppTextStyle.hintStyle,
-                  enabledBorder: const UnderlineInputBorder(
-                    borderSide: BorderSide(
-                      color: AppColors.textGreyColor,
-                      width: 2,
-                    ),
-                  ),
-                  focusedBorder: const UnderlineInputBorder(
-                    borderSide: BorderSide(
+                fillColor: WidgetStateProperty.resolveWith<Color>((states) {
+                  if (states.contains(WidgetState.selected)) {
+                    return AppColors.parentBgColor;
+                  }
+                  return Colors.transparent;
+                }),
+                checkColor: WidgetStateProperty.all(AppColors.white),
+                side: WidgetStateBorderSide.resolveWith((states) {
+                  if (!states.contains(WidgetState.selected)) {
+                    return const BorderSide(
                       color: AppColors.parentBgColor,
-                      width: 2,
+                      width: 1,
+                    );
+                  }
+                  return BorderSide.none;
+                }),
+              ),
+            ),
+            child: DropdownSearch<String>.multiSelection(
+              items: (filter, loadProps) => items,
+              selectedItems: controller.getSelectedItems(id),
+              onChanged: (List<String> selected) {
+                onChanged(selected);
+                controller.updateSelectedItems(id, selected);
+                final error = validator?.call(selected);
+                if (error != null && error.isNotEmpty) {
+                  controller.setError(id, error);
+                } else {
+                  controller.clearError(id);
+                }
+              },
+              popupProps: PopupPropsMultiSelection.menu(
+                showSearchBox: true,
+                searchFieldProps: TextFieldProps(
+                  style: AppTextStyle.mediumNormalText.copyWith(
+                    color: AppColors.white,
+                    fontWeight: FontWeight.bold,
+                    fontSize: 15,
+                  ),
+                  cursorColor: AppColors.parentBgColor,
+                  decoration: InputDecoration(
+                    hintText: "Search Here",
+                    hintStyle: AppTextStyle.hintStyle,
+                    enabledBorder: const UnderlineInputBorder(
+                      borderSide: BorderSide(
+                        color: AppColors.textGreyColor,
+                        width: 2,
+                      ),
+                    ),
+                    focusedBorder: const UnderlineInputBorder(
+                      borderSide: BorderSide(
+                        color: AppColors.parentBgColor,
+                        width: 2,
+                      ),
                     ),
                   ),
+                
                 ),
+                
+                menuProps: const MenuProps(
+                  backgroundColor: AppColors.bottomBarBackColor,
+                ),
+                itemBuilder: (context, item, isDisabled, isSelected) {
+                  return Padding(
+                    padding: const EdgeInsets.all(8.0),
+                    child: Text(item,
+                        style: AppTextStyle.mediumNormalText.copyWith(
+                            color: AppColors.whiteColor,
+                            fontSize: 15,
+                            fontWeight: FontWeight.bold)),
+                  );
+                },
               ),
-              menuProps: const MenuProps(
-                backgroundColor: AppColors.bottomBarBackColor,
-              ),
-              itemBuilder: (context, item, isDisabled, isSelected) {
-                return Padding(
-                  padding: const EdgeInsets.all(8.0),
-                  child: Text(item,
-                      style: AppTextStyle.mediumNormalText.copyWith(
-                        color: AppColors.whiteColor,
-                        fontSize: 15,
-                  fontWeight: FontWeight.bold
-                      )),
+              dropdownBuilder: (context, selectedItems) {
+                String displayText = selectedItems.join(', ');
+                return Text(
+                  displayText,
+                  style: AppTextStyle.mediumNormalText.copyWith(
+                      color: AppColors.white,
+                      fontSize: 15,
+                      fontWeight: FontWeight.bold),
                 );
               },
-            ),
-            dropdownBuilder: (context, selectedItems) {
-              String displayText = selectedItems.join(', ');
-              return Text(
-                displayText,
-                style: AppTextStyle.mediumNormalText.copyWith(
-                  color: AppColors.white,
-                  fontSize: 15,
-                  fontWeight: FontWeight.bold
-                ),
-              );
-            },
-            decoratorProps: DropDownDecoratorProps(
-              decoration: InputDecoration(
-                hintText: hint,
-                hintStyle: AppTextStyle.mediumNormalText.copyWith(
-                  color: AppColors.textGreyColor,
-                  fontSize: 15,
-                  fontWeight: FontWeight.bold
-                ),
-                enabledBorder: const UnderlineInputBorder(
-                  borderSide: BorderSide(color: Colors.grey),
-                ),
-                focusedBorder: const UnderlineInputBorder(
-                  borderSide: BorderSide(color: Colors.white),
+              decoratorProps: DropDownDecoratorProps(
+                decoration: InputDecoration(
+                  hintText: hint,
+                  hintStyle: AppTextStyle.mediumNormalText.copyWith(
+                      color: AppColors.textGreyColor,
+                      fontSize: 15,
+                      fontWeight: FontWeight.w400),
+                  enabledBorder: const UnderlineInputBorder(
+                    borderSide: BorderSide(color: Colors.grey),
+                  ),
+                  focusedBorder: const UnderlineInputBorder(
+                    borderSide: BorderSide(color: Colors.white),
+                  ),
                 ),
               ),
             ),
