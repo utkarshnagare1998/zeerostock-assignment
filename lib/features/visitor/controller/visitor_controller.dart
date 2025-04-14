@@ -98,8 +98,6 @@ class VisitorController extends GetxController {
           await _visitorRepo.getVisitorDataById(visitorId: visitorId);
       visitors.clear();
       isLoading = false;
-      print("successfuly api call done");
-      print(_visitorResponseDataById);
       update([visitorUiApproveChangeKey]);
     } catch (e) {
       isLoading = false;

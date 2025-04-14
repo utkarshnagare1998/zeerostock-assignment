@@ -57,8 +57,8 @@ Future<void> _preInit() async {
     FirebaseMessaging.onBackgroundMessage(_firebaseBackgroundHandler);
     initDependencyLocator();
     await getIt.allReady();
+  // ignore: empty_catches
   } catch (e) {
-    print("Firebase initialization error: $e");
   }
 }
 
@@ -96,7 +96,7 @@ class _MyAppState extends State<MyApp> {
 
   Future<void> getServiceToken() async {
     String serverToken = await _getServerKey.getServerKeyToken();
-    print("Server Token => $serverToken");
+    debugPrint("Server Token => $serverToken");
   }
 
   @override
@@ -136,7 +136,6 @@ class _MyAppState extends State<MyApp> {
 
   void subscribe() {
     _notificationService.messaging.subscribeToTopic('Admin');
-    debugPrint("Subscribe to all topic");
   }
 }
 

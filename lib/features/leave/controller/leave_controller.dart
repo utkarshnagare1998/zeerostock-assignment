@@ -199,7 +199,6 @@ class LeaveController extends GetxController {
         orElse: () => LeaveConfig(),
       );
       selectedLeaveTypeId = matchingConfig.name;
-      debugPrint('Selected Leave Type ID: $selectedLeaveTypeId');
     } else {
       selectedLeaveTypeId = null;
     }
@@ -240,8 +239,6 @@ class LeaveController extends GetxController {
 
       selectedManager = managerName;
       selectedManagerId = matchingUser.user?.id;
-      debugPrint('Selected Manager Name: $selectedManager');
-      debugPrint('Selected Manager ID: $selectedManagerId');
     } else {
       selectedManager = null;
       selectedManagerId = null;
@@ -273,15 +270,13 @@ class LeaveController extends GetxController {
         }
       }
 
-      debugPrint('Selected Manager Names: $selectedManagers');
-      debugPrint('Selected Manager IDs: $selectedManagerIds');
     } else {
       selectedManagers = [];
       selectedManagerIds = [];
     }
 
-    validateMultipleManagers(); // Validate after updating
-    update([managerDropdownKey]); // Update the UI
+    validateMultipleManagers();
+    update([managerDropdownKey]); 
   }
 
   bool validateLeaveType() {
@@ -366,7 +361,7 @@ class LeaveController extends GetxController {
     bool startDateValid = validateStartDate();
     bool endDateValid = validateEndDate();
     bool managerValid =
-        validateMultipleManagers(); // Use the multiple managers validation
+        validateMultipleManagers();
 
     return leaveTypeValid &&
         reasonValid &&
@@ -377,13 +372,6 @@ class LeaveController extends GetxController {
 
   void submitApplication() {
     if (validateAll()) {
-      debugPrint('Leave Type: $selectedLeaveType');
-      debugPrint('Leave Type ID: $selectedLeaveTypeId');
-      debugPrint('Reason: $reason');
-      debugPrint('Start Date: ${DateFormat('yyyy-MM-dd').format(startDate!)}');
-      debugPrint('End Date: ${DateFormat('yyyy-MM-dd').format(endDate!)}');
-      debugPrint('Selected Managers: $selectedManagers');
-      debugPrint('Selected Manager IDs: $selectedManagerIds');
       leaveCreate();
     } else {
       ToastServices.error(
@@ -402,7 +390,7 @@ class LeaveController extends GetxController {
         "date_to": DateFormat('yyyy-MM-dd').format(endDate!).toString(),
         "leave_reason": reason.toString(),
         "search_approver_array":
-            selectedManagerIds, // Use the list of manager IDs
+            selectedManagerIds, 
         "client_id":
             GetStorage().read(LocalStorageKeyStrings.clientId).toString(),
       };
@@ -496,7 +484,7 @@ class LeaveController extends GetxController {
   void updateSelectedItems(String id, List<String> values) {
     selectedItemsMap[id] = values;
     if (id == managerId) {
-      updateSelectedManagers(values); // Update manager selections
+      updateSelectedManagers(values);
     }
     update([id]);
   }

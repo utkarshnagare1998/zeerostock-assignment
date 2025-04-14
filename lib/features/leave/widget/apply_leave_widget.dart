@@ -22,6 +22,7 @@ class ApplyLeaveWidget extends StatelessWidget {
   Widget build(BuildContext context) {
     final LeaveController controller = Get.find<LeaveController>();
     return Scaffold(
+      resizeToAvoidBottomInset: false,
       backgroundColor: AppColors.backgroundColor,
       body: Stack(
         children: [
@@ -91,7 +92,7 @@ class ApplyLeaveWidget extends StatelessWidget {
                               );
                             }),
                         30.height,
-
+  
                         Row(
                           mainAxisAlignment: MainAxisAlignment.end,
                           children: [

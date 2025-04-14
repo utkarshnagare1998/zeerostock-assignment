@@ -1,12 +1,11 @@
 import 'package:get/get.dart';
-import 'package:flutter/material.dart';
 
 class FeesModel {
   final String feeType;
   final String dueDate;
   final double amount;
-  final String status; // "Paid", "Pending", "Overdue"
-  final String paymentDate; // Empty for pending payments
+  final String status; 
+  final String paymentDate; 
 
   FeesModel({
     required this.feeType,

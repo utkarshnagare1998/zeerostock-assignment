@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:intl/intl.dart';
 import 'package:office_book_app/utils/constants/app_colors.dart';
 import 'package:office_book_app/utils/themes/app_text_style.dart';
 import '../controller/calendar_controller.dart';
@@ -144,11 +143,10 @@ class DarkThemeWeekCalendarWidget extends StatelessWidget {
                 final isToday = controller.isToday(date);
 
                 // Use the formatted date string to match with API data
-                final formattedDate = DateFormat('yyyy-MM-dd').format(date);
+                // final formattedDate = DateFormat('yyyy-MM-dd').format(date);
                 final attendanceStatus = controller.getShiftStatus(date);
 
                 // Debug print to check what status we're getting
-                print("Date: $formattedDate, Status: $attendanceStatus");
 
                 // Determine color based on attendance status
                 Color textColor;

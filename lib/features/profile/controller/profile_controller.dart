@@ -59,7 +59,6 @@ class ProfileController extends GetxController {
       update([profileUserDataWidgetKey]);
       String? userId = GetStorage().read(LocalStorageKeyStrings.loggedInUserId.toString());
       if (userId != null) {
-        final data = {"userId": userId};
         _profileUserResponseData = await _profileRepo.getProfileUserData();
       }
       isLoading = false;

@@ -14,7 +14,7 @@ import '../controller/group_controller.dart';
 import '../widget/custom_group_card_widget.dart';
 
 class GroupScreen extends StatelessWidget {
-  GroupScreen({super.key});
+ const GroupScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -93,7 +93,6 @@ class GroupScreen extends StatelessWidget {
                                         .read(LocalStorageKeyStrings.clientId)
                                         .toString();
                                     controller.fetchUserRole(clientIdUser);
-                                    debugPrint(clientId);
                                     GetStorage().write(
                                         LocalStorageKeyStrings.clientId,
                                         clientId);
@@ -105,8 +104,6 @@ class GroupScreen extends StatelessWidget {
                                     LocalStorageKeyStrings
                                         .appNavKey.currentContext
                                         ?.go(AppRouter.dashboardScreen);
-                                    debugPrint(
-                                        "Tapped on ${orgnDetails.orgnName ?? ""}!");
                                   }
                                 } else {
                                   ToastServices.error("Error",

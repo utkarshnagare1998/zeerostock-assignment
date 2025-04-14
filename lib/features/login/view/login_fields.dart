@@ -121,6 +121,7 @@ class LoginFields extends StatelessWidget {
                                 validator: (value) {
                                   String pattern =
                                       r'^(?=.*[A-Za-z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,}$';
+                                  // ignore: unused_local_variable
                                   RegExp regExp = RegExp(pattern);
 
                                   if (value == null || value.isEmpty) {

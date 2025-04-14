@@ -89,12 +89,10 @@ class AttendaceDashboardWidget extends StatelessWidget {
                     DateTime dateTime = DateTime.parse(timeString);
                     return DateFormat('hh:mm a').format(dateTime);
                   } catch (e) {
-                    print("Error formatting time: $e");
                     return "N/A";
                   }
                 }
                 final attendance = controller.selectedDateAttendance;
-                print("Attendance in widget: $attendance");
 
                 return Row(
                   children: [

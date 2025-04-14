@@ -12,6 +12,7 @@ import '../../../utils/widgets/hc_normal_appbar_widget.dart';
 import '../../visitor/controller/image_upload_controller.dart';
 import '../controller/profile_controller.dart';
 
+// ignore: must_be_immutable
 class EditProfileScreen extends StatelessWidget {
   String uuid;
   EditProfileScreen({super.key, required this.uuid});

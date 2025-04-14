@@ -8,5 +8,5 @@ class ScannerRepo {
     return _instance;
   }
 
-  NetworkService _service = getIt<NetworkService>();
+ final NetworkService _service = getIt<NetworkService>();
 }

@@ -70,8 +70,8 @@ class NewVisitorController extends GetxController {
 
   /// Picks an image from camera or gallery
   void pickImage() async {
-    final ImagePicker _picker = ImagePicker();
-    final XFile? image = await _picker.pickImage(source: ImageSource.camera);
+    final ImagePicker picker = ImagePicker();
+    final XFile? image = await picker.pickImage(source: ImageSource.camera);
 
     if (image != null) {
       visitorImage = File(image.path);
@@ -313,7 +313,7 @@ bool validateManagerSelection() {
     try {
       Map<String, dynamic> visitorPayload = {
         "name": nameController.text,
-        "profile": imageUrl ?? "Guest",
+        "profile": imageUrl,
         "designation": designationController.text,
         "reason": reasonController.text,
         "whom_to_meet": selectedManagerIds.isNotEmpty 
@@ -325,7 +325,7 @@ bool validateManagerSelection() {
         "client_id":
             GetStorage().read(LocalStorageKeyStrings.clientId).toString()
       };
-      final response = await _visitorRepo.createVisitor(data: visitorPayload);
+       await _visitorRepo.createVisitor(data: visitorPayload);
       clearForm
       ();
       bottomNavBarController.updateBottomNavIndex(1);

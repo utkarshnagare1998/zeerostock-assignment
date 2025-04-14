@@ -43,7 +43,7 @@ class DashboardRepo {
   // Verify OTP API
   Future<bool> regulationalRequest({required Map<String, dynamic> data}) async {
     try {
-      final response = await _service
+    await _service
           .postRequest(EndPoint.regulizationRequestUrl, body: data);
       return true;
     } catch (e) {

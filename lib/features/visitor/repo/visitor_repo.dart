@@ -17,7 +17,7 @@ class VisitorRepo {
     return _instance;
   }
 
-  NetworkService _service = getIt<NetworkService>();
+ final NetworkService _service = getIt<NetworkService>();
 
   // Create Visitor API
   Future<void> createVisitor({required Map<String, dynamic> data}) async {
@@ -44,7 +44,6 @@ class VisitorRepo {
       final response = await _service.getRequest(EndPoint.createVisitorUrl,
           queryParameters: queryParams);
       visitorResponseModel = VisitorResponseModel.fromJson(response);
-      print("Vistor Response Data: $visitorResponseModel");
       return visitorResponseModel;
     } catch (e) {
       return null;
@@ -59,7 +58,6 @@ class VisitorRepo {
         "${EndPoint.createVisitorUrl}$visitorId",
       );
       visitorResponseModelById = VisitorResponseModelById.fromJson(response);
-      print("Vistor Response Data: $visitorResponseModelById");
       return visitorResponseModelById;
     } catch (e) {
       return null;
@@ -69,8 +67,8 @@ class VisitorRepo {
   Future<bool> updateVisitor(
       Map<String, dynamic> body, String visitorId) async {
     try {
-      final response = await _service
-          .putRequest("${EndPoint.updateVisitorUrl}/$visitorId", body: body);
+      await _service.putRequest("${EndPoint.updateVisitorUrl}/$visitorId",
+          body: body);
       return true;
     } catch (e) {
       return false;

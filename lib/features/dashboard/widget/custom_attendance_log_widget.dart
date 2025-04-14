@@ -107,14 +107,12 @@ class CustomAttendanceLogWidget extends StatelessWidget {
                     // Format to 12-hour time
                     return DateFormat('hh:mm a').format(dateTime);
                   } catch (e) {
-                    print("Error formatting time: $e");
                     return "N/A";
                   }
                 }
 
                 // Get the attendance data for selected date
                 final attendance = controller.selectedDateAttendance;
-                print("Attendance in widget: $attendance");
 
                 return Row(
                   children: [

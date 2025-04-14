@@ -16,7 +16,7 @@ import '../controller/image_upload_controller.dart';
 import '../controller/new_visitor_controller.dart';
 
 class NewVisitorScreen extends StatelessWidget {
-  NewVisitorScreen({super.key});
+ const NewVisitorScreen({super.key});
 
   @override
   Widget build(BuildContext context) {

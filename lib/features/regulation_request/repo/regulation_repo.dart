@@ -9,7 +9,7 @@ class RegulationRepo {
   factory RegulationRepo() {
     return _instance;
   }
-  NetworkService _service = getIt<NetworkService>();
+ final NetworkService _service = getIt<NetworkService>();
 
   /// get leave master data
   Future<RegulationRequestResponseModel?> getAllRegulizationRequests(
@@ -30,7 +30,7 @@ class RegulationRepo {
   // Add this method to your LeaveRequestRepo class
 Future<bool> updateRegulizationRequest({required Map<String, dynamic> data,required String regulizationId}) async {
   try {
-    final response = await _service.putRequest("${EndPoint.regulizationApproveRejectUrl}$regulizationId",body: data);
+  await _service.putRequest("${EndPoint.regulizationApproveRejectUrl}$regulizationId",body: data);
     return true;
   } catch (e) {
     return false;

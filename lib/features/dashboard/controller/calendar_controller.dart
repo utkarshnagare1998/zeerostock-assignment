@@ -87,7 +87,6 @@ class CalendarController extends GetxController {
   // Select a date
   void selectDate(DateTime date) {
     selectedDate = date;
-    // debugPrint the attendance data for the selected date
     updateDateField();
     debugPrintAttendanceForDate(date);
     update([calendarWidgetKey]);

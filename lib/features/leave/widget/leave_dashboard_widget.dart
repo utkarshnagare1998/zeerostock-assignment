@@ -136,10 +136,10 @@ class LeaveDashboardWidget extends StatelessWidget {
                       : "";
 
                   return CustomLeaveHistoryCardWidget(
-                      title: leaveRequest[index].leaveType.toString() ?? "",
-                      days: leaveRequest[index].noOfDays.toString() ?? "",
+                      title: leaveRequest[index].leaveType.toString(),
+                      days: leaveRequest[index].noOfDays.toString(),
                       dateRange: "$formattedDateFrom, $formattedDateTo",
-                      status: leaveRequest[index].status.toString() ?? "",
+                      status: leaveRequest[index].status.toString(),
                       reason: leaveRequest[index].leaveReason.toString(), 
                       index: index, 
 );

@@ -8,7 +8,7 @@ class AppLottieLoader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ColorFiltered(
-      colorFilter: ColorFilter.mode(
+      colorFilter: const ColorFilter.mode(
           AppColors.parentBgColor, BlendMode.srcIn),
       child: SizedBox(
         width: 160,

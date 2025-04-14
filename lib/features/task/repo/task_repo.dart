@@ -1,6 +1,3 @@
-import 'package:get_storage/get_storage.dart';
-import 'package:office_book_app/features/leave/model/get_manager_response_model.dart';
-import 'package:office_book_app/utils/constants/local_storage_key_strings.dart';
 
 import '../../../utils/dependency_locator.dart';
 import '../../../utils/networks/end_point.dart';
@@ -14,7 +11,7 @@ class TaskRepo {
     return _instance;
   }
 
-  NetworkService _service = getIt<NetworkService>();
+ final NetworkService _service = getIt<NetworkService>();
 
   Future<TaskDetailsModel?> getTaskData(
       {required Map<String, dynamic> data}) async {
@@ -23,7 +20,6 @@ class TaskRepo {
       final response = await _service.getRequest(EndPoint.taskDetailsUrl,
           queryParameters: data,);
       taskResponseData = TaskDetailsModel.fromJson(response);
-      print("Task Response Data: $taskResponseData");
       return taskResponseData;
     } catch (e) {
       return null;

@@ -11,7 +11,7 @@ import '../../../utils/widgets/hc_normal_appbar_widget.dart';
 import '../controller/fees_details_controller.dart';
 
 class FeesDetailsScreen extends StatelessWidget {
-  const FeesDetailsScreen({Key? key}) : super(key: key);
+  const FeesDetailsScreen({super.key});
 
   @override
   Widget build(BuildContext context) {

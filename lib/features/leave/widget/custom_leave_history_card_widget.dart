@@ -11,19 +11,19 @@ class CustomLeaveHistoryCardWidget extends StatelessWidget {
   final int index; // Add index to identify which card this is
 
   const CustomLeaveHistoryCardWidget({
-    Key? key,
+    super.key,
     required this.title,
     required this.days,
     required this.dateRange,
     required this.status,
     this.reason = '',
     required this.index, // Make index a required parameter
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context) {
     // Get reference to the controller
-    final LeaveController controller = Get.find<LeaveController>();
+    Get.find<LeaveController>();
     
     return GetBuilder<LeaveController>(
       id: LeaveController.leaveHistoryCardKey,

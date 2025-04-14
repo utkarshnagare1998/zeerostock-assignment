@@ -24,6 +24,7 @@ class VisitorApprovalScreen extends StatelessWidget {
       visitorController.getAllVisitorsById(visitorId);
     });
 
+    // ignore: deprecated_member_use
     return WillPopScope(
       onWillPop: () async {
         visitorController.getAllVisitors(); 

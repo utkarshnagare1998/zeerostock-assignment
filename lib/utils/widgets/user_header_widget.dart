@@ -126,19 +126,6 @@ class UserHeaderWidget extends StatelessWidget {
     );
   }
 
-  Widget _buildIcon(BuildContext context, String asset) {
-    return InkWell(
-      onTap: () {
-        LocalStorageKeyStrings.appNavKey.currentContext
-            ?.push(AppRouter.notificationScreen);
-      },
-      child: SvgPicture.asset(
-        asset,
-        height: 28,
-        width: 28,
-      ),
-    );
-  }
 
   /// Creates a circular profile image
   Widget _buildProfileImage() {

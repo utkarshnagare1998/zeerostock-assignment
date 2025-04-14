@@ -147,32 +147,27 @@ void regularizationRequest(String date) async {
     try {
       DateTime parsedDate = DateTime.parse(date);
       formattedDate = DateFormat("yyyy-MM-dd'T00:00:00.000Z'").format(parsedDate);
+    // ignore: empty_catches
     } catch (e) {
-      debugPrint("Date parsing error: $e");
     }
   }
 
   // Debug information about storage
-  debugPrint("All storage keys: ${GetStorage().getKeys()}");
   
   // Get the search manager ID directly
   String? searchManagerId = GetStorage().read(LocalStorageKeyStrings.searchManager);
-  debugPrint("Search Manager ID from storage: $searchManagerId");
   
   // Get client ID
   String? clientId = GetStorage().read(LocalStorageKeyStrings.clientId);
-  debugPrint("Client ID from storage: $clientId");
   
   // Check if we have valid IDs
   if (searchManagerId == null || searchManagerId.isEmpty) {
-    debugPrint("No search manager ID found in storage");
         LocalStorageKeyStrings.appNavKey.currentContext?.pop();
     ToastServices.error("Error", "No approver found. Please contact your administrator.");
     return;
   }
   
   if (clientId == null || clientId.isEmpty) {
-    debugPrint("No client ID found in storage");
     LocalStorageKeyStrings.appNavKey.currentContext?.pop();
     ToastServices.error("Error", "Client information missing. Please contact your administrator.");
     return;
@@ -186,9 +181,7 @@ void regularizationRequest(String date) async {
     "date": formattedDate,
     "reason": reasonController.text.trim(),
   };
-  
-  debugPrint("Regularization payload: $payload");
-  
+    
   showLoadingDialog();
   try {
     bool response = await dashboardRepo.regulationalRequest(data: payload);
@@ -201,7 +194,6 @@ void regularizationRequest(String date) async {
       ToastServices.error("Error", "Something went wrong. Please try again later!");
     }
   } catch (e) {
-    debugPrint("Regularization request error: $e");
           LocalStorageKeyStrings.appNavKey.currentContext?.pop();
     ToastServices.error("Error", "Something went wrong. Please try again later!");
   } finally {

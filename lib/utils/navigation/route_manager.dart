@@ -116,7 +116,7 @@ class AppRouter {
       GoRoute(
         path: feesDetailsScreen,
         pageBuilder: (context, state) {
-          return hcCustomTransitionPage(FeesDetailsScreen());
+          return hcCustomTransitionPage(const FeesDetailsScreen());
         },
       ),
       GoRoute(
@@ -143,7 +143,7 @@ class AppRouter {
           Get.lazyPut<GroupController>(
             () => GroupController(),
           );
-          return hcCustomTransitionPage(GroupScreen());
+          return hcCustomTransitionPage(const GroupScreen());
         },
       ),
       GoRoute(
@@ -234,7 +234,7 @@ class AppRouter {
             () => TaskCreateController(),
           );
           Get.lazyPut<CalendarController>(() => CalendarController());
-          return hcCustomTransitionPage(TaskCreateScreen());
+          return hcCustomTransitionPage(const TaskCreateScreen());
         },
       ),
       GoRoute(
@@ -281,7 +281,7 @@ class AppRouter {
           Get.lazyPut<NewVisitorController>(() => NewVisitorController());
           Get.lazyPut<ImageUploadController>(() => ImageUploadController());
           return hcCustomTransitionPage(
-            NewVisitorScreen(),
+            const NewVisitorScreen(),
           );
         },
       ),

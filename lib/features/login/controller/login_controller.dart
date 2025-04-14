@@ -2,7 +2,6 @@ import 'dart:developer';
 
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:get_storage/get_storage.dart';
 import 'package:office_book_app/utils/constants/regex_strings.dart';
 import 'package:office_book_app/utils/networks/toast_services/toast_services.dart';
 import '../../../utils/constants/local_storage_key_strings.dart';
@@ -207,7 +206,6 @@ class LoginController extends GetxController {
         "email": emailController.text,
         "password": passTextEditingController.text,
       };
-      print(data);
       final response = await _loginRepo.verifyEmailPassword(data: data);
       if (response) {
         ToastServices.success("Success", "Login successful.");

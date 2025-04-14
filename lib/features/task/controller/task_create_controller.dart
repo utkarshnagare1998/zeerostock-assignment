@@ -58,11 +58,6 @@ class TaskCreateController extends GetxController {
   // String? selectedManager;
   // String? selectedManagerId;
 
-  @override
-  void onInit() {
-    super.onInit();
-    // getTaskResponse();
-  }
 
   void selectTaskType(String value) {
     taskTypeValue = value;
@@ -130,7 +125,6 @@ class TaskCreateController extends GetxController {
           ?.go(AppRouter.visitorScreen);
 
     } else {
-      print("Form validation failed.");
     }
   }
 

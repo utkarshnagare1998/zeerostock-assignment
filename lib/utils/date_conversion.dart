@@ -80,7 +80,6 @@ class DateTimeConversion {
     DateTime parsedDate = DateTime.parse(dateTimeString);
     return DateFormat('dd-MM-yyyy').format(parsedDate);
   } catch (e) {
-    print('Date parsing error: $e');
     return 'Invalid Date'; 
   }
 }
