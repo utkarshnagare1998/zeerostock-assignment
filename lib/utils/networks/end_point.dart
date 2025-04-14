@@ -29,4 +29,5 @@ class EndPoint {
   static const String createVisitorUrl='/auth/api/visitors/';
   static const String updateVisitorUrl='/auth/api/visitors/approve/visitor';
   static const String userRoleUrl ='/auth/api/roles/';
+  static const String leaveCountUrl='/auth/api/leave-management/leaves-statistics';
 }

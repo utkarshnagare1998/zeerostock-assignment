@@ -45,13 +45,13 @@ class LeaveDashboardWidget extends StatelessWidget {
         SizedBox(
           height: 85,
           child: GetBuilder<LeaveController>(
-            id: LeaveController.leaveDataWidgetKey,
+            id: LeaveController.leaveCountWidgetKey,
             builder: (controller) {
-              if (controller.isLoading) {
+              if (controller.isLoaddingCount) {
                 return const Center(child: CircularProgressIndicator(color: AppColors.parentBgColor,));
               }
-              final leaveConfigs = controller.leaveDataResponse?.leaveConfigs;
-              if (leaveConfigs == null || leaveConfigs.isEmpty) {
+              final leaveStatistics = controller.leaveDataResponseCount?.leaveStatistics;
+              if (leaveStatistics == null || leaveStatistics.isEmpty) {
                 return Column(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
@@ -68,16 +68,16 @@ class LeaveDashboardWidget extends StatelessWidget {
                 padding: EdgeInsets.zero,
                 physics: const BouncingScrollPhysics(),
                 scrollDirection: Axis.horizontal,
-                itemCount: leaveConfigs.length,
+                itemCount: leaveStatistics.length,
                 itemBuilder: (context, index) {
-                  final group = leaveConfigs[index];
+                  final group = leaveStatistics[index];
 
-                  if (group.createdAt == null || group.carryForward == null) {
+                  if (group.leaveType == null || group.remaining == null) {
                     return const SizedBox();
                   }
                   return CustomLeaveBalanceCardWidget(
-                    title: group.name ?? "Unknown Leave",
-                    used: group.department?.length ?? 0,
+                    title: group.leaveType ?? "Unknown Leave",
+                    used: group.taken ?? 0,
                     total: group.total ?? 0,
                   );
                 },

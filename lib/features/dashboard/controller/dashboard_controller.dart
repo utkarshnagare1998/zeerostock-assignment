@@ -99,11 +99,8 @@ class DashboardController extends GetxController {
   /// -------------------------------
   Future<bool> puntchInOut(String mode, String action) async {
     try {
-    final now = DateTime.now();
-    
-    // Format the time in ISO 8601 format, which looks like: "2025-04-12T06:59:41.290Z"
-    final isoFormattedTime = now.toUtc().toIso8601String();
-
+      final now = DateTime.now();
+      final isoFormattedTime = now.toIso8601String();
       Map<String, dynamic> data = {
         mode: isoFormattedTime,
         "client_id": GetStorage().read(LocalStorageKeyStrings.clientId),
@@ -113,7 +110,6 @@ class DashboardController extends GetxController {
       if (mode == "in_time") {
         data["location_type"] = "office";
       }
-
       showLoadingDialog();
       final response = await dashboardRepo.puntchInOut(data: data);
       if (response['success'] == true) {

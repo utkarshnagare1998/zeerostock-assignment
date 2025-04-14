@@ -10,6 +10,7 @@ import 'package:office_book_app/utils/widgets/loader/show_loading_dialog.dart';
 import '../../../utils/constants/local_storage_key_strings.dart';
 import '../../../utils/navigation/route_manager.dart';
 import '../../../utils/networks/toast_services/toast_services.dart';
+import '../model/get_count_response_model.dart';
 import '../model/get_manager_response_model.dart';
 import '../model/leave_request_response_model.dart';
 import '../repo/leave_repo.dart';
@@ -24,15 +25,18 @@ class LeaveController extends GetxController {
   static const String leaveDataWidgetKey = 'leaveDataWidgetKey';
   static const String checkApplyScreen = 'checkApplyScreen';
   static const String leaveRequestWidgetKey = 'leaveRequestWidgetKey';
+  static const String leaveCountWidgetKey = 'leaveCountWidgetKey';
   static const String managerDropdownKey = 'manager';
 
   bool isLoading = true;
+  bool isLoaddingCount = true;
 
   @override
   void onInit() {
     getAllLeaveData();
     getAllLeaveRequest();
     getAllManagerResponse();
+    getAllLeaveCount();
     super.onInit();
     Timer(const Duration(seconds: 2), () {
       isLoading = false;
@@ -138,12 +142,15 @@ class LeaveController extends GetxController {
   Future<void> getAllManagerResponse() async {
     try {
       _managerResponseModelData = await leaveRepo.getManagerResponse();
-      update([managerDropdownKey]); // Update the manager dropdown when data is loaded
+      update([
+        managerDropdownKey
+      ]); // Update the manager dropdown when data is loaded
     } catch (e) {
       ToastServices.error("Error", "$e");
     }
   }
-    // Track the currently expanded card index
+
+  // Track the currently expanded card index
   int? expandedCardIndex;
   static const String leaveHistoryCardKey = 'leaveHistoryCardKey';
 
@@ -165,7 +172,6 @@ class LeaveController extends GetxController {
     return expandedCardIndex == index;
   }
 
-
   String? selectedLeaveType;
   String? selectedLeaveTypeId;
   String reason = '';
@@ -173,7 +179,7 @@ class LeaveController extends GetxController {
   DateTime? endDate;
   String? selectedManager; // Single manager (for backward compatibility)
   String? selectedManagerId; // Single manager ID (for backward compatibility)
-  
+
   // For multiple manager selection
   List<String> selectedManagers = []; // Store the selected manager names
   List<String> selectedManagerIds = []; // Store the selected manager IDs
@@ -251,7 +257,7 @@ class LeaveController extends GetxController {
       // Clear previous selections
       selectedManagers = managerNames;
       selectedManagerIds = [];
-      
+
       // Find the IDs for all selected managers
       for (String managerName in managerNames) {
         final matchingUser = _managerResponseModelData!.users!.firstWhere(
@@ -261,19 +267,19 @@ class LeaveController extends GetxController {
               managerName,
           orElse: () => UserElement(),
         );
-        
+
         if (matchingUser.user?.id != null) {
           selectedManagerIds.add(matchingUser.user!.id!);
         }
       }
-      
+
       debugPrint('Selected Manager Names: $selectedManagers');
       debugPrint('Selected Manager IDs: $selectedManagerIds');
     } else {
       selectedManagers = [];
       selectedManagerIds = [];
     }
-    
+
     validateMultipleManagers(); // Validate after updating
     update([managerDropdownKey]); // Update the UI
   }
@@ -340,7 +346,7 @@ class LeaveController extends GetxController {
     update(['managerError']);
     return true;
   }
-  
+
   // For multiple manager validation
   bool validateMultipleManagers() {
     if (selectedManagers.isEmpty) {
@@ -359,8 +365,9 @@ class LeaveController extends GetxController {
     bool reasonValid = validateReason();
     bool startDateValid = validateStartDate();
     bool endDateValid = validateEndDate();
-    bool managerValid = validateMultipleManagers(); // Use the multiple managers validation
-    
+    bool managerValid =
+        validateMultipleManagers(); // Use the multiple managers validation
+
     return leaveTypeValid &&
         reasonValid &&
         startDateValid &&
@@ -394,7 +401,8 @@ class LeaveController extends GetxController {
         "date_from": DateFormat('yyyy-MM-dd').format(startDate!).toString(),
         "date_to": DateFormat('yyyy-MM-dd').format(endDate!).toString(),
         "leave_reason": reason.toString(),
-        "search_approver_array": selectedManagerIds, // Use the list of manager IDs
+        "search_approver_array":
+            selectedManagerIds, // Use the list of manager IDs
         "client_id":
             GetStorage().read(LocalStorageKeyStrings.clientId).toString(),
       };
@@ -499,5 +507,30 @@ class LeaveController extends GetxController {
       return selectedManagers;
     }
     return selectedItemsMap[id] ?? [];
+  }
+
+  ///get leave count response
+  LeaveCountResponseModel? _leaveResponseDataCount;
+
+  LeaveCountResponseModel? get leaveDataResponseCount =>
+      _leaveResponseDataCount;
+  Future getAllLeaveCount() async {
+    try {
+      isLoaddingCount = true;
+      update([leaveCountWidgetKey]);
+      String? clientId =
+          GetStorage().read(LocalStorageKeyStrings.clientId.toString());
+      String? userId =
+          GetStorage().read(LocalStorageKeyStrings.loggedInUserId.toString());
+
+      Map<String, dynamic> data = {"client_id": clientId, "created_by": userId};
+      _leaveResponseDataCount =
+          await leaveRepo.getLeaveRequestCount(data: data);
+      isLoaddingCount = false;
+      update([leaveCountWidgetKey]);
+    } catch (e) {
+      ToastServices.error(
+          "Error", "Somethings Went's Wrong Please Try After Some time !");
+    }
   }
 }

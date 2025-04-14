@@ -6,6 +6,7 @@ import '../../../utils/constants/local_storage_key_strings.dart';
 import '../../../utils/dependency_locator.dart';
 import '../../../utils/networks/end_point.dart';
 import '../../../utils/networks/network_service.dart';
+import '../model/get_count_response_model.dart';
 import '../model/get_manager_response_model.dart';
 import '../model/leave_master_model.dart';
 import '../model/leave_request_response_model.dart';
@@ -80,4 +81,21 @@ class LeaveRepo {
       return null;
     }
   }
+
+  // get leave Count 
+    Future<LeaveCountResponseModel?> getLeaveRequestCount(
+      {required Map<String, dynamic> data}) async {
+    try {
+      LeaveCountResponseModel? leaveResponseDataCount;
+      final response = await _service.getRequest(
+        EndPoint.leaveCountUrl,
+        queryParameters: data,
+      );
+      leaveResponseDataCount = LeaveCountResponseModel.fromJson(response);
+      return leaveResponseDataCount;
+    } catch (e) {
+      return null;
+    }
+  }
+
 }
