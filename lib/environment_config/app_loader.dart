@@ -86,7 +86,7 @@ class _MyAppState extends State<MyApp> {
 
   @override
   void initState() {
-    subscribe();
+    // subscribe();
     super.initState();
     // Initialize notification service only if not already initialized
     _notificationService.initialize(context);

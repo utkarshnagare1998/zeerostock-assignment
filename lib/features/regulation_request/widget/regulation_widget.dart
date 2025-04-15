@@ -30,7 +30,8 @@ class RegulationWidget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.all(10),
+      padding: const EdgeInsets.all(12),
+      margin: const EdgeInsets.symmetric(vertical: 8),
       decoration: BoxDecoration(
         color: AppColors.bottomBarBackColor,
         borderRadius: BorderRadius.circular(10),
@@ -38,139 +39,143 @@ class RegulationWidget extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Employee Name & Status
           Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            crossAxisAlignment: CrossAxisAlignment.center,
             children: [
               Expanded(
-                flex: 3,
-                child: Column(
-                  children: [
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Text(
-                          employeeName,
-                          style: AppTextStyle.mediumNormalText.copyWith(
-                              fontSize: 16,
-                              fontWeight: FontWeight.bold,
-                              color: AppColors.white),
-                        ),
-                        10.width,
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                              horizontal: 10, vertical: 4),
-                          decoration: BoxDecoration(
-                            color: isApproved ? AppColors.parentBgColor : AppColors.regularizationPendingColor,
-                            borderRadius: BorderRadius.circular(5),
-                          ),
-                          child: Text(
-                            status,
-                            style: AppTextStyle.mediumNormalText.copyWith(
-                                fontSize: 14,
-                                color:isApproved? AppColors.white : AppColors.black,
-                                fontWeight: FontWeight.bold),
-                          ),
-                        ),
-                      ],
-                    ),
-                    10.height,
-                    Row(mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Column(crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              "Date",
-                              style: AppTextStyle.mediumNormalText.copyWith(
-                                  fontSize: 13, color: AppColors.textGreyColor),
-                            ),
-                            Text(
-                              date,
-                              style: AppTextStyle.mediumNormalText.copyWith(
-                                  fontSize: 14  ,
-                                  fontWeight: FontWeight.bold,
-                                  color: AppColors.parentBgColor),
-                            ),
-                          ],
-                        ),
-                        _buildTimeColumn("In", inTime),
-                        _buildTimeColumn("Out", outTime),
-                      ],
-                    ),
-                  ],
+                child: Text(
+                  employeeName,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppTextStyle.mediumNormalText.copyWith(
+                    fontSize: 16,
+                    fontWeight: FontWeight.bold,
+                    color: AppColors.white,
+                  ),
                 ),
               ),
-              20.width,
-             isApproved == false ?
-                Expanded(
-                  flex: 2,
-                  child: Column(
-                    children: [
-                      _actionButton("Reject", AppColors.buttonBackgroundColor, AppColors.redColorDark, onReject,),
-                      const SizedBox(width: 10),
-                      _actionButton("Approve", AppColors.buttonBackgroundColor, AppColors.parentBgColor,onApprove),
-                    ],
+              10.width,
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                decoration: BoxDecoration(
+                  color: isApproved
+                      ? AppColors.parentBgColor
+                      : AppColors.regularizationPendingColor,
+                  borderRadius: BorderRadius.circular(5),
+                ),
+                child: Text(
+                  status,
+                  style: AppTextStyle.mediumNormalText.copyWith(
+                    fontSize: 14,
+                    color: isApproved ? AppColors.white : AppColors.black,
+                    fontWeight: FontWeight.bold,
                   ),
-                ) : const SizedBox.shrink(),
+                ),
+              ),
             ],
           ),
           10.height,
 
- 
-          10.height,
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              _buildTimeColumn("Date", date),
+              _buildTimeColumn("In", inTime),
+              _buildTimeColumn("Out", outTime),
+            ],
+          ),
+          12.height,
 
-          // Reason
           Text(
             "Reason",
-            style: AppTextStyle.mediumNormalText
-                .copyWith(fontSize: 12, color: Colors.grey[500]),
+            style: AppTextStyle.mediumNormalText.copyWith(
+              fontSize: 13,
+              color: Colors.grey[400],
+            ),
           ),
+          4.height,
           Text(
             reason,
-            style: AppTextStyle.mediumNormalText
-                .copyWith(fontSize: 14, color: Colors.white),
+            style: AppTextStyle.mediumNormalText.copyWith(
+              fontSize: 14,
+              color: Colors.white,
+            ),
+            maxLines: 3,
+            overflow: TextOverflow.ellipsis,
           ),
+          12.height,
+
+          if (!isApproved)
+            Row(
+              mainAxisAlignment: MainAxisAlignment.end,
+              children: [
+                _actionButton(
+                  "Reject",
+                  AppColors.buttonBackgroundColor,
+                  AppColors.redColorDark,
+                  onReject,
+                ),
+                10.width,
+                _actionButton(
+                  "Approve",
+                  AppColors.buttonBackgroundColor,
+                  AppColors.parentBgColor,
+                  onApprove,
+                ),
+              ],
+            ),
         ],
       ),
     );
   }
 
-  // Widget for displaying time columns
   Widget _buildTimeColumn(String label, String time) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
           label,
-          style: AppTextStyle.mediumNormalText
-              .copyWith(fontSize: 13, color: AppColors.textGreyColor),
+          style: AppTextStyle.mediumNormalText.copyWith(
+            fontSize: 13,
+            color: AppColors.textGreyColor,
+          ),
         ),
         Text(
           time,
           style: AppTextStyle.mediumNormalText.copyWith(
-              fontSize: 13,
-              fontWeight: FontWeight.bold,
-              color: AppColors.parentBgColor),
+            fontSize: 13,
+            fontWeight: FontWeight.bold,
+            color: AppColors.parentBgColor,
+          ),
         ),
       ],
     );
   }
 
-  // Approve/Reject Buttons
-  Widget _actionButton(String text, Color color,Color buttonTextColor, VoidCallback? onPressed) {
+  Widget _actionButton(String text, Color bgColor, Color textColor, VoidCallback? onPressed) {
     return ElevatedButton(
       onPressed: onPressed,
       style: ElevatedButton.styleFrom(
-        backgroundColor: color,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+        backgroundColor: bgColor,
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(8),
+        ),
       ),
       child: Row(
         children: [
-          Text(text,
-              style: AppTextStyle.mediumNormalText
-                  .copyWith(color:buttonTextColor, fontWeight: FontWeight.bold)),
+          Text(
+            text,
+            style: AppTextStyle.mediumNormalText.copyWith(
+              color: textColor,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
           5.width,
-          Icon(Icons.arrow_forward, color: buttonTextColor, size: 16),
+          Icon(
+            Icons.arrow_forward,
+            color: textColor,
+            size: 16,
+          ),
         ],
       ),
     );
