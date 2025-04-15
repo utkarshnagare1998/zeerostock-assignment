@@ -8,6 +8,7 @@ import '../../../utils/constants/app_colors.dart';
 import '../../../utils/constants/app_images.dart';
 import '../../../utils/constants/local_storage_key_strings.dart';
 import '../../../utils/navigation/route_manager.dart';
+import '../../../utils/notification_service/notification_service.dart';
 import '../../../utils/widgets/backgourn_image_widget.dart';
 import '../../../utils/widgets/header_widget.dart';
 import '../controller/group_controller.dart';
@@ -19,6 +20,7 @@ class GroupScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final ProfileRepo profileRepo = ProfileRepo();
+      final NotificationService notificationService = NotificationService();
     return Scaffold(
       backgroundColor: AppColors.backgroundColor,
       body: Stack(
@@ -85,8 +87,9 @@ class GroupScreen extends StatelessWidget {
                               onTap: () async {
                                 final clientId = group.id;
                                 final response =
-                                    await profileRepo.getProfileUserData();
-
+                              await profileRepo.getProfileUserData();
+                          String? token= await notificationService.getDeviceToken() ?? "";
+                               await controller.saveFirebaseToken(token.toString());
                                 if (response != null) {
                                   if (clientId != null) {
                                     String clientIdUser = GetStorage()

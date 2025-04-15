@@ -29,7 +29,8 @@ class GroupRepo {
     }
   }
 
-  Future<UserRoleResponseModel?> getUserRole({required String? clientId}) async {
+  Future<UserRoleResponseModel?> getUserRole(
+      {required String? clientId}) async {
     try {
       UserRoleResponseModel? userRoleResponseModel;
       final response = await _service.getRequest(
@@ -41,6 +42,17 @@ class GroupRepo {
       return userRoleResponseModel;
     } catch (e) {
       return null;
+    }
+  }
+
+  Future<bool> saveFirebaseToken(Map<String, dynamic> data) async {
+    try {
+      print("data := > $data");
+      final response =
+          await _service.postRequest(EndPoint.saveFirebaseToken, body: data);
+      return true;
+    } catch (e) {
+      return false;
     }
   }
 }

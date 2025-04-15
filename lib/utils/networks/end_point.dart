@@ -2,6 +2,8 @@ import '../../environment_config/environment_config.dart';
 
 class EndPoint {
   
+  // dev appId
+  static const  int appId = 34982342342323323;
   // static const String baseUrl = 'ssp-dev.simplifysandbox.net';
   static var appBaseUrl = EnvironmentConfiguration.baseUrlApi!;
   static const String loginUrl = '/auth/api/auth/login';
@@ -30,4 +32,5 @@ class EndPoint {
   static const String updateVisitorUrl='/auth/api/visitors/approve/visitor';
   static const String userRoleUrl ='/auth/api/roles/';
   static const String leaveCountUrl='/auth/api/leave-management/leaves-statistics';
+  static const String saveFirebaseToken='/auth/api/firebase-tokens';
 }
