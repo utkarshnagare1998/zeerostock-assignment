@@ -10,6 +10,7 @@ class ButtonStrings {
   static const String groupScreenText = "Group Screen ..";
   static const String inOfficeText = "In Office";
   static const String punchOutText = "Punch Out";
+  static const String punchInText='Punch In';
 
 
 }

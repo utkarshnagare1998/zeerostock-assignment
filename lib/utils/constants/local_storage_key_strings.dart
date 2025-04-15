@@ -13,6 +13,7 @@ class LocalStorageKeyStrings {
   static const clientName='clientName';
   static const searchManager='searchManager';
   static const userRole='userRole';
+  static const profileImage='profileImage';
 
   static GlobalKey<NavigatorState> appNavKey = GlobalKey<NavigatorState>();
 }

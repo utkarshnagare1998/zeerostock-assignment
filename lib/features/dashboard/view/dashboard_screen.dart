@@ -142,7 +142,7 @@ class DashboardScreen extends StatelessWidget {
             buttonText: "Resume",
             location: "Paregaon Office",
             time: resumeTime,
-            buttonColor: Colors.red.withOpacity(0.2), 
+            buttonColor: Colors.red.withOpacity(0.6), 
             onTap: () {},
             status: inStatus ?? "",
           ),

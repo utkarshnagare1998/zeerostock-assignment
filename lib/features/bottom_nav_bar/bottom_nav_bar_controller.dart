@@ -13,8 +13,6 @@ class BottomNavBarController extends GetxController {
   List<String> get getBottomNavIconPaths => AppImages.bottomNavIconPaths;
 
 
-  ///Getters Above
-
   ///This will set the index
   void updateBottomNavIndex(int newIndex) {
     _bottomNavIndex = newIndex;
@@ -24,17 +22,22 @@ class BottomNavBarController extends GetxController {
   void navigateToNewRoute(int index) {
     switch (index) {
       case 0:
-        LocalStorageKeyStrings.appNavKey.currentContext?.go(AppRouter.dashboardScreen);
+        LocalStorageKeyStrings.appNavKey.currentContext
+            ?.go(AppRouter.dashboardScreen);
       case 1:
-        LocalStorageKeyStrings.appNavKey.currentContext?.go(AppRouter.visitorScreen);
-      case 2:
         LocalStorageKeyStrings.appNavKey.currentContext?.go(AppRouter.leave);
       // case 3:
-        // LocalStorageKeyStrings.appNavKey.currentContext?.go(AppRouter.feesDetailsScreen);
+      // LocalStorageKeyStrings.appNavKey.currentContext?.go(AppRouter.feesDetailsScreen);
+      case 2:
+        LocalStorageKeyStrings.appNavKey.currentContext
+            ?.go(AppRouter.taskScreen);
       case 3:
-        LocalStorageKeyStrings.appNavKey.currentContext?.go(AppRouter.taskScreen);
+        LocalStorageKeyStrings.appNavKey.currentContext
+            ?.go(AppRouter.visitorScreen);
+
       default:
-        LocalStorageKeyStrings.appNavKey.currentContext?.go(AppRouter.dashboardScreen);
+        LocalStorageKeyStrings.appNavKey.currentContext
+            ?.go(AppRouter.dashboardScreen);
     }
   }
 }

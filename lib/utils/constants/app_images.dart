@@ -12,10 +12,10 @@ class AppImages {
 
   static const List<String> bottomNavIconPaths = [
     "assets/images/Icon feather-calendar.svg",
-    "assets/images/Icon akar-person-check.svg",
     "assets/images/Icon weather-day-windy.svg",
     // "assets/images/Icon akar-circle-check.svg",
     "assets/images/Icon material-checklist-rtl.svg",
+    "assets/images/Icon akar-person-check.svg",
   ];
   // snackbar images
   static const String unionCancleIcon = "assets/images/union_cancle_icon.svg";

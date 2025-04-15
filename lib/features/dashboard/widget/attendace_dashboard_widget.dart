@@ -120,14 +120,7 @@ class AttendaceDashboardWidget extends StatelessWidget {
               }),
         ),
         20.height,
-        Row(children: [
-          PrimaryElevatedButton(
-            label: AppStrings.inOfficeText,
-            buttonColor: AppColors.parentBgColor,
-            onPressed: () {},
-          ),
-          20.width,
-          GetBuilder<DashboardController>(
+        GetBuilder<DashboardController>(
   id: DashboardController.punchInKey,
   builder: (controller) {
     // Check if there's already an in-time recorded for the selected date
@@ -141,16 +134,29 @@ class AttendaceDashboardWidget extends StatelessWidget {
       controller.punchIn();
     }
     
+    String statusLabel;
+    if (!hasInTime) {
+      statusLabel = "Not In";
+    } else if (hasInTime && hasOutTime) {
+      statusLabel = "Not In";
+    } else {
+      statusLabel = controller.isOnBreak ? "Break" : "In Office";
+    }
+    
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
       child: Row(
         children: [
-          // Show Punch In button only when neither in-time nor out-time exists
-          // OR when both in-time and out-time exist (for a new session)
+          PrimaryElevatedButton(
+            label: statusLabel,
+            buttonColor: AppColors.parentBgColor,
+            onPressed: () {},
+          ),
+          20.width,
           if (!hasInTime || (hasInTime && hasOutTime))
             PrimaryElevatedButton(
               buttonColor: const Color(0xff767676),
-              label: AppStrings.inOfficeText,
+              label: ButtonStrings.punchInText,
               onPressed: () async {
                 await controller
                     .puntchInOut("in_time", "punch_in")
@@ -206,8 +212,7 @@ class AttendaceDashboardWidget extends StatelessWidget {
       ),
     );
   },
-)
-        ]),
+),
       ],
     );
   }
