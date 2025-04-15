@@ -75,6 +75,7 @@ class RegulationWidget extends StatelessWidget {
           ),
           10.height,
 
+          // Date, In, Out Row
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
@@ -85,6 +86,7 @@ class RegulationWidget extends StatelessWidget {
           ),
           12.height,
 
+          // Reason Section
           Text(
             "Reason",
             style: AppTextStyle.mediumNormalText.copyWith(
@@ -104,6 +106,7 @@ class RegulationWidget extends StatelessWidget {
           ),
           12.height,
 
+          // Approve / Reject Buttons
           if (!isApproved)
             Row(
               mainAxisAlignment: MainAxisAlignment.end,
@@ -123,6 +126,20 @@ class RegulationWidget extends StatelessWidget {
                 ),
               ],
             ),
+            10.height,
+          Text(
+            "Reason",
+            style: AppTextStyle.mediumNormalText
+                .copyWith(fontSize: 12, color: Colors.grey[500]),
+          ),
+          5.height,
+          Flexible(
+            child: Text(
+              reason,
+              style: AppTextStyle.mediumNormalText
+                  .copyWith(fontSize: 14, color: Colors.white),
+              softWrap: true,
+            ),)
         ],
       ),
     );
