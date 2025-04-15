@@ -77,7 +77,6 @@ class LeaveRequest extends StatelessWidget {
                         itemCount: leaveRequests.length,
                         itemBuilder: (context, index) {
                           final request = leaveRequests[index];
-                          // Format dates properly
                           final fromDate = request.dateFrom != null
                               ? DateTimeConversion.formatShiftRangeDate(request.dateFrom.toString())
                               : "N/A";
@@ -85,7 +84,6 @@ class LeaveRequest extends StatelessWidget {
                               ? DateTimeConversion.formatShiftRangeDate(request.dateTo.toString())
                               : "N/A";
 
-                          // Get user's full name
                           final String fullName = [
                             request.user?.firstName ?? "",
                             request.user?.middleName ?? "",
@@ -99,8 +97,8 @@ class LeaveRequest extends StatelessWidget {
                               request.status?.toLowerCase() == "pending";
 
                           return LeaveRequestContainerWidget(
-                            name:
-                                fullName.isNotEmpty ? fullName : "Unknown User",
+                            firstname:  request.user?.firstName ?? "Unknown User",
+                            lastname: request.user?.lastName ?? "Unknown User",
                             leaveType: request.status ?? "Unknown Leave Type",
                             fromDate: fromDate,
                             toDate: toDate,
