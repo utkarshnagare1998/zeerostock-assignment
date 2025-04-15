@@ -46,7 +46,6 @@ class LeaveRequestContainerWidget extends StatelessWidget {
         Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // Name, From Date
             Expanded(
               flex: 2,
               child: Column(
@@ -92,8 +91,6 @@ class LeaveRequestContainerWidget extends StatelessWidget {
               ),
             ),
             10.width,
-        
-            // Leave Type, To Date
             Expanded(
               flex: 2,
               child: Column(
@@ -135,10 +132,8 @@ class LeaveRequestContainerWidget extends StatelessWidget {
               ),
             ),
             10.width,
-        
-            // Approve/Reject or Approved
             SizedBox(
-              width: constraints.maxWidth * 0.3, // fixed percentage to avoid overflow
+              width: constraints.maxWidth * 0.3,  
               child: showApprovalButtons
                   ? Column(
                       children: [
