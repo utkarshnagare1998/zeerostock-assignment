@@ -78,7 +78,7 @@ class LeaveDashboardWidget extends StatelessWidget {
                   return CustomLeaveBalanceCardWidget(
                     title: group.leaveType ?? "Unknown Leave",
                     used: group.taken ?? 0,
-                    total: group.total ?? 0,
+                    total: group.remaining ?? 0,
                   );
                 },
               );
