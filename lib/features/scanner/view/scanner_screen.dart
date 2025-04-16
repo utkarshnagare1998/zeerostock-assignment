@@ -36,121 +36,123 @@ class ScannerScreen extends StatelessWidget {
             webHeight: 0.5,
           ),
           Padding(
-            padding: const EdgeInsets.all(20.0),
+            padding: const EdgeInsets.all(20),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.center,
               children: [
-                20.height,
-                HcNormalAppbarWidget(
-                  title: 'Visitor Screen',
-                ),
-                const Spacer(),
-                SingleChildScrollView(
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      GetBuilder<ScannerController>(
-                        id: ScannerController.cameraViewId,
-                        builder: (controller) {
-                          return Text(
-                            controller.capturedImage == null
-                                ? AppStrings.sTANDSTILLText
-                                : AppStrings.cAPTUREDText,
-                            style: AppTextStyle.largeHeader.copyWith(
-                              fontSize: 16,
-                              fontWeight: FontWeight.bold,
-                              color: Colors.black,
-                            ),
-                          );
-                        },
-                      ),
-                      20.height,
-                      LayoutBuilder(
-                        builder: (context, constraints) {
-                          double size =
-                              (constraints.maxWidth * 0.8).clamp(100.0, 400.0);
-
-                          return Center(
-                            child: Container(
-                              width: size,
-                              height: size,
-                              decoration: BoxDecoration(
-                                color: Colors.black,
-                                borderRadius: BorderRadius.circular(20),
-                              ),
-                              clipBehavior: Clip.antiAlias,
-                              child: GetBuilder<ScannerController>(
-                                id: ScannerController.cameraViewId,
-                                builder: (controller) {
-                                  if (controller.capturedImage != null) {
-                                    return Image.file(
-                                      controller.capturedImage!,
-                                      fit: BoxFit.cover,
-                                    );
-                                  } else if (controller.isCameraInitialized) {
-                                    return AspectRatio(
-                                      aspectRatio: controller
-                                          .cameraController!.value.aspectRatio,
-                                      child: CameraPreview(
-                                          controller.cameraController!),
-                                    );
-                                  } else {
-                                    return const Center(
-                                      child: CircularProgressIndicator(
-                                        color: Colors.white,
-                                      ),
-                                    );
-                                  }
-                                },
-                              ),
-                            ),
-                          );
-                        },
-                      ),
-                      30.height,
-                      GetBuilder<ScannerController>(
-                        id: ScannerController.captureButtonId,
-                        builder: (controller) {
-                          return Column(
-                            children: [
-                              InkWell(
-                                onTap: controller.takePicture,
-                                child: SvgPicture.asset(
-                                  AppImages.fingerPrint,
-                                  color: AppColors.white,
+                HcNormalAppbarWidget(title: 'Visitor Screen'),
+                Expanded(
+                  child: SingleChildScrollView(
+                    child: Padding(
+                      padding: const EdgeInsets.only(top: 20),
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          30.height,
+                          GetBuilder<ScannerController>(
+                            id: ScannerController.cameraViewId,
+                            builder: (controller) {
+                              return Text(
+                                controller.capturedImage == null
+                                    ? AppStrings.sTANDSTILLText
+                                    : AppStrings.cAPTUREDText,
+                                style: AppTextStyle.largeHeader.copyWith(
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.bold,
+                                  color: Colors.black,
                                 ),
-                              ),
-                              if (controller.isCapturing) ...[
-                                10.height,
-                                const CircularProgressIndicator(
-                                  color: Colors.white,
+                              );
+                            },
+                          ),
+                          40.height,
+                          LayoutBuilder(
+                            builder: (context, constraints) {
+                              double size = (constraints.maxWidth * 0.8)
+                                  .clamp(100.0, 400.0);
+                              return Center(
+                                child: Container(
+                                  width: size,
+                                  height: size,
+                                  decoration: BoxDecoration(
+                                    color: Colors.black,
+                                    borderRadius: BorderRadius.circular(20),
+                                  ),
+                                  clipBehavior: Clip.antiAlias,
+                                  child: GetBuilder<ScannerController>(
+                                    id: ScannerController.cameraViewId,
+                                    builder: (controller) {
+                                      if (controller.capturedImage != null) {
+                                        return Image.file(
+                                          controller.capturedImage!,
+                                          fit: BoxFit.cover,
+                                        );
+                                      } else if (controller
+                                          .isCameraInitialized) {
+                                        return AspectRatio(
+                                          aspectRatio: controller
+                                              .cameraController!
+                                              .value
+                                              .aspectRatio,
+                                          child: CameraPreview(
+                                              controller.cameraController!),
+                                        );
+                                      } else {
+                                        return const Center(
+                                          child: CircularProgressIndicator(
+                                            color: Colors.white,
+                                          ),
+                                        );
+                                      }
+                                    },
+                                  ),
                                 ),
-                              ],
-                            ],
-                          );
-                        },
+                              );
+                            },
+                          ),
+                          30.height,
+                          GetBuilder<ScannerController>(
+                            id: ScannerController.captureButtonId,
+                            builder: (controller) {
+                              return Column(
+                                children: [
+                                  InkWell(
+                                    onTap: controller.takePicture,
+                                    child: SvgPicture.asset(
+                                      AppImages.fingerPrint,
+                                      color: AppColors.white,
+                                    ),
+                                  ),
+                                  if (controller.isCapturing) ...[
+                                    10.height,
+                                    const CircularProgressIndicator(
+                                      color: Colors.white,
+                                    ),
+                                  ],
+                                ],
+                              );
+                            },
+                          ),
+                          30.height,
+                          GetBuilder<ScannerController>(
+                            id: 'textFieldFocus',
+                            builder: (controller) {
+                              return GestureDetector(
+                                onTap: controller.requestTextFieldFocus,
+                                child: CustomTextField(
+                                  hintText: "RFID Details",
+                                  focusNode: controller.textFieldFocus,
+                                ),
+                              );
+                            },
+                          ),
+                          30.height,
+                        ],
                       ),
-                      30.height,
-                      GetBuilder<ScannerController>(
-                        id: 'textFieldFocus',
-                        builder: (controller) {
-                          return GestureDetector(
-                            onTap: controller.requestTextFieldFocus,
-                            child: CustomTextField(
-                              hintText: "RFID Details",
-                              focusNode: controller.textFieldFocus,
-                            ),
-                          );
-                        },
-                      )
-                    ],
+                    ),
                   ),
                 ),
-                const Spacer(),
-                10.height,
                 const BottomNavBarStatic(
-                  titleText: AppStrings.scannerScreenText,
-                ),
+                    titleText: AppStrings.scannerScreenText),
               ],
             ),
           ),
