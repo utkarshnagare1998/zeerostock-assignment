@@ -125,6 +125,7 @@ class DashboardController extends GetxController {
       return false;
     } finally {
       hideLoadingDialog();
+      update([punchInKey]);
     }
   }
 }

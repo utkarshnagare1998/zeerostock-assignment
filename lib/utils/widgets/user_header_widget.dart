@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:get_storage/get_storage.dart';
@@ -130,10 +132,7 @@ class UserHeaderWidget extends StatelessWidget {
   /// Creates a circular profile image
 Widget _buildProfileImage() {
   String? profileImageUrl = GetStorage().read(LocalStorageKeyStrings.profileImage);
-  String imageUrl = profileImageUrl != null && profileImageUrl.isNotEmpty 
-      ? profileImageUrl 
-      : "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSAzBE_P3rPclK8gJnC-y1Mq7kNOvyL8yUHlg&s";
-  
+
   return InkWell(
     onTap: () {
       LocalStorageKeyStrings.appNavKey.currentContext
@@ -144,11 +143,18 @@ Widget _buildProfileImage() {
       width: 28,
       decoration: BoxDecoration(
         shape: BoxShape.circle,
-        image: DecorationImage(
-          image: NetworkImage(imageUrl),
-          fit: BoxFit.cover,
-        ),
       ),
+      clipBehavior: Clip.antiAlias,
+      child: profileImageUrl != null && profileImageUrl.isNotEmpty
+          ? (profileImageUrl.startsWith('http') 
+              ? Image.network(profileImageUrl, fit: BoxFit.cover)
+              : Image.file(File(profileImageUrl), fit: BoxFit.cover))
+          : Image.network(
+              "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSAzBE_P3rPclK8gJnC-y1Mq7kNOvyL8yUHlg&s",
+              fit: BoxFit.cover,
+            ),
     ),
   );
-}}
+}
+
+}
