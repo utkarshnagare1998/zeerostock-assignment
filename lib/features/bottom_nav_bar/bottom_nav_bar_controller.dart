@@ -12,7 +12,6 @@ class BottomNavBarController extends GetxController {
   int get getBottomNavIndex => _bottomNavIndex;
   List<String> get getBottomNavIconPaths => AppImages.bottomNavIconPaths;
 
-
   ///This will set the index
   void updateBottomNavIndex(int newIndex) {
     _bottomNavIndex = newIndex;
@@ -34,6 +33,10 @@ class BottomNavBarController extends GetxController {
       case 3:
         LocalStorageKeyStrings.appNavKey.currentContext
             ?.go(AppRouter.visitorScreen);
+
+      case 4:
+        LocalStorageKeyStrings.appNavKey.currentContext
+            ?.go(AppRouter.feesDetailsScreen);
 
       default:
         LocalStorageKeyStrings.appNavKey.currentContext
