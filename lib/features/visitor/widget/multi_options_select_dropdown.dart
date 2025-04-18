@@ -3,7 +3,9 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:office_book_app/features/visitor/controller/new_visitor_controller.dart';
 import 'package:office_book_app/utils/constants/app_colors.dart';
+import 'package:office_book_app/utils/constants/local_storage_key_strings.dart';
 import 'package:office_book_app/utils/themes/app_text_style.dart';
+import 'package:go_router/go_router.dart';
 
 /// === GetX Controller ===
 
@@ -80,7 +82,7 @@ class MultipleOptionDropdown extends StatelessWidget {
                         } else {
                           controller.clearError(id);
                         }
-                        Navigator.of(context).pop();
+                        LocalStorageKeyStrings.appNavKey.currentContext?.pop();
                       },
                       child: Text(
                         "Ok",
