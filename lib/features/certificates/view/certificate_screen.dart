@@ -1,0 +1,200 @@
+import 'package:flutter/material.dart';
+import 'package:get/get.dart';
+import 'package:office_book_app/utils/extension/sized_box_extension.dart';
+
+import '../../../utils/constants/app_colors.dart';
+import '../../../utils/constants/app_images.dart';
+import '../../../utils/themes/app_text_style.dart';
+import '../../../utils/widgets/backgourn_image_widget.dart';
+import '../../../utils/widgets/bottomSheet/common_bottom_sheet.dart';
+import '../../../utils/widgets/buttons/primary_elevated_button.dart';
+import '../../../utils/widgets/hc_normal_appbar_widget.dart';
+import '../controller/certificate_controller.dart';
+import '../widget/bottomsheet_widget.dart';
+
+class CertificateScreen extends StatelessWidget {
+  CertificateScreen({super.key});
+  final CertificatesController controller = Get.find();
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: AppColors.backgroundColor,
+      body: Stack(children: [
+        const Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            BackgroundImageWidget(
+              mobileHeightFactor: 0.25,
+              webHeight: 0.2,
+              imagePath: AppImages.dashboardScreenBgImage,
+            ),
+          ],
+        ),
+        Padding(
+          padding: const EdgeInsets.all(20.0),
+          child: Column(
+            children: [
+              20.height,
+              HcNormalAppbarWidget(title: 'Certificate Request'),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text(
+                    'Issued Certificates',
+                    style: AppTextStyle.smallNormalText.copyWith(
+                      fontWeight: FontWeight.bold,
+                      color: AppColors.white,
+                      fontSize: 20,
+                    ),
+                  ),
+                  GetBuilder<CertificatesController>(
+                    id: controller.requestButtonKey,
+                    builder: (_) {
+                      return PrimaryElevatedButton(
+                        label: "Request",
+                        onPressed: () => {
+                          CommonBottomSheet.show(
+                            body: const BottomsheetWidget(),
+                            constraints: BoxConstraints(
+                                maxWidth: MediaQuery.of(context).size.width,
+                                maxHeight: MediaQuery.of(context).size.height),
+                          ),
+                        },
+                        buttonColor: AppColors.bottomBarBackColor,
+                        borderRadius: 10,
+                      );
+                    },
+                  ),
+                ],
+              ),
+              Expanded(
+                child: GetBuilder<CertificatesController>(
+                  id: controller.certificatesListKey,
+                  builder: (_) {
+                    return ListView.builder(
+                      itemCount: controller.issuedCertificates.length,
+                      itemBuilder: (context, index) {
+                        final certificate =
+                            controller.issuedCertificates[index];
+                        return Card(
+                          color: AppColors.bottomBarBackColor,
+                          elevation: 0,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(8),
+                          ),
+                          margin: const EdgeInsets.only(bottom: 12),
+                          child: Padding(
+                            padding: const EdgeInsets.all(12.0),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Row(
+                                  mainAxisAlignment:
+                                      MainAxisAlignment.spaceBetween,
+                                  children: [
+                                    Text(
+                                      certificate.name,
+                                      style:
+                                          AppTextStyle.smallNormalText.copyWith(
+                                        fontWeight: FontWeight.bold,
+                                        color: AppColors.white,
+                                        fontSize: 16,
+                                      ),
+                                    ),
+                                    Text(
+                                      'ID: ${certificate.id}',
+                                      style:
+                                          AppTextStyle.smallNormalText.copyWith(
+                                        color: AppColors.white,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                                const SizedBox(height: 8),
+                                Row(
+                                  children: [
+                                    Text(
+                                      'Date Issued: ',
+                                      style:
+                                          AppTextStyle.smallNormalText.copyWith(
+                                        color: AppColors.white.withOpacity(0.7),
+                                      ),
+                                    ),
+                                    Expanded(
+                                      child: Text(
+                                        certificate.dateIssued,
+                                        style: AppTextStyle.smallNormalText
+                                            .copyWith(
+                                          color: AppColors.white,
+                                        ),
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                                const SizedBox(height: 4),
+                                Row(
+                                  children: [
+                                    Text(
+                                      'Approved By: ',
+                                      style:
+                                          AppTextStyle.smallNormalText.copyWith(
+                                        color: AppColors.white.withOpacity(0.7),
+                                      ),
+                                    ),
+                                    Expanded(
+                                      child: Text(
+                                        certificate.approvedBy,
+                                        style: AppTextStyle.smallNormalText
+                                            .copyWith(
+                                          color: AppColors.white,
+                                        ),
+                                        overflow: TextOverflow.ellipsis,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                                const SizedBox(height: 12),
+                                Row(
+                                  mainAxisAlignment:
+                                      MainAxisAlignment.spaceBetween,
+                                  children: [
+                                    TextButton.icon(
+                                      onPressed: () => {
+                                        controller
+                                            .downloadCertificate(certificate.id)
+                                      },
+                                      icon: const Icon(Icons.download,
+                                          color: AppColors.parentBgColor,
+                                          size: 18),
+                                      label: Text(
+                                        'Download',
+                                        style: AppTextStyle.smallNormalText
+                                            .copyWith(
+                                          fontSize: 16,
+                                          color: AppColors.parentBgColor,
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ],
+                            ),
+                          ),
+                        );
+                      },
+                    );
+                  },
+                ),
+              ),
+            ],
+          ),
+        ),
+      ]),
+    );
+  }
+
+
+}

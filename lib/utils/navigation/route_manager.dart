@@ -2,11 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:go_router/go_router.dart';
+import 'package:office_book_app/features/certificates/view/certificate_screen.dart';
 import 'package:office_book_app/features/fees/view/fees_details_screen.dart';
 import 'package:office_book_app/features/login/view/login_fields.dart';
 
 import '../../features/bottom_nav_bar/bottom_nav_bar.dart';
 import '../../features/bottom_nav_bar/bottom_nav_bar_controller.dart';
+import '../../features/certificates/controller/certificate_controller.dart';
 import '../../features/dashboard/controller/attendance_regularization_controller.dart';
 import '../../features/dashboard/controller/calendar_controller.dart';
 import '../../features/dashboard/controller/dashboard_controller.dart';
@@ -75,6 +77,7 @@ class AppRouter {
   static const String editProfileScreen = '/edit-profile';
   static const String feesDetailsComponentsScreen =
       '/fees-details-components-screen';
+  static const String certificateScreen='/certificate-screen';
 
   // Define routes
   static final GoRouter router = GoRouter(
@@ -125,6 +128,16 @@ class AppRouter {
           );
 
           return hcCustomTransitionPage(const FeesDetailsScreen());
+        },
+      ),
+      GoRoute(
+        path: certificateScreen,
+        pageBuilder: (context, state) {
+          Get.lazyPut<CertificatesController>(
+            () => CertificatesController(),
+          );
+
+          return hcCustomTransitionPage( CertificateScreen());
         },
       ),
       GoRoute(

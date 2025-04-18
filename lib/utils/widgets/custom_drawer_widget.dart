@@ -79,6 +79,13 @@ class CustomDrawer extends StatelessWidget {
                       ?.push(AppRouter.visitorAddScreen);
                   context.pop();
                 }),
+                 _drawerItem(
+                title: "Certificate",
+                onTap: () {
+                  LocalStorageKeyStrings.appNavKey.currentContext
+                      ?.push(AppRouter.certificateScreen);
+                  context.pop();
+                }),
           ],
         ),
       ),
