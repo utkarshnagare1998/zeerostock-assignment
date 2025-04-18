@@ -7,6 +7,7 @@ import '../../../utils/networks/toast_services/toast_services.dart';
 import '../../../utils/widgets/loader/show_loading_dialog.dart';
 import '../repo/dashboard_repo.dart';
 import 'calendar_controller.dart';
+import 'package:location/location.dart';
 
 class DashboardController extends GetxController {
   final DashboardRepo dashboardRepo = DashboardRepo();
@@ -94,11 +95,52 @@ class DashboardController extends GetxController {
     update([punchInKey]);
   }
 
+// Add this to your DashboardController class
+  final Location location = Location();
+
+  Future<LocationData?> _getCurrentLocation() async {
+    bool _serviceEnabled;
+    PermissionStatus _permissionGranted;
+
+    // Check if location service is enabled
+    _serviceEnabled = await location.serviceEnabled();
+    if (!_serviceEnabled) {
+      _serviceEnabled = await location.requestService();
+      if (!_serviceEnabled) {
+        ToastServices.error("Error", "Location services are disabled.");
+        return null;
+      }
+    }
+
+    // Check location permission
+    _permissionGranted = await location.hasPermission();
+    if (_permissionGranted == PermissionStatus.denied) {
+      _permissionGranted = await location.requestPermission();
+      if (_permissionGranted != PermissionStatus.granted) {
+        ToastServices.error("Error", "Location permissions are denied.");
+        return null;
+      }
+    }
+
+    // Get location
+    try {
+      return await location.getLocation();
+    } catch (e) {
+      ToastServices.error("Error", "Failed to get location: ${e.toString()}");
+      return null;
+    }
+  }
+
   /// -------------------------------
   /// Punch In/Out API Call
   /// -------------------------------
   Future<bool> puntchInOut(String mode, String action) async {
     try {
+      showLoadingDialog();
+
+      // Get current location
+      LocationData? locationData = await _getCurrentLocation();
+
       final now = DateTime.now();
       final isoFormattedTime = now.toIso8601String();
       Map<String, dynamic> data = {
@@ -107,10 +149,17 @@ class DashboardController extends GetxController {
         "action": action,
       };
 
+      // Add location data if available
+      if (locationData != null &&
+          locationData.latitude != null &&
+          locationData.longitude != null) {
+        data["latitude"] = locationData.latitude.toString();
+        data["longitude"] = locationData.longitude.toString();
+      }
+
       if (mode == "in_time") {
         data["location_type"] = "office";
       }
-      showLoadingDialog();
       final response = await dashboardRepo.puntchInOut(data: data);
       if (response['success'] == true) {
         ToastServices.success("Success", response['message'].toString());

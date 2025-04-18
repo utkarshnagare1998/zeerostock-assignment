@@ -88,7 +88,7 @@ class GroupScreen extends StatelessWidget {
                                 final clientId = group.id;
                                 final response =
                               await profileRepo.getProfileUserData();
-                          String? token= await notificationService.getDeviceToken() ?? "";
+                          String? token= await  "";
                                await controller.saveFirebaseToken(token.toString());
                                 if (response != null) {
                                   if (clientId != null) {

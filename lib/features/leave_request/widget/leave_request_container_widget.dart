@@ -112,7 +112,7 @@ class LeaveRequestContainerWidget extends StatelessWidget {
                       ),
                     ),
                   ),
-                  10.height,
+                  20.height,
                   Text(
                     "To Date",
                     style: AppTextStyle.largeHeader.copyWith(

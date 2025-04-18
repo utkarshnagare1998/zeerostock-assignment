@@ -57,7 +57,7 @@ class UserHeaderWidget extends StatelessWidget {
               Text(
                 "Team Leader,",
                 style: AppTextStyle.mediumNormalText.copyWith(
-                  color: AppColors.whiteColor,
+                  color: AppColors.black,
                   fontSize: 16,
                   fontWeight: FontWeight.bold,
                 ),

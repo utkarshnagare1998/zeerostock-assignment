@@ -11,6 +11,8 @@ import '../../features/dashboard/controller/attendance_regularization_controller
 import '../../features/dashboard/controller/calendar_controller.dart';
 import '../../features/dashboard/controller/dashboard_controller.dart';
 import '../../features/dashboard/view/dashboard_screen.dart';
+import '../../features/fees/controller/fees_details_controller.dart';
+import '../../features/fees/view/fees_components_screen.dart';
 import '../../features/first/view/first_screen.dart';
 import '../../features/group/controller/group_controller.dart';
 import '../../features/group/view/group_screen.dart';
@@ -71,6 +73,8 @@ class AppRouter {
   static const String notificationScreen = "/notification-screen";
   static const String taskCreateScreen = "/task-create-screen";
   static const String editProfileScreen = '/edit-profile';
+  static const String feesDetailsComponentsScreen =
+      '/fees-details-components-screen';
 
   // Define routes
   static final GoRouter router = GoRouter(
@@ -116,6 +120,10 @@ class AppRouter {
       GoRoute(
         path: feesDetailsScreen,
         pageBuilder: (context, state) {
+          Get.lazyPut<FeesDetailsController>(
+            () => FeesDetailsController(),
+          );
+
           return hcCustomTransitionPage(const FeesDetailsScreen());
         },
       ),
@@ -196,7 +204,7 @@ class AppRouter {
         path: profileScreen,
         pageBuilder: (context, state) {
           Get.lazyPut<ProfileController>(() => ProfileController());
-                    Get.lazyPut<ImageUploadController>(
+          Get.lazyPut<ImageUploadController>(
             () => ImageUploadController(),
           );
           return hcCustomTransitionPage(const ProfileScreen());
@@ -216,6 +224,24 @@ class AppRouter {
         pageBuilder: (context, state) {
           // Get.lazyPut<LeaveController>(() => LeaveController());
           return hcCustomTransitionPage(const ApplyLeaveWidget());
+        },
+      ),
+      GoRoute(
+        path: feesDetailsComponentsScreen,
+        pageBuilder: (context, state) {
+          final Map<String, dynamic> extraParams =
+              state.extra as Map<String, dynamic>? ?? {};
+          final String templateId = extraParams['templateId'] as String? ?? '';
+          final String templateName =
+              extraParams['templateName'] as String? ?? '';
+          // Extract the parameters from the extra map
+          Get.lazyPut<FeeComponentsController>(
+              () => FeeComponentsController(templateId: templateId));
+
+          return hcCustomTransitionPage(FeeComponentsWidget(
+            templateId: templateId,
+            templateName: templateName,
+          ));
         },
       ),
       GoRoute(

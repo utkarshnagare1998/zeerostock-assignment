@@ -1,0 +1,46 @@
+import '../../../utils/dependency_locator.dart';
+import '../../../utils/networks/end_point.dart';
+import '../../../utils/networks/network_service.dart';
+import '../model/fees_details_model.dart';
+import '../model/fees_details_reponse_components_model.dart';
+
+class FeesRepo {
+  static final _instance = FeesRepo._internal();
+  FeesRepo._internal();
+  factory FeesRepo() {
+    return _instance;
+  }
+
+  final NetworkService _service = getIt<NetworkService>();
+
+  /// get leave master data
+  Future<FeesDetailsModelResponse?> getFeesDetails(
+      {required Map<String, dynamic> data}) async {
+    try {
+      FeesDetailsModelResponse? feesDetailsModelResponse;
+      final response = await _service.getRequest(
+        EndPoint.getFeesDetailsUrl,
+        queryParameters: data,
+      );
+      feesDetailsModelResponse = FeesDetailsModelResponse.fromJson(response);
+      return feesDetailsModelResponse;
+    } catch (e) {
+      return null;
+    }
+  }
+   Future<FeesDetailsModelResponseComponents?> getFeesDetailsComponnents(
+      {required Map<String, dynamic> data}) async {
+    try {
+      FeesDetailsModelResponseComponents? feesDetailsModelResponseComponents;
+      final response = await _service.getRequest(
+        EndPoint.getFeesDetailsUrlComponents,
+        queryParameters: data,
+      );
+      feesDetailsModelResponseComponents = FeesDetailsModelResponseComponents.fromJson(response);
+      return feesDetailsModelResponseComponents;
+    } catch (e) {
+      return null;
+    }
+  }
+
+}
