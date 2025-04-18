@@ -79,7 +79,7 @@ class TaskDashboardWidget extends StatelessWidget {
             id: TaskController.taskDataWidgetKey,
             builder: (controller) {
               if (controller.isLoading) {
-                return const Center(child: CircularProgressIndicator());
+                return const Center(child: CircularProgressIndicator(color: AppColors.parentBgColor,));
               }
               final tasksConfigs = controller.taskDataResponse?.tasks;
               if (tasksConfigs == null || tasksConfigs.isEmpty) {

@@ -17,7 +17,7 @@ class CustomLeaveHistoryCardWidget extends StatelessWidget {
     required this.dateRange,
     required this.status,
     this.reason = '',
-    required this.index, // Make index a required parameter
+    required this.index,
   });
 
   @override
@@ -86,11 +86,11 @@ class CustomLeaveHistoryCardWidget extends StatelessWidget {
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
                       decoration: BoxDecoration(
-                        color: _getStatusColor(status),
+                        color:controller.getStatusColor(status),
                         borderRadius: BorderRadius.circular(5),
                       ),
                       child: Text(
-                        status,
+                      controller.getStatusLable(status),
                         style: AppTextStyle.mediumNormalText.copyWith(
                           color: AppColors.white,
                           fontSize: 14,
@@ -143,16 +143,5 @@ class CustomLeaveHistoryCardWidget extends StatelessWidget {
     );
   }
 
-  Color _getStatusColor(String status) {
-    switch (status.toLowerCase()) {
-      case 'approved':
-        return Colors.green;
-      case 'pending':
-        return Colors.orange;
-      case 'rejected':
-        return Colors.red;
-      default:
-        return Colors.orange;
-    }
-  }
+
 }

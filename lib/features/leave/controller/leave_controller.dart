@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:intl/intl.dart';
@@ -521,4 +521,31 @@ class LeaveController extends GetxController {
           "Error", "Somethings Went's Wrong Please Try After Some time !");
     }
   }
+
+    Color getStatusColor(String status) {
+    switch (status.toLowerCase()) {
+      case 'approved':
+        return Colors.green;
+      case 'pending':
+        return Colors.orange;
+      case 'rejected':
+        return Colors.red;
+      default:
+        return Colors.orange;
+    }
+  }
+
+ String getStatusLable(String status) {
+    switch (status.toLowerCase()) {
+      case 'approved':
+        return "Approved";
+      case 'pending':
+        return "Pending";
+      case 'rejected':
+        return "Rejected";
+      default:
+        return "Empty";
+    }
+  }
+
 }
