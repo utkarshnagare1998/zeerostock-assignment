@@ -58,17 +58,33 @@ class MultipleSelectLeaveUserWidget extends StatelessWidget {
             child: DropdownSearch<String>.multiSelection(
               items: (filter, loadProps) => items,
               selectedItems: controller.getSelectedItems(id),
-              onChanged: (List<String> selected) {
-                onChanged(selected);
-                controller.updateSelectedItems(id, selected);
-                final error = validator?.call(selected);
-                if (error != null && error.isNotEmpty) {
-                  controller.setError(id, error);
-                } else {
-                  controller.clearError(id);
-                }
-              },
               popupProps: PopupPropsMultiSelection.menu(
+                validationBuilder: (context, items) {
+                  return Align(
+                    alignment: Alignment.centerRight,
+                    child: ElevatedButton(
+                      style: ElevatedButton.styleFrom(
+                          backgroundColor: AppColors.parentBgColor),
+                      onPressed: () {
+                        final selected = controller.getSelectedItems(id);
+                        onChanged(selected);
+                        controller.updateSelectedItems(id, selected);
+                        final error = validator?.call(selected);
+                        if (error != null && error.isNotEmpty) {
+                          controller.setError(id, error);
+                        } else {
+                          controller.clearError(id);
+                        }
+                        Navigator.of(context).pop();
+                      },
+                      child: Text(
+                        "Ok",
+                        style: AppTextStyle.smallHeader
+                            .copyWith(color: AppColors.whiteColor),
+                      ),
+                    ),
+                  );
+                },
                 showSearchBox: true,
                 searchFieldProps: TextFieldProps(
                   style: AppTextStyle.mediumNormalText.copyWith(
