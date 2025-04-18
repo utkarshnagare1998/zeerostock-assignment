@@ -65,7 +65,8 @@ class RegulationRequestScreen extends StatelessWidget {
 
                     if (requests == null || requests.isEmpty) {
                       return const Expanded(
-                        child: DataNotFoundButtonWidget(),
+                        child: SingleChildScrollView(
+                            child: DataNotFoundButtonWidget()),
                       );
                     }
 
