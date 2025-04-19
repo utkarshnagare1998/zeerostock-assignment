@@ -151,8 +151,6 @@ class ScannerScreen extends StatelessWidget {
                     ),
                   ),
                 ),
-                const BottomNavBarStatic(
-                    titleText: AppStrings.scannerScreenText),
               ],
             ),
           ),

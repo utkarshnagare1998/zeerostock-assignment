@@ -4,6 +4,7 @@ import 'package:office_book_app/utils/extension/sized_box_extension.dart';
 
 import '../constants/app_colors.dart';
 import '../constants/app_images.dart';
+import '../constants/app_strings.dart';
 import '../themes/app_text_style.dart';
 
 class HeaderWidget extends StatelessWidget {
@@ -19,7 +20,7 @@ class HeaderWidget extends StatelessWidget {
           children: [
             SvgPicture.asset(AppImages.akarTextAlignLeft),
             10.width,
-            Text("Office",
+            Text(AppStrings.officeText,
                 style: AppTextStyle.largeHeader.copyWith(
                     color: AppColors.whiteColor,
                     fontSize: 34,

@@ -55,7 +55,7 @@ class SplashScreen extends StatelessWidget {
                               fontSize: 38,
                               fontWeight: FontWeight.bold)),
                       Text(
-                        AppStrings.officeText,
+                        AppStrings.bookText,
                         style: AppTextStyle.largeHeader.copyWith(
                             color: AppColors.parentBgColor,
                             fontSize: 38,

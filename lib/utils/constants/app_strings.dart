@@ -8,7 +8,7 @@ class AppStrings {
   static const String enterEmailText = "Enter Email";
   static const String enterPassText = "Enter Password";
   static const String loginScreenText = "Login screen ...";
-  static const String officeText = "Office";
+  static const String officeText = "School";
   static const String bookText = "Book";
   static const String cAPTUREDText = "CAPTURED";
   static const String sTANDSTILLText = "STAND STILL";

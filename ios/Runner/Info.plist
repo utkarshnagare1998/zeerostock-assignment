@@ -1,75 +1,75 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
-<dict>
-	<key>CADisableMinimumFrameDurationOnPhone</key>
-	<true/>
-	<key>CFBundleDevelopmentRegion</key>
-	<string>$(DEVELOPMENT_LANGUAGE)</string>
-	<key>CFBundleDisplayName</key>
-	<string>Office Book</string>
-	<key>CFBundleExecutable</key>
-	<string>$(EXECUTABLE_NAME)</string>
-	<key>CFBundleIdentifier</key>
-	<string>$(PRODUCT_BUNDLE_IDENTIFIER)</string>
-	<key>CFBundleInfoDictionaryVersion</key>
-	<string>6.0</string>
-	<key>CFBundleName</key>
-	<string>office_book_app</string>
-	<key>CFBundlePackageType</key>
-	<string>APPL</string>
-	<key>CFBundleShortVersionString</key>
-	<string>$(FLUTTER_BUILD_NAME)</string>
-	<key>CFBundleSignature</key>
-	<string>????</string>
-	<key>CFBundleVersion</key>
-	<string>$(FLUTTER_BUILD_NUMBER)</string>
-	<key>FirebaseAppDelegateProxyEnabled</key>
-	<false/>
-	<key>LSRequiresIPhoneOS</key>
-	<true/>
-	<key>NSAppTransportSecurity</key>
-	<dict>
-		<key>NSAllowsArbitraryLoads</key>
-		<true/>
-	</dict>
-	<key>NSCameraUsageDescription</key>
-	<string>This app needs access to your camera to capture a photo for your profile picture. For example, you can use the camera to take a photo to personalize your account and make your profile unique.</string>
-	<key>NSDocumentsFolderUsageDescription</key>
-	<string>This app needs access to your documents folder to save and retrieve important files such as attendance records, task-related reports, and exported data. For example, you can download detailed attendance reports and task updates to your device.</string>
-	<key>NSFaceIDUsageDescription</key>
-	<string>This app uses Face ID for secure authentication to ensure only you can log in to your account. For example, you can use Face ID to quickly and securely access your account instead of entering your password.</string>
-	<key>NSLocationAlwaysUsageDescription</key>
-	<string>We need continuous access to your location to ensure attendance accuracy and to track work-related activities, such as confirming your location for outdoor tasks.</string>
-	<key>NSLocationWhenInUseUsageDescription</key>
-	<string>This app uses your location to verify your attendance at the workplace by confirming your presence at a specific location. For example, your live location is checked to ensure you are at the office when marking your attendance.</string>
-	<key>NSPhotoLibraryUsageDescription</key>
-	<string>This app requires access to your photo library to upload a profile picture. For example, you can select a photo from your gallery to update your profile photo and personalize your account.</string>
-	<key>NSPushNotificationsUsageDescription</key>
-	<string>This app uses push notifications to keep you informed about important updates such as attendance confirmations, leave approvals, task reminders, and visitor updates. For example, you'll receive notifications when your attendance is successfully marked, a leave request is approved, or a task update is available.</string>
-	<key>UIApplicationSupportsIndirectInputEvents</key>
-	<true/>
-	<key>UIBackgroundModes</key>
-	<array>
-		<string>fetch</string>
-		<string>remote-notification</string>
-	</array>
-	<key>UILaunchStoryboardName</key>
-	<string>LaunchScreen</string>
-	<key>UIMainStoryboardFile</key>
-	<string>Main</string>
-	<key>UISupportedInterfaceOrientations</key>
-	<array>
-		<string>UIInterfaceOrientationPortrait</string>
-		<string>UIInterfaceOrientationLandscapeLeft</string>
-		<string>UIInterfaceOrientationLandscapeRight</string>
-	</array>
-	<key>UISupportedInterfaceOrientations~ipad</key>
-	<array>
-		<string>UIInterfaceOrientationPortrait</string>
-		<string>UIInterfaceOrientationPortraitUpsideDown</string>
-		<string>UIInterfaceOrientationLandscapeLeft</string>
-		<string>UIInterfaceOrientationLandscapeRight</string>
-	</array>
-</dict>
+  <dict>
+    <key>CADisableMinimumFrameDurationOnPhone</key>
+    <true/>
+    <key>CFBundleDevelopmentRegion</key>
+    <string>$(DEVELOPMENT_LANGUAGE)</string>
+    <key>CFBundleDisplayName</key>
+    <string>School Book</string>
+    <key>CFBundleExecutable</key>
+    <string>$(EXECUTABLE_NAME)</string>
+    <key>CFBundleIdentifier</key>
+    <string>$(PRODUCT_BUNDLE_IDENTIFIER)</string>
+    <key>CFBundleInfoDictionaryVersion</key>
+    <string>6.0</string>
+    <key>CFBundleName</key>
+    <string>office_book_app</string>
+    <key>CFBundlePackageType</key>
+    <string>APPL</string>
+    <key>CFBundleShortVersionString</key>
+    <string>$(FLUTTER_BUILD_NAME)</string>
+    <key>CFBundleSignature</key>
+    <string>????</string>
+    <key>CFBundleVersion</key>
+    <string>$(FLUTTER_BUILD_NUMBER)</string>
+    <key>FirebaseAppDelegateProxyEnabled</key>
+    <false/>
+    <key>LSRequiresIPhoneOS</key>
+    <true/>
+    <key>NSAppTransportSecurity</key>
+    <dict>
+      <key>NSAllowsArbitraryLoads</key>
+      <true/>
+    </dict>
+    <key>NSCameraUsageDescription</key>
+    <string>This app needs access to your camera to capture a photo for your profile picture. For example, you can use the camera to take a photo to personalize your account and make your profile unique.</string>
+    <key>NSDocumentsFolderUsageDescription</key>
+    <string>This app needs access to your documents folder to save and retrieve important files such as attendance records, task-related reports, and exported data. For example, you can download detailed attendance reports and task updates to your device.</string>
+    <key>NSFaceIDUsageDescription</key>
+    <string>This app uses Face ID for secure authentication to ensure only you can log in to your account. For example, you can use Face ID to quickly and securely access your account instead of entering your password.</string>
+    <key>NSLocationAlwaysUsageDescription</key>
+    <string>We need continuous access to your location to ensure attendance accuracy and to track work-related activities, such as confirming your location for outdoor tasks.</string>
+    <key>NSLocationWhenInUseUsageDescription</key>
+    <string>This app uses your location to verify your attendance at the workplace by confirming your presence at a specific location. For example, your live location is checked to ensure you are at the office when marking your attendance.</string>
+    <key>NSPhotoLibraryUsageDescription</key>
+    <string>This app requires access to your photo library to upload a profile picture. For example, you can select a photo from your gallery to update your profile photo and personalize your account.</string>
+    <key>NSPushNotificationsUsageDescription</key>
+    <string>This app uses push notifications to keep you informed about important updates such as attendance confirmations, leave approvals, task reminders, and visitor updates. For example, you'll receive notifications when your attendance is successfully marked, a leave request is approved, or a task update is available.</string>
+    <key>UIApplicationSupportsIndirectInputEvents</key>
+    <true/>
+    <key>UIBackgroundModes</key>
+    <array>
+      <string>fetch</string>
+      <string>remote-notification</string>
+    </array>
+    <key>UILaunchStoryboardName</key>
+    <string>LaunchScreen</string>
+    <key>UIMainStoryboardFile</key>
+    <string>Main</string>
+    <key>UISupportedInterfaceOrientations</key>
+    <array>
+      <string>UIInterfaceOrientationPortrait</string>
+      <string>UIInterfaceOrientationLandscapeLeft</string>
+      <string>UIInterfaceOrientationLandscapeRight</string>
+    </array>
+    <key>UISupportedInterfaceOrientations~ipad</key>
+    <array>
+      <string>UIInterfaceOrientationPortrait</string>
+      <string>UIInterfaceOrientationPortraitUpsideDown</string>
+      <string>UIInterfaceOrientationLandscapeLeft</string>
+      <string>UIInterfaceOrientationLandscapeRight</string>
+    </array>
+  </dict>
 </plist>

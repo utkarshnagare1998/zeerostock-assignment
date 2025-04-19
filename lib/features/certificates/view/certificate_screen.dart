@@ -35,18 +35,12 @@ class CertificateScreen extends StatelessWidget {
           padding: const EdgeInsets.all(20.0),
           child: Column(
             children: [
-              20.height,
               HcNormalAppbarWidget(title: 'Certificate Request'),
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text(
-                    'Issued Certificates',
-                    style: AppTextStyle.smallNormalText.copyWith(
-                      fontWeight: FontWeight.bold,
-                      color: AppColors.white,
-                      fontSize: 20,
-                    ),
+                  const Text(
+                    '',
                   ),
                   GetBuilder<CertificatesController>(
                     id: controller.requestButtonKey,
@@ -195,6 +189,4 @@ class CertificateScreen extends StatelessWidget {
       ]),
     );
   }
-
-
 }
