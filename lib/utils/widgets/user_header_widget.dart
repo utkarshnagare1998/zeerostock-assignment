@@ -104,23 +104,29 @@ class UserHeaderWidget extends StatelessWidget {
           Positioned(
             right: 0,
             top: 0,
-            child: Container(
-              decoration: const BoxDecoration(
-                color: Colors.red,
-                shape: BoxShape.circle,
-              ),
-              constraints: const BoxConstraints(
-                minWidth: 16,
-                minHeight: 16,
-              ),
-              child: Text(
-                count > 99 ? '99+' : count.toString(),
-                style: AppTextStyle.mediumNormalText.copyWith(
-                  color: Colors.white,
-                  fontSize: 11,
-                  fontWeight: FontWeight.bold,
+            child: InkWell(
+              onTap: () {
+                LocalStorageKeyStrings.appNavKey.currentContext
+                    ?.push(AppRouter.notificationScreen);
+              },
+              child: Container(
+                decoration: const BoxDecoration(
+                  color: Colors.red,
+                  shape: BoxShape.circle,
                 ),
-                textAlign: TextAlign.center,
+                constraints: const BoxConstraints(
+                  minWidth: 16,
+                  minHeight: 16,
+                ),
+                child: Text(
+                  count > 99 ? '99+' : count.toString(),
+                  style: AppTextStyle.mediumNormalText.copyWith(
+                    color: Colors.white,
+                    fontSize: 11,
+                    fontWeight: FontWeight.bold,
+                  ),
+                  textAlign: TextAlign.center,
+                ),
               ),
             ),
           ),
@@ -128,33 +134,32 @@ class UserHeaderWidget extends StatelessWidget {
     );
   }
 
-
   /// Creates a circular profile image
-Widget _buildProfileImage() {
-  String? profileImageUrl = GetStorage().read(LocalStorageKeyStrings.profileImage);
+  Widget _buildProfileImage() {
+    String? profileImageUrl =
+        GetStorage().read(LocalStorageKeyStrings.profileImage);
 
-  return InkWell(
-    onTap: () {
-      LocalStorageKeyStrings.appNavKey.currentContext
-          ?.push(AppRouter.profileScreen);
-    },
-    child: Container(
-      height: 28,
-      width: 28,
-      decoration: BoxDecoration(
-        shape: BoxShape.circle,
+    return InkWell(
+      onTap: () {
+        LocalStorageKeyStrings.appNavKey.currentContext
+            ?.push(AppRouter.profileScreen);
+      },
+      child: Container(
+        height: 28,
+        width: 28,
+        decoration: const BoxDecoration(
+          shape: BoxShape.circle,
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: profileImageUrl != null && profileImageUrl.isNotEmpty
+            ? (profileImageUrl.startsWith('http')
+                ? Image.network(profileImageUrl, fit: BoxFit.cover)
+                : Image.file(File(profileImageUrl), fit: BoxFit.cover))
+            : Image.network(
+                "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSAzBE_P3rPclK8gJnC-y1Mq7kNOvyL8yUHlg&s",
+                fit: BoxFit.cover,
+              ),
       ),
-      clipBehavior: Clip.antiAlias,
-      child: profileImageUrl != null && profileImageUrl.isNotEmpty
-          ? (profileImageUrl.startsWith('http') 
-              ? Image.network(profileImageUrl, fit: BoxFit.cover)
-              : Image.file(File(profileImageUrl), fit: BoxFit.cover))
-          : Image.network(
-              "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSAzBE_P3rPclK8gJnC-y1Mq7kNOvyL8yUHlg&s",
-              fit: BoxFit.cover,
-            ),
-    ),
-  );
-}
-
+    );
+  }
 }
