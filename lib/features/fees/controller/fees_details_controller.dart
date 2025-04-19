@@ -115,7 +115,8 @@ class FeesDetailsController extends GetxController {
   Future getFeesDetailsFromApi() async {
     try {
       String? clientId = GetStorage().read(LocalStorageKeyStrings.clientId.toString());
-      Map<String, dynamic> data = {"client_id": clientId, "addmission_id": "9567a95b-3e9a-4805-ae8f-ff8b0555a14b"};
+      String? userId = GetStorage().read(LocalStorageKeyStrings.loggedInUserId.toString());
+      Map<String, dynamic> data = {"client_id": clientId, "addmission_id": userId};
       _feesDetailsModelResponse = await feesRepo.getFeesDetails(data: data);
       return _feesDetailsModelResponse;
     } catch (e) {

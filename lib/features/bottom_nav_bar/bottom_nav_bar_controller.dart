@@ -33,8 +33,10 @@ class BottomNavBarController extends GetxController {
       case 3:
         LocalStorageKeyStrings.appNavKey.currentContext
             ?.go(AppRouter.visitorScreen);
-
       case 4:
+        LocalStorageKeyStrings.appNavKey.currentContext
+            ?.go(AppRouter.certificateScreen);
+      case 5:
         LocalStorageKeyStrings.appNavKey.currentContext
             ?.go(AppRouter.feesDetailsScreen);
 
