@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:office_book_app/utils/extension/sized_box_extension.dart';
+import 'package:office_book_app/utils/widgets/data_not_found/data_not_found_button_widget.dart';
 
 import '../../../utils/constants/app_colors.dart';
 import '../../../utils/constants/app_images.dart';
@@ -73,20 +74,16 @@ class CertificateScreen extends StatelessWidget {
                           builder: (_) {
                             if (controller.isLoading) {
                               return const Center(
-                                child: CircularProgressIndicator(),
+                                child: CircularProgressIndicator(color: AppColors.parentBgColor,),
                               );
                             }
                             
                             // Check if there are certificates
                             final certificates = controller.certificateResponse?.certificates;
                             if (certificates == null || certificates.isEmpty) {
-                              return Center(
-                                child: Text(
-                                  'No certificates found',
-                                  style: AppTextStyle.smallNormalText.copyWith(
-                                    color: AppColors.white,
-                                  ),
-                                ),
+                              return DataNotFoundButtonWidget(
+                                title:"No certificates found" ,
+                                buttonActive: false,
                               );
                             }
                             
@@ -209,7 +206,7 @@ class CertificateScreen extends StatelessWidget {
                                               ],
                                             ),
                                           ),
-                                        const SizedBox(height: 12),
+                                        12.height,
                                         if (certificate.approved == true)
                                           Row(
                                             mainAxisAlignment:

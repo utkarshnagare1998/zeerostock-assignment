@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:office_book_app/utils/extension/sized_box_extension.dart';
 import 'package:office_book_app/utils/navigation/route_manager.dart';
+import 'package:office_book_app/utils/widgets/data_not_found/data_not_found_button_widget.dart';
 import '../../../utils/constants/app_colors.dart';
 import '../../../utils/constants/app_images.dart';
 import '../../../utils/constants/app_strings.dart';
@@ -54,12 +55,15 @@ class FeesDetailsScreen extends StatelessWidget {
                         builder: (controller) {
                           return _buildSummaryCard(controller);
                         }),
-                    Text(
-                      AppStrings.allFeesText,
-                      style: AppTextStyle.largeHeader.copyWith(
-                        fontSize: 16,
-                        color: AppColors.white,
-                        fontWeight: FontWeight.w600,
+                    Padding(
+                      padding: const EdgeInsets.all(8.0),
+                      child: Text(
+                        AppStrings.allFeesText,
+                        style: AppTextStyle.largeHeader.copyWith(
+                          fontSize: 16,
+                          color: AppColors.white,
+                          fontWeight: FontWeight.w600,
+                        ),
                       ),
                     ),
                     10.height,
@@ -83,15 +87,11 @@ class FeesDetailsScreen extends StatelessWidget {
 
                           if (controller.feesTemplates.isEmpty) {
                             return Center(
-                              child: Padding(
-                                padding: const EdgeInsets.only(top: 50.0),
-                                child: Text(
-                                  "No fees information available",
-                                  style: AppTextStyle.mediumNormalText.copyWith(
-                                    color: AppColors.white,
-                                  ),
-                                ),
-                              ),
+                              child: 
+                               DataNotFoundButtonWidget(
+                                title: "No fees information available",
+                                buttonActive: false,
+                              )
                             );
                           }
 

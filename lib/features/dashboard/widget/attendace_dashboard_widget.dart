@@ -80,6 +80,7 @@ class AttendaceDashboardWidget extends StatelessWidget {
         // ),
         SingleChildScrollView(
           scrollDirection: Axis.horizontal,
+          physics: BouncingScrollPhysics(),
           child: GetBuilder<CalendarController>(
               id: calendarController.calendarWidgetKey,
               builder: (controller) {
