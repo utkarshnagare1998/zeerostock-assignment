@@ -75,7 +75,7 @@ class ProfileScreen extends StatelessWidget {
               ),
             ),
             bodyWidget: profileData == null
-                ? const DataNotFoundButtonWidget()
+                ? const SingleChildScrollView(child: const DataNotFoundButtonWidget())
                 : Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -144,8 +144,7 @@ class ProfileScreen extends StatelessWidget {
                                                 (profileData.customFields
                                                         as List)
                                                     .isNotEmpty
-                                            ? ( 
-                                                "N/A")
+                                            ? ("N/A")
                                             : "N/A"),
                                 empIdvalue:
                                     profileData.officialInformation != null &&

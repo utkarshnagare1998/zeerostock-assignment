@@ -95,9 +95,11 @@ class VisitorScreen extends StatelessWidget {
                           // Show empty state if no visitors
                           if (controller.visitors.isEmpty)
                             const Expanded(
-                                child: DataNotFoundButtonWidget(
-                              title: "No visitors found",
-                              buttonActive: false,
+                                child: SingleChildScrollView(
+                              child: DataNotFoundButtonWidget(
+                                title: "No visitors found",
+                                buttonActive: false,
+                              ),
                             ))
                           else
                             Expanded(

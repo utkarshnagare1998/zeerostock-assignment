@@ -2,7 +2,9 @@ import 'package:dropdown_search/dropdown_search.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:office_book_app/utils/constants/app_colors.dart';
+import 'package:office_book_app/utils/constants/local_storage_key_strings.dart';
 import 'package:office_book_app/utils/themes/app_text_style.dart';
+import 'package:go_router/go_router.dart';
 
 import '../controller/leave_controller.dart';
 
@@ -58,17 +60,33 @@ class MultipleSelectLeaveUserWidget extends StatelessWidget {
             child: DropdownSearch<String>.multiSelection(
               items: (filter, loadProps) => items,
               selectedItems: controller.getSelectedItems(id),
-              onChanged: (List<String> selected) {
-                onChanged(selected);
-                controller.updateSelectedItems(id, selected);
-                final error = validator?.call(selected);
-                if (error != null && error.isNotEmpty) {
-                  controller.setError(id, error);
-                } else {
-                  controller.clearError(id);
-                }
-              },
               popupProps: PopupPropsMultiSelection.menu(
+                validationBuilder: (context, items) {
+                  return Align(
+                    alignment: Alignment.centerRight,
+                    child: ElevatedButton(
+                      style: ElevatedButton.styleFrom(
+                          backgroundColor: AppColors.parentBgColor),
+                      onPressed: () {
+                        final selected = controller.getSelectedItems(id);
+                        onChanged(selected);
+                        controller.updateSelectedItems(id, selected);
+                        final error = validator?.call(selected);
+                        if (error != null && error.isNotEmpty) {
+                          controller.setError(id, error);
+                        } else {
+                          controller.clearError(id);
+                        }
+                        LocalStorageKeyStrings.appNavKey.currentContext?.pop();
+                      },
+                      child: Text(
+                        "Ok",
+                        style: AppTextStyle.smallHeader
+                            .copyWith(color: AppColors.whiteColor),
+                      ),
+                    ),
+                  );
+                },
                 showSearchBox: true,
                 searchFieldProps: TextFieldProps(
                   style: AppTextStyle.mediumNormalText.copyWith(
