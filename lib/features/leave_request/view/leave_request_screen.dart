@@ -66,8 +66,7 @@ class LeaveRequest extends StatelessWidget {
 
                     if (leaveRequests == null || leaveRequests.isEmpty) {
                       return const Expanded(
-                        child: SingleChildScrollView(
-                            child: DataNotFoundButtonWidget()),
+                        child: DataNotFoundButtonWidget(),
                       );
                     }
 
@@ -79,12 +78,10 @@ class LeaveRequest extends StatelessWidget {
                         itemBuilder: (context, index) {
                           final request = leaveRequests[index];
                           final fromDate = request.dateFrom != null
-                              ? DateTimeConversion.formatShiftRangeDate(
-                                  request.dateFrom.toString())
+                              ? DateTimeConversion.formatShiftRangeDate(request.dateFrom.toString())
                               : "N/A";
                           final toDate = request.dateTo != null
-                              ? DateTimeConversion.formatShiftRangeDate(
-                                  request.dateTo.toString())
+                              ? DateTimeConversion.formatShiftRangeDate(request.dateTo.toString())
                               : "N/A";
 
                           final String fullName = [
@@ -100,8 +97,7 @@ class LeaveRequest extends StatelessWidget {
                               request.status?.toLowerCase() == "pending";
 
                           return LeaveRequestContainerWidget(
-                            firstname:
-                                request.user?.firstName ?? "Unknown User",
+                            firstname:  request.user?.firstName ?? "Unknown User",
                             lastname: request.user?.lastName ?? "Unknown User",
                             leaveType: request.status ?? "Unknown Leave Type",
                             fromDate: fromDate,

@@ -44,11 +44,11 @@ class ScannerScreen extends StatelessWidget {
                 Expanded(
                   child: SingleChildScrollView(
                     child: Padding(
-                      padding: const EdgeInsets.only(top: 15),
+                      padding: const EdgeInsets.only(top: 20),
                       child: Column(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          25.height,
+                          30.height,
                           GetBuilder<ScannerController>(
                             id: ScannerController.cameraViewId,
                             builder: (controller) {
@@ -64,7 +64,7 @@ class ScannerScreen extends StatelessWidget {
                               );
                             },
                           ),
-                          30.height,
+                          40.height,
                           LayoutBuilder(
                             builder: (context, constraints) {
                               double size = (constraints.maxWidth * 0.8)

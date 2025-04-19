@@ -158,9 +158,7 @@ class CustomAttendanceLogWidget extends StatelessWidget {
         10.height,
         10.height,
         historyLogs.where((log) => log.status != "absent").toList().isEmpty
-            ? const DataNotFoundButtonWidget(
-                buttonActive: false,
-              )
+            ? const DataNotFoundButtonWidget(buttonActive: false,)
             : Column(
                 children: historyLogs
                     .where((log) => log.status != "absent")
