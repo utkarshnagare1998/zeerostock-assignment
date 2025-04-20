@@ -1,5 +1,3 @@
-import 'dart:io';
-
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:office_book_app/features/scanner/controller/scanner_controller.dart';
@@ -13,12 +11,13 @@ import '../../../utils/widgets/backgourn_image_widget.dart';
 import '../../../utils/widgets/header_widget.dart';
 
 class ScannerDataShowScreen extends StatelessWidget {
-  final String? imagePath;
+  final Map<String, dynamic>? imageData;
 
-  const ScannerDataShowScreen({super.key, this.imagePath});
+  const ScannerDataShowScreen({super.key, this.imageData});
 
   @override
   Widget build(BuildContext context) {
+    final String? imageUrl = imageData?['imageUrl'];
     final ScannerController scannerController = Get.find<ScannerController>();
     scannerController.backScreenFunction();
 
@@ -40,27 +39,52 @@ class ScannerDataShowScreen extends StatelessWidget {
                 // **Scrollable Content**
                 Expanded(
                   child: SingleChildScrollView(
-                    // padding: const EdgeInsets.all(20.0),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.center,
                       children: [
-                        40.height,
-                        LayoutBuilder(
-                          builder: (context, constraints) {
-                            double size = constraints.maxWidth * 0.4;
-                            return SizedBox(
-                              width: size,
-                              height: size,
-                              child: ClipRRect(
-                                borderRadius: BorderRadius.circular(20),
-                                child: Image.file(
-                                  File(imagePath.toString()),
-                                  fit: BoxFit.cover,
+                        40.height,                        
+                        if (imageUrl != null && imageUrl.isNotEmpty) ...[
+                          20.height,
+                            LayoutBuilder(
+                            builder: (context, constraints) {
+                              double size = constraints.maxWidth * 0.4;
+                              return SizedBox(
+                                width: size,
+                                height: size,
+                                child: ClipRRect(
+                                  borderRadius: BorderRadius.circular(20),
+                                  child: Image.network(
+                                    imageUrl,
+                                    fit: BoxFit.cover,
+                                    loadingBuilder: (context, child, loadingProgress) {
+                                      if (loadingProgress == null) return child;
+                                      return Center(
+                                        child: CircularProgressIndicator(
+                                          value: loadingProgress.expectedTotalBytes != null
+                                              ? loadingProgress.cumulativeBytesLoaded / 
+                                                loadingProgress.expectedTotalBytes!
+                                              : null,
+                                          color: Colors.white,
+                                        ),
+                                      );
+                                    },
+                                    errorBuilder: (context, error, stackTrace) {
+                                      return Container(
+                                        color: Colors.grey,
+                                        child: const Center(
+                                          child: Text(
+                                            'Error loading network image',
+                                            style: TextStyle(color: Colors.white),
+                                          ),
+                                        ),
+                                      );
+                                    },
+                                  ),
                                 ),
-                              ),
-                            );
-                          },
-                        ),
+                              );
+                            },
+                          ),
+                        ],
                         20.height,
                         Text(
                           "SEEMA PUROHIT",
@@ -118,13 +142,6 @@ class ScannerDataShowScreen extends StatelessWidget {
                     ),
                   ),
                 ),
-                // // **Fixed Footer**
-                // Padding(
-                //   padding: const EdgeInsets.only(8.0),
-                //   child: const BottomNavBarStatic(
-                //     titleText: "Scanner data screen ...",
-                //   ),
-                // ),
               ],
             ),
           ),

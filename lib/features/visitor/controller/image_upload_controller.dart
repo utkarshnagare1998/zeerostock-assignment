@@ -84,7 +84,7 @@ class ImageUploadController extends GetxController {
       final filePath = pickedFile.path;
       final bytes = await pickedFile.readAsBytes();
       final mimeType = lookupMimeType(filePath) ?? 'image/jpeg';
-      await _getImageUrl(
+      await getImageUrl(
         imageName: filePath.split('/').last,
         imageType: mimeType,
         bytes: bytes,
@@ -96,7 +96,7 @@ class ImageUploadController extends GetxController {
   }
 
   // Method to request a signed URL for the image upload
-  Future<void> _getImageUrl({
+  Future<void> getImageUrl({
     required String imageName,
     required String imageType,
     required Uint8List bytes,

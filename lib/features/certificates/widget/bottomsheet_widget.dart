@@ -12,7 +12,15 @@ class BottomsheetWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final CertificatesController controller =Get.find<CertificatesController>();
+    final CertificatesController controller = Get.find<CertificatesController>();
+    
+    // Call the API to get requested certificates when the widget is built
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (controller.getRequestCertificateResponse == null) {
+        controller.getAllRequestCertificates();
+      }
+    });
+    
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 16.0),
@@ -42,79 +50,115 @@ class BottomsheetWidget extends StatelessWidget {
             ],
           ),
           20.height,
+          
+          // Build UI based on API response
           GetBuilder<CertificatesController>(
-            id: controller.requestButtonKey,
+            id: controller.requestCertificatesListKey,
             builder: (_) {
-              bool areAllSelected = controller.availableCertificates.length ==
-                  controller.selectedCertificates.length;
-              return SizedBox(
-                width: double.infinity,
-                child: CheckboxListTile(
-                  contentPadding: EdgeInsets.zero,
-                  title: Text(
-                    'Select All',
-                    style: AppTextStyle.smallNormalText.copyWith(
-                        color: AppColors.white,
-                        fontWeight: FontWeight.bold,
-                        fontSize: 14),
+              if (controller.requestCertificateLoading) {
+                return const Center(
+                  child: CircularProgressIndicator(color: AppColors.white),
+                );
+              }
+              
+              if (controller.getRequestCertificateResponse == null ||
+                  controller.getRequestCertificateResponse!.certificates == null ||
+                  controller.getRequestCertificateResponse!.certificates!.isEmpty) {
+                return Center(
+                  child: Text(
+                    'No certificates available',
+                    style: AppTextStyle.smallNormalText.copyWith(color: AppColors.white),
                   ),
-                  value: areAllSelected,
-                  activeColor: Colors.green,
-                  checkColor: Colors.white,
-                  onChanged: (_) {
-                    if (areAllSelected) {
-                      controller.selectedCertificates.clear();
-                    } else {
-                      controller.selectedCertificates.clear();
-                      controller.selectedCertificates
-                          .addAll(controller.availableCertificates);
-                    }
-                    controller.update([controller.requestButtonKey]);
-                  },
-                ),
+                );
+              }
+              
+              // Select All Checkbox
+              bool areAllSelected = controller.getRequestCertificateResponse!.certificates!.length ==
+                  controller.selectedCertificates.length;
+                  
+              return Column(
+                children: [
+                  SizedBox(
+                    width: double.infinity,
+                    child: CheckboxListTile(
+                      contentPadding: EdgeInsets.zero,
+                      title: Text(
+                        'Select All',
+                        style: AppTextStyle.smallNormalText.copyWith(
+                            color: AppColors.white,
+                            fontWeight: FontWeight.bold,
+                            fontSize: 14),
+                      ),
+                      value: areAllSelected,
+                      activeColor: Colors.green,
+                      checkColor: Colors.white,
+                      onChanged: (_) {
+                        if (areAllSelected) {
+                          controller.selectedCertificates.clear();
+                        } else {
+                          controller.selectedCertificates.clear();
+                          
+                          // Convert API data to CertificateToRequest objects and add to selection
+                          for (var cert in controller.getRequestCertificateResponse!.certificates!) {
+                            controller.selectedCertificates.add(
+                              CertificateToRequest(
+                                id: cert.id ?? '',
+                                name: cert.certificateName ?? 'Unknown',
+                              ),
+                            );
+                          }
+                        }
+                        controller.update([controller.requestButtonKey]);
+                      },
+                    ),
+                  ),
+                  const Divider(color: Colors.white24, height: 1),
+                  10.height,
+                  ListView.builder(
+                    padding: EdgeInsets.zero,
+                    shrinkWrap: true,
+                    physics: const NeverScrollableScrollPhysics(),
+                    itemCount: controller.getRequestCertificateResponse!.certificates!.length,
+                    itemBuilder: (context, index) {
+                      final certificate = controller.getRequestCertificateResponse!.certificates![index];
+                      final certId = certificate.id ?? '';
+                      final isSelected = controller.isCertificateSelected(certId);
+
+                      return Theme(
+                        data: Theme.of(context).copyWith(
+                          unselectedWidgetColor: Colors.green,
+                        ),
+                        child: CheckboxListTile(
+                          contentPadding: EdgeInsets.zero,
+                          title: Text(
+                            certificate.certificateName ?? 'Unknown',
+                            style: AppTextStyle.smallNormalText.copyWith(
+                                color: AppColors.white, fontSize: 14),
+                          ),
+                          value: isSelected,
+                          activeColor: Colors.green,
+                          checkColor: Colors.white,
+                          onChanged: (_) {
+                            final certToRequest = CertificateToRequest(
+                              id: certId,
+                              name: certificate.certificateName ?? 'Unknown',
+                            );
+                            controller.toggleCertificateSelection(certToRequest);
+                            
+                            // Print the id and name when selected
+                            if (!isSelected) {
+                              print('Selected Certificate - ID: ${certToRequest.id}, Name: ${certToRequest.name}');
+                            } else {
+                              print('Unselected Certificate - ID: ${certToRequest.id}, Name: ${certToRequest.name}');
+                            }
+                          },
+                        ),
+                      );
+                    },
+                  ),
+                ],
               );
             },
-          ),
-          const Divider(color: Colors.white24, height: 1),
-          10.height,
-          Flexible(
-            child: GetBuilder<CertificatesController>(
-              id: controller.requestButtonKey,
-              builder: (_) {
-                return ListView.builder(
-                  padding: EdgeInsets.zero,
-                  shrinkWrap: true,
-                  physics: const NeverScrollableScrollPhysics(),
-                  itemCount: controller.availableCertificates.length,
-                  itemBuilder: (context, index) {
-                    final certificate = controller.availableCertificates[index];
-                    final isSelected =
-                        controller.isCertificateSelected(certificate.id);
-
-                    return Theme(
-                      data: Theme.of(context).copyWith(
-                        unselectedWidgetColor: Colors
-                            .green, // This colors the unchecked checkbox border
-                      ),
-                      child: CheckboxListTile(
-                        contentPadding: EdgeInsets.zero,
-                        title: Text(
-                          certificate.name,
-                          style: AppTextStyle.smallNormalText
-                              .copyWith(color: AppColors.white, fontSize: 14),
-                        ),
-                        value: isSelected,
-                        activeColor: Colors.green,
-                        checkColor: Colors.white,
-                        onChanged: (_) {
-                          controller.toggleCertificateSelection(certificate);
-                        },
-                      ),
-                    );
-                  },
-                );
-              },
-            ),
           ),
           20.height,
           Row(
@@ -139,6 +183,7 @@ class BottomsheetWidget extends StatelessWidget {
           ),
           20.height,
         ],
-      ),);
+      ),
+    );
   }
 }

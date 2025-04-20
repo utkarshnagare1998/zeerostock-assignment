@@ -2,18 +2,21 @@ import 'dart:io';
 import 'package:camera/camera.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:office_book_app/utils/widgets/loader/show_loading_dialog.dart';
 import 'package:permission_handler/permission_handler.dart';
 
 import '../../../utils/constants/local_storage_key_strings.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../utils/navigation/route_manager.dart';
+import '../../visitor/controller/image_upload_controller.dart';
 
 class ScannerController extends GetxController {
-
   static const String textFieldFocusId = 'textFieldFocus';
-
-    final FocusNode textFieldFocus = FocusNode();
+  final FocusNode textFieldFocus = FocusNode();
+  
+  // Add ImageUploadController
+  final ImageUploadController imageUploadController = Get.put(ImageUploadController());
 
   void backScreenFunction() {
     Future.delayed(const Duration(seconds: 5), () {
@@ -154,20 +157,51 @@ class ScannerController extends GetxController {
       isCapturing = false;
       update([cameraViewId, captureButtonId]);
 
-      // Navigate or process the captured image
+      // Upload the captured image using ImageUploadController
       if (capturedImage != null) {
-        // Using the GoRouter from your original code
-        // In your ScannerController's takePicture method
-        LocalStorageKeyStrings.appNavKey.currentContext?.push(
-          AppRouter.scnnerDataShowScreen,
-          extra:
-              capturedImage!.path, // This is already passing the path as extra
-        );
+        await _uploadCapturedImage(capturedImage!);
       }
     } catch (e) {
       isCapturing = false;
       update([captureButtonId]);
       debugPrint('Error taking picture: $e');
+    }
+  }
+
+  // New method to upload the captured image
+  Future<void> _uploadCapturedImage(File imageFile) async {
+    showLoadingDialog();
+    try {
+      // Set the image file in ImageUploadController
+      imageUploadController.imageFile = imageFile;
+      imageUploadController.update(['profileImage']);
+      
+      // Get file metadata
+      final String imageName = imageFile.path.split('/').last;
+      final mimeType = 'image/jpeg'; // Default to JPEG or determine from file
+      final bytes = await imageFile.readAsBytes();
+      
+      // Process the image for upload (index 0 for profile image)
+      await imageUploadController.getImageUrl(
+        imageName: imageName,
+        imageType: mimeType,
+        bytes: bytes,
+        index: 0,
+      );
+      hideLoadingDialog();  
+      // After successful upload, navigate to the next screen with the URL
+      if (imageUploadController.uploadedImageUrl.isNotEmpty) {
+        // Using the GoRouter from your original code
+        LocalStorageKeyStrings.appNavKey.currentContext?.push(
+          AppRouter.scnnerDataShowScreen,
+          extra: {
+            'imagePath': capturedImage!.path,
+            'imageUrl': imageUploadController.uploadedImageUrl,
+          },
+        );
+      }
+    } catch (e) {
+      debugPrint('Error uploading image: $e');
     }
   }
 

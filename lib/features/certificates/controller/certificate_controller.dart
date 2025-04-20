@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
+import 'package:office_book_app/features/certificates/model/get_request_certificate_response_model.dart';
 import 'package:office_book_app/features/certificates/repo/certificate_repo.dart';
 import 'package:office_book_app/utils/networks/toast_services/toast_services.dart';
 import '../../../utils/constants/local_storage_key_strings.dart';
@@ -10,14 +11,19 @@ class CertificatesController extends GetxController {
   // Widget rebuild keys
   final String certificatesListKey = 'certificatesListKey';
   final String requestButtonKey = 'requestButtonKey';
-  final String getCertificateRequestWidgetKey = 'getCertificateRequestWidgetKey';
+  final String requestCertificatesListKey = 'requestCertificateWidgetKey';
+
+  final String getCertificateRequestWidgetKey =
+      'getCertificateRequestWidgetKey';
 
   // Loading state
   bool isLoading = true;
+  bool requestCertificateLoading = true;
 
   // API response
   GetApproveCertificateResponse? _certificateResponse;
-  GetApproveCertificateResponse? get certificateResponse => _certificateResponse;
+  GetApproveCertificateResponse? get certificateResponse =>
+      _certificateResponse;
 
   // Repository instance
   final CertificateRepo certificateRepo = CertificateRepo();
@@ -34,11 +40,13 @@ class CertificatesController extends GetxController {
     try {
       isLoading = true;
       update([certificatesListKey]);
-      
-      String? clientId = GetStorage().read(LocalStorageKeyStrings.clientId.toString()) ;      
+
+      String? clientId =
+          GetStorage().read(LocalStorageKeyStrings.clientId.toString());
       Map<String, dynamic> data = {"client_id": clientId};
-      _certificateResponse = await certificateRepo.GetApproveCertificate(data: data);
-      
+      _certificateResponse =
+          await certificateRepo.GetApproveCertificate(data: data);
+
       isLoading = false;
       update([certificatesListKey]);
     } catch (e) {
@@ -49,25 +57,12 @@ class CertificatesController extends GetxController {
     }
   }
 
-
-  // Available certificates to request (this remains hardcoded as in your example)
-  List<CertificateToRequest> availableCertificates = [
-    CertificateToRequest(
-      id: '001',
-      name: 'Experience Certificate',
-    ),
-    CertificateToRequest(
-      id: '002',
-      name: 'Salary Certificate',
-    ),
-    CertificateToRequest(
-      id: '003',
-      name: 'Employment Certificate',
-    ),
-  ];
+  // Available certificates to request (this will be replaced by API data)
+  List<CertificateToRequest> availableCertificates = [];
 
   // Selected certificates for request
-  final List<CertificateToRequest> selectedCertificates = <CertificateToRequest>[];
+  final List<CertificateToRequest> selectedCertificates =
+      <CertificateToRequest>[];
 
   // Check if a certificate is selected
   bool isCertificateSelected(String id) {
@@ -78,9 +73,12 @@ class CertificatesController extends GetxController {
   void toggleCertificateSelection(CertificateToRequest certificate) {
     if (isCertificateSelected(certificate.id)) {
       selectedCertificates.removeWhere((cert) => cert.id == certificate.id);
+      print('Unselected Certificate - ID: ${certificate.id}, Name: ${certificate.name}');
     } else {
       selectedCertificates.add(certificate);
+      print('Selected Certificate - ID: ${certificate.id}, Name: ${certificate.name}');
     }
+    
     update([requestButtonKey]);
   }
 
@@ -90,11 +88,17 @@ class CertificatesController extends GetxController {
 
     final certificateNames =
         selectedCertificates.map((cert) => cert.name).join(', ');
-    
+        
+    // Print all selected certificates before submission
+    print('Submitting certificates:');
+    for (var cert in selectedCertificates) {
+      print('ID: ${cert.id}, Name: ${cert.name}');
+    }
+
     // Here you would typically make an API call to submit the request
     // For now, simulate with a delay
     await Future.delayed(const Duration(milliseconds: 300));
-    
+
     Navigator.pop(context);
     ToastServices.success(
       'Certificates Requested',
@@ -103,7 +107,7 @@ class CertificatesController extends GetxController {
 
     selectedCertificates.clear();
     update([requestButtonKey]);
-    
+
     // Refresh the list after submitting a request
     await getAllCertificates();
   }
@@ -115,6 +119,46 @@ class CertificatesController extends GetxController {
       'Download Started',
       'Your certificate is being downloaded.',
     );
+  }
+
+  GetRequestCertificateResponse? _getRequestCertificateResponse;
+  GetRequestCertificateResponse? get getRequestCertificateResponse =>
+      _getRequestCertificateResponse;
+      
+  // Get all request certificates from API
+  Future<void> getAllRequestCertificates() async {
+    try {
+      requestCertificateLoading = true;
+      update([requestCertificatesListKey]);
+
+      String? clientId =
+          GetStorage().read(LocalStorageKeyStrings.clientId.toString());
+      Map<String, dynamic> data = {"client_id": clientId};
+      _getRequestCertificateResponse =
+          await certificateRepo.GetRequestCertificate(data: data);
+          
+      // Update the available certificates list based on API response
+      if (_getRequestCertificateResponse != null && 
+          _getRequestCertificateResponse!.certificates != null) {
+        
+        availableCertificates = _getRequestCertificateResponse!.certificates!
+            .map((cert) => CertificateToRequest(
+                  id: cert.id ?? '',
+                  name: cert.certificateName ?? 'Unknown',
+                ))
+            .toList();
+      }
+
+      requestCertificateLoading = false;
+      update([requestCertificatesListKey]);
+      update([requestButtonKey]); // Update the button state as well
+    } catch (e) {
+      print('Error fetching request certificates: $e');
+      requestCertificateLoading = false;
+      update([requestCertificatesListKey]);
+      ToastServices.error(
+          "Error", "Something went wrong. Please try again later!");
+    }
   }
 }
 
