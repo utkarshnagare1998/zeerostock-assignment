@@ -1,6 +1,7 @@
 import 'dart:io';
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
+import 'package:flutter/material.dart';
 import 'package:get_storage/get_storage.dart';
 import '../constants/local_storage_key_strings.dart';
 import '../dependency_locator.dart';
@@ -87,41 +88,99 @@ class NetworkService {
     return null;
   }
 
-  Future<dynamic> postFileRequest(
-    String url, {
-    String? baseUrl,
-    required String filePath,
-    Function(double progress)? onProgress,
-    Map<String, dynamic>? extraBody,
-  }) async {
+ // Updated postFileRequest method with proper headers
+Future<dynamic> postFileRequest(
+  String url, {
+  String? baseUrl,
+  required String filePath,
+  Function(double progress)? onProgress,
+  Map<String, dynamic>? extraBody,
+}) async {
+  try {
     _dio.interceptors.addAll(
       {Logging(_dio), appInterceptor},
     );
+    
     final file = File(filePath);
     if (!file.existsSync()) {
       throw Exception("File does not exist");
     }
+    
     final formData = FormData.fromMap({
       'file': await MultipartFile.fromFile(filePath, filename: file.uri.pathSegments.last),
     });
+    
     if (extraBody != null) {
       formData.fields.addAll(
         extraBody.entries.map((entry) => MapEntry(entry.key, entry.value.toString())),
       );
     }
-    Uri endpoint = Uri.https(
-      baseUrl ?? _baseUrl,
-      url,
+    
+    // Get authorization token
+    String accessToken = GetStorage().read(LocalStorageKeyStrings.accessToken) ?? '';
+    String authHeader = accessToken.isNotEmpty ? 'Bearer $accessToken' : '';
+    
+    // Important: Create Dio options with the exact headers from the curl command
+    final options = Options(
+      headers: {
+        'user-agent': 'dio',
+        'accept-encoding': 'gzip',
+        HttpHeaders.contentTypeHeader: 'multipart/form-data',
+        if (authHeader.isNotEmpty) HttpHeaders.authorizationHeader: authHeader,
+        'host': baseUrl ?? _baseUrl,
+      },
     );
-
-    Response response = await _dio.postUri(endpoint, data: formData);
-
-    if (response.data?.isNotEmpty ?? false) {
+    
+    // Create URL with proper HTTP protocol - no trailing slash
+    final String fullUrl = 'http://${baseUrl ?? _baseUrl}/$url';
+    
+    // Log request for debugging
+    debugPrint('Making file POST request to: $fullUrl');
+    debugPrint('Headers: ${options.headers}');
+    
+    // Make the request
+    Response response = await _dio.post(
+      fullUrl,
+      data: formData,
+      options: options,
+      onSendProgress: onProgress != null
+          ? (sent, total) {
+              if (total != -1) {
+                onProgress(sent / total);
+              }
+            }
+          : null,
+    );
+    
+    debugPrint('Response status code: ${response.statusCode}');
+    
+    if (response.data != null) {
       return response.data;
     }
-
+    
     return null;
+  } on DioException catch (e) {
+    debugPrint('DioError in file upload: ${e.message}');
+    debugPrint('DioError details: ${e.toString()}');
+    debugPrint('Status code: ${e.response?.statusCode}');
+    
+    // Return error response if available
+    if (e.response?.data != null) {
+      return e.response?.data;
+    }
+    
+    // Return structured error information
+    return {
+      'error': e.message ?? 'Network error occurred',
+      'statusCode': e.response?.statusCode,
+    };
+  } catch (e) {
+    debugPrint('Error in file upload: $e');
+    return {
+      'error': e.toString(),
+    };
   }
+}
 
   Future<dynamic> putRequest(
     String url, {

@@ -1,5 +1,6 @@
 import 'dart:io';
 import 'package:flutter/material.dart';
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:office_book_app/utils/extension/sized_box_extension.dart';
 import '../constants/app_colors.dart';
 
@@ -35,19 +36,13 @@ class BackgroundProfileWidget extends StatelessWidget {
         Container(
           height: MediaQuery.sizeOf(context).height * 0.4,
           decoration: BoxDecoration(
-            image: DecorationImage(
-              image: _getBackgroundImage(),
-              fit: BoxFit.cover,
-              colorFilter: ColorFilter.mode(
-                Colors.black.withOpacity(0.2),
-                BlendMode.darken,
-              ),
-            ),
             borderRadius: const BorderRadius.only(
               bottomLeft: Radius.circular(24.0),
               bottomRight: Radius.circular(24.0),
             ),
+            color: AppColors.backgroundColor, 
           ),
+          child: _buildBackgroundImage(),
         ),
         Column(
           children: [
@@ -85,24 +80,94 @@ class BackgroundProfileWidget extends StatelessWidget {
     );
   }
 
-  ImageProvider _getBackgroundImage() {
+  Widget _buildBackgroundImage() {
     try {
       if (backgroundImageUrl != null && backgroundImageUrl!.isNotEmpty && backgroundImageUrl != "null") {
         if (backgroundImageUrl!.startsWith("http")) {
-          return NetworkImage(backgroundImageUrl!);
+          return CachedNetworkImage(
+            imageUrl: backgroundImageUrl!,
+            fit: BoxFit.cover,
+            placeholder: (context, url) => _buildLoadingIndicator(),
+            errorWidget: (context, url, error) => _buildNetworkImage(defaultNetworkImage),
+            imageBuilder: (context, imageProvider) => Container(
+              decoration: BoxDecoration(
+                borderRadius: const BorderRadius.only(
+                  bottomLeft: Radius.circular(24.0),
+                  bottomRight: Radius.circular(24.0),
+                ),
+                image: DecorationImage(
+                  image: imageProvider,
+                  fit: BoxFit.cover,
+                  colorFilter: ColorFilter.mode(
+                    Colors.black.withOpacity(0.2),
+                    BlendMode.darken,
+                  ),
+                ),
+              ),
+            ),
+          );
         } else {
-          // Check if file exists before using it
           File imageFile = File(backgroundImageUrl!);
           if (imageFile.existsSync()) {
-            return FileImage(imageFile);
+            return Container(
+              decoration: BoxDecoration(
+                borderRadius: const BorderRadius.only(
+                  bottomLeft: Radius.circular(24.0),
+                  bottomRight: Radius.circular(24.0),
+                ),
+                image: DecorationImage(
+                  image: FileImage(imageFile),
+                  fit: BoxFit.cover,
+                  colorFilter: ColorFilter.mode(
+                    Colors.black.withOpacity(0.2),
+                    BlendMode.darken,
+                  ),
+                ),
+              ),
+            );
           }
         }
       }
-      // Return default NETWORK image if URL is invalid or file doesn't exist
-      return NetworkImage(defaultNetworkImage);
+
+      return _buildNetworkImage(defaultNetworkImage);
     } catch (e) {
-      // Fallback to default network image in case of any error
-      return NetworkImage(defaultNetworkImage);
+      return _buildNetworkImage(defaultNetworkImage);
     }
+  }
+
+  Widget _buildNetworkImage(String imageUrl) {
+    return CachedNetworkImage(
+      imageUrl: imageUrl,
+      fit: BoxFit.cover,
+      placeholder: (context, url) => _buildLoadingIndicator(),
+      errorWidget: (context, url, error) => const Center(
+        child: Icon(Icons.error, color: Colors.red, size: 48),
+      ),
+      imageBuilder: (context, imageProvider) => Container(
+        decoration: BoxDecoration(
+          borderRadius: const BorderRadius.only(
+            bottomLeft: Radius.circular(24.0),
+            bottomRight: Radius.circular(24.0),
+          ),
+          image: DecorationImage(
+            image: imageProvider,
+            fit: BoxFit.cover,
+            colorFilter: ColorFilter.mode(
+              Colors.black.withOpacity(0.2),
+              BlendMode.darken,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildLoadingIndicator() {
+    return const Center(
+      child: CircularProgressIndicator(
+        color: AppColors.parentBgColor,
+        strokeWidth: 3,
+      ),
+    );
   }
 }
