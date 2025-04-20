@@ -36,4 +36,5 @@ class EndPoint {
   static const String getFeesDetailsUrl='/auth/api/fees-installment/getalldetails';
   static const String getFeesDetailsUrlComponents='/auth/api/fees-template/client/';
   static const String getApprovedCertificateUrl='/auth/api/certificate_requests/approved';
+  static const String getAllCertificatesUrl='/auth/api/certificate-master';
 }

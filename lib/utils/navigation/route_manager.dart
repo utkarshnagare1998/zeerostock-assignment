@@ -285,17 +285,16 @@ class AppRouter {
           return hcCustomTransitionPage(const VisitorScreen());
         },
       ),
-      GoRoute(
-        path: scnnerDataShowScreen,
-        pageBuilder: (context, state) {
-          // Get the image path from the extra parameter
-          final imagePath = state.extra as String?;
+     GoRoute(
+  path: scnnerDataShowScreen,
+  pageBuilder: (context, state) {
+    final Map<String, dynamic>? imageData = state.extra as Map<String, dynamic>?;
+    return hcCustomTransitionPage(
+      ScannerDataShowScreen(imageData: imageData),
+    );
+  },
+),
 
-          return hcCustomTransitionPage(
-            ScannerDataShowScreen(imagePath: imagePath),
-          );
-        },
-      ),
       GoRoute(
         path: scannerScreen,
         pageBuilder: (context, state) {
