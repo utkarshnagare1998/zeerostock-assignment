@@ -60,6 +60,8 @@ dependencies:
   mime: ^2.0.0
   cached_network_image: ^3.4.1
   location: ^7.0.1
+  open_file: ^3.5.10
+  flutter_file_downloader: ^2.1.0
 
 
 dev_dependencies:
