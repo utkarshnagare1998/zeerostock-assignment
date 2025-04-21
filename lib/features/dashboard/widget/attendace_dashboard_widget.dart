@@ -149,7 +149,7 @@ class AttendaceDashboardWidget extends StatelessWidget {
 
             Color statusColor;
             if (statusLabel == "Not In") {
-              statusColor = AppColors.redColorDark;
+              statusColor = AppColors.redColor;
             } else if (statusLabel == "Break") {
               statusColor = AppColors.yellowColors;
             } else {
