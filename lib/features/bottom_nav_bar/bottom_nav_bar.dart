@@ -14,12 +14,12 @@ class BottomNavBar extends StatelessWidget {
       Get.put<BottomNavBarController>(BottomNavBarController(),
           permanent: true);
     }
-    return SingleChildScrollView(
-      scrollDirection: Axis.horizontal,
-      physics: BouncingScrollPhysics(),
-      child: GetBuilder<BottomNavBarController>(
-          builder: (BottomNavBarController logic) {
-        return Row(
+    return GetBuilder<BottomNavBarController>(
+        builder: (BottomNavBarController logic) {
+      return SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        physics: BouncingScrollPhysics(),
+        child: Row(
           mainAxisAlignment: MainAxisAlignment.start,
           children: List.generate(
             logic.getBottomNavIconPaths.length,
@@ -51,8 +51,8 @@ class BottomNavBar extends StatelessWidget {
               ),
             ),
           ),
-        );
-      }),
-    );
+        ),
+      );
+    });
   }
 }
