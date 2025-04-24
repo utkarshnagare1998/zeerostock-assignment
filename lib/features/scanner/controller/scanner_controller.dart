@@ -9,7 +9,6 @@ import 'package:office_book_app/utils/widgets/loader/show_loading_dialog.dart';
 import 'package:permission_handler/permission_handler.dart';
 
 import '../../../utils/constants/local_storage_key_strings.dart';
-import '../../../utils/navigation/route_manager.dart';
 import '../../../utils/networks/toast_services/toast_services.dart';
 import '../../visitor/controller/image_upload_controller.dart';
 import '../repo/scanner_repo.dart';
@@ -222,19 +221,35 @@ class ScannerController extends GetxController {
       final String? clientId = LocalStorageKeyStrings.clientId;
 
       if (userId == null || userId.isEmpty) {
-        hideLoadingDialog();
-        isProcessingAttendance = false;
         ToastServices.error("Error", "User ID not found. Please login again.");
         return;
       }
       debugPrint('Uploading image with userId: $userId');
-        hideLoadingDialog();
+      
       // Call the API to mark face attendance
       final result = await _scannerRepo.searchEmployee(imageFile);
+      
+      // Display success message if needed
+      // ToastServices.success("Success", "Employee found successfully");
+      
     } catch (e) {
-              hideLoadingDialog();
-
       print("error");
+      ToastServices.error("Error", "Failed to process image. Please try again.");
+    } finally {
+      // Regardless of success or failure:
+      hideLoadingDialog();
+      isProcessingAttendance = false;
+      
+      // Clear the captured image
+      capturedImage = null;
+      
+      // Reinitialize camera with front camera
+      if (cameras.isNotEmpty) {
+        await initializeFrontCamera();
+      }
+      
+      // Update UI to reflect camera is ready again
+      update([cameraViewId, captureButtonId]);
     }
   }
 
