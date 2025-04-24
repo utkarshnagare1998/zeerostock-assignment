@@ -17,6 +17,7 @@ class BottomNavBar extends StatelessWidget {
     return GetBuilder<BottomNavBarController>(
         builder: (BottomNavBarController logic) {
       return SingleChildScrollView(
+        padding: EdgeInsets.zero  ,
         scrollDirection: Axis.horizontal,
         physics: BouncingScrollPhysics(),
         child: Row(
