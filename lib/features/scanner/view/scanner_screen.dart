@@ -40,7 +40,7 @@ class ScannerScreen extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.center,
               children: [
-                HcNormalAppbarWidget(title: 'Visitor Screen'),
+                HcNormalAppbarWidget(title: 'Face Attendance Screen'),
                 Expanded(
                   child: SingleChildScrollView(
                     child: Padding(
