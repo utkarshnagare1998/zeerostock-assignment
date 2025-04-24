@@ -23,9 +23,10 @@ class ScannerController extends GetxController {
 
   // Focus node for the RFID text field
   final FocusNode textFieldFocus = FocusNode();
-  
+
   // Dependencies
-  final ImageUploadController _imageUploadController = Get.put(ImageUploadController());
+  final ImageUploadController _imageUploadController =
+      Get.put(ImageUploadController());
   final ScannerRepo _scannerRepo = ScannerRepo();
 
   // Camera state variables
@@ -138,10 +139,11 @@ class ScannerController extends GetxController {
     }
   }
 
-  Future<void> _initializeCameraWithDescription(CameraDescription cameraDescription) async {
+  Future<void> _initializeCameraWithDescription(
+      CameraDescription cameraDescription) async {
     // Dispose of the previous controller if it exists
     _disposeCamera();
-    
+
     // Create new controller
     cameraController = CameraController(
       cameraDescription,
@@ -162,7 +164,7 @@ class ScannerController extends GetxController {
       ToastServices.error("Error", "Failed to initialize camera");
     }
   }
-  
+
   void _disposeCamera() {
     if (cameraController != null) {
       if (cameraController!.value.isInitialized) {
@@ -175,8 +177,8 @@ class ScannerController extends GetxController {
 
   // Image capture and processing
   Future<void> takePicture() async {
-    if (cameraController == null || 
-        !cameraController!.value.isInitialized || 
+    if (cameraController == null ||
+        !cameraController!.value.isInitialized ||
         isCapturing ||
         isProcessingAttendance) {
       return;
@@ -189,7 +191,7 @@ class ScannerController extends GetxController {
       // Capture image with maximum quality
       final XFile photo = await cameraController!.takePicture();
       capturedImage = File(photo.path);
-      
+
       isCapturing = false;
       update([cameraViewId, captureButtonId]);
 
@@ -201,7 +203,8 @@ class ScannerController extends GetxController {
       isCapturing = false;
       update([captureButtonId]);
       debugPrint('Error taking picture: $e');
-      ToastServices.error("Error", "Failed to capture image. Please try again.");
+      ToastServices.error(
+          "Error", "Failed to capture image. Please try again.");
     }
   }
 
@@ -209,135 +212,29 @@ class ScannerController extends GetxController {
   Future<void> _uploadCapturedImage(File imageFile) async {
     isProcessingAttendance = true;
     showLoadingDialog();
-    
     try {
       // Set the image file in ImageUploadController for UI preview
       _imageUploadController.imageFile = imageFile;
       _imageUploadController.update(['profileImage']);
-      
+
       // Prepare data for face attendance API
       final String? userId = LocalStorageKeyStrings.loggedInUserId;
       final String? clientId = LocalStorageKeyStrings.clientId;
-      
+
       if (userId == null || userId.isEmpty) {
         hideLoadingDialog();
         isProcessingAttendance = false;
         ToastServices.error("Error", "User ID not found. Please login again.");
         return;
       }
-      
       debugPrint('Uploading image with userId: $userId');
-      
-      // Call the API to mark face attendance
-      final result = await _scannerRepo.markFaceAttendace(
-        imageFile: imageFile,
-        userId: userId,
-        clientId: clientId,
-      );
-      
-      if (result['success']) {
-        // Extract client ID from the response if available
-        var responseData = result['response'];
-        String? responseClientId;
-        
-        // Check if response has client_id
-        if (responseData != null && responseData is Map<String, dynamic>) {
-          // Try to get client_id from various possible locations in the response
-          responseClientId = responseData['client_id'] ?? 
-                             responseData['clientId'] ?? 
-                             responseData['data']?['client_id'] ?? 
-                             responseData['data']?['clientId'];
-          
-          debugPrint('Extracted client ID from response: $responseClientId');
-          
-          // If client ID is found in response, call punchInOut
-          if (responseClientId != null && responseClientId.isNotEmpty) {
-            // Store the client ID for future use if needed
-            GetStorage().write(LocalStorageKeyStrings.clientId, responseClientId);
-            
-            // Call punchInOut with "in_time" mode and "attendance" action
-            final punchResult = await puntchInOut("in_time", "attendance");
-            
-            // Only hide loading dialog after punch in/out process
-            hideLoadingDialog();
-            isProcessingAttendance = false;
-            
-            if (punchResult) {
-              // Show success message
-              ToastServices.success("Success", "Attendance and punch-in marked successfully");
-              
-              // Navigate to the next screen with the response
-              if (LocalStorageKeyStrings.appNavKey.currentContext != null) {
-                LocalStorageKeyStrings.appNavKey.currentContext?.push(
-                  AppRouter.scnnerDataShowScreen,
-                  extra: {
-                    'imagePath': imageFile.path,
-                    'response': result['response'],
-                    'punchInStatus': true,
-                  },
-                );
-              }
-            } else {
-              // Show specific error for punch in/out
-              ToastServices.error(
-                "Punch-In Failed", 
-                "Face attendance was successful but punch-in failed. Please try again."
-              );
-            }
-          } else {
-            // No client ID found in response, just hide loading and navigate
-            hideLoadingDialog();
-            isProcessingAttendance = false;
-            
-            // Show success message
-            ToastServices.success("Success", "Attendance marked successfully");
-            
-            // Navigate without punch in/out
-            if (LocalStorageKeyStrings.appNavKey.currentContext != null) {
-              LocalStorageKeyStrings.appNavKey.currentContext?.push(
-                AppRouter.scnnerDataShowScreen,
-                extra: {
-                  'imagePath': imageFile.path,
-                  'response': result['response'],
-                },
-              );
-            }
-          }
-        } else {
-          // No valid response data, just hide loading and navigate
-          hideLoadingDialog();
-          isProcessingAttendance = false;
-          
-          // Show success message
-          ToastServices.success("Success", "Attendance marked successfully");
-          
-          // Navigate without punch in/out
-          if (LocalStorageKeyStrings.appNavKey.currentContext != null) {
-            LocalStorageKeyStrings.appNavKey.currentContext?.push(
-              AppRouter.scnnerDataShowScreen,
-              extra: {
-                'imagePath': imageFile.path,
-                'response': result['response'],
-              },
-            );
-          }
-        }
-      } else {
-        // Face attendance failed, hide loading and show error
         hideLoadingDialog();
-        isProcessingAttendance = false;
-        
-        // Show specific error message from the API
-        ToastServices.error(
-          "Attendance Failed", 
-          result['error'] ?? "Failed to mark attendance. Please try again."
-        );
-      }
+      // Call the API to mark face attendance
+      final result = await _scannerRepo.searchEmployee(imageFile);
     } catch (e) {
-      debugPrint('Error in face attendance process: $e');
-      hideLoadingDialog();
-      isProcessingAttendance = false;
-      ToastServices.error("Error", "Failed to mark attendance. Please try again.");
+              hideLoadingDialog();
+
+      print("error");
     }
   }
 
@@ -367,7 +264,7 @@ class ScannerController extends GetxController {
       if (mode == "in_time") {
         data["location_type"] = "office";
       }
-      
+
       final response = await _scannerRepo.puntchInOut(data: data);
       if (response['success'] == true) {
         ToastServices.success("Success", response['message'].toString());
@@ -399,7 +296,7 @@ class ScannerController extends GetxController {
         return null;
       }
     }
-    
+
     // Check and request location permission
     loc.PermissionStatus _permissionGranted = await location.hasPermission();
     if (_permissionGranted == loc.PermissionStatus.denied) {
@@ -409,7 +306,7 @@ class ScannerController extends GetxController {
         return null;
       }
     }
-    
+
     // Get the location
     try {
       return await location.getLocation();
