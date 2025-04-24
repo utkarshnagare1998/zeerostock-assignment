@@ -7,6 +7,7 @@ class EndPoint {
   static const String faveBaseUrl='13.127.215.111:8000';
   // static const String baseUrl = 'ssp-dev.simplifysandbox.net';
   static var appBaseUrl = EnvironmentConfiguration.baseUrlApi!;
+  static var faceBaseUrl=EnvironmentConfiguration.faceUrlApi!;
   static const String loginUrl = '/auth/api/auth/login';
   static const String groupUrl='/auth/api/clients';
   static const String attendanceInOut='/auth/api/attendance/';

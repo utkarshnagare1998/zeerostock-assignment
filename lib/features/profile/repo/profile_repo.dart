@@ -1,93 +1,97 @@
-import 'package:flutter/material.dart';
-import 'package:get_storage/get_storage.dart';
-import 'package:office_book_app/utils/constants/local_storage_key_strings.dart';
+  import 'package:flutter/material.dart';
+  import 'package:get_storage/get_storage.dart';
+  import 'package:office_book_app/utils/constants/local_storage_key_strings.dart';
 
-import '../../../utils/dependency_locator.dart';
-import '../../../utils/networks/end_point.dart';
-import '../../../utils/networks/network_service.dart';
-import '../model/profile_user_model.dart';
+  import '../../../utils/dependency_locator.dart';
+  import '../../../utils/networks/end_point.dart';
+  import '../../../utils/networks/network_service.dart';
+  import '../model/profile_user_model.dart';
 
-class ProfileRepo {
-  static final ProfileRepo _instance = ProfileRepo._internal();
-  ProfileRepo._internal();
-  factory ProfileRepo() => _instance;
+  class ProfileRepo {
+    static final ProfileRepo _instance = ProfileRepo._internal();
+    ProfileRepo._internal();
+    factory ProfileRepo() => _instance;
 
-  final NetworkService _service = getIt<NetworkService>();
+    final NetworkService _service = getIt<NetworkService>();
 
-  Future<ProfileUserModel?> getProfileUserData() async {
-    String userId =
-        GetStorage().read(LocalStorageKeyStrings.loggedInUserId).toString();
-    try {
-      debugPrint("Fetching profile data for user ID: $userId");
-      final response = await _service.getRequest(
-        "${EndPoint.profileUserUrl}$userId",
-      );
+    Future<ProfileUserModel?> getProfileUserData() async {
+      String userId =
+          GetStorage().read(LocalStorageKeyStrings.loggedInUserId).toString();
+      try {
+        debugPrint("Fetching profile data for user ID: $userId");
+        final response = await _service.getRequest(
+          "${EndPoint.profileUserUrl}$userId",
+        );
 
-      debugPrint("Got response from API");
-      debugPrint("Got response from API");
-      if (response.containsKey('profile_image') &&
-          response['profile_image'] != null &&
-          response['profile_image'].toString().isNotEmpty) {
-        String profileImageUrl = response['profile_image'].toString();
-        GetStorage()
-            .write(LocalStorageKeyStrings.profileImage, profileImageUrl);
-        debugPrint("Stored profile image URL: $profileImageUrl");
-      } else {
-        debugPrint("No profile image found in response");
-      }
-
-      if (response.containsKey('official_information') &&
-          response['official_information'] is List &&
-          response['official_information'].isNotEmpty) {
-        var officialInfo = response['official_information'][0];
-
-        if (officialInfo.containsKey('search_manager') &&
-            officialInfo['search_manager'] != null &&
-            officialInfo['search_manager'].toString().isNotEmpty) {
-          String searchManagerId = officialInfo['search_manager'].toString();
-          debugPrint("Found search_manager ID: $searchManagerId");
-
+        debugPrint("Got response from API");
+        debugPrint("Got response from API");
+        if (response.containsKey('profile_image') &&
+            response['profile_image'] != null &&
+            response['profile_image'].toString().isNotEmpty) {
+          String profileImageUrl = response['profile_image'].toString();
           GetStorage()
-              .write(LocalStorageKeyStrings.searchManager, searchManagerId);
-          debugPrint("Successfully stored search_manager ID in local storage");
-          String? storedValue =
-              GetStorage().read(LocalStorageKeyStrings.searchManager);
-          debugPrint("Verification - stored searchManager: $storedValue");
+              .write(LocalStorageKeyStrings.profileImage, profileImageUrl);
+          debugPrint("Stored profile image URL: $profileImageUrl");
         } else {
-          debugPrint("No search_manager found in official_information");
+          debugPrint("No profile image found in response");
         }
-      } else {
-        debugPrint("No official_information found or it's empty");
-      }
-      if (response.containsKey('UserMappings') &&
-          response['UserMappings'] is List &&
-          response['UserMappings'].isNotEmpty) {
-        var userMapping = response['UserMappings'][0];
 
-        if (userMapping.containsKey('client_id') &&
-            userMapping['client_id'] != null) {
-          String clientId = userMapping['client_id'].toString();
-          GetStorage().write(LocalStorageKeyStrings.clientId, clientId);
-          debugPrint("Stored client_id: $clientId");
+        if (response.containsKey('official_information') &&
+            response['official_information'] is List &&
+            response['official_information'].isNotEmpty) {
+          var officialInfo = response['official_information'][0];
+
+          if (officialInfo.containsKey('search_manager') &&
+              officialInfo['search_manager'] != null &&
+              officialInfo['search_manager'].toString().isNotEmpty) {
+            String searchManagerId = officialInfo['search_manager'].toString();
+            debugPrint("Found search_manager ID: $searchManagerId");
+
+            GetStorage()
+                .write(LocalStorageKeyStrings.searchManager, searchManagerId);
+            debugPrint("Successfully stored search_manager ID in local storage");
+            String? storedValue =
+                GetStorage().read(LocalStorageKeyStrings.searchManager);
+            debugPrint("Verification - stored searchManager: $storedValue");
+          } else {
+            debugPrint("No search_manager found in official_information");
+          }
+        } else {
+          debugPrint("No official_information found or it's empty");
         }
-      }
+        if (response.containsKey('UserMappings') &&
+            response['UserMappings'] is List &&
+            response['UserMappings'].isNotEmpty) {
+          var userMapping = response['UserMappings'][0];
 
-      return ProfileUserModel.fromJson(response);
-    } catch (e) {
-      debugPrint("Error in getProfileUserData: $e");
-      return null;
+          if (userMapping.containsKey('client_id') &&
+              userMapping['client_id'] != null) {
+            String clientId = userMapping['client_id'].toString();
+            GetStorage().write(LocalStorageKeyStrings.clientId, clientId);
+            debugPrint("Stored client_id: $clientId");
+          }
+        }
+
+        return ProfileUserModel.fromJson(response);
+      } catch (e) {
+        debugPrint("Error in getProfileUserData: $e");
+        return null;
+      }
+    }
+
+    Future<void> updateProfileUserData(
+        Map<String, dynamic> data, String uuid) async {
+      try {
+        final response = await _service
+            .putRequest("${EndPoint.profileUserUrl}/$uuid", body: data);
+        debugPrint(
+            "Profile update response: ${response.toString().substring(0, 100)}..."); // Truncate for readability
+      } catch (e) {
+        debugPrint("Error updating profile data: $e");
+      }
     }
   }
 
-  Future<void> updateProfileUserData(
-      Map<String, dynamic> data, String uuid) async {
-    try {
-      final response = await _service
-          .putRequest("${EndPoint.profileUserUrl}/$uuid", body: data);
-      debugPrint(
-          "Profile update response: ${response.toString().substring(0, 100)}..."); // Truncate for readability
-    } catch (e) {
-      debugPrint("Error updating profile data: $e");
-    }
-  }
-}
+
+
+

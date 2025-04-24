@@ -77,10 +77,11 @@ Future<Map<String, dynamic>> markFaceAttendace({
     }
     
     log("Sending request to http://13.127.215.111:8000/search_employee");
+    print("face url : ${'${EndPoint.faceBaseUrl}/search_employee'}");
     
     // Note the trailing slash in the URL to match your working example
     final response = await dio.post(
-      'http://13.127.215.111:8000/search_employee',
+      '${EndPoint.faceBaseUrl}/search_employee',
       data: formData,
     );
     

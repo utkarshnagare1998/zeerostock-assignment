@@ -70,7 +70,14 @@ class CustomDrawer extends StatelessWidget {
                   LocalStorageKeyStrings.appNavKey.currentContext
                       ?.push(AppRouter.regularizationRequestScreen);
                   context.pop();
-                }),          ],
+                }),   
+                 _drawerItem(
+                title: "Visitor",
+                onTap: () {
+                  LocalStorageKeyStrings.appNavKey.currentContext
+                      ?.push(AppRouter.visitorAddScreen);
+                  context.pop();
+                }),        ],
         ),
       ),
     );
