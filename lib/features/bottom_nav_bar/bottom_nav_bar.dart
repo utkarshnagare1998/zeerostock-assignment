@@ -15,8 +15,11 @@ class BottomNavBar extends StatelessWidget {
           permanent: true);
     }
     return GetBuilder<BottomNavBarController>(
-      builder: (BottomNavBarController logic) {
-        return Row(
+        builder: (BottomNavBarController logic) {
+      return SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        physics: BouncingScrollPhysics(),
+        child: Row(
           mainAxisAlignment: MainAxisAlignment.start,
           children: List.generate(
             logic.getBottomNavIconPaths.length,
@@ -26,8 +29,8 @@ class BottomNavBar extends StatelessWidget {
                 onTap: () => logic.updateBottomNavIndex(i),
                 borderRadius: BorderRadius.circular(10),
                 child: Container(
-                  width: 50, 
-                  height: 50, 
+                  width: 50,
+                  height: 50,
                   decoration: i == logic.getBottomNavIndex
                       ? BoxDecoration(
                           color: AppColors.parentBgColor,
@@ -37,7 +40,7 @@ class BottomNavBar extends StatelessWidget {
                           color: AppColors.bottomBarBackColor,
                           borderRadius: BorderRadius.circular(10),
                         ),
-                  child: Center( 
+                  child: Center(
                     child: SvgPicture.asset(
                       logic.getBottomNavIconPaths[i],
                       width: 24,
@@ -48,8 +51,8 @@ class BottomNavBar extends StatelessWidget {
               ),
             ),
           ),
-        );
-      }
-    );
+        ),
+      );
+    });
   }
 }
