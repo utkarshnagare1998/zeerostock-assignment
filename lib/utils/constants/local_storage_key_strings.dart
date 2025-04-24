@@ -14,6 +14,7 @@ class LocalStorageKeyStrings {
   static const searchManager='searchManager';
   static const userRole='userRole';
   static const profileImage='profileImage';
+  static const shiftId='shiftId';
 
   static GlobalKey<NavigatorState> appNavKey = GlobalKey<NavigatorState>();
 }

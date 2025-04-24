@@ -15,41 +15,48 @@ class BottomNavBar extends StatelessWidget {
           permanent: true);
     }
     return GetBuilder<BottomNavBarController>(
-      builder: (BottomNavBarController logic) {
-        return Row(
-          mainAxisAlignment: MainAxisAlignment.start,
-          children: List.generate(
-            logic.getBottomNavIconPaths.length,
-            (i) => Padding(
-              padding: const EdgeInsets.only(right: 10.0),
-              child: InkWell(
-                onTap: () => logic.updateBottomNavIndex(i),
-                borderRadius: BorderRadius.circular(10),
-                child: Container(
-                  width: 50, 
-                  height: 50, 
-                  decoration: i == logic.getBottomNavIndex
-                      ? BoxDecoration(
-                          color: AppColors.parentBgColor,
-                          borderRadius: BorderRadius.circular(10),
-                        )
-                      : BoxDecoration(
-                          color: AppColors.bottomBarBackColor,
-                          borderRadius: BorderRadius.circular(10),
-                        ),
-                  child: Center( 
-                    child: SvgPicture.asset(
-                      logic.getBottomNavIconPaths[i],
-                      width: 24,
-                      height: 24,
+        builder: (BottomNavBarController logic) {
+      return Align(
+        alignment: Alignment.centerLeft,
+        child: SingleChildScrollView(
+          padding: EdgeInsets.zero,
+          scrollDirection: Axis.horizontal,
+          physics: BouncingScrollPhysics(),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.start,
+            children: List.generate(
+              logic.getBottomNavIconPaths.length,
+              (i) => Padding(
+                padding: const EdgeInsets.only(right: 10.0),
+                child: InkWell(
+                  onTap: () => logic.updateBottomNavIndex(i),
+                  borderRadius: BorderRadius.circular(10),
+                  child: Container(
+                    width: 50,
+                    height: 50,
+                    decoration: i == logic.getBottomNavIndex
+                        ? BoxDecoration(
+                            color: AppColors.parentBgColor,
+                            borderRadius: BorderRadius.circular(10),
+                          )
+                        : BoxDecoration(
+                            color: AppColors.bottomBarBackColor,
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                    child: Center(
+                      child: SvgPicture.asset(
+                        logic.getBottomNavIconPaths[i],
+                        width: 24,
+                        height: 24,
+                      ),
                     ),
                   ),
                 ),
               ),
             ),
           ),
-        );
-      }
-    );
+        ),
+      );
+    });
   }
 }

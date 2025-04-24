@@ -140,6 +140,7 @@ class DashboardController extends GetxController {
 
       // Get current location
       LocationData? locationData = await _getCurrentLocation();
+  String? shiftId = GetStorage().read(LocalStorageKeyStrings.shiftId);
 
       final now = DateTime.now();
       final isoFormattedTime = now.toIso8601String();
@@ -147,6 +148,7 @@ class DashboardController extends GetxController {
         mode: isoFormattedTime,
         "client_id": GetStorage().read(LocalStorageKeyStrings.clientId),
         "action": action,
+        "shift_id":shiftId
       };
 
       // Add location data if available
@@ -177,4 +179,14 @@ class DashboardController extends GetxController {
       update([punchInKey]);
     }
   }
+  void setPunchInState(bool isPunchedIn) {
+  isPunchIn = isPunchedIn;
+  update([punchInKey]);
 }
+
+void setBreakState(bool onBreak) {
+  isOnBreak = onBreak;
+  update([punchInKey]);
+}
+}
+
