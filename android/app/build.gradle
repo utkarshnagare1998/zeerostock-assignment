@@ -1,3 +1,78 @@
+// plugins {
+//     id 'com.android.application'
+//     // START: FlutterFire Configuration
+//     id 'com.google.gms.google-services' // Firebase Services
+//     // END: FlutterFire Configuration
+//     id 'kotlin-android'
+//     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
+//     id 'dev.flutter.flutter-gradle-plugin'
+// }
+
+// // Load keystore properties for signing
+// def keystoreProperties = new Properties()
+// def keystorePropertiesFile = rootProject.file('key.properties')
+// if (keystorePropertiesFile.exists()) {
+//     keystoreProperties.load(new FileInputStream(keystorePropertiesFile))
+// }
+
+// // Load local properties (for Flutter versioning)
+// def localProperties = new Properties()
+// def localPropertiesFile = rootProject.file('local.properties')
+// if (localPropertiesFile.exists()) {
+//     localProperties.load(new FileInputStream(localPropertiesFile))
+// }
+
+// // Set default values if not found
+// def flutterVersionCode = localProperties.getProperty('flutter.versionCode', '1').toInteger()
+// def flutterVersionName = localProperties.getProperty('flutter.versionName', '1.0')
+
+// android {
+//     namespace "com.office.book.app"
+//     compileSdk 35
+
+//     ndkVersion localProperties.getProperty('flutter.ndkVersion', '21.3.6528147')
+
+//     compileOptions {
+//         sourceCompatibility JavaVersion.VERSION_1_8
+//         targetCompatibility JavaVersion.VERSION_1_8
+//     }
+
+//     kotlinOptions {
+//         jvmTarget = "1.8"
+//     }
+
+//     defaultConfig {
+//         applicationId "com.office.book.app"
+//         minSdk 23
+//         targetSdk localProperties.getProperty('flutter.targetSdkVersion', '34').toInteger()
+//         versionCode flutterVersionCode
+//         versionName flutterVersionName
+//     }
+
+//     signingConfigs {
+//         release {
+//             keyAlias keystoreProperties['keyAlias']
+//             keyPassword keystoreProperties['keyPassword']
+//             storeFile keystoreProperties['storeFile'] ? file(keystoreProperties['storeFile']) : null
+//             storePassword keystoreProperties['storePassword']
+//         }
+//     }
+
+//     buildTypes {
+//         release {
+//             minifyEnabled true
+//             shrinkResources true
+//             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
+//             signingConfig signingConfigs.release
+//         }
+//     }
+// }
+
+// flutter {
+//     source "../.."
+// }
+
+
 plugins {
     id 'com.android.application'
     // START: FlutterFire Configuration
@@ -11,7 +86,8 @@ plugins {
 // Load keystore properties for signing
 def keystoreProperties = new Properties()
 def keystorePropertiesFile = rootProject.file('key.properties')
-if (keystorePropertiesFile.exists()) {
+def hasKeystoreFile = keystorePropertiesFile.exists()
+if (hasKeystoreFile) {
     keystoreProperties.load(new FileInputStream(keystorePropertiesFile))
 }
 
@@ -50,11 +126,13 @@ android {
     }
 
     signingConfigs {
-        release {
-            keyAlias keystoreProperties['keyAlias']
-            keyPassword keystoreProperties['keyPassword']
-            storeFile keystoreProperties['storeFile'] ? file(keystoreProperties['storeFile']) : null
-            storePassword keystoreProperties['storePassword']
+        if (hasKeystoreFile) {
+            release {
+                keyAlias keystoreProperties['keyAlias']
+                keyPassword keystoreProperties['keyPassword']
+                storeFile file(keystoreProperties['storeFile'])
+                storePassword keystoreProperties['storePassword']
+            }
         }
     }
 
@@ -63,7 +141,11 @@ android {
             minifyEnabled true
             shrinkResources true
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
-            signingConfig signingConfigs.release
+            if (hasKeystoreFile) {
+                signingConfig signingConfigs.release
+            } else {
+                signingConfig signingConfigs.debug
+            }
         }
     }
 }

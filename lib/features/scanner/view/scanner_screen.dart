@@ -87,38 +87,36 @@ class _ScannerScreenState extends State<ScannerScreen>
               mobileHeightFactor: 0.5,
               webHeight: 0.5,
             ),
-            SafeArea(
-              child: Padding(
-                padding: const EdgeInsets.all(20),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.center,
-                  children: [
-                    HcNormalAppbarWidget(
-                      title: 'Visitor Screen',
-                    ),
-                    Expanded(
-                      child: SingleChildScrollView(
-                        child: Padding(
-                          padding: const EdgeInsets.only(top: 20),
-                          child: Column(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              30.height,
-                              _buildStatusText(),
-                              40.height,
-                              _buildCameraPreview(),
-                              30.height,
-                              _buildCaptureButton(),
-                              30.height,
-                              _buildRfidTextField(),
-                              30.height,
-                            ],
-                          ),
+            Padding(
+              padding: const EdgeInsets.all(20),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: [
+                  HcNormalAppbarWidget(
+                    title: 'Visitor Screen',
+                  ),
+                  Expanded(
+                    child: SingleChildScrollView(
+                      child: Padding(
+                        padding: const EdgeInsets.only(top: 20),
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            30.height,
+                            _buildStatusText(),
+                            40.height,
+                            _buildCameraPreview(),
+                            30.height,
+                            _buildCaptureButton(),
+                            30.height,
+                            _buildRfidTextField(),
+                            30.height,
+                          ],
                         ),
                       ),
                     ),
-                  ],
-                ),
+                  ),
+                ],
               ),
             ),
           ],
