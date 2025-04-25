@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:intl/intl.dart';
 import 'package:office_book_app/utils/extension/sized_box_extension.dart';
 import 'package:go_router/go_router.dart';
 
@@ -9,6 +8,7 @@ import '../../../utils/constants/app_images.dart';
 import '../../../utils/constants/app_strings.dart';
 import '../../../utils/constants/local_storage_key_strings.dart';
 import '../../../utils/navigation/route_manager.dart';
+import '../../../utils/pagination copy/pagination_widget.dart';
 import '../../../utils/themes/app_text_style.dart';
 import '../../../utils/widgets/backgourn_image_widget.dart';
 import '../../../utils/widgets/custom_drawer_widget.dart';
@@ -27,9 +27,11 @@ class VisitorScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final GlobalKey<ScaffoldState> scaffoldKey = GlobalKey<ScaffoldState>();
     final VisitorController visitorController = Get.find<VisitorController>();
+    
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      visitorController.getAllVisitors();
+      visitorController.getAllVisitors(page: 1);
     });
+    
     return Scaffold(
       key: scaffoldKey,
       drawer: const CustomDrawer(),
@@ -53,6 +55,7 @@ class VisitorScreen extends StatelessWidget {
                         child: VisitorShimmerLoader(),
                       );
                     }
+                    
                     return Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 20),
                       child: Column(
@@ -77,7 +80,9 @@ class VisitorScreen extends StatelessWidget {
                                     onDateRangeSelected: (startDate, endDate) {
                                       debugPrint(
                                           'Selected date range: ${startDate.toString()} to ${endDate.toString()}');
+                                      visitorController.resetPagination();
                                       visitorController.getAllVisitors(
+                                          page: 1,
                                           startDate: startDate,
                                           endDate: endDate);
                                     },
@@ -92,6 +97,7 @@ class VisitorScreen extends StatelessWidget {
                           ),
                           10.height,
                           const Divider(color: AppColors.textGreyColor),
+                          
                           // Show empty state if no visitors
                           if (controller.visitors.isEmpty)
                             const Expanded(
@@ -101,10 +107,23 @@ class VisitorScreen extends StatelessWidget {
                             ))
                           else
                             Expanded(
-                              child: ListView.builder(
-                                padding: EdgeInsets.zero,
+                              child: PaginationWidget(
+                                totalRecords: controller.totalVisitors,
                                 itemCount: controller.visitors.length,
-                                physics: const BouncingScrollPhysics(),
+                                fetchData: (page, pageSize) async {
+                                  await controller.getAllVisitors(
+                                    page: page,
+                                    pageSize: pageSize,
+                                    startDate: controller.startDate,
+                                    endDate: controller.endDate,
+                                  );
+                                },
+                                pageSize: controller.pageSize,
+                                noResultFound: const DataNotFoundButtonWidget(
+                                  title: "No visitors found",
+                                  buttonActive: false,
+                                ),
+                                shimmer: const VisitorShimmerLoader(),
                                 itemBuilder: (context, index) {
                                   final visitor = controller.visitors[index];
                                   return InkWell(
@@ -120,6 +139,7 @@ class VisitorScreen extends StatelessWidget {
                                     ),
                                   );
                                 },
+                                separatorBuilder: (_, __) => 5.toHeight(),
                               ),
                             ),
                         ],
