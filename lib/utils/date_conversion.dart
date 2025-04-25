@@ -8,56 +8,12 @@ class DateTimeConversion {
   factory DateTimeConversion() {
     return _instance;
   }
-
-  /// Format 08:00 AM
-  static String parseShiftTime(String inputDate) {
-    try {
-      DateTime parsedDate = DateTime.parse(inputDate);
-      DateTime localDate = parsedDate.toLocal();
-      String formattedTime = DateFormat('hh:mm a').format(localDate);
-      return formattedTime;
-    } catch (e) {
-      throw FormatException("Invalid DateTime format: $inputDate");
-    }
-  }
-
-  ///Format 12th Jun
-  static String parseShiftDay(String inputDateTime) {
-    try {
-      DateTime dateTime = DateTime.parse(inputDateTime);
-      String formattedDate = DateFormat('d EEE').format(dateTime);
-      return formattedDate;
-    } on Exception {
-      throw FormatException("Invalid DateTime format: $inputDateTime");
-    }
-  }
-
-  ///Format Tue 12, November
-  static String formatShiftSelectedDate(DateTime inputDateTime) {
-    try {
-      final DateFormat formatter = DateFormat('EEE d, MMMM');
-      return formatter.format(inputDateTime);
-    } on Exception {
-      throw FormatException("Invalid DateTime format: $inputDateTime");
-    }
-  }
-
-  /// Format 12/07/2024, 03:40 PM Shift Logs
-  static String formatShiftLogsDate(String isoDate) {
-    try {
-      DateTime parsedDate = DateTime.parse(isoDate);
-      String formattedDate =
-          DateFormat('MM/dd/yyyy, hh:mm a').format(parsedDate.toLocal());
-      return formattedDate;
-    } on Exception {
-      throw FormatException("Invalid DateTime format: $isoDate");
-    }
-  }
+    static final  String dateFormat='yyyy-MM-dd';
 
   ///Format 2024-12-26
   static String formatShiftRangeDate(String dateTime) {
     DateTime parsedDate = DateTime.parse(dateTime);
-    return DateFormat('yyyy-MM-dd').format(parsedDate);
+    return DateFormat(dateFormat).format(parsedDate);
   }
 
 // foramat 03:24 am
@@ -78,7 +34,7 @@ class DateTimeConversion {
 
   try {
     DateTime parsedDate = DateTime.parse(dateTimeString);
-    return DateFormat('dd-MM-yyyy').format(parsedDate);
+    return DateFormat(dateFormat).format(parsedDate);
   } catch (e) {
     return 'Invalid Date'; 
   }
@@ -101,17 +57,6 @@ class DateTimeConversion {
         status = '--- : ---';
     }
     return status;
-  }
-
-  /// New method to format date to "day month" (e.g., "23 Mon")
-  static String formatFilteredDate(String isoDate) {
-    try {
-      DateTime parsedDate = DateTime.parse(isoDate).toLocal();
-      String formattedDate = DateFormat('d EEE').format(parsedDate);
-      return formattedDate;
-    } catch (e) {
-      throw FormatException("Invalid DateTime format: $isoDate");
-    }
   }
 
   // Helper functions to format date and time

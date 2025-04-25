@@ -1,6 +1,7 @@
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:intl/intl.dart';
+import 'package:office_book_app/utils/date_conversion.dart';
 import 'package:office_book_app/utils/widgets/loader/show_loading_dialog.dart';
 
 import '../../../utils/constants/local_storage_key_strings.dart';
@@ -133,7 +134,7 @@ class VisitorController extends GetxController {
       name: visitor.name ?? 'Unknown',
       role: visitor.reason ?? 'Guest',
       visitDate: visitor.createdAt != null
-          ? '${visitor.createdAt!.day}/${visitor.createdAt!.month}/${visitor.createdAt!.year}'
+          ? DateTimeConversion.formatShiftRangeDate(visitor.createdAt.toString())
           : 'Unknown date',
       visitTime: visitor.createdAt != null
           ? '${visitor.createdAt!.hour}:${visitor.createdAt!.minute}'
