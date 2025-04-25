@@ -4,8 +4,10 @@ class EndPoint {
   
   // dev appId
   static const  int appId = 3498234234232;
+  static const String faveBaseUrl='13.127.215.111:8000';
   // static const String baseUrl = 'ssp-dev.simplifysandbox.net';
   static var appBaseUrl = EnvironmentConfiguration.baseUrlApi!;
+  static var faceBaseUrl=EnvironmentConfiguration.faceUrlApi!;
   static const String loginUrl = '/auth/api/auth/login';
   static const String groupUrl='/auth/api/clients';
   static const String attendanceInOut='/auth/api/attendance/';
@@ -37,4 +39,7 @@ class EndPoint {
   static const String getFeesDetailsUrlComponents='/auth/api/fees-template/client/';
   static const String getApprovedCertificateUrl='/auth/api/certificate_requests/approved';
   static const String getAllCertificatesUrl='/auth/api/certificate-master';
+  static const String requestCertificateUrl='/auth/api/certificate_requests';
+  static const String faceDetactionApiUrl='search_employee';
+  static const String certificateDownloadUrl='/auth/api/certificate-master';
 }
