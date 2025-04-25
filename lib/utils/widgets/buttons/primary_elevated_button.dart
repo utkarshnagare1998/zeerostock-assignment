@@ -62,8 +62,8 @@ class PrimaryElevatedButton extends StatelessWidget {
                 BlendMode.srcIn,
               ),
             ),
+           10.width,
           ],
-          // 10.width,
           Text(
             label,
             textAlign: TextAlign.center,
