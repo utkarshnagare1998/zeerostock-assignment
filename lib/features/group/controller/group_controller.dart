@@ -22,7 +22,7 @@ class GroupController extends GetxController {
   }
 
   GroupResponseModel? _groupResopnsedata;
-  bool isLoading = false; // Add loading state
+  bool isLoading = false; 
 
   /// Getter for _groupResopnsedata
   GroupResponseModel? get groupDataResponse => _groupResopnsedata;
