@@ -9,6 +9,7 @@ import 'package:office_book_app/utils/widgets/loader/show_loading_dialog.dart';
 import 'package:permission_handler/permission_handler.dart';
 
 import '../../../utils/constants/local_storage_key_strings.dart';
+import '../../../utils/navigation/route_manager.dart';
 import '../../../utils/networks/toast_services/toast_services.dart';
 import '../../visitor/controller/image_upload_controller.dart';
 import '../repo/scanner_repo.dart';
@@ -208,95 +209,137 @@ class ScannerController extends GetxController {
   }
 
   // Upload captured image to server and process the response
-  Future<void> _uploadCapturedImage(File imageFile) async {
-    isProcessingAttendance = true;
+Future<void> _uploadCapturedImage(File imageFile) async {
+  isProcessingAttendance = true;
+  showLoadingDialog();
+  try {
+    // Set the image file in ImageUploadController for UI preview
+    _imageUploadController.imageFile = imageFile;
+    _imageUploadController.update(['profileImage']);
+
+    // Prepare data for face attendance API
+    final String? userId = GetStorage().read(LocalStorageKeyStrings.loggedInUserId);
+    final String? clientId = GetStorage().read(LocalStorageKeyStrings.clientId);
+
+    if (userId == null || userId.isEmpty) {
+      ToastServices.error("Error", "User ID not found. Please login again.");
+      return;
+    }
+    debugPrint('Uploading image with userId: $userId');
+    
+    // Call the API to mark face attendance
+    final result = await _scannerRepo.searchEmployee(imageFile);
+    
+    if (result['success'] == true) {
+      final employeeData = result['data'];
+      
+      // Get the proper mode and action for attendance
+      final String mode = "in_time"; // or out_time based on your logic
+      final String action = "punch_in"; // or punch_out based on your logic
+      
+      // Extract shift_id from the employee data (adjust according to your API response structure)
+      final String shiftId = employeeData['shift_id'] ?? "1";
+      
+      // Call punch in/out API
+      final punchResult = await puntchInOut(mode, action, shiftId);
+      
+       if (punchResult) {
+        // Prepare data for the result screen
+        final Map<String, dynamic> attendanceData = {
+          'imageFilePath': imageFile.path, // Pass the local image file path
+          'name': employeeData['name'] ?? 'UNKNOWN',
+          'position': employeeData['department'] ?? 'EMPLOYEE',
+          'userId': employeeData['user_id'] ?? '',
+          'shiftId': employeeData['shift_id'] ?? '',
+          'date': DateTime.now().toString(),
+          'time': DateTime.now().toString(),
+          'status': mode == 'in_time' ? 'In Office' : 'Out Office',
+          'message': 'You are marked present now'
+        };
+        
+        // Navigate to the result screen
+        Get.toNamed(AppRouter.scnnerDataShowScreen, arguments: attendanceData);
+        
+        // Display success message
+        ToastServices.success("Success", "Attendance marked successfully");
+      }
+    } else {
+      ToastServices.error("Error", result['message'] ?? "Failed to recognize face");
+    }
+  } catch (e) {
+    debugPrint("Error in _uploadCapturedImage: $e");
+    ToastServices.error("Error", "Failed to process image. Please try again.");
+  } finally {
+    // Regardless of success or failure:
+    hideLoadingDialog();
+    isProcessingAttendance = false;
+    
+    // Clear the captured image
+    capturedImage = null;
+    
+    // Reinitialize camera with front camera
+    if (cameras.isNotEmpty) {
+      await initializeFrontCamera();
+    }
+    
+    // Update UI to reflect camera is ready again
+    update([cameraViewId, captureButtonId]);
+  }
+}
+Future<bool> puntchInOut(String mode, String action, String shiftId) async {
+  try {
     showLoadingDialog();
-    try {
-      // Set the image file in ImageUploadController for UI preview
-      _imageUploadController.imageFile = imageFile;
-      _imageUploadController.update(['profileImage']);
+    // Get current location
+    LocationData? locationData = await _getCurrentLocation();
 
-      // Prepare data for face attendance API
-      final String? userId = LocalStorageKeyStrings.loggedInUserId;
-      final String? clientId = LocalStorageKeyStrings.clientId;
+    final now = DateTime.now();
+    final isoFormattedTime = now.toIso8601String();
+    
+    final String? clientId = GetStorage().read(LocalStorageKeyStrings.clientId);
+    final String? userId = GetStorage().read(LocalStorageKeyStrings.loggedInUserId);
+    
+    Map<String, dynamic> data = {
+      mode: isoFormattedTime,
+      "client_id": clientId,
+      "user_id": userId,
+      "action": action,
+      "shift_id": shiftId
+    };
 
-      if (userId == null || userId.isEmpty) {
-        ToastServices.error("Error", "User ID not found. Please login again.");
-        return;
-      }
-      debugPrint('Uploading image with userId: $userId');
-      
-      // Call the API to mark face attendance
-      final result = await _scannerRepo.searchEmployee(imageFile);
-      
-      // Display success message if needed
-      // ToastServices.success("Success", "Employee found successfully");
-      
-    } catch (e) {
-      print("error");
-      ToastServices.error("Error", "Failed to process image. Please try again.");
-    } finally {
-      // Regardless of success or failure:
-      hideLoadingDialog();
-      isProcessingAttendance = false;
-      
-      // Clear the captured image
-      capturedImage = null;
-      
-      // Reinitialize camera with front camera
-      if (cameras.isNotEmpty) {
-        await initializeFrontCamera();
-      }
-      
-      // Update UI to reflect camera is ready again
-      update([cameraViewId, captureButtonId]);
+    // Add location data if available
+    if (locationData != null &&
+        locationData.latitude != null &&
+        locationData.longitude != null) {
+      data["latitude"] = locationData.latitude.toString();
+      data["longitude"] = locationData.longitude.toString();
     }
-  }
 
-  Future<bool> puntchInOut(String mode, String action) async {
-    try {
-      showLoadingDialog();
+    if (mode == "in_time") {
+      data["location_type"] = "office";
+    }
 
-      // Get current location
-      LocationData? locationData = await _getCurrentLocation();
-
-      final now = DateTime.now();
-      final isoFormattedTime = now.toIso8601String();
-      Map<String, dynamic> data = {
-        mode: isoFormattedTime,
-        "client_id": GetStorage().read(LocalStorageKeyStrings.clientId),
-        "action": action,
-      };
-
-      // Add location data if available
-      if (locationData != null &&
-          locationData.latitude != null &&
-          locationData.longitude != null) {
-        data["latitude"] = locationData.latitude.toString();
-        data["longitude"] = locationData.longitude.toString();
-      }
-
-      if (mode == "in_time") {
-        data["location_type"] = "office";
-      }
-
-      final response = await _scannerRepo.puntchInOut(data: data);
-      if (response['success'] == true) {
-        ToastServices.success("Success", response['message'].toString());
-        return true;
-      } else {
-        ToastServices.error("Error", response['message'].toString());
-        return false;
-      }
-    } catch (e) {
-      ToastServices.error("Error", e.toString());
+    final response = await _scannerRepo.puntchInOut(
+      data: data,
+      client_id: clientId,
+      user_id: userId
+    );
+    
+    if (response['success'] == true) {
+      ToastServices.success("Success", response['message'].toString());
+      return true;
+    } else {
+      ToastServices.error("Error", response['message'].toString());
       return false;
-    } finally {
-      hideLoadingDialog();
-      update([punchInKey]);
     }
+  } catch (e) {
+    debugPrint("Error in puntchInOut: $e");
+    ToastServices.error("Error", e.toString());
+    return false;
+  } finally {
+    hideLoadingDialog();
+    update([punchInKey]);
   }
-
+}
   final loc.Location location = loc.Location();
 
   Future<loc.LocationData?> _getCurrentLocation() async {
