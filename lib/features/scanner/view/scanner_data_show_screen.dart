@@ -19,28 +19,30 @@ class ScannerDataShowScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final String? imageFilePath = imageData?['imageFilePath'];
+    final File? imageFilePath = imageData?['imageFilePath'] as File?;
+    ;
     final String name = imageData?['name'] ?? 'UNKNOWN';
-    final String position = imageData?['position'] ?? 'EMPLOYEE';
+    final String position = imageData?['department'] ?? 'UNKNOWN';
     final String status = imageData?['status'] ?? 'In Office';
-    final String message = imageData?['message'] ?? 'You are marked present now';
-    
+    final String message =
+        imageData?['message'] ?? 'You are marked present now';
+
     // Format date
     final dateString = imageData?['date'] ?? DateTime.now().toString();
     final DateTime date = DateTime.parse(dateString);
     final String formattedDate = DateFormat('d MMMM, yyyy').format(date);
-    
+
     // Format time
     final timeString = imageData?['time'] ?? DateTime.now().toString();
     final DateTime time = DateTime.parse(timeString);
     final String formattedTime = DateFormat('HH:mm').format(time);
-    
+
     final ScannerController scannerController = Get.find<ScannerController>();
-    
-    // Start timer for camera restart
-    Future.delayed(const Duration(seconds: 3), () {
-      scannerController.backScreenFunction();
-    });
+Future.delayed(const Duration(seconds: 5), () async {
+   scannerController.backScreenFunction(); 
+  print("Restarting camera...");
+});
+
 
     return Scaffold(
       backgroundColor: AppColors.backgroundColor,
@@ -63,10 +65,10 @@ class ScannerDataShowScreen extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.center,
                       children: [
-                        40.height,                        
-                        if (imageFilePath != null && imageFilePath.isNotEmpty) ...[
+                        40.height,
+                        if (imageFilePath != null) ...[
                           20.height,
-                            LayoutBuilder(
+                          LayoutBuilder(
                             builder: (context, constraints) {
                               double size = constraints.maxWidth * 0.4;
                               return SizedBox(
@@ -75,7 +77,7 @@ class ScannerDataShowScreen extends StatelessWidget {
                                 child: ClipRRect(
                                   borderRadius: BorderRadius.circular(20),
                                   child: Image.file(
-                                    File(imageFilePath),
+                                    imageFilePath,
                                     fit: BoxFit.cover,
                                     errorBuilder: (context, error, stackTrace) {
                                       return Container(
@@ -83,7 +85,8 @@ class ScannerDataShowScreen extends StatelessWidget {
                                         child: const Center(
                                           child: Text(
                                             'Error loading image',
-                                            style: TextStyle(color: Colors.white),
+                                            style:
+                                                TextStyle(color: Colors.white),
                                           ),
                                         ),
                                       );

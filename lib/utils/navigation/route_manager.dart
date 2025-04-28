@@ -285,17 +285,17 @@ class AppRouter {
           return hcCustomTransitionPage(const VisitorScreen());
         },
       ),
-      GoRoute(
-        path: scnnerDataShowScreen,
-        name: AppRouter.scnnerDataShowScreen,
-        pageBuilder: (context, state) {
-          final Map<String, dynamic> imageData =
-              state.extra as Map<String, dynamic>;
-          return hcCustomTransitionPage(
-            ScannerDataShowScreen(imageData: imageData),
-          );
-        },
-      ),
+ GoRoute(
+  path: scnnerDataShowScreen,
+  name: AppRouter.scnnerDataShowScreen,
+  pageBuilder: (context, state) {
+    final Map<String, dynamic> imageData = state.extra as Map<String, dynamic>;
+    return hcCustomTransitionPage(
+      ScannerDataShowScreen(imageData: imageData),
+    );
+  },
+),
+
       GoRoute(
         path: scannerScreen,
         pageBuilder: (context, state) {

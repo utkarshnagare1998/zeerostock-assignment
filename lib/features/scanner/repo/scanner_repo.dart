@@ -72,29 +72,38 @@ class ScannerRepo {
 }
 Future<Map<String, dynamic>> puntchInOut({
   required Map<String, dynamic> data,
-  String? client_id,
-  String? user_id
+  required String clientId,
+  required String userId,
 }) async {
   try {
-    final response = await _service.postRequest(
-      "${EndPoint.markAttendanceByFace}?client_id=$client_id&user_id=$user_id", 
-      body: data,
+    final url = Uri.parse(
+      "https://dt1wp7hrm9.execute-api.ap-south-1.amazonaws.com/auth/api/attendance/user?client_id=$clientId&user_id=$userId",
     );
-    log("Attendance Response: $response");
-    
-    if (response is Map<String, dynamic>) {
-      return response;
+
+    final response = await http.post(
+      url,
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: jsonEncode(data),
+    );
+
+    log("Attendance Response: ${response.body}");
+
+    if (response.statusCode == 201) {
+      final Map<String, dynamic> responseData = jsonDecode(response.body);
+      return responseData;
     } else {
       return {
         'success': false,
-        'message': 'Invalid response format'
+        'message': 'Server error: ${response.statusCode}'
       };
     }
   } catch (e) {
     log("Error in puntchInOut: $e");
     return {
       'success': false,
-      'message': e.toString()
+      'message': e.toString(),
     };
   }
 }
