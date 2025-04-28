@@ -77,7 +77,7 @@ class AppRouter {
   static const String editProfileScreen = '/edit-profile';
   static const String feesDetailsComponentsScreen =
       '/fees-details-components-screen';
-  static const String certificateScreen='/certificate-screen';
+  static const String certificateScreen = '/certificate-screen';
 
   // Define routes
   static final GoRouter router = GoRouter(
@@ -137,7 +137,7 @@ class AppRouter {
             () => CertificatesController(),
           );
 
-          return hcCustomTransitionPage( CertificateScreen());
+          return hcCustomTransitionPage(CertificateScreen());
         },
       ),
       GoRoute(
@@ -285,10 +285,11 @@ class AppRouter {
           return hcCustomTransitionPage(const VisitorScreen());
         },
       ),
-     GoRoute(
+ GoRoute(
   path: scnnerDataShowScreen,
+  name: AppRouter.scnnerDataShowScreen,
   pageBuilder: (context, state) {
-    final Map<String, dynamic>? imageData = state.extra as Map<String, dynamic>?;
+    final Map<String, dynamic> imageData = state.extra as Map<String, dynamic>;
     return hcCustomTransitionPage(
       ScannerDataShowScreen(imageData: imageData),
     );

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:intl/intl.dart';
 
 import '../../../utils/constants/app_colors.dart';
 import '../../../utils/constants/app_images.dart';
@@ -52,14 +53,7 @@ class DashboardScreen extends StatelessWidget {
                             controller.isLoading
                                 ? const AttendanceShimmerLoader()
                                 : controller.isActive
-                                    ? CustomAttendanceLogWidget(
-                                        date: calendarController
-                                            .formatHeaderDate(),
-                                        inTime: "08:00 AM",
-                                        outTime: "08:00 PM",
-                                        totalTime: "08:00 Hour",
-                                        historyLogs: _buildHistoryLogs(calendarController),
-                                      )
+                                    ? _buildAttendanceLog(calendarController)
                                     : const AttendaceDashboardWidget(),
                           ],
                         ),
@@ -92,83 +86,212 @@ class DashboardScreen extends StatelessWidget {
     );
   }
   
- List<HistoryLogModel> _buildHistoryLogs(CalendarController calendarController) {
-  final List<HistoryLogModel> logs = [];
+  // Build the attendance log with date and summary information
+// Build the attendance log with date and summary information
+Widget _buildAttendanceLog(CalendarController calendarController) {
+  final attendance = calendarController.selectedDateAttendance;
   
-  // Add In Time log if data exists
-  final String? inTime = calendarController.selectedDateAttendance?.inTime?.toString();
-  final String? inStatus = calendarController.selectedDateAttendance?.status?.toString();
-  
-  if (inTime != null && inTime.isNotEmpty && inTime != "N/A") {
-    logs.add(
-      HistoryLogModel(
-        buttonText: "In",
-        location: "Paregaon Office",
-        time: inTime,
-        buttonColor: AppColors.parentBgColor,
-        onTap: () {},
-        status: inStatus ?? "",
-      ),
-    );
-  }
-  
-  // Add Break and Resume logs if data exists
-  final List<Break>? breaks = calendarController.selectedDateAttendance?.breaks;
-  
-  if (breaks != null && breaks.isNotEmpty) {
-    for (int i = 0; i < breaks.length; i++) {
-      final Break breakItem = breaks[i];
-      
-      // Add Break Time log
-      final String? breakTime = breakItem.breakTime?.toString();
-      if (breakTime != null && breakTime.isNotEmpty) {
-        logs.add(
-          HistoryLogModel(
-            buttonText: "Break",
-            location: "Paregaon Office",
-            time: breakTime,
-            buttonColor: Colors.lightBlue.withOpacity(0.2), // You may need to define this color
-            onTap: () {},
-            status: inStatus ?? "",
-          ),
-        );
+  // Format times for display - handle both DateTime and String inputs
+  String formatDisplayTime(dynamic timeValue) {
+    if (timeValue == null) return "N/A";
+    
+    try {
+      DateTime dateTime;
+      if (timeValue is DateTime) {
+        dateTime = timeValue;
+      } else {
+        String timeString = timeValue.toString();
+        if (timeString.isEmpty) return "N/A";
+        dateTime = DateTime.parse(timeString);
       }
       
-      // Add Resume Time log
-      final String? resumeTime = breakItem.resumeTime?.toString();
-      if (resumeTime != null && resumeTime.isNotEmpty) {
-        logs.add(
-          HistoryLogModel(
-            buttonText: "Resume",
-            location: "Paregaon Office",
-            time: resumeTime,
-            buttonColor: Colors.red.withOpacity(0.6), 
-            onTap: () {},
-            status: inStatus ?? "",
-          ),
-        );
-      }
+      return DateFormat('h:mm a').format(dateTime);
+    } catch (e) {
+      debugPrint("Error formatting time: $e");
+      return "N/A";
     }
   }
   
-  // Add Out Time log if data exists
-  final String? outTime = calendarController.selectedDateAttendance?.outTime?.toString();
-  final String? outStatus = calendarController.selectedDateAttendance?.status?.toString();
-  
-  if (outTime != null && outTime.isNotEmpty && outTime != "N/A") {
-    logs.add(
-      HistoryLogModel(
-        buttonText: "Out",
-        location: "Paregaon Office",
-        time: outTime,
-        buttonColor: AppColors.outButtonColor,
-        onTap: () {},
-        status: outStatus ?? "",
-      ),
-    );
+  // Get total hours
+  String getTotalHours() {
+    if (attendance?.totalHours != null && attendance!.totalHours!.isNotEmpty) {
+      return attendance.totalHours!;
+    }
+    return "00:00 Hour";
   }
   
-  return logs;
-}
-
+  return CustomAttendanceLogWidget(
+    date: calendarController.formatHeaderDate(),
+    inTime:formatDisplayTime(attendance?.inTime),
+    outTime: formatDisplayTime(attendance?.outTime),
+    totalTime: getTotalHours(),
+    historyLogs: _buildHistoryLogs(calendarController),
+  );
+}  
+  // Build history logs with clear labeling for each event type
+  List<HistoryLogModel> _buildHistoryLogs(CalendarController calendarController) {
+    final attendance = calendarController.selectedDateAttendance;
+    
+    if (attendance == null) {
+      return [];
+    }
+    
+    // For absent/holiday status
+    if (attendance.status == "absent" || attendance.status == "holiday") {
+      return [
+        HistoryLogModel(
+          buttonText: attendance.status!.capitalizeFirst ?? attendance.status!,
+          location: "Office",
+          time: "All Day",
+          buttonColor: attendance.status == "holiday" 
+              ? Colors.blue.withOpacity(0.7) 
+              : Colors.red.withOpacity(0.7),
+          onTap: () {},
+          status: attendance.status ?? "",
+        )
+      ];
+    }
+    
+    // Format time function
+    String formatTime(String? isoTimeString) {
+      if (isoTimeString == null || isoTimeString.isEmpty) return "N/A";
+      try {
+        final dateTime = DateTime.parse(isoTimeString);
+        return DateFormat('h:mm a').format(dateTime);
+      } catch (e) {
+        return "N/A";
+      }
+    }
+    
+    // Create a list of all events in chronological order
+    List<Map<String, dynamic>> allEvents = [];
+    
+    // 1. First check-in (always show first)
+    if (attendance.inTime != null) {
+      allEvents.add({
+        'time': attendance.inTime,
+        'buttonText': "In",
+        'displayText': "Initial Check In",
+        'color': AppColors.parentBgColor,
+        'status': "in"
+      });
+    }
+    
+    // 2. Add all work periods with clear labels
+    if (attendance.workPeriods != null) {
+      for (var period in attendance.workPeriods!) {
+        // Skip the first punch-in if it matches the initial check-in
+        if (period.punchInTime != null && period.punchInTime != attendance.inTime) {
+          allEvents.add({
+            'time': period.punchInTime,
+            'buttonText': "Punch In",
+            'displayText': "Work Period Start",
+            'color': Colors.green.withOpacity(0.7),
+            'status': "punch_in"
+          });
+        }
+        
+        // Skip the last punch-out if it matches the final check-out
+        if (period.punchOutTime != null && period.punchOutTime != attendance.outTime) {
+          allEvents.add({
+            'time': period.punchOutTime,
+            'buttonText': "Punch Out", 
+            'displayText': "Work Period End",
+            'color': Colors.orange.withOpacity(0.7),
+            'status': "punch_out"
+          });
+        }
+      }
+    }
+    
+    // 3. Add all breaks with clear labels
+    if (attendance.breaks != null) {
+      for (var breakItem in attendance.breaks!) {
+        if (breakItem.breakTime != null) {
+          allEvents.add({
+            'time': breakItem.breakTime,
+            'buttonText': "Break",
+            'displayText': "Break Start",
+            'color': const Color.fromARGB(255, 216, 21, 7),
+            'status': "break"
+          });
+        }
+        
+        if (breakItem.resumeTime != null) {
+          allEvents.add({
+            'time': breakItem.resumeTime,
+            'buttonText': "Resume",
+            'displayText': "Break End", 
+            'color': Colors.green,
+            'status': "resume"
+          });
+        }
+      }
+    }
+    
+    // 4. Final check-out (always show last)
+    if (attendance.outTime != null && attendance.status == "out") {
+      allEvents.add({
+        'time': attendance.outTime,
+        'buttonText': "Out",
+        'displayText': "Final Check Out",
+        'color': AppColors.outButtonColor,
+        'status': "out"
+      });
+    }
+    
+    // Sort events by time
+    allEvents.sort((a, b) {
+      try {
+        final DateTime timeA = DateTime.parse(a['time'].toString());
+        final DateTime timeB = DateTime.parse(b['time'].toString());
+        return timeA.compareTo(timeB);
+      } catch (e) {
+        return 0;
+      }
+    });
+    
+    // Remove duplicate events
+    List<Map<String, dynamic>> uniqueEvents = [];
+    DateTime? lastDateTime;
+    String? lastType;
+    
+    for (var event in allEvents) {
+      try {
+        final DateTime currentTime = DateTime.parse(event['time'].toString());
+        final String currentType = event['buttonText'].toString();
+        
+        // Skip if same event at same time
+        if (lastDateTime != null && lastType != null && 
+            lastDateTime.isAtSameMomentAs(currentTime) && 
+            lastType == currentType) {
+          continue;
+        }
+        
+        uniqueEvents.add(event);
+        lastDateTime = currentTime;
+        lastType = currentType;
+      } catch (e) {
+        // If parsing fails, just add the event
+        uniqueEvents.add(event);
+      }
+    }
+    
+    // Convert to HistoryLogModel list
+    List<HistoryLogModel> logs = [];
+    for (var event in uniqueEvents) {
+      logs.add(
+        HistoryLogModel(
+          buttonText: event['buttonText'],
+          location: "Office",
+          time: formatTime(event['time'].toString()),
+          buttonColor: event['color'],
+          onTap: () {},
+          status: event['status'],
+        ),
+      );
+    }
+    
+    return logs;
+  }
 }

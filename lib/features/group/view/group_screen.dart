@@ -87,7 +87,7 @@ class GroupScreen extends StatelessWidget {
                               onTap: () async {
                                 final clientId = group.id;
                                 final response =
-                              await profileRepo.getProfileUserData();
+                              await profileRepo.getProfileUserData(clientId: clientId);
                           String? token= await  "";
                                await controller.saveFirebaseToken(token.toString());
                                 if (response != null) {

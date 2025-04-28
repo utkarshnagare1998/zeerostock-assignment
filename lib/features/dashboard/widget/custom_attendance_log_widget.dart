@@ -98,19 +98,6 @@ class CustomAttendanceLogWidget extends StatelessWidget {
           child: GetBuilder<CalendarController>(
               id: calendarController.calendarWidgetKey,
               builder: (controller) {
-                // Format the time from API response
-                String formatTimeString(String? timeString) {
-                  if (timeString == null || timeString == "null") return "N/A";
-                  try {
-                    // Parse the ISO time string
-                    DateTime dateTime = DateTime.parse(timeString);
-                    // Format to 12-hour time
-                    return DateFormat('hh:mm a').format(dateTime);
-                  } catch (e) {
-                    return "N/A";
-                  }
-                }
-
                 // Get the attendance data for selected date
                 final attendance = controller.selectedDateAttendance;
 
@@ -118,21 +105,21 @@ class CustomAttendanceLogWidget extends StatelessWidget {
                   children: [
                     CustomTimeTrackerWidget(
                       title: AppStrings.lnTimeText,
-                      time: formatTimeString(attendance?.inTime.toString()),
+                      time: inTime,
                     ),
                     10.width,
                     CustomTimeTrackerWidget(
                       title: AppStrings.outTimeText,
-                      time: formatTimeString(attendance?.outTime.toString()),
+                      time: outTime,
                     ),
                     10.width,
                     CustomTimeTrackerWidget(
                       title: AppStrings.totalTimeText,
-                      time: attendance?.totalHours ?? "N/A",
+                      time: totalTime,
                     ),
                     10.width,
                     CustomTimeTrackerWidget(
-                      title: AppStrings.totalTimeText,
+                      title: AppStrings.totalBreakTimeText,
                       time: attendance?.totalBreak ?? "N/A",
                     ),
                   ],
@@ -156,9 +143,8 @@ class CustomAttendanceLogWidget extends StatelessWidget {
           ],
         ),
         10.height,
-        10.height,
         historyLogs.where((log) => log.status != "absent").toList().isEmpty
-            ? const DataNotFoundButtonWidget(buttonActive: false,)
+            ? const DataNotFoundButtonWidget(buttonActive: false)
             : Column(
                 children: historyLogs
                     .where((log) => log.status != "absent")
@@ -169,8 +155,7 @@ class CustomAttendanceLogWidget extends StatelessWidget {
                             buttonText: log.buttonText,
                             location: log.location,
                             onTap: log.onTap,
-                            title:
-                                DateTimeConversion().formatTimestamp(log.time),
+                            title: log.time, // Use the direct time string from historyLogs
                           ),
                         ))
                     .toList(),

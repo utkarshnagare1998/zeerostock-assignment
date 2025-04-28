@@ -14,12 +14,14 @@
 
     final NetworkService _service = getIt<NetworkService>();
 
-Future<ProfileUserModel?> getProfileUserData() async {
+Future<ProfileUserModel?> getProfileUserData({String? clientId}) async {
   String userId = GetStorage().read(LocalStorageKeyStrings.loggedInUserId).toString();
+  String id = clientId ?? GetStorage().read(LocalStorageKeyStrings.clientId).toString();
+
   try {
     debugPrint("Fetching profile data for user ID: $userId");
     final response = await _service.getRequest(
-      "${EndPoint.profileUserUrl}$userId",
+      "${EndPoint.profileUserUrl}/$id/$userId",
     );
     
     debugPrint("Got response from API");

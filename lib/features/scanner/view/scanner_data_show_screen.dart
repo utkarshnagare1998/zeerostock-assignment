@@ -1,5 +1,7 @@
+import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:intl/intl.dart';
 import 'package:office_book_app/features/scanner/controller/scanner_controller.dart';
 import 'package:office_book_app/utils/extension/sized_box_extension.dart';
 import 'package:office_book_app/utils/themes/app_text_style.dart';
@@ -17,9 +19,30 @@ class ScannerDataShowScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final String? imageUrl = imageData?['imageUrl'];
+    final File? imageFilePath = imageData?['imageFilePath'] as File?;
+    ;
+    final String name = imageData?['name'] ?? 'UNKNOWN';
+    final String position = imageData?['department'] ?? 'UNKNOWN';
+    final String status = imageData?['status'] ?? 'In Office';
+    final String message =
+        imageData?['message'] ?? 'You are marked present now';
+
+    // Format date
+    final dateString = imageData?['date'] ?? DateTime.now().toString();
+    final DateTime date = DateTime.parse(dateString);
+    final String formattedDate = DateFormat('d MMMM, yyyy').format(date);
+
+    // Format time
+    final timeString = imageData?['time'] ?? DateTime.now().toString();
+    final DateTime time = DateTime.parse(timeString);
+    final String formattedTime = DateFormat('HH:mm').format(time);
+
     final ScannerController scannerController = Get.find<ScannerController>();
-    scannerController.backScreenFunction();
+Future.delayed(const Duration(seconds: 5), () async {
+   scannerController.backScreenFunction(); 
+  print("Restarting camera...");
+});
+
 
     return Scaffold(
       backgroundColor: AppColors.backgroundColor,
@@ -42,10 +65,10 @@ class ScannerDataShowScreen extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.center,
                       children: [
-                        40.height,                        
-                        if (imageUrl != null && imageUrl.isNotEmpty) ...[
+                        40.height,
+                        if (imageFilePath != null) ...[
                           20.height,
-                            LayoutBuilder(
+                          LayoutBuilder(
                             builder: (context, constraints) {
                               double size = constraints.maxWidth * 0.4;
                               return SizedBox(
@@ -53,28 +76,17 @@ class ScannerDataShowScreen extends StatelessWidget {
                                 height: size,
                                 child: ClipRRect(
                                   borderRadius: BorderRadius.circular(20),
-                                  child: Image.network(
-                                    imageUrl,
+                                  child: Image.file(
+                                    imageFilePath,
                                     fit: BoxFit.cover,
-                                    loadingBuilder: (context, child, loadingProgress) {
-                                      if (loadingProgress == null) return child;
-                                      return Center(
-                                        child: CircularProgressIndicator(
-                                          value: loadingProgress.expectedTotalBytes != null
-                                              ? loadingProgress.cumulativeBytesLoaded / 
-                                                loadingProgress.expectedTotalBytes!
-                                              : null,
-                                          color: Colors.white,
-                                        ),
-                                      );
-                                    },
                                     errorBuilder: (context, error, stackTrace) {
                                       return Container(
                                         color: Colors.grey,
                                         child: const Center(
                                           child: Text(
-                                            'Error loading network image',
-                                            style: TextStyle(color: Colors.white),
+                                            'Error loading image',
+                                            style:
+                                                TextStyle(color: Colors.white),
                                           ),
                                         ),
                                       );
@@ -87,7 +99,7 @@ class ScannerDataShowScreen extends StatelessWidget {
                         ],
                         20.height,
                         Text(
-                          "SEEMA PUROHIT",
+                          name,
                           style: AppTextStyle.largeHeader.copyWith(
                               fontSize: 43,
                               color: AppColors.white,
@@ -95,7 +107,7 @@ class ScannerDataShowScreen extends StatelessWidget {
                         ),
                         10.height,
                         Text(
-                          "MANAGER",
+                          position,
                           style: AppTextStyle.largeHeader.copyWith(
                               fontSize: 16,
                               color: AppColors.white,
@@ -103,7 +115,7 @@ class ScannerDataShowScreen extends StatelessWidget {
                         ),
                         40.height,
                         Text(
-                          "10 March, 2025",
+                          formattedDate,
                           style: AppTextStyle.largeHeader.copyWith(
                               fontSize: 18,
                               color: AppColors.white,
@@ -111,7 +123,7 @@ class ScannerDataShowScreen extends StatelessWidget {
                         ),
                         10.height,
                         Text(
-                          "10:00",
+                          formattedTime,
                           style: AppTextStyle.largeHeader.copyWith(
                               fontSize: 63,
                               color: AppColors.white,
@@ -119,13 +131,13 @@ class ScannerDataShowScreen extends StatelessWidget {
                         ),
                         20.height,
                         PrimaryElevatedButton(
-                          label: "In Office",
+                          label: status,
                           onPressed: () {},
                           buttonColor: AppColors.parentBgColor,
                         ),
                         20.height,
                         PrimaryElevatedButton(
-                          label: "You are marked present now",
+                          label: message,
                           onPressed: () {},
                           buttonColor: AppColors.white,
                           textColor: AppColors.black,

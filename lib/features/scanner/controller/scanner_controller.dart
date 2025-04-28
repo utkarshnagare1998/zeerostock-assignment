@@ -9,6 +9,7 @@ import 'package:office_book_app/utils/widgets/loader/show_loading_dialog.dart';
 import 'package:permission_handler/permission_handler.dart';
 
 import '../../../utils/constants/local_storage_key_strings.dart';
+import '../../../utils/navigation/route_manager.dart';
 import '../../../utils/networks/toast_services/toast_services.dart';
 import '../../visitor/controller/image_upload_controller.dart';
 import '../repo/scanner_repo.dart';
@@ -49,19 +50,24 @@ class ScannerController extends GetxController {
     }
   }
 
-  void backScreenFunction() {
-    // Clear the captured image
-    capturedImage = null;
+  void backScreenFunction() async {
+  // Clear the captured image
+  capturedImage = null;
 
-    // Reinitialize camera with front camera
-    if (cameras.isNotEmpty && cameras.length > 1) {
-      _disposeCamera();
-      initializeFrontCamera();
-    }
-
-    // Navigate back
-    LocalStorageKeyStrings.appNavKey.currentContext?.pop();
+  // Reinitialize camera with front camera
+  if (cameras.isNotEmpty && cameras.length > 1) {
+    _disposeCamera();
+    await initializeFrontCamera();  // Ensure the camera is initialized before navigating
   }
+
+  // Navigate back (check if the context is valid)
+  if (LocalStorageKeyStrings.appNavKey.currentContext != null) {
+    LocalStorageKeyStrings.appNavKey.currentContext?.pop();
+  } else {
+    debugPrint('Navigation context is null.');
+  }
+}
+
 
   // Camera permission handling
   Future<void> requestCameraPermission() async {
@@ -175,7 +181,7 @@ class ScannerController extends GetxController {
   }
 
   // Image capture and processing
-  Future<void> takePicture() async {
+  Future<void> takePicture(String mode, String action) async {
     if (cameraController == null ||
         !cameraController!.value.isInitialized ||
         isCapturing ||
@@ -196,7 +202,7 @@ class ScannerController extends GetxController {
 
       // Upload the captured image
       if (capturedImage != null) {
-        await _uploadCapturedImage(capturedImage!);
+        await _uploadCapturedImage(capturedImage!,mode,action);
       }
     } catch (e) {
       isCapturing = false;
@@ -208,95 +214,132 @@ class ScannerController extends GetxController {
   }
 
   // Upload captured image to server and process the response
-  Future<void> _uploadCapturedImage(File imageFile) async {
-    isProcessingAttendance = true;
-    showLoadingDialog();
-    try {
-      // Set the image file in ImageUploadController for UI preview
-      _imageUploadController.imageFile = imageFile;
-      _imageUploadController.update(['profileImage']);
+Future<void> _uploadCapturedImage(File imageFile,String mode, String action) async {
+  isProcessingAttendance = true;
+  showLoadingDialog();
+  try {
+    if (imageFile == null || !(await imageFile.exists())) {
+      ToastServices.error("Error", "Image file not found. Please capture again.");
+      return;
+    }
 
-      // Prepare data for face attendance API
-      final String? userId = LocalStorageKeyStrings.loggedInUserId;
-      final String? clientId = LocalStorageKeyStrings.clientId;
+    _imageUploadController.imageFile = imageFile;
+    _imageUploadController.update(['profileImage']);
 
-      if (userId == null || userId.isEmpty) {
-        ToastServices.error("Error", "User ID not found. Please login again.");
+    final String? userId = GetStorage().read(LocalStorageKeyStrings.loggedInUserId);
+
+    if (userId == null || userId.isEmpty) {
+      ToastServices.error("Error", "User ID not found. Please login again.");
+      return;
+    }
+    debugPrint('Uploading image with userId: $userId');
+
+    final result = await _scannerRepo.searchEmployee(imageFile);
+    
+    if (result['success'] == true) {
+      final employeeData = result['data'];
+
+      // final String mode = "in_time";
+      // final String action = "punch_in";
+      final String shiftId = employeeData['shift_id'] ?? "1";
+      
+      final punchResult = await puntchInOut(mode, action, shiftId);
+      
+      if (punchResult) {
+        hideLoadingDialog();
+LocalStorageKeyStrings.appNavKey.currentContext?.push(
+  AppRouter.scnnerDataShowScreen,
+  extra: {
+    'imageFilePath': imageFile, 
+    'name':employeeData['name'] ?? "Unknown",
+    'position': employeeData['department'] ?? "Unknown",
+    'status': "In Office",
+    'message': "You are successfully marked present",
+    'date': DateTime.now().toString(),
+    'time': DateTime.now().toString(),
+  },
+);
+        ToastServices.success("Success", "Attendance marked successfully");
         return;
       }
-      debugPrint('Uploading image with userId: $userId');
-      
-      // Call the API to mark face attendance
-      final result = await _scannerRepo.searchEmployee(imageFile);
-      
-      // Display success message if needed
-      // ToastServices.success("Success", "Employee found successfully");
-      
-    } catch (e) {
-      print("error");
-      ToastServices.error("Error", "Failed to process image. Please try again.");
-    } finally {
-      // Regardless of success or failure:
-      hideLoadingDialog();
-      isProcessingAttendance = false;
-      
-      // Clear the captured image
-      capturedImage = null;
-      
-      // Reinitialize camera with front camera
-      if (cameras.isNotEmpty) {
-        await initializeFrontCamera();
-      }
-      
-      // Update UI to reflect camera is ready again
-      update([cameraViewId, captureButtonId]);
+    } else {
+            hideLoadingDialog();
+      ToastServices.error("Error", result['message'] ?? "Failed to recognize face");
     }
+  } catch (e, stackTrace) {
+          hideLoadingDialog();
+    debugPrint("Error in _uploadCapturedImage: $e");
+    debugPrint("StackTrace: $stackTrace");
+    ToastServices.error("Error", "Failed to process image. Please try again.");
+  } finally {
+    if (Get.isDialogOpen ?? false) {
+      hideLoadingDialog();
+    }
+    isProcessingAttendance = false;
+    capturedImage = null;
+    if (cameras.isNotEmpty) {
+      await initializeFrontCamera();
+    }
+    update([cameraViewId, captureButtonId]);
   }
+}
 
-  Future<bool> puntchInOut(String mode, String action) async {
-    try {
-      showLoadingDialog();
+Future<bool> puntchInOut(String mode, String action, String shiftId) async {
+  try {
+    // showLoadingDialog();
+    // Get current location
+    LocationData? locationData = await _getCurrentLocation();
 
-      // Get current location
-      LocationData? locationData = await _getCurrentLocation();
+    final now = DateTime.now();
+    final isoFormattedTime = now.toIso8601String();
+    
+    final String clientId = GetStorage().read(LocalStorageKeyStrings.clientId);
+    final String userId = GetStorage().read(LocalStorageKeyStrings.loggedInUserId);
+    
+    Map<String, dynamic> data = {
+      mode: isoFormattedTime,
+      "client_id": clientId,
+      "user_id": userId,
+      "action": action,
+      "shift_id": shiftId
+    };
 
-      final now = DateTime.now();
-      final isoFormattedTime = now.toIso8601String();
-      Map<String, dynamic> data = {
-        mode: isoFormattedTime,
-        "client_id": GetStorage().read(LocalStorageKeyStrings.clientId),
-        "action": action,
-      };
+    // Add location data if available
+    if (locationData != null &&
+        locationData.latitude != null &&
+        locationData.longitude != null) {
+      data["latitude"] = locationData.latitude.toString();
+      data["longitude"] = locationData.longitude.toString();
+    }
 
-      // Add location data if available
-      if (locationData != null &&
-          locationData.latitude != null &&
-          locationData.longitude != null) {
-        data["latitude"] = locationData.latitude.toString();
-        data["longitude"] = locationData.longitude.toString();
-      }
+    if (mode == "in_time") {
+      data["location_type"] = "office";
+    }
 
-      if (mode == "in_time") {
-        data["location_type"] = "office";
-      }
-
-      final response = await _scannerRepo.puntchInOut(data: data);
-      if (response['success'] == true) {
-        ToastServices.success("Success", response['message'].toString());
-        return true;
-      } else {
-        ToastServices.error("Error", response['message'].toString());
-        return false;
-      }
-    } catch (e) {
-      ToastServices.error("Error", e.toString());
+    print("Data to send: $data");
+    final response = await _scannerRepo.puntchInOut(
+      data: data,
+      clientId: clientId,
+      userId: userId, 
+    );
+    
+    if (response['success'] == true) {
+      ToastServices.success("Success", response['message'].toString());
+      return true;
+    } else {
+          hideLoadingDialog();
+      ToastServices.error("Error", response['message'].toString());
       return false;
-    } finally {
-      hideLoadingDialog();
-      update([punchInKey]);
     }
+  } catch (e) {
+    hideLoadingDialog();
+    debugPrint("Error in puntchInOut: $e");
+    ToastServices.error("Error", e.toString());
+    return false;
+  } finally {
+    update([punchInKey]);
   }
-
+}
   final loc.Location location = loc.Location();
 
   Future<loc.LocationData?> _getCurrentLocation() async {
