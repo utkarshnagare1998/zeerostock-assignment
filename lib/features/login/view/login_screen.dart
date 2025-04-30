@@ -1,3 +1,4 @@
+import 'dart:async'; // Add this import
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
@@ -64,10 +65,8 @@ class LoginScreen extends StatelessWidget {
                             ),
                           ),
                           20.height,
+                          
                           // Phone Number Field
-                          // In the LoginScreen class, update your CustomTextField widgets:
-
-// Phone Number Field
                           GetBuilder<LoginController>(
                             id: loginController.phoneValidationKey,
                             builder: (controller) {
@@ -114,52 +113,86 @@ class LoginScreen extends StatelessWidget {
                           ),
 
                           40.height,
+                          
+                          // OTP Field, Timer and Resend Button - Modified section
                           GetBuilder<LoginController>(
                             id: loginController.phoneValidationKey,
                             builder: (controller) {
                               return controller.isPhoneValid
-                                  ? GetBuilder<LoginController>(
-                                      id: loginController.otpValidationKey,
-                                      builder: (controller) {
-                                        return CustomTextField(
-                                          keyboardType: TextInputType.phone,
-                                          hintText:
-                                              AppStrings.enterPasswordText,
-                                          controller: controller
-                                              .passwordTextEditingController,
-                                          focusNode:
-                                              controller.passwordFocusNode,
-                                          isPassword: true,
-                                          obscureText: controller.isObscure,
-                                          toggleObscureText: controller
-                                              .togglePasswordVisibility,
-                                          cursorColor: Colors.green,
-                                          inputFormatters: [
-                                            LengthLimitingTextInputFormatter(6),
-                                            FilteringTextInputFormatter
-                                                .digitsOnly
-                                          ],
-                                          autovalidateMode:
-                                              controller.autovalidateModeOtp
+                                  ? Column(
+                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      children: [
+                                        // OTP TextField
+                                        GetBuilder<LoginController>(
+                                          id: loginController.otpValidationKey,
+                                          builder: (controller) {
+                                            return CustomTextField(
+                                              keyboardType: TextInputType.phone,
+                                              hintText: AppStrings.enterPasswordText,
+                                              controller: controller.passwordTextEditingController,
+                                              focusNode: controller.passwordFocusNode,
+                                              isPassword: true,
+                                              obscureText: controller.isObscure,
+                                              toggleObscureText: controller.togglePasswordVisibility,
+                                              cursorColor: Colors.green,
+                                              inputFormatters: [
+                                                LengthLimitingTextInputFormatter(6),
+                                                FilteringTextInputFormatter.digitsOnly
+                                              ],
+                                              autovalidateMode: controller.autovalidateModeOtp
                                                   ? AutovalidateMode.always
-                                                  : AutovalidateMode
-                                                      .onUserInteraction,
-                                          validator: (value) {
-                                            String pattern = r'^\d{6}$';
-                                            RegExp regExp = RegExp(pattern);
-                                            if (value == null ||
-                                                value.isEmpty) {
-                                              return ValidatorErrorMsg
-                                                  .otpIsRequired;
-                                            } else if (value.length != 6 ||
-                                                !regExp.hasMatch(value)) {
-                                              return ValidatorErrorMsg
-                                                  .otpValidMessage;
-                                            }
-                                            return null;
+                                                  : AutovalidateMode.onUserInteraction,
+                                              validator: (value) {
+                                                String pattern = r'^\d{6}$';
+                                                RegExp regExp = RegExp(pattern);
+                                                if (value == null || value.isEmpty) {
+                                                  return ValidatorErrorMsg.otpIsRequired;
+                                                } else if (value.length != 6 || !regExp.hasMatch(value)) {
+                                                  return ValidatorErrorMsg.otpValidMessage;
+                                                }
+                                                return null;
+                                              },
+                                            );
                                           },
-                                        );
-                                      },
+                                        ),
+                                        20.height,
+                                        // OTP Timer and Resend Button - NEW WIDGET
+                                        GetBuilder<LoginController>(
+                                          id: loginController.otpTimerKey,
+                                          builder: (controller) {
+                                            return Padding(
+                                              padding: const EdgeInsets.only(top: 8.0),
+                                              child: Row(
+                                                mainAxisAlignment: MainAxisAlignment.end,
+                                                children: [
+                                                  if (controller.remainingSeconds > 0)
+                                                    Text(
+                                                      "Resend OTP in ${controller.remainingSeconds}s",
+                                                      style: AppTextStyle.mediumNormalText.copyWith(
+                                                        color: AppColors.textGreyColor,
+                                                        fontSize: 14,
+                                                      ),
+                                                    )
+                                                  else
+                                                    TextButton(
+                                                      onPressed: controller.canResendOtp
+                                                          ? controller.resendOtp
+                                                          : null,
+                                                      child: Text(
+                                                        "Resend OTP",
+                                                        style: AppTextStyle.mediumNormalText.copyWith(
+                                                          color: AppColors.parentBgColor,
+                                                          fontSize: 14,
+                                                          fontWeight: FontWeight.bold,
+                                                        ),
+                                                      ),
+                                                    ),
+                                                ],
+                                              ),
+                                            );
+                                          },
+                                        ),
+                                      ],
                                     )
                                   : const SizedBox();
                             },
@@ -196,8 +229,8 @@ class LoginScreen extends StatelessWidget {
                             onTap: (){
                               LocalStorageKeyStrings.appNavKey.currentContext?.push(AppRouter.loginFields);
                             },
-                             child: Text("Loding with gmail & password", style: AppTextStyle.mediumNormalText.copyWith(
-                                color: AppColors.white  ,
+                             child: Text("Logging in via gmail and password", style: AppTextStyle.mediumNormalText.copyWith(
+                                color: AppColors.white,
                                 fontSize: 16,
                               ),),
                            ),

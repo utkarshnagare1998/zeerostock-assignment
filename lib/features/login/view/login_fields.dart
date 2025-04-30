@@ -167,7 +167,7 @@ class LoginFields extends StatelessWidget {
                             onTap: (){
                               LocalStorageKeyStrings.appNavKey.currentContext?.push(AppRouter.login);
                             },
-                             child: Text("Loding with phone number and OTP", style: AppTextStyle.mediumNormalText.copyWith(
+                             child: Text("Logging in via phone number", style: AppTextStyle.mediumNormalText.copyWith(
                                 color: AppColors.white  ,
                                 fontSize: 16,
                               ),),

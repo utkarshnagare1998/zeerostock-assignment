@@ -1,3 +1,4 @@
+import 'dart:async'; // Add this import
 import 'dart:developer';
 
 import 'package:flutter/material.dart';
@@ -21,6 +22,8 @@ class LoginController extends GetxController {
   final String emailPassVisibilityKey = "emailPassVisibility";
   final String emailValidationKey = "emailValidation";
   final String passValidationKey = "passValidation";
+  final String otpTimerKey = "otpTimer"; // Add this key for timer updates
+
   final TextEditingController phoneNumberEditingController =
       TextEditingController();
   final TextEditingController passwordTextEditingController =
@@ -41,6 +44,11 @@ class LoginController extends GetxController {
   var autovalidateModeOtp = false;
   var isEmailValid = false;
   var isPassValid = false;
+  
+  // For OTP timer
+  Timer? _otpTimer;
+  int remainingSeconds = 30;
+  bool canResendOtp = false;
 
   @override
   void onInit() {
@@ -57,11 +65,58 @@ class LoginController extends GetxController {
   @override
   void onClose() {
     // Clean up controllers and focus nodes
+    _otpTimer?.cancel(); // Cancel timer
     phoneNumberEditingController.dispose();
     passwordTextEditingController.dispose();
     phoneFocusNode.dispose();
     passwordFocusNode.dispose();
     super.onClose();
+  }
+
+  // OTP Timer methods
+  void startOtpTimer() {
+    // Reset values
+    remainingSeconds = 30;
+    canResendOtp = false;
+    
+    // Cancel any existing timer
+    _otpTimer?.cancel();
+    
+    // Force UI update to show initial timer state
+    update([otpTimerKey]);
+    
+    // Start a new timer
+    _otpTimer = Timer.periodic(const Duration(seconds: 1), (timer) {
+      // Decrease the counter
+      remainingSeconds--;
+      
+      // Force update UI with each second
+      update([otpTimerKey]);
+      
+      // Check if timer completed
+      if (remainingSeconds <= 0) {
+        // Timer complete, enable resend button
+        canResendOtp = true;
+        _otpTimer?.cancel();
+        // Update UI one final time
+        update([otpTimerKey]);
+      }
+    });
+  }
+
+  // Handle OTP resend
+  void resendOtp() {
+    // Reset timer values
+    canResendOtp = false;
+    remainingSeconds = 30;
+    
+    // Update UI to show initial timer state
+    update([otpTimerKey]);
+    
+    // Send OTP again
+    sendOtp();
+    
+    // Note: sendOtp() will call startOtpTimer() internally
   }
 
   void validatePhoneNumber() {
@@ -114,7 +169,7 @@ class LoginController extends GetxController {
     }
   }
 
-  // Send OTP API Call
+  // Send OTP API Call - Modified to start timer
   Future<void> sendOtp() async {
     showLoadingDialog();
     try {
@@ -126,6 +181,10 @@ class LoginController extends GetxController {
       isOtpValid = false;
       showLoginButton = false;
       update([otpValidationKey, buttonVisibilityKey]);
+      
+      // Start the OTP timer when OTP is sent
+      startOtpTimer();
+      
       ToastServices.success("Success", "OTP sent successfully.");
     } catch (e) {
       log("Error sending OTP: $e");
@@ -156,7 +215,6 @@ class LoginController extends GetxController {
   }
 
   // Email Validation
-
   bool isValidEmail(String email) {
     bool isValid =
         (email.trim().isNotEmpty && RegexStrings.emailRegex.hasMatch(email));
