@@ -87,48 +87,48 @@ class DashboardScreen extends StatelessWidget {
   }
   
   // Build the attendance log with date and summary information
-// Build the attendance log with date and summary information
-Widget _buildAttendanceLog(CalendarController calendarController) {
-  final attendance = calendarController.selectedDateAttendance;
-  
-  // Format times for display - handle both DateTime and String inputs
-  String formatDisplayTime(dynamic timeValue) {
-    if (timeValue == null) return "N/A";
+  Widget _buildAttendanceLog(CalendarController calendarController) {
+    final attendance = calendarController.selectedDateAttendance;
     
-    try {
-      DateTime dateTime;
-      if (timeValue is DateTime) {
-        dateTime = timeValue;
-      } else {
-        String timeString = timeValue.toString();
-        if (timeString.isEmpty) return "N/A";
-        dateTime = DateTime.parse(timeString);
-      }
+    // Format times for display - handle both DateTime and String inputs
+    String formatDisplayTime(dynamic timeValue) {
+      if (timeValue == null) return "N/A";
       
-      return DateFormat('h:mm a').format(dateTime);
-    } catch (e) {
-      debugPrint("Error formatting time: $e");
-      return "N/A";
+      try {
+        DateTime dateTime;
+        if (timeValue is DateTime) {
+          dateTime = timeValue;
+        } else {
+          String timeString = timeValue.toString();
+          if (timeString.isEmpty) return "N/A";
+          dateTime = DateTime.parse(timeString);
+        }
+        
+        return DateFormat('h:mm a').format(dateTime);
+      } catch (e) {
+        debugPrint("Error formatting time: $e");
+        return "N/A";
+      }
     }
+    
+    // Get total hours
+    String getTotalHours() {
+      if (attendance?.totalHours != null && attendance!.totalHours!.isNotEmpty) {
+        return attendance.totalHours!;
+      }
+      return "00:00 Hour";
+    }
+    
+    return CustomAttendanceLogWidget(
+      date: calendarController.formatHeaderDate(),
+      inTime: formatDisplayTime(attendance?.inTime),
+      outTime: formatDisplayTime(attendance?.outTime),
+      totalTime: getTotalHours(),
+      historyLogs: _buildHistoryLogs(calendarController),
+    );
   }
   
-  // Get total hours
-  String getTotalHours() {
-    if (attendance?.totalHours != null && attendance!.totalHours!.isNotEmpty) {
-      return attendance.totalHours!;
-    }
-    return "00:00 Hour";
-  }
-  
-  return CustomAttendanceLogWidget(
-    date: calendarController.formatHeaderDate(),
-    inTime:formatDisplayTime(attendance?.inTime),
-    outTime: formatDisplayTime(attendance?.outTime),
-    totalTime: getTotalHours(),
-    historyLogs: _buildHistoryLogs(calendarController),
-  );
-}  
-  // Build history logs with clear labeling for each event type
+  // Build history logs with proper indexing for each event type
   List<HistoryLogModel> _buildHistoryLogs(CalendarController calendarController) {
     final attendance = calendarController.selectedDateAttendance;
     
@@ -173,57 +173,77 @@ Widget _buildAttendanceLog(CalendarController calendarController) {
         'buttonText': "In",
         'displayText': "Initial Check In",
         'color': AppColors.parentBgColor,
-        'status': "in"
+        'status': "in",
+        'statusIndex': 1, // Always index 1 for initial check in
       });
     }
     
-    // 2. Add all work periods with clear labels
+    // 2. Add all work periods with clear labels and indices
     if (attendance.workPeriods != null) {
-      for (var period in attendance.workPeriods!) {
+      // Track punch in and punch out counts separately
+      int punchInCount = 0;
+      int punchOutCount = 0;
+      
+      for (var i = 0; i < attendance.workPeriods!.length; i++) {
+        final period = attendance.workPeriods![i];
+        
         // Skip the first punch-in if it matches the initial check-in
         if (period.punchInTime != null && period.punchInTime != attendance.inTime) {
+          punchInCount++;
           allEvents.add({
             'time': period.punchInTime,
             'buttonText': "Punch In",
-            'displayText': "Work Period Start",
+            'displayText': "Work Period ${i + 1} Start",
             'color': Colors.green.withOpacity(0.7),
-            'status': "punch_in"
+            'status': "punch_in",
+            'statusIndex': punchInCount,
           });
         }
         
         // Skip the last punch-out if it matches the final check-out
         if (period.punchOutTime != null && period.punchOutTime != attendance.outTime) {
+          punchOutCount++;
           allEvents.add({
             'time': period.punchOutTime,
             'buttonText': "Punch Out", 
-            'displayText': "Work Period End",
+            'displayText': "Work Period ${i + 1} End",
             'color': Colors.orange.withOpacity(0.7),
-            'status': "punch_out"
+            'status': "punch_out",
+            'statusIndex': punchOutCount,
           });
         }
       }
     }
     
-    // 3. Add all breaks with clear labels
+    // 3. Add all breaks with clear labels and indices
     if (attendance.breaks != null) {
-      for (var breakItem in attendance.breaks!) {
+      int breakStartCount = 0;
+      int breakEndCount = 0;
+      
+      for (var i = 0; i < attendance.breaks!.length; i++) {
+        final breakItem = attendance.breaks![i];
+        
         if (breakItem.breakTime != null) {
+          breakStartCount++;
           allEvents.add({
             'time': breakItem.breakTime,
             'buttonText': "Break",
-            'displayText': "Break Start",
+            'displayText': "Break ${i + 1} Start",
             'color': const Color.fromARGB(255, 216, 21, 7),
-            'status': "break"
+            'status': "break",
+            'statusIndex': breakStartCount,
           });
         }
         
         if (breakItem.resumeTime != null) {
+          breakEndCount++;
           allEvents.add({
             'time': breakItem.resumeTime,
             'buttonText': "Resume",
-            'displayText': "Break End", 
+            'displayText': "Break ${i + 1} End", 
             'color': Colors.green,
-            'status': "resume"
+            'status': "resume",
+            'statusIndex': breakEndCount,
           });
         }
       }
@@ -236,7 +256,8 @@ Widget _buildAttendanceLog(CalendarController calendarController) {
         'buttonText': "Out",
         'displayText': "Final Check Out",
         'color': AppColors.outButtonColor,
-        'status': "out"
+        'status': "out",
+        'statusIndex': 1, // Always index 1 for final check out
       });
     }
     
@@ -259,7 +280,7 @@ Widget _buildAttendanceLog(CalendarController calendarController) {
     for (var event in allEvents) {
       try {
         final DateTime currentTime = DateTime.parse(event['time'].toString());
-        final String currentType = event['buttonText'].toString();
+        final String currentType = event['status'].toString();
         
         // Skip if same event at same time
         if (lastDateTime != null && lastType != null && 
@@ -280,9 +301,22 @@ Widget _buildAttendanceLog(CalendarController calendarController) {
     // Convert to HistoryLogModel list
     List<HistoryLogModel> logs = [];
     for (var event in uniqueEvents) {
+      // Create button text with index for display
+      String displayButtonText = event['buttonText'];
+      
+      if (event['status'] == "punch_in") {
+        displayButtonText = "Punch In ${event['statusIndex']}";
+      } else if (event['status'] == "punch_out") {
+        displayButtonText = "Punch Out ${event['statusIndex']}";
+      } else if (event['status'] == "break") {
+        displayButtonText = "Break ${event['statusIndex']}";
+      } else if (event['status'] == "resume") {
+        displayButtonText = "Resume ${event['statusIndex']}";
+      }
+      
       logs.add(
         HistoryLogModel(
-          buttonText: event['buttonText'],
+          buttonText: displayButtonText,
           location: "Office",
           time: formatTime(event['time'].toString()),
           buttonColor: event['color'],
