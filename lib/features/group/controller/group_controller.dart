@@ -42,9 +42,6 @@ class GroupController extends GetxController {
     }
   }
 
-  Future<void> fetchUserRole(String clientId) async {
-    await groupRepo.getUserRole(clientId: clientId);
-  }
 
   Future<void> saveFirebaseToken(String token) async {
     Map<String, dynamic> data = {

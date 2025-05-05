@@ -92,10 +92,6 @@ class GroupScreen extends StatelessWidget {
                                await controller.saveFirebaseToken(token.toString());
                                 if (response != null) {
                                   if (clientId != null) {
-                                    String clientIdUser = GetStorage()
-                                        .read(LocalStorageKeyStrings.clientId)
-                                        .toString();
-                                    controller.fetchUserRole(clientIdUser);
                                     GetStorage().write(
                                         LocalStorageKeyStrings.clientId,
                                         clientId);
