@@ -1,23 +1,23 @@
-  import 'package:flutter/material.dart';
-  import 'package:get_storage/get_storage.dart';
-  import 'package:office_book_app/utils/constants/local_storage_key_strings.dart';
+import 'package:flutter/material.dart';
+import 'package:get_storage/get_storage.dart';
+import 'package:office_book_app/utils/constants/local_storage_key_strings.dart';
 
-  import '../../../utils/dependency_locator.dart';
-  import '../../../utils/networks/end_point.dart';
-  import '../../../utils/networks/network_service.dart';
-  import '../model/profile_user_model.dart';
+import '../../../utils/dependency_locator.dart';
+import '../../../utils/networks/end_point.dart';
+import '../../../utils/networks/network_service.dart';
+import '../model/profile_user_model.dart';
 
-  class ProfileRepo {
-    static final ProfileRepo _instance = ProfileRepo._internal();
-    ProfileRepo._internal();
-    factory ProfileRepo() => _instance;
+class ProfileRepo {
+  static final ProfileRepo _instance = ProfileRepo._internal();
+  ProfileRepo._internal();
+  factory ProfileRepo() => _instance;
 
-    final NetworkService _service = getIt<NetworkService>();
+  final NetworkService _service = getIt<NetworkService>();
 
 Future<ProfileUserModel?> getProfileUserData({String? clientId}) async {
   String userId = GetStorage().read(LocalStorageKeyStrings.loggedInUserId).toString();
   String id = clientId ?? GetStorage().read(LocalStorageKeyStrings.clientId).toString();
-
+  
   try {
     debugPrint("Fetching profile data for user ID: $userId");
     final response = await _service.getRequest(
@@ -70,21 +70,56 @@ Future<ProfileUserModel?> getProfileUserData({String? clientId}) async {
       } else {
         debugPrint("No search_manager found in official_information");
       }
+
+      // Handle role information from official_information
+      if (officialInfo.containsKey('role') &&
+          officialInfo['role'] != null &&
+          officialInfo['role'].toString().isNotEmpty) {
+        String roleName = officialInfo['role'].toString();
+        debugPrint("Found role name in official_information: $roleName");
+        GetStorage().write(LocalStorageKeyStrings.roleName, roleName);
+        debugPrint("Successfully stored role name in local storage");
+      } else {
+        debugPrint("No role name found in official_information");
+      }
     } else {
       debugPrint("No official_information found or it's empty");
     }
     
-    // Handle client ID from UserMappings
+    // Handle UserMappings information (client_id and role details)
     if (response.containsKey('UserMappings') &&
         response['UserMappings'] is List &&
         response['UserMappings'].isNotEmpty) {
       var userMapping = response['UserMappings'][0];
       
+      // Store client_id
       if (userMapping.containsKey('client_id') &&
           userMapping['client_id'] != null) {
         String clientId = userMapping['client_id'].toString();
         GetStorage().write(LocalStorageKeyStrings.clientId, clientId);
         debugPrint("Stored client_id: $clientId");
+      }
+
+      // Store role_id from UserMappings
+      if (userMapping.containsKey('role_id') &&
+          userMapping['role_id'] != null) {
+        String roleId = userMapping['role_id'].toString();
+        GetStorage().write(LocalStorageKeyStrings.roleId, roleId);
+        debugPrint("Stored role_id: $roleId");
+      }
+
+      // Handle Role object information if available
+      if (userMapping.containsKey('Role') &&
+          userMapping['Role'] != null) {
+        var role = userMapping['Role'];
+        
+        // Store role name from Role object (this is more detailed than the role in official_information)
+        if (role.containsKey('name') && role['name'] != null) {
+          String roleName = role['name'].toString();
+          GetStorage().write(LocalStorageKeyStrings.roleName, roleName);
+          debugPrint("Stored role name from Role object: $roleName");
+        }
+        
       }
     }
     
