@@ -55,7 +55,8 @@ class UserHeaderWidget extends StatelessWidget {
           Row(
             children: [
               Text(
-                "Team Leader,",
+               "${GetStorage()
+                          .read(LocalStorageKeyStrings.roleName.toString())} ,"  ?? "Team Leader,",
                 style: AppTextStyle.mediumNormalText.copyWith(
                   color: AppColors.black,
                   fontSize: 16,
