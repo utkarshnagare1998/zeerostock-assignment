@@ -53,6 +53,7 @@ class FeesDetailsController extends GetxController {
   // Unique IDs for GetBuilder
   static const String feeDetailsId = 'fees_details_id';
   static const String templateExpansionId = 'template_expansion_id';
+  static const String fff = "feesDetailsComponentsId";
 
   // Properties
   final List<FeeTemplateModel> feesTemplates = <FeeTemplateModel>[];
@@ -62,9 +63,12 @@ class FeesDetailsController extends GetxController {
   // Repository instance
   final FeesRepo feesRepo = FeesRepo();
   FeesDetailsModelResponse? _feesDetailsModelResponse;
+  FeesDetailsModelResponseComponents? _feesDetailsModelResponseComponents;
 
   FeesDetailsModelResponse? get feesDetailsResponse =>
       _feesDetailsModelResponse;
+  FeesDetailsModelResponseComponents? get feesDetailsModelResponseComponents =>
+      _feesDetailsModelResponseComponents;
 
   @override
   void onInit() {
@@ -73,6 +77,13 @@ class FeesDetailsController extends GetxController {
     getFeesDetailsComponnents();
   }
 
+void refreshData() {
+  // Add slight delay to ensure external process is complete
+  Future.delayed(const Duration(milliseconds: 500), () {
+    fetchFeesDetails();
+    getFeesDetailsComponnents();
+  });
+}
   // Toggle expansion state of fee template
   void toggleTemplateExpansion(int index) {
     if (index < expandedTemplates.length) {
@@ -81,46 +92,47 @@ class FeesDetailsController extends GetxController {
     }
   }
 
-  void payInstallment(
-  String installmentId,
-  String feesDetailsId,
-  String admissionId,
-  String clientId,
-  String academicSessionId,
-  int amount,
-) {
-  String dateTime = DateTime.now().toIso8601String();
-  final Map<String, dynamic> data = {
-    "fees_details_id": feesDetailsId,
-    "installment_id": installmentId,
-    "academic_session_id": academicSessionId,
-    "client_id": clientId,
-    "other_amount": amount,
-    "remarks": "",
-    "date": dateTime,
-    "gateway": "HDFC",
-    "admission_id": admissionId,
-    "return_url": "https://development.d3kq8oy4csoq2n.amplifyapp.com/edit-admission/fees-details?templateId=$installmentId&admissionId=$admissionId"
-  };
-  
-  // Call the repository method and handle the response properly
-  final response = feesRepo.initialPayment(data: data);
-  
-  // Use then to handle the Future response
-  response.then((result) {
-    if (result is Map<String, dynamic> && result['success'] == true) {
-      // Launch the payment URL from the response
-      launchWebUrl(result['payment_url']);
-      ToastServices.success("Payment", "Payment initiated for installment");
-    } else {
-      // Handle error case
-      ToastServices.error("Payment", "Failed to initiate payment");
+    Future<void> payInstallment(
+      String installmentId,
+      String feesDetailsId,
+      String admissionId,
+      String clientId,
+      String academicSessionId,
+      int amount,
+    ) async {
+      String dateTime = DateTime.now().toIso8601String();
+      final Map<String, dynamic> data = {
+        "fees_details_id": feesDetailsId,
+        "installment_id": installmentId,
+        "academic_session_id": academicSessionId,
+        "client_id": clientId,
+        "other_amount": 1,
+        "remarks": "",
+        "date": dateTime,
+        "gateway": "HDFC",
+        "admission_id": admissionId,
+        "return_url": "schoolbook://payment-return?templateId=${Uri.encodeComponent(installmentId)}&admissionId=${Uri.encodeComponent(admissionId)}",    };
+
+      try {
+        final result = await feesRepo.initialPayment(data: data);
+
+        if (result is Map<String, dynamic> && result['success'] == true) {
+          final paymentUrl = result['payment_url'];
+          if (paymentUrl != null && paymentUrl is String) {
+            await launchWebUrl(paymentUrl);
+            // Get.delete<FeesDetailsController>();
+            ToastServices.success("Payment", "Payment initiated for installment");
+          } else {
+            ToastServices.error("Payment", "Invalid payment URL");
+          }
+        } else {
+          ToastServices.error(
+              "Payment", result['message'] ?? "Failed to initiate payment");
+        }
+      } catch (e) {
+        ToastServices.error("Payment", "Error: ${e.toString()}");
+      }
     }
-  }).catchError((error) {
-    // Handle any exceptions
-    ToastServices.error("Payment", "Error: $error");
-  });
-}
 
   // Fetch fees details from API
   void fetchFeesDetails() async {
@@ -226,45 +238,6 @@ class FeesDetailsController extends GetxController {
     }
   }
 
-  // Map API status to UI status
-  String _mapStatusString(String? apiStatus) {
-    if (apiStatus == null) return "Pending";
-
-    switch (apiStatus.toLowerCase()) {
-      case "paid":
-        return "Paid";
-      case "pending":
-        return "Pending";
-      case "overdue":
-        return "Overdue";
-      default:
-        return "Pending";
-    }
-  }
-
-  FeesDetailsModelResponseComponents? _feesDetailsModelResponseComponents;
-  static const String fff = "feesDetailsComponentsId";
-  FeesDetailsModelResponseComponents? get feesDetailsModelResponseComponents =>
-      _feesDetailsModelResponseComponents;
-  Future getFeesDetailsComponnents() async {
-    try {
-      isLoading = true;
-      update([fff]);
-      String? clientId =
-          GetStorage().read(LocalStorageKeyStrings.clientId.toString());
-      Map<String, dynamic> data = {
-        "client_id": "178832c7-613c-41ee-9db1-a216d3cad345"
-      };
-
-      await feesRepo.getFeesDetailsComponnents(data: data);
-      isLoading = false;
-      update([fff]);
-    } catch (e) {
-      ToastServices.error(
-          "Error", "Somethings Went's Wrong Please Try After Some time !");
-    }
-  }
-
   // Format date from API to UI format
   String _formatDate(DateTime? date) {
     if (date == null) return "";
@@ -289,127 +262,181 @@ class FeesDetailsController extends GetxController {
     ];
     return months[month - 1];
   }
-}
 
-// Class to represent a fee component
-class FeeComponentModel {
-  final String id;
-  final String name;
-  final int amount;
-  final int totalAmount;
-  final bool taxable;
-  final int tax;
+  // Map API status to UI status
+  String _mapStatusString(String? apiStatus) {
+    if (apiStatus == null) return "Pending";
 
-  FeeComponentModel({
-    required this.id,
-    required this.name,
-    required this.amount,
-    required this.totalAmount,
-    required this.taxable,
-    required this.tax,
-  });
-}
-
-class FeeComponentsController extends GetxController {
-  final String templateId;
-
-  FeeComponentsController({required this.templateId});
-
-  // Properties
-  final List<FeeComponentModel> feeComponents = <FeeComponentModel>[];
-  bool isLoading = true;
-  String? templateType;
-  String? academicSession;
-  bool allowInstallments = false;
-  bool allowDiscount = false;
-
-  // Repository instance
-  final FeesRepo feesRepo = FeesRepo();
-
-  @override
-  void onInit() {
-    super.onInit();
-    fetchFeeComponents();
-  }
-
-  // Calculate total amount from all components
-  int calculateTotalAmount() {
-    int total = 0;
-    for (var component in feeComponents) {
-      total += component.totalAmount;
+    switch (apiStatus.toLowerCase()) {
+      case "paid":
+        return "Paid";
+      case "pending":
+        return "Pending";
+      case "overdue":
+        return "Overdue";
+      default:
+        return "Pending";
     }
-    return total;
   }
 
-  // Fetch fee components from API
-  void fetchFeeComponents() async {
+  // Get fee details components from API
+  Future getFeesDetailsComponnents() async {
     try {
       isLoading = true;
-      update();
+      update([fff]);
 
-      await getFeeComponentsFromApi();
+      String? clientId = GetStorage()
+              .read(LocalStorageKeyStrings.clientId.toString()) ??
+          "178832c7-613c-41ee-9db1-a216d3cad345"; // Default value if not found
 
-      isLoading = false;
-      update();
-    } catch (e) {
-      isLoading = false;
-      Get.snackbar('Error', 'Failed to load fee components: ${e.toString()}');
-      update();
-    }
-  }
+      Map<String, dynamic> data = {"client_id": clientId};
 
-  // Get fee components from API
-  Future getFeeComponentsFromApi() async {
-    try {
-      String? clientId =
-          GetStorage().read(LocalStorageKeyStrings.clientId.toString());
-      Map<String, dynamic> data = {
-        "client_id": clientId,
-        "template_id": templateId
-      };
-
-      final componentsResponse =
+      _feesDetailsModelResponseComponents =
           await feesRepo.getFeesDetailsComponnents(data: data);
 
-      if (componentsResponse?.success == true &&
-          componentsResponse?.feesTemplates != null &&
-          componentsResponse!.feesTemplates!.isNotEmpty) {
-        final template = componentsResponse.feesTemplates![0];
-
-        // Get template metadata
-        if (template.templateType != null) {
-          templateType = template.templateType!.templateType;
-        }
-
-        if (template.academicSession != null) {
-          academicSession = template.academicSession!.session;
-        }
-
-        allowInstallments = template.allowInstallments == 1;
-        allowDiscount = template.allowDiscount == 1;
-
-        // Get components
-        if (template.components != null) {
-          feeComponents.clear();
-
-          for (var component in template.components!) {
-            feeComponents.add(
-              FeeComponentModel(
-                id: component.id ?? "",
-                name: component.name ?? "Unknown",
-                amount: component.amount ?? 0,
-                totalAmount: component.totalAmount ?? 0,
-                taxable: component.taxable == 1,
-                tax: component.tax ?? 0,
-              ),
-            );
-          }
-        }
+      // Process fee templates data if needed
+      if (_feesDetailsModelResponseComponents != null &&
+          _feesDetailsModelResponseComponents!.feesTemplates != null) {
+        // Perform any additional processing here if needed
+        print(
+            "Loaded ${_feesDetailsModelResponseComponents!.feesTemplates!.length} fee templates");
+      } else {
+        print("No fee templates found or response is null");
       }
+
+      isLoading = false;
+      update([fff]);
+      return _feesDetailsModelResponseComponents;
     } catch (e) {
-      ToastServices.error(
-          "Error", "Failed to load fee components: ${e.toString()}");
+      isLoading = false;
+      update([fff]);
+      ToastServices.error("Error",
+          "Something went wrong while loading fee templates. Please try again later!");
+      print("Error loading fee templates: $e");
       throw e;
     }
   }
 }
+
+// Class to represent a fee component
+// class FeeComponentModel {
+//   final String id;
+//   final String name;
+//   final int amount;
+//   final int totalAmount;
+//   final bool taxable;
+//   final int tax;
+
+//   FeeComponentModel({
+//     required this.id,
+//     required this.name,
+//     required this.amount,
+//     required this.totalAmount,
+//     required this.taxable,
+//     required this.tax,
+//   });
+// }
+
+// class FeeComponentsController extends GetxController {
+//   final String templateId;
+
+//   FeeComponentsController({required this.templateId});
+
+//   // Properties
+//   final List<FeeComponentModel> feeComponents = <FeeComponentModel>[];
+//   bool isLoading = true;
+//   String? templateType;
+//   String? academicSession;
+//   bool allowInstallments = false;
+//   bool allowDiscount = false;
+
+//   // Repository instance
+//   final FeesRepo feesRepo = FeesRepo();
+
+//   @override
+//   void onInit() {
+//     super.onInit();
+//     fetchFeeComponents();
+//   }
+
+//   // Calculate total amount from all components
+//   int calculateTotalAmount() {
+//     int total = 0;
+//     for (var component in feeComponents) {
+//       total += component.totalAmount;
+//     }
+//     return total;
+//   }
+
+//   // Fetch fee components from API
+//   void fetchFeeComponents() async {
+//     try {
+//       isLoading = true;
+//       update();
+
+//       await getFeeComponentsFromApi();
+
+//       isLoading = false;
+//       update();
+//     } catch (e) {
+//       isLoading = false;
+//       Get.snackbar('Error', 'Failed to load fee components: ${e.toString()}');
+//       update();
+//     }
+//   }
+
+//   // Get fee components from API
+//   Future getFeeComponentsFromApi() async {
+//     try {
+//       String? clientId =
+//           GetStorage().read(LocalStorageKeyStrings.clientId.toString());
+//       Map<String, dynamic> data = {
+//         "client_id": clientId,
+//         "template_id": templateId
+//       };
+
+//       final componentsResponse =
+//           await feesRepo.getFeesDetailsComponnents(data: data);
+
+//       if (componentsResponse?.success == true &&
+//           componentsResponse?.feesTemplates != null &&
+//           componentsResponse!.feesTemplates!.isNotEmpty) {
+//         final template = componentsResponse.feesTemplates![0];
+
+//         // Get template metadata
+//         if (template.templateType != null) {
+//           templateType = template.templateType!.templateType;
+//         }
+
+//         if (template.academicSession != null) {
+//           academicSession = template.academicSession!.session;
+//         }
+
+//         allowInstallments = template.allowInstallments == 1;
+//         allowDiscount = template.allowDiscount == 1;
+
+//         // Get components
+//         if (template.components != null) {
+//           feeComponents.clear();
+
+//           for (var component in template.components!) {
+//             feeComponents.add(
+//               FeeComponentModel(
+//                 id: component.id ?? "",
+//                 name: component.name ?? "Unknown",
+//                 amount: component.amount ?? 0,
+//                 totalAmount: component.totalAmount ?? 0,
+//                 taxable: component.taxable == 1,
+//                 tax: component.tax ?? 0,
+//               ),
+//             );
+//           }
+//         }
+//       }
+//     } catch (e) {
+//       ToastServices.error(
+//           "Error", "Failed to load fee components: ${e.toString()}");
+//       throw e;
+//     }
+//   }
+// }

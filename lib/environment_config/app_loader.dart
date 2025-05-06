@@ -13,6 +13,7 @@ import 'package:vibration/vibration.dart';
 
 import '../utils/constants/app_colors.dart';
 import '../utils/dependency_locator.dart';
+import '../utils/mic/deeplink_handler.dart';
 import '../utils/navigation/route_manager.dart';
 import '../utils/notification_service/get_server_key.dart';
 import '../utils/notification_service/notification_service.dart';
@@ -56,6 +57,7 @@ Future<void> _preInit() async {
         options: DefaultFirebaseOptions.currentPlatform);
     FirebaseMessaging.onBackgroundMessage(_firebaseBackgroundHandler);
     initDependencyLocator();
+     await DeepLinkHandler.initDeepLinks();
     await getIt.allReady();
   // ignore: empty_catches
   } catch (e) {

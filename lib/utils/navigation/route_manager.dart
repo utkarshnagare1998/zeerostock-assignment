@@ -15,6 +15,7 @@ import '../../features/dashboard/controller/dashboard_controller.dart';
 import '../../features/dashboard/view/dashboard_screen.dart';
 import '../../features/fees/controller/fees_details_controller.dart';
 import '../../features/fees/view/fees_components_screen.dart';
+import '../../features/fees/widgets/fees_components_screen.dart';
 import '../../features/first/view/first_screen.dart';
 import '../../features/group/controller/group_controller.dart';
 import '../../features/group/view/group_screen.dart';
@@ -48,8 +49,6 @@ import '../../features/visitor/view/new_visitor_screen.dart';
 import '../../features/visitor/view/visitor_approval_screen.dart';
 import '../../features/visitor/view/visitor_screen.dart';
 import '../constants/local_storage_key_strings.dart';
-import '../networks/toast_services/toast_services.dart';
-
 class AppRouter {
   static const String defaultLocation = "/";
   static const String splash = '/splash';
@@ -79,6 +78,7 @@ class AppRouter {
   static const String feesDetailsComponentsScreen =
       '/fees-details-components-screen';
   static const String certificateScreen = '/certificate-screen';
+  static const String feesComponentsScreen = '/fees-components-screen';
 
   // Define routes
   static final GoRouter router = GoRouter(
@@ -236,26 +236,28 @@ class AppRouter {
       GoRoute(
         path: leaveApplyScreen,
         pageBuilder: (context, state) {
-          // Get.lazyPut<LeaveController>(() => LeaveController());
           return hcCustomTransitionPage(const ApplyLeaveWidget());
         },
       ),
       GoRoute(
         path: feesDetailsComponentsScreen,
         pageBuilder: (context, state) {
-          final Map<String, dynamic> extraParams =
-              state.extra as Map<String, dynamic>? ?? {};
-          final String templateId = extraParams['templateId'] as String? ?? '';
-          final String templateName =
-              extraParams['templateName'] as String? ?? '';
-          // Extract the parameters from the extra map
-          Get.lazyPut<FeeComponentsController>(
-              () => FeeComponentsController(templateId: templateId));
+          return hcCustomTransitionPage(FeeComponentsWidget());
+        },
+      ),
+      GoRoute(
+        path: AppRouter.feesComponentsScreen, 
+        pageBuilder: (context, state) {
+          final extra = state.extra as Map<String, dynamic>?;
+          final templateId = extra?['templateId'] ?? "";
+          final templateName = extra?['templateName'] ?? "Unknown Template";
 
-          return hcCustomTransitionPage(FeeComponentsWidget(
-            templateId: templateId,
-            templateName: templateName,
-          ));
+          return hcCustomTransitionPage(
+            FeeComponentsScreen(
+              templateId: templateId,
+              templateName: templateName,
+            ),
+          );
         },
       ),
       GoRoute(
@@ -275,27 +277,6 @@ class AppRouter {
           );
           Get.lazyPut<CalendarController>(() => CalendarController());
           return hcCustomTransitionPage(const TaskCreateScreen());
-        },
-      ),
-      GoRoute(
-        path: '/edit-admission/fees-details',
-        builder: (context, state) {
-          final templateId = state.uri.queryParameters['templateId'];
-          final admissionId = state.uri.queryParameters['admissionId'];
-
-          // Handle payment return
-          if (templateId != null && admissionId != null) {
-            WidgetsBinding.instance.addPostFrameCallback((_) {
-              // Reload fees details
-              Get.find<FeesDetailsController>().fetchFeesDetails();
-
-              // Show success message
-              ToastServices.success(
-                  "Payment", "Payment completed successfully");
-            });
-          }
-
-          return const FeesDetailsScreen();
         },
       ),
       GoRoute(

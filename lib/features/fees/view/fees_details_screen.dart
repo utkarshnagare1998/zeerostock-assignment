@@ -17,13 +17,39 @@ import 'package:go_router/go_router.dart';
 
 import '../model/fees_details_model.dart';
 
-class FeesDetailsScreen extends StatelessWidget {
+class FeesDetailsScreen extends StatefulWidget {
   const FeesDetailsScreen({super.key});
+
+  @override
+  State<FeesDetailsScreen> createState() => _FeesDetailsScreenState();
+}
+
+class _FeesDetailsScreenState extends State<FeesDetailsScreen>
+    with WidgetsBindingObserver {
+  final FeesDetailsController controller = Get.find();
+
+ @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      controller.refreshData(); 
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
     final GlobalKey<ScaffoldState> scaffoldKey = GlobalKey<ScaffoldState>();
-    final FeesDetailsController controller = Get.find();
 
     return Scaffold(
       key: scaffoldKey,
@@ -57,16 +83,70 @@ class FeesDetailsScreen extends StatelessWidget {
                         builder: (controller) {
                           return _buildSummaryCard(controller);
                         }),
-                    Padding(
-                      padding: const EdgeInsets.all(8.0),
-                      child: Text(
-                        AppStrings.allFeesText,
-                        style: AppTextStyle.largeHeader.copyWith(
-                          fontSize: 16,
-                          color: AppColors.white,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
+                    10.height,
+                    GetBuilder<FeesDetailsController>(
+                      id: FeesDetailsController.feeDetailsId,
+                      builder: (controller) {
+                        final template = controller.feesTemplates.isNotEmpty
+                            ? controller.feesTemplates.first
+                            : null;
+
+                        return Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Text(
+                              AppStrings.allFeesText,
+                              style: AppTextStyle.largeHeader.copyWith(
+                                fontSize: 16,
+                                color: AppColors.white,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                            if (template != null)
+                              InkWell(
+                                onTap: () {
+                                  LocalStorageKeyStrings
+                                      .appNavKey.currentContext
+                                      ?.push(
+                                    AppRouter.feesDetailsComponentsScreen,
+                                    extra: {
+                                      'templateId': template.id,
+                                      'templateName': template.templateName,
+                                    },
+                                  );
+                                },
+                                child: Container(
+                                  padding: const EdgeInsets.symmetric(
+                                      vertical: 10, horizontal: 10),
+                                  alignment: Alignment.center,
+                                  decoration: BoxDecoration(
+                                    color: AppColors.bottomBarBackColor,
+                                    borderRadius: BorderRadius.circular(8),
+                                  ),
+                                  child: Row(
+                                    mainAxisAlignment: MainAxisAlignment.end,
+                                    children: [
+                                      const Icon(
+                                        Icons.list_alt,
+                                        color: AppColors.parentBgColor,
+                                        size: 16,
+                                      ),
+                                      const SizedBox(width: 8),
+                                      Text(
+                                        "View Fee Components",
+                                        style: AppTextStyle.mediumNormalText
+                                            .copyWith(
+                                          fontSize: 16,
+                                          color: AppColors.parentBgColor,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                          ],
+                        );
+                      },
                     ),
                     10.height,
                   ],
@@ -242,6 +322,7 @@ Widget _buildExpandableFeeTemplateCard(
       "${FeesDetailsController.templateExpansionId}_$index";
 
   return GetBuilder<FeesDetailsController>(
+    init: FeesDetailsController(),
     id: builderId,
     builder: (_) {
       return Container(
@@ -316,48 +397,6 @@ Widget _buildExpandableFeeTemplateCard(
               Column(
                 children: [
                   const Divider(color: Colors.white24, height: 1),
-                  Padding(
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                    child: InkWell(
-                      onTap: () {
-                        LocalStorageKeyStrings.appNavKey.currentContext?.push(
-                          AppRouter.feesDetailsComponentsScreen,
-                          extra: {
-                            'templateId': template.id,
-                            'templateName': template.templateName,
-                          },
-                        );
-                      },
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(vertical: 10),
-                        width: double.infinity,
-                        alignment: Alignment.center,
-                        decoration: BoxDecoration(
-                          color: AppColors.bottomBarBackColor,
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.end,
-                          children: [
-                            const Icon(
-                              Icons.list_alt,
-                              color: AppColors.parentBgColor,
-                              size: 16,
-                            ),
-                            const SizedBox(width: 8),
-                            Text(
-                              "View Fee Components",
-                              style: AppTextStyle.mediumNormalText.copyWith(
-                                fontSize: 16,
-                                color: AppColors.parentBgColor,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ),
                   const Padding(
                     padding: EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                     child: Row(
@@ -570,8 +609,7 @@ Widget _buildExpandableFeeTemplateCard(
                                             .clientId ??
                                         "", // clientId from the model
                                     "58d45dcf-6cec-49aa-9a53-2fbe5746f2bc",
-                                    int.parse(installment.amount
-                                        .split('.')[0]),
+                                    int.parse(installment.amount.split('.')[0]),
                                   ),
                                   child: Container(
                                     padding: const EdgeInsets.symmetric(
