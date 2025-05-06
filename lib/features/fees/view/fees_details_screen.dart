@@ -15,6 +15,8 @@ import '../../../utils/widgets/user_header_widget.dart';
 import '../controller/fees_details_controller.dart';
 import 'package:go_router/go_router.dart';
 
+import '../model/fees_details_model.dart';
+
 class FeesDetailsScreen extends StatelessWidget {
   const FeesDetailsScreen({super.key});
 
@@ -87,12 +89,10 @@ class FeesDetailsScreen extends StatelessWidget {
 
                           if (controller.feesTemplates.isEmpty) {
                             return Center(
-                              child: 
-                               DataNotFoundButtonWidget(
-                                title: "No fees information available",
-                                buttonActive: false,
-                              )
-                            );
+                                child: DataNotFoundButtonWidget(
+                              title: "No fees information available",
+                              buttonActive: false,
+                            ));
                           }
 
                           return Column(
@@ -312,7 +312,6 @@ Widget _buildExpandableFeeTemplateCard(
                 ),
               ),
             ),
-
             if (controller.expandedTemplates[index])
               Column(
                 children: [
@@ -343,14 +342,14 @@ Widget _buildExpandableFeeTemplateCard(
                           children: [
                             const Icon(
                               Icons.list_alt,
-                              color: AppColors.parentBgColor ,
+                              color: AppColors.parentBgColor,
                               size: 16,
                             ),
                             const SizedBox(width: 8),
                             Text(
                               "View Fee Components",
                               style: AppTextStyle.mediumNormalText.copyWith(
-                                fontSize: 16  ,
+                                fontSize: 16,
                                 color: AppColors.parentBgColor,
                               ),
                             ),
@@ -396,7 +395,7 @@ Widget _buildExpandableFeeTemplateCard(
                         default:
                           statusColor = AppColors.greyTextColor;
                       }
-              
+
                       return Container(
                         margin: const EdgeInsets.only(bottom: 1),
                         decoration: BoxDecoration(
@@ -452,7 +451,7 @@ Widget _buildExpandableFeeTemplateCard(
                                       ),
                                     ],
                                   ),
-                                 12.height,
+                                  12.height,
                                   Row(
                                     children: [
                                       Expanded(
@@ -470,7 +469,7 @@ Widget _buildExpandableFeeTemplateCard(
                                                     .withOpacity(0.7),
                                               ),
                                             ),
-                                           4.height,
+                                            4.height,
                                             Text(
                                               "₹${installment.amount}",
                                               style: AppTextStyle
@@ -499,7 +498,7 @@ Widget _buildExpandableFeeTemplateCard(
                                                     .withOpacity(0.7),
                                               ),
                                             ),
-                                          4.height,
+                                            4.height,
                                             Text(
                                               installment.dueDate,
                                               style: TextStyle(
@@ -551,8 +550,29 @@ Widget _buildExpandableFeeTemplateCard(
                                 padding: const EdgeInsets.only(
                                     bottom: 12, left: 16, right: 16),
                                 child: InkWell(
-                                  onTap: () =>
-                                      controller.payInstallment(installment.id),
+                                  onTap: () => controller.payInstallment(
+                                    installment
+                                        .id, // installmentId from the current installment
+                                    template
+                                        .id, // feesDetailsId from the current template
+                                    controller.feesDetailsResponse?.feesDetails
+                                            ?.firstWhere(
+                                                (detail) =>
+                                                    detail.id == template.id,
+                                                orElse: () => FeesDetail())
+                                            .addmissionId ??
+                                        "", // admissionId from the model
+                                    controller.feesDetailsResponse?.feesDetails
+                                            ?.firstWhere(
+                                                (detail) =>
+                                                    detail.id == template.id,
+                                                orElse: () => FeesDetail())
+                                            .clientId ??
+                                        "", // clientId from the model
+                                    "58d45dcf-6cec-49aa-9a53-2fbe5746f2bc",
+                                    int.parse(installment.amount
+                                        .split('.')[0]),
+                                  ),
                                   child: Container(
                                     padding: const EdgeInsets.symmetric(
                                         vertical: 12),

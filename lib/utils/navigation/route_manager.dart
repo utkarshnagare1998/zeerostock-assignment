@@ -48,6 +48,7 @@ import '../../features/visitor/view/new_visitor_screen.dart';
 import '../../features/visitor/view/visitor_approval_screen.dart';
 import '../../features/visitor/view/visitor_screen.dart';
 import '../constants/local_storage_key_strings.dart';
+import '../networks/toast_services/toast_services.dart';
 
 class AppRouter {
   static const String defaultLocation = "/";
@@ -277,6 +278,27 @@ class AppRouter {
         },
       ),
       GoRoute(
+        path: '/edit-admission/fees-details',
+        builder: (context, state) {
+          final templateId = state.uri.queryParameters['templateId'];
+          final admissionId = state.uri.queryParameters['admissionId'];
+
+          // Handle payment return
+          if (templateId != null && admissionId != null) {
+            WidgetsBinding.instance.addPostFrameCallback((_) {
+              // Reload fees details
+              Get.find<FeesDetailsController>().fetchFeesDetails();
+
+              // Show success message
+              ToastServices.success(
+                  "Payment", "Payment completed successfully");
+            });
+          }
+
+          return const FeesDetailsScreen();
+        },
+      ),
+      GoRoute(
         path: visitorScreen,
         pageBuilder: (context, state) {
           Get.lazyPut<VisitorController>(
@@ -285,17 +307,17 @@ class AppRouter {
           return hcCustomTransitionPage(const VisitorScreen());
         },
       ),
- GoRoute(
-  path: scnnerDataShowScreen,
-  name: AppRouter.scnnerDataShowScreen,
-  pageBuilder: (context, state) {
-    final Map<String, dynamic> imageData = state.extra as Map<String, dynamic>;
-    return hcCustomTransitionPage(
-      ScannerDataShowScreen(imageData: imageData),
-    );
-  },
-),
-
+      GoRoute(
+        path: scnnerDataShowScreen,
+        name: AppRouter.scnnerDataShowScreen,
+        pageBuilder: (context, state) {
+          final Map<String, dynamic> imageData =
+              state.extra as Map<String, dynamic>;
+          return hcCustomTransitionPage(
+            ScannerDataShowScreen(imageData: imageData),
+          );
+        },
+      ),
       GoRoute(
         path: scannerScreen,
         pageBuilder: (context, state) {

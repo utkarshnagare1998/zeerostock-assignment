@@ -194,7 +194,7 @@ class CertificateScreen extends StatelessWidget {
                                                 ),
                                                 Expanded(
                                                   child: Text(
-                                                    certificate.approvedBy ?? '',
+                                                    certificate.approvedBy.toString() ?? '',
                                                     style: AppTextStyle
                                                         .smallNormalText
                                                         .copyWith(

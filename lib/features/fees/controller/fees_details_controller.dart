@@ -1,6 +1,9 @@
+import 'dart:ffi';
+
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
 import '../../../utils/constants/local_storage_key_strings.dart';
+import '../../../utils/mic/office_book_webluncher.dart';
 import '../../../utils/networks/toast_services/toast_services.dart';
 import '../model/fees_details_model.dart';
 import '../model/fees_details_reponse_components_model.dart';
@@ -30,7 +33,7 @@ class FeeTemplateModel {
   final String totalAmount;
   final String paidAmount;
   final String remainingAmount;
-  final bool isFullyPaid;
+  final int? isFullyPaid;
   final List<InstallmentModel> installments;
   final bool hasPendingPayments;
 
@@ -60,7 +63,8 @@ class FeesDetailsController extends GetxController {
   final FeesRepo feesRepo = FeesRepo();
   FeesDetailsModelResponse? _feesDetailsModelResponse;
 
-  FeesDetailsModelResponse? get feesDetailsResponse => _feesDetailsModelResponse;
+  FeesDetailsModelResponse? get feesDetailsResponse =>
+      _feesDetailsModelResponse;
 
   @override
   void onInit() {
@@ -77,21 +81,55 @@ class FeesDetailsController extends GetxController {
     }
   }
 
-  // Handle payment for individual installment
-  void payInstallment(String installmentId) {
-    // Implement payment logic here
-    ToastServices.success("Payment", "Payment initiated for installment: $installmentId");
-    // Navigate to payment gateway or show payment options
-  }
+  void payInstallment(
+  String installmentId,
+  String feesDetailsId,
+  String admissionId,
+  String clientId,
+  String academicSessionId,
+  int amount,
+) {
+  String dateTime = DateTime.now().toIso8601String();
+  final Map<String, dynamic> data = {
+    "fees_details_id": feesDetailsId,
+    "installment_id": installmentId,
+    "academic_session_id": academicSessionId,
+    "client_id": clientId,
+    "other_amount": amount,
+    "remarks": "",
+    "date": dateTime,
+    "gateway": "HDFC",
+    "admission_id": admissionId,
+    "return_url": "https://development.d3kq8oy4csoq2n.amplifyapp.com/edit-admission/fees-details?templateId=$installmentId&admissionId=$admissionId"
+  };
+  
+  // Call the repository method and handle the response properly
+  final response = feesRepo.initialPayment(data: data);
+  
+  // Use then to handle the Future response
+  response.then((result) {
+    if (result is Map<String, dynamic> && result['success'] == true) {
+      // Launch the payment URL from the response
+      launchWebUrl(result['payment_url']);
+      ToastServices.success("Payment", "Payment initiated for installment");
+    } else {
+      // Handle error case
+      ToastServices.error("Payment", "Failed to initiate payment");
+    }
+  }).catchError((error) {
+    // Handle any exceptions
+    ToastServices.error("Payment", "Error: $error");
+  });
+}
 
   // Fetch fees details from API
   void fetchFeesDetails() async {
     try {
       isLoading = true;
       update([feeDetailsId]);
-      
+
       await getFeesDetailsFromApi();
-      
+
       // Convert API data to template model
       _convertApiDataToTemplates();
 
@@ -114,13 +152,19 @@ class FeesDetailsController extends GetxController {
   // Get fees details from API
   Future getFeesDetailsFromApi() async {
     try {
-      String? clientId = GetStorage().read(LocalStorageKeyStrings.clientId.toString());
-      String? userId = GetStorage().read(LocalStorageKeyStrings.loggedInUserId.toString());
-      Map<String, dynamic> data = {"client_id": clientId, "addmission_id": userId};
+      String? clientId =
+          GetStorage().read(LocalStorageKeyStrings.clientId.toString());
+      String? userId =
+          GetStorage().read(LocalStorageKeyStrings.loggedInUserId.toString());
+      Map<String, dynamic> data = {
+        "client_id": "178832c7-613c-41ee-9db1-a216d3cad345",
+        "addmission_id": "a4a5e0f4-bd9a-4da4-8c1f-d9c0a0364bc9"
+      };
       _feesDetailsModelResponse = await feesRepo.getFeesDetails(data: data);
       return _feesDetailsModelResponse;
     } catch (e) {
-      ToastServices.error("Error", "Something went wrong. Please try again later!");
+      ToastServices.error(
+          "Error", "Something went wrong. Please try again later!");
       throw e;
     }
   }
@@ -128,29 +172,29 @@ class FeesDetailsController extends GetxController {
   // Convert API data to template models
   void _convertApiDataToTemplates() {
     feesTemplates.clear();
-    
+
     if (_feesDetailsModelResponse?.feesDetails != null) {
       for (var feesDetail in _feesDetailsModelResponse!.feesDetails!) {
         if (feesDetail.installments != null) {
           List<InstallmentModel> installments = [];
           bool hasPendingPayments = false;
-          
+
           for (var installment in feesDetail.installments!) {
             // Format the date
             String formattedDueDate = _formatDate(installment.dueDate);
             String paymentDate = "";
             String status = _mapStatusString(installment.status);
-            
+
             // If paid, get the payment date
             if (status == "Paid" && installment.updatedAt != null) {
               paymentDate = _formatDate(installment.updatedAt);
             }
-            
+
             // Check if any installment is not paid
             if (status != "Paid") {
               hasPendingPayments = true;
             }
-            
+
             // Add installment
             installments.add(
               InstallmentModel(
@@ -163,7 +207,7 @@ class FeesDetailsController extends GetxController {
               ),
             );
           }
-          
+
           // Add template with all its installments
           feesTemplates.add(
             FeeTemplateModel(
@@ -172,7 +216,7 @@ class FeesDetailsController extends GetxController {
               totalAmount: feesDetail.templateTotal?.toString() ?? "0",
               paidAmount: feesDetail.totalPaid?.toString() ?? "0",
               remainingAmount: feesDetail.remainingAmount?.toString() ?? "0",
-              isFullyPaid: feesDetail.isFullyPaid ?? false,
+              isFullyPaid: feesDetail.isFullyPaid,
               installments: installments,
               hasPendingPayments: hasPendingPayments,
             ),
@@ -185,7 +229,7 @@ class FeesDetailsController extends GetxController {
   // Map API status to UI status
   String _mapStatusString(String? apiStatus) {
     if (apiStatus == null) return "Pending";
-    
+
     switch (apiStatus.toLowerCase()) {
       case "paid":
         return "Paid";
@@ -197,18 +241,22 @@ class FeesDetailsController extends GetxController {
         return "Pending";
     }
   }
-    FeesDetailsModelResponseComponents? _feesDetailsModelResponseComponents;
-  static const String fff="feesDetailsComponentsId";
-  FeesDetailsModelResponseComponents? get feesDetailsModelResponseComponents => _feesDetailsModelResponseComponents;
+
+  FeesDetailsModelResponseComponents? _feesDetailsModelResponseComponents;
+  static const String fff = "feesDetailsComponentsId";
+  FeesDetailsModelResponseComponents? get feesDetailsModelResponseComponents =>
+      _feesDetailsModelResponseComponents;
   Future getFeesDetailsComponnents() async {
     try {
       isLoading = true;
       update([fff]);
       String? clientId =
           GetStorage().read(LocalStorageKeyStrings.clientId.toString());
-      Map<String, dynamic> data = {"client_id": clientId};
-     
-          await feesRepo.getFeesDetailsComponnents(data: data);
+      Map<String, dynamic> data = {
+        "client_id": "178832c7-613c-41ee-9db1-a216d3cad345"
+      };
+
+      await feesRepo.getFeesDetailsComponnents(data: data);
       isLoading = false;
       update([fff]);
     } catch (e) {
@@ -216,7 +264,6 @@ class FeesDetailsController extends GetxController {
           "Error", "Somethings Went's Wrong Please Try After Some time !");
     }
   }
-
 
   // Format date from API to UI format
   String _formatDate(DateTime? date) {
@@ -227,8 +274,18 @@ class FeesDetailsController extends GetxController {
   // Helper method to get month name
   String _getMonthName(int month) {
     const months = [
-      "Jan", "Feb", "Mar", "Apr", "May", "Jun",
-      "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"
+      "Jan",
+      "Feb",
+      "Mar",
+      "Apr",
+      "May",
+      "Jun",
+      "Jul",
+      "Aug",
+      "Sep",
+      "Oct",
+      "Nov",
+      "Dec"
     ];
     return months[month - 1];
   }
@@ -255,9 +312,9 @@ class FeeComponentModel {
 
 class FeeComponentsController extends GetxController {
   final String templateId;
-  
+
   FeeComponentsController({required this.templateId});
-  
+
   // Properties
   final List<FeeComponentModel> feeComponents = <FeeComponentModel>[];
   bool isLoading = true;
@@ -289,9 +346,9 @@ class FeeComponentsController extends GetxController {
     try {
       isLoading = true;
       update();
-      
+
       await getFeeComponentsFromApi();
-      
+
       isLoading = false;
       update();
     } catch (e) {
@@ -301,37 +358,40 @@ class FeeComponentsController extends GetxController {
     }
   }
 
-
   // Get fee components from API
   Future getFeeComponentsFromApi() async {
     try {
-      String? clientId = GetStorage().read(LocalStorageKeyStrings.clientId.toString());
-      Map<String, dynamic> data = {"client_id": clientId, "template_id": templateId};
-      
-      final componentsResponse = await feesRepo.getFeesDetailsComponnents(data: data);
-      
-      if (componentsResponse?.success == true && 
-          componentsResponse?.feesTemplates != null && 
+      String? clientId =
+          GetStorage().read(LocalStorageKeyStrings.clientId.toString());
+      Map<String, dynamic> data = {
+        "client_id": clientId,
+        "template_id": templateId
+      };
+
+      final componentsResponse =
+          await feesRepo.getFeesDetailsComponnents(data: data);
+
+      if (componentsResponse?.success == true &&
+          componentsResponse?.feesTemplates != null &&
           componentsResponse!.feesTemplates!.isNotEmpty) {
-        
         final template = componentsResponse.feesTemplates![0];
-        
+
         // Get template metadata
         if (template.templateType != null) {
           templateType = template.templateType!.templateType;
         }
-        
+
         if (template.academicSession != null) {
           academicSession = template.academicSession!.session;
         }
-        
+
         allowInstallments = template.allowInstallments == 1;
         allowDiscount = template.allowDiscount == 1;
-        
+
         // Get components
         if (template.components != null) {
           feeComponents.clear();
-          
+
           for (var component in template.components!) {
             feeComponents.add(
               FeeComponentModel(
@@ -347,9 +407,9 @@ class FeeComponentsController extends GetxController {
         }
       }
     } catch (e) {
-      ToastServices.error("Error", "Failed to load fee components: ${e.toString()}");
+      ToastServices.error(
+          "Error", "Failed to load fee components: ${e.toString()}");
       throw e;
     }
   }
-
 }

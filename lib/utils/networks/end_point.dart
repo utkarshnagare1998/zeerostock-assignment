@@ -43,4 +43,5 @@ class EndPoint {
   static const String faceDetactionApiUrl='search_employee';
   static const String certificateDownloadUrl='/auth/api/certificate-master';
   static const String markAttendanceByFace='/auth/api/attendance/user';
+  static const String initicalPaymentUrl='/auth/api/fees-payment/upi/initiate';
 }

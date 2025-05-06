@@ -1,3 +1,5 @@
+import 'dart:developer';
+
 import '../../../utils/dependency_locator.dart';
 import '../../../utils/networks/end_point.dart';
 import '../../../utils/networks/network_service.dart';
@@ -43,4 +45,15 @@ class FeesRepo {
     }
   }
 
+
+Future<Map<String, dynamic>> initialPayment({required Map<String, dynamic> data}) async {
+  try {
+    final response = await _service.postRequest(EndPoint.initicalPaymentUrl, body: data);
+    log("Initial Payment Response: $response");
+    return response;
+  } catch (e) {
+    log("Error in initialPayment: $e");
+    throw e;  
+  }
+}
 }
