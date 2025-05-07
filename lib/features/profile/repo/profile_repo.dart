@@ -1,3 +1,4 @@
+import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:office_book_app/utils/constants/local_storage_key_strings.dart';
@@ -117,7 +118,68 @@ class ProfileRepo {
     }
   }
 
-  Future<void> updateProfileUserData(
+Future<ProfileUserModel?> getAdmissionUserData({String? clientId, String? userId}) async {
+  try {
+    String id = clientId ?? 
+        GetStorage().read(LocalStorageKeyStrings.clientId).toString();
+    String userIds = userId ?? 
+        GetStorage().read(LocalStorageKeyStrings.loggedInUserId).toString();
+    
+    Map<String, dynamic> data = {"user_id": userIds, "client_id": id};
+    
+    // Print for debugging
+    debugPrint("Fetching admission data with params: $data");
+    debugPrint("Endpoint URL: ${EndPoint.admissionDetailsUrl}");
+    
+    // Verify endpoint is correct - double check this URL in your EndPoint class
+    // Make sure it's 'getadmissionbyuserid' not 'getaddmissionbyuserid'
+    
+    try {
+      final response = await _service.getRequest(
+        EndPoint.admissionDetailsUrl,
+        queryParameters: data
+      );
+      
+      debugPrint("API Response: $response");
+      
+      // Check if the response contains the admission data before storing
+      if (response != null && 
+          response['success'] == true && 
+          response['admission'] != null && 
+          response['admission']['id'] != null) {
+        
+        // Store the admission ID for later use
+        final admissionId = response['admission']['id'].toString();
+        GetStorage().write(LocalStorageKeyStrings.admissionId, admissionId);
+        
+        debugPrint("Successfully stored admission ID: $admissionId");
+        
+        return ProfileUserModel.fromJson(response);
+      } else {
+        debugPrint("Failed to get valid admission data from response: $response");
+        return null;
+      }
+    } on DioException catch (dioError) {
+      // Handle Dio-specific errors with more detail
+      debugPrint("DioException in API call: ${dioError.message}");
+      debugPrint("Status code: ${dioError.response?.statusCode}");
+      debugPrint("Response data: ${dioError.response?.data}");
+      
+      // Error handling suggestions:
+      if (dioError.response?.statusCode == 404) {
+        debugPrint("SOLUTION: Verify that the endpoint URL is correct. Check for typos in 'getaddmissionbyuserid'");
+      }
+      
+      // Fallback option - temporarily hardcode the admission ID if needed
+      // GetStorage().write(LocalStorageKeyStrings.admissionId, "4b1d58d0-027c-4acb-ba2d-a0d76f49012e");
+      
+      return null;
+    }
+  } catch (e) {
+    debugPrint("Error in getAdmissionUserData: $e");
+    return null;
+  }
+}  Future<void> updateProfileUserData(
       Map<String, dynamic> data, String uuid) async {
     try {
       final response = await _service

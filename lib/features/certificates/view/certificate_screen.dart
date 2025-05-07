@@ -86,8 +86,8 @@ class CertificateScreen extends StatelessWidget {
                                 buttonActive: false,
                               );
                             }
-                            
                             return ListView.builder(
+                              physics: BouncingScrollPhysics(),
                               padding: EdgeInsets.zero,
                               itemCount: certificates.length,
                               itemBuilder: (context, index) {

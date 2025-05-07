@@ -376,7 +376,7 @@ class LeaveController extends GetxController {
     } else {
       ToastServices.error(
         'Error',
-        'Please fix the errors in the form',
+        'Please fill in all required fields!',
       );
     }
   }

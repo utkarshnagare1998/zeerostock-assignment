@@ -28,7 +28,7 @@ class _FeesDetailsScreenState extends State<FeesDetailsScreen>
     with WidgetsBindingObserver {
   final FeesDetailsController controller = Get.find();
 
- @override
+  @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
@@ -43,7 +43,7 @@ class _FeesDetailsScreenState extends State<FeesDetailsScreen>
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed) {
-      controller.refreshData(); 
+      controller.refreshData();
     }
   }
 
@@ -76,6 +76,41 @@ class _FeesDetailsScreenState extends State<FeesDetailsScreen>
                         fontSize: 16,
                         fontWeight: FontWeight.bold,
                         color: AppColors.white,
+                      ),
+                    ),
+                    Padding(
+                      padding:
+                          EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.end,
+                        children: [
+                          InkWell(
+                            onTap: () {
+                              LocalStorageKeyStrings.appNavKey.currentContext
+                                  ?.push(
+                                AppRouter.feesPaymentScreen,
+                              );
+                            },
+                            child: Row(
+                              children: [
+                                Icon(
+                                  Icons.history,
+                                  color: AppColors.parentBgColor,
+                                  size: 16,
+                                ),
+                                SizedBox(width: 4),
+                                Text(
+                                  "Payment History",
+                                  style: TextStyle(
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w500,
+                                    color: AppColors.parentBgColor,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
                       ),
                     ),
                     GetBuilder<FeesDetailsController>(
@@ -244,8 +279,7 @@ Widget _buildSummaryCard(FeesDetailsController controller) {
               ),
             ),
             Text(
-              controller.feesDetailsResponse?.totalTemplateAmount.toString() ??
-                  "",
+              "₹${controller.feesDetailsResponse?.totalRemainingAmount ?? 0}",
               style: AppTextStyle.largeNormalText.copyWith(
                 fontSize: 16,
                 fontWeight: FontWeight.bold,
@@ -259,8 +293,7 @@ Widget _buildSummaryCard(FeesDetailsController controller) {
           children: [
             _buildSummaryItem(
               AppStrings.totalText,
-              controller.feesDetailsResponse?.totalTemplateAmount.toString() ??
-                  "",
+              "₹${controller.feesDetailsResponse?.totalInstallmentAmount ?? 0}",
               AppColors.white,
               flex: 1,
             ),
@@ -272,8 +305,7 @@ Widget _buildSummaryCard(FeesDetailsController controller) {
             ),
             _buildSummaryItem(
               AppStrings.paidText,
-              controller.feesDetailsResponse?.totalTemplateAmount.toString() ??
-                  "",
+              "₹${controller.feesDetailsResponse?.totalPaidAmount ?? 0}",
               AppColors.parentBgColor,
               flex: 1,
             ),
@@ -491,69 +523,94 @@ Widget _buildExpandableFeeTemplateCard(
                                     ],
                                   ),
                                   12.height,
-                                  Row(
-                                    children: [
-                                      Expanded(
-                                        child: Column(
-                                          crossAxisAlignment:
-                                              CrossAxisAlignment.start,
-                                          children: [
-                                            Text(
-                                              AppStrings.amountText,
-                                              style: AppTextStyle
-                                                  .largeNormalText
-                                                  .copyWith(
-                                                fontSize: 14,
-                                                color: AppColors.white
-                                                    .withOpacity(0.7),
-                                              ),
+                                  Row(children: [
+                                    Expanded(
+                                      child: Column(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
+                                        children: [
+                                          Text(
+                                            "Total Amount",
+                                            style: AppTextStyle.largeNormalText
+                                                .copyWith(
+                                              fontSize: 14,
+                                              color: AppColors.white
+                                                  .withOpacity(0.7),
                                             ),
-                                            4.height,
-                                            Text(
-                                              "₹${installment.amount}",
-                                              style: AppTextStyle
-                                                  .mediumNormalText
-                                                  .copyWith(
-                                                fontSize: 15,
-                                                fontWeight: FontWeight.w600,
-                                                color: AppColors.parentBgColor,
-                                              ),
+                                          ),
+                                          4.height,
+                                          Text(
+                                            "₹${installment.totalAmount}",
+                                            style: AppTextStyle.mediumNormalText
+                                                .copyWith(
+                                              fontSize: 15,
+                                              fontWeight: FontWeight.w600,
+                                              color: AppColors.white,
                                             ),
-                                          ],
-                                        ),
+                                          ),
+                                        ],
                                       ),
-                                      Expanded(
-                                        child: Column(
-                                          crossAxisAlignment:
-                                              CrossAxisAlignment.start,
-                                          children: [
-                                            Text(
-                                              "Due Date",
-                                              style: AppTextStyle
-                                                  .largeNormalText
-                                                  .copyWith(
-                                                fontSize: 14,
-                                                color: AppColors.white
-                                                    .withOpacity(0.7),
-                                              ),
+                                    ),
+                                    Expanded(
+                                      child: Column(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
+                                        children: [
+                                          Text(
+                                            "Remaining",
+                                            style: AppTextStyle.largeNormalText
+                                                .copyWith(
+                                              fontSize: 14,
+                                              color: AppColors.white
+                                                  .withOpacity(0.7),
                                             ),
-                                            4.height,
-                                            Text(
-                                              installment.dueDate,
-                                              style: TextStyle(
-                                                fontSize: 14,
-                                                fontWeight: FontWeight.w500,
-                                                color: installment.status ==
-                                                        "Overdue"
-                                                    ? AppColors.redColor
-                                                    : AppColors.white,
-                                              ),
+                                          ),
+                                          4.height,
+                                          Text(
+                                            "₹${installment.amount}",
+                                            style: AppTextStyle.mediumNormalText
+                                                .copyWith(
+                                              fontSize: 15,
+                                              fontWeight: FontWeight.w600,
+                                              color:
+                                                  installment.status == "Paid"
+                                                      ? AppColors.parentBgColor
+                                                      : AppColors.orangeColor,
                                             ),
-                                          ],
-                                        ),
+                                          ),
+                                        ],
                                       ),
-                                    ],
-                                  ),
+                                    ),
+                                    Expanded(
+                                      child: Column(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
+                                        children: [
+                                          Text(
+                                            "Due Date",
+                                            style: AppTextStyle.largeNormalText
+                                                .copyWith(
+                                              fontSize: 14,
+                                              color: AppColors.white
+                                                  .withOpacity(0.7),
+                                            ),
+                                          ),
+                                          4.height,
+                                          Text(
+                                            installment.dueDate,
+                                            style: TextStyle(
+                                              fontSize: 14,
+                                              fontWeight: FontWeight.w500,
+                                              color: installment.status ==
+                                                      "Overdue"
+                                                  ? AppColors.redColor
+                                                  : AppColors.white,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                  ]),
                                   if (installment.status == "Paid" &&
                                       installment.paymentDate.isNotEmpty)
                                     Padding(

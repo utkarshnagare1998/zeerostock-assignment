@@ -28,7 +28,7 @@ class ScannerRepo {
   try {
     var request = http.MultipartRequest(
       'POST',
-      Uri.parse('https://2rdsfz6mkg.execute-api.ap-south-1.amazonaws.com/search_employee/'),
+      Uri.parse('https://${EndPoint.faceBaseUrl}/search_employee/'),
     );
     
     // Add the client_id as a field

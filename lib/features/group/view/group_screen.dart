@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:go_router/go_router.dart';
+import 'package:office_book_app/features/bottom_nav_bar/bottom_nav_bar_controller.dart';
 import 'package:office_book_app/features/profile/repo/profile_repo.dart';
 import 'package:office_book_app/utils/networks/toast_services/toast_services.dart';
 import '../../../utils/constants/app_colors.dart';
@@ -21,6 +22,7 @@ class GroupScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final ProfileRepo profileRepo = ProfileRepo();
       final NotificationService notificationService = NotificationService();
+      final BottomNavBarController bottomNavBarController=BottomNavBarController();
     return Scaffold(
       backgroundColor: AppColors.backgroundColor,
       body: Stack(
@@ -86,12 +88,15 @@ class GroupScreen extends StatelessWidget {
                               path: AppImages.akarTextAlignLeft,
                               onTap: () async {
                                 final clientId = group.id;
+                                final userId=GetStorage().read(LocalStorageKeyStrings.loggedInUserId).toString();
                                 final response =
                               await profileRepo.getProfileUserData(clientId: clientId);
+                              await profileRepo.getAdmissionUserData(clientId: clientId,userId: userId);
                           String? token= await  "";
                                await controller.saveFirebaseToken(token.toString());
                                 if (response != null) {
                                   if (clientId != null) {
+                                   await bottomNavBarController.fetchBottomNavData();
                                     GetStorage().write(
                                         LocalStorageKeyStrings.clientId,
                                         clientId);

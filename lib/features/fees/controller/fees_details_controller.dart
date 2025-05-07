@@ -16,6 +16,7 @@ class InstallmentModel {
   final String dueDate;
   final String status;
   final String paymentDate;
+  final String totalAmount;
 
   InstallmentModel({
     required this.id,
@@ -24,6 +25,7 @@ class InstallmentModel {
     required this.dueDate,
     required this.status,
     this.paymentDate = "",
+    required this.totalAmount,
   });
 }
 
@@ -76,6 +78,7 @@ class FeesDetailsController extends GetxController {
     fetchFeesDetails();
     getFeesDetailsComponnents();
   }
+
 
 void refreshData() {
   // Add slight delay to ensure external process is complete
@@ -166,11 +169,11 @@ void refreshData() {
     try {
       String? clientId =
           GetStorage().read(LocalStorageKeyStrings.clientId.toString());
-      String? userId =
-          GetStorage().read(LocalStorageKeyStrings.loggedInUserId.toString());
+      String? admissionId =
+          GetStorage().read(LocalStorageKeyStrings.admissionId.toString());
       Map<String, dynamic> data = {
-        "client_id": "178832c7-613c-41ee-9db1-a216d3cad345",
-        "addmission_id": "a4a5e0f4-bd9a-4da4-8c1f-d9c0a0364bc9"
+        "client_id": clientId,
+        "addmission_id": admissionId
       };
       _feesDetailsModelResponse = await feesRepo.getFeesDetails(data: data);
       return _feesDetailsModelResponse;
@@ -216,6 +219,7 @@ void refreshData() {
                 dueDate: formattedDueDate,
                 status: status,
                 paymentDate: paymentDate,
+                totalAmount: installment.totalAmount.toString()
               ),
             );
           }
@@ -286,8 +290,7 @@ void refreshData() {
       update([fff]);
 
       String? clientId = GetStorage()
-              .read(LocalStorageKeyStrings.clientId.toString()) ??
-          "178832c7-613c-41ee-9db1-a216d3cad345"; // Default value if not found
+              .read(LocalStorageKeyStrings.clientId.toString()) ?? "";
 
       Map<String, dynamic> data = {"client_id": clientId};
 

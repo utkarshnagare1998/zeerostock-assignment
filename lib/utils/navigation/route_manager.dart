@@ -3,7 +3,9 @@ import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:go_router/go_router.dart';
 import 'package:office_book_app/features/certificates/view/certificate_screen.dart';
+import 'package:office_book_app/features/fees/controller/fees_payment_history_controller.dart';
 import 'package:office_book_app/features/fees/view/fees_details_screen.dart';
+import 'package:office_book_app/features/fees/view/fees_payment_history_screen.dart';
 import 'package:office_book_app/features/login/view/login_fields.dart';
 
 import '../../features/bottom_nav_bar/bottom_nav_bar.dart';
@@ -79,6 +81,7 @@ class AppRouter {
       '/fees-details-components-screen';
   static const String certificateScreen = '/certificate-screen';
   static const String feesComponentsScreen = '/fees-components-screen';
+  static const String feesPaymentScreen='/fees-payment-screen';
 
   // Define routes
   static final GoRouter router = GoRouter(
@@ -90,7 +93,6 @@ class AppRouter {
         builder: (context, state) {
           Get.put<BottomNavBarController>(BottomNavBarController(),
               permanent: true);
-
           ///If logged in and not onboarded
           bool isLogin =
               GetStorage().read(LocalStorageKeyStrings.isLogin) ?? false;
@@ -127,8 +129,16 @@ class AppRouter {
           Get.lazyPut<FeesDetailsController>(
             () => FeesDetailsController(),
           );
-
           return hcCustomTransitionPage(const FeesDetailsScreen());
+        },
+      ),
+      GoRoute(
+        path: feesPaymentScreen,
+        pageBuilder: (context, state) {
+          Get.lazyPut<FeesPaymentHistoryController>(
+            () => FeesPaymentHistoryController(),
+          );
+          return hcCustomTransitionPage(const FeesPaymentHistoryScreen());
         },
       ),
       GoRoute(

@@ -5,6 +5,7 @@ import '../../../utils/networks/end_point.dart';
 import '../../../utils/networks/network_service.dart';
 import '../model/fees_details_model.dart';
 import '../model/fees_details_reponse_components_model.dart';
+import '../model/fees_payment_history_model.dart';
 
 class FeesRepo {
   static final _instance = FeesRepo._internal();
@@ -56,4 +57,21 @@ Future<Map<String, dynamic>> initialPayment({required Map<String, dynamic> data}
     throw e;  
   }
 }
+// Update in fees_repo.dart
+Future<FeesPaymentHistoryResponse?> getFeesPaymentHistory({
+  required Map<String, dynamic> data
+}) async {
+  try {
+    final response = await _service.getRequest(
+      EndPoint.getFeesPaymentHistoryUrl,
+      queryParameters: data,
+    );
+    
+    return FeesPaymentHistoryResponse.fromJson(response);
+  } catch (e) {
+    log("Error in getFeesPaymentHistory: $e");
+    return null;
+  }
+}
+
 }
