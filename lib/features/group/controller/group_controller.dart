@@ -42,7 +42,6 @@ class GroupController extends GetxController {
     }
   }
 
-
   Future<void> saveFirebaseToken(String token) async {
     Map<String, dynamic> data = {
       "client_id":

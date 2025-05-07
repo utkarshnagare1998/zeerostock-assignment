@@ -11,8 +11,8 @@ class ProfileUserModel {
     String? status;
     int? loginAttempts;
     dynamic lockedUntil;
-    String? otp;
-    DateTime? otpExpiresAt;
+    dynamic otp;
+    dynamic otpExpiresAt;
     bool? otpVerified;
     DateTime? lastLoginAt;
     dynamic profileImage;
@@ -73,7 +73,7 @@ class ProfileUserModel {
         loginAttempts: json["login_attempts"],
         lockedUntil: json["locked_until"],
         otp: json["otp"],
-        otpExpiresAt: json["otp_expires_at"] == null ? null : DateTime.parse(json["otp_expires_at"]),
+        otpExpiresAt: json["otp_expires_at"],
         otpVerified: json["otp_verified"],
         lastLoginAt: json["last_login_at"] == null ? null : DateTime.parse(json["last_login_at"]),
         profileImage: json["profile_image"],
@@ -104,7 +104,7 @@ class ProfileUserModel {
         "login_attempts": loginAttempts,
         "locked_until": lockedUntil,
         "otp": otp,
-        "otp_expires_at": otpExpiresAt?.toIso8601String(),
+        "otp_expires_at": otpExpiresAt,
         "otp_verified": otpVerified,
         "last_login_at": lastLoginAt?.toIso8601String(),
         "profile_image": profileImage,
@@ -300,25 +300,17 @@ class Client {
 }
 
 class LegalInfo {
-    String? gstNo;
-    String? panNo;
     String? legalOrgnName;
 
     LegalInfo({
-        this.gstNo,
-        this.panNo,
         this.legalOrgnName,
     });
 
     factory LegalInfo.fromJson(Map<String, dynamic> json) => LegalInfo(
-        gstNo: json["gstNo"],
-        panNo: json["panNo"],
         legalOrgnName: json["legal_orgn_name"],
     );
 
     Map<String, dynamic> toJson() => {
-        "gstNo": gstNo,
-        "panNo": panNo,
         "legal_orgn_name": legalOrgnName,
     };
 }
@@ -354,27 +346,23 @@ class OrgnDetail {
 class PrimaryContact {
     String? name;
     String? email;
-    String? website;
     String? phoneNumber;
 
     PrimaryContact({
         this.name,
         this.email,
-        this.website,
         this.phoneNumber,
     });
 
     factory PrimaryContact.fromJson(Map<String, dynamic> json) => PrimaryContact(
         name: json["name"],
         email: json["email"],
-        website: json["website"],
         phoneNumber: json["phone_number"],
     );
 
     Map<String, dynamic> toJson() => {
         "name": name,
         "email": email,
-        "website": website,
         "phone_number": phoneNumber,
     };
 }
@@ -385,7 +373,6 @@ class PrimaryInfo {
     String? orgnPhone;
     String? shortName;
     String? parentOrgn;
-    String? orgnWebsite;
 
     PrimaryInfo({
         this.locations,
@@ -393,7 +380,6 @@ class PrimaryInfo {
         this.orgnPhone,
         this.shortName,
         this.parentOrgn,
-        this.orgnWebsite,
     });
 
     factory PrimaryInfo.fromJson(Map<String, dynamic> json) => PrimaryInfo(
@@ -402,7 +388,6 @@ class PrimaryInfo {
         orgnPhone: json["orgn_phone"],
         shortName: json["short_name"],
         parentOrgn: json["parent_orgn"],
-        orgnWebsite: json["orgn_website"],
     );
 
     Map<String, dynamic> toJson() => {
@@ -411,7 +396,6 @@ class PrimaryInfo {
         "orgn_phone": orgnPhone,
         "short_name": shortName,
         "parent_orgn": parentOrgn,
-        "orgn_website": orgnWebsite,
     };
 }
 
