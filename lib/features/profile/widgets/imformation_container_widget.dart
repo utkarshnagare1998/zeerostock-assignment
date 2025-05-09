@@ -107,9 +107,13 @@ class InformationContainerWidget extends StatelessWidget {
               color: AppColors.parentBgColor,
               borderRadius: BorderRadius.circular(5),
             ),
-            child: Text(statusLabel,
-                style: AppTextStyle.veryLargeHeader
-                    .copyWith(color: AppColors.white, fontSize: 14)),
+            child: Text(
+              '${statusLabel[0].toUpperCase()}${statusLabel.substring(1)}',
+              style: AppTextStyle.veryLargeHeader.copyWith(
+                color: AppColors.white,
+                fontSize: 14,
+              ),
+            ),
           ),
           child: Column(
             children: [

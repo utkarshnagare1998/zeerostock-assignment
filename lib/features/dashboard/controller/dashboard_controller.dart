@@ -1,5 +1,6 @@
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
+import 'package:office_book_app/features/bottom_nav_bar/bottom_nav_bar_controller.dart';
 import 'dart:async';
 
 import '../../../utils/constants/local_storage_key_strings.dart';
@@ -34,15 +35,13 @@ class DashboardController extends GetxController {
     isPunchIn = storage.read(isPunchInKey) ?? false;
     isOnBreak = storage.read(isOnBreakKey) ?? false;
     super.onInit();
+   update([BottomNavBarController().bottomBarWidgetKey]);
     Timer(const Duration(seconds: 2), () {
       isLoading = false;
       update([dashboardUiChangeKey]);
     });
   }
 
-  /// -------------------------------
-  /// Date & Attendance UI Management
-  /// -------------------------------
   void updateDate(DateTime newDate) {
     selectedDate = DateTime(newDate.year, newDate.month, 1);
     update([calendarShimmerKey]);
@@ -67,7 +66,7 @@ class DashboardController extends GetxController {
   /// Punch In, Break, and Punch Out
   /// -------------------------------
   static const String punchInKey = "punchInKey";
-  static const String isPunchInKey = "isPunchIn"; // Key for local storage
+  static const String isPunchInKey = "isPunchIn"; 
   static const String isOnBreakKey = "isOnBreak";
 
   bool isPunchIn = false;
@@ -172,7 +171,7 @@ class DashboardController extends GetxController {
         return false;
       }
     } catch (e) {
-      ToastServices.error("Error", e.toString());
+      ToastServices.error("Error", "Oops! Something went wrong. Please try again.");
       return false;
     } finally {
       hideLoadingDialog();

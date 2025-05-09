@@ -20,7 +20,7 @@ class BottomNavBar extends StatelessWidget {
       id: controller.bottomBarWidgetKey,
       builder: (logic) {
         if (logic.isLoading) {
-          return const Center(child: CircularProgressIndicator());
+          return const Center(child: CircularProgressIndicator(color: AppColors.parentBgColor,));
         }
         
         if (logic.getBottomNavIconPaths.isEmpty) {

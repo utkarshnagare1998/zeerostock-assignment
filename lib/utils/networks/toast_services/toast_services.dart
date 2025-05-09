@@ -16,7 +16,7 @@ class ToastServices {
     required Color bubbleColor,
     String? leadingIcon,
     String? trailingIcon,
-    Duration duration = const Duration(seconds: 3),
+    Duration duration = const Duration(seconds: 2),
   }) {
     if (LocalStorageKeyStrings.appNavKey.currentContext != null) {
       ScaffoldMessenger.of(LocalStorageKeyStrings.appNavKey.currentContext!)

@@ -197,7 +197,7 @@ class AttendaceDashboardWidget extends StatelessWidget {
               onPressed: () async {
                 if (controller.isOnBreak) {
                   await controller
-                    .puntchInOut("resume_time", "resume")
+                    .puntchInOut("resume_time", "resumed")
                     .then((success) {
                       if (success) {
                         controller.toggleBreak();

@@ -6,11 +6,10 @@ import '../../utils/constants/app_images.dart';
 import '../../utils/constants/local_storage_key_strings.dart';
 import '../../utils/navigation/route_manager.dart';
 import '../../utils/networks/toast_services/toast_services.dart';
-import 'model/get_user_response_model.dart';
+import 'model/get_user_model_repsponse.dart';
 import 'repo/bottom_bar_repo.dart';
 
 class BottomNavBarController extends GetxController {
-  // Properties
   final String bottomBarWidgetKey = 'bottomBarWidgetKey';
   final BottomBarRepo _repo = BottomBarRepo();
   
@@ -20,7 +19,6 @@ class BottomNavBarController extends GetxController {
   GetUserModelResponse? _getUserModelResponse;
   bool isLoading = false;
   
-  // Getters
   int get getBottomNavIndex => _bottomNavIndex;
   List<String> get getBottomNavIconPaths => _bottomNavIconPaths;
   GetUserModelResponse? get getUserModelResponse => _getUserModelResponse;
@@ -31,7 +29,6 @@ class BottomNavBarController extends GetxController {
     fetchBottomNavData();
   }
   
-  // Public methods
   void updateBottomNavIndex(int newIndex) {
     if (newIndex >= 0 && newIndex < _navigationRoutes.length) {
       _bottomNavIndex = newIndex;
@@ -49,12 +46,11 @@ class BottomNavBarController extends GetxController {
       _setLoading(false);
     } catch (e) {
       _setLoading(false);
-      _setEmergencyNavigation(); // Show only one navigation when there's an error
+      _setEmergencyNavigation(); 
       ToastServices.error("Error", "Something went wrong. Please try again later.");
     }
   }
   
-  // Private methods
   void _setLoading(bool value) {
     isLoading = value;
     update([bottomBarWidgetKey]);
@@ -64,7 +60,7 @@ class BottomNavBarController extends GetxController {
     _clearNavigationData();
     
     if (_getUserModelResponse?.modules == null || _getUserModelResponse!.modules!.isEmpty) {
-      _setEmergencyNavigation(); // Show only one navigation item when response is null
+      _setEmergencyNavigation();
       return;
     }
     
@@ -76,7 +72,7 @@ class BottomNavBarController extends GetxController {
     _addModuleNavigation('Admission & Fees', 5, AppRouter.feesDetailsScreen);
     
     if (_bottomNavIconPaths.isEmpty) {
-      _setEmergencyNavigation(); // Fallback if no modules matched
+      _setEmergencyNavigation(); 
     }
   }
   
@@ -98,9 +94,8 @@ class BottomNavBarController extends GetxController {
     _navigationRoutes = [];
   }
   
-  // Show only Dashboard when there's no data
   void _setEmergencyNavigation() {
-    _bottomNavIconPaths = [AppImages.bottomNavIconPaths[0]]; // Only Dashboard icon
-    _navigationRoutes = [AppRouter.dashboardScreen]; // Only Dashboard route
+    _bottomNavIconPaths = [AppImages.bottomNavIconPaths[0]];
+    _navigationRoutes = [AppRouter.dashboardScreen];
   }
 }

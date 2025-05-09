@@ -74,26 +74,30 @@ class CertificateScreen extends StatelessWidget {
                           builder: (_) {
                             if (controller.isLoading) {
                               return const Center(
-                                child: CircularProgressIndicator(color: AppColors.parentBgColor,),
+                                child: CircularProgressIndicator(
+                                  color: AppColors.parentBgColor,
+                                ),
                               );
                             }
-                            
+
                             // Check if there are certificates
-                            final certificates = controller.certificateResponse?.certificates;
+                            final certificates =
+                                controller.certificateResponse?.certificates;
                             if (certificates == null || certificates.isEmpty) {
                               return DataNotFoundButtonWidget(
-                                title:"No certificates found" ,
+                                title: "No certificates found",
                                 buttonActive: false,
                               );
                             }
-                            
                             return ListView.builder(
+                              physics: BouncingScrollPhysics(),
                               padding: EdgeInsets.zero,
                               itemCount: certificates.length,
                               itemBuilder: (context, index) {
                                 final certificate = certificates[index];
-                                final status = certificate.status?.toUpperCase() ?? 'N/A';
-                                
+                                final status =
+                                    certificate.status?.toUpperCase() ?? 'N/A';
+
                                 return Card(
                                   color: AppColors.bottomBarBackColor,
                                   elevation: 0,
@@ -104,7 +108,8 @@ class CertificateScreen extends StatelessWidget {
                                   child: Padding(
                                     padding: const EdgeInsets.all(12.0),
                                     child: Column(
-                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
                                       children: [
                                         Row(
                                           mainAxisAlignment:
@@ -112,7 +117,8 @@ class CertificateScreen extends StatelessWidget {
                                           children: [
                                             Text(
                                               'Certificate Request',
-                                              style: AppTextStyle.smallNormalText
+                                              style: AppTextStyle
+                                                  .smallNormalText
                                                   .copyWith(
                                                 fontWeight: FontWeight.bold,
                                                 color: AppColors.white,
@@ -121,7 +127,8 @@ class CertificateScreen extends StatelessWidget {
                                             ),
                                             Text(
                                               'ID: ${certificate.id?.substring(0, 5) ?? 'N/A'}',
-                                              style: AppTextStyle.smallNormalText
+                                              style: AppTextStyle
+                                                  .smallNormalText
                                                   .copyWith(
                                                 color: AppColors.white,
                                               ),
@@ -133,7 +140,8 @@ class CertificateScreen extends StatelessWidget {
                                           children: [
                                             Text(
                                               'Date Requested: ',
-                                              style: AppTextStyle.smallNormalText
+                                              style: AppTextStyle
+                                                  .smallNormalText
                                                   .copyWith(
                                                 color: AppColors.white
                                                     .withOpacity(0.7),
@@ -141,7 +149,8 @@ class CertificateScreen extends StatelessWidget {
                                             ),
                                             Expanded(
                                               child: Text(
-                                               DateTimeConversion.formatDate(certificate.requestDate),
+                                                DateTimeConversion.formatDate(
+                                                    certificate.requestDate),
                                                 style: AppTextStyle
                                                     .smallNormalText
                                                     .copyWith(
@@ -158,7 +167,8 @@ class CertificateScreen extends StatelessWidget {
                                           children: [
                                             Text(
                                               'Status: ',
-                                              style: AppTextStyle.smallNormalText
+                                              style: AppTextStyle
+                                                  .smallNormalText
                                                   .copyWith(
                                                 color: AppColors.white
                                                     .withOpacity(0.7),
@@ -181,12 +191,14 @@ class CertificateScreen extends StatelessWidget {
                                         // Show approved by info if available
                                         if (certificate.approvedBy != null)
                                           Padding(
-                                            padding: const EdgeInsets.only(top: 4.0),
+                                            padding:
+                                                const EdgeInsets.only(top: 4.0),
                                             child: Row(
                                               children: [
                                                 Text(
                                                   'Approved By: ',
-                                                  style: AppTextStyle.smallNormalText
+                                                  style: AppTextStyle
+                                                      .smallNormalText
                                                       .copyWith(
                                                     color: AppColors.white
                                                         .withOpacity(0.7),
@@ -194,13 +206,16 @@ class CertificateScreen extends StatelessWidget {
                                                 ),
                                                 Expanded(
                                                   child: Text(
-                                                    certificate.approvedBy ?? '',
+                                                    (certificate.approvedBy
+                                                            ?.join(', ') ??
+                                                        ''),
                                                     style: AppTextStyle
                                                         .smallNormalText
                                                         .copyWith(
                                                       color: AppColors.white,
                                                     ),
-                                                    overflow: TextOverflow.ellipsis,
+                                                    overflow:
+                                                        TextOverflow.ellipsis,
                                                   ),
                                                 ),
                                               ],
@@ -214,11 +229,13 @@ class CertificateScreen extends StatelessWidget {
                                             children: [
                                               TextButton.icon(
                                                 onPressed: () => {
-                                                  controller.downloadCertificate(
-                                                      certificate.id ?? '')
+                                                  controller
+                                                      .downloadCertificate(
+                                                          certificate.certificateId ?? '')
                                                 },
                                                 icon: const Icon(Icons.download,
-                                                    color: AppColors.parentBgColor,
+                                                    color:
+                                                        AppColors.parentBgColor,
                                                     size: 18),
                                                 label: Text(
                                                   'Download',
@@ -226,7 +243,8 @@ class CertificateScreen extends StatelessWidget {
                                                       .smallNormalText
                                                       .copyWith(
                                                     fontSize: 16,
-                                                    color: AppColors.parentBgColor,
+                                                    color:
+                                                        AppColors.parentBgColor,
                                                   ),
                                                 ),
                                               ),
@@ -268,7 +286,7 @@ class CertificateScreen extends StatelessWidget {
       ),
     );
   }
-  
+
   // Helper method to get status color
   Color getStatusColor(String status) {
     switch (status.toLowerCase()) {

@@ -376,7 +376,7 @@ class LeaveController extends GetxController {
     } else {
       ToastServices.error(
         'Error',
-        'Please fix the errors in the form',
+        'Please fill in all required fields!',
       );
     }
   }
@@ -510,7 +510,6 @@ class LeaveController extends GetxController {
           GetStorage().read(LocalStorageKeyStrings.clientId.toString());
       String? userId =
           GetStorage().read(LocalStorageKeyStrings.loggedInUserId.toString());
-
       Map<String, dynamic> data = {"client_id": clientId, "created_by": userId};
       _leaveResponseDataCount =
           await leaveRepo.getLeaveRequestCount(data: data);

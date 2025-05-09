@@ -15,13 +15,46 @@ import '../../../utils/widgets/user_header_widget.dart';
 import '../controller/fees_details_controller.dart';
 import 'package:go_router/go_router.dart';
 
-class FeesDetailsScreen extends StatelessWidget {
+import '../model/admission_seation_model.dart';
+import '../model/fees_details_model.dart';
+
+class FeesDetailsScreen extends StatefulWidget {
   const FeesDetailsScreen({super.key});
+
+  @override
+  State<FeesDetailsScreen> createState() => _FeesDetailsScreenState();
+}
+
+class _FeesDetailsScreenState extends State<FeesDetailsScreen>
+    with WidgetsBindingObserver {
+  final FeesDetailsController controller = Get.find();
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      controller.refreshData();
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
     final GlobalKey<ScaffoldState> scaffoldKey = GlobalKey<ScaffoldState>();
-    final FeesDetailsController controller = Get.find();
+ 
+   WidgetsBinding.instance.addPostFrameCallback((_){
+    controller.refreshData();
+   });
 
     return Scaffold(
       key: scaffoldKey,
@@ -42,6 +75,108 @@ class FeesDetailsScreen extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
+                    GetBuilder<FeesDetailsController>(
+  id: FeesDetailsController.academicSessionId,
+  builder: (controller) {
+    if (controller.isLoadingAcademicSessions) {
+      return Padding(
+        padding: const EdgeInsets.symmetric(vertical: 8.0),
+        child: Center(
+          child: SizedBox(
+            height: 20,
+            width: 20,
+            child: CircularProgressIndicator(
+              strokeWidth: 2,
+              color: AppColors.parentBgColor,
+            ),
+          ),
+        ),
+      );
+    }
+
+    if (controller.academicSessions.isEmpty) {
+      return Padding(
+        padding: const EdgeInsets.symmetric(vertical: 8.0),
+        child: Text(
+          "No academic sessions available",
+          style: AppTextStyle.smallNormalText.copyWith(
+            color: AppColors.white,
+          ),
+        ),
+      );
+    }
+
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 8.0),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Text(
+            "Academic Session:",
+            style: AppTextStyle.mediumNormalText.copyWith(
+              fontSize: 14,
+              color: AppColors.white,
+            ),
+          ),
+          Container(
+            decoration: BoxDecoration(
+              color: AppColors.bottomBarBackColor,
+              borderRadius: BorderRadius.circular(8),
+            ),
+            padding: const EdgeInsets.symmetric(horizontal: 12),
+            child: DropdownButton<SessionData>(
+              value: controller.selectedAcademicSession,
+              dropdownColor: AppColors.bottomBarBackColor,
+              underline: Container(),
+              icon: const Icon(
+                Icons.keyboard_arrow_down,
+                color: AppColors.white,
+              ),
+              style: AppTextStyle.mediumNormalText.copyWith(
+                color: AppColors.white,
+              ),
+              onChanged: (SessionData? newValue) {
+                controller.changeAcademicSession(newValue);
+              },
+              items: controller.academicSessions
+                  .map<DropdownMenuItem<SessionData>>(
+                      (SessionData session) {
+                return DropdownMenuItem<SessionData>(
+                  value: session,
+                  child: Row(
+                    children: [
+                      session.isCurrent == true
+                          ? Container(
+                              width: 8,
+                              height: 8,
+                              margin: const EdgeInsets.only(right: 6),
+                              decoration: const BoxDecoration(
+                                color: AppColors.parentBgColor,
+                                shape: BoxShape.circle,
+                              ),
+                            )
+                          : const SizedBox(width: 14),
+                      Text(
+                        session.session ?? "Unknown Session",
+                        style: TextStyle(
+                          fontSize: 14,
+                          color: AppColors.white,
+                          fontWeight: session.id == controller.selectedAcademicSession?.id
+                              ? FontWeight.bold
+                              : FontWeight.normal,
+                        ),
+                      ),
+                    ],
+                  ),
+                );
+              }).toList(),
+            ),
+          ),
+        ],
+      ),
+    );
+  },
+),
                     Text(
                       "Total Fees",
                       style: AppTextStyle.mediumHeader.copyWith(
@@ -50,21 +185,110 @@ class FeesDetailsScreen extends StatelessWidget {
                         color: AppColors.white,
                       ),
                     ),
+                    // Padding(
+                    //   padding:
+                    //       EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                    //   child: Row(
+                    //     mainAxisAlignment: MainAxisAlignment.end,
+                    //     children: [
+                    //       InkWell(
+                    //         onTap: () {
+                    //           LocalStorageKeyStrings.appNavKey.currentContext
+                    //               ?.push(
+                    //             AppRouter.feesPaymentScreen,
+                    //           );
+                    //         },
+                    //         child: Row(
+                    //           children: [
+                    //             Icon(
+                    //               Icons.history,
+                    //               color: AppColors.parentBgColor,
+                    //               size: 16,
+                    //             ),
+                    //             SizedBox(width: 4),
+                    //             Text(
+                    //               "Payment History",
+                    //               style: TextStyle(
+                    //                 fontSize: 12,
+                    //                 fontWeight: FontWeight.w500,
+                    //                 color: AppColors.parentBgColor,
+                    //               ),
+                    //             ),
+                    //           ],
+                    //         ),
+                    //       ),
+                    //     ],
+                    //   ),
+                    // ),
                     GetBuilder<FeesDetailsController>(
                         id: FeesDetailsController.feeDetailsId,
                         builder: (controller) {
                           return _buildSummaryCard(controller);
                         }),
-                    Padding(
-                      padding: const EdgeInsets.all(8.0),
-                      child: Text(
-                        AppStrings.allFeesText,
-                        style: AppTextStyle.largeHeader.copyWith(
-                          fontSize: 16,
-                          color: AppColors.white,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
+                    10.height,
+                    GetBuilder<FeesDetailsController>(
+                      id: FeesDetailsController.feeDetailsId,
+                      builder: (controller) {
+                        final template = controller.feesTemplates.isNotEmpty
+                            ? controller.feesTemplates.first
+                            : null;
+
+                        return Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Text(
+                              AppStrings.allFeesText,
+                              style: AppTextStyle.largeHeader.copyWith(
+                                fontSize: 16,
+                                color: AppColors.white,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                            if (template != null)
+                              InkWell(
+                                onTap: () {
+                                  LocalStorageKeyStrings
+                                      .appNavKey.currentContext
+                                      ?.push(
+                                    AppRouter.feesDetailsComponentsScreen,
+                                    extra: {
+                                      'templateId': template.id,
+                                      'templateName': template.templateName,
+                                    },
+                                  );
+                                },
+                                child: Container(
+                                  padding: const EdgeInsets.symmetric(
+                                      vertical: 10, horizontal: 10),
+                                  alignment: Alignment.center,
+                                  decoration: BoxDecoration(
+                                    color: AppColors.bottomBarBackColor,
+                                    borderRadius: BorderRadius.circular(8),
+                                  ),
+                                  child: Row(
+                                    mainAxisAlignment: MainAxisAlignment.end,
+                                    children: [
+                                      const Icon(
+                                        Icons.list_alt,
+                                        color: AppColors.parentBgColor,
+                                        size: 16,
+                                      ),
+                                      const SizedBox(width: 8),
+                                      Text(
+                                        "View Fee Components",
+                                        style: AppTextStyle.mediumNormalText
+                                            .copyWith(
+                                          fontSize: 16,
+                                          color: AppColors.parentBgColor,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                          ],
+                        );
+                      },
                     ),
                     10.height,
                   ],
@@ -87,12 +311,10 @@ class FeesDetailsScreen extends StatelessWidget {
 
                           if (controller.feesTemplates.isEmpty) {
                             return Center(
-                              child: 
-                               DataNotFoundButtonWidget(
-                                title: "No fees information available",
-                                buttonActive: false,
-                              )
-                            );
+                                child: DataNotFoundButtonWidget(
+                              title: "No fees information available",
+                              buttonActive: false,
+                            ));
                           }
 
                           return Column(
@@ -164,8 +386,7 @@ Widget _buildSummaryCard(FeesDetailsController controller) {
               ),
             ),
             Text(
-              controller.feesDetailsResponse?.totalTemplateAmount.toString() ??
-                  "",
+              "₹${controller.feesDetailsResponse?.totalRemainingAmount ?? 0}",
               style: AppTextStyle.largeNormalText.copyWith(
                 fontSize: 16,
                 fontWeight: FontWeight.bold,
@@ -179,8 +400,7 @@ Widget _buildSummaryCard(FeesDetailsController controller) {
           children: [
             _buildSummaryItem(
               AppStrings.totalText,
-              controller.feesDetailsResponse?.totalTemplateAmount.toString() ??
-                  "",
+              "₹${controller.feesDetailsResponse?.totalInstallmentAmount ?? 0}",
               AppColors.white,
               flex: 1,
             ),
@@ -192,8 +412,7 @@ Widget _buildSummaryCard(FeesDetailsController controller) {
             ),
             _buildSummaryItem(
               AppStrings.paidText,
-              controller.feesDetailsResponse?.totalTemplateAmount.toString() ??
-                  "",
+              "₹${controller.feesDetailsResponse?.totalPaidAmount ?? 0}",
               AppColors.parentBgColor,
               flex: 1,
             ),
@@ -242,6 +461,7 @@ Widget _buildExpandableFeeTemplateCard(
       "${FeesDetailsController.templateExpansionId}_$index";
 
   return GetBuilder<FeesDetailsController>(
+    init: FeesDetailsController(),
     id: builderId,
     builder: (_) {
       return Container(
@@ -312,53 +532,10 @@ Widget _buildExpandableFeeTemplateCard(
                 ),
               ),
             ),
-
             if (controller.expandedTemplates[index])
               Column(
                 children: [
                   const Divider(color: Colors.white24, height: 1),
-                  Padding(
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                    child: InkWell(
-                      onTap: () {
-                        LocalStorageKeyStrings.appNavKey.currentContext?.push(
-                          AppRouter.feesDetailsComponentsScreen,
-                          extra: {
-                            'templateId': template.id,
-                            'templateName': template.templateName,
-                          },
-                        );
-                      },
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(vertical: 10),
-                        width: double.infinity,
-                        alignment: Alignment.center,
-                        decoration: BoxDecoration(
-                          color: AppColors.bottomBarBackColor,
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.end,
-                          children: [
-                            const Icon(
-                              Icons.list_alt,
-                              color: AppColors.parentBgColor ,
-                              size: 16,
-                            ),
-                            const SizedBox(width: 8),
-                            Text(
-                              "View Fee Components",
-                              style: AppTextStyle.mediumNormalText.copyWith(
-                                fontSize: 16  ,
-                                color: AppColors.parentBgColor,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ),
                   const Padding(
                     padding: EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                     child: Row(
@@ -396,7 +573,7 @@ Widget _buildExpandableFeeTemplateCard(
                         default:
                           statusColor = AppColors.greyTextColor;
                       }
-              
+
                       return Container(
                         margin: const EdgeInsets.only(bottom: 1),
                         decoration: BoxDecoration(
@@ -452,70 +629,95 @@ Widget _buildExpandableFeeTemplateCard(
                                       ),
                                     ],
                                   ),
-                                 12.height,
-                                  Row(
-                                    children: [
-                                      Expanded(
-                                        child: Column(
-                                          crossAxisAlignment:
-                                              CrossAxisAlignment.start,
-                                          children: [
-                                            Text(
-                                              AppStrings.amountText,
-                                              style: AppTextStyle
-                                                  .largeNormalText
-                                                  .copyWith(
-                                                fontSize: 14,
-                                                color: AppColors.white
-                                                    .withOpacity(0.7),
-                                              ),
+                                  12.height,
+                                  Row(children: [
+                                    Expanded(
+                                      child: Column(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
+                                        children: [
+                                          Text(
+                                            "Total Amount",
+                                            style: AppTextStyle.largeNormalText
+                                                .copyWith(
+                                              fontSize: 14,
+                                              color: AppColors.white
+                                                  .withOpacity(0.7),
                                             ),
-                                           4.height,
-                                            Text(
-                                              "₹${installment.amount}",
-                                              style: AppTextStyle
-                                                  .mediumNormalText
-                                                  .copyWith(
-                                                fontSize: 15,
-                                                fontWeight: FontWeight.w600,
-                                                color: AppColors.parentBgColor,
-                                              ),
-                                            ),
-                                          ],
-                                        ),
-                                      ),
-                                      Expanded(
-                                        child: Column(
-                                          crossAxisAlignment:
-                                              CrossAxisAlignment.start,
-                                          children: [
-                                            Text(
-                                              "Due Date",
-                                              style: AppTextStyle
-                                                  .largeNormalText
-                                                  .copyWith(
-                                                fontSize: 14,
-                                                color: AppColors.white
-                                                    .withOpacity(0.7),
-                                              ),
-                                            ),
+                                          ),
                                           4.height,
-                                            Text(
-                                              installment.dueDate,
-                                              style: TextStyle(
-                                                fontSize: 14,
-                                                fontWeight: FontWeight.w500,
-                                                color: installment.status ==
-                                                        "Overdue"
-                                                    ? AppColors.redColor
-                                                    : AppColors.white,
-                                              ),
+                                          Text(
+                                            "₹${installment.totalAmount}",
+                                            style: AppTextStyle.mediumNormalText
+                                                .copyWith(
+                                              fontSize: 15,
+                                              fontWeight: FontWeight.w600,
+                                              color: AppColors.white,
                                             ),
-                                          ],
-                                        ),
+                                          ),
+                                        ],
                                       ),
-                                    ],
-                                  ),
+                                    ),
+                                    Expanded(
+                                      child: Column(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
+                                        children: [
+                                          Text(
+                                            "Remaining",
+                                            style: AppTextStyle.largeNormalText
+                                                .copyWith(
+                                              fontSize: 14,
+                                              color: AppColors.white
+                                                  .withOpacity(0.7),
+                                            ),
+                                          ),
+                                          4.height,
+                                          Text(
+                                            "₹${installment.amount}",
+                                            style: AppTextStyle.mediumNormalText
+                                                .copyWith(
+                                              fontSize: 15,
+                                              fontWeight: FontWeight.w600,
+                                              color:
+                                                  installment.status == "Paid"
+                                                      ? AppColors.parentBgColor
+                                                      : AppColors.orangeColor,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                    Expanded(
+                                      child: Column(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
+                                        children: [
+                                          Text(
+                                            "Due Date",
+                                            style: AppTextStyle.largeNormalText
+                                                .copyWith(
+                                              fontSize: 14,
+                                              color: AppColors.white
+                                                  .withOpacity(0.7),
+                                            ),
+                                          ),
+                                          4.height,
+                                          Text(
+                                            installment.dueDate,
+                                            style: TextStyle(
+                                              fontSize: 14,
+                                              fontWeight: FontWeight.w500,
+                                              color: installment.status ==
+                                                      "Overdue"
+                                                  ? AppColors.redColor
+                                                  : AppColors.white,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                  ]),
                                   if (installment.status == "Paid" &&
                                       installment.paymentDate.isNotEmpty)
                                     Padding(
@@ -551,8 +753,29 @@ Widget _buildExpandableFeeTemplateCard(
                                 padding: const EdgeInsets.only(
                                     bottom: 12, left: 16, right: 16),
                                 child: InkWell(
-                                  onTap: () =>
-                                      controller.payInstallment(installment.id),
+                                  onTap: () => controller.payInstallment(
+                                    installment
+                                        .id, 
+                                    template
+                                        .id, 
+                                        template.templeteId,
+                                    controller.feesDetailsResponse?.feesDetails
+                                            ?.firstWhere(
+                                                (detail) =>
+                                                    detail.id == template.id,
+                                                orElse: () => FeesDetail())
+                                            .addmissionId ??
+                                        "",
+                                    controller.feesDetailsResponse?.feesDetails
+                                            ?.firstWhere(
+                                                (detail) =>
+                                                    detail.id == template.id,
+                                                orElse: () => FeesDetail())
+                                            .clientId ??
+                                        "",
+                                    controller.selectedAcademicSession?.id.toString()??"",
+                                    int.parse(installment.amount.split('.')[0]),
+                                  ),
                                   child: Container(
                                     padding: const EdgeInsets.symmetric(
                                         vertical: 12),

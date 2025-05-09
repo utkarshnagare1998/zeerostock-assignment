@@ -64,7 +64,7 @@ class RegulationController extends GetxController {
       }
       final response = await regulationRepo.updateRegulizationRequest(
           data: data, regulizationId: regulizationId.toString());
-      if (response == true) {
+      if (response) {
         await getAllRegulizationRequest();
         ToastServices.success(
             "Success", "Regulization request $status successfully");

@@ -76,58 +76,16 @@
         ),
       );
     }
+Widget _buildImage() {
+  if (path == null || path!.isEmpty) {
+    return SizedBox(width: 28, height: 28);
+  }
 
-    Widget _buildImage() {
-      if (path == null || path!.isEmpty) {
-        return SizedBox(width: 28, height: 28);
-      }
-
-      if (isNetworkImage) {
-        if (path!.toLowerCase().endsWith('.svg')) {
-          // Network SVG
-          return SvgPicture.network(
-            path!,
-            colorFilter: ColorFilter.mode(
-              iconColor,
-              BlendMode.srcIn,
-            ),
-            width: 28,
-            height: 28,
-            placeholderBuilder: (BuildContext context) => Container(
-              width: 28,
-              height: 28,
-              child: CircularProgressIndicator(
-                strokeWidth: 2,
-                color: iconColor,
-              ),
-            ),
-          );
-        } else {
-          // Network Image (PNG, JPG, etc.)
-          return CachedNetworkImage(
-            imageUrl: path!,
-            width: 28,
-            height: 28,
-            fit: BoxFit.contain,
-            colorBlendMode: BlendMode.srcIn,
-            placeholder: (context, url) => Container(
-              width: 28,
-              height: 28,
-              child: CircularProgressIndicator(
-                strokeWidth: 2,
-                color: iconColor,
-              ),
-            ),
-            errorWidget: (context, url, error) => Icon(
-              Icons.error,
-              color: iconColor,
-              size: 28,
-            ),
-          );
-        }
-      } else {
-        // Asset SVG
-        return SvgPicture.asset(
+  if (isNetworkImage) {
+    if (path!.toLowerCase().endsWith('.svg')) {
+      return ClipRRect(
+        borderRadius: BorderRadius.circular(8),
+        child: SvgPicture.network(
           path!,
           colorFilter: ColorFilter.mode(
             iconColor,
@@ -135,7 +93,53 @@
           ),
           width: 28,
           height: 28,
-        );
-      }
+          placeholderBuilder: (BuildContext context) => Container(
+            width: 28,
+            height: 28,
+            child: CircularProgressIndicator(
+              strokeWidth: 2,
+              color: iconColor,
+            ),
+          ),
+        ),
+      );
+    } else {
+      return ClipRRect(
+        borderRadius: BorderRadius.circular(8), 
+        child: CachedNetworkImage(
+          imageUrl: path!,
+          width: 40,
+          height: 40,
+          fit: BoxFit.contain,
+          colorBlendMode: BlendMode.srcIn,
+          placeholder: (context, url) => Container(
+            width: 40,
+            height: 40,
+            child: CircularProgressIndicator(
+              strokeWidth: 2,
+              color: iconColor,
+            ),
+          ),
+          errorWidget: (context, url, error) => Icon(
+            Icons.error,
+            color: iconColor,
+            size: 28,
+          ),
+        ),
+      );
     }
-  } 
+  } else {
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(8), 
+      child: SvgPicture.asset(
+        path!,
+        colorFilter: ColorFilter.mode(
+          iconColor,
+          BlendMode.srcIn,
+        ),
+        width: 28,
+        height: 28,
+      ),
+    );
+  }
+}  } 

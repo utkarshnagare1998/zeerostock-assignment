@@ -42,14 +42,13 @@ class Certificate {
     String? requestFrom;
     bool? approved;
     bool? rejected;
-    String? approvedBy;
+    List<String>? approvedBy;
     String? status;
     String? clientId;
     String? createdBy;
     DateTime? createdAt;
     DateTime? updatedAt;
-    dynamic certificateId;
-    dynamic certificate;
+    String? certificateId;
 
     Certificate({
         this.id,
@@ -65,7 +64,6 @@ class Certificate {
         this.createdAt,
         this.updatedAt,
         this.certificateId,
-        this.certificate,
     });
 
     factory Certificate.fromJson(Map<String, dynamic> json) => Certificate(
@@ -75,14 +73,13 @@ class Certificate {
         requestFrom: json["request_from"],
         approved: json["approved"],
         rejected: json["rejected"],
-        approvedBy: json["approved_by"],
+        approvedBy: json["approved_by"] == null ? [] : List<String>.from(json["approved_by"]!.map((x) => x)),
         status: json["status"],
         clientId: json["client_id"],
         createdBy: json["created_by"],
         createdAt: json["created_at"] == null ? null : DateTime.parse(json["created_at"]),
         updatedAt: json["updated_at"] == null ? null : DateTime.parse(json["updated_at"]),
         certificateId: json["certificate_id"],
-        certificate: json["certificate"],
     );
 
     Map<String, dynamic> toJson() => {
@@ -92,13 +89,12 @@ class Certificate {
         "request_from": requestFrom,
         "approved": approved,
         "rejected": rejected,
-        "approved_by": approvedBy,
+        "approved_by": approvedBy == null ? [] : List<dynamic>.from(approvedBy!.map((x) => x)),
         "status": status,
         "client_id": clientId,
         "created_by": createdBy,
         "created_at": createdAt?.toIso8601String(),
         "updated_at": updatedAt?.toIso8601String(),
         "certificate_id": certificateId,
-        "certificate": certificate,
     };
 }

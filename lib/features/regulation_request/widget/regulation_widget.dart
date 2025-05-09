@@ -37,6 +37,7 @@ class RegulationWidget extends StatelessWidget {
         borderRadius: BorderRadius.circular(10),
       ),
       child: Column(
+        mainAxisSize: MainAxisSize.min, // Add this to constrain the Column
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
@@ -86,7 +87,7 @@ class RegulationWidget extends StatelessWidget {
           ),
           12.height,
 
-          // Reason Section
+          // Reason Section - single reason section only
           Text(
             "Reason",
             style: AppTextStyle.mediumNormalText.copyWith(
@@ -101,45 +102,33 @@ class RegulationWidget extends StatelessWidget {
               fontSize: 14,
               color: Colors.white,
             ),
-            maxLines: 3,
+            maxLines: 4, // Limit to 4 lines
             overflow: TextOverflow.ellipsis,
           ),
           12.height,
 
           // Approve / Reject Buttons
-          if (!isApproved)
+          if (onApprove != null || onReject != null)
             Row(
               mainAxisAlignment: MainAxisAlignment.end,
               children: [
-                _actionButton(
-                  "Reject",
-                  AppColors.buttonBackgroundColor,
-                  AppColors.redColorDark,
-                  onReject,
-                ),
-                10.width,
-                _actionButton(
-                  "Approve",
-                  AppColors.buttonBackgroundColor,
-                  AppColors.parentBgColor,
-                  onApprove,
-                ),
+                if (onReject != null)
+                  _actionButton(
+                    "Reject",
+                    AppColors.buttonBackgroundColor,
+                    AppColors.redColorDark,
+                    onReject,
+                  ),
+                if (onReject != null) 10.width,
+                if (onApprove != null)
+                  _actionButton(
+                    "Approve",
+                    AppColors.buttonBackgroundColor,
+                    AppColors.parentBgColor,
+                    onApprove,
+                  ),
               ],
             ),
-            10.height,
-          Text(
-            "Reason",
-            style: AppTextStyle.mediumNormalText
-                .copyWith(fontSize: 12, color: Colors.grey[500]),
-          ),
-          5.height,
-          Flexible(
-            child: Text(
-              reason,
-              style: AppTextStyle.mediumNormalText
-                  .copyWith(fontSize: 14, color: Colors.white),
-              softWrap: true,
-            ),)
         ],
       ),
     );

@@ -6,7 +6,7 @@ class AppStrings {
   static const String enterNumberText = "Enter your phone number";
   static const String enterPasswordText = "Enter Password";
   static const String enterEmailText = "Enter Email";
-  static const String enterPassText = "Enter Password";
+  static const String enterPassText = "Enter Password /Otp";
   static const String loginScreenText = "Login screen ...";
   static const String officeText = "School";
   static const String bookText = "Book";

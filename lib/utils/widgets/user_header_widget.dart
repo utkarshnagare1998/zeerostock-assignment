@@ -46,7 +46,7 @@ class UserHeaderWidget extends StatelessWidget {
               _buildNotificationIcon(
                 context,
                 AppImages.bellIcon,
-                3,
+                0,
               ),
               10.width,
               _buildProfileImage(),
@@ -55,8 +55,8 @@ class UserHeaderWidget extends StatelessWidget {
           Row(
             children: [
               Text(
-               "${GetStorage()
-                          .read(LocalStorageKeyStrings.roleName.toString())} ,"  ?? "Team Leader,",
+                "${GetStorage()
+                            .read(LocalStorageKeyStrings.roleName.toString())} ,"?? "Team Leader,",
                 style: AppTextStyle.mediumNormalText.copyWith(
                   color: AppColors.black,
                   fontSize: 16,

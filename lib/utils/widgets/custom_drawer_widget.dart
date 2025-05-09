@@ -30,6 +30,8 @@ class CustomDrawer extends StatelessWidget {
             _buildDrawerHeader(context),
             
             const Divider(color: AppColors.white, thickness: 1),
+            
+            // Conditional menu items based on module permissions
             GetBuilder<BottomNavBarController>(
               id: controller.bottomBarWidgetKey,
               builder: (logic) {
@@ -41,13 +43,13 @@ class CustomDrawer extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     // Scanner item - only show if MY HRMS module exists
-                    if (_hasModule(logic, 'My HRMS'))
+                    if (_hasModule(logic, 'VISITOR'))
                       _drawerItem(
-                        title: "Scanner",
+                        title: "Scanner", 
                         onTap: () {
                           _navigateAndPop(context, AppRouter.scannerScreen);
                         },
-                      ),
+                      ),  
                     
                     // Profile - always show
                     _drawerItem(

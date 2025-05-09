@@ -10,27 +10,29 @@ class NeedAction extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ListView.separated(
-      itemCount: notificationData.length,
-      shrinkWrap: true,
-      padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 5),
-      itemBuilder: (context, count) {
-        var data = notificationData[count];
-        return NotificationCard(
-          notificationType: data['notificationType'],
-          bgColor: data['bgColor'],
-          placeholderBgColor: data['placeHolderBgColor'],
-          borderColor: data['borderColor'],
-          clockIn: data['clockIn'],
-          ignore: data['ignore'],
-        );
-      },
-      separatorBuilder: (BuildContext context, int index) {
-        return 20.height;
-      },
-    );
+    // return ListView.separated(
+    //   itemCount: notificationData.length,
+    //   shrinkWrap: true,
+    //   padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 5),
+    //   itemBuilder: (context, count) {
+    //     var data = notificationData[count];
+    //     return NotificationCard(
+    //       notificationType: data['notificationType'],
+    //       bgColor: data['bgColor'],
+    //       placeholderBgColor: data['placeHolderBgColor'],
+    //       borderColor: data['borderColor'],
+    //       clockIn: data['clockIn'],
+    //       ignore: data['ignore'],
+    //     );
+    //   },
+    //   separatorBuilder: (BuildContext context, int index) {
+    //     return 20.height;
+    //   },
+    // );
+  return EmptyNotificationWidget();
 
   }
+
 }
 
 List notificationData = [
