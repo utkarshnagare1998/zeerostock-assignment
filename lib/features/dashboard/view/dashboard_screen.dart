@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:intl/intl.dart';
+import 'package:office_book_app/features/bottom_nav_bar/bottom_nav_bar_controller.dart';
 
 import '../../../utils/constants/app_colors.dart';
 import '../../../utils/constants/app_images.dart';
@@ -26,6 +27,15 @@ class DashboardScreen extends StatelessWidget {
         Get.find<DashboardController>();
     final CalendarController calendarController =
         Get.find<CalendarController>();
+
+    final BottomNavBarController bottomNavBarController =
+        BottomNavBarController();
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      Future.delayed(Duration(seconds: 1), () async {
+        bottomNavBarController.fetchBottomNavData();
+      });
+    });
 
     return Scaffold(
       key: scaffoldKey,
@@ -85,15 +95,15 @@ class DashboardScreen extends StatelessWidget {
       ),
     );
   }
-  
+
   // Build the attendance log with date and summary information
   Widget _buildAttendanceLog(CalendarController calendarController) {
     final attendance = calendarController.selectedDateAttendance;
-    
+
     // Format times for display - handle both DateTime and String inputs
     String formatDisplayTime(dynamic timeValue) {
       if (timeValue == null) return "N/A";
-      
+
       try {
         DateTime dateTime;
         if (timeValue is DateTime) {
@@ -103,22 +113,23 @@ class DashboardScreen extends StatelessWidget {
           if (timeString.isEmpty) return "N/A";
           dateTime = DateTime.parse(timeString);
         }
-        
+
         return DateFormat('h:mm a').format(dateTime);
       } catch (e) {
         debugPrint("Error formatting time: $e");
         return "N/A";
       }
     }
-    
+
     // Get total hours
     String getTotalHours() {
-      if (attendance?.totalHours != null && attendance!.totalHours!.isNotEmpty) {
+      if (attendance?.totalHours != null &&
+          attendance!.totalHours!.isNotEmpty) {
         return attendance.totalHours!;
       }
       return "00:00 Hour";
     }
-    
+
     return CustomAttendanceLogWidget(
       date: calendarController.formatHeaderDate(),
       inTime: formatDisplayTime(attendance?.inTime),
@@ -127,15 +138,16 @@ class DashboardScreen extends StatelessWidget {
       historyLogs: _buildHistoryLogs(calendarController),
     );
   }
-  
+
   // Build history logs with proper indexing for each event type
-  List<HistoryLogModel> _buildHistoryLogs(CalendarController calendarController) {
+  List<HistoryLogModel> _buildHistoryLogs(
+      CalendarController calendarController) {
     final attendance = calendarController.selectedDateAttendance;
-    
+
     if (attendance == null) {
       return [];
     }
-    
+
     // For absent/holiday status
     if (attendance.status == "absent" || attendance.status == "holiday") {
       return [
@@ -143,15 +155,15 @@ class DashboardScreen extends StatelessWidget {
           buttonText: attendance.status!.capitalizeFirst ?? attendance.status!,
           location: "Office",
           time: "All Day",
-          buttonColor: attendance.status == "holiday" 
-              ? Colors.blue.withOpacity(0.7) 
+          buttonColor: attendance.status == "holiday"
+              ? Colors.blue.withOpacity(0.7)
               : Colors.red.withOpacity(0.7),
           onTap: () {},
           status: attendance.status ?? "",
         )
       ];
     }
-    
+
     // Format time function
     String formatTime(String? isoTimeString) {
       if (isoTimeString == null || isoTimeString.isEmpty) return "N/A";
@@ -162,10 +174,10 @@ class DashboardScreen extends StatelessWidget {
         return "N/A";
       }
     }
-    
+
     // Create a list of all events in chronological order
     List<Map<String, dynamic>> allEvents = [];
-    
+
     // 1. First check-in (always show first)
     if (attendance.inTime != null) {
       allEvents.add({
@@ -177,18 +189,19 @@ class DashboardScreen extends StatelessWidget {
         'statusIndex': 1, // Always index 1 for initial check in
       });
     }
-    
+
     // 2. Add all work periods with clear labels and indices
     if (attendance.workPeriods != null) {
       // Track punch in and punch out counts separately
       int punchInCount = 0;
       int punchOutCount = 0;
-      
+
       for (var i = 0; i < attendance.workPeriods!.length; i++) {
         final period = attendance.workPeriods![i];
-        
+
         // Skip the first punch-in if it matches the initial check-in
-        if (period.punchInTime != null && period.punchInTime != attendance.inTime) {
+        if (period.punchInTime != null &&
+            period.punchInTime != attendance.inTime) {
           punchInCount++;
           allEvents.add({
             'time': period.punchInTime,
@@ -199,13 +212,14 @@ class DashboardScreen extends StatelessWidget {
             'statusIndex': punchInCount,
           });
         }
-        
+
         // Skip the last punch-out if it matches the final check-out
-        if (period.punchOutTime != null && period.punchOutTime != attendance.outTime) {
+        if (period.punchOutTime != null &&
+            period.punchOutTime != attendance.outTime) {
           punchOutCount++;
           allEvents.add({
             'time': period.punchOutTime,
-            'buttonText': "Punch Out", 
+            'buttonText': "Punch Out",
             'displayText': "Work Period ${i + 1} End",
             'color': Colors.orange.withOpacity(0.7),
             'status': "punch_out",
@@ -214,15 +228,15 @@ class DashboardScreen extends StatelessWidget {
         }
       }
     }
-    
+
     // 3. Add all breaks with clear labels and indices
     if (attendance.breaks != null) {
       int breakStartCount = 0;
       int breakEndCount = 0;
-      
+
       for (var i = 0; i < attendance.breaks!.length; i++) {
         final breakItem = attendance.breaks![i];
-        
+
         if (breakItem.breakTime != null) {
           breakStartCount++;
           allEvents.add({
@@ -234,13 +248,13 @@ class DashboardScreen extends StatelessWidget {
             'statusIndex': breakStartCount,
           });
         }
-        
+
         if (breakItem.resumeTime != null) {
           breakEndCount++;
           allEvents.add({
             'time': breakItem.resumeTime,
             'buttonText': "Resume",
-            'displayText': "Break ${i + 1} End", 
+            'displayText': "Break ${i + 1} End",
             'color': Colors.green,
             'status': "resume",
             'statusIndex': breakEndCount,
@@ -248,7 +262,7 @@ class DashboardScreen extends StatelessWidget {
         }
       }
     }
-    
+
     // 4. Final check-out (always show last)
     if (attendance.outTime != null && attendance.status == "out") {
       allEvents.add({
@@ -260,7 +274,7 @@ class DashboardScreen extends StatelessWidget {
         'statusIndex': 1, // Always index 1 for final check out
       });
     }
-    
+
     // Sort events by time
     allEvents.sort((a, b) {
       try {
@@ -271,24 +285,25 @@ class DashboardScreen extends StatelessWidget {
         return 0;
       }
     });
-    
+
     // Remove duplicate events
     List<Map<String, dynamic>> uniqueEvents = [];
     DateTime? lastDateTime;
     String? lastType;
-    
+
     for (var event in allEvents) {
       try {
         final DateTime currentTime = DateTime.parse(event['time'].toString());
         final String currentType = event['status'].toString();
-        
+
         // Skip if same event at same time
-        if (lastDateTime != null && lastType != null && 
-            lastDateTime.isAtSameMomentAs(currentTime) && 
+        if (lastDateTime != null &&
+            lastType != null &&
+            lastDateTime.isAtSameMomentAs(currentTime) &&
             lastType == currentType) {
           continue;
         }
-        
+
         uniqueEvents.add(event);
         lastDateTime = currentTime;
         lastType = currentType;
@@ -297,13 +312,13 @@ class DashboardScreen extends StatelessWidget {
         uniqueEvents.add(event);
       }
     }
-    
+
     // Convert to HistoryLogModel list
     List<HistoryLogModel> logs = [];
     for (var event in uniqueEvents) {
       // Create button text with index for display
       String displayButtonText = event['buttonText'];
-      
+
       if (event['status'] == "punch_in") {
         displayButtonText = "Punch In ${event['statusIndex']}";
       } else if (event['status'] == "punch_out") {
@@ -313,7 +328,7 @@ class DashboardScreen extends StatelessWidget {
       } else if (event['status'] == "resume") {
         displayButtonText = "Resume ${event['statusIndex']}";
       }
-      
+
       logs.add(
         HistoryLogModel(
           buttonText: displayButtonText,
@@ -325,7 +340,7 @@ class DashboardScreen extends StatelessWidget {
         ),
       );
     }
-    
+
     return logs;
   }
 }

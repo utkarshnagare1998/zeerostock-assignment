@@ -30,6 +30,9 @@ class FeesPaymentHistoryController extends GetxController {
   RxString selectedStatusFilter = "All".obs;
   RxString selectedPaymentModeFilter = "All".obs;
 
+  // Track which payment ID is currently downloading
+  RxString downloadingPaymentId = "".obs;
+
   @override
   void onInit() {
     super.onInit();
@@ -155,8 +158,10 @@ class FeesPaymentHistoryController extends GetxController {
     return capitalizedWords.join(' ');
   }
 
-// Add to fees_repo.dart
-  final RxBool isDownloading = false.obs;
+  // Check if a specific payment is downloading
+  bool isPaymentDownloading(String paymentId) {
+    return downloadingPaymentId.value == paymentId;
+  }
 
   Future<bool> downloadReceipt({
     required String paymentId,
@@ -166,15 +171,27 @@ class FeesPaymentHistoryController extends GetxController {
     try {
       final String? token =
           GetStorage().read(LocalStorageKeyStrings.accessToken.toString());
-      if (token == null) {
-        ToastServices.error('Error', 'Authentication token not found');
+      if (paymentId.isEmpty) {
+        ToastServices.error('Error', 'Payment ID is required');
         return false;
       }
 
-      isDownloading.value = true;
+      if (clientId.isEmpty) {
+        ToastServices.error('Error', 'Client ID is required');
+        return false;
+      }
+
+      if (admissionId.isEmpty) {
+        ToastServices.error('Error', 'Admission ID is required');
+        return false;
+      }
+
+      // Set the downloading payment ID to show the loader
+      downloadingPaymentId.value = paymentId;
+      update([paymentHistoryId]);
 
       // Show initial download toast
-      ToastServices.warning(
+      ToastServices.success(
         'Download Started',
         'Preparing to download your receipt...',
       );
@@ -229,7 +246,7 @@ class FeesPaymentHistoryController extends GetxController {
             .toString();
 
         // Show toast that download is starting
-        ToastServices.warning(
+        ToastServices.success(
           'Download Progress',
           'Download starting...',
         );
@@ -244,17 +261,19 @@ class FeesPaymentHistoryController extends GetxController {
             // Only show toast when progress increases by 25%
             if (progress >= lastProgress + 25 || progress == 100) {
               lastProgress = progress;
-              ToastServices.warning(
-                'Download Progress',
-                'Downloaded $progress%',
-              );
+              // ToastServices.success(
+              //   'Download Progress',
+              //   'Downloaded $progress%',
+              // );
             }
 
             log('Download progress: ${progress.toString()}%');
           },
         );
 
-        isDownloading.value = false;
+        // Reset the downloading payment ID
+        downloadingPaymentId.value = "";
+        update([paymentHistoryId]);
 
         // Show success toast with file path
         ToastServices.success(
@@ -303,6 +322,10 @@ class FeesPaymentHistoryController extends GetxController {
             log('Download progress: $progress%');
           },
           onDownloadCompleted: (String? path) {
+            // Reset the downloading payment ID
+            downloadingPaymentId.value = "";
+            update([paymentHistoryId]);
+
             // Show success toast with file path
             ToastServices.success(
               'Download Complete',
@@ -312,6 +335,10 @@ class FeesPaymentHistoryController extends GetxController {
             log('Receipt downloaded to: $path');
           },
           onDownloadError: (String? error) {
+            // Reset the downloading payment ID
+            downloadingPaymentId.value = "";
+            update([paymentHistoryId]);
+
             // Show error toast
             ToastServices.error(
               'Download Failed',
@@ -322,12 +349,12 @@ class FeesPaymentHistoryController extends GetxController {
           },
         );
 
-        isDownloading.value = false;
-
         return result != null;
       }
     } catch (e) {
-      isDownloading.value = false;
+      // Reset the downloading payment ID
+      downloadingPaymentId.value = "";
+      update([paymentHistoryId]);
 
       // Show error toast
       ToastServices.error(

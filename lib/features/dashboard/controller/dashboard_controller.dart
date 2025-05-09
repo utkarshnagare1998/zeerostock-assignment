@@ -171,7 +171,7 @@ class DashboardController extends GetxController {
         return false;
       }
     } catch (e) {
-      ToastServices.error("Error", e.toString());
+      ToastServices.error("Error", "Oops! Something went wrong. Please try again.");
       return false;
     } finally {
       hideLoadingDialog();

@@ -3,6 +3,7 @@ import 'dart:developer';
 import '../../../utils/dependency_locator.dart';
 import '../../../utils/networks/end_point.dart';
 import '../../../utils/networks/network_service.dart';
+import '../model/admission_seation_model.dart';
 import '../model/fees_details_model.dart';
 import '../model/fees_details_reponse_components_model.dart';
 import '../model/fees_payment_history_model.dart';
@@ -73,5 +74,28 @@ Future<FeesPaymentHistoryResponse?> getFeesPaymentHistory({
     return null;
   }
 }
-
+// Fixed Repository Method
+Future<AcademicSessionData?> getAcademicSessions({
+  required String clientId,
+  int page = 1,
+  int limit = 10,
+}) async {
+  try {
+    print("appi calling");
+    final response = await _service.getRequest(
+      EndPoint.academicSectionUrl, // Make sure this constant is defined as "auth/api/academic-session"
+      queryParameters: {
+        'client_id': clientId,
+        'page': page.toString(),
+        'limit': limit.toString(),
+      },
+    );
+    
+    log("Academic Sessions Response: $response");
+    return AcademicSessionData.fromJson(response);
+  } catch (e) {
+    log("Error fetching academic sessions: $e");
+    return null;
+  }
+}
 }

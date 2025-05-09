@@ -59,10 +59,10 @@ class ProfileRepo {
         }
 
         // Handle search manager
-        if (officialInfo.containsKey('search_manager') &&
-            officialInfo['search_manager'] != null &&
-            officialInfo['search_manager'].toString().isNotEmpty) {
-          String searchManagerId = officialInfo['search_manager'].toString();
+        if (officialInfo.containsKey('manager_id') &&
+            officialInfo['manager_id'] != null &&
+            officialInfo['manager_id'].toString().isNotEmpty) {
+          String searchManagerId = officialInfo['manager_id'].toString();
           debugPrint("Found search_manager ID: $searchManagerId");
 
           GetStorage()

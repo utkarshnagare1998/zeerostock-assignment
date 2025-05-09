@@ -181,6 +181,8 @@ class AppRouter {
       GoRoute(
         path: dashboardScreen,
         pageBuilder: (context, state) {
+          Get.put<BottomNavBarController>(BottomNavBarController(),
+              permanent: true);
           Get.lazyPut<DashboardController>(
             () => DashboardController(),
           );

@@ -277,7 +277,7 @@ class FeesPaymentHistoryScreen extends StatelessWidget {
   }
 
   // Individual payment history item
-// Modify the _buildPaymentItem method in the FeesPaymentHistoryScreen
+// Modified _buildPaymentItem method for FeesPaymentHistoryScreen
 Widget _buildPaymentItem(FeesPaymentHistoryController controller, PaymentHistory payment) {
   final bool isPaid = payment.status?.toLowerCase() == "paid";
   
@@ -411,64 +411,74 @@ Widget _buildPaymentItem(FeesPaymentHistoryController controller, PaymentHistory
                     fontWeight: FontWeight.w400,
                     color: AppColors.white,
                   ),
+                  maxLines: 3,
+                  overflow: TextOverflow.ellipsis,
                 ),
               ],
             ),
-if (isPaid)
-  Padding(
-    padding: const EdgeInsets.only(top: 16),
-    child: Obx(() => InkWell(
-      onTap: controller.isDownloading.value
-          ? null
-          : () => controller.downloadReceipt(
-              admissionId: "7c0d43c3-fbda-42b1-8f2f-2821d831929f",
-              clientId: "22434bf4-4e71-4f4d-bdb3-6f0afda10876",
-              paymentId: "d2ecaca3-fdc9-4a3f-b700-01d74ac59a6d",
-            ),
-      child: Container(
-        padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 12),
-        decoration: BoxDecoration(
-          gradient: LinearGradient(
-            colors: [
-              controller.isDownloading.value ? AppColors.parentBgColor.withOpacity(0.7) : AppColors.parentBgColor,
-              controller.isDownloading.value ? AppColors.parentBgColor.withOpacity(0.7) : AppColors.parentBgColor,
-            ],
-          ),
-          borderRadius: BorderRadius.circular(6),
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            controller.isDownloading.value
-                ? SizedBox(
-                    width: 16,
-                    height: 16,
-                    child: CircularProgressIndicator(
-                      color: AppColors.white,
-                      strokeWidth: 2,
+          if (isPaid && payment.id != null)
+            Padding(
+              padding: const EdgeInsets.only(top: 16),
+              child: Obx(() => InkWell(
+                onTap: controller.isPaymentDownloading(payment.id!) 
+                    ? null
+                    : () => controller.downloadReceipt(
+                        admissionId: "7c0d43c3-fbda-42b1-8f2f-2821d831929f",
+                        clientId: "22434bf4-4e71-4f4d-bdb3-6f0afda10876",
+                        paymentId: payment.id!,
+                      ),
+                child: Container(
+                  padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 12),
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      colors: [
+                        controller.isPaymentDownloading(payment.id!) 
+                            ? AppColors.parentBgColor.withOpacity(0.7) 
+                            : AppColors.parentBgColor,
+                        controller.isPaymentDownloading(payment.id!)
+                            ? AppColors.parentBgColor.withOpacity(0.7)
+                            : AppColors.parentBgColor,
+                      ],
                     ),
-                  )
-                : const Icon(
-                    Icons.download,
-                    color: AppColors.white,
-                    size: 16,
+                    borderRadius: BorderRadius.circular(6),
                   ),
-            const SizedBox(width: 6),
-            Text(
-              controller.isDownloading.value ? "Downloading..." : "Download Receipt",
-              style: AppTextStyle.mediumNormalText.copyWith(
-                fontSize: 14,
-                fontWeight: FontWeight.w500,
-                color: AppColors.white,
-              ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      controller.isPaymentDownloading(payment.id!)
+                          ? const SizedBox(
+                              width: 16,
+                              height: 16,
+                              child: CircularProgressIndicator(
+                                color: AppColors.white,
+                                strokeWidth: 2,
+                              ),
+                            )
+                          : const Icon(
+                              Icons.download,
+                              color: AppColors.white,
+                              size: 16,
+                            ),
+                      const SizedBox(width: 6),
+                      Text(
+                        controller.isPaymentDownloading(payment.id!)
+                            ? "Downloading..."
+                            : "Download Receipt",
+                        style: AppTextStyle.mediumNormalText.copyWith(
+                          fontSize: 14,
+                          fontWeight: FontWeight.w500,
+                          color: AppColors.white,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              )),
             ),
-          ],
-        ),
-      ),
-    )),
-  ),],
+        ],
       ),
     ),
   );
-  }
+}
+  
 }

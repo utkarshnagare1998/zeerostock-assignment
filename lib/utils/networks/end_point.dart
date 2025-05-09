@@ -46,4 +46,6 @@ class EndPoint {
   static const String initicalPaymentUrl='/auth/api/fees-payment/upi/initiate';
   static const String getFeesPaymentHistoryUrl = 'auth/api/fees-payment';
   static const String admissionDetailsUrl='/auth/api/fees-installment/getaddmissionbyuserid';
+  static const String academicSectionUrl='/auth/api/academic-session';
+  static const String paymentProcessUrl='/auth/api/fees-payment/upi/process-response';
 }

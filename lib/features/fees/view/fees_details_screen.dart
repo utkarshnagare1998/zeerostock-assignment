@@ -15,6 +15,7 @@ import '../../../utils/widgets/user_header_widget.dart';
 import '../controller/fees_details_controller.dart';
 import 'package:go_router/go_router.dart';
 
+import '../model/admission_seation_model.dart';
 import '../model/fees_details_model.dart';
 
 class FeesDetailsScreen extends StatefulWidget {
@@ -50,6 +51,10 @@ class _FeesDetailsScreenState extends State<FeesDetailsScreen>
   @override
   Widget build(BuildContext context) {
     final GlobalKey<ScaffoldState> scaffoldKey = GlobalKey<ScaffoldState>();
+ 
+   WidgetsBinding.instance.addPostFrameCallback((_){
+    controller.refreshData();
+   });
 
     return Scaffold(
       key: scaffoldKey,
@@ -70,6 +75,108 @@ class _FeesDetailsScreenState extends State<FeesDetailsScreen>
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
+                    GetBuilder<FeesDetailsController>(
+  id: FeesDetailsController.academicSessionId,
+  builder: (controller) {
+    if (controller.isLoadingAcademicSessions) {
+      return Padding(
+        padding: const EdgeInsets.symmetric(vertical: 8.0),
+        child: Center(
+          child: SizedBox(
+            height: 20,
+            width: 20,
+            child: CircularProgressIndicator(
+              strokeWidth: 2,
+              color: AppColors.parentBgColor,
+            ),
+          ),
+        ),
+      );
+    }
+
+    if (controller.academicSessions.isEmpty) {
+      return Padding(
+        padding: const EdgeInsets.symmetric(vertical: 8.0),
+        child: Text(
+          "No academic sessions available",
+          style: AppTextStyle.smallNormalText.copyWith(
+            color: AppColors.white,
+          ),
+        ),
+      );
+    }
+
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 8.0),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Text(
+            "Academic Session:",
+            style: AppTextStyle.mediumNormalText.copyWith(
+              fontSize: 14,
+              color: AppColors.white,
+            ),
+          ),
+          Container(
+            decoration: BoxDecoration(
+              color: AppColors.bottomBarBackColor,
+              borderRadius: BorderRadius.circular(8),
+            ),
+            padding: const EdgeInsets.symmetric(horizontal: 12),
+            child: DropdownButton<SessionData>(
+              value: controller.selectedAcademicSession,
+              dropdownColor: AppColors.bottomBarBackColor,
+              underline: Container(),
+              icon: const Icon(
+                Icons.keyboard_arrow_down,
+                color: AppColors.white,
+              ),
+              style: AppTextStyle.mediumNormalText.copyWith(
+                color: AppColors.white,
+              ),
+              onChanged: (SessionData? newValue) {
+                controller.changeAcademicSession(newValue);
+              },
+              items: controller.academicSessions
+                  .map<DropdownMenuItem<SessionData>>(
+                      (SessionData session) {
+                return DropdownMenuItem<SessionData>(
+                  value: session,
+                  child: Row(
+                    children: [
+                      session.isCurrent == true
+                          ? Container(
+                              width: 8,
+                              height: 8,
+                              margin: const EdgeInsets.only(right: 6),
+                              decoration: const BoxDecoration(
+                                color: AppColors.parentBgColor,
+                                shape: BoxShape.circle,
+                              ),
+                            )
+                          : const SizedBox(width: 14),
+                      Text(
+                        session.session ?? "Unknown Session",
+                        style: TextStyle(
+                          fontSize: 14,
+                          color: AppColors.white,
+                          fontWeight: session.id == controller.selectedAcademicSession?.id
+                              ? FontWeight.bold
+                              : FontWeight.normal,
+                        ),
+                      ),
+                    ],
+                  ),
+                );
+              }).toList(),
+            ),
+          ),
+        ],
+      ),
+    );
+  },
+),
                     Text(
                       "Total Fees",
                       style: AppTextStyle.mediumHeader.copyWith(
@@ -78,41 +185,41 @@ class _FeesDetailsScreenState extends State<FeesDetailsScreen>
                         color: AppColors.white,
                       ),
                     ),
-                    Padding(
-                      padding:
-                          EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.end,
-                        children: [
-                          InkWell(
-                            onTap: () {
-                              LocalStorageKeyStrings.appNavKey.currentContext
-                                  ?.push(
-                                AppRouter.feesPaymentScreen,
-                              );
-                            },
-                            child: Row(
-                              children: [
-                                Icon(
-                                  Icons.history,
-                                  color: AppColors.parentBgColor,
-                                  size: 16,
-                                ),
-                                SizedBox(width: 4),
-                                Text(
-                                  "Payment History",
-                                  style: TextStyle(
-                                    fontSize: 12,
-                                    fontWeight: FontWeight.w500,
-                                    color: AppColors.parentBgColor,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
+                    // Padding(
+                    //   padding:
+                    //       EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                    //   child: Row(
+                    //     mainAxisAlignment: MainAxisAlignment.end,
+                    //     children: [
+                    //       InkWell(
+                    //         onTap: () {
+                    //           LocalStorageKeyStrings.appNavKey.currentContext
+                    //               ?.push(
+                    //             AppRouter.feesPaymentScreen,
+                    //           );
+                    //         },
+                    //         child: Row(
+                    //           children: [
+                    //             Icon(
+                    //               Icons.history,
+                    //               color: AppColors.parentBgColor,
+                    //               size: 16,
+                    //             ),
+                    //             SizedBox(width: 4),
+                    //             Text(
+                    //               "Payment History",
+                    //               style: TextStyle(
+                    //                 fontSize: 12,
+                    //                 fontWeight: FontWeight.w500,
+                    //                 color: AppColors.parentBgColor,
+                    //               ),
+                    //             ),
+                    //           ],
+                    //         ),
+                    //       ),
+                    //     ],
+                    //   ),
+                    // ),
                     GetBuilder<FeesDetailsController>(
                         id: FeesDetailsController.feeDetailsId,
                         builder: (controller) {
@@ -648,24 +755,25 @@ Widget _buildExpandableFeeTemplateCard(
                                 child: InkWell(
                                   onTap: () => controller.payInstallment(
                                     installment
-                                        .id, // installmentId from the current installment
+                                        .id, 
                                     template
-                                        .id, // feesDetailsId from the current template
+                                        .id, 
+                                        template.templeteId,
                                     controller.feesDetailsResponse?.feesDetails
                                             ?.firstWhere(
                                                 (detail) =>
                                                     detail.id == template.id,
                                                 orElse: () => FeesDetail())
                                             .addmissionId ??
-                                        "", // admissionId from the model
+                                        "",
                                     controller.feesDetailsResponse?.feesDetails
                                             ?.firstWhere(
                                                 (detail) =>
                                                     detail.id == template.id,
                                                 orElse: () => FeesDetail())
                                             .clientId ??
-                                        "", // clientId from the model
-                                    "58d45dcf-6cec-49aa-9a53-2fbe5746f2bc",
+                                        "",
+                                    controller.selectedAcademicSession?.id.toString()??"",
                                     int.parse(installment.amount.split('.')[0]),
                                   ),
                                   child: Container(

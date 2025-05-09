@@ -85,7 +85,8 @@ class GroupScreen extends StatelessWidget {
                             child: GroupCustomWidget(
                               title: orgnDetails.orgnName ?? "",
                               subtitle: orgnDetails.address ?? "",
-                              path: AppImages.akarTextAlignLeft,
+                              path: orgnDetails.logo,
+                              isNetworkImage: true,
                               onTap: () async {
                                 final clientId = group.id;
                                 final userId=GetStorage().read(LocalStorageKeyStrings.loggedInUserId).toString();

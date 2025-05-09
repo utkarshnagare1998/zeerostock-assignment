@@ -46,7 +46,7 @@ class UserHeaderWidget extends StatelessWidget {
               _buildNotificationIcon(
                 context,
                 AppImages.bellIcon,
-                3,
+                0,
               ),
               10.width,
               _buildProfileImage(),

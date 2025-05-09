@@ -157,21 +157,25 @@ class DarkThemeWeekCalendarWidget extends StatelessWidget {
 
                   if (status.contains("absent")) {
                     textColor = AppColors.redColorDark.withOpacity(0.7); // Red
-                  } else if (status.contains("punch in")) {
-                    textColor = Colors.blue.shade600; // Blue
-                  } else if (status.contains("punch out")) {
-                    textColor = Colors.indigo.shade600; // Indigo
+                  } else if (status.contains("late-mark")) {
+                    textColor = Color(0xff6610f2);
+                  } else if (status.contains("Present")) {
+                    textColor = Colors.indigo.shade600; 
                   } else if (status.contains("pending")) {
-                    textColor = AppColors.pendingColor; // Orange or custom
+                    textColor = AppColors.pendingColor; 
                   } else if (status.contains("half_day")) {
-                    textColor = Colors.amber.shade700; // Amber
+                    textColor = Colors.amber.shade700; 
                   } else if (status.contains("present")) {
                     textColor =
-                        AppColors.parentBgColor; // Green or your custom color
+                        AppColors.parentBgColor; 
                   } else if (status.contains("leave")) {
                     textColor = AppColors
-                        .yellowColor; // Purple/Yellow as per your theme
-                  } else {
+                        .yellowColor;
+                  } 
+                  else if (status.contains("holiday")) {
+                    textColor =
+                        AppColors.blueColor; 
+                  }else {
                     textColor = Colors.white;
                   }
                 }

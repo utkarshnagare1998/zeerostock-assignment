@@ -1,7 +1,8 @@
-import 'dart:ffi';
+import 'dart:developer';
 
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
+import 'package:office_book_app/features/fees/model/admission_seation_model.dart';
 import '../../../utils/constants/local_storage_key_strings.dart';
 import '../../../utils/mic/office_book_webluncher.dart';
 import '../../../utils/networks/toast_services/toast_services.dart';
@@ -31,6 +32,7 @@ class InstallmentModel {
 
 class FeeTemplateModel {
   final String id;
+  final String templeteId;
   final String templateName;
   final String totalAmount;
   final String paidAmount;
@@ -43,6 +45,7 @@ class FeeTemplateModel {
     required this.id,
     required this.templateName,
     required this.totalAmount,
+    required this.templeteId,
     required this.paidAmount,
     required this.remainingAmount,
     required this.isFullyPaid,
@@ -77,6 +80,7 @@ class FeesDetailsController extends GetxController {
     super.onInit();
     fetchFeesDetails();
     getFeesDetailsComponnents();
+    fetchAcademicSessions();
   }
 
 
@@ -85,6 +89,7 @@ void refreshData() {
   Future.delayed(const Duration(milliseconds: 500), () {
     fetchFeesDetails();
     getFeesDetailsComponnents();
+    fetchAcademicSessions();
   });
 }
   // Toggle expansion state of fee template
@@ -95,47 +100,52 @@ void refreshData() {
     }
   }
 
-    Future<void> payInstallment(
-      String installmentId,
-      String feesDetailsId,
-      String admissionId,
-      String clientId,
-      String academicSessionId,
-      int amount,
-    ) async {
-      String dateTime = DateTime.now().toIso8601String();
-      final Map<String, dynamic> data = {
-        "fees_details_id": feesDetailsId,
-        "installment_id": installmentId,
-        "academic_session_id": academicSessionId,
-        "client_id": clientId,
-        "other_amount": 1,
-        "remarks": "",
-        "date": dateTime,
-        "gateway": "HDFC",
-        "admission_id": admissionId,
-        "return_url": "schoolbook://payment-return?templateId=${Uri.encodeComponent(installmentId)}&admissionId=${Uri.encodeComponent(admissionId)}",    };
+   Future<void> payInstallment(
+  String installmentId,
+  String feesDetailsId,
+  String admissionId,
+  String templeteId,
+  String clientId,
+  String academicSessionId,
+  int amount,
+) async {
+  String dateTime = DateTime.now().toIso8601String();
+  
+  final returnUrl = "schoolbook://payment-return?templateId=${Uri.encodeComponent(installmentId)}&admissionId=${Uri.encodeComponent(admissionId)}";
+  
+  final Map<String, dynamic> data = {
+    "fees_details_id": feesDetailsId,
+    "installment_id": installmentId,
+    "academic_session_id": academicSessionId,
+    "client_id": clientId,
+    "other_amount": amount,
+    "remarks": "",
+    "date": dateTime,
+    "gateway": "HDFC",
+    "admission_id": admissionId,
+    "return_url": returnUrl,
+  };
 
-      try {
-        final result = await feesRepo.initialPayment(data: data);
-
-        if (result is Map<String, dynamic> && result['success'] == true) {
-          final paymentUrl = result['payment_url'];
-          if (paymentUrl != null && paymentUrl is String) {
-            await launchWebUrl(paymentUrl);
-            // Get.delete<FeesDetailsController>();
-            ToastServices.success("Payment", "Payment initiated for installment");
-          } else {
-            ToastServices.error("Payment", "Invalid payment URL");
-          }
-        } else {
-          ToastServices.error(
-              "Payment", result['message'] ?? "Failed to initiate payment");
-        }
-      } catch (e) {
-        ToastServices.error("Payment", "Error: ${e.toString()}");
+  try {
+    final result = await feesRepo.initialPayment(data: data);
+    
+    if (result is Map<String, dynamic> && result['success'] == true) {
+      final paymentUrl = result['payment_url'];
+      
+      if (paymentUrl != null && paymentUrl is String) {
+        await launchWebUrl(paymentUrl);
+        ToastServices.success("Payment", "Payment initiated for installment");
+      } else {
+        ToastServices.error("Payment", "Invalid payment URL");
       }
+    } else {
+      ToastServices.error(
+        "Payment", result['message'] ?? "Failed to initiate payment");
     }
+  } catch (e) {
+    ToastServices.error("Payment", "Error: ${e.toString()}");
+  }
+}
 
   // Fetch fees details from API
   void fetchFeesDetails() async {
@@ -172,7 +182,7 @@ void refreshData() {
       String? admissionId =
           GetStorage().read(LocalStorageKeyStrings.admissionId.toString());
       Map<String, dynamic> data = {
-        "client_id": clientId,
+        "client_id":clientId,
         "addmission_id": admissionId
       };
       _feesDetailsModelResponse = await feesRepo.getFeesDetails(data: data);
@@ -235,6 +245,7 @@ void refreshData() {
               isFullyPaid: feesDetail.isFullyPaid,
               installments: installments,
               hasPendingPayments: hasPendingPayments,
+              templeteId: feesDetail.templateId.toString(),
             ),
           );
         }
@@ -319,6 +330,98 @@ void refreshData() {
       throw e;
     }
   }
+
+// 2. MODIFY YOUR CONTROLLER PROPERTIES TO EXPLICITLY DEFINE THE TYPE
+// Add these properties 
+static const String academicSessionId = "academic_session_id";
+bool isLoadingAcademicSessions = true;
+
+// Academic Session properties with new model
+List<SessionData> academicSessions = <SessionData>[];
+SessionData? selectedAcademicSession;
+String? academicSessionIdValue;
+
+// 3. FIX THE fetchAcademicSessions METHOD
+Future<void> fetchAcademicSessions() async {
+  try {
+    isLoadingAcademicSessions = true;
+    update([academicSessionId]);
+
+    String? clientId = GetStorage().read(LocalStorageKeyStrings.clientId.toString());
+    if (clientId == null) {
+      ToastServices.error("Error", "Client ID not found");
+      isLoadingAcademicSessions = false;
+      update([academicSessionId]);
+      return;
+    }
+
+    final response = await feesRepo.getAcademicSessions(clientId: clientId);
+    
+    if (response != null && response.academicSessions != null) {
+      // Clear and fill the list
+      academicSessions.clear();
+      academicSessions.addAll(response.academicSessions!);
+      
+      log("Loaded ${academicSessions.length} academic sessions");
+      
+      // Set default selected session if available
+      if (academicSessions.isNotEmpty) {
+        // Find the active session or use the first one
+        SessionData? activeSession;
+        
+        // Try to find current session
+        for (final session in academicSessions) {
+          if (session.isCurrent == true) {
+            activeSession = session;
+            break;
+          }
+        }
+        
+        // If no current session found, use the first one
+        if (activeSession == null && academicSessions.isNotEmpty) {
+          activeSession = academicSessions.first;
+        }
+        
+        if (activeSession != null) {
+          selectedAcademicSession = activeSession;
+          academicSessionIdValue = activeSession.id;
+          
+          // Log selected session details
+          log("Selected session: ${selectedAcademicSession?.session} (ID: ${selectedAcademicSession?.id})");
+          
+          // Refresh fees details with the selected academic session
+          fetchFeesDetails();
+        }
+      }
+    } else {
+      ToastServices.error("Error", "Failed to load academic sessions");
+    }
+
+    isLoadingAcademicSessions = false;
+    update([academicSessionId]);
+  } catch (e) {
+    log("Error in fetchAcademicSessions: $e");
+    isLoadingAcademicSessions = false;
+    ToastServices.error("Error", "Failed to load academic sessions: ${e.toString()}");
+    update([academicSessionId]);
+  }
+}
+
+// Session selection method
+void changeAcademicSession(SessionData? newSession) {
+  if (newSession != null && newSession.id != selectedAcademicSession?.id) {
+    selectedAcademicSession = newSession;
+    academicSessionIdValue = newSession.id;
+    
+    // Log selected session details
+    log("Changed to session: ${selectedAcademicSession?.session} (ID: ${selectedAcademicSession?.id})");
+    
+    update([academicSessionId]);
+    
+    // Refresh fees details with the new academic session
+    fetchFeesDetails();
+  }
+}
 }
 
 // Class to represent a fee component
