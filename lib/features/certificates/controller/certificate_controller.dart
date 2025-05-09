@@ -1,6 +1,5 @@
 import 'dart:io';
 
-import 'package:device_info_plus/device_info_plus.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_file_downloader/flutter_file_downloader.dart';
@@ -8,7 +7,6 @@ import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:intl/intl.dart';
 import 'package:path_provider/path_provider.dart';
-import 'package:permission_handler/permission_handler.dart';
 import 'package:office_book_app/features/certificates/model/get_request_certificate_response_model.dart';
 import 'package:office_book_app/features/certificates/repo/certificate_repo.dart';
 import 'package:office_book_app/utils/networks/toast_services/toast_services.dart';
@@ -45,6 +43,10 @@ class CertificatesController extends GetxController {
     getAllCertificates();
   }
 
+
+Future<void> refreshData() async{
+ getAllCertificates();
+}
   // Get all approved certificates from API
   Future<void> getAllCertificates() async {
     try {

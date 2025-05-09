@@ -43,14 +43,14 @@ class CustomDrawer extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     // Scanner item - only show if MY HRMS module exists
-                    if (_hasModule(logic, 'VISITOR'))
+                    if (_hasModule(logic, 'My HRMS'))
                       _drawerItem(
                         title: "Scanner", 
                         onTap: () {
                           _navigateAndPop(context, AppRouter.scannerScreen);
                         },
                       ),  
-                    
+
                     // Profile - always show
                     _drawerItem(
                       title: "Profile",

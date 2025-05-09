@@ -38,12 +38,23 @@ class LeaveController extends GetxController {
     getAllManagerResponse();
     getAllLeaveCount();
     super.onInit();
-    Timer(const Duration(seconds: 2), () {
+    Timer(const Duration(seconds: 1), () {
       isLoading = false;
       update([leaveShimmerKey]);
     });
   }
 
+Future <void > refreshData()async {
+      getAllLeaveData();
+    getAllLeaveRequest();
+    getAllManagerResponse();
+    getAllLeaveCount();
+    super.onInit();
+    Timer(const Duration(seconds: 1), () {
+      isLoading = false;
+      update([leaveShimmerKey]);
+    });
+}
   final LeaveRepo leaveRepo = LeaveRepo();
 
   LeaveMasterResponseModel? _leaveResponseData;
@@ -510,6 +521,7 @@ class LeaveController extends GetxController {
           GetStorage().read(LocalStorageKeyStrings.clientId.toString());
       String? userId =
           GetStorage().read(LocalStorageKeyStrings.loggedInUserId.toString());
+
       Map<String, dynamic> data = {"client_id": clientId, "created_by": userId};
       _leaveResponseDataCount =
           await leaveRepo.getLeaveRequestCount(data: data);

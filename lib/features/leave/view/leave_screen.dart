@@ -6,6 +6,7 @@ import '../../../utils/widgets/backgourn_image_widget.dart';
 import '../../../utils/widgets/custom_drawer_widget.dart';
 import '../../../utils/widgets/footer_widget.dart';
 import '../../../utils/widgets/user_header_widget.dart';
+import '../../bottom_nav_bar/double_back_to_exit_wrapper.dart';
 import '../../shimmer/leave_shimmer_loadder.dart';
 import '../widget/leave_dashboard_widget.dart';
 import '../controller/leave_controller.dart';
@@ -16,64 +17,74 @@ class LeaveScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final GlobalKey<ScaffoldState> scaffoldKey = GlobalKey<ScaffoldState>();
+    final controller = Get.find<LeaveController>();
 
-    return Scaffold(
-      key: scaffoldKey,
-      backgroundColor: AppColors.backgroundColor,
-      drawer: const CustomDrawer(),
-      body: Stack(
-        children: [
-          Column(
-            children: [
-              const BackgroundImageWidget(
-                mobileHeightFactor: 0.25,
-                webHeight: 0.2,
-                imagePath: AppImages.dashboardScreenBgImage,
-              ),
-              Expanded(
-                child: Column(
-                  children: [
-                    Expanded(
-                      child: SingleChildScrollView(
-                        physics: const BouncingScrollPhysics(),
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 20),
-                          child: GetBuilder<LeaveController>(
-                            id: LeaveController().leaveShimmerKey,
-                            builder: (controller) {
-                              return controller.isLoading
-                                  ? const LeaveShimmerLoader()
-                                  : const Column(
-                                      children: [
-                                        LeaveDashboardWidget(),
-                                      ],
-                                    );
-                            },
-                          ),
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      controller.refreshData();
+    });
+    return DoubleBackToExitWrapper(
+      child: Scaffold(
+        key: scaffoldKey,
+        backgroundColor: AppColors.backgroundColor,
+        drawer: const CustomDrawer(),
+        body: Stack(
+          children: [
+            Column(
+              children: [
+                const BackgroundImageWidget(
+                  mobileHeightFactor: 0.25,
+                  webHeight: 0.2,
+                  imagePath: AppImages.dashboardScreenBgImage,
+                ),
+                Expanded(
+                  child: Column(
+                    children: [
+                      Expanded(
+                        child: RefreshIndicator(
+                          onRefresh: () async {
+                            await controller.refreshData();
+                          },
+                          child: ListView(
+                              physics: const AlwaysScrollableScrollPhysics(),
+                              padding: const EdgeInsets.symmetric(horizontal: 20),
+                              children: [
+                                GetBuilder<LeaveController>(
+                                  id: LeaveController().leaveShimmerKey,
+                                  builder: (controller) {
+                                    return controller.isLoading
+                                        ? const LeaveShimmerLoader()
+                                        : const Column(
+                                            children: [
+                                              LeaveDashboardWidget(),
+                                            ],
+                                          );
+                                  },
+                                ),
+                              ]),
                         ),
                       ),
-                    ),
-                    const Padding(
-                      padding: EdgeInsets.only(left: 20, bottom: 20),
-                      child: FooterWidget(getStart: false),
-                    ),
-                  ],
-                ),
-              )
-            ],
-          ),
-          Padding(
-            padding: const EdgeInsets.all(20),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                UserHeaderWidget(
-                  scaffoldKey: scaffoldKey,
-                ),
+                      const Padding(
+                        padding: EdgeInsets.only(left: 20, bottom: 20),
+                        child: FooterWidget(getStart: false),
+                      ),
+                    ],
+                  ),
+                )
               ],
             ),
-          ),
-        ],
+            Padding(
+              padding: const EdgeInsets.all(20),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  UserHeaderWidget(
+                    scaffoldKey: scaffoldKey,
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
