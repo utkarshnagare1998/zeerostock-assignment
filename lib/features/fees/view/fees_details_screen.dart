@@ -51,10 +51,6 @@ class _FeesDetailsScreenState extends State<FeesDetailsScreen>
   @override
   Widget build(BuildContext context) {
     final GlobalKey<ScaffoldState> scaffoldKey = GlobalKey<ScaffoldState>();
- 
-   WidgetsBinding.instance.addPostFrameCallback((_){
-    controller.refreshData();
-   });
 
     return Scaffold(
       key: scaffoldKey,
