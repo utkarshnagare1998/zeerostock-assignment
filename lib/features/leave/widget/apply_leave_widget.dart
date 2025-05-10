@@ -9,7 +9,6 @@ import '../../../utils/widgets/backgourn_image_widget.dart';
 import '../../../utils/widgets/buttons/primary_elevated_button.dart';
 import '../../../utils/widgets/custom_text_fieldform_widget/custom_text_fieldform_widget.dart';
 import '../../../utils/widgets/hc_normal_appbar_widget.dart';
-import '../../bottom_nav_bar/bottom_nav_bar_static.dart';
 import '../controller/leave_controller.dart';
 import 'custom_datepicked_filed_widget.dart';
 import 'custom_dropdown_widget.dart';

@@ -6,7 +6,6 @@ import '../../../utils/widgets/backgourn_image_widget.dart';
 import '../../../utils/widgets/custom_drawer_widget.dart';
 import '../../../utils/widgets/footer_widget.dart';
 import '../../../utils/widgets/user_header_widget.dart';
-import '../../bottom_nav_bar/double_back_to_exit_wrapper.dart';
 import '../../shimmer/leave_shimmer_loadder.dart';
 import '../widget/leave_dashboard_widget.dart';
 import '../controller/leave_controller.dart';
@@ -22,8 +21,7 @@ class LeaveScreen extends StatelessWidget {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       controller.refreshData();
     });
-    return DoubleBackToExitWrapper(
-      child: Scaffold(
+    return  Scaffold(
         key: scaffoldKey,
         backgroundColor: AppColors.backgroundColor,
         drawer: const CustomDrawer(),
@@ -40,7 +38,7 @@ class LeaveScreen extends StatelessWidget {
                   child: Column(
                     children: [
                       Expanded(
-                        child: RefreshIndicator(
+                        child: RefreshIndicator.adaptive(
                           onRefresh: () async {
                             await controller.refreshData();
                           },
@@ -85,7 +83,6 @@ class LeaveScreen extends StatelessWidget {
             ),
           ],
         ),
-      ),
     );
   }
 }

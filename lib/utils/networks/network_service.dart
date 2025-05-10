@@ -1,6 +1,6 @@
 import 'dart:io';
 import 'package:dio/dio.dart';
-import 'package:flutter/foundation.dart' show kIsWeb;
+// import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:get_storage/get_storage.dart';
 import '../constants/local_storage_key_strings.dart';
 import '../dependency_locator.dart';
@@ -15,7 +15,7 @@ class NetworkService {
   }
   AppInterceptor appInterceptor = getIt();
   late Dio _dio;
-  final String _platform = kIsWeb ? "web" : (Platform.isAndroid ? 'Android' : 'IOS');
+  // final String _platform = kIsWeb ? "web" : (Platform.isAndroid ? 'Android' : 'IOS');
   final String _baseUrl =  EndPoint.appBaseUrl;
 
 
@@ -32,7 +32,7 @@ class NetworkService {
       );
 
   Map<String, String?> _getHeaders() {
-    String? apiKey = '';
+    // String? apiKey = '';
 
     Map<String, String?> headers = {
       HttpHeaders.contentTypeHeader: 'application/json',

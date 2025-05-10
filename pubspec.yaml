@@ -67,6 +67,7 @@ dependencies:
   app_links: ^6.4.0
   device_info_plus: ^11.3.0
   path_provider: ^2.1.5
+  logger: ^2.5.0
 
 
 dev_dependencies:
