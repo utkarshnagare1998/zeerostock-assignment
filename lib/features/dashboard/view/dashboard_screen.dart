@@ -12,7 +12,6 @@ import '../../../utils/widgets/user_header_widget.dart';
 import '../../shimmer/attendance_shimmmer_loadder.dart';
 import '../controller/calendar_controller.dart';
 import '../controller/dashboard_controller.dart';
-import '../model/attendance_response_model.dart';
 import '../model/history_log_model.dart';
 import '../widget/attendace_dashboard_widget.dart';
 import '../widget/custom_attendance_log_widget.dart';
@@ -29,7 +28,7 @@ class DashboardScreen extends StatelessWidget {
         Get.find<CalendarController>();
 
     final BottomNavBarController bottomNavBarController =
-        BottomNavBarController();
+        Get.find<BottomNavBarController>();
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
       Future.delayed(Duration(seconds: 1), () async {

@@ -1,6 +1,7 @@
 import 'dart:developer';
 import 'package:dio/dio.dart';
 
+import 'api_logger.dart';
 import 'end_point.dart';
 
 
@@ -126,21 +127,21 @@ class Logging extends Interceptor {
 
   Logging(this.dio);
 
-  // @override
-  // void onRequest(RequestOptions options, RequestInterceptorHandler handler) {
-  //   ApiLogger.logDioRequest(options);
-  //   return super.onRequest(options, handler);
-  // }
+  @override
+  void onRequest(RequestOptions options, RequestInterceptorHandler handler) {
+    ApiLogger.logDioRequest(options);
+    return super.onRequest(options, handler);
+  }
 
-  // @override
-  // void onResponse(Response response, ResponseInterceptorHandler handler) {
-  //   ApiLogger.logDioResponse(response);
-  //   return super.onResponse(response, handler);
-  // }
+  @override
+  void onResponse(Response response, ResponseInterceptorHandler handler) {
+    ApiLogger.logDioResponse(response);
+    return super.onResponse(response, handler);
+  }
 
-  // @override
-  // void onError(DioException err, ErrorInterceptorHandler handler) {
-  //   ApiLogger.logDioError(err);
-  //   return super.onError(err, handler);
-  // }
+  @override
+  void onError(DioException err, ErrorInterceptorHandler handler) {
+    ApiLogger.logDioError(err);
+    return super.onError(err, handler);
+  }
 }

@@ -69,7 +69,7 @@ class CertificateScreen extends StatelessWidget {
                       ),
                       20.height,
                       Expanded(
-                        child: RefreshIndicator(
+                        child: RefreshIndicator.adaptive(
                           color: AppColors.parentBgColor,
                           onRefresh: () async {
                             await controller

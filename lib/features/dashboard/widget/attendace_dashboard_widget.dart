@@ -18,8 +18,7 @@ class AttendaceDashboardWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final DashboardController dashboardController =
-        Get.find<DashboardController>();
+    Get.find<DashboardController>();
     final CalendarController calendarController =
         Get.find<CalendarController>();
     // Ensure attendance data is loaded

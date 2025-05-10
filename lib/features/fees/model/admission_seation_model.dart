@@ -1,6 +1,3 @@
-// Create a new file: lib/features/fees/model/academic_session_data.dart
-
-import 'dart:convert';
 
 class AcademicSessionData {
   final String? message;

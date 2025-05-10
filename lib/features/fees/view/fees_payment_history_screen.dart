@@ -1,7 +1,6 @@
 // fees_payment_history_screen.dart
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:get_storage/get_storage.dart';
 import '../../../utils/constants/app_colors.dart';
 import '../../../utils/constants/app_images.dart';
 import '../../../utils/constants/local_storage_key_strings.dart';
@@ -97,133 +96,6 @@ class FeesPaymentHistoryScreen extends StatelessWidget {
       ),
     );
   }
-
-  // Filter section with dropdowns for status and payment mode
-  Widget _buildFilterSection(FeesPaymentHistoryController controller) {
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: AppColors.cardBackgroundColor,
-        borderRadius: BorderRadius.circular(8),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            "Filter Payments",
-            style: AppTextStyle.largeNormalText.copyWith(
-              fontSize: 14,
-              fontWeight: FontWeight.w600,
-              color: AppColors.white,
-            ),
-          ),
-          const SizedBox(height: 16),
-          Row(
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      "Status",
-                      style: AppTextStyle.smallNormalText.copyWith(
-                        color: AppColors.white.withOpacity(0.7),
-                      ),
-                    ),
-                    const SizedBox(height: 4),
-                    Obx(() => _buildDropdown(
-                      items: const ["All", "Paid", "Pending"],
-                      value: controller.selectedStatusFilter.value,
-                      onChanged: (value) {
-                        if (value != null) {
-                          controller.selectedStatusFilter.value = value;
-                          controller.fetchPaymentHistory();
-                        }
-                      },
-                    )),
-                  ],
-                ),
-              ),
-              const SizedBox(width: 16),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      "Payment Mode",
-                      style: AppTextStyle.smallNormalText.copyWith(
-                        color: AppColors.white.withOpacity(0.7),
-                      ),
-                    ),
-                    const SizedBox(height: 4),
-                    Obx(() => _buildDropdown(
-                      items: const ["All", "Cash", "UPI", "Cheque", "Demand Draft", "Online"],
-                      value: controller.selectedPaymentModeFilter.value,
-                      onChanged: (value) {
-                        if (value != null) {
-                          controller.selectedPaymentModeFilter.value = value;
-                          controller.fetchPaymentHistory();
-                        }
-                      },
-                    )),
-                  ],
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 16),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.end,
-            children: [
-              TextButton(
-                onPressed: controller.clearFilters,
-                child: Text(
-                  "Clear Filters",
-                  style: AppTextStyle.mediumNormalText.copyWith(
-                    color: AppColors.parentBgColor,
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-
-  // Custom dropdown widget
-  Widget _buildDropdown({
-    required List<String> items,
-    required String value,
-    required Function(String?) onChanged,
-  }) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12),
-      decoration: BoxDecoration(
-        color: AppColors.bottomBarBackColor,
-        borderRadius: BorderRadius.circular(6),
-      ),
-      child: DropdownButtonHideUnderline(
-        child: DropdownButton<String>(
-          value: value,
-          isExpanded: true,
-          dropdownColor: AppColors.bottomBarBackColor,
-          icon: const Icon(Icons.keyboard_arrow_down, color: AppColors.white),
-          style: AppTextStyle.mediumNormalText.copyWith(
-            color: AppColors.white,
-          ),
-          onChanged: onChanged,
-          items: items.map<DropdownMenuItem<String>>((String value) {
-            return DropdownMenuItem<String>(
-              value: value,
-              child: Text(value),
-            );
-          }).toList(),
-        ),
-      ),
-    );
-  }
-
   // Payment list with history items
   Widget _buildPaymentList(FeesPaymentHistoryController controller) {
     return GetBuilder<FeesPaymentHistoryController>(
@@ -276,7 +148,6 @@ class FeesPaymentHistoryScreen extends StatelessWidget {
     );
   }
 
-  // Individual payment history item
 // Modified _buildPaymentItem method for FeesPaymentHistoryScreen
 Widget _buildPaymentItem(FeesPaymentHistoryController controller, PaymentHistory payment) {
   final bool isPaid = payment.status?.toLowerCase() == "paid";
