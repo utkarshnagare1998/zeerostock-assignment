@@ -2,48 +2,45 @@
 class FeesDetailsModelResponseComponents {
     bool? success;
     String? message;
-    List<FeesTemplate>? feesTemplates;
-    int? totalRecords;
+    Data? data;
 
     FeesDetailsModelResponseComponents({
         this.success,
         this.message,
-        this.feesTemplates,
-        this.totalRecords,
+        this.data,
     });
 
     factory FeesDetailsModelResponseComponents.fromJson(Map<String, dynamic> json) => FeesDetailsModelResponseComponents(
         success: json["success"],
         message: json["message"],
-        feesTemplates: json["fees_templates"] == null ? [] : List<FeesTemplate>.from(json["fees_templates"]!.map((x) => FeesTemplate.fromJson(x))),
-        totalRecords: json["total_records"],
+        data: json["data"] == null ? null : Data.fromJson(json["data"]),
     );
 
     Map<String, dynamic> toJson() => {
         "success": success,
         "message": message,
-        "fees_templates": feesTemplates == null ? [] : List<dynamic>.from(feesTemplates!.map((x) => x.toJson())),
-        "total_records": totalRecords,
+        "data": data?.toJson(),
     };
 }
 
-class FeesTemplate {
+class Data {
     String? id;
     String? name;
     String? templateTypeId;
     String? clientId;
     String? sessionId;
-    int? allowDiscount;
-    int? allowInstallments;
+    bool? allowDiscount;
+    bool? allowInstallments;
     String? createdBy;
     DateTime? createdAt;
     DateTime? updatedAt;
-    int? private;
+    bool? private;
     TemplateType? templateType;
     AcademicSession? academicSession;
     List<Component>? components;
+    int? totalAmount;
 
-    FeesTemplate({
+    Data({
         this.id,
         this.name,
         this.templateTypeId,
@@ -58,9 +55,10 @@ class FeesTemplate {
         this.templateType,
         this.academicSession,
         this.components,
+        this.totalAmount,
     });
 
-    factory FeesTemplate.fromJson(Map<String, dynamic> json) => FeesTemplate(
+    factory Data.fromJson(Map<String, dynamic> json) => Data(
         id: json["id"],
         name: json["name"],
         templateTypeId: json["template_type_id"],
@@ -75,6 +73,7 @@ class FeesTemplate {
         templateType: json["template_type"] == null ? null : TemplateType.fromJson(json["template_type"]),
         academicSession: json["academic_session"] == null ? null : AcademicSession.fromJson(json["academic_session"]),
         components: json["components"] == null ? [] : List<Component>.from(json["components"]!.map((x) => Component.fromJson(x))),
+        totalAmount: json["total_amount"],
     );
 
     Map<String, dynamic> toJson() => {
@@ -92,6 +91,7 @@ class FeesTemplate {
         "template_type": templateType?.toJson(),
         "academic_session": academicSession?.toJson(),
         "components": components == null ? [] : List<dynamic>.from(components!.map((x) => x.toJson())),
+        "total_amount": totalAmount,
     };
 }
 
@@ -119,10 +119,13 @@ class Component {
     String? id;
     String? name;
     int? amount;
-    int? taxable;
+    bool? taxable;
     int? tax;
     int? totalAmount;
     String? templateId;
+    String? clientId;
+    DateTime? createdAt;
+    DateTime? updatedAt;
 
     Component({
         this.id,
@@ -132,6 +135,9 @@ class Component {
         this.tax,
         this.totalAmount,
         this.templateId,
+        this.clientId,
+        this.createdAt,
+        this.updatedAt,
     });
 
     factory Component.fromJson(Map<String, dynamic> json) => Component(
@@ -142,6 +148,9 @@ class Component {
         tax: json["tax"],
         totalAmount: json["total_amount"],
         templateId: json["template_id"],
+        clientId: json["client_id"],
+        createdAt: json["created_at"] == null ? null : DateTime.parse(json["created_at"]),
+        updatedAt: json["updated_at"] == null ? null : DateTime.parse(json["updated_at"]),
     );
 
     Map<String, dynamic> toJson() => {
@@ -152,6 +161,9 @@ class Component {
         "tax": tax,
         "total_amount": totalAmount,
         "template_id": templateId,
+        "client_id": clientId,
+        "created_at": createdAt?.toIso8601String(),
+        "updated_at": updatedAt?.toIso8601String(),
     };
 }
 

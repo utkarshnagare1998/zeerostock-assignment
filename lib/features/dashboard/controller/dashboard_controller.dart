@@ -144,12 +144,15 @@ class DashboardController extends GetxController {
       final now = DateTime.now();
       final isoFormattedTime = now.toIso8601String();
       Map<String, dynamic> data = {
-        mode: isoFormattedTime,
+        // mode: isoFormattedTime,
         "client_id": GetStorage().read(LocalStorageKeyStrings.clientId),
         "action": action,
-        "shift_id":shiftId
-      };
+      };  
 
+  // Add shift_id only if it's not null or empty
+    if (shiftId != null && shiftId.isNotEmpty) {
+      data["shift_id"] = shiftId;
+    }
       // Add location data if available
       if (locationData != null &&
           locationData.latitude != null &&

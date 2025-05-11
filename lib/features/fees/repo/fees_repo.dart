@@ -33,11 +33,11 @@ class FeesRepo {
     }
   }
    Future<FeesDetailsModelResponseComponents?> getFeesDetailsComponnents(
-      {required Map<String, dynamic> data}) async {
+      {required String templeteId, required Map<String, dynamic> data}) async {
     try {
       FeesDetailsModelResponseComponents? feesDetailsModelResponseComponents;
       final response = await _service.getRequest(
-        EndPoint.getFeesDetailsUrlComponents,
+        "${EndPoint.getFeesDetailsUrlComponents}$templeteId",
         queryParameters: data,
       );
       feesDetailsModelResponseComponents = FeesDetailsModelResponseComponents.fromJson(response);

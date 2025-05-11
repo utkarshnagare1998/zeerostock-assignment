@@ -69,17 +69,15 @@ class _FeeComponentsScreenState extends State<FeeComponentsScreen> {
             builder: (controller) {
               // Find the template by ID
               final template = controller
-                  .feesDetailsModelResponseComponents?.feesTemplates
-                  ?.firstWhere((t) => t.id == widget.templateId,
-                      orElse: () => FeesTemplate());
+                  .feesDetailsModelResponseComponents!.data;
 
-              if (template == null || template.id == null) {
-                return const Center(
-                  child: Text("Template not found"),
-                );
-              }
+              // if (template == null || template.id == null) {
+              //   return const Center(
+              //     child: Text("Template not found"),
+              //   );
+              // }
 
-              if (template.components == null || template.components!.isEmpty) {
+              if (Data == null ) {
                 return Center(
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.center,
@@ -101,7 +99,7 @@ class _FeeComponentsScreenState extends State<FeeComponentsScreen> {
                 );
               }
 
-              return _buildComponentsList(template);
+              return _buildComponentsList(template!);
             },
           ),
         ],
@@ -109,7 +107,7 @@ class _FeeComponentsScreenState extends State<FeeComponentsScreen> {
     );
   }
 
-  Widget _buildComponentsList(FeesTemplate template) {
+  Widget _buildComponentsList(Data template) {
     // Calculate total
     int totalAmount = 0;
     for (var component in template.components!) {
