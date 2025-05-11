@@ -37,7 +37,7 @@ class FeeTemplateModel {
   final String totalAmount;
   final String paidAmount;
   final String remainingAmount;
-  final int? isFullyPaid;
+  final dynamic isFullyPaid;
   final List<InstallmentModel> installments;
   final bool hasPendingPayments;
 
@@ -79,7 +79,7 @@ class FeesDetailsController extends GetxController {
   void onInit() {
     super.onInit();
     fetchFeesDetails();
-    getFeesDetailsComponnents();
+    // getFeesDetailsComponnents();
     fetchAcademicSessions();
   }
 
@@ -88,7 +88,7 @@ void refreshData() {
   // Add slight delay to ensure external process is complete
   Future.delayed(const Duration(milliseconds: 500), () {
     fetchFeesDetails();
-    getFeesDetailsComponnents();
+    // getFeesDetailsComponnents();
     fetchAcademicSessions();
   });
 }
@@ -107,6 +107,7 @@ void refreshData() {
   String templeteId,
   String clientId,
   String academicSessionId,
+  String userId,
   int amount,
 ) async {
   String dateTime = DateTime.now().toIso8601String();
@@ -115,6 +116,8 @@ void refreshData() {
   
   final Map<String, dynamic> data = {
     "fees_details_id": feesDetailsId,
+    "user_id":userId,
+    "addmission_id":admissionId,
     "installment_id": installmentId,
     "academic_session_id": academicSessionId,
     "client_id": clientId,
@@ -178,9 +181,9 @@ void refreshData() {
   Future getFeesDetailsFromApi() async {
     try {
       String? clientId =
-          GetStorage().read(LocalStorageKeyStrings.clientId.toString());
-      String? admissionId =
-          GetStorage().read(LocalStorageKeyStrings.admissionId.toString());
+ GetStorage().read(LocalStorageKeyStrings.clientId.toString());
+     String? admissionId =
+     GetStorage().read(LocalStorageKeyStrings.admissionId.toString());
       Map<String, dynamic> data = {
         "client_id":clientId,
         "addmission_id": admissionId
@@ -295,7 +298,7 @@ void refreshData() {
   }
 
   // Get fee details components from API
-  Future getFeesDetailsComponnents() async {
+  Future getFeesDetailsComponnents(String templeteId) async {
     try {
       isLoading = true;
       update([fff]);
@@ -303,17 +306,17 @@ void refreshData() {
       String? clientId = GetStorage()
               .read(LocalStorageKeyStrings.clientId.toString()) ?? "";
 
-      Map<String, dynamic> data = {"client_id": clientId};
+      Map<String, dynamic> data = {"client_id": clientId,};
 
       _feesDetailsModelResponseComponents =
-          await feesRepo.getFeesDetailsComponnents(data: data);
+          await feesRepo.getFeesDetailsComponnents( templeteId: templeteId,data: data);
 
       // Process fee templates data if needed
       if (_feesDetailsModelResponseComponents != null &&
-          _feesDetailsModelResponseComponents!.feesTemplates != null) {
+          _feesDetailsModelResponseComponents! != null) {
         // Perform any additional processing here if needed
         print(
-            "Loaded ${_feesDetailsModelResponseComponents!.feesTemplates!.length} fee templates");
+            "Loaded ${_feesDetailsModelResponseComponents} fee templates");
       } else {
         print("No fee templates found or response is null");
       }

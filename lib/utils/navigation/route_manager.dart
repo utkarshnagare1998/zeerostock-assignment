@@ -51,6 +51,7 @@ import '../../features/visitor/view/new_visitor_screen.dart';
 import '../../features/visitor/view/visitor_approval_screen.dart';
 import '../../features/visitor/view/visitor_screen.dart';
 import '../constants/local_storage_key_strings.dart';
+
 class AppRouter {
   static const String defaultLocation = "/";
   static const String splash = '/splash';
@@ -81,7 +82,7 @@ class AppRouter {
       '/fees-details-components-screen';
   static const String certificateScreen = '/certificate-screen';
   static const String feesComponentsScreen = '/fees-components-screen';
-  static const String feesPaymentScreen='/fees-payment-screen';
+  static const String feesPaymentScreen = '/fees-payment-screen';
 
   // Define routes
   static final GoRouter router = GoRouter(
@@ -93,6 +94,7 @@ class AppRouter {
         builder: (context, state) {
           Get.put<BottomNavBarController>(BottomNavBarController(),
               permanent: true);
+
           ///If logged in and not onboarded
           bool isLogin =
               GetStorage().read(LocalStorageKeyStrings.isLogin) ?? false;
@@ -252,13 +254,23 @@ class AppRouter {
         },
       ),
       GoRoute(
-        path: feesDetailsComponentsScreen,
+        path: AppRouter.feesDetailsComponentsScreen,
         pageBuilder: (context, state) {
-          return hcCustomTransitionPage(FeeComponentsWidget());
+          final extra = state.extra as Map<String, dynamic>?;
+
+          final String templateId = extra?['templateId'];
+          final String? templateName = extra?['templateName'];
+
+          return hcCustomTransitionPage(
+            FeeComponentsWidget(
+              templateId: templateId,
+              templateName: templateName,
+            ),
+          );
         },
       ),
       GoRoute(
-        path: AppRouter.feesComponentsScreen, 
+        path: AppRouter.feesComponentsScreen,
         pageBuilder: (context, state) {
           final extra = state.extra as Map<String, dynamic>?;
           final templateId = extra?['templateId'] ?? "";

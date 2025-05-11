@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:get_storage/get_storage.dart';
 import 'package:office_book_app/utils/extension/sized_box_extension.dart';
 import 'package:office_book_app/utils/navigation/route_manager.dart';
+import 'package:office_book_app/utils/networks/toast_services/toast_services.dart';
 import 'package:office_book_app/utils/widgets/data_not_found/data_not_found_button_widget.dart';
 import '../../../utils/constants/app_colors.dart';
 import '../../../utils/constants/app_images.dart';
@@ -72,107 +74,115 @@ class _FeesDetailsScreenState extends State<FeesDetailsScreen>
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     GetBuilder<FeesDetailsController>(
-  id: FeesDetailsController.academicSessionId,
-  builder: (controller) {
-    if (controller.isLoadingAcademicSessions) {
-      return Padding(
-        padding: const EdgeInsets.symmetric(vertical: 8.0),
-        child: Center(
-          child: SizedBox(
-            height: 20,
-            width: 20,
-            child: CircularProgressIndicator(
-              strokeWidth: 2,
-              color: AppColors.parentBgColor,
-            ),
-          ),
-        ),
-      );
-    }
-
-    if (controller.academicSessions.isEmpty) {
-      return Padding(
-        padding: const EdgeInsets.symmetric(vertical: 8.0),
-        child: Text(
-          "No academic sessions available",
-          style: AppTextStyle.smallNormalText.copyWith(
-            color: AppColors.white,
-          ),
-        ),
-      );
-    }
-
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 8.0),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          Text(
-            "Academic Session:",
-            style: AppTextStyle.mediumNormalText.copyWith(
-              fontSize: 14,
-              color: AppColors.white,
-            ),
-          ),
-          Container(
-            decoration: BoxDecoration(
-              color: AppColors.bottomBarBackColor,
-              borderRadius: BorderRadius.circular(8),
-            ),
-            padding: const EdgeInsets.symmetric(horizontal: 12),
-            child: DropdownButton<SessionData>(
-              value: controller.selectedAcademicSession,
-              dropdownColor: AppColors.bottomBarBackColor,
-              underline: Container(),
-              icon: const Icon(
-                Icons.keyboard_arrow_down,
-                color: AppColors.white,
-              ),
-              style: AppTextStyle.mediumNormalText.copyWith(
-                color: AppColors.white,
-              ),
-              onChanged: (SessionData? newValue) {
-                controller.changeAcademicSession(newValue);
-              },
-              items: controller.academicSessions
-                  .map<DropdownMenuItem<SessionData>>(
-                      (SessionData session) {
-                return DropdownMenuItem<SessionData>(
-                  value: session,
-                  child: Row(
-                    children: [
-                      session.isCurrent == true
-                          ? Container(
-                              width: 8,
-                              height: 8,
-                              margin: const EdgeInsets.only(right: 6),
-                              decoration: const BoxDecoration(
-                                color: AppColors.parentBgColor,
-                                shape: BoxShape.circle,
+                      id: FeesDetailsController.academicSessionId,
+                      builder: (controller) {
+                        if (controller.isLoadingAcademicSessions) {
+                          return Padding(
+                            padding: const EdgeInsets.symmetric(vertical: 8.0),
+                            child: Center(
+                              child: SizedBox(
+                                height: 20,
+                                width: 20,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                  color: AppColors.parentBgColor,
+                                ),
                               ),
-                            )
-                          : const SizedBox(width: 14),
-                      Text(
-                        session.session ?? "Unknown Session",
-                        style: TextStyle(
-                          fontSize: 14,
-                          color: AppColors.white,
-                          fontWeight: session.id == controller.selectedAcademicSession?.id
-                              ? FontWeight.bold
-                              : FontWeight.normal,
-                        ),
-                      ),
-                    ],
-                  ),
-                );
-              }).toList(),
-            ),
-          ),
-        ],
-      ),
-    );
-  },
-),
+                            ),
+                          );
+                        }
+
+                        if (controller.academicSessions.isEmpty) {
+                          return Padding(
+                            padding: const EdgeInsets.symmetric(vertical: 8.0),
+                            child: Text(
+                              "No academic sessions available",
+                              style: AppTextStyle.smallNormalText.copyWith(
+                                color: AppColors.white,
+                              ),
+                            ),
+                          );
+                        }
+
+                        return Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 8.0),
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Text(
+                                "Academic Session:",
+                                style: AppTextStyle.mediumNormalText.copyWith(
+                                  fontSize: 14,
+                                  color: AppColors.white,
+                                ),
+                              ),
+                              Container(
+                                decoration: BoxDecoration(
+                                  color: AppColors.bottomBarBackColor,
+                                  borderRadius: BorderRadius.circular(8),
+                                ),
+                                padding:
+                                    const EdgeInsets.symmetric(horizontal: 12),
+                                child: DropdownButton<SessionData>(
+                                  value: controller.selectedAcademicSession,
+                                  dropdownColor: AppColors.bottomBarBackColor,
+                                  underline: Container(),
+                                  icon: const Icon(
+                                    Icons.keyboard_arrow_down,
+                                    color: AppColors.white,
+                                  ),
+                                  style: AppTextStyle.mediumNormalText.copyWith(
+                                    color: AppColors.white,
+                                  ),
+                                  onChanged: (SessionData? newValue) {
+                                    controller.changeAcademicSession(newValue);
+                                  },
+                                  items: controller.academicSessions
+                                      .map<DropdownMenuItem<SessionData>>(
+                                          (SessionData session) {
+                                    return DropdownMenuItem<SessionData>(
+                                      value: session,
+                                      child: Row(
+                                        children: [
+                                          session.isCurrent == true
+                                              ? Container(
+                                                  width: 8,
+                                                  height: 8,
+                                                  margin: const EdgeInsets.only(
+                                                      right: 6),
+                                                  decoration:
+                                                      const BoxDecoration(
+                                                    color:
+                                                        AppColors.parentBgColor,
+                                                    shape: BoxShape.circle,
+                                                  ),
+                                                )
+                                              : const SizedBox(width: 14),
+                                          Text(
+                                            session.session ??
+                                                "Unknown Session",
+                                            style: TextStyle(
+                                              fontSize: 14,
+                                              color: AppColors.white,
+                                              fontWeight: session.id ==
+                                                      controller
+                                                          .selectedAcademicSession
+                                                          ?.id
+                                                  ? FontWeight.bold
+                                                  : FontWeight.normal,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    );
+                                  }).toList(),
+                                ),
+                              ),
+                            ],
+                          ),
+                        );
+                      },
+                    ),
                     Text(
                       "Total Fees",
                       style: AppTextStyle.mediumHeader.copyWith(
@@ -181,41 +191,41 @@ class _FeesDetailsScreenState extends State<FeesDetailsScreen>
                         color: AppColors.white,
                       ),
                     ),
-                    // Padding(
-                    //   padding:
-                    //       EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                    //   child: Row(
-                    //     mainAxisAlignment: MainAxisAlignment.end,
-                    //     children: [
-                    //       InkWell(
-                    //         onTap: () {
-                    //           LocalStorageKeyStrings.appNavKey.currentContext
-                    //               ?.push(
-                    //             AppRouter.feesPaymentScreen,
-                    //           );
-                    //         },
-                    //         child: Row(
-                    //           children: [
-                    //             Icon(
-                    //               Icons.history,
-                    //               color: AppColors.parentBgColor,
-                    //               size: 16,
-                    //             ),
-                    //             SizedBox(width: 4),
-                    //             Text(
-                    //               "Payment History",
-                    //               style: TextStyle(
-                    //                 fontSize: 12,
-                    //                 fontWeight: FontWeight.w500,
-                    //                 color: AppColors.parentBgColor,
-                    //               ),
-                    //             ),
-                    //           ],
-                    //         ),
-                    //       ),
-                    //     ],
-                    //   ),
-                    // ),
+                    Padding(
+                      padding:
+                          EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.end,
+                        children: [
+                          InkWell(
+                            onTap: () {
+                              LocalStorageKeyStrings.appNavKey.currentContext
+                                  ?.push(
+                                AppRouter.feesPaymentScreen,
+                              );
+                            },
+                            child: Row(
+                              children: [
+                                Icon(
+                                  Icons.history,
+                                  color: AppColors.parentBgColor,
+                                  size: 16,
+                                ),
+                                SizedBox(width: 4),
+                                Text(
+                                  "Payment History",
+                                  style: TextStyle(
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w500,
+                                    color: AppColors.parentBgColor,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
                     GetBuilder<FeesDetailsController>(
                         id: FeesDetailsController.feeDetailsId,
                         builder: (controller) {
@@ -240,48 +250,6 @@ class _FeesDetailsScreenState extends State<FeesDetailsScreen>
                                 fontWeight: FontWeight.w600,
                               ),
                             ),
-                            if (template != null)
-                              InkWell(
-                                onTap: () {
-                                  LocalStorageKeyStrings
-                                      .appNavKey.currentContext
-                                      ?.push(
-                                    AppRouter.feesDetailsComponentsScreen,
-                                    extra: {
-                                      'templateId': template.id,
-                                      'templateName': template.templateName,
-                                    },
-                                  );
-                                },
-                                child: Container(
-                                  padding: const EdgeInsets.symmetric(
-                                      vertical: 10, horizontal: 10),
-                                  alignment: Alignment.center,
-                                  decoration: BoxDecoration(
-                                    color: AppColors.bottomBarBackColor,
-                                    borderRadius: BorderRadius.circular(8),
-                                  ),
-                                  child: Row(
-                                    mainAxisAlignment: MainAxisAlignment.end,
-                                    children: [
-                                      const Icon(
-                                        Icons.list_alt,
-                                        color: AppColors.parentBgColor,
-                                        size: 16,
-                                      ),
-                                      const SizedBox(width: 8),
-                                      Text(
-                                        "View Fee Components",
-                                        style: AppTextStyle.mediumNormalText
-                                            .copyWith(
-                                          fontSize: 16,
-                                          color: AppColors.parentBgColor,
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              ),
                           ],
                         );
                       },
@@ -452,7 +420,8 @@ Widget _buildSummaryItem(String label, String amount, Color color,
 // Updated Expandable Fee Template Card
 Widget _buildExpandableFeeTemplateCard(
     BuildContext context, FeesDetailsController controller, int index) {
-  final template = controller.feesTemplates[index];
+  final template =controller.feesTemplates[index];
+
   final String builderId =
       "${FeesDetailsController.templateExpansionId}_$index";
 
@@ -524,6 +493,50 @@ Widget _buildExpandableFeeTemplateCard(
                         ),
                       ],
                     ),
+                    if (template != null)
+                      InkWell(
+                        onTap: () {
+                          if (template.id != null) {
+                            LocalStorageKeyStrings.appNavKey.currentContext
+                                ?.push(
+                              AppRouter.feesDetailsComponentsScreen,
+                              extra: {
+                                'templateId': template.templeteId,
+                                'templateName': template.templateName,
+                              },
+                            );
+                          } else {
+                            ToastServices.error(
+                                "Error", "Template ID is not found!");
+                          }
+                        },
+                        child: Container(
+                          alignment: Alignment.center,
+                          padding: EdgeInsets.only(top: 10),
+                          decoration: BoxDecoration(
+                            color: AppColors.bottomBarBackColor,
+                            borderRadius: BorderRadius.circular(8),
+                          ),
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.end,
+                            children: [
+                              const Icon(
+                                Icons.list_alt,
+                                color: AppColors.parentBgColor,
+                                size: 16,
+                              ),
+                              const SizedBox(width: 8),
+                              Text(
+                                "View Fee Components",
+                                style: AppTextStyle.mediumNormalText.copyWith(
+                                  fontSize: 16,
+                                  color: AppColors.parentBgColor,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
                   ],
                 ),
               ),
@@ -750,11 +763,9 @@ Widget _buildExpandableFeeTemplateCard(
                                     bottom: 12, left: 16, right: 16),
                                 child: InkWell(
                                   onTap: () => controller.payInstallment(
-                                    installment
-                                        .id, 
-                                    template
-                                        .id, 
-                                        template.templeteId,
+                                    installment.id,
+                                    template.id,
+                                    template.templeteId,
                                     controller.feesDetailsResponse?.feesDetails
                                             ?.firstWhere(
                                                 (detail) =>
@@ -769,7 +780,10 @@ Widget _buildExpandableFeeTemplateCard(
                                                 orElse: () => FeesDetail())
                                             .clientId ??
                                         "",
-                                    controller.selectedAcademicSession?.id.toString()??"",
+                                    controller.selectedAcademicSession?.id
+                                            .toString() ??
+                                        "",
+                                    GetStorage().read(LocalStorageKeyStrings.loggedInUserId),
                                     int.parse(installment.amount.split('.')[0]),
                                   ),
                                   child: Container(

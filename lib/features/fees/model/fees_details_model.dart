@@ -65,7 +65,7 @@ class FeesDetail {
     int? totalPaid;
     int? installmentAmount;
     int? remainingAmount;
-    int? isFullyPaid;
+    dynamic isFullyPaid;
 
     FeesDetail({
         this.id,

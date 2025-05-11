@@ -29,9 +29,9 @@ class LoginController extends GetxController {
   final TextEditingController passwordTextEditingController =
       TextEditingController();
   final TextEditingController emailController =
-      TextEditingController();
+      TextEditingController(text: "rao.ghuge@gmail.com");
   final TextEditingController passTextEditingController =
-      TextEditingController();
+      TextEditingController(text: "raoghuge@2025");
 
   // Add focus nodes for the text fields
   final FocusNode phoneFocusNode = FocusNode();

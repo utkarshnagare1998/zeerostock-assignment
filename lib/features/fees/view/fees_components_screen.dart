@@ -12,7 +12,14 @@ import '../widgets/templete_card_widget.dart';
 import 'package:go_router/go_router.dart';
 
 class FeeComponentsWidget extends StatefulWidget {
-  const FeeComponentsWidget({Key? key}) : super(key: key);
+  final String templateId;
+  final String? templateName;
+
+  const FeeComponentsWidget({
+    Key? key,
+    required this.templateId,
+    this.templateName,
+  }) : super(key: key);
 
   @override
   State<FeeComponentsWidget> createState() => _FeeComponentsWidgetState();
@@ -20,14 +27,13 @@ class FeeComponentsWidget extends StatefulWidget {
 
 class _FeeComponentsWidgetState extends State<FeeComponentsWidget> {
   late FeesDetailsController controller;
-  
+
   @override
   void initState() {
     super.initState();
     controller = Get.find<FeesDetailsController>();
-    controller.getFeesDetailsComponnents();
+    controller.getFeesDetailsComponnents(widget.templateId);
   }
-
 
   @override
   Widget build(BuildContext context) {
@@ -69,9 +75,9 @@ class _FeeComponentsWidgetState extends State<FeeComponentsWidget> {
                 );
               }
 
-              final templates = controller.feesDetailsModelResponseComponents?.feesTemplates;
-              
-              if (templates == null || templates.isEmpty) {
+              final templates =
+                  controller.feesDetailsModelResponseComponents!.data;
+              if (templates == null ) {
                 return Center(
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.center,
@@ -91,7 +97,7 @@ class _FeeComponentsWidgetState extends State<FeeComponentsWidget> {
                       const SizedBox(height: 8),
                       ElevatedButton(
                         onPressed: () {
-                          controller.getFeesDetailsComponnents();
+                          controller.getFeesDetailsComponnents(widget.templateId);
                         },
                         style: ElevatedButton.styleFrom(
                           backgroundColor: AppColors.parentBgColor,
@@ -116,7 +122,7 @@ class _FeeComponentsWidgetState extends State<FeeComponentsWidget> {
                         child: Text(
                           "Response Status: ${controller.feesDetailsModelResponseComponents?.success}\n"
                           "Message: ${controller.feesDetailsModelResponseComponents?.message}\n"
-                          "Total Records: ${controller.feesDetailsModelResponseComponents?.totalRecords}",
+                          "Total Records: ${controller.feesDetailsModelResponseComponents}",
                           style: AppTextStyle.smallNormalText.copyWith(
                             color: AppColors.white.withOpacity(0.7),
                           ),
@@ -136,7 +142,7 @@ class _FeeComponentsWidgetState extends State<FeeComponentsWidget> {
     );
   }
 
-  Widget _buildTemplatesList(List<FeesTemplate> templates) {
+  Widget _buildTemplatesList(Data templates) {
     return Column(
       children: [
         Container(
@@ -145,14 +151,14 @@ class _FeeComponentsWidgetState extends State<FeeComponentsWidget> {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(
-                "Available Templates (${templates.length})",
+                "Available Templates (${templates.name})",
                 style: AppTextStyle.mediumHeader.copyWith(
                   fontSize: 16,
                   color: AppColors.white,
                 ),
               ),
               Text(
-                "Session: ${templates.first.academicSession?.session ?? 'N/A'}",
+                "Session: ${templates.academicSession?.session ?? 'N/A'}",
                 style: AppTextStyle.smallNormalText.copyWith(
                   color: AppColors.white.withOpacity(0.8),
                 ),
@@ -164,14 +170,14 @@ class _FeeComponentsWidgetState extends State<FeeComponentsWidget> {
           child: ListView.builder(
             padding: const EdgeInsets.symmetric(horizontal: 16),
             physics: const BouncingScrollPhysics(),
-            itemCount: templates.length,
+            itemCount: 1,
             itemBuilder: (context, index) {
-              final template = templates[index];
+              final template = templates;
               return Padding(
                 padding: const EdgeInsets.only(bottom: 16),
                 child: TemplateCard(
                   template: template,
-                  onTap: () => _navigateToComponentsScreen(context,template),
+                  onTap: () => _navigateToComponentsScreen(context, template),
                 ),
               );
             },
@@ -181,17 +187,14 @@ class _FeeComponentsWidgetState extends State<FeeComponentsWidget> {
     );
   }
 
-void _navigateToComponentsScreen(BuildContext context, FeesTemplate template) {
-  LocalStorageKeyStrings.appNavKey.currentContext?.push(
-    AppRouter.feesComponentsScreen,
-    extra: {
-      'templateId': template.id ?? "",
-      'templateName': template.name ?? "Unknown Template",
-    },
-  );
+  void _navigateToComponentsScreen(
+      BuildContext context, Data template) {
+    LocalStorageKeyStrings.appNavKey.currentContext?.push(
+      AppRouter.feesComponentsScreen,
+      extra: {
+        'templateId': template.id ?? "",
+        'templateName': template.name ?? "Unknown Template",
+      },
+    );
+  }
 }
-
-}
-
-
-

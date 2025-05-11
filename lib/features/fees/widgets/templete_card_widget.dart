@@ -5,7 +5,7 @@ import '../../../utils/themes/app_text_style.dart';
 import '../model/fees_details_reponse_components_model.dart';
 
 class TemplateCard extends StatelessWidget {
-  final FeesTemplate template;
+  final Data template;
   final VoidCallback onTap;
 
   const TemplateCard({
