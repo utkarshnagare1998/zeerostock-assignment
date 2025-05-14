@@ -83,7 +83,7 @@ Future<AcademicSessionData?> getAcademicSessions({
   try {
     print("appi calling");
     final response = await _service.getRequest(
-      EndPoint.academicSectionUrl, // Make sure this constant is defined as "auth/api/academic-session"
+      EndPoint.academicSectionUrl,
       queryParameters: {
         'client_id': clientId,
         'page': page.toString(),

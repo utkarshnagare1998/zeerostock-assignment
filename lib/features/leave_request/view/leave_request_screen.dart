@@ -38,93 +38,100 @@ class LeaveRequest extends StatelessWidget {
             ],
           ),
           Padding(
-            padding: const EdgeInsets.only(top: 20, left: 20, right: 20),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                HcNormalAppbarWidget(title: 'Leave Requests'),
-                20.height,
-                Text(
-                  "REQUESTS",
-                  style: AppTextStyle.mediumHeader.copyWith(
-                    fontSize: 15,
-                    color: AppColors.white,
-                  ),
-                ),
-                20.height,
-                GetBuilder<LeaveRequestController>(
-                  id: leaveRequestController.leaveRequestWidgetKey,
-                  builder: (controller) {
-                    if (controller.isLoading) {
-                      return SizedBox(
-                        height: MediaQuery.of(context).size.height * 0.7,
-                        child: const LeaveRequestShimmerLoader(),
-                      );
-                    }
-                    final leaveRequests =
-                        controller.leaveRequestResponse?.leaveRequests;
-
-                    if (leaveRequests == null || leaveRequests.isEmpty) {
-                      return const Expanded(
-                        child: DataNotFoundButtonWidget(),
-                      );
-                    }
-
-                    return Expanded(
-                      child: ListView.builder(
-                        padding: EdgeInsets.zero,
-                        physics: const BouncingScrollPhysics(),
-                        itemCount: leaveRequests.length,
-                        itemBuilder: (context, index) {
-                          final request = leaveRequests[index];
-                          final fromDate = request.dateFrom != null
-                              ? DateTimeConversion.formatShiftRangeDate(request.dateFrom.toString())
-                              : "N/A";
-                          final toDate = request.dateTo != null
-                              ? DateTimeConversion.formatShiftRangeDate(request.dateTo.toString())
-                              : "N/A";
-
-                          final String fullName = [
-                            request.user?.firstName ?? "",
-                            request.user?.middleName ?? "",
-                            request.user?.lastName ?? ""
-                          ].where((name) => name.isNotEmpty).join(" ");
-
-                          final bool isApproved =
-                              request.status?.toLowerCase() == "approved";
-
-                          final bool showApprovalButtons =
-                              request.status?.toLowerCase() == "pending";
-
-                          return LeaveRequestContainerWidget(
-                            firstname:  request.user?.firstName ?? "Unknown User",
-                            lastname: request.user?.lastName ?? "Unknown User",
-                            leaveType: request.status ?? "Unknown Leave Type",
-                            fromDate: fromDate,
-                            toDate: toDate,
-                            reason: request.leaveReason ?? "No reason provided",
-                            showApprovalButtons: showApprovalButtons,
-                            isApproved: isApproved,
-                            onApprove: () =>
-                                controller.approveLeave(request.id, "approved"),
-                            onReject: () {
-                              AddReasonSheet.showCommentSheet(
-                                addCallBack: (value) async {
-                                  if (value != null && value.isNotEmpty) {
-                                    controller.approveLeave(
-                                        request.id, "rejected",
-                                        reason: value);
-                                  }
+            padding:  EdgeInsets.only(top: 20, left: 20, right: 20),
+            child: Expanded(
+              child: RefreshIndicator.adaptive(
+                color: AppColors.parentBgColor,
+                onRefresh: () async{
+                },
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    HcNormalAppbarWidget(title: 'Leave Requests'),
+                    20.height,
+                    Text(
+                      "REQUESTS",
+                      style: AppTextStyle.mediumHeader.copyWith(
+                        fontSize: 15,
+                        color: AppColors.white,
+                      ),
+                    ),
+                    20.height,
+                    GetBuilder<LeaveRequestController>(
+                      id: leaveRequestController.leaveRequestWidgetKey,
+                      builder: (controller) {
+                        if (controller.isLoading) {
+                          return SizedBox(
+                            height: MediaQuery.of(context).size.height * 0.7,
+                            child: const LeaveRequestShimmerLoader(),
+                          );
+                        }
+                        final leaveRequests =
+                            controller.leaveRequestResponse?.leaveRequests;
+                
+                        if (leaveRequests == null || leaveRequests.isEmpty) {
+                          return const Expanded(
+                            child: DataNotFoundButtonWidget(),
+                          );
+                        }
+                
+                        return Expanded(
+                          child: ListView.builder(
+                            padding: EdgeInsets.zero,
+                            physics: const BouncingScrollPhysics(),
+                            itemCount: leaveRequests.length,
+                            itemBuilder: (context, index) {
+                              final request = leaveRequests[index];
+                              final fromDate = request.dateFrom != null
+                                  ? DateTimeConversion.formatShiftRangeDate(request.dateFrom.toString())
+                                  : "N/A";
+                              final toDate = request.dateTo != null
+                                  ? DateTimeConversion.formatShiftRangeDate(request.dateTo.toString())
+                                  : "N/A";
+                
+                              final String fullName = [
+                                request.user?.firstName ?? "",
+                                request.user?.middleName ?? "",
+                                request.user?.lastName ?? ""
+                              ].where((name) => name.isNotEmpty).join(" ");
+                
+                              final bool isApproved =
+                                  request.status?.toLowerCase() == "approved";
+                
+                              final bool showApprovalButtons =
+                                  request.status?.toLowerCase() == "pending";
+                
+                              return LeaveRequestContainerWidget(
+                                firstname:  request.user?.firstName ?? "Unknown User",
+                                lastname: request.user?.lastName ?? "Unknown User",
+                                leaveType: request.status ?? "Unknown Leave Type",
+                                fromDate: fromDate,
+                                toDate: toDate,
+                                reason: request.leaveReason ?? "No reason provided",
+                                showApprovalButtons: showApprovalButtons,
+                                isApproved: isApproved,
+                                onApprove: () =>
+                                    controller.approveLeave(request.id, "approved"),
+                                onReject: () {
+                                  AddReasonSheet.showCommentSheet(
+                                    addCallBack: (value) async {
+                                      if (value != null && value.isNotEmpty) {
+                                        controller.approveLeave(
+                                            request.id, "rejected",
+                                            reason: value);
+                                      }
+                                    },
+                                  );
                                 },
                               );
                             },
-                          );
-                        },
-                      ),
-                    );
-                  },
+                          ),
+                        );
+                      },
+                    ),
+                  ],
                 ),
-              ],
+              ),
             ),
           ),
         ],
