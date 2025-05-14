@@ -38,11 +38,12 @@ class LeaveScreen extends StatelessWidget {
                   child: Column(
                     children: [
                       Expanded(
-                        child: RefreshIndicator.adaptive(
+                        child: RefreshIndicator.adaptive(                          
+                          color: AppColors.parentBgColor,
                           onRefresh: () async {
                             await controller.refreshData();
                           },
-                          child: ListView(
+                        child: ListView(
                               physics: const AlwaysScrollableScrollPhysics(),
                               padding: const EdgeInsets.symmetric(horizontal: 20),
                               children: [
