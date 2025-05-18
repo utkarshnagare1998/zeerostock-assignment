@@ -238,7 +238,7 @@ class CertificateScreen extends StatelessWidget {
                                               ),
                                             ),
                                           12.height,
-                                          if (certificate.approved == true)
+                                          if (certificate.status == "approved")
                                             Row(
                                               mainAxisAlignment:
                                                   MainAxisAlignment

@@ -83,10 +83,10 @@ class LeaveRequest extends StatelessWidget {
                             itemBuilder: (context, index) {
                               final request = leaveRequests[index];
                               final fromDate = request.dateFrom != null
-                                  ? DateTimeConversion.formatShiftRangeDate(request.dateFrom.toString())
+                                  ? DateTimeConversion.formatDateString(request.dateFrom.toString())
                                   : "N/A";
                               final toDate = request.dateTo != null
-                                  ? DateTimeConversion.formatShiftRangeDate(request.dateTo.toString())
+                                  ? DateTimeConversion.formatDateString(request.dateTo.toString())
                                   : "N/A";
                 
                               final String fullName = [

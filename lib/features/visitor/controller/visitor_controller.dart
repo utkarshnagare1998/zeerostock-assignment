@@ -134,7 +134,7 @@ class VisitorController extends GetxController {
       name: visitor.name ?? 'Unknown',
       role: visitor.reason ?? 'Guest',
       visitDate: visitor.createdAt != null
-          ? DateTimeConversion.formatShiftRangeDate(visitor.createdAt.toString())
+          ? DateTimeConversion.formatDateString(visitor.createdAt.toString())
           : 'Unknown date',
       visitTime: visitor.createdAt != null
           ? '${visitor.createdAt!.hour}:${visitor.createdAt!.minute}'

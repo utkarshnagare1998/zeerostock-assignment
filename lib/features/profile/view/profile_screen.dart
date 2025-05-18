@@ -115,7 +115,7 @@ class ProfileScreen extends StatelessWidget {
                               InformationContainerWidget(
                                 phonenumbervalue: profileData.phone ?? 'N/A',
                                 datebirthvalue:
-                                    DateTimeConversion.formatDateSafe(
+                                    DateTimeConversion.formatDateString(
                                         profileData.createdAt?.toString() ??
                                             'N/A'),
                                 emailvalue: profileData.email ?? 'N/A',
@@ -137,7 +137,7 @@ class ProfileScreen extends StatelessWidget {
                                             'N/A'
                                         : 'N/A',
                                 joiningDatevalue:
-                                    DateTimeConversion.formatDateSafe(
+                                    DateTimeConversion.formatDateString(
                                         profileData.customFields != null &&
                                                 profileData.customFields
                                                     is List &&

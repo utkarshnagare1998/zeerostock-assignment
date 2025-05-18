@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:intl/intl.dart';
 import 'package:office_book_app/features/bottom_nav_bar/bottom_nav_bar_controller.dart';
+import 'package:office_book_app/utils/date_conversion.dart';
 
 import '../../../utils/constants/app_colors.dart';
 import '../../../utils/constants/app_images.dart';
@@ -99,28 +99,6 @@ class DashboardScreen extends StatelessWidget {
   Widget _buildAttendanceLog(CalendarController calendarController) {
     final attendance = calendarController.selectedDateAttendance;
 
-String formatDisplayTime(dynamic timeValue) {
-  if (timeValue == null) return "N/A";
-
-  try {
-    DateTime dateTime;
-
-    // Handle if already a DateTime or if it's a String
-    if (timeValue is DateTime) {
-      dateTime = timeValue.toLocal(); // Convert to local if not already
-    } else {
-      String timeString = timeValue.toString().trim();
-      if (timeString.isEmpty) return "N/A";
-      dateTime = DateTime.parse(timeString).toLocal(); // Convert from UTC string to local
-    }
-
-    return DateFormat('h:mm a').format(dateTime); // Example: 1:45 PM
-  } catch (e) {
-    debugPrint("Error formatting time: $e");
-    return "N/A";
-  }
-}
-
     // Get total hours
     String getTotalHours() {
       if (attendance?.totalHours != null &&
@@ -132,8 +110,8 @@ String formatDisplayTime(dynamic timeValue) {
 
     return CustomAttendanceLogWidget(
       date: calendarController.formatHeaderDate(),
-      inTime: formatDisplayTime(attendance?.inTime),
-      outTime: formatDisplayTime(attendance?.outTime),
+      inTime:DateTimeConversion.formatDisplayTime(attendance?.inTime),
+      outTime:DateTimeConversion.formatDisplayTime(attendance?.outTime),
       totalTime: getTotalHours(),
       historyLogs: _buildHistoryLogs(calendarController),
     );
@@ -163,18 +141,6 @@ String formatDisplayTime(dynamic timeValue) {
         )
       ];
     }
-
-    // Format time function
-String formatTime(String? isoTimeString) {
-  if (isoTimeString == null || isoTimeString.isEmpty) return "N/A";
-  try {
-    final dateTime = DateTime.parse(isoTimeString).toLocal(); // Convert to local
-    return DateFormat('h:mm a').format(dateTime);
-  } catch (e) {
-    return "N/A";
-  }
-}
-
 
     // Create a list of all events in chronological order
     List<Map<String, dynamic>> allEvents = [];
@@ -334,14 +300,13 @@ String formatTime(String? isoTimeString) {
         HistoryLogModel(
           buttonText: displayButtonText,
           location: "Office",
-          time: formatTime(event['time'].toString()),
+          time:DateTimeConversion.formatIsoTime(event['time'].toString()),
           buttonColor: event['color'],
           onTap: () {},
           status: event['status'],
         ),
       );
     }
-
     return logs;
   }
 }

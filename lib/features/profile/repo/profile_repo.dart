@@ -45,7 +45,17 @@ class ProfileRepo {
           response['official_information'] is List &&
           response['official_information'].isNotEmpty) {
         var officialInfo = response['official_information'][0];
-
+// Store role name from official_information
+      if (officialInfo.containsKey('role') &&
+          officialInfo['role'] != null &&
+          officialInfo['role'].toString().isNotEmpty) {
+        String roleName = officialInfo['role'].toString();
+        debugPrint("Found role name in official_information: $roleName");
+        GetStorage().write(LocalStorageKeyStrings.roleName, roleName);
+        debugPrint("Successfully stored role name in local storage");
+      } else {
+        debugPrint("No role name found in official_information");
+      }
         // Extract and store shift ID
         if (officialInfo.containsKey('shift') &&
             officialInfo['shift'] != null &&
@@ -98,17 +108,7 @@ class ProfileRepo {
           GetStorage().write(LocalStorageKeyStrings.roleId, roleId);
           debugPrint("Stored role_id: $roleId");
         }
-// Handle Role object information if available
-        if (userMapping.containsKey('Role') && userMapping['Role'] != null) {
-          var role = userMapping['Role'];
 
-          // Store role name from Role object (this is more detailed than the role in official_information)
-          if (role.containsKey('name') && role['name'] != null) {
-            String roleName = role['name'].toString();
-            GetStorage().write(LocalStorageKeyStrings.roleName, roleName);
-            debugPrint("Stored role name from Role object: $roleName");
-          }
-        }
       }
 
       return ProfileUserModel.fromJson(response);
