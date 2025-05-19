@@ -5,6 +5,7 @@ import 'package:office_book_app/utils/constants/app_strings.dart';
 import 'package:office_book_app/utils/constants/button_strings.dart';
 import 'package:office_book_app/utils/extension/sized_box_extension.dart';
 import '../../../utils/constants/app_colors.dart';
+import '../../../utils/date_conversion.dart';
 import '../../../utils/themes/app_text_style.dart';
 import '../../../utils/widgets/buttons/primary_elevated_button.dart';
 import '../../../utils/widgets/text_form_fields/title_text_form_field.dart';
@@ -41,7 +42,7 @@ class AttendanceRegularizationBottomSheet extends StatelessWidget {
                     color: AppColors.white),
               ),
               10.height,
-              Text(calencontroller.formatHeaderDate(),
+              Text(DateTimeConversion.formatHeaderDate(calencontroller.selectedDate),
                   style: AppTextStyle.mediumNormalText.copyWith(
                       fontWeight: FontWeight.bold, color: AppColors.white)),
               20.height,
@@ -98,7 +99,7 @@ class AttendanceRegularizationBottomSheet extends StatelessWidget {
                       }
 
                       if (controller.validate()) {
-                            controller.regularizationRequest(calencontroller.formatHeaderDate());
+                            controller.regularizationRequest(DateTimeConversion.formatHeaderDate(calencontroller.selectedDate));
                       }
                     },
                   ),
