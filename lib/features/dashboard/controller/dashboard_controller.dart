@@ -139,10 +139,9 @@ class DashboardController extends GetxController {
 
       // Get current location
       LocationData? locationData = await _getCurrentLocation();
-  String? shiftId = GetStorage().read(LocalStorageKeyStrings.shiftId);
-
-      // final now = DateTime.now();
-      // final isoFormattedTime = now.toIso8601String();
+     String? shiftId = GetStorage().read(LocalStorageKeyStrings.shiftId);
+      final now = DateTime.now();
+      final isoFormattedTime = now.toIso8601String();
       Map<String, dynamic> data = {
         // mode: isoFormattedTime,
         "client_id": GetStorage().read(LocalStorageKeyStrings.clientId),

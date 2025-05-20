@@ -85,4 +85,10 @@ class DateTimeConversion {
     return "${time.hour.toString().padLeft(2, '0')}:"
         "${time.minute.toString().padLeft(2, '0')}";
   }
+static String formatHeaderDate(DateTime date) {
+  final day = DateFormat('d').format(date); 
+  final month = DateFormat('MMMM').format(date);
+  final year = date.year.toString();
+  return '$day $month $year';
+}
 }

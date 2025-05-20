@@ -7,9 +7,10 @@ import 'package:office_book_app/utils/constants/app_colors.dart';
 import 'package:office_book_app/utils/constants/local_storage_key_strings.dart';
 import 'package:go_router/go_router.dart';
 import 'package:office_book_app/utils/widgets/loader/show_loading_dialog.dart';
-
+import '../../../utils/date_conversion.dart';
 import '../../../utils/constants/app_strings.dart';
 import '../../../utils/networks/toast_services/toast_services.dart';
+import 'calendar_controller.dart';
 
 class AttendanceRegularizationController extends GetxController {
   /// widget rebuild key
@@ -18,6 +19,7 @@ class AttendanceRegularizationController extends GetxController {
 
   final DashboardRepo dashboardRepo = DashboardRepo();
   final TextEditingController reasonController = TextEditingController();
+  final CalendarController calencontroller = Get.find<CalendarController>();
 
   TimeOfDay? startTime;
   TimeOfDay? endTime;
@@ -152,7 +154,6 @@ void regularizationRequest(String date) async {
     }
   }
 
-  // Debug information about storage
   
   // Get the search manager ID directly
   String? searchManagerId = GetStorage().read(LocalStorageKeyStrings.searchManager);
@@ -178,7 +179,7 @@ void regularizationRequest(String date) async {
     "approver_by": [searchManagerId],
     "in_time": formatTimeOfDay(startTime),
     "out_time": formatTimeOfDay(endTime),
-    "date": formattedDate,
+    "date": DateTimeConversion.formatHeaderDate(calencontroller.selectedDate),
     "reason": reasonController.text.trim(),
   };
     

@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:intl/intl.dart';
 import 'package:office_book_app/features/bottom_nav_bar/bottom_nav_bar_controller.dart';
 import 'package:office_book_app/utils/date_conversion.dart';
 
 import '../../../utils/constants/app_colors.dart';
 import '../../../utils/constants/app_images.dart';
+import '../../../utils/date_conversion.dart';
 import '../../../utils/widgets/backgourn_image_widget.dart';
 import '../../../utils/widgets/custom_drawer_widget.dart';
 import '../../../utils/widgets/footer_widget.dart';
@@ -107,15 +109,35 @@ class DashboardScreen extends StatelessWidget {
       }
       return "00:00 Hour";
     }
-
     return CustomAttendanceLogWidget(
-      date: calendarController.formatHeaderDate(),
-      inTime:DateTimeConversion.formatDisplayTime(attendance?.inTime),
-      outTime:DateTimeConversion.formatDisplayTime(attendance?.outTime),
+      date:
+          DateTimeConversion.formatHeaderDate(calendarController.selectedDate),
+      inTime: formatDisplayTime(attendance?.inTime),
+      outTime: formatDisplayTime(attendance?.outTime),
       totalTime: getTotalHours(),
       historyLogs: _buildHistoryLogs(calendarController),
     );
   }
+      String formatDisplayTime(dynamic timeValue) {
+      if (timeValue == null) return "N/A";
+      try {
+        DateTime dateTime;
+
+        // Handle if already a DateTime or if it's a String
+        if (timeValue is DateTime) {
+          dateTime = timeValue.toLocal(); // Convert to local if not already
+        } else {
+          String timeString = timeValue.toString().trim();
+          if (timeString.isEmpty) return "N/A";
+          dateTime = DateTime.parse(timeString)
+              .toLocal(); // Convert from UTC string to local
+        }
+        return DateFormat('h:mm a').format(dateTime); // Example: 1:45 PM
+      } catch (e) {
+        debugPrint("Error formatting time: $e");
+        return "N/A";
+      }
+      }
 
   // Build history logs with proper indexing for each event type
   List<HistoryLogModel> _buildHistoryLogs(
