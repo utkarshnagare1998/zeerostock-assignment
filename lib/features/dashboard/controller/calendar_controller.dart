@@ -157,15 +157,7 @@ void debugPrintAttendanceForDate(DateTime date) {
     _generateVisibleDates();
   }
 
-  // Format date for display
-  String formatHeaderDate() {
-    // Get the current month and year
-    final month = DateFormat('MMMM').format(focusedDate);
-    final year = focusedDate.year.toString();
-    
-    // When displaying the header, show day name, month day along with the current month and year
-    return '${DateFormat('E, d').format(selectedDate)}, $month $year';
-  }
+  
 
   // Check if a date is today
   bool isToday(DateTime date) {

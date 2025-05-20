@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:office_book_app/utils/constants/app_colors.dart';
+import 'package:office_book_app/utils/date_conversion.dart';
 import 'package:office_book_app/utils/themes/app_text_style.dart';
 import '../controller/calendar_controller.dart';
 import '../controller/dashboard_controller.dart';
@@ -9,7 +10,6 @@ class DarkThemeWeekCalendarWidget extends StatelessWidget {
   final CalendarController controller = Get.find<CalendarController>();
   final DashboardController calendarController =
       Get.find<DashboardController>();
-
   DarkThemeWeekCalendarWidget({super.key});
 
   @override
@@ -43,7 +43,8 @@ class DarkThemeWeekCalendarWidget extends StatelessWidget {
                     children: [
                       Flexible(
                         child: Text(
-                          controller.formatHeaderDate(),
+                          DateTimeConversion.formatHeaderDate(
+                              controller.focusedDate),
                           style: AppTextStyle.mediumNormalText.copyWith(
                             color: Colors.white,
                             fontSize: 20,
@@ -160,22 +161,18 @@ class DarkThemeWeekCalendarWidget extends StatelessWidget {
                   } else if (status.contains("late-mark")) {
                     textColor = Color(0xff6610f2);
                   } else if (status.contains("Present")) {
-                    textColor = Colors.indigo.shade600; 
+                    textColor = Colors.indigo.shade600;
                   } else if (status.contains("pending")) {
-                    textColor = AppColors.pendingColor; 
+                    textColor = AppColors.pendingColor;
                   } else if (status.contains("half_day")) {
-                    textColor = Colors.amber.shade700; 
+                    textColor = Colors.amber.shade700;
                   } else if (status.contains("present")) {
-                    textColor =
-                        AppColors.parentBgColor; 
+                    textColor = AppColors.parentBgColor;
                   } else if (status.contains("leave")) {
-                    textColor = AppColors
-                        .yellowColor;
-                  } 
-                  else if (status.contains("holiday")) {
-                    textColor =
-                        AppColors.blueColor; 
-                  }else {
+                    textColor = AppColors.yellowColor;
+                  } else if (status.contains("holiday")) {
+                    textColor = AppColors.blueColor;
+                  } else {
                     textColor = Colors.white;
                   }
                 }
@@ -183,8 +180,17 @@ class DarkThemeWeekCalendarWidget extends StatelessWidget {
                 return Expanded(
                   child: GestureDetector(
                     onTap: () {
-                      calendarController.toggleAttendanceView();
-                      controller.selectDate(date);
+                      final now = DateTime.now();
+                      final today = DateTime(now.year, now.month, now.day);
+                      final selected =
+                          DateTime(date.year, date.month, date.day);
+
+                      // Only allow if selected date is today or before
+                      if (selected.isBefore(today) ||
+                          selected.isAtSameMomentAs(today)) {
+                        calendarController.toggleAttendanceView();
+                        controller.selectDate(date);
+                      }
                     },
                     child: Container(
                       height: 40,
