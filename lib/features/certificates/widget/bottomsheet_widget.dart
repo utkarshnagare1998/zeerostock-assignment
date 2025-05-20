@@ -13,8 +13,7 @@ class BottomsheetWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final CertificatesController controller =
-        Get.find<CertificatesController>();
+    final CertificatesController controller = Get.find<CertificatesController>();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (controller.getRequestCertificateResponse == null) {
         controller.getAllRequestCertificates();
@@ -34,7 +33,7 @@ class BottomsheetWidget extends StatelessWidget {
             children: [
               Expanded(
                 child: Text(
-                  'Select Certificates',
+                  'Select Certificate',
                   style: AppTextStyle.smallNormalText.copyWith(
                     fontWeight: FontWeight.bold,
                     color: AppColors.white,
@@ -61,191 +60,99 @@ class BottomsheetWidget extends StatelessWidget {
               }
 
               if (controller.getRequestCertificateResponse == null ||
-                  controller.getRequestCertificateResponse!.certificates ==
-                      null ||
-                  controller
-                      .getRequestCertificateResponse!.certificates!.isEmpty) {
+                  controller.getRequestCertificateResponse!.certificates == null ||
+                  controller.getRequestCertificateResponse!.certificates!.isEmpty) {
                 return Center(
                   child: Text(
                     'No certificates available',
-                    style: AppTextStyle.smallNormalText
-                        .copyWith(color: AppColors.white),
+                    style: AppTextStyle.smallNormalText.copyWith(color: AppColors.white),
                   ),
                 );
               }
-              return GetBuilder<CertificatesController>(
-                id: controller.requestButtonKey,
-                builder: (ctrl) {
-                  bool areAllSelected = controller
-                          .getRequestCertificateResponse!
-                          .certificates!
-                          .length ==
-                      controller.selectedCertificates.length;
+              
+              return ListView.builder(
+                padding: EdgeInsets.zero,
+                shrinkWrap: true,
+                physics: const NeverScrollableScrollPhysics(),
+                itemCount: controller.getRequestCertificateResponse!.certificates!.length,
+                itemBuilder: (context, index) {
+                  final certificate = controller.getRequestCertificateResponse!.certificates![index];
+                  final certId = certificate.id ?? '';
+                  final isSelected = controller.isCertificateSelected(certId);
+                  final bool isPaid = certificate.isPaid ?? false;
+                  final int amount = certificate.fees ?? 0;
 
                   return Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      SizedBox(
-                        width: double.infinity,
-                        child: Theme(
-                          data: Theme.of(context).copyWith(
-                            checkboxTheme: CheckboxThemeData(
-                              fillColor:
-                                  MaterialStateProperty.resolveWith<Color>(
-                                      (Set<MaterialState> states) {
+                      Theme(
+                        data: Theme.of(context).copyWith(
+                          radioTheme: RadioThemeData(
+                            fillColor: MaterialStateProperty.resolveWith<Color>(
+                              (Set<MaterialState> states) {
                                 if (states.contains(MaterialState.selected)) {
                                   return AppColors.parentBgColor;
                                 }
-                                return Colors.transparent;
-                              }),
-                              side: const BorderSide(
-                                  color: AppColors.parentBgColor, width: 1),
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(3),
-                              ),
+                                return Colors.white;
+                              },
                             ),
                           ),
-                          child: CheckboxListTile(
-                            contentPadding: EdgeInsets.zero,
-                            title: Text(
-                              'Select All',
-                              style: AppTextStyle.smallNormalText.copyWith(
-                                  color: AppColors.white,
-                                  fontWeight: FontWeight.bold,
-                                  fontSize: 14),
-                            ),
-                            value: areAllSelected &&
-                                controller.selectedCertificates.isNotEmpty,
-                            activeColor: Colors.green,
-                            checkColor: Colors.white,
-                            onChanged: (_) {
-                              if (areAllSelected) {
-                                controller.selectedCertificates.clear();
-                              } else {
-                                controller.selectedCertificates.clear();
-                                for (var cert in controller
-                                    .getRequestCertificateResponse!
-                                    .certificates!) {
-                                  controller.selectedCertificates.add(
-                                    CertificateToRequest(
-                                      id: cert.id ?? '',
-                                      name: cert.certificateName ?? 'Unknown',
-                                      isPaid: cert.isPaid ?? false,
-                                      amount: cert.fees ?? 0,
-                                    ),
-                                  );
-                                }
-                              }
-                              controller.update([
-                                controller.requestButtonKey,
-                                controller.requestCertificatesListKey
-                              ]);
-                            },
-                          ),
+                          unselectedWidgetColor: Colors.white,
                         ),
-                      ),
-                      const Divider(color: Colors.white24, height: 1),
-                      10.height,
-                      ListView.builder(
-                        padding: EdgeInsets.zero,
-                        shrinkWrap: true,
-                        physics: const NeverScrollableScrollPhysics(),
-                        itemCount: controller.getRequestCertificateResponse!
-                            .certificates!.length,
-                        itemBuilder: (context, index) {
-                          final certificate = controller
-                              .getRequestCertificateResponse!
-                              .certificates![index];
-                          final certId = certificate.id ?? '';
-                          final isSelected =
-                              controller.isCertificateSelected(certId);
-                          final bool isPaid = certificate.isPaid ?? false;
-                          final int amount = certificate.fees ?? 0;
-
-                          return Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
+                        child: RadioListTile<String>(
+                          contentPadding: EdgeInsets.zero,
+                          title: Row(
                             children: [
-                              Theme(
-                                data: Theme.of(context).copyWith(
-                                  checkboxTheme: CheckboxThemeData(
-                                    fillColor:
-                                        MaterialStateProperty.resolveWith<
-                                            Color>((Set<MaterialState> states) {
-                                      if (states
-                                          .contains(MaterialState.selected)) {
-                                        return AppColors.parentBgColor;
-                                      }
-                                      return Colors.transparent;
-                                    }),
-                                    side: const BorderSide(
-                                        color: AppColors.parentBgColor,
-                                        width: 1),
-                                    shape: RoundedRectangleBorder(
-                                      borderRadius: BorderRadius.circular(3),
-                                    ),
+                              Expanded(
+                                child: Text(
+                                  certificate.certificateName ?? 'Unknown',
+                                  style: AppTextStyle.smallNormalText.copyWith(
+                                    color: AppColors.white,
+                                    fontSize: 14,
                                   ),
-                                  unselectedWidgetColor: Colors.transparent,
-                                ),
-                                child: CheckboxListTile(
-                                  contentPadding: EdgeInsets.zero,
-                                  title: Row(
-                                    children: [
-                                      Expanded(
-                                        child: Text(
-                                          certificate.certificateName ??
-                                              'Unknown',
-                                          style: AppTextStyle.smallNormalText
-                                              .copyWith(
-                                                  color: AppColors.white,
-                                                  fontSize: 14),
-                                        ),
-                                      ),
-                                      if (isPaid)
-                                        Text(
-                                          '₹${amount.toStringAsFixed(2)}',
-                                          style: AppTextStyle.smallNormalText
-                                              .copyWith(
-                                            color: AppColors.white,
-                                            fontSize: 14,
-                                            fontWeight: FontWeight.bold,
-                                          ),
-                                        ),
-                                    ],
-                                  ),
-                                  value: isSelected,
-                                  activeColor: Colors.green,
-                                  checkColor: Colors.white,
-                                  onChanged: (bool? value) {
-                                    final certToRequest = CertificateToRequest(
-                                      id: certId,
-                                      name: certificate.certificateName ??
-                                          'Unknown',
-                                      isPaid: isPaid,
-                                      amount: amount,
-                                    );
-                                    controller.toggleCertificateSelection(
-                                        certToRequest);
-                                  },
                                 ),
                               ),
-                              // Show additional info if the certificate is paid and selected
-                              if (isPaid && isSelected)
-                                Padding(
-                                  padding: const EdgeInsets.only(
-                                      left: 32.0, bottom: 8.0),
-                                  child: Text(
-                                    'Payment required: ₹${amount.toStringAsFixed(2)}',
-                                    style:
-                                        AppTextStyle.smallNormalText.copyWith(
-                                      color: Colors.amber,
-                                      fontSize: 12,
-                                      fontStyle: FontStyle.italic,
-                                    ),
+                              if (isPaid)
+                                Text(
+                                  '₹${amount.toStringAsFixed(2)}',
+                                  style: AppTextStyle.smallNormalText.copyWith(
+                                    color: AppColors.white,
+                                    fontSize: 14,
+                                    fontWeight: FontWeight.bold,
                                   ),
                                 ),
                             ],
-                          );
-                        },
+                          ),
+                          value: certId,
+                          groupValue: controller.selectedCertificate?.id,
+                          activeColor: AppColors.parentBgColor,
+                          onChanged: (String? value) {
+                            if (value != null) {
+                              final certToRequest = CertificateToRequest(
+                                id: certId,
+                                name: certificate.certificateName ?? 'Unknown',
+                                isPaid: isPaid,
+                                amount: amount,
+                              );
+                              controller.selectCertificate(certToRequest);
+                            }
+                          },
+                        ),
                       ),
+                      // Show additional info if the certificate is paid and selected
+                      if (isPaid && isSelected)
+                        Padding(
+                          padding: const EdgeInsets.only(left: 32.0, bottom: 8.0),
+                          child: Text(
+                            'Payment required: ₹${amount.toStringAsFixed(2)}',
+                            style: AppTextStyle.smallNormalText.copyWith(
+                              color: Colors.amber,
+                              fontSize: 12,
+                              fontStyle: FontStyle.italic,
+                            ),
+                          ),
+                        ),
+                      const Divider(color: Colors.white24, height: 1),
                     ],
                   );
                 },
@@ -253,13 +160,11 @@ class BottomsheetWidget extends StatelessWidget {
             },
           ),
           20.height,
-          // Payment provider section - only show if any selected certificate requires payment
-// UI Component Updates
+          // Payment provider section - only show if selected certificate requires payment
           GetBuilder<CertificatesController>(
             id: controller.requestButtonKey,
             builder: (_) {
-              bool showPaymentOptions = controller.selectedCertificates
-                  .any((cert) => cert.isPaid == true);
+              bool showPaymentOptions = controller.selectedCertificate?.isPaid == true;
 
               if (showPaymentOptions) {
                 return Column(
@@ -292,8 +197,7 @@ class BottomsheetWidget extends StatelessWidget {
                           ),
                           value: controller.selectedPaymentProvider,
                           dropdownColor: AppColors.backgroundColor,
-                          icon: const Icon(Icons.arrow_drop_down,
-                              color: AppColors.white),
+                          icon: const Icon(Icons.arrow_drop_down, color: AppColors.white),
                           items: controller.paymentProviders
                               .map<DropdownMenuItem<Datum>>((Datum provider) {
                             return DropdownMenuItem<Datum>(
@@ -308,14 +212,13 @@ class BottomsheetWidget extends StatelessWidget {
                             );
                           }).toList(),
                           onChanged: (Datum? newValue) {
-                            print("new value ${newValue?.providerName}");
                             controller.setSelectedPaymentProvider(newValue);
                           },
                         ),
                       ),
                     ),
                     // Total amount to pay
-                    if (controller.selectedCertificates.isNotEmpty)
+                    if (controller.selectedCertificate != null)
                       Padding(
                         padding: const EdgeInsets.only(top: 10.0),
                         child: Text(
@@ -341,20 +244,14 @@ class BottomsheetWidget extends StatelessWidget {
                 child: GetBuilder<CertificatesController>(
                   id: controller.requestButtonKey,
                   builder: (_) {
-                    bool isPaymentRequired = controller.selectedCertificates
-                        .any((cert) => cert.isPaid == true);
-                    bool isPaymentProviderSelected =
-                        controller.selectedPaymentProvider != null;
-                    bool enableButton = controller
-                            .selectedCertificates.isNotEmpty &&
-                        (!isPaymentRequired ||
-                            (isPaymentRequired && isPaymentProviderSelected));
+                    bool isPaymentRequired = controller.selectedCertificate?.isPaid == true;
+                    bool isPaymentProviderSelected = controller.selectedPaymentProvider != null;
+                    bool enableButton = controller.selectedCertificate != null &&
+                        (!isPaymentRequired || (isPaymentRequired && isPaymentProviderSelected));
 
                     return PrimaryElevatedButton(
                       buttonColor: AppColors.parentBgColor,
-                      label: controller.isLoading
-                          ? 'Processing...'
-                          : 'Submit Request',
+                      label: controller.isLoading ? 'Processing...' : 'Submit Request',
                       onPressed: enableButton
                           ? () async {
                               await controller.submitCertificateRequest();
