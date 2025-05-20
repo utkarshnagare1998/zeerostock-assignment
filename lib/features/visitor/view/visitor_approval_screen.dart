@@ -7,6 +7,7 @@ import 'package:office_book_app/utils/date_conversion.dart';
 import 'package:office_book_app/utils/widgets/data_not_found/data_not_found_button_widget.dart';
 import '../../../utils/constants/app_colors.dart';
 import '../../../utils/constants/app_images.dart';
+import '../../../utils/logger_service.dart';
 import '../../../utils/themes/app_text_style.dart';
 import '../../../utils/widgets/background_profile_widget.dart';
 import '../widget/visitor_approval_widget.dart';
@@ -18,7 +19,7 @@ class VisitorApprovalScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    debugPrint("visitor id : $visitorId");
+    LoggerService.log("visitor id : $visitorId");
     // Call API when the screen initializes
     WidgetsBinding.instance.addPostFrameCallback((_) {
       visitorController.getAllVisitorsById(visitorId);

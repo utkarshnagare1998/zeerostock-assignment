@@ -15,7 +15,8 @@
   import '../utils/deep_links/deep_link_handler.dart';
 import '../utils/dependency_locator.dart';
   // import '../utils/mic/deeplink_handler.dart';
-  import '../utils/navigation/route_manager.dart';
+  import '../utils/logger_service.dart';
+import '../utils/navigation/route_manager.dart';
   import '../utils/notification_service/get_server_key.dart';
   import '../utils/notification_service/notification_service.dart';
   import 'environment_config.dart';
@@ -100,7 +101,7 @@ import '../utils/dependency_locator.dart';
 
     Future<void> getServiceToken() async {
       String serverToken = await _getServerKey.getServerKeyToken();
-      debugPrint("Server Token => $serverToken");
+      LoggerService.log("Server Token => $serverToken");
     }
 
     @override
@@ -173,9 +174,9 @@ import '../utils/dependency_locator.dart';
         stopCustomSound();
       });
 
-      debugPrint("Playing custom visitor sound for 30 seconds");
+      LoggerService.log("Playing custom visitor sound for 30 seconds");
     } catch (e) {
-      debugPrint("Error playing custom sound: $e");
+      LoggerService.log("Error playing custom sound: $e");
       isCustomSoundPlaying = false;
       Vibration.cancel(); // Cancel vibration in case of error
     }
@@ -189,7 +190,7 @@ import '../utils/dependency_locator.dart';
       _soundTimer?.cancel();
       _soundTimer = null;
       isCustomSoundPlaying = false;
-      debugPrint("Custom sound stopped");
+      LoggerService.log("Custom sound stopped");
     }
   }
 

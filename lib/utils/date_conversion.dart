@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
+import 'logger_service.dart';
+
 class DateTimeConversion {
   DateTimeConversion._internal();
 
@@ -41,7 +43,7 @@ class DateTimeConversion {
           : DateTime.parse(time.toString()).toLocal();
       return DateFormat('h:mm a').format(dateTime);
     } catch (e) {
-      debugPrint("Time formatting error: $e");
+      LoggerService.log("Time formatting error: $e");
       return "N/A";
     }
   }

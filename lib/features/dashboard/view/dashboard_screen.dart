@@ -7,6 +7,7 @@ import 'package:office_book_app/utils/date_conversion.dart';
 import '../../../utils/constants/app_colors.dart';
 import '../../../utils/constants/app_images.dart';
 import '../../../utils/date_conversion.dart';
+import '../../../utils/logger_service.dart';
 import '../../../utils/widgets/backgourn_image_widget.dart';
 import '../../../utils/widgets/custom_drawer_widget.dart';
 import '../../../utils/widgets/footer_widget.dart';
@@ -134,7 +135,7 @@ class DashboardScreen extends StatelessWidget {
         }
         return DateFormat('h:mm a').format(dateTime); // Example: 1:45 PM
       } catch (e) {
-        debugPrint("Error formatting time: $e");
+        LoggerService.log("Error formatting time: $e");
         return "N/A";
       }
       }

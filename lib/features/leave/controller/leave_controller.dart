@@ -8,6 +8,7 @@ import 'package:go_router/go_router.dart';
 import 'package:office_book_app/utils/widgets/loader/show_loading_dialog.dart';
 
 import '../../../utils/constants/local_storage_key_strings.dart';
+import '../../../utils/logger_service.dart';
 import '../../../utils/navigation/route_manager.dart';
 import '../../../utils/networks/toast_services/toast_services.dart';
 import '../model/get_count_response_model.dart';
@@ -405,7 +406,7 @@ Future <void > refreshData()async {
         "client_id":
             GetStorage().read(LocalStorageKeyStrings.clientId).toString(),
       };
-      debugPrint("payload data : $data");
+      LoggerService.log("payload data : $data");
       final response = await _leaveRepo.applyLeave(data: data);
       if (response['success'] == true) {
         ToastServices.success("Success", response['message'].toString());

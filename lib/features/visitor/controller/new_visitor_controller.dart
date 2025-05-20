@@ -10,6 +10,7 @@ import 'package:office_book_app/utils/widgets/loader/show_loading_dialog.dart';
 import '../../../utils/constants/app_colors.dart';
 import '../../../utils/constants/app_strings.dart';
 import '../../../utils/constants/local_storage_key_strings.dart';
+import '../../../utils/logger_service.dart';
 import '../../../utils/navigation/route_manager.dart';
 import '../../bottom_nav_bar/bottom_nav_bar_controller.dart';
 import '../../leave/model/get_manager_response_model.dart';
@@ -255,8 +256,8 @@ void updateSelectedManagers(List<String> managerNames) {
       }
     }
     
-    debugPrint('Selected Manager Names: $selectedManagers');
-    debugPrint('Selected Manager IDs: $selectedManagerIds');
+    LoggerService.log('Selected Manager Names: $selectedManagers');
+    LoggerService.log('Selected Manager IDs: $selectedManagerIds');
   } else {
     selectedManagers = [];
     selectedManagerIds = [];

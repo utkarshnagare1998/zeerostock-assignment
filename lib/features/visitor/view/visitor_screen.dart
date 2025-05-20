@@ -7,6 +7,7 @@ import '../../../utils/constants/app_colors.dart';
 import '../../../utils/constants/app_images.dart';
 import '../../../utils/constants/app_strings.dart';
 import '../../../utils/constants/local_storage_key_strings.dart';
+import '../../../utils/logger_service.dart';
 import '../../../utils/navigation/route_manager.dart';
 import '../../../utils/pagination copy/pagination_widget.dart';
 import '../../../utils/themes/app_text_style.dart';
@@ -78,7 +79,7 @@ class VisitorScreen extends StatelessWidget {
                                     startDate: null,
                                     endDate: null,
                                     onDateRangeSelected: (startDate, endDate) {
-                                      debugPrint(
+                                      LoggerService.log(
                                           'Selected date range: ${startDate.toString()} to ${endDate.toString()}');
                                       visitorController.resetPagination();
                                       visitorController.getAllVisitors(

@@ -7,6 +7,8 @@ import 'package:office_book_app/utils/constants/local_storage_key_strings.dart';
 import 'package:office_book_app/utils/networks/end_point.dart';
 import 'package:office_book_app/utils/networks/toast_services/toast_services.dart';
 
+import '../../../utils/logger_service.dart';
+
 class GroupController extends GetxController {
   /// Widget Id
   static const String groupDataWidgetKey = 'groupDataWidgetKey';
@@ -53,7 +55,7 @@ class GroupController extends GetxController {
     };
     final response = await groupRepo.saveFirebaseToken(data);
     if (response) {
-      debugPrint("hellos sucaslkjdfoasfd");
+      LoggerService.log("hellos sucaslkjdfoasfd");
     } else {
       ToastServices.error("error", "Notification Token Is Not Set !");
     }

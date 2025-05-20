@@ -1,12 +1,11 @@
 import 'dart:convert';
 import 'dart:developer';
 import 'dart:io';
-import 'package:dio/dio.dart';
-import 'package:flutter/material.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:mime/mime.dart';
 import 'package:office_book_app/utils/constants/local_storage_key_strings.dart';
 import '../../../utils/dependency_locator.dart';
+import '../../../utils/logger_service.dart';
 import '../../../utils/networks/end_point.dart';
 import '../../../utils/networks/network_service.dart';
 import 'package:http_parser/http_parser.dart';
@@ -45,7 +44,7 @@ class ScannerRepo {
     
     var response = await request.send();
     var resBody = await response.stream.bytesToString();
-    debugPrint('Search Response: $resBody');
+    LoggerService.log('Search Response: $resBody');
     
     // Parse the response
     final Map<String, dynamic> responseData = json.decode(resBody);
@@ -63,7 +62,7 @@ class ScannerRepo {
       };
     }
   } catch (e) {
-    debugPrint('Error in searchEmployee: $e');
+    LoggerService.log('Error in searchEmployee: $e');
     return {
       'success': false,
       'message': 'An error occurred during face recognition'

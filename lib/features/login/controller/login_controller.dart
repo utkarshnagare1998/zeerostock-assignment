@@ -6,6 +6,7 @@ import 'package:get/get.dart';
 import 'package:office_book_app/utils/constants/regex_strings.dart';
 import 'package:office_book_app/utils/networks/toast_services/toast_services.dart';
 import '../../../utils/constants/local_storage_key_strings.dart';
+import '../../../utils/logger_service.dart';
 import '../../../utils/navigation/route_manager.dart';
 import 'package:go_router/go_router.dart';
 
@@ -151,8 +152,8 @@ class LoginController extends GetxController {
 
   void submitForm() {
     if (isPhoneValid && isOtpValid) {
-      debugPrint("Phone Number: ${phoneNumberEditingController.text}");
-      debugPrint("Password: ${passwordTextEditingController.text}");
+      LoggerService.log("Phone Number: ${phoneNumberEditingController.text}");
+      LoggerService.log("Password: ${passwordTextEditingController.text}");
       verifyOtp();
     } else {
       if (!isPhoneValid) {
@@ -165,7 +166,7 @@ class LoginController extends GetxController {
         update([otpValidationKey]);
       }
 
-      debugPrint("Please enter valid details.");
+      LoggerService.log("Please enter valid details.");
     }
   }
 
@@ -241,8 +242,8 @@ class LoginController extends GetxController {
 
   void submitEmailPassForm() {
     if (isEmailValid && isPassValid) {
-      debugPrint("Email: ${emailController.text}");
-      debugPrint("Password: ${passTextEditingController.text}");
+      LoggerService.log("Email: ${emailController.text}");
+      LoggerService.log("Password: ${passTextEditingController.text}");
       verifyEmailPassword();
     } else {
       if (!isEmailValid) {
@@ -253,7 +254,7 @@ class LoginController extends GetxController {
         autovalidateMode = true;
         update([passValidationKey]);
       }
-      debugPrint("Please enter valid email and password.");
+      LoggerService.log("Please enter valid email and password.");
     }
   }
 

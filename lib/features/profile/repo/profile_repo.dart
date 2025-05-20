@@ -4,6 +4,7 @@ import 'package:get_storage/get_storage.dart';
 import 'package:office_book_app/utils/constants/local_storage_key_strings.dart';
 
 import '../../../utils/dependency_locator.dart';
+import '../../../utils/logger_service.dart';
 import '../../../utils/networks/end_point.dart';
 import '../../../utils/networks/network_service.dart';
 import '../model/profile_user_model.dart';
@@ -21,12 +22,12 @@ Future<ProfileUserModel?> getProfileUserData({String? clientId}) async {
       GetStorage().read(LocalStorageKeyStrings.clientId).toString();
 
   try {
-    debugPrint("Fetching profile data for user ID: $userId");
+    LoggerService.log("Fetching profile data for user ID: $userId");
     final response = await _service.getRequest(
       "${EndPoint.profileUserUrl}/$id/$userId",
     );
 
-    debugPrint("Got response from API");
+    LoggerService.log("Got response from API");
 
     // Handle profile image
     if (response.containsKey('profile_image') &&
@@ -35,9 +36,9 @@ Future<ProfileUserModel?> getProfileUserData({String? clientId}) async {
       String profileImageUrl = response['profile_image'].toString();
       GetStorage()
           .write(LocalStorageKeyStrings.profileImage, profileImageUrl);
-      debugPrint("Stored profile image URL: $profileImageUrl");
+      LoggerService.log("Stored profile image URL: $profileImageUrl");
     } else {
-      debugPrint("No profile image found in response");
+      LoggerService.log("No profile image found in response");
     }
 
     // Handle official information
@@ -51,11 +52,11 @@ Future<ProfileUserModel?> getProfileUserData({String? clientId}) async {
           officialInfo['role'] != null &&
           officialInfo['role'].toString().isNotEmpty) {
         String roleName = officialInfo['role'].toString();
-        debugPrint("Found role name in official_information: $roleName");
+        LoggerService.log("Found role name in official_information: $roleName");
         GetStorage().write(LocalStorageKeyStrings.roleName, roleName);
-        debugPrint("Stored role name from official_information in local storage");
+        LoggerService.log("Stored role name from official_information in local storage");
       } else {
-        debugPrint("No role name found in official_information");
+        LoggerService.log("No role name found in official_information");
       }
       
       // Handle search manager from official_information
@@ -63,21 +64,21 @@ Future<ProfileUserModel?> getProfileUserData({String? clientId}) async {
           officialInfo['search_manager'] != null &&
           officialInfo['search_manager'].toString().isNotEmpty) {
         String searchManager = officialInfo['search_manager'].toString();
-        debugPrint("Found search_manager: $searchManager");
+        LoggerService.log("Found search_manager: $searchManager");
         GetStorage().write(LocalStorageKeyStrings.searchManager, searchManager);
-        debugPrint("Stored search_manager in local storage");
+        LoggerService.log("Stored search_manager in local storage");
       } else if (officialInfo.containsKey('manager_id') &&
           officialInfo['manager_id'] != null &&
           officialInfo['manager_id'].toString().isNotEmpty) {
         String managerId = officialInfo['manager_id'].toString();
-        debugPrint("Found manager_id: $managerId");
+        LoggerService.log("Found manager_id: $managerId");
         GetStorage().write(LocalStorageKeyStrings.searchManager, managerId);
-        debugPrint("Stored manager_id as searchManager in local storage");
+        LoggerService.log("Stored manager_id as searchManager in local storage");
       } else {
-        debugPrint("No search_manager or manager_id found in official_information");
+        LoggerService.log("No search_manager or manager_id found in official_information");
       }
     } else {
-      debugPrint("No official_information found or it's empty");
+      LoggerService.log("No official_information found or it's empty");
     }
 
     // Handle user_mappings
@@ -87,7 +88,7 @@ Future<ProfileUserModel?> getProfileUserData({String? clientId}) async {
       
       // Get the current client ID from storage
       String storedClientId = GetStorage().read(LocalStorageKeyStrings.clientId).toString();
-      debugPrint("Current stored client ID: $storedClientId");
+      LoggerService.log("Current stored client ID: $storedClientId");
       
       // Find the matching user mapping
       bool foundMatchingMapping = false;
@@ -96,18 +97,18 @@ Future<ProfileUserModel?> getProfileUserData({String? clientId}) async {
             mapping['client_id'] != null &&
             mapping['client_id'].toString() == storedClientId) {
           
-          debugPrint("Found matching user mapping for client ID: $storedClientId");
+          LoggerService.log("Found matching user mapping for client ID: $storedClientId");
           foundMatchingMapping = true;
           
           // Store client ID
           GetStorage().write(LocalStorageKeyStrings.clientId, mapping['client_id'].toString());
-          debugPrint("Stored client_id: ${mapping['client_id']}");
+          LoggerService.log("Stored client_id: ${mapping['client_id']}");
           
           // Store role ID if available
           if (mapping.containsKey('role_id') && mapping['role_id'] != null) {
             String roleId = mapping['role_id'].toString();
             GetStorage().write(LocalStorageKeyStrings.roleId, roleId);
-            debugPrint("Stored role_id: $roleId");
+            LoggerService.log("Stored role_id: $roleId");
             
             // Store role name if role object is available
             if (mapping.containsKey('role') && 
@@ -116,7 +117,7 @@ Future<ProfileUserModel?> getProfileUserData({String? clientId}) async {
                 mapping['role'].containsKey('name')) {
               String roleName = mapping['role']['name'].toString();
               GetStorage().write(LocalStorageKeyStrings.roleName, roleName);
-              debugPrint("Stored role name from user_mappings: $roleName");
+              LoggerService.log("Stored role name from user_mappings: $roleName");
             }
           }
           
@@ -126,9 +127,9 @@ Future<ProfileUserModel?> getProfileUserData({String? clientId}) async {
               mapping['shift_id'].toString().isNotEmpty) {
             String shiftId = mapping['shift_id'].toString();
             GetStorage().write(LocalStorageKeyStrings.shiftId, shiftId);
-            debugPrint("Successfully stored shift ID from user_mappings: $shiftId");
+            LoggerService.log("Successfully stored shift ID from user_mappings: $shiftId");
           } else {
-            debugPrint("No shift ID found in the matching user mapping");
+            LoggerService.log("No shift ID found in the matching user mapping");
           }
           
           break; // Exit loop after finding the matching mapping
@@ -136,7 +137,7 @@ Future<ProfileUserModel?> getProfileUserData({String? clientId}) async {
       }
       
       if (!foundMatchingMapping) {
-        debugPrint("No matching user mapping found for client ID: $storedClientId");
+        LoggerService.log("No matching user mapping found for client ID: $storedClientId");
         
         // If no matching mapping found, store data from the first mapping as fallback
         var userMapping = response['user_mappings'][0];
@@ -144,13 +145,13 @@ Future<ProfileUserModel?> getProfileUserData({String? clientId}) async {
         if (userMapping.containsKey('client_id') && userMapping['client_id'] != null) {
           String clientId = userMapping['client_id'].toString();
           GetStorage().write(LocalStorageKeyStrings.clientId, clientId);
-          debugPrint("Stored client_id from first mapping: $clientId");
+          LoggerService.log("Stored client_id from first mapping: $clientId");
         }
         
         if (userMapping.containsKey('role_id') && userMapping['role_id'] != null) {
           String roleId = userMapping['role_id'].toString();
           GetStorage().write(LocalStorageKeyStrings.roleId, roleId);
-          debugPrint("Stored role_id from first mapping: $roleId");
+          LoggerService.log("Stored role_id from first mapping: $roleId");
           
           // Store role name if role object is available
           if (userMapping.containsKey('role') && 
@@ -159,7 +160,7 @@ Future<ProfileUserModel?> getProfileUserData({String? clientId}) async {
               userMapping['role'].containsKey('name')) {
             String roleName = userMapping['role']['name'].toString();
             GetStorage().write(LocalStorageKeyStrings.roleName, roleName);
-            debugPrint("Stored role name from first mapping: $roleName");
+            LoggerService.log("Stored role name from first mapping: $roleName");
           }
         }
         
@@ -168,16 +169,16 @@ Future<ProfileUserModel?> getProfileUserData({String? clientId}) async {
             userMapping['shift_id'].toString().isNotEmpty) {
           String shiftId = userMapping['shift_id'].toString();
           GetStorage().write(LocalStorageKeyStrings.shiftId, shiftId);
-          debugPrint("Stored shift_id from first mapping: $shiftId");
+          LoggerService.log("Stored shift_id from first mapping: $shiftId");
         }
       }
     } else {
-      debugPrint("No user_mappings found or it's empty");
+      LoggerService.log("No user_mappings found or it's empty");
     }
 
     return ProfileUserModel.fromJson(response);
   } catch (e) {
-    debugPrint("Error in getProfileUserData: $e");
+    LoggerService.log("Error in getProfileUserData: $e");
     return null;
   }
 }
@@ -191,8 +192,8 @@ Future<ProfileUserModel?> getAdmissionUserData({String? clientId, String? userId
     Map<String, dynamic> data = {"user_id": userIds, "client_id": id};
     
     // Print for debugging
-    debugPrint("Fetching admission data with params: $data");
-    debugPrint("Endpoint URL: ${EndPoint.admissionDetailsUrl}");
+    LoggerService.log("Fetching admission data with params: $data");
+    LoggerService.log("Endpoint URL: ${EndPoint.admissionDetailsUrl}");
     
     // Verify endpoint is correct - double check this URL in your EndPoint class
     // Make sure it's 'getadmissionbyuserid' not 'getaddmissionbyuserid'
@@ -203,7 +204,7 @@ Future<ProfileUserModel?> getAdmissionUserData({String? clientId, String? userId
         queryParameters: data
       );
       
-      debugPrint("API Response: $response");
+      LoggerService.log("API Response: $response");
       
       // Check if the response contains the admission data before storing
       if (response != null && 
@@ -215,22 +216,22 @@ Future<ProfileUserModel?> getAdmissionUserData({String? clientId, String? userId
         final admissionId = response['admission']['id'].toString();
         GetStorage().write(LocalStorageKeyStrings.admissionId, admissionId);
         
-        debugPrint("Successfully stored admission ID: $admissionId");
+        LoggerService.log("Successfully stored admission ID: $admissionId");
         
         return ProfileUserModel.fromJson(response);
       } else {
-        debugPrint("Failed to get valid admission data from response: $response");
+        LoggerService.log("Failed to get valid admission data from response: $response");
         return null;
       }
     } on DioException catch (dioError) {
       // Handle Dio-specific errors with more detail
-      debugPrint("DioException in API call: ${dioError.message}");
-      debugPrint("Status code: ${dioError.response?.statusCode}");
-      debugPrint("Response data: ${dioError.response?.data}");
+      LoggerService.log("DioException in API call: ${dioError.message}");
+      LoggerService.log("Status code: ${dioError.response?.statusCode}");
+      LoggerService.log("Response data: ${dioError.response?.data}");
       
       // Error handling suggestions:
       if (dioError.response?.statusCode == 404) {
-        debugPrint("SOLUTION: Verify that the endpoint URL is correct. Check for typos in 'getaddmissionbyuserid'");
+        LoggerService.log("SOLUTION: Verify that the endpoint URL is correct. Check for typos in 'getaddmissionbyuserid'");
       }
       
       // Fallback option - temporarily hardcode the admission ID if needed
@@ -239,7 +240,7 @@ Future<ProfileUserModel?> getAdmissionUserData({String? clientId, String? userId
       return null;
     }
   } catch (e) {
-    debugPrint("Error in getAdmissionUserData: $e");
+    LoggerService.log("Error in getAdmissionUserData: $e");
     return null;
   }
 }  Future<void> updateProfileUserData(
@@ -247,10 +248,10 @@ Future<ProfileUserModel?> getAdmissionUserData({String? clientId, String? userId
     try {
       final response = await _service
           .putRequest("${EndPoint.profileUserUrl}/$uuid", body: data);
-      debugPrint(
+      LoggerService.log(
           "Profile update response: ${response.toString().substring(0, 100)}..."); // Truncate for readability
     } catch (e) {
-      debugPrint("Error updating profile data: $e");
+      LoggerService.log("Error updating profile data: $e");
     }
   }
 }
