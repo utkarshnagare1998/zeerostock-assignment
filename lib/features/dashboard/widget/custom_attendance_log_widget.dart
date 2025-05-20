@@ -153,7 +153,7 @@ class CustomAttendanceLogWidget extends StatelessWidget {
                             buttonText: log.buttonText,
                             location: log.location,
                             onTap: log.onTap,
-                            title: log.time, // Use the direct time string from historyLogs
+                            title: log.time, 
                           ),
                         ))
                     .toList(),

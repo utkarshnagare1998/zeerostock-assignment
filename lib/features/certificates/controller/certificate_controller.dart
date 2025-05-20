@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
@@ -6,10 +5,14 @@ import 'package:intl/intl.dart';
 import 'package:office_book_app/utils/mic/download_utility.dart';
 import 'package:office_book_app/features/certificates/model/get_request_certificate_response_model.dart';
 import 'package:office_book_app/features/certificates/repo/certificate_repo.dart';
+import 'package:office_book_app/utils/mic/office_book_webluncher.dart';
 import 'package:office_book_app/utils/networks/toast_services/toast_services.dart';
+import 'package:office_book_app/utils/widgets/loader/show_loading_dialog.dart';
 import '../../../utils/constants/local_storage_key_strings.dart';
 import '../../../utils/networks/end_point.dart';
 import '../model/get_approve_certificate_response_model.dart';
+import 'package:go_router/go_router.dart';
+import '../model/payment_provider_model.dart';
 
 class CertificatesController extends GetxController {
   // Widget rebuild keys
@@ -18,6 +21,7 @@ class CertificatesController extends GetxController {
   final String requestCertificatesListKey = 'requestCertificateWidgetKey';
   final String getCertificateRequestWidgetKey =
       'getCertificateRequestWidgetKey';
+  final String paymentProvidersKey = 'paymentProvidersKey';
 
   // Loading states
   bool isLoading = true;
@@ -40,10 +44,10 @@ class CertificatesController extends GetxController {
     getAllCertificates();
   }
 
+  Future<void> refreshData() async {
+    getAllCertificates();
+  }
 
-Future<void> refreshData() async{
- getAllCertificates();
-}
   // Get all approved certificates from API
   Future<void> getAllCertificates() async {
     try {
@@ -96,9 +100,18 @@ Future<void> refreshData() async{
   // Request certificates
   Future<void> requestCertificate(BuildContext context) async {
     if (selectedCertificates.isEmpty) return;
+    final Map<String, dynamic> payload = {
+      'certificateIds': selectedCertificates.map((cert) => cert.id).toList(),
+    };
 
     final certificateNames =
         selectedCertificates.map((cert) => cert.name).join(', ');
+    // Add payment info if any certificate requires payment
+    if (selectedCertificates.any((cert) => cert.isPaid)) {
+      payload['paymentProvider'] = selectedPaymentProvider;
+      payload['totalAmount'] = getTotalAmount();
+      payload['isPaid'] = true;
+    }
 
     // Print all selected certificates before submission
     print('Submitting certificates:');
@@ -151,7 +164,7 @@ Future<void> refreshData() async{
 
       requestCertificateLoading = false;
       update([requestCertificatesListKey]);
-      update([requestButtonKey]); 
+      update([requestButtonKey]);
     } catch (e) {
       print('Error fetching request certificates: $e');
       requestCertificateLoading = false;
@@ -174,14 +187,170 @@ Future<void> refreshData() async{
       filename: filename,
     );
   }
-} 
+
+  double getTotalAmount() {
+    double total = 0;
+    for (var cert in selectedCertificates) {
+      if (cert.isPaid) {
+        total += cert.amount;
+      }
+    }
+    return total;
+  }
+
+// Controller Updates
+  bool isLoadingPaymentProviders = false;
+  PaymentProviderGatewayResponse? _paymentProviderResponse;
+  List<Datum> get paymentProviders => _paymentProviderResponse?.data ?? [];
+  Datum? selectedPaymentProvider;
+
+  Future<void> getPaymentProviders() async {
+    try {
+      isLoadingPaymentProviders = true;
+      update([paymentProvidersKey]);
+      _paymentProviderResponse =
+          await certificateRepo.GetPaymentProviderGateway();
+
+      isLoadingPaymentProviders = false;
+      update([paymentProvidersKey, requestButtonKey]);
+    } catch (e) {
+      print('Error fetching payment providers: $e');
+      isLoadingPaymentProviders = false;
+      update([paymentProvidersKey]);
+      ToastServices.error(
+          "Error", "Failed to load payment providers. Please try again later.");
+    }
+  }
+
+// Method to set selected payment provider
+  void setSelectedPaymentProvider(Datum? provider) {
+    selectedPaymentProvider = provider;
+    update([requestButtonKey]);
+  }
+
+// Add this method to your CertificatesController class
+// Update this method in your CertificatesController class
+  Future<void> submitCertificateRequest() async {
+    try {
+      // Check if loading
+      if (isLoading) return;
+
+      isLoading = true;
+      update([requestButtonKey]);
+
+      String? clientId =
+          GetStorage().read(LocalStorageKeyStrings.clientId.toString());
+      String? userId =
+          GetStorage().read(LocalStorageKeyStrings.loggedInUserId.toString());
+
+      // Check if any selected certificate requires payment
+      bool hasPaidCertificate = selectedCertificates.any((cert) => cert.isPaid);
+
+      bool success = false;
+
+      if (hasPaidCertificate) {
+        // If any certificate requires payment, handle payment flow
+        // For simplicity, we'll handle one paid certificate at a time
+        // In a real app, you might want to handle multiple payments differently
+
+        for (var certificate
+            in selectedCertificates.where((cert) => cert.isPaid)) {
+          // Create payment request payload
+          Map<String, dynamic> paymentData = {
+            "certificate_id": certificate.id,
+            "client_id": clientId,
+            "user_id": userId,
+            "provider_id": selectedPaymentProvider?.id,
+            "gateway": selectedPaymentProvider?.providerName?.toLowerCase() ??
+                "cashfree",
+            "amount": certificate.amount,
+            "return_url":
+                "schoolbook://certificates/certificates/request?certificateId=${certificate.id}",
+            "date": DateTime.now().toIso8601String(),
+            "remarks": "Certificate payment for ${certificate.name}"
+          };
+          showLoadingDialog();
+
+          final paymentUrl = await certificateRepo.requestCertificatePayment(
+              data: paymentData);
+          hideLoadingDialog();
+          getAllRequestCertificates();
+          if (paymentUrl != null) {
+            launchWebUrl(paymentUrl);
+          } else {
+            LocalStorageKeyStrings.appNavKey.currentContext?.pop();
+            ToastServices.error(
+                "Error", "Failed to process payment for ${certificate.name}");
+            break;
+          }
+        }
+      }
+
+      // Process non-paid certificates or continue if payment was successful
+      if (!hasPaidCertificate || success) {
+        // Get only non-paid certificates or all if payment was successful
+        List<CertificateToRequest> certificatesToRequest = hasPaidCertificate
+            ? selectedCertificates.where((cert) => !cert.isPaid).toList()
+            : selectedCertificates;
+
+        if (certificatesToRequest.isNotEmpty) {
+          Map<String, dynamic> requestData = {
+            "certificate":
+                certificatesToRequest.map((cert) => cert.id).toList().join(','),
+            "requested_by": userId,
+            "client_id": clientId
+          };
+          showLoadingDialog();
+
+          success = await certificateRepo.requestCertificate(
+            data: requestData,
+          );
+          hideLoadingDialog();
+          if (success) {
+            getAllRequestCertificates();
+            ToastServices.success(
+                "Success", "Certificate request submitted successfully");
+          } else {
+            LocalStorageKeyStrings.appNavKey.currentContext?.pop();
+            ToastServices.error(
+                "Error", "Failed to submit certificate request");
+          }
+        }
+      }
+
+      if (success) {
+        resetSelection();
+        LocalStorageKeyStrings.appNavKey.currentContext?.pop();
+      }
+
+      isLoading = false;
+      update([requestButtonKey]);
+    } catch (e) {
+      print('Error submitting certificate request: $e');
+      isLoading = false;
+      update([requestButtonKey]);
+      ToastServices.error("Error", "An unexpected error occurred");
+    }
+  }
+
+// Helper method to reset selections after successful submission
+  void resetSelection() {
+    selectedCertificates.clear();
+    selectedPaymentProvider = null;
+    update();
+  }
+}
 
 class CertificateToRequest {
   final String id;
   final String name;
+  final bool isPaid;
+  final int amount;
 
   CertificateToRequest({
     required this.id,
     required this.name,
+    this.isPaid = false,
+    this.amount = 0,
   });
 }

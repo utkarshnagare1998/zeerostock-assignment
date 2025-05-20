@@ -22,8 +22,11 @@ class CertificateScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final GlobalKey<ScaffoldState> scaffoldKey = GlobalKey<ScaffoldState>();
-    final CertificatesController controller = Get.find<CertificatesController>();
-
+    final CertificatesController controller =
+        Get.find<CertificatesController>();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      controller.getAllCertificates();
+    });
     return Scaffold(
       key: scaffoldKey,
       drawer: const CustomDrawer(),
@@ -72,8 +75,7 @@ class CertificateScreen extends StatelessWidget {
                         child: RefreshIndicator.adaptive(
                           color: AppColors.parentBgColor,
                           onRefresh: () async {
-                            await controller
-                                .refreshData();
+                            await controller.refreshData();
                           },
                           child: GetBuilder<CertificatesController>(
                             id: controller.certificatesListKey,
