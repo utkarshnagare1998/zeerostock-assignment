@@ -93,8 +93,8 @@ class GroupScreen extends StatelessWidget {
                                 final response =
                               await profileRepo.getProfileUserData(clientId: clientId);
                               await profileRepo.getAdmissionUserData(clientId: clientId,userId: userId);
-                          String? token= await  "";
-                               await controller.saveFirebaseToken(token.toString());
+                          // String? token= await  "";
+                          //      await controller.saveFirebaseToken(token.toString());
                                 if (response != null) {
                                   if (clientId != null) {
                                    await bottomNavBarController.fetchBottomNavData();

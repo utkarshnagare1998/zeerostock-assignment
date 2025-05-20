@@ -140,8 +140,8 @@ class DashboardController extends GetxController {
       // Get current location
       LocationData? locationData = await _getCurrentLocation();
      String? shiftId = GetStorage().read(LocalStorageKeyStrings.shiftId);
-      final now = DateTime.now();
-      final isoFormattedTime = now.toIso8601String();
+final now = DateTime.now();
+final isoFormattedTime = now.toUtc().toIso8601String(); // <-- this gives the correct format
       Map<String, dynamic> data = {
         // mode: isoFormattedTime,
         "client_id": GetStorage().read(LocalStorageKeyStrings.clientId),
@@ -162,6 +162,7 @@ class DashboardController extends GetxController {
 
       if (mode == "in_time") {
         data["location_type"] = "office";
+        data["in_time"]=isoFormattedTime;
       }
       final response = await dashboardRepo.puntchInOut(data: data);
       if (response['success'] == true) {

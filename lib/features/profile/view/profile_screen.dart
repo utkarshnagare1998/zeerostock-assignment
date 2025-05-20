@@ -133,7 +133,7 @@ class ProfileScreen extends StatelessWidget {
                                             profileData
                                                 .officialInformation!.isNotEmpty
                                         ? profileData.officialInformation![0]
-                                                .department ??
+                                                .searchManager ??
                                             'N/A'
                                         : 'N/A',
                                 joiningDatevalue:

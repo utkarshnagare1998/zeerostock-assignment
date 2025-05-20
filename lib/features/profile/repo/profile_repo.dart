@@ -14,110 +14,173 @@ class ProfileRepo {
   factory ProfileRepo() => _instance;
 
   final NetworkService _service = getIt<NetworkService>();
+Future<ProfileUserModel?> getProfileUserData({String? clientId}) async {
+  String userId =
+      GetStorage().read(LocalStorageKeyStrings.loggedInUserId).toString();
+  String id = clientId ??
+      GetStorage().read(LocalStorageKeyStrings.clientId).toString();
 
-  Future<ProfileUserModel?> getProfileUserData({String? clientId}) async {
-    String userId =
-        GetStorage().read(LocalStorageKeyStrings.loggedInUserId).toString();
-    String id = clientId ??
-        GetStorage().read(LocalStorageKeyStrings.clientId).toString();
+  try {
+    debugPrint("Fetching profile data for user ID: $userId");
+    final response = await _service.getRequest(
+      "${EndPoint.profileUserUrl}/$id/$userId",
+    );
 
-    try {
-      debugPrint("Fetching profile data for user ID: $userId");
-      final response = await _service.getRequest(
-        "${EndPoint.profileUserUrl}/$id/$userId",
-      );
+    debugPrint("Got response from API");
 
-      debugPrint("Got response from API");
+    // Handle profile image
+    if (response.containsKey('profile_image') &&
+        response['profile_image'] != null &&
+        response['profile_image'].toString().isNotEmpty) {
+      String profileImageUrl = response['profile_image'].toString();
+      GetStorage()
+          .write(LocalStorageKeyStrings.profileImage, profileImageUrl);
+      debugPrint("Stored profile image URL: $profileImageUrl");
+    } else {
+      debugPrint("No profile image found in response");
+    }
 
-      if (response.containsKey('profile_image') &&
-          response['profile_image'] != null &&
-          response['profile_image'].toString().isNotEmpty) {
-        String profileImageUrl = response['profile_image'].toString();
-        GetStorage()
-            .write(LocalStorageKeyStrings.profileImage, profileImageUrl);
-        debugPrint("Stored profile image URL: $profileImageUrl");
-      } else {
-        debugPrint("No profile image found in response");
-      }
-
-      // Handle official information
-      if (response.containsKey('official_information') &&
-          response['official_information'] is List &&
-          response['official_information'].isNotEmpty) {
-        var officialInfo = response['official_information'][0];
-// Store role name from official_information
+    // Handle official information
+    if (response.containsKey('official_information') &&
+        response['official_information'] is List &&
+        response['official_information'].isNotEmpty) {
+      var officialInfo = response['official_information'][0];
+      
+      // Store role name from official_information if available
       if (officialInfo.containsKey('role') &&
           officialInfo['role'] != null &&
           officialInfo['role'].toString().isNotEmpty) {
         String roleName = officialInfo['role'].toString();
         debugPrint("Found role name in official_information: $roleName");
         GetStorage().write(LocalStorageKeyStrings.roleName, roleName);
-        debugPrint("Successfully stored role name in local storage");
+        debugPrint("Stored role name from official_information in local storage");
       } else {
         debugPrint("No role name found in official_information");
       }
-        // Extract and store shift ID
-        if (officialInfo.containsKey('shift') &&
-            officialInfo['shift'] != null &&
-            officialInfo['shift'].toString().isNotEmpty) {
-          String shiftId = officialInfo['shift'].toString();
-          debugPrint("Found shift ID: $shiftId");
-          GetStorage().write(LocalStorageKeyStrings.shiftId, shiftId);
-          debugPrint("Successfully stored shift ID in local storage");
-        } else {
-          debugPrint("No shift ID found in official_information");
-        }
-
-        // Handle search manager
-        if (officialInfo.containsKey('manager_id') &&
-            officialInfo['manager_id'] != null &&
-            officialInfo['manager_id'].toString().isNotEmpty) {
-          String searchManagerId = officialInfo['manager_id'].toString();
-          debugPrint("Found search_manager ID: $searchManagerId");
-
-          GetStorage()
-              .write(LocalStorageKeyStrings.searchManager, searchManagerId);
-
-          debugPrint("Successfully stored search_manager ID in local storage");
-          String? storedValue =
-              GetStorage().read(LocalStorageKeyStrings.searchManager);
-          debugPrint("Verification - stored searchManager: $storedValue");
-        } else {
-          debugPrint("No search_manager found in official_information");
-        }
+      
+      // Handle search manager from official_information
+      if (officialInfo.containsKey('search_manager') &&
+          officialInfo['search_manager'] != null &&
+          officialInfo['search_manager'].toString().isNotEmpty) {
+        String searchManager = officialInfo['search_manager'].toString();
+        debugPrint("Found search_manager: $searchManager");
+        GetStorage().write(LocalStorageKeyStrings.searchManager, searchManager);
+        debugPrint("Stored search_manager in local storage");
+      } else if (officialInfo.containsKey('manager_id') &&
+          officialInfo['manager_id'] != null &&
+          officialInfo['manager_id'].toString().isNotEmpty) {
+        String managerId = officialInfo['manager_id'].toString();
+        debugPrint("Found manager_id: $managerId");
+        GetStorage().write(LocalStorageKeyStrings.searchManager, managerId);
+        debugPrint("Stored manager_id as searchManager in local storage");
       } else {
-        debugPrint("No official_information found or it's empty");
+        debugPrint("No search_manager or manager_id found in official_information");
       }
+    } else {
+      debugPrint("No official_information found or it's empty");
+    }
 
-      // Handle client ID from UserMappings
-      if (response.containsKey('UserMappings') &&
-          response['UserMappings'] is List &&
-          response['UserMappings'].isNotEmpty) {
-        var userMapping = response['UserMappings'][0];
-
-        if (userMapping.containsKey('client_id') &&
-            userMapping['client_id'] != null) {
+    // Handle user_mappings
+    if (response.containsKey('user_mappings') &&
+        response['user_mappings'] is List &&
+        response['user_mappings'].isNotEmpty) {
+      
+      // Get the current client ID from storage
+      String storedClientId = GetStorage().read(LocalStorageKeyStrings.clientId).toString();
+      debugPrint("Current stored client ID: $storedClientId");
+      
+      // Find the matching user mapping
+      bool foundMatchingMapping = false;
+      for (var mapping in response['user_mappings']) {
+        if (mapping.containsKey('client_id') && 
+            mapping['client_id'] != null &&
+            mapping['client_id'].toString() == storedClientId) {
+          
+          debugPrint("Found matching user mapping for client ID: $storedClientId");
+          foundMatchingMapping = true;
+          
+          // Store client ID
+          GetStorage().write(LocalStorageKeyStrings.clientId, mapping['client_id'].toString());
+          debugPrint("Stored client_id: ${mapping['client_id']}");
+          
+          // Store role ID if available
+          if (mapping.containsKey('role_id') && mapping['role_id'] != null) {
+            String roleId = mapping['role_id'].toString();
+            GetStorage().write(LocalStorageKeyStrings.roleId, roleId);
+            debugPrint("Stored role_id: $roleId");
+            
+            // Store role name if role object is available
+            if (mapping.containsKey('role') && 
+                mapping['role'] != null && 
+                mapping['role'] is Map &&
+                mapping['role'].containsKey('name')) {
+              String roleName = mapping['role']['name'].toString();
+              GetStorage().write(LocalStorageKeyStrings.roleName, roleName);
+              debugPrint("Stored role name from user_mappings: $roleName");
+            }
+          }
+          
+          // Store shift ID if available
+          if (mapping.containsKey('shift_id') && 
+              mapping['shift_id'] != null && 
+              mapping['shift_id'].toString().isNotEmpty) {
+            String shiftId = mapping['shift_id'].toString();
+            GetStorage().write(LocalStorageKeyStrings.shiftId, shiftId);
+            debugPrint("Successfully stored shift ID from user_mappings: $shiftId");
+          } else {
+            debugPrint("No shift ID found in the matching user mapping");
+          }
+          
+          break; // Exit loop after finding the matching mapping
+        }
+      }
+      
+      if (!foundMatchingMapping) {
+        debugPrint("No matching user mapping found for client ID: $storedClientId");
+        
+        // If no matching mapping found, store data from the first mapping as fallback
+        var userMapping = response['user_mappings'][0];
+        
+        if (userMapping.containsKey('client_id') && userMapping['client_id'] != null) {
           String clientId = userMapping['client_id'].toString();
           GetStorage().write(LocalStorageKeyStrings.clientId, clientId);
-          debugPrint("Stored client_id: $clientId");
+          debugPrint("Stored client_id from first mapping: $clientId");
         }
-        // Store role_id from UserMappings
-        if (userMapping.containsKey('role_id') &&
-            userMapping['role_id'] != null) {
+        
+        if (userMapping.containsKey('role_id') && userMapping['role_id'] != null) {
           String roleId = userMapping['role_id'].toString();
           GetStorage().write(LocalStorageKeyStrings.roleId, roleId);
-          debugPrint("Stored role_id: $roleId");
+          debugPrint("Stored role_id from first mapping: $roleId");
+          
+          // Store role name if role object is available
+          if (userMapping.containsKey('role') && 
+              userMapping['role'] != null && 
+              userMapping['role'] is Map &&
+              userMapping['role'].containsKey('name')) {
+            String roleName = userMapping['role']['name'].toString();
+            GetStorage().write(LocalStorageKeyStrings.roleName, roleName);
+            debugPrint("Stored role name from first mapping: $roleName");
+          }
         }
-
+        
+        if (userMapping.containsKey('shift_id') && 
+            userMapping['shift_id'] != null && 
+            userMapping['shift_id'].toString().isNotEmpty) {
+          String shiftId = userMapping['shift_id'].toString();
+          GetStorage().write(LocalStorageKeyStrings.shiftId, shiftId);
+          debugPrint("Stored shift_id from first mapping: $shiftId");
+        }
       }
-
-      return ProfileUserModel.fromJson(response);
-    } catch (e) {
-      debugPrint("Error in getProfileUserData: $e");
-      return null;
+    } else {
+      debugPrint("No user_mappings found or it's empty");
     }
-  }
 
+    return ProfileUserModel.fromJson(response);
+  } catch (e) {
+    debugPrint("Error in getProfileUserData: $e");
+    return null;
+  }
+}
 Future<ProfileUserModel?> getAdmissionUserData({String? clientId, String? userId}) async {
   try {
     String id = clientId ?? 

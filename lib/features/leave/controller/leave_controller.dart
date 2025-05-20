@@ -45,7 +45,7 @@ class LeaveController extends GetxController {
   }
 
 Future <void > refreshData()async {
-      getAllLeaveData();
+    getAllLeaveData();
     getAllLeaveRequest();
     getAllManagerResponse();
     getAllLeaveCount();

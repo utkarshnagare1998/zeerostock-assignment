@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:intl/intl.dart';
@@ -18,7 +20,8 @@ class CertificatesController extends GetxController {
   final String certificatesListKey = 'certificatesListKey';
   final String requestButtonKey = 'requestButtonKey';
   final String requestCertificatesListKey = 'requestCertificateWidgetKey';
-  final String getCertificateRequestWidgetKey = 'getCertificateRequestWidgetKey';
+  final String getCertificateRequestWidgetKey =
+      'getCertificateRequestWidgetKey';
   final String paymentProvidersKey = 'paymentProvidersKey';
 
   // Loading states
@@ -29,7 +32,8 @@ class CertificatesController extends GetxController {
 
   // API response
   GetApproveCertificateResponse? _certificateResponse;
-  GetApproveCertificateResponse? get certificateResponse => _certificateResponse;
+  GetApproveCertificateResponse? get certificateResponse =>
+      _certificateResponse;
 
   // Repository instance
   final CertificateRepo certificateRepo = CertificateRepo();
@@ -51,16 +55,19 @@ class CertificatesController extends GetxController {
       isLoading = true;
       update([certificatesListKey]);
 
-      String? clientId = GetStorage().read(LocalStorageKeyStrings.clientId.toString());
+      String? clientId =
+          GetStorage().read(LocalStorageKeyStrings.clientId.toString());
       Map<String, dynamic> data = {"client_id": clientId};
-      _certificateResponse = await certificateRepo.GetApproveCertificate(data: data);
+      _certificateResponse =
+          await certificateRepo.GetApproveCertificate(data: data);
 
       isLoading = false;
       update([certificatesListKey]);
     } catch (e) {
       isLoading = false;
       update([certificatesListKey]);
-      ToastServices.error("Error", "Something went wrong. Please try again later!");
+      ToastServices.error(
+          "Error", "Something went wrong. Please try again later!");
     }
   }
 
@@ -80,11 +87,13 @@ class CertificatesController extends GetxController {
     if (isCertificateSelected(certificate.id)) {
       // If the same certificate is selected again, deselect it
       selectedCertificate = null;
-      print('Deselected Certificate - ID: ${certificate.id}, Name: ${certificate.name}');
+      print(
+          'Deselected Certificate - ID: ${certificate.id}, Name: ${certificate.name}');
     } else {
       // Select the new certificate
       selectedCertificate = certificate;
-      print('Selected Certificate - ID: ${certificate.id}, Name: ${certificate.name}');
+      print(
+          'Selected Certificate - ID: ${certificate.id}, Name: ${certificate.name}');
     }
 
     update([requestButtonKey, requestCertificatesListKey]);
@@ -96,9 +105,11 @@ class CertificatesController extends GetxController {
       requestCertificateLoading = true;
       update([requestCertificatesListKey]);
 
-      String? clientId = GetStorage().read(LocalStorageKeyStrings.clientId.toString());
+      String? clientId =
+          GetStorage().read(LocalStorageKeyStrings.clientId.toString());
       Map<String, dynamic> data = {"client_id": clientId};
-      _getRequestCertificateResponse = await certificateRepo.GetRequestCertificate(data: data);
+      _getRequestCertificateResponse =
+          await certificateRepo.GetRequestCertificate(data: data);
 
       // Update the available certificates list based on API response
       if (_getRequestCertificateResponse != null &&
@@ -120,18 +131,21 @@ class CertificatesController extends GetxController {
       print('Error fetching request certificates: $e');
       requestCertificateLoading = false;
       update([requestCertificatesListKey]);
-      ToastServices.error("Error", "Something went wrong. Please try again later!");
+      ToastServices.error(
+          "Error", "Something went wrong. Please try again later!");
     }
   }
 
   GetRequestCertificateResponse? _getRequestCertificateResponse;
-  GetRequestCertificateResponse? get getRequestCertificateResponse => _getRequestCertificateResponse;
+  GetRequestCertificateResponse? get getRequestCertificateResponse =>
+      _getRequestCertificateResponse;
 
   Future<void> downloadCertificate(String id) async {
     final formatter = DateFormat('dd-MM-yyyy_HHmmss');
     final formattedDate = formatter.format(DateTime.now());
     final filename = 'certificate_$formattedDate.pdf';
-    final url = 'https://${EndPoint.appBaseUrl}/auth/api/certificate-master/$id/download';
+    final url =
+        'https://${EndPoint.appBaseUrl}/auth/api/certificate-master/$id/download';
 
     ToastServices.success('Download Started', 'Downloading certificate...');
     await downloadFileWithFallback(
@@ -158,7 +172,8 @@ class CertificatesController extends GetxController {
     try {
       isLoadingPaymentProviders = true;
       update([paymentProvidersKey]);
-      _paymentProviderResponse = await certificateRepo.GetPaymentProviderGateway();
+      _paymentProviderResponse =
+          await certificateRepo.GetPaymentProviderGateway();
 
       isLoadingPaymentProviders = false;
       update([paymentProvidersKey, requestButtonKey]);
@@ -166,7 +181,8 @@ class CertificatesController extends GetxController {
       print('Error fetching payment providers: $e');
       isLoadingPaymentProviders = false;
       update([paymentProvidersKey]);
-      ToastServices.error("Error", "Failed to load payment providers. Please try again later.");
+      ToastServices.error(
+          "Error", "Failed to load payment providers. Please try again later.");
     }
   }
 
@@ -185,37 +201,47 @@ class CertificatesController extends GetxController {
       isLoading = true;
       update([requestButtonKey]);
 
-      String? clientId = GetStorage().read(LocalStorageKeyStrings.clientId.toString());
-      String? userId = GetStorage().read(LocalStorageKeyStrings.loggedInUserId.toString());
+      String? clientId =
+          GetStorage().read(LocalStorageKeyStrings.clientId.toString());
+      String? userId =
+          GetStorage().read(LocalStorageKeyStrings.loggedInUserId.toString());
 
       // Check if selected certificate requires payment
       bool isPaidCertificate = selectedCertificate!.isPaid;
       bool success = false;
 
       if (isPaidCertificate) {
+        final String returnUrl = Platform.isIOS
+            ? "schoolbook://certificates/certificates/request?certificateId=${selectedCertificate!.id}"
+            : "https://schoolbook/certificates/certificates/request?certificateId=${selectedCertificate!.id}";
+
         // Handle payment for the selected certificate
         Map<String, dynamic> paymentData = {
           "certificate_id": selectedCertificate!.id,
           "client_id": clientId,
           "user_id": userId,
           "provider_id": selectedPaymentProvider?.id,
-          "gateway": selectedPaymentProvider?.providerName?.toLowerCase() ?? "cashfree",
+          "gateway": selectedPaymentProvider?.providerName?.toLowerCase() ??
+              "cashfree",
           "amount": selectedCertificate!.amount,
-          "return_url": "schoolbook://certificates/certificates/request?certificateId=${selectedCertificate!.id}",
+          // "return_url": "schoolbook://certificates/certificates/request?certificateId=${selectedCertificate!.id}",
+          "return_url": returnUrl,
           "date": DateTime.now().toIso8601String(),
           "remarks": "Certificate payment for ${selectedCertificate!.name}"
         };
-        
+
         showLoadingDialog();
-        final paymentUrl = await certificateRepo.requestCertificatePayment(data: paymentData);
+        final paymentUrl =
+            await certificateRepo.requestCertificatePayment(data: paymentData);
         hideLoadingDialog();
         getAllRequestCertificates();
-        
+
         if (paymentUrl != null) {
           launchWebUrl(paymentUrl);
         } else {
           LocalStorageKeyStrings.appNavKey.currentContext?.pop();
-          ToastServices.error("Error", "Failed to process payment for ${selectedCertificate!.name}");
+          ToastServices.error("Error",
+              "Failed to process payment for ${selectedCertificate!.name}");
         }
       } else {
         // Process non-paid certificate
@@ -224,14 +250,15 @@ class CertificatesController extends GetxController {
           "requested_by": userId,
           "client_id": clientId
         };
-        
+
         showLoadingDialog();
         success = await certificateRepo.requestCertificate(data: requestData);
         hideLoadingDialog();
-        
+
         if (success) {
           getAllRequestCertificates();
-          ToastServices.success("Success", "Certificate request submitted successfully");
+          ToastServices.success(
+              "Success", "Certificate request submitted successfully");
           resetSelection();
           LocalStorageKeyStrings.appNavKey.currentContext?.pop();
         } else {
