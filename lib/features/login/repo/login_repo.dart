@@ -1,4 +1,6 @@
+import 'dart:convert';
 import 'dart:developer';
+import 'package:dio/dio.dart';
 import 'package:get_storage/get_storage.dart';
 
 import '../../../utils/constants/local_storage_key_strings.dart';
@@ -16,18 +18,34 @@ class LoginRepo {
   final NetworkService _service = getIt<NetworkService>();
 
   // Send OTP API
-  Future<void> sendOtp({required Map<String, dynamic> data}) async {
-    try {
-      final response =
-          await _service.postRequest(EndPoint.sendOtpUrl, body: data);
-      log("Send OTP Response: $response");
-    } catch (e) {
-      log("Error in sendOtp: $e");
-      throw Exception("Failed to send OTP.");
+Future<void> sendOtp({required Map<String, dynamic> data}) async {
+  try {
+    final response = await _service.postRequest(EndPoint.sendOtpUrl, body: data);
+    log("Send OTP Response: $response");
+  } on DioException catch (dioError) {
+    String errorMessage = "Failed to send OTP.";
+    
+    if (dioError.response?.data != null) {
+      final responseData = dioError.response!.data;
+      
+      if (responseData is Map<String, dynamic>) {
+        errorMessage = responseData['message'] ?? errorMessage;
+      } else if (responseData is String) {
+        try {
+          final decoded = jsonDecode(responseData);
+          errorMessage = decoded['message'] ?? errorMessage;
+        } catch (e) {
+          // Keep default message if parsing fails
+        }
+      }
     }
+    
+    throw Exception(errorMessage);
+  } catch (e) {
+    log("Error in sendOtp: $e");
+    rethrow;
   }
-
-  // Verify OTP API
+}  // Verify OTP API
   Future<void> verifyOtp({required Map<String, dynamic> data}) async {
     try {
       final response =

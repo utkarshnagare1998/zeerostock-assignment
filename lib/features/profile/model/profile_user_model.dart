@@ -16,14 +16,11 @@ class ProfileUserModel {
     dynamic otpExpiresAt;
     bool? otpVerified;
     DateTime? lastLoginAt;
-    dynamic profileImage;
+    String? profileImage;
     List<OfficialInformation>? officialInformation;
     dynamic personalDetails;
     dynamic familyInformation;
-    String? emergencyContact;
-    List<SecuritySetting>? securitySettings;
-    String? customFields;
-    String? locationId;
+    CustomFields? customFields;
     bool? hasGeofencing;
     bool? isRemote;
     dynamic geofenceRange;
@@ -56,10 +53,7 @@ class ProfileUserModel {
         this.officialInformation,
         this.personalDetails,
         this.familyInformation,
-        this.emergencyContact,
-        this.securitySettings,
         this.customFields,
-        this.locationId,
         this.hasGeofencing,
         this.isRemote,
         this.geofenceRange,
@@ -93,10 +87,7 @@ class ProfileUserModel {
         officialInformation: json["official_information"] == null ? [] : List<OfficialInformation>.from(json["official_information"]!.map((x) => OfficialInformation.fromJson(x))),
         personalDetails: json["personal_details"],
         familyInformation: json["family_information"],
-        emergencyContact: json["emergency_contact"],
-        securitySettings: json["security_settings"] == null ? [] : List<SecuritySetting>.from(json["security_settings"]!.map((x) => SecuritySetting.fromJson(x))),
-        customFields: json["custom_fields"],
-        locationId: json["location_id"],
+        customFields: json["custom_fields"] == null ? null : CustomFields.fromJson(json["custom_fields"]),
         hasGeofencing: json["has_geofencing"],
         isRemote: json["is_remote"],
         geofenceRange: json["geofence_range"],
@@ -130,10 +121,7 @@ class ProfileUserModel {
         "official_information": officialInformation == null ? [] : List<dynamic>.from(officialInformation!.map((x) => x.toJson())),
         "personal_details": personalDetails,
         "family_information": familyInformation,
-        "emergency_contact": emergencyContact,
-        "security_settings": securitySettings == null ? [] : List<dynamic>.from(securitySettings!.map((x) => x.toJson())),
-        "custom_fields": customFields,
-        "location_id": locationId,
+        "custom_fields": customFields?.toJson(),
         "has_geofencing": hasGeofencing,
         "is_remote": isRemote,
         "geofence_range": geofenceRange,
@@ -147,11 +135,45 @@ class ProfileUserModel {
     };
 }
 
+class CustomFields {
+    CustomFields();
+
+    factory CustomFields.fromJson(Map<String, dynamic> json) => CustomFields(
+    );
+
+    Map<String, dynamic> toJson() => {
+    };
+}
+
+class EmergencyContact {
+    String? name;
+    String? phoneNumber;
+    String? relationship;
+
+    EmergencyContact({
+        this.name,
+        this.phoneNumber,
+        this.relationship,
+    });
+
+    factory EmergencyContact.fromJson(Map<String, dynamic> json) => EmergencyContact(
+        name: json["name"],
+        phoneNumber: json["phone_number"],
+        relationship: json["relationship"],
+    );
+
+    Map<String, dynamic> toJson() => {
+        "name": name,
+        "phone_number": phoneNumber,
+        "relationship": relationship,
+    };
+}
+
 class OfficialInformation {
     String? role;
-    String? shift;
+    dynamic shift;
     String? department;
-    String? managerId;
+    dynamic managerId;
     String? employeeId;
     String? officialEmail;
     String? searchManager;
@@ -184,22 +206,6 @@ class OfficialInformation {
         "employee_id": employeeId,
         "official_email": officialEmail,
         "search_manager": searchManager,
-    };
-}
-
-class SecuritySetting {
-    String? rfidDetails;
-
-    SecuritySetting({
-        this.rfidDetails,
-    });
-
-    factory SecuritySetting.fromJson(Map<String, dynamic> json) => SecuritySetting(
-        rfidDetails: json["rfid_details"],
-    );
-
-    Map<String, dynamic> toJson() => {
-        "rfid_details": rfidDetails,
     };
 }
 
@@ -241,12 +247,12 @@ class UserMapping {
     String? clientId;
     String? roleId;
     dynamic departmentId;
-    dynamic shiftId;
+    String? shiftId;
     String? status;
     dynamic employeeId;
     dynamic position;
     dynamic joiningDate;
-    DateTime? lastActiveAt;
+    dynamic lastActiveAt;
     DateTime? createdAt;
     DateTime? updatedAt;
     Client? client;
@@ -281,7 +287,7 @@ class UserMapping {
         employeeId: json["employee_id"],
         position: json["position"],
         joiningDate: json["joining_date"],
-        lastActiveAt: json["last_active_at"] == null ? null : DateTime.parse(json["last_active_at"]),
+        lastActiveAt: json["last_active_at"],
         createdAt: json["created_at"] == null ? null : DateTime.parse(json["created_at"]),
         updatedAt: json["updated_at"] == null ? null : DateTime.parse(json["updated_at"]),
         client: json["client"] == null ? null : Client.fromJson(json["client"]),
@@ -299,7 +305,7 @@ class UserMapping {
         "employee_id": employeeId,
         "position": position,
         "joining_date": joiningDate,
-        "last_active_at": lastActiveAt?.toIso8601String(),
+        "last_active_at": lastActiveAt,
         "created_at": createdAt?.toIso8601String(),
         "updated_at": updatedAt?.toIso8601String(),
         "client": client?.toJson(),
@@ -418,23 +424,27 @@ class OrgnDetail {
 class PrimaryContact {
     String? name;
     String? email;
+    String? website;
     String? phoneNumber;
 
     PrimaryContact({
         this.name,
         this.email,
+        this.website,
         this.phoneNumber,
     });
 
     factory PrimaryContact.fromJson(Map<String, dynamic> json) => PrimaryContact(
         name: json["name"],
         email: json["email"],
+        website: json["website"],
         phoneNumber: json["phone_number"],
     );
 
     Map<String, dynamic> toJson() => {
         "name": name,
         "email": email,
+        "website": website,
         "phone_number": phoneNumber,
     };
 }
