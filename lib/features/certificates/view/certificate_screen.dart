@@ -45,31 +45,6 @@ class CertificateScreen extends StatelessWidget {
                   padding: const EdgeInsets.all(20.0),
                   child: Column(
                     children: [
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.end,
-                        children: [
-                          GetBuilder<CertificatesController>(
-                            id: controller.requestButtonKey,
-                            builder: (_) {
-                              return PrimaryElevatedButton(
-                                label: "Request",
-                                onPressed: () => {
-                                  CommonBottomSheet.show(
-                                    body: const BottomsheetWidget(),
-                                    constraints: BoxConstraints(
-                                        maxWidth:
-                                            MediaQuery.of(context).size.width,
-                                        maxHeight:
-                                            MediaQuery.of(context).size.height),
-                                  ),
-                                },
-                                buttonColor: AppColors.parentBgColor,
-                                borderRadius: 10,
-                              );
-                            },
-                          ),
-                        ],
-                      ),
                       20.height,
                       Expanded(
                         child: RefreshIndicator.adaptive(
@@ -131,7 +106,7 @@ class CertificateScreen extends StatelessWidget {
                                                 MainAxisAlignment.spaceBetween,
                                             children: [
                                               Text(
-                                                'Certificate Request',
+                                                certificate.certificate?.name.toString()??'Certificate Request',
                                                 style: AppTextStyle
                                                     .smallNormalText
                                                     .copyWith(
@@ -165,7 +140,7 @@ class CertificateScreen extends StatelessWidget {
                                               Expanded(
                                                 child: Text(
                                                   DateTimeConversion.formatDate(
-                                                      certificate.requestDate),
+                                                      certificate.requestedOn),
                                                   style: AppTextStyle
                                                       .smallNormalText
                                                       .copyWith(
@@ -207,7 +182,7 @@ class CertificateScreen extends StatelessWidget {
                                             ],
                                           ),
                                           // Show approved by info if available
-                                          if (certificate.approvedBy != null)
+                                          if (certificate.actionTakenBy != null)
                                             Padding(
                                               padding: const EdgeInsets.only(
                                                   top: 4.0),
@@ -224,8 +199,8 @@ class CertificateScreen extends StatelessWidget {
                                                   ),
                                                   Expanded(
                                                     child: Text(
-                                                      (certificate.approvedBy
-                                                              ?.join(', ') ??
+                                                      (certificate.actionTakenBy
+                                                              ?.role.toString() ??
                                                           ''),
                                                       style: AppTextStyle
                                                           .smallNormalText
@@ -300,6 +275,31 @@ class CertificateScreen extends StatelessWidget {
               children: [
                 UserHeaderWidget(
                   scaffoldKey: scaffoldKey,
+                ),
+                40.height,
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.end,
+                  children: [
+                    GetBuilder<CertificatesController>(
+                      id: controller.requestButtonKey,
+                      builder: (_) {
+                        return PrimaryElevatedButton(
+                          label: "Request",
+                          onPressed: () => {
+                            CommonBottomSheet.show(
+                              body: const BottomsheetWidget(),
+                              constraints: BoxConstraints(
+                                  maxWidth: MediaQuery.of(context).size.width,
+                                  maxHeight:
+                                      MediaQuery.of(context).size.height),
+                            ),
+                          },
+                          buttonColor: AppColors.backgroundColor,
+                          borderRadius: 10,
+                        );
+                      },
+                    ),
+                  ],
                 ),
               ],
             ),

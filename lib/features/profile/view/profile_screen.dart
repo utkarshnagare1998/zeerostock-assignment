@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:get/get.dart';
+import 'package:get_storage/get_storage.dart';
+import 'package:office_book_app/features/profile/repo/profile_repo.dart';
 import 'package:office_book_app/utils/date_conversion.dart';
 import 'package:office_book_app/utils/extension/sized_box_extension.dart';
 import 'package:office_book_app/utils/widgets/background_profile_widget.dart';
@@ -19,9 +21,13 @@ class ProfileScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final ProfileController profileController = Get.find<ProfileController>();
+    final ProfileRepo service = ProfileRepo();
+    String userId = GetStorage().read(LocalStorageKeyStrings.loggedInUserId);
+    String clientId = GetStorage().read(LocalStorageKeyStrings.clientId);
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
       profileController.getAllProfileUserData();
+      service.getAdmissionUserData(clientId: clientId, userId: userId);
     });
 
     return GetBuilder<ProfileController>(
@@ -133,7 +139,7 @@ class ProfileScreen extends StatelessWidget {
                                             profileData
                                                 .officialInformation!.isNotEmpty
                                         ? profileData.officialInformation![0]
-                                                .searchManager ??
+                                                .department ??
                                             'N/A'
                                         : 'N/A',
                                 joiningDatevalue:
@@ -144,8 +150,7 @@ class ProfileScreen extends StatelessWidget {
                                                 (profileData.customFields
                                                         as List)
                                                     .isNotEmpty
-                                            ? ( 
-                                                "N/A")
+                                            ? ("N/A")
                                             : "N/A"),
                                 empIdvalue:
                                     profileData.officialInformation != null &&
