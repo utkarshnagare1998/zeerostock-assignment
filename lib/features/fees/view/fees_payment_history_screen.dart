@@ -1,6 +1,7 @@
 // fees_payment_history_screen.dart
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:get_storage/get_storage.dart';
 import '../../../utils/constants/app_colors.dart';
 import '../../../utils/constants/app_images.dart';
 import '../../../utils/constants/local_storage_key_strings.dart';
@@ -43,15 +44,18 @@ class FeesPaymentHistoryScreen extends StatelessWidget {
                   children: [
                     Row(
                       children: [
-                         IconButton(
-          icon: const Icon(Icons.arrow_back_ios, color: Colors.white),
-          onPressed: () {
-            if (LocalStorageKeyStrings.appNavKey.currentContext?.canPop() ??
-                false) {
-              LocalStorageKeyStrings.appNavKey.currentContext?.pop();
-            } 
-          },
-        ),
+                        IconButton(
+                          icon: const Icon(Icons.arrow_back_ios,
+                              color: Colors.white),
+                          onPressed: () {
+                            if (LocalStorageKeyStrings.appNavKey.currentContext
+                                    ?.canPop() ??
+                                false) {
+                              LocalStorageKeyStrings.appNavKey.currentContext
+                                  ?.pop();
+                            }
+                          },
+                        ),
                         Text(
                           "Payment History",
                           style: AppTextStyle.mediumHeader.copyWith(
@@ -96,6 +100,7 @@ class FeesPaymentHistoryScreen extends StatelessWidget {
       ),
     );
   }
+
   // Payment list with history items
   Widget _buildPaymentList(FeesPaymentHistoryController controller) {
     return GetBuilder<FeesPaymentHistoryController>(
@@ -149,194 +154,94 @@ class FeesPaymentHistoryScreen extends StatelessWidget {
   }
 
 // Modified _buildPaymentItem method for FeesPaymentHistoryScreen
-Widget _buildPaymentItem(FeesPaymentHistoryController controller, PaymentHistory payment) {
-  final bool isPaid = payment.status?.toLowerCase() == "paid";
-  
-  return Container(
-    margin: const EdgeInsets.only(bottom: 10),
-    decoration: BoxDecoration(
-      color: AppColors.cardBackgroundColor,
-      borderRadius: BorderRadius.circular(8),
-    ),
-    child: Padding(
-      padding: const EdgeInsets.all(16),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Expanded(
-                child: Text(
-                  controller.formatDate(payment.date ?? payment.createdAt),
-                  style: AppTextStyle.mediumNormalText.copyWith(
-                    fontWeight: FontWeight.w600,
-                    color: AppColors.white,
-                  ),
-                ),
-              ),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                decoration: BoxDecoration(
-                  color: controller.getStatusColor(payment.status).withOpacity(0.1),
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: Text(
-                  payment.status?.toUpperCase() ?? "PENDING",
-                  style: TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w500,
-                    color: controller.getStatusColor(payment.status),
-                  ),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 12),
-          Row(
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      "Amount",
-                      style: AppTextStyle.smallNormalText.copyWith(
-                        color: AppColors.white.withOpacity(0.7),
-                      ),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      controller.formatCurrency(payment.otherAmount),
-                      style: AppTextStyle.mediumNormalText.copyWith(
-                        fontWeight: FontWeight.w600,
-                        color: isPaid
-                            ? AppColors.parentBgColor
-                            : AppColors.white,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      "Mode",
-                      style: AppTextStyle.smallNormalText.copyWith(
-                        color: AppColors.white.withOpacity(0.7),
-                      ),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      controller.getPaymentModeFormatted(payment.modeOfPayment),
-                      style: AppTextStyle.mediumNormalText.copyWith(
-                        fontWeight: FontWeight.w500,
-                        color: AppColors.white,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      "Received By",
-                      style: AppTextStyle.smallNormalText.copyWith(
-                        color: AppColors.white.withOpacity(0.7),
-                      ),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      payment.received ?? "-",
-                      style: AppTextStyle.mediumNormalText.copyWith(
-                        fontWeight: FontWeight.w500,
-                        color: AppColors.white,
-                      ),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-          if (payment.remarks != null && payment.remarks!.isNotEmpty)
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+  Widget _buildPaymentItem(
+      FeesPaymentHistoryController controller, PaymentHistory payment) {
+    final bool isPaid = payment.status?.toLowerCase() == "paid";
+
+    return Container(
+      margin: const EdgeInsets.only(bottom: 10),
+      decoration: BoxDecoration(
+        color: AppColors.cardBackgroundColor,
+        borderRadius: BorderRadius.circular(8),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                const SizedBox(height: 12),
-                Text(
-                  "Remarks",
-                  style: AppTextStyle.smallNormalText.copyWith(
-                    color: AppColors.white.withOpacity(0.7),
+                Expanded(
+                  child: Text(
+                    controller.formatDate(payment.date ?? payment.createdAt),
+                    style: AppTextStyle.mediumNormalText.copyWith(
+                      fontWeight: FontWeight.w600,
+                      color: AppColors.white,
+                    ),
                   ),
                 ),
-                const SizedBox(height: 4),
-                Text(
-                  payment.remarks!,
-                  style: AppTextStyle.mediumNormalText.copyWith(
-                    fontWeight: FontWeight.w400,
-                    color: AppColors.white,
+                Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                  decoration: BoxDecoration(
+                    color: controller
+                        .getStatusColor(payment.status)
+                        .withOpacity(0.1),
+                    borderRadius: BorderRadius.circular(12),
                   ),
-                  maxLines: 3,
-                  overflow: TextOverflow.ellipsis,
+                  child: Text(
+                    payment.status?.toUpperCase() ?? "PENDING",
+                    style: TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w500,
+                      color: controller.getStatusColor(payment.status),
+                    ),
+                  ),
                 ),
               ],
             ),
-          if (isPaid && payment.id != null)
-            Padding(
-              padding: const EdgeInsets.only(top: 16),
-              child: Obx(() => InkWell(
-                onTap: controller.isPaymentDownloading(payment.id!) 
-                    ? null
-                    : () => controller.downloadReceipt(
-                        admissionId: "7c0d43c3-fbda-42b1-8f2f-2821d831929f",
-                        clientId: "22434bf4-4e71-4f4d-bdb3-6f0afda10876",
-                        paymentId: payment.id!,
-                      ),
-                child: Container(
-                  padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 12),
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      colors: [
-                        controller.isPaymentDownloading(payment.id!) 
-                            ? AppColors.parentBgColor.withOpacity(0.7) 
-                            : AppColors.parentBgColor,
-                        controller.isPaymentDownloading(payment.id!)
-                            ? AppColors.parentBgColor.withOpacity(0.7)
-                            : AppColors.parentBgColor,
-                      ],
-                    ),
-                    borderRadius: BorderRadius.circular(6),
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
+            const SizedBox(height: 12),
+            Row(
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      controller.isPaymentDownloading(payment.id!)
-                          ? const SizedBox(
-                              width: 16,
-                              height: 16,
-                              child: CircularProgressIndicator(
-                                color: AppColors.white,
-                                strokeWidth: 2,
-                              ),
-                            )
-                          : const Icon(
-                              Icons.download,
-                              color: AppColors.white,
-                              size: 16,
-                            ),
-                      const SizedBox(width: 6),
                       Text(
-                        controller.isPaymentDownloading(payment.id!)
-                            ? "Downloading..."
-                            : "Download Receipt",
+                        "Amount",
+                        style: AppTextStyle.smallNormalText.copyWith(
+                          color: AppColors.white.withOpacity(0.7),
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        controller.formatCurrency(payment.otherAmount),
                         style: AppTextStyle.mediumNormalText.copyWith(
-                          fontSize: 14,
+                          fontWeight: FontWeight.w600,
+                          color: isPaid
+                              ? AppColors.parentBgColor
+                              : AppColors.white,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        "Mode",
+                        style: AppTextStyle.smallNormalText.copyWith(
+                          color: AppColors.white.withOpacity(0.7),
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        controller
+                            .getPaymentModeFormatted(payment.modeOfPayment),
+                        style: AppTextStyle.mediumNormalText.copyWith(
                           fontWeight: FontWeight.w500,
                           color: AppColors.white,
                         ),
@@ -344,12 +249,119 @@ Widget _buildPaymentItem(FeesPaymentHistoryController controller, PaymentHistory
                     ],
                   ),
                 ),
-              )),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        "Received By",
+                        style: AppTextStyle.smallNormalText.copyWith(
+                          color: AppColors.white.withOpacity(0.7),
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        payment.received ?? "-",
+                        style: AppTextStyle.mediumNormalText.copyWith(
+                          fontWeight: FontWeight.w500,
+                          color: AppColors.white,
+                        ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ],
+                  ),
+                ),
+              ],
             ),
-        ],
+            if (payment.remarks != null && payment.remarks!.isNotEmpty)
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const SizedBox(height: 12),
+                  Text(
+                    "Remarks",
+                    style: AppTextStyle.smallNormalText.copyWith(
+                      color: AppColors.white.withOpacity(0.7),
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    payment.remarks!,
+                    style: AppTextStyle.mediumNormalText.copyWith(
+                      fontWeight: FontWeight.w400,
+                      color: AppColors.white,
+                    ),
+                    maxLines: 3,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ],
+              ),
+            if (isPaid && payment.id != null)
+              Padding(
+                padding: const EdgeInsets.only(top: 16),
+                child: Obx(() => InkWell(
+                      onTap: controller.isPaymentDownloading(payment.id!)
+                          ? null
+                          : () => controller.downloadReceipt(
+                                admissionId: GetStorage()
+                                    .read(LocalStorageKeyStrings.admissionId),
+                                clientId: GetStorage()
+                                    .read(LocalStorageKeyStrings.clientId),
+                                paymentId: payment.id!,
+                              ),
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                            vertical: 8, horizontal: 12),
+                        decoration: BoxDecoration(
+                          gradient: LinearGradient(
+                            colors: [
+                              controller.isPaymentDownloading(payment.id!)
+                                  ? AppColors.parentBgColor.withOpacity(0.7)
+                                  : AppColors.parentBgColor,
+                              controller.isPaymentDownloading(payment.id!)
+                                  ? AppColors.parentBgColor.withOpacity(0.7)
+                                  : AppColors.parentBgColor,
+                            ],
+                          ),
+                          borderRadius: BorderRadius.circular(6),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            controller.isPaymentDownloading(payment.id!)
+                                ? const SizedBox(
+                                    width: 16,
+                                    height: 16,
+                                    child: CircularProgressIndicator(
+                                      color: AppColors.white,
+                                      strokeWidth: 2,
+                                    ),
+                                  )
+                                : const Icon(
+                                    Icons.download,
+                                    color: AppColors.white,
+                                    size: 16,
+                                  ),
+                            const SizedBox(width: 6),
+                            Text(
+                              controller.isPaymentDownloading(payment.id!)
+                                  ? "Downloading..."
+                                  : "Download Receipt",
+                              style: AppTextStyle.mediumNormalText.copyWith(
+                                fontSize: 14,
+                                fontWeight: FontWeight.w500,
+                                color: AppColors.white,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    )),
+              ),
+          ],
+        ),
       ),
-    ),
-  );
-}
-  
+    );
+  }
 }

@@ -45,7 +45,7 @@ class FeesPaymentHistoryController extends GetxController {
       String? userId =
           GetStorage().read(LocalStorageKeyStrings.loggedInUserId.toString());
 
-      Map<String, dynamic> data = {"client_id": clientId,"user_id":userId};
+      Map<String, dynamic> data = {"client_id": clientId, "user_id": userId};
 
       // Apply filters if selected
       if (selectedStatusFilter.value != "All") {
@@ -160,30 +160,37 @@ class FeesPaymentHistoryController extends GetxController {
     return downloadingPaymentId.value == paymentId;
   }
 
-Future<bool> downloadReceipt({
-  required String paymentId,
-  required String clientId,
-  required String admissionId,
-}) async {
-  final formatter = DateFormat('dd-MM-yyyy_HHmmss');
-  final formattedDate = formatter.format(DateTime.now());
-  final filename = 'payment_receipt_$formattedDate.pdf';
-  final url =
-      'https://${EndPoint.appBaseUrl}/auth/api/pdf-templates/generate';
+  Future<bool> downloadReceipt({
+    required String paymentId,
+    required String clientId,
+    required String admissionId,
+  }) async {
+    // Check for empty fields
+    if (paymentId.isEmpty || clientId.isEmpty || admissionId.isEmpty) {
+      ToastServices.error(
+        'Download Failed',
+        'Missing required information. Please check payment, client, and admission details.',
+      );
+      return false;
+    }
+    final formatter = DateFormat('dd-MM-yyyy_HHmmss');
+    final formattedDate = formatter.format(DateTime.now());
+    final filename = 'payment_receipt_$formattedDate.pdf';
+    final url =
+        'https://${EndPoint.appBaseUrl}/auth/api/pdf-templates/generate';
 
-  final queryParams = {
-    'template_type': 'receipt',
-    'client_id': clientId,
-    'admission_id': admissionId,
-    'payment_id': paymentId,
-  };
+    final queryParams = {
+      'template_type': 'receipt',
+      'client_id': clientId,
+      'admission_id': admissionId,
+      'payment_id': paymentId,
+    };
 
-  ToastServices.success('Download Started', 'Downloading receipt...');
-  return await downloadFileWithFallback(
-    url: url,
-    filename: filename,
-    queryParams: queryParams,
-  );
-}
-
+    ToastServices.success('Download Started', 'Downloading receipt...');
+    return await downloadFileWithFallback(
+      url: url,
+      filename: filename,
+      queryParams: queryParams,
+    );
+  }
 }

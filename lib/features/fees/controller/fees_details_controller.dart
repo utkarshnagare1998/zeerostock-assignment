@@ -83,7 +83,7 @@ class FeesDetailsController extends GetxController {
   void onInit() {
     super.onInit();
     fetchFeesDetails();
-        getPaymentProviders();
+    getPaymentProviders();
     // getFeesDetailsComponnents();
     fetchAcademicSessions();
   }
@@ -106,70 +106,75 @@ class FeesDetailsController extends GetxController {
     }
   }
 
-Future<void> payInstallment(
-  String installmentId,
-  String feesDetailsId,
-  String admissionId,
-  String templeteId,
-  String clientId,
-  String academicSessionId,
-  String userId,
-  int amount,
-  String providerId,
-  String providerName,
-) async {
-  String dateTime = DateTime.now().toIso8601String();
+  Future<void> payInstallment(
+    String installmentId,
+    String feesDetailsId,
+    String admissionId,
+    String templeteId,
+    String clientId,
+    String academicSessionId,
+    String userId,
+    int amount,
+    String providerId,
+    String providerName,
+  ) async {
+    String dateTime = DateTime.now().toIso8601String();
 
-  final String returnUrl = Platform.isIOS
-      ? "schoolbook://payment-return?templateId=${Uri.encodeComponent(installmentId)}&admissionId=${Uri.encodeComponent(admissionId)}"
-      : "https://schoolbook.com://payment-return?templateId=${Uri.encodeComponent(installmentId)}&admissionId=${Uri.encodeComponent(admissionId)}";
+    final String returnUrl = Platform.isIOS
+        ? "schoolbook://payment-return?templateId=${Uri.encodeComponent(installmentId)}&admissionId=${Uri.encodeComponent(admissionId)}"
+        : "https://schoolbook.com://payment-return?templateId=${Uri.encodeComponent(installmentId)}&admissionId=${Uri.encodeComponent(admissionId)}";
 
-  final Map<String, dynamic> data = {
-    "fees_details_id": feesDetailsId,
-    "user_id": userId,
-    "addmission_id": admissionId,
-    "installment_id": installmentId,
-    "academic_session_id": academicSessionId,
-    "client_id": clientId,
-    "other_amount": amount,
-    "remarks": " ",
-    "date": dateTime,
-    "gateway": providerName,
-    "provider_id": providerId,
-    "return_url": returnUrl,
-  };
+    final Map<String, dynamic> data = {
+      "fees_details_id": feesDetailsId,
+      "user_id": userId,
+      "addmission_id": admissionId,
+      "installment_id": installmentId,
+      "academic_session_id": academicSessionId,
+      "client_id": clientId,
+      "other_amount": amount,
+      "remarks": " ",
+      "date": dateTime,
+      "gateway": providerName,
+      "provider_id": providerId,
+      "return_url": returnUrl,
+    };
 
-  // Check if data is empty
-  if (data.values.any((value) => value == null || value.toString().isEmpty || (value is int && value == 0))) {
-    ToastServices.error("Payment", "Please fill in all required payment details.");
-    return;
-  }
+    // Check if data is empty
+    if (data.values.any((value) =>
+        value == null ||
+        value.toString().isEmpty ||
+        (value is int && value == 0))) {
+      ToastServices.error(
+          "Payment", "Please fill in all required payment details.");
+      return;
+    }
 
-  LoggerService.log(data);
+    LoggerService.log(data);
 
-  try {
-    final result = await feesRepo.initialPayment(data: data);
+    try {
+      final result = await feesRepo.initialPayment(data: data);
 
-    if (result is Map<String, dynamic> && result['success'] == true) {
-      final paymentUrl = result['payment_url'];
+      if (result is Map<String, dynamic> && result['success'] == true) {
+        final paymentUrl = result['payment_url'];
 
-      if (paymentUrl != null && paymentUrl is String) {
-        await launchWebUrl(paymentUrl);
-        LocalStorageKeyStrings.appNavKey.currentContext!.pop();
-        ToastServices.success("Payment", "Payment initiated for installment");
+        if (paymentUrl != null && paymentUrl is String) {
+          await launchWebUrl(paymentUrl);
+          LocalStorageKeyStrings.appNavKey.currentContext!.pop();
+          ToastServices.success("Payment", "Payment initiated for installment");
+        } else {
+          LocalStorageKeyStrings.appNavKey.currentContext!.pop();
+          ToastServices.error("Payment", "Invalid payment URL");
+        }
       } else {
         LocalStorageKeyStrings.appNavKey.currentContext!.pop();
-        ToastServices.error("Payment", "Invalid payment URL");
+        ToastServices.error(
+            "Payment", result['message'] ?? "Failed to initiate payment");
       }
-    } else {
+    } catch (e) {
       LocalStorageKeyStrings.appNavKey.currentContext!.pop();
-      ToastServices.error("Payment", result['message'] ?? "Failed to initiate payment");
+      ToastServices.error("Payment", "Error: ${e.toString()}");
     }
-  } catch (e) {
-    LocalStorageKeyStrings.appNavKey.currentContext!.pop();
-    ToastServices.error("Payment", "Error: ${e.toString()}");
   }
-}
 
   // Fetch fees details from API
   void fetchFeesDetails() async {
@@ -205,6 +210,18 @@ Future<void> payInstallment(
           GetStorage().read(LocalStorageKeyStrings.clientId.toString());
       String? admissionId =
           GetStorage().read(LocalStorageKeyStrings.admissionId.toString());
+
+      // Validate required values
+      if (clientId == null ||
+          clientId.isEmpty ||
+          admissionId == null ||
+          admissionId.isEmpty) {
+        ToastServices.error(
+          "Missing Data",
+          "Client ID or Admission ID is missing. Cannot fetch fee details.",
+        );
+        return null;
+      }
       Map<String, dynamic> data = {
         "client_id": clientId,
         "addmission_id": admissionId
@@ -448,8 +465,9 @@ Future<void> payInstallment(
       fetchFeesDetails();
     }
   }
- final String paymentProvidersKey="paymentProviderKeyWidget";
-   bool isLoadingPaymentProviders = false;
+
+  final String paymentProvidersKey = "paymentProviderKeyWidget";
+  bool isLoadingPaymentProviders = false;
   PaymentProviderGatewayResponse? _paymentProviderResponse;
   List<Datum> get paymentProviders => _paymentProviderResponse?.data ?? [];
   Datum? selectedPaymentProvider;
@@ -457,12 +475,11 @@ Future<void> payInstallment(
   Future<void> getPaymentProviders() async {
     try {
       isLoadingPaymentProviders = true;
-       _paymentProviderResponse = null;   
-        selectedPaymentProvider = null;
+      _paymentProviderResponse = null;
+      selectedPaymentProvider = null;
 
       update([paymentProvidersKey]);
-      _paymentProviderResponse =
-          await feesRepo.GetPaymentProviderGateway();
+      _paymentProviderResponse = await feesRepo.GetPaymentProviderGateway();
       isLoadingPaymentProviders = false;
       update([]);
     } catch (e) {
@@ -479,7 +496,6 @@ Future<void> payInstallment(
     selectedPaymentProvider = provider;
     update([paymentProvidersKey]);
   }
-
 }
 
 // Class to represent a fee component
