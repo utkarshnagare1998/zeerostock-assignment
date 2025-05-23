@@ -1,7 +1,4 @@
-import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
-
-import 'logger_service.dart';
 
 class DateTimeConversion {
   DateTimeConversion._internal();
@@ -23,30 +20,6 @@ class DateTimeConversion {
     }
   }
 
-  /// Formats [timestamp] to time in 'hh:mm a' (e.g., 03:24 AM).
-  static String formatTimeFromString(String? timestamp) {
-    if (timestamp == null || timestamp.isEmpty) return "N/A";
-    try {
-      final dateTime = DateTime.parse(timestamp);
-      return DateFormat('hh:mm a').format(dateTime);
-    } catch (_) {
-      return "N/A";
-    }
-  }
-
-  /// Converts a dynamic [time] (String/DateTime) to local time in 'h:mm a'.
-  static String formatDisplayTime(dynamic time) {
-    if (time == null) return "N/A";
-    try {
-      final dateTime = time is DateTime
-          ? time.toLocal()
-          : DateTime.parse(time.toString()).toLocal();
-      return DateFormat('h:mm a').format(dateTime);
-    } catch (e) {
-      LoggerService.log("Time formatting error: $e");
-      return "N/A";
-    }
-  }
 
   /// Formats ISO string to local time in 'h:mm a'.
   static String formatIsoTime(String? isoTime) {

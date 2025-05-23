@@ -24,6 +24,13 @@ class CertificatesController extends GetxController {
       'getCertificateRequestWidgetKey';
   final String paymentProvidersKey = 'paymentProvidersKey';
 
+  static CertificatesController to() {
+    if (!Get.isRegistered<CertificatesController>()) {
+      Get.lazyPut<CertificatesController>(() => CertificatesController());
+    }
+    return Get.find<CertificatesController>();
+  }
+
   // Loading states
   bool isLoading = true;
   bool requestCertificateLoading = true;
@@ -213,7 +220,7 @@ class CertificatesController extends GetxController {
       if (isPaidCertificate) {
         final String returnUrl = Platform.isIOS
             ? "schoolbook://certificates/certificates/request?certificateId=${selectedCertificate!.id}"
-            : "https://schoolbook/certificates/certificates/request?certificateId=${selectedCertificate!.id}";
+            : "https://schoolbook.com://certificates/certificates/request?certificateId=${selectedCertificate!.id}";
 
         // Handle payment for the selected certificate
         Map<String, dynamic> paymentData = {

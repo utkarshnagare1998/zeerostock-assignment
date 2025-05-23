@@ -3,6 +3,7 @@ import 'dart:developer';
 import '../../../utils/dependency_locator.dart';
 import '../../../utils/networks/end_point.dart';
 import '../../../utils/networks/network_service.dart';
+import '../../certificates/model/payment_provider_model.dart';
 import '../model/admission_seation_model.dart';
 import '../model/fees_details_model.dart';
 import '../model/fees_details_reponse_components_model.dart';
@@ -98,4 +99,21 @@ Future<AcademicSessionData?> getAcademicSessions({
     return null;
   }
 }
+
+  Future<PaymentProviderGatewayResponse?> GetPaymentProviderGateway(
+      ) async {
+    try {
+      PaymentProviderGatewayResponse? providerGatewayResponse;
+      final response = await _service.getRequest(
+        EndPoint.paymentProviderGatewayUrl,
+      );
+      providerGatewayResponse =
+          PaymentProviderGatewayResponse.fromJson(response);
+      return providerGatewayResponse;
+    } catch (e) {
+      return null;
+    }
+  }
+
+
 }

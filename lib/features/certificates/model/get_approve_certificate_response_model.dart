@@ -2,7 +2,7 @@
 class GetApproveCertificateResponse {
     bool? success;
     String? message;
-    List<Certificate>? certificates;
+    List<CertificateElement>? certificates;
     int? totalCertificates;
     int? totalPages;
     int? currentPage;
@@ -19,7 +19,7 @@ class GetApproveCertificateResponse {
     factory GetApproveCertificateResponse.fromJson(Map<String, dynamic> json) => GetApproveCertificateResponse(
         success: json["success"],
         message: json["message"],
-        certificates: json["certificates"] == null ? [] : List<Certificate>.from(json["certificates"]!.map((x) => Certificate.fromJson(x))),
+        certificates: json["certificates"] == null ? [] : List<CertificateElement>.from(json["certificates"]!.map((x) => CertificateElement.fromJson(x))),
         totalCertificates: json["totalCertificates"],
         totalPages: json["totalPages"],
         currentPage: json["currentPage"],
@@ -35,14 +35,12 @@ class GetApproveCertificateResponse {
     };
 }
 
-class Certificate {
+class CertificateElement {
     String? id;
-    List<String>? certificates;
-    DateTime? requestDate;
-    String? requestFrom;
-    bool? approved;
-    bool? rejected;
-    List<String>? approvedBy;
+    CertificateCertificate? certificate;
+    DateTime? requestedOn;
+    String? requestedBy;
+    ActionTakenBy? actionTakenBy;
     String? status;
     String? clientId;
     String? createdBy;
@@ -50,14 +48,12 @@ class Certificate {
     DateTime? updatedAt;
     String? certificateId;
 
-    Certificate({
+    CertificateElement({
         this.id,
-        this.certificates,
-        this.requestDate,
-        this.requestFrom,
-        this.approved,
-        this.rejected,
-        this.approvedBy,
+        this.certificate,
+        this.requestedOn,
+        this.requestedBy,
+        this.actionTakenBy,
         this.status,
         this.clientId,
         this.createdBy,
@@ -66,14 +62,12 @@ class Certificate {
         this.certificateId,
     });
 
-    factory Certificate.fromJson(Map<String, dynamic> json) => Certificate(
+    factory CertificateElement.fromJson(Map<String, dynamic> json) => CertificateElement(
         id: json["id"],
-        certificates: json["certificates"] == null ? [] : List<String>.from(json["certificates"]!.map((x) => x)),
-        requestDate: json["request_date"] == null ? null : DateTime.parse(json["request_date"]),
-        requestFrom: json["request_from"],
-        approved: json["approved"],
-        rejected: json["rejected"],
-        approvedBy: json["approved_by"] == null ? [] : List<String>.from(json["approved_by"]!.map((x) => x)),
+        certificate: json["certificate"] == null ? null : CertificateCertificate.fromJson(json["certificate"]),
+        requestedOn: json["requested_on"] == null ? null : DateTime.parse(json["requested_on"]),
+        requestedBy: json["requested_by"],
+        actionTakenBy: json["action_taken_by"] == null ? null : ActionTakenBy.fromJson(json["action_taken_by"]),
         status: json["status"],
         clientId: json["client_id"],
         createdBy: json["created_by"],
@@ -84,17 +78,55 @@ class Certificate {
 
     Map<String, dynamic> toJson() => {
         "id": id,
-        "certificates": certificates == null ? [] : List<dynamic>.from(certificates!.map((x) => x)),
-        "request_date": requestDate?.toIso8601String(),
-        "request_from": requestFrom,
-        "approved": approved,
-        "rejected": rejected,
-        "approved_by": approvedBy == null ? [] : List<dynamic>.from(approvedBy!.map((x) => x)),
+        "certificate": certificate?.toJson(),
+        "requested_on": requestedOn?.toIso8601String(),
+        "requested_by": requestedBy,
+        "action_taken_by": actionTakenBy?.toJson(),
         "status": status,
         "client_id": clientId,
         "created_by": createdBy,
         "created_at": createdAt?.toIso8601String(),
         "updated_at": updatedAt?.toIso8601String(),
         "certificate_id": certificateId,
+    };
+}
+
+class ActionTakenBy {
+    String? role;
+    String? username;
+
+    ActionTakenBy({
+        this.role,
+        this.username,
+    });
+
+    factory ActionTakenBy.fromJson(Map<String, dynamic> json) => ActionTakenBy(
+        role: json["role"],
+        username: json["username"],
+    );
+
+    Map<String, dynamic> toJson() => {
+        "role": role,
+        "username": username,
+    };
+}
+
+class CertificateCertificate {
+    String? id;
+    String? name;
+
+    CertificateCertificate({
+        this.id,
+        this.name,
+    });
+
+    factory CertificateCertificate.fromJson(Map<String, dynamic> json) => CertificateCertificate(
+        id: json["id"],
+        name: json["name"],
+    );
+
+    Map<String, dynamic> toJson() => {
+        "id": id,
+        "name": name,
     };
 }
