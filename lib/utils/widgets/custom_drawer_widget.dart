@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:get_storage/get_storage.dart';
 import 'package:go_router/go_router.dart';
 import 'package:office_book_app/features/bottom_nav_bar/bottom_nav_bar_controller.dart';
 
@@ -15,8 +16,10 @@ class CustomDrawer extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final BottomNavBarController controller = Get.find<BottomNavBarController>();
-    
+    final BottomNavBarController controller =
+        Get.find<BottomNavBarController>();
+    String? role = GetStorage().read(LocalStorageKeyStrings.roleName);
+
     return Drawer(
       width: MediaQuery.of(context).size.width * 0.7,
       shape: const RoundedRectangleBorder(),
@@ -28,29 +31,29 @@ class CustomDrawer extends StatelessWidget {
           children: [
             // Drawer header
             _buildDrawerHeader(context),
-            
+
             const Divider(color: AppColors.white, thickness: 1),
-            
+
             // Conditional menu items based on module permissions
             GetBuilder<BottomNavBarController>(
               id: controller.bottomBarWidgetKey,
               builder: (logic) {
                 if (logic.isLoading) {
-                  return const Center(child: CircularProgressIndicator(color: Colors.white));
+                  return const Center(
+                      child: CircularProgressIndicator(color: Colors.white));
                 }
-                
+
                 return Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    // Scanner item - only show if MY HRMS module exists
-                    if (_hasModule(logic, 'My HRMS'))
+                    if ((role == "Admin" || role == "Super Admin") &&
+                        _hasModule(logic, 'My HRMS'))
                       _drawerItem(
-                        title: "Scanner", 
+                        title: "Scanner",
                         onTap: () {
                           _navigateAndPop(context, AppRouter.scannerScreen);
                         },
-                      ),  
-
+                      ),
                     // Profile - always show
                     _drawerItem(
                       title: "Profile",
@@ -58,7 +61,7 @@ class CustomDrawer extends StatelessWidget {
                         _navigateAndPop(context, AppRouter.profileScreen);
                       },
                     ),
-                    
+
                     // Leave Application - only show if MY HRMS module exists
                     if (_hasModule(logic, 'My HRMS'))
                       _drawerItem(
@@ -67,16 +70,17 @@ class CustomDrawer extends StatelessWidget {
                           _navigateAndPop(context, AppRouter.leaveRequest);
                         },
                       ),
-                    
+
                     // Regularization - only show if MY HRMS module exists
                     if (_hasModule(logic, 'My HRMS'))
                       _drawerItem(
                         title: "Regularization",
                         onTap: () {
-                          _navigateAndPop(context, AppRouter.regularizationRequestScreen);
+                          _navigateAndPop(
+                              context, AppRouter.regularizationRequestScreen);
                         },
                       ),
-                    
+
                     // Visitor - only show if VISITOR module exists
                     if (_hasModule(logic, 'VISITOR'))
                       _drawerItem(
@@ -119,9 +123,9 @@ class CustomDrawer extends StatelessWidget {
 
   // Helper method to check if a module exists
   bool _hasModule(BottomNavBarController controller, String moduleName) {
-    return controller.getUserModelResponse?.modules?.any(
-      (module) => module.name?.toLowerCase() == moduleName.toLowerCase()
-    ) ?? false;
+    return controller.getUserModelResponse?.modules?.any((module) =>
+            module.name?.toLowerCase() == moduleName.toLowerCase()) ??
+        false;
   }
 
   // Helper method to navigate and pop the drawer
@@ -131,11 +135,8 @@ class CustomDrawer extends StatelessWidget {
   }
 
   // Helper Widget for Drawer Items
-  Widget _drawerItem({
-    required String title, 
-    required VoidCallback onTap, 
-    Color? textColor
-  }) {
+  Widget _drawerItem(
+      {required String title, required VoidCallback onTap, Color? textColor}) {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 10),
       child: InkWell(

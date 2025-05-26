@@ -219,8 +219,8 @@ class CertificatesController extends GetxController {
 
       if (isPaidCertificate) {
         final String returnUrl = Platform.isIOS
-            ? "schoolbook://certificates/certificates/request?certificateId=${selectedCertificate!.id}"
-            : "https://schoolbook.com://certificates/certificates/request?certificateId=${selectedCertificate!.id}";
+            ? "https://schoolbook.com/certificates/certificates/request?certificateId=${selectedCertificate!.id}"
+            : "https://schoolbook.com/certificates/certificates/request?certificateId=${selectedCertificate!.id}";
 
         // Handle payment for the selected certificate
         Map<String, dynamic> paymentData = {

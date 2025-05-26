@@ -155,7 +155,7 @@ Widget _inOutButtons() {
       Expanded(
         child: Obx(() {
           return PrimaryElevatedButton(
-            buttonColor: mode.value == 'in_time' ? AppColors.bottomBarBackColor : AppColors.parentBgColor, // Active button color
+            buttonColor: mode.value == 'in_time' ? AppColors.bottomBarBackColor : AppColors.parentBgColor.withOpacity(0.2), // Active button color
             label: "In",
             onPressed: mode.value == 'in_time'
                 ? () {
@@ -171,7 +171,7 @@ Widget _inOutButtons() {
       Expanded(
         child: Obx(() {
           return PrimaryElevatedButton(
-            buttonColor: mode.value == 'out_time' ? AppColors.bottomBarBackColor : AppColors.parentBgColor, // Active button color
+            buttonColor: mode.value == 'out_time' ? AppColors.bottomBarBackColor : AppColors.parentBgColor.withOpacity(0.3), // Active button color
             label: "Out",
             onPressed: mode.value == 'out_time'
                 ? () {

@@ -206,7 +206,7 @@ Future<void> sendOtp() async {
       LocalStorageKeyStrings.appNavKey.currentContext?.go(AppRouter.group);
     } catch (e) {
       log("Error verifying OTP: $e");
-      ToastServices.success("Error", "Invalid OTP. Please try again.");
+      ToastServices.error("Error", "Invalid OTP. Please try again.");
     } finally {
       hideLoadingDialog();
     }

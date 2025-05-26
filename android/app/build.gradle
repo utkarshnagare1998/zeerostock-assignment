@@ -143,9 +143,7 @@ android {
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
             if (hasKeystoreFile) {
                 signingConfig signingConfigs.release
-            } else {
-                signingConfig signingConfigs.debug
-            }
+            } 
         }
     }
 }

@@ -4,9 +4,9 @@ class AppStrings {
   static const String authenticateYourselfText =
       "Authenticate yourself with your phone number";
   static const String enterNumberText = "Enter your phone number";
-  static const String enterPasswordText = "Enter Password";
+  static const String enterPasswordText = "Enter OTP";
   static const String enterEmailText = "Enter Email";
-  static const String enterPassText = "Enter Password /Otp";
+  static const String enterPassText = "Enter Password";
   static const String loginScreenText = "Login Screen";
   static const String officeText = "School";
   static const String bookText = "Book";

@@ -10,15 +10,25 @@ class DateTimeConversion {
   static const String _defaultDateFormat = 'yyyy-MM-dd';
 
   /// Formats [dateStr] to 'yyyy-MM-dd'. Returns 'Invalid Date' if parse fails.
-  static String formatDateString(String? dateStr) {
-    if (dateStr == null || dateStr.isEmpty) return 'N/A';
-    try {
-      final date = DateTime.parse(dateStr);
-      return DateFormat(_defaultDateFormat).format(date);
-    } catch (_) {
-      return 'Invalid Date';
+    static String formatDateString(String? dateStr) {
+      if (dateStr == null || dateStr.isEmpty) return 'N/A';
+      try {
+        final date = DateTime.parse(dateStr);
+        return DateFormat(_defaultDateFormat).format(date);
+      } catch (_) {
+        return 'Invalid Date';
+      }
     }
+
+static String formatDateStringProfile(String? dateStr) {
+  if (dateStr == null || dateStr.isEmpty) return 'N/A';
+  try {
+    final date = DateTime.parse(dateStr).toLocal(); // optional: convert to local timezone
+    return DateFormat(_defaultDateFormat).format(date);
+  } catch (_) {
+    return 'Invalid Date';
   }
+}
 
 
   /// Formats ISO string to local time in 'h:mm a'.

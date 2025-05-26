@@ -64,7 +64,7 @@ class LoginScreen extends StatelessWidget {
                             ),
                           ),
                           20.height,
-                          
+
                           // Phone Number Field
                           GetBuilder<LoginController>(
                             id: loginController.phoneValidationKey,
@@ -88,18 +88,18 @@ class LoginScreen extends StatelessWidget {
                                 },
                                 autovalidateMode: controller.autovalidateMode
                                     ? AutovalidateMode.always
-                                    : AutovalidateMode.onUserInteraction, 
+                                    : AutovalidateMode.onUserInteraction,
                                 validator: (value) {
-                                  String pattern =
-                                      r'(^(?:[+0]9)?[0-9]{10,12}$)';
-                                  RegExp regExp = RegExp(pattern);
-                                  if (value == null || value.isEmpty) {
+                                  final pattern = r'^[6-9]\d{9}$';
+                                  final regExp = RegExp(pattern);
+
+                                  if (value == null || value.trim().isEmpty) {
                                     return ValidatorErrorMsg
                                         .phoneNumberRequired;
-                                  } else if (value.length != 10 ||
-                                      !regExp.hasMatch(value)) {
+                                  } else if (!regExp.hasMatch(value.trim())) {
                                     return ValidatorErrorMsg.mobileValidMessage;
                                   }
+
                                   return null;
                                 },
                                 ontap: () {
@@ -112,14 +112,15 @@ class LoginScreen extends StatelessWidget {
                           ),
 
                           40.height,
-                          
+
                           // OTP Field, Timer and Resend Button - Modified section
                           GetBuilder<LoginController>(
                             id: loginController.phoneValidationKey,
                             builder: (controller) {
                               return controller.isPhoneValid
                                   ? Column(
-                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
                                       children: [
                                         // OTP TextField
                                         GetBuilder<LoginController>(
@@ -127,27 +128,39 @@ class LoginScreen extends StatelessWidget {
                                           builder: (controller) {
                                             return CustomTextField(
                                               keyboardType: TextInputType.phone,
-                                              hintText: AppStrings.enterPasswordText,
-                                              controller: controller.passwordTextEditingController,
-                                              focusNode: controller.passwordFocusNode,
+                                              hintText:
+                                                  AppStrings.enterPasswordText,
+                                              controller: controller
+                                                  .passwordTextEditingController,
+                                              focusNode:
+                                                  controller.passwordFocusNode,
                                               isPassword: true,
                                               obscureText: controller.isObscure,
-                                              toggleObscureText: controller.togglePasswordVisibility,
+                                              toggleObscureText: controller
+                                                  .togglePasswordVisibility,
                                               cursorColor: Colors.green,
                                               inputFormatters: [
-                                                LengthLimitingTextInputFormatter(6),
-                                                FilteringTextInputFormatter.digitsOnly
+                                                LengthLimitingTextInputFormatter(
+                                                    6),
+                                                FilteringTextInputFormatter
+                                                    .digitsOnly
                                               ],
-                                              autovalidateMode: controller.autovalidateModeOtp
-                                                  ? AutovalidateMode.always
-                                                  : AutovalidateMode.onUserInteraction,
+                                              autovalidateMode:
+                                                  controller.autovalidateModeOtp
+                                                      ? AutovalidateMode.always
+                                                      : AutovalidateMode
+                                                          .onUserInteraction,
                                               validator: (value) {
                                                 String pattern = r'^\d{6}$';
                                                 RegExp regExp = RegExp(pattern);
-                                                if (value == null || value.isEmpty) {
-                                                  return ValidatorErrorMsg.otpIsRequired;
-                                                } else if (value.length != 6 || !regExp.hasMatch(value)) {
-                                                  return ValidatorErrorMsg.otpValidMessage;
+                                                if (value == null ||
+                                                    value.isEmpty) {
+                                                  return ValidatorErrorMsg
+                                                      .otpIsRequired;
+                                                } else if (value.length != 6 ||
+                                                    !regExp.hasMatch(value)) {
+                                                  return ValidatorErrorMsg
+                                                      .otpValidMessage;
                                                 }
                                                 return null;
                                               },
@@ -160,29 +173,41 @@ class LoginScreen extends StatelessWidget {
                                           id: loginController.otpTimerKey,
                                           builder: (controller) {
                                             return Padding(
-                                              padding: const EdgeInsets.only(top: 8.0),
+                                              padding: const EdgeInsets.only(
+                                                  top: 8.0),
                                               child: Row(
-                                                mainAxisAlignment: MainAxisAlignment.end,
+                                                mainAxisAlignment:
+                                                    MainAxisAlignment.end,
                                                 children: [
-                                                  if (controller.remainingSeconds > 0)
+                                                  if (controller
+                                                          .remainingSeconds >
+                                                      0)
                                                     Text(
                                                       "Resend OTP in ${controller.remainingSeconds}s",
-                                                      style: AppTextStyle.mediumNormalText.copyWith(
-                                                        color: AppColors.textGreyColor,
+                                                      style: AppTextStyle
+                                                          .mediumNormalText
+                                                          .copyWith(
+                                                        color: AppColors
+                                                            .textGreyColor,
                                                         fontSize: 14,
                                                       ),
                                                     )
                                                   else
                                                     TextButton(
-                                                      onPressed: controller.canResendOtp
+                                                      onPressed: controller
+                                                              .canResendOtp
                                                           ? controller.resendOtp
                                                           : null,
                                                       child: Text(
                                                         "Resend OTP",
-                                                        style: AppTextStyle.mediumNormalText.copyWith(
-                                                          color: AppColors.parentBgColor,
+                                                        style: AppTextStyle
+                                                            .mediumNormalText
+                                                            .copyWith(
+                                                          color: AppColors
+                                                              .parentBgColor,
                                                           fontSize: 14,
-                                                          fontWeight: FontWeight.bold,
+                                                          fontWeight:
+                                                              FontWeight.bold,
                                                         ),
                                                       ),
                                                     ),
@@ -224,15 +249,19 @@ class LoginScreen extends StatelessWidget {
                             },
                           ),
                           50.height,
-                           InkWell(
-                            onTap: (){
-                              LocalStorageKeyStrings.appNavKey.currentContext?.push(AppRouter.loginFields);
+                          InkWell(
+                            onTap: () {
+                              LocalStorageKeyStrings.appNavKey.currentContext
+                                  ?.push(AppRouter.loginFields);
                             },
-                             child: Text("Logging in via gmail and password", style: AppTextStyle.mediumNormalText.copyWith(
+                            child: Text(
+                              "Logging in via gmail and password",
+                              style: AppTextStyle.mediumNormalText.copyWith(
                                 color: AppColors.white,
                                 fontSize: 16,
-                              ),),
-                           ),
+                              ),
+                            ),
+                          ),
                         ],
                       ),
                     ),

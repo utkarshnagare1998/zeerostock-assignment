@@ -42,7 +42,7 @@ class CustomAttendanceLogWidget extends StatelessWidget {
       children: [
         Row(
           children: [
-            InkWell(
+            GestureDetector(
                 onTap: dashboardController.toggleAttendanceView,
                 child: SvgPicture.asset(AppImages.coreArrowLeft)),
             10.width,

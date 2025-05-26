@@ -35,7 +35,7 @@ class DashboardController extends GetxController {
     isPunchIn = storage.read(isPunchInKey) ?? false;
     isOnBreak = storage.read(isOnBreakKey) ?? false;
     super.onInit();
-   update([BottomNavBarController().bottomBarWidgetKey]);
+    update([BottomNavBarController().bottomBarWidgetKey]);
     Timer(const Duration(seconds: 2), () {
       isLoading = false;
       update([dashboardUiChangeKey]);
@@ -66,7 +66,7 @@ class DashboardController extends GetxController {
   /// Punch In, Break, and Punch Out
   /// -------------------------------
   static const String punchInKey = "punchInKey";
-  static const String isPunchInKey = "isPunchIn"; 
+  static const String isPunchInKey = "isPunchIn";
   static const String isOnBreakKey = "isOnBreak";
 
   bool isPunchIn = false;
@@ -139,19 +139,20 @@ class DashboardController extends GetxController {
 
       // Get current location
       LocationData? locationData = await _getCurrentLocation();
-     String? shiftId = GetStorage().read(LocalStorageKeyStrings.shiftId);
-final now = DateTime.now();
-final isoFormattedTime = now.toUtc().toIso8601String(); // <-- this gives the correct format
+      String? shiftId = GetStorage().read(LocalStorageKeyStrings.shiftId);
+      final now = DateTime.now();
+      final isoFormattedTime =
+          now.toUtc().toIso8601String(); // <-- this gives the correct format
       Map<String, dynamic> data = {
         // mode: isoFormattedTime,
         "client_id": GetStorage().read(LocalStorageKeyStrings.clientId),
         "action": action,
-      };  
+      };
 
-  // Add shift_id only if it's not null or empty
-    if (shiftId != null && shiftId.isNotEmpty) {
-      data["shift_id"] = shiftId;
-    }
+      // Add shift_id only if it's not null or empty
+      if (shiftId != null && shiftId.isNotEmpty) {
+        data["shift_id"] = shiftId;
+      }
       // Add location data if available
       if (locationData != null &&
           locationData.latitude != null &&
@@ -162,7 +163,7 @@ final isoFormattedTime = now.toUtc().toIso8601String(); // <-- this gives the co
 
       if (mode == "in_time") {
         data["location_type"] = "office";
-        data["in_time"]=isoFormattedTime;
+        data["in_time"] = isoFormattedTime;
       }
       final response = await dashboardRepo.puntchInOut(data: data);
       if (response['success'] == true) {
@@ -174,21 +175,22 @@ final isoFormattedTime = now.toUtc().toIso8601String(); // <-- this gives the co
         return false;
       }
     } catch (e) {
-      ToastServices.error("Error", "Oops! Something went wrong. Please try again.");
+      ToastServices.error(
+          "Error", "Oops! Something went wrong. Please try again.");
       return false;
     } finally {
       hideLoadingDialog();
       update([punchInKey]);
     }
   }
+
   void setPunchInState(bool isPunchedIn) {
-  isPunchIn = isPunchedIn;
-  update([punchInKey]);
-}
+    isPunchIn = isPunchedIn;
+    update([punchInKey]);
+  }
 
-void setBreakState(bool onBreak) {
-  isOnBreak = onBreak;
-  update([punchInKey]);
+  void setBreakState(bool onBreak) {
+    isOnBreak = onBreak;
+    update([punchInKey]);
+  }
 }
-}
-

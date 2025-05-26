@@ -156,7 +156,7 @@ void regularizationRequest(String date) async {
 
   
   // Get the search manager ID directly
-  String? searchManagerId = GetStorage().read(LocalStorageKeyStrings.searchManager);
+  String? searchManagerId = GetStorage().read(LocalStorageKeyStrings.searchManagerId);
   
   // Get client ID
   String? clientId = GetStorage().read(LocalStorageKeyStrings.clientId);

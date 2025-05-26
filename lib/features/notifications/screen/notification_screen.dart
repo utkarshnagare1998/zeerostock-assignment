@@ -59,11 +59,11 @@ class _NotificationScreenState extends State<NotificationScreen>
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 HcNormalAppbarWidget(title: 'Notification'),
-                20.height,
+                // 20.height,
                 Expanded(
                   child: Column(
                     children: [
-                      20.height,
+                      10.height,
                       TabBar(
                         controller: _tabController,
                         isScrollable: true,

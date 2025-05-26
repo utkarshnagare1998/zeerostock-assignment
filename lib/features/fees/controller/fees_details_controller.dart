@@ -121,8 +121,8 @@ class FeesDetailsController extends GetxController {
     String dateTime = DateTime.now().toIso8601String();
 
     final String returnUrl = Platform.isIOS
-        ? "schoolbook://payment-return?templateId=${Uri.encodeComponent(installmentId)}&admissionId=${Uri.encodeComponent(admissionId)}"
-        : "https://schoolbook.com://payment-return?templateId=${Uri.encodeComponent(installmentId)}&admissionId=${Uri.encodeComponent(admissionId)}";
+        ? "https://schoolbook.com/payment-return?templateId=${Uri.encodeComponent(installmentId)}&admissionId=${Uri.encodeComponent(admissionId)}"
+        : "https://schoolbook.com/payment-return?templateId=${Uri.encodeComponent(installmentId)}&admissionId=${Uri.encodeComponent(admissionId)}";
 
     final Map<String, dynamic> data = {
       "fees_details_id": feesDetailsId,
@@ -216,10 +216,10 @@ class FeesDetailsController extends GetxController {
           clientId.isEmpty ||
           admissionId == null ||
           admissionId.isEmpty) {
-        ToastServices.error(
-          "Missing Data",
-          "Client ID or Admission ID is missing. Cannot fetch fee details.",
-        );
+        // ToastS ervices.error(
+        //   "Missing Data",
+        //   "Client ID or Admission ID is missing. Cannot fetch fee details.",
+        // );
         return null;
       }
       Map<String, dynamic> data = {

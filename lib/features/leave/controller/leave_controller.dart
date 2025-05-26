@@ -124,32 +124,34 @@ Future <void > refreshData()async {
 
   // Get managers for dropdown - returns a list of maps with id and name
   List<Map<String, String>> get managerMaps {
-    if (_managerResponseModelData?.users != null &&
-        _managerResponseModelData!.users!.isNotEmpty) {
-      return _managerResponseModelData!.users!.map((user) {
-        return {
-          'id': user.user?.id ?? '',
-          'name': '${user.user?.firstName ?? ''} ${user.user?.lastName ?? ''}'
-              .trim(),
-        };
-      }).toList();
-    }
-    return [];
+  final loginUserId = GetStorage().read(LocalStorageKeyStrings.loggedInUserId);
+  if (_managerResponseModelData?.users != null &&
+      _managerResponseModelData!.users!.isNotEmpty) {
+    return _managerResponseModelData!.users!
+        .where((user) => user.user?.id != loginUserId)
+        .map((user) {
+          return {
+            'id': user.user?.id ?? '',
+            'name': '${user.user?.firstName ?? ''} ${user.user?.lastName ?? ''}'.trim(),
+          };
+        }).toList();
   }
+  return [];
+}
 
   // Get only manager names as strings for dropdown
-  List<String> get managerNames {
-    if (_managerResponseModelData?.users != null &&
-        _managerResponseModelData!.users!.isNotEmpty) {
-      return _managerResponseModelData!.users!
-          .map((user) =>
-              '${user.user?.firstName ?? ''} ${user.user?.lastName ?? ''}'
-                  .trim())
-          .where((name) => name.isNotEmpty)
-          .toList();
-    }
-    return [];
+List<String> get managerNames {
+  final loginUserId = GetStorage().read(LocalStorageKeyStrings.loggedInUserId);
+  if (_managerResponseModelData?.users != null &&
+      _managerResponseModelData!.users!.isNotEmpty) {
+    return _managerResponseModelData!.users!
+        .where((user) => user.user?.id != loginUserId)
+        .map((user) => '${user.user?.firstName ?? ''} ${user.user?.lastName ?? ''}'.trim())
+        .where((name) => name.isNotEmpty)
+        .toList();
   }
+  return [];
+}
 
   Future<void> getAllManagerResponse() async {
     try {

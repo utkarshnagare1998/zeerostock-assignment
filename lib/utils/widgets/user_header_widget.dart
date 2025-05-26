@@ -55,8 +55,7 @@ class UserHeaderWidget extends StatelessWidget {
           Row(
             children: [
               Text(
-                "${GetStorage()
-                            .read(LocalStorageKeyStrings.roleName.toString())} ,"?? "Team Leader,",
+                "${GetStorage().read(LocalStorageKeyStrings.roleName.toString())?.toString().capitalizeFirst() ?? "Team Leader,"}",
                 style: AppTextStyle.mediumNormalText.copyWith(
                   color: AppColors.black,
                   fontSize: 16,
@@ -67,7 +66,7 @@ class UserHeaderWidget extends StatelessWidget {
               Expanded(
                 child: Text(
                   GetStorage()
-                          .read(LocalStorageKeyStrings.clientName.toString()) ??
+                          .read(LocalStorageKeyStrings.clientName.toString())?.toString().capitalizeFirst() ??
                       " Bhanudas Dere English Medium SchoolBhanudas Dere English Medium School",
                   style: AppTextStyle.mediumNormalText.copyWith(
                     color: AppColors.black,
@@ -88,51 +87,51 @@ class UserHeaderWidget extends StatelessWidget {
 
   /// Builds a notification icon with badge showing count
   Widget _buildNotificationIcon(BuildContext context, String asset, int count) {
-    return Stack(
-      children: [
-        InkWell(
-          onTap: () {
-            LocalStorageKeyStrings.appNavKey.currentContext
-                ?.push(AppRouter.notificationScreen);
-          },
-          child: SvgPicture.asset(
-            asset,
-            height: 28,
-            width: 28,
+      return Stack(
+        children: [
+          InkWell(
+            onTap: () {
+              LocalStorageKeyStrings.appNavKey.currentContext
+                  ?.push(AppRouter.notificationScreen);
+            },
+            child: SvgPicture.asset(
+              asset,
+              height: 28,
+              width: 28,
+            ),
           ),
-        ),
-        if (count > 0)
-          Positioned(
-            right: 0,
-            top: 0,
-            child: InkWell(
-              onTap: () {
-                LocalStorageKeyStrings.appNavKey.currentContext
-                    ?.push(AppRouter.notificationScreen);
-              },
-              child: Container(
-                decoration: const BoxDecoration(
-                  color: Colors.red,
-                  shape: BoxShape.circle,
-                ),
-                constraints: const BoxConstraints(
-                  minWidth: 16,
-                  minHeight: 16,
-                ),
-                child: Text(
-                  count > 99 ? '99+' : count.toString(),
-                  style: AppTextStyle.mediumNormalText.copyWith(
-                    color: Colors.white,
-                    fontSize: 11,
-                    fontWeight: FontWeight.bold,
+          if (count > 0)
+            Positioned(
+              right: 0,
+              top: 0,
+              child: InkWell(
+                onTap: () {
+                  LocalStorageKeyStrings.appNavKey.currentContext
+                      ?.push(AppRouter.notificationScreen);
+                },
+                child: Container(
+                  decoration: const BoxDecoration(
+                    color: Colors.red,
+                    shape: BoxShape.circle,
                   ),
-                  textAlign: TextAlign.center,
+                  constraints: const BoxConstraints(
+                    minWidth: 16,
+                    minHeight: 16,
+                  ),
+                  child: Text(
+                    count > 99 ? '99+' : count.toString(),
+                    style: AppTextStyle.mediumNormalText.copyWith(
+                      color: Colors.white,
+                      fontSize: 11,
+                      fontWeight: FontWeight.bold,
+                    ),
+                    textAlign: TextAlign.center,
+                  ),
                 ),
               ),
             ),
-          ),
-      ],
-    );
+        ],
+      );
   }
 
   /// Creates a circular profile image

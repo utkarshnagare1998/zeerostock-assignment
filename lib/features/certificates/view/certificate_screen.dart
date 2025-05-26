@@ -45,7 +45,6 @@ class CertificateScreen extends StatelessWidget {
                   padding: const EdgeInsets.all(20.0),
                   child: Column(
                     children: [
-                      20.height,
                       Expanded(
                         child: RefreshIndicator.adaptive(
                           color: AppColors.parentBgColor,
@@ -276,7 +275,7 @@ class CertificateScreen extends StatelessWidget {
                 UserHeaderWidget(
                   scaffoldKey: scaffoldKey,
                 ),
-                40.height,
+                20.height,
                 Row(
                   mainAxisAlignment: MainAxisAlignment.end,
                   children: [

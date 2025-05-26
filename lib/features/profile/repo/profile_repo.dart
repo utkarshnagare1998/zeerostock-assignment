@@ -24,7 +24,7 @@ Future<ProfileUserModel?> getProfileUserData({String? clientId}) async {
   try {
     LoggerService.log("Fetching profile data for user ID: $userId");
     final response = await _service.getRequest(
-      "${EndPoint.profileUserUrl}/$id/$userId",
+      "${EndPoint.profileUserUrl}client/${id}/user/${userId}",
     );
 
     LoggerService.log("Got response from API");
@@ -65,14 +65,25 @@ Future<ProfileUserModel?> getProfileUserData({String? clientId}) async {
           officialInfo['search_manager'].toString().isNotEmpty) {
         String searchManager = officialInfo['search_manager'].toString();
         LoggerService.log("Found search_manager: $searchManager");
-        GetStorage().write(LocalStorageKeyStrings.searchManager, searchManager);
-        LoggerService.log("Stored search_manager in local storage");
-      } else if (officialInfo.containsKey('manager_id') &&
+        GetStorage().write(LocalStorageKeyStrings.searchManagerName, searchManager);
+        
+        // Store manager ID if available
+        if (officialInfo.containsKey('manager_id') &&
+            officialInfo['manager_id'] != null &&
+            officialInfo['manager_id'].toString().isNotEmpty) {
+          String searchManagerId = officialInfo['manager_id'].toString();
+          LoggerService.log("Found manager_id: $searchManagerId");
+          GetStorage().write(LocalStorageKeyStrings.searchManagerId, searchManagerId);
+          LoggerService.log("Stored search_manager name and ID in local storage");
+        } else {
+          LoggerService.log("Search manager found but no manager_id available");
+        }}
+        else if (officialInfo.containsKey('manager_id') &&
           officialInfo['manager_id'] != null &&
           officialInfo['manager_id'].toString().isNotEmpty) {
         String managerId = officialInfo['manager_id'].toString();
         LoggerService.log("Found manager_id: $managerId");
-        GetStorage().write(LocalStorageKeyStrings.searchManager, managerId);
+        GetStorage().write(LocalStorageKeyStrings.searchManagerName, managerId);
         LoggerService.log("Stored manager_id as searchManager in local storage");
       } else {
         LoggerService.log("No search_manager or manager_id found in official_information");

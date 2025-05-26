@@ -106,7 +106,8 @@ class LeaveRequest extends StatelessWidget {
                                   return LeaveRequestContainerWidget(
                                     firstname:  request.user?.firstName ?? "Unknown User",
                                     lastname: request.user?.lastName ?? "Unknown User",
-                                    leaveType: request.status ?? "Unknown Leave Type",
+                                    leaveType: request.leaveType ?? "Unknown Leave Type",
+                                    status:request.status??"",
                                     fromDate: fromDate,
                                     toDate: toDate,
                                     reason: request.leaveReason ?? "No reason provided",
