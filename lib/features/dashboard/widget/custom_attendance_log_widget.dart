@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:get/get.dart';
 import 'package:office_book_app/utils/extension/sized_box_extension.dart';
-
+ 
 import '../../../utils/constants/app_colors.dart';
 import '../../../utils/constants/app_images.dart';
 import '../../../utils/constants/app_strings.dart';
@@ -166,22 +166,22 @@ class CustomAttendanceLogWidget extends StatelessWidget {
           ],
         ),
         10.height,
-        historyLogs.where((log) => log.status != "absent").toList().isEmpty
+        historyLogs.isEmpty
             ? const DataNotFoundButtonWidget(buttonActive: false)
             : Column(
-                children: historyLogs
-                    .where((log) => log.status != "absent")
-                    .map((log) => Padding(
-                          padding: const EdgeInsets.only(bottom: 20),
-                          child: CustomInOutRowHistoryWidget(
-                            buttonColor: log.buttonColor,
-                            buttonText: log.buttonText,
-                            location: log.location,
-                            onTap: log.onTap,
-                            title: log.time,
-                          ),
-                        ))
-                    .toList(),
+                children: historyLogs.map((log) {
+                  ;
+                  return Padding(
+                    padding: const EdgeInsets.only(bottom: 20),
+                    child: CustomInOutRowHistoryWidget(
+                      buttonColor: log.buttonColor,
+                      buttonText: log.buttonText,
+                      location: log.location,
+                      onTap: log.onTap,
+                      title: log.time,
+                    ),
+                  );
+                }).toList(),
               ),
       ],
     );
