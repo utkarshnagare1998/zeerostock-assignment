@@ -39,7 +39,7 @@ class CustomDrawer extends StatelessWidget {
               builder: (logic) {
                 if (logic.isLoading) {
                   return const Center(
-                      child: CircularProgressIndicator(color: Colors.white));
+                      child: CircularProgressIndicator(color: AppColors.parentBgColor));
                 }
 
                 return Column(

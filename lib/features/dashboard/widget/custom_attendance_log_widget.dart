@@ -9,6 +9,7 @@ import '../../../utils/constants/app_strings.dart';
 import '../../../utils/themes/app_text_style.dart';
 import '../../../utils/widgets/bottomSheet/common_bottom_sheet.dart';
 import '../../../utils/widgets/data_not_found/data_not_found_button_widget.dart';
+import '../controller/attendance_regularization_controller.dart';
 import '../controller/calendar_controller.dart';
 import '../controller/dashboard_controller.dart';
 import '../model/history_log_model.dart';
@@ -46,12 +47,15 @@ class CustomAttendanceLogWidget extends StatelessWidget {
                 onTap: dashboardController.toggleAttendanceView,
                 child: SvgPicture.asset(AppImages.coreArrowLeft)),
             10.width,
-            Text(
-              AppStrings.attendanceLogText,
-              style: AppTextStyle.mediumNormalText.copyWith(
-                  color: AppColors.white,
-                  fontSize: 15,
-                  fontWeight: FontWeight.bold),
+            InkWell(
+            onTap: () => dashboardController.toggleAttendanceView(),
+              child: Text(
+                AppStrings.attendanceLogText,
+                style: AppTextStyle.mediumNormalText.copyWith(
+                    color: AppColors.white,
+                    fontSize: 15,
+                    fontWeight: FontWeight.bold),
+              ),
             ),
             const Spacer(),
             Builder(
@@ -75,7 +79,10 @@ class CustomAttendanceLogWidget extends StatelessWidget {
                               maxWidth: MediaQuery.of(context).size.width,
                               maxHeight: MediaQuery.of(context).size.height,
                             ),
-                          );
+                          ).whenComplete(() {
+                            Get.find<AttendanceRegularizationController>()
+                                .resetForm();
+                          });
                         },
                         child: Text(
                           AppStrings.regularizeText,
@@ -86,8 +93,7 @@ class CustomAttendanceLogWidget extends StatelessWidget {
                           ),
                         ),
                       )
-                    : const SizedBox
-                        .shrink(); 
+                    : const SizedBox.shrink();
               },
             ),
           ],

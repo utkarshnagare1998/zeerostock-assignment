@@ -41,6 +41,20 @@ Future<ProfileUserModel?> getProfileUserData({String? clientId}) async {
       LoggerService.log("No profile image found in response");
     }
 
+if ((response.containsKey('first_name') && response['first_name'] != null && response['first_name'].toString().isNotEmpty) ||
+    (response.containsKey('last_name') && response['last_name'] != null && response['last_name'].toString().isNotEmpty)) {
+  
+  String firstName = response['first_name']?.toString() ?? '';
+  String lastName = response['last_name']?.toString() ?? '';
+  String fullName = "$firstName $lastName".trim();
+
+  GetStorage().write(LocalStorageKeyStrings.userName, fullName);
+  LoggerService.log("Stored user Profile Name: $fullName");
+
+} else {
+  LoggerService.log("No valid name found in response");
+}
+
     // Handle official information
     if (response.containsKey('official_information') &&
         response['official_information'] is List &&

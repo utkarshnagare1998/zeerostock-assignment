@@ -272,6 +272,7 @@ class _FeesDetailsScreenState extends State<FeesDetailsScreen>
                               style: AppTextStyle.mediumNormalText.copyWith(
                                 color: AppColors.white,
                               ),
+                              borderRadius: BorderRadius.circular(12),
                               onChanged: (SessionData? newValue) {
                                 controller.changeAcademicSession(newValue);
                               },
