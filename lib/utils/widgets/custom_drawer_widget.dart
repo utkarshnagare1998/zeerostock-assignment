@@ -18,7 +18,6 @@ class CustomDrawer extends StatelessWidget {
   Widget build(BuildContext context) {
     final BottomNavBarController controller =
         Get.find<BottomNavBarController>();
-    String? role = GetStorage().read(LocalStorageKeyStrings.roleName);
 
     return Drawer(
       width: MediaQuery.of(context).size.width * 0.7,
@@ -46,15 +45,17 @@ class CustomDrawer extends StatelessWidget {
                 return Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    if ((role == "Admin" || role == "Super Admin") &&
-                        _hasModule(logic, 'My HRMS'))
-                      _drawerItem(
+                    // Scanner - Show only for users with My HRMS module and AT permission
+                    if (_hasModule(logic, 'My HRMS'))
+                      DrawerPermissionItem(
+                        permissionCode: 'AT',
                         title: "Scanner",
                         onTap: () {
                           _navigateAndPop(context, AppRouter.scannerScreen);
                         },
                       ),
-                    // Profile - always show
+
+                    // Profile - Always show (no permission required)
                     _drawerItem(
                       title: "Profile",
                       onTap: () {
@@ -62,18 +63,21 @@ class CustomDrawer extends StatelessWidget {
                       },
                     ),
 
-                    // Leave Application - only show if MY HRMS module exists
+                    // Leave Application - Show if My HRMS module exists and user has LM permission with Apply Leave action
                     if (_hasModule(logic, 'My HRMS'))
-                      _drawerItem(
+                      DrawerPermissionItem(
+                        permissionCode: 'LM',
+                        requiredActions: ['Apply Leave'],
                         title: "Leave Application",
                         onTap: () {
                           _navigateAndPop(context, AppRouter.leaveRequest);
                         },
                       ),
 
-                    // Regularization - only show if MY HRMS module exists
+                    // Regularization - Show if My HRMS module exists and user has RR permission
                     if (_hasModule(logic, 'My HRMS'))
-                      _drawerItem(
+                      DrawerPermissionItem(
+                        permissionCode: 'RR',
                         title: "Regularization",
                         onTap: () {
                           _navigateAndPop(
@@ -81,7 +85,8 @@ class CustomDrawer extends StatelessWidget {
                         },
                       ),
 
-                    // Visitor - only show if VISITOR module exists
+                    // Visitor - Show if VISITOR module exists (no specific permission required)
+                    // Note: VISITOR module not found in your permissions, keeping as is
                     if (_hasModule(logic, 'VISITOR'))
                       _drawerItem(
                         title: "Visitor",
@@ -89,6 +94,192 @@ class CustomDrawer extends StatelessWidget {
                           _navigateAndPop(context, AppRouter.visitorAddScreen);
                         },
                       ),
+
+                    // // Certificate Request - Show if Certificates module exists and user has C permission with Request Certificate action
+                    // if (_hasModule(logic, 'Certificates'))
+                    //   DrawerPermissionItem(
+                    //     permissionCode: 'C',
+                    //     requiredActions: ['Request Certificate'],
+                    //     title: "Certificate Request",
+                    //     onTap: () {
+                    //       _navigateAndPop(context, AppRouter.certificateRequestScreen);
+                    //     },
+                    //   ),
+
+                    // // Fee Payment - Show if Admission & Fees module exists and user has FDS permission with Add Payment action
+                    // if (_hasModule(logic, 'Admission & Fees'))
+                    //   DrawerPermissionItem(
+                    //     permissionCode: 'FDS',
+                    //     requiredActions: ['Add Payment'],
+                    //     title: "Fee Payment",
+                    //     onTap: () {
+                    //       _navigateAndPop(context, AppRouter.feePaymentScreen);
+                    //     },
+                    //   ),
+
+                    // // Task Management - Show if Task Management module exists and user has MT permission
+                    // if (_hasModule(logic, 'Task Management'))
+                    //   DrawerPermissionItem(
+                    //     permissionCode: 'MT',
+                    //     requiredActions: ['Create', 'Read'],
+                    //     title: "Task Management",
+                    //     onTap: () {
+                    //       _navigateAndPop(context, AppRouter.taskManagementScreen);
+                    //     },
+                    //   ),
+
+                    // // Reports - Show if Dashboard module exists and user has DS permission with Read action
+                    // if (_hasModule(logic, 'Dashboard'))
+                    //   DrawerPermissionItem(
+                    //     permissionCode: 'DS',
+                    //     requiredActions: ['Read'],
+                    //     title: "Reports",
+                    //     onTap: () {
+                    //       _navigateAndPop(context, AppRouter.reportsScreen);
+                    //     },
+                    //   ),
+
+                    // // ID Card Generator - Show if Tools module exists and user has ICG permission
+                    // if (_hasModule(logic, 'Tools'))
+                    //   DrawerPermissionItem(
+                    //     permissionCode: 'ICG',
+                    //     requiredActions: ['Read'],
+                    //     title: "ID Card Generator",
+                    //     onTap: () {
+                    //       _navigateAndPop(context, AppRouter.idCardGeneratorScreen);
+                    //     },
+                    //   ),
+
+                    // // CRM Leads - Show if CRM module exists and user has CL permission
+                    // if (_hasModule(logic, 'CRM'))
+                    //   DrawerPermissionItem(
+                    //     permissionCode: 'CL',
+                    //     requiredActions: ['Read'],
+                    //     title: "Leads Management",
+                    //     onTap: () {
+                    //       _navigateAndPop(context, AppRouter.leadsScreen);
+                    //     },
+                    //   ),
+
+                    // // Organization Settings Section - Show only for users with organization permissions
+                    // ConditionalDrawerSection(
+                    //   sectionTitle: "Organization",
+                    //   requiredPermission: 'MO', // Manage Organization permission
+                    //   children: [
+                    //     // Organization Profile
+                    //     DrawerPermissionItem(
+                    //       permissionCode: 'OP',
+                    //       requiredActions: ['Read'],
+                    //       title: "Organization Profile",
+                    //       onTap: () {
+                    //         _navigateAndPop(context, AppRouter.organizationProfileScreen);
+                    //       },
+                    //     ),
+                        
+                    //     // Department Management
+                    //     DrawerPermissionItem(
+                    //       permissionCode: 'ODL',
+                    //       requiredActions: ['Read'],
+                    //       title: "Department Management",
+                    //       onTap: () {
+                    //         _navigateAndPop(context, AppRouter.departmentScreen);
+                    //       },
+                    //     ),
+                        
+                    //     // Holiday Management
+                    //     DrawerPermissionItem(
+                    //       permissionCode: 'OHL',
+                    //       requiredActions: ['Read'],
+                    //       title: "Holiday Management",
+                    //       onTap: () {
+                    //         _navigateAndPop(context, AppRouter.holidayScreen);
+                    //       },
+                    //     ),
+                    //   ],
+                    // ),
+
+                    // // Academic Settings Section - Show only for users with academic permissions
+                    // ConditionalDrawerSection(
+                    //   sectionTitle: "Academic",
+                    //   requiredPermission: 'AS', // Academic Session permission
+                    //   children: [
+                    //     // Academic Session
+                    //     DrawerPermissionItem(
+                    //       permissionCode: 'AS',
+                    //       requiredActions: ['Read'],
+                    //       title: "Academic Session",
+                    //       onTap: () {
+                    //         _navigateAndPop(context, AppRouter.academicSessionScreen);
+                    //       },
+                    //     ),
+                        
+                    //     // Class Management
+                    //     DrawerPermissionItem(
+                    //       permissionCode: 'ACS',
+                    //       requiredActions: ['Read'],
+                    //       title: "Class Management",
+                    //       onTap: () {
+                    //         _navigateAndPop(context, AppRouter.classScreen);
+                    //       },
+                    //     ),
+                        
+                    //     // Course Management
+                    //     DrawerPermissionItem(
+                    //       permissionCode: 'AC',
+                    //       requiredActions: ['Read'],
+                    //       title: "Course Management",
+                    //       onTap: () {
+                    //         _navigateAndPop(context, AppRouter.courseScreen);
+                    //       },
+                    //     ),
+                        
+                    //     // Subject Management
+                    //     DrawerPermissionItem(
+                    //       permissionCode: 'AST',
+                    //       requiredActions: ['Read'],
+                    //       title: "Subject Management",
+                    //       onTap: () {
+                    //         _navigateAndPop(context, AppRouter.subjectScreen);
+                    //       },
+                    //     ),
+                    //   ],
+                    // ),
+
+                    // // User Management Section - Show only for users with user management permissions
+                    // ConditionalDrawerSection(
+                    //   sectionTitle: "User Management",
+                    //   requiredPermission: 'U', // Users permission
+                    //   children: [
+                    //     // User Management
+                    //     DrawerPermissionItem(
+                    //       permissionCode: 'U',
+                    //       requiredActions: ['Read'],
+                    //       title: "Users",
+                    //       onTap: () {
+                    //         _navigateAndPop(context, AppRouter.userManagementScreen);
+                    //       },
+                    //     ),
+                        
+                    //     // Role Management
+                    //     DrawerPermissionItem(
+                    //       permissionCode: 'UR',
+                    //       requiredActions: ['Read'],
+                    //       title: "Roles & Permissions",
+                    //       onTap: () {
+                    //         _navigateAndPop(context, AppRouter.roleManagementScreen);
+                    //       },
+                    //     ),
+                    //   ],
+                    // ),
+
+                    // // Settings - Show only for users with configuration permissions
+                    // if (_hasConfigurationPermission(logic))
+                    //   _drawerItem(
+                    //     title: "Settings",
+                    //     onTap: () {
+                    //       _navigateAndPop(context, AppRouter.settingsScreen);
+                    //     },
+                    //   ),
                   ],
                 );
               },
@@ -128,13 +319,19 @@ class CustomDrawer extends StatelessWidget {
         false;
   }
 
+  // Helper method to check if user has configuration permissions
+  bool _hasConfigurationPermission(BottomNavBarController controller) {
+    return controller.hasSpecificPermission('OCS') || // Configuration Settings
+           controller.hasSpecificPermission('MO');   // Manage Organization
+  }
+
   // Helper method to navigate and pop the drawer
   void _navigateAndPop(BuildContext context, String route) {
     LocalStorageKeyStrings.appNavKey.currentContext?.push(route);
     context.pop();
   }
 
-  // Helper Widget for Drawer Items
+  // Helper Widget for Drawer Items (without permission check)
   Widget _drawerItem(
       {required String title, required VoidCallback onTap, Color? textColor}) {
     return Padding(
@@ -149,6 +346,113 @@ class CustomDrawer extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+// Permission-based drawer item widget
+class DrawerPermissionItem extends StatelessWidget {
+  final String permissionCode;
+  final String title;
+  final VoidCallback onTap;
+  final Color? textColor;
+  final List<String>? requiredActions;
+  
+  const DrawerPermissionItem({
+    super.key,
+    required this.permissionCode,
+    required this.title,
+    required this.onTap,
+    this.textColor,
+    this.requiredActions,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final controller = Get.find<BottomNavBarController>();
+    
+    // Check if user has the required permission
+    bool hasPermission = controller.hasSpecificPermission(permissionCode);
+    
+    // If specific actions are required, check for those
+    if (hasPermission && requiredActions != null && requiredActions!.isNotEmpty) {
+      hasPermission = requiredActions!.every(
+        (action) => controller.hasPermissionAction(permissionCode, action)
+      );
+    }
+    
+    if (!hasPermission) {
+      return const SizedBox.shrink();
+    }
+    
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 10),
+      child: InkWell(
+        onTap: onTap,
+        child: Text(
+          title,
+          style: AppTextStyle.mediumNormalText.copyWith(
+            fontSize: 18,
+            color: textColor ?? Colors.white,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+// Usage example for conditional drawer sections
+class ConditionalDrawerSection extends StatelessWidget {
+  final String sectionTitle;
+  final List<Widget> children;
+  final String? requiredPermission;
+  
+  const ConditionalDrawerSection({
+    super.key,
+    required this.sectionTitle,
+    required this.children,
+    this.requiredPermission,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final controller = Get.find<BottomNavBarController>();
+    
+    // Check permission requirement
+    if (requiredPermission != null && 
+        !controller.hasSpecificPermission(requiredPermission!)) {
+      return const SizedBox.shrink();
+    }
+    
+    // Filter children based on their individual permissions
+    List<Widget> visibleChildren = children.where((child) {
+      if (child is DrawerPermissionItem) {
+        return controller.hasSpecificPermission(child.permissionCode);
+      }
+      return true;
+    }).toList();
+    
+    // Only show section if there are visible children
+    if (visibleChildren.isEmpty) {
+      return const SizedBox.shrink();
+    }
+    
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Padding(
+          padding: const EdgeInsets.symmetric(vertical: 15),
+          child: Text(
+            sectionTitle,
+            style: AppTextStyle.mediumNormalText.copyWith(
+              fontSize: 16,
+              fontWeight: FontWeight.bold,
+              color: Colors.white70,
+            ),
+          ),
+        ),
+        ...visibleChildren,
+      ],
     );
   }
 }

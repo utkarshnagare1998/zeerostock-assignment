@@ -219,8 +219,8 @@ class CertificatesController extends GetxController {
 
       if (isPaidCertificate) {
         final String returnUrl = Platform.isIOS
-            ? "https://schoolbook.com/certificates/certificates/request?certificateId=${selectedCertificate!.id}"
-            : "https://schoolbook.com/certificates/certificates/request?certificateId=${selectedCertificate!.id}";
+            ? "https://platform.baap.company/certificates/certificates/request?certificateId=${selectedCertificate!.id}"
+            : "https://platform.baap.company/certificates/certificates/request?certificateId=${selectedCertificate!.id}";
 
         // Handle payment for the selected certificate
         Map<String, dynamic> paymentData = {
@@ -284,7 +284,7 @@ class CertificatesController extends GetxController {
     }
   }
 
-  // MODIFIED: Helper method to reset selection after successful submission
+  // MODIFIED: Helperπ method to reset selection after successful submission
   void resetSelection() {
     selectedCertificate = null;
     selectedPaymentProvider = null;

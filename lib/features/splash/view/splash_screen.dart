@@ -33,15 +33,15 @@ class SplashScreen extends StatelessWidget {
                           fontWeight: FontWeight.w800)),
                 ],
               ),
-              20.height,
-              const Row(
-                children: [
-                  Expanded(
-                      child: Divider(
-                    color: AppColors.parentBgColor,
-                  ))
-                ],
-              ),
+              // 20.height,
+              // const Row(
+              //   children: [
+              //     Expanded(
+              //         child: Divider(
+              //       color: AppColors.parentBgColor,
+              //     ))
+              //   ],
+              // ),
               const Spacer(),
               Column(
                 crossAxisAlignment: CrossAxisAlignment.center,
