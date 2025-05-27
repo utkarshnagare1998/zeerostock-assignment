@@ -32,22 +32,55 @@ class ImageUploadController extends GetxController {
       context: context,
       builder: (context) => AlertDialog(
         backgroundColor: AppColors.backgroundColor,
-        title:  Text('Select Image Source',style: AppTextStyle.largeHeader.copyWith(color: AppColors.white),),
+        title: Text('Select Image Source', style: AppTextStyle.largeHeader.copyWith(color: AppColors.white)),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, ImageSource.camera),
-            child:  Text('Camera',style: AppTextStyle.mediumHeader.copyWith(color: AppColors.parentBgColor),),
+            child: Text('Camera', style: AppTextStyle.mediumHeader.copyWith(color: AppColors.parentBgColor)),
           ),
           TextButton(
             onPressed: () => Navigator.pop(context, ImageSource.gallery),
-            child:  Text('Gallery',style: AppTextStyle.mediumHeader.copyWith(color: AppColors.parentBgColor),),
+            child: Text('Gallery', style: AppTextStyle.mediumHeader.copyWith(color: AppColors.parentBgColor)),
           ),
         ],
       ),
     );
   }
 
-  Future<void> pickImage(
+  // Updated method to match the signature used in ProfileController
+  Future<XFile?> pickImage(ImageSource source) async {
+    try {
+      isLoading = true;
+      update(['profileImage']);
+
+      final XFile? pickedFile = await imagePicker.pickImage(
+        source: source,
+        imageQuality: 50,
+      );
+
+      if (pickedFile != null) {
+        imageFile = File(pickedFile.path);
+        update(['profileImage']); // Update UI
+        
+        // Process the image for upload and wait for completion
+        await _processImage(pickedFile);
+        
+        return pickedFile;
+      } else {
+        _showToast('Info', 'No image selected');
+        return null;
+      }
+    } catch (e) {
+      _handleError(e.toString());
+      return null;
+    } finally {
+      isLoading = false;
+      update(['profileImage']);
+    }
+  }
+
+  // Keep the old method for backward compatibility
+  Future<void> pickImageWithContext(
     BuildContext context,
     int index,
   ) async {
@@ -63,7 +96,7 @@ class ImageUploadController extends GetxController {
       if (pickedFile != null) {
         imageFile = File(pickedFile.path);
         update(['profileImage']); // Update UI
-        _processImage(pickedFile, index); // Process the image for upload
+        _processImage(pickedFile, index: index); // Process the image for upload
       } else {
         _showToast('Info', 'No image selected');
       }
@@ -73,10 +106,7 @@ class ImageUploadController extends GetxController {
   }
 
   // Method to process the selected image
-  void _processImage(
-    XFile pickedFile,
-    int index,
-  ) async {
+  Future<void> _processImage(XFile pickedFile, {int index = 0}) async {
     try {
       isLoading = true;
       update(['profileImage']);
@@ -84,6 +114,7 @@ class ImageUploadController extends GetxController {
       final filePath = pickedFile.path;
       final bytes = await pickedFile.readAsBytes();
       final mimeType = lookupMimeType(filePath) ?? 'image/jpeg';
+      
       await getImageUrl(
         imageName: filePath.split('/').last,
         imageType: mimeType,
