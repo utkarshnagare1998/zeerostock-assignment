@@ -54,22 +54,41 @@ class CustomAttendanceLogWidget extends StatelessWidget {
                   fontWeight: FontWeight.bold),
             ),
             const Spacer(),
-            InkWell(
-              onTap: () {
-                CommonBottomSheet.show(
-                  body: AttendanceRegularizationBottomSheet(),
-                  constraints: BoxConstraints(
-                      maxWidth: MediaQuery.of(context).size.width,
-                      maxHeight: MediaQuery.of(context).size.height),
-                );
+            Builder(
+              builder: (context) {
+                final attendance = calendarController.selectedDateAttendance;
+                final validStatuses = [
+                  'half_day',
+                  'absent',
+                  'holiday',
+                  'working'
+                ];
+                final showRegularize = attendance != null &&
+                    validStatuses.contains(attendance.status?.toLowerCase());
+
+                return showRegularize
+                    ? InkWell(
+                        onTap: () {
+                          CommonBottomSheet.show(
+                            body: AttendanceRegularizationBottomSheet(),
+                            constraints: BoxConstraints(
+                              maxWidth: MediaQuery.of(context).size.width,
+                              maxHeight: MediaQuery.of(context).size.height,
+                            ),
+                          );
+                        },
+                        child: Text(
+                          AppStrings.regularizeText,
+                          style: AppTextStyle.mediumNormalText.copyWith(
+                            color: AppColors.parentBgColor,
+                            fontSize: 15,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                      )
+                    : const SizedBox
+                        .shrink(); 
               },
-              child: Text(
-                AppStrings.regularizeText,
-                style: AppTextStyle.mediumNormalText.copyWith(
-                    color: AppColors.parentBgColor,
-                    fontSize: 15,
-                    fontWeight: FontWeight.bold),
-              ),
             ),
           ],
         ),
@@ -153,7 +172,7 @@ class CustomAttendanceLogWidget extends StatelessWidget {
                             buttonText: log.buttonText,
                             location: log.location,
                             onTap: log.onTap,
-                            title: log.time, 
+                            title: log.time,
                           ),
                         ))
                     .toList(),
