@@ -1,10 +1,8 @@
 import 'package:office_book_app/features/library/model/reserve_book_model.dart';
-
 import '../../../utils/dependency_locator.dart';
 import '../../../utils/networks/end_point.dart';
 import '../../../utils/networks/network_service.dart';
 import '../model/book_model.dart';
-import '../model/issue_book_model.dart';
 import '../model/issued_book_model.dart';
 
 class LibraryRepo {
@@ -16,8 +14,8 @@ class LibraryRepo {
 
   final NetworkService _service = getIt<NetworkService>();
 
-  /// get leave master data
-  Future<BookModel?> getAllBooks({required Map<String, dynamic> data,String? clientId}) async {
+  /// Get all books data
+  Future<BookModel?> getAllBooks({required Map<String, dynamic> data, String? clientId}) async {
     try {
       BookModel? bookModel;
 
@@ -32,14 +30,29 @@ class LibraryRepo {
     }
   }
 
+  /// Search all books
+  Future<BookModel?> searchAllBooks({required Map<String, dynamic> data, String? clientId}) async {
+    try {
+      BookModel? bookModel;
+
+      final response = await _service.getRequest(
+        "${EndPoint.libraryGetAllBooksUrl}/$clientId", // Assuming you have this endpoint
+        queryParameters: data,
+      );
+      bookModel = BookModel.fromJson(response);
+      return bookModel;
+    } catch (e) {
+      return null;
+    }
+  }
+
   /// Get all reserved books data
-  Future<ReserveBookModel?> getAllReserveBooks(
-      {required Map<String, dynamic> data,String? clientId}) async {
+  Future<ReserveBookModel?> getAllReserveBooks({required Map<String, dynamic> data, String? clientId}) async {
     try {
       ReserveBookModel? reserveBookModel;
 
       final response = await _service.getRequest(
-        "${EndPoint.libraryGetAllReserveBookUrl}/$clientId",
+        "${EndPoint.libraryGetAllReserveBookUrl}/$clientId/myown",
         queryParameters: data,
       );
       reserveBookModel = ReserveBookModel.fromJson(response);
@@ -49,25 +62,24 @@ class LibraryRepo {
     }
   }
 
-  /// Get all issued books data
-  Future<IssueBookModel?> getIssueBooks(
-      {required Map<String, dynamic> data,String? clientId}) async {
+  /// Search reserved books
+  Future<ReserveBookModel?> searchReservedBooks({required Map<String, dynamic> data, String? clientId}) async {
     try {
-      IssueBookModel? issueBookModel;
+      ReserveBookModel? reserveBookModel;
 
       final response = await _service.getRequest(
-        "${EndPoint.libraryGetAllReserveBookUrl}/$clientId",
+        "${EndPoint.libraryGetAllReserveBookUrl}/$clientId/myown", // Assuming you have this endpoint
         queryParameters: data,
       );
-      issueBookModel = IssueBookModel.fromJson(response);
-      return issueBookModel;
+      reserveBookModel = ReserveBookModel.fromJson(response);
+      return reserveBookModel;
     } catch (e) {
       return null;
     }
   }
 
-  Future<IssuedBookModelResponse?> getIssuedBooks(
-      {required Map<String, dynamic> data,String? clientId}) async {
+  /// Get issued books data
+  Future<IssuedBookModelResponse?> getIssuedBooks({required Map<String, dynamic> data, String? clientId}) async {
     try {
       IssuedBookModelResponse? issuedBookModelResponse;
 
@@ -82,20 +94,19 @@ class LibraryRepo {
     }
   }
 
-  // /// Reserve a book
-  // Future<Map<String, dynamic>?> reserveBook({
-  //   required Map<String, dynamic> data,
-  // }) async {
-  //   try {
-  //     final response = await _service.postRequest(
-  //       "${EndPoint.libraryReserveBookUrl}cfab0611-87a2-4034-be2f-5015e9d0d883",
-  //       data: data,
-  //     );
-  //     return response;
-  //   } catch (e) {
-  //     return null;
-  //   }
-  // }
+  /// Search issued books
+  Future<IssuedBookModelResponse?> searchIssuedBooks({required Map<String, dynamic> data, String? clientId}) async {
+    try {
+      IssuedBookModelResponse? issuedBookModelResponse;
+
+      final response = await _service.getRequest(
+        "${EndPoint.libraryGetAllIssuedBookUrl}/$clientId", // Assuming you have this endpoint
+        queryParameters: data,
+      );
+      issuedBookModelResponse = IssuedBookModelResponse.fromJson(response);
+      return issuedBookModelResponse;
+    } catch (e) {
+      return null;
+    }
+  }
 }
-  /// Unreserve a book
-  // Future<Map<String, dynamic>?> unreserveBook({}

@@ -11,14 +11,13 @@ import '../../../utils/widgets/footer_widget.dart';
 import '../../../utils/widgets/user_header_widget.dart';
 import '../controller/library_controller.dart';
 import '../model/book_model.dart';
-import '../model/issue_book_model.dart';
 import '../model/issued_book_model.dart';
 import '../widget/book_card_widget.dart';
-import '../widget/issue_book_card_widget.dart';
 import '../widget/issued_book_card_widget.dart';
 import '../widget/library_shimmer_loader.dart';
 import '../widget/reserve_book_card_widget.dart';
 import 'book_details_screen.dart';
+
 
 class LibraryScreen extends StatelessWidget {
   const LibraryScreen({super.key});
@@ -95,7 +94,7 @@ class LibraryScreen extends StatelessWidget {
                           ),
                           Tab(
                             child: Text(
-                              'Issue Books',
+                              'Issued Books',
                               style: AppTextStyle.mediumNormalText.copyWith(
                                   fontSize: 14,
                                   fontWeight: FontWeight.w600,
@@ -114,8 +113,8 @@ class LibraryScreen extends StatelessWidget {
                           _buildAllBooksTab(controller),
                           // Reserved Books Tab
                           _buildReservedBooksTab(controller),
-                          // Issue Books Tab with nested tabs
-                          _buildIssueBooksTab(controller),
+                          // Issued Books Tab (directly showing issued books)
+                          _buildIssuedBooksTab(controller),
                         ],
                       ),
                     ),
@@ -136,6 +135,8 @@ class LibraryScreen extends StatelessWidget {
                 UserHeaderWidget(
                   scaffoldKey: scaffoldKey,
                 ),
+                30.height,
+                _buildSearchBox(controller),
               ],
             ),
           ),
@@ -144,11 +145,65 @@ class LibraryScreen extends StatelessWidget {
     );
   }
 
+  Widget _buildSearchBox(LibraryController controller) {
+    return Container(
+      decoration: BoxDecoration(
+        color: AppColors.bottomBarBackColor,
+        border: Border.all(color: AppColors.bottomBarBackColor),
+        borderRadius: BorderRadius.circular(15),
+      ),
+      child: GetBuilder<LibraryController>(
+        builder: (controller) {
+          return TextField(
+            controller: controller.searchController,
+            decoration: InputDecoration(
+              hintText: controller.searchPlaceholder,
+              hintStyle: AppTextStyle.mediumNormalText.copyWith(
+                color: AppColors.white,
+                fontSize: 14,
+              ),
+              prefixIcon: Icon(
+                Icons.search,
+                color: AppColors.parentBgColor,
+                size: 22,
+              ),
+              suffixIcon: IconButton(
+                icon: Icon(
+                  Icons.clear,
+                  color: AppColors.white,
+                  size: 20,
+                ),
+                onPressed: () => controller.clearSearch(),
+              ),
+              border: InputBorder.none,
+              contentPadding: const EdgeInsets.symmetric(
+                horizontal: 16,
+                vertical: 14,
+              ),
+            ),
+            cursorColor: AppColors.parentBgColor,
+            onChanged: (value) {
+              // Search is handled by the listener in controller
+            },
+            style: AppTextStyle.mediumNormalText.copyWith(
+              fontSize: 14,
+              color: AppColors.white,
+            ),
+          );
+        },
+      ),
+    );
+  }
+
   Widget _buildAllBooksTab(LibraryController controller) {
     return RefreshIndicator.adaptive(
       color: AppColors.parentBgColor,
       onRefresh: () async {
-        await controller.getAllBooksData();
+        if (controller.searchQuery.isNotEmpty) {
+          await controller.searchAllBooks(controller.searchQuery);
+        } else {
+          await controller.getAllBooksData();
+        }
       },
       child: GetBuilder<LibraryController>(
         id: LibraryController.libraryShimmerKey,
@@ -156,7 +211,14 @@ class LibraryScreen extends StatelessWidget {
           return controller.isLoading
               ? const LibraryShimmerLoader()
               : controller.allBooks.isEmpty
-                  ? _buildEmptyState('No Books Available')
+                  ? _buildEmptyState(
+                      controller.searchQuery.isNotEmpty 
+                        ? 'No Books Found' 
+                        : 'No Books Available',
+                      subtitle: controller.searchQuery.isNotEmpty 
+                        ? 'Try searching with different keywords'
+                        : null,
+                    )
                   : ListView.builder(
                       physics: const AlwaysScrollableScrollPhysics(),
                       padding: const EdgeInsets.symmetric(horizontal: 20),
@@ -172,9 +234,9 @@ class LibraryScreen extends StatelessWidget {
                           totalCopies: book.totalCopies ?? 0,
                           isReserved: book.isReserved == true,
                           isAvailable: (book.availableCount ?? 0) > 0,
-                          publisherName: book.publisher?.publisherName,
+                          publisherName: book.publisher?.publisherName.toString(),
                           shelfName: book.bookShelf?.shelfName,
-                          rackName: book.racks?.rackName?.name,
+                          rackName: book.racks?.rackName.toString(),
                           onReserve: () => controller.reserveBook(book),
                           onTap: () => _navigateToBookDetails(context, book),
                         );
@@ -189,7 +251,11 @@ class LibraryScreen extends StatelessWidget {
     return RefreshIndicator.adaptive(
       color: AppColors.parentBgColor,
       onRefresh: () async {
-        await controller.getAllReserveBooks();
+        if (controller.searchQuery.isNotEmpty) {
+          await controller.searchReservedBooks(controller.searchQuery);
+        } else {
+          await controller.getAllReserveBooks();
+        }
       },
       child: GetBuilder<LibraryController>(
         id: LibraryController.libraryShimmerKey,
@@ -198,8 +264,12 @@ class LibraryScreen extends StatelessWidget {
               ? const LibraryShimmerLoader()
               : controller.reservedBooks.isEmpty
                   ? _buildEmptyState(
-                      'No Reserved Books',
-                      subtitle: 'Reserve books from the All Books tab',
+                      controller.searchQuery.isNotEmpty 
+                        ? 'No Reserved Books Found' 
+                        : 'No Reserved Books',
+                      subtitle: controller.searchQuery.isNotEmpty 
+                        ? 'Try searching with different keywords'
+                        : 'Reserve books from the All Books tab',
                     )
                   : ListView.builder(
                       physics: const AlwaysScrollableScrollPhysics(),
@@ -222,22 +292,18 @@ class LibraryScreen extends StatelessWidget {
                           bookName:
                               reservationData.books?.bookName ?? 'Unknown Book',
                           isbn: reservationData.books?.isbn ?? 'N/A',
-                          userName: reservationData.users?.name?.name ??
-                              'Unknown User', // Note: accessing enum value
-                          bookImageUrl:
-                              null, // You might want to add book image URL to your model
+                          userName: reservationData.users?.name.toString() ??
+                              'Unknown User',
+                          bookImageUrl: null,
                           onUnreserve: () {
                             // Handle unreserve action
-                            // controller.unreserveBookByReservationId(reservationData.reservationId ?? '');
                           },
                           onTap: () {
                             // Navigate to book details for reserved book
-                            // _navigateToReservedBookDetails(context, reservationData);
                           },
                           onAllocate: reservationData.isAllocated == false
                               ? () {
                                   // Handle allocate action
-                                  // controller.allocateBook(reservationData.reservationId ?? '');
                                 }
                               : null,
                         );
@@ -248,125 +314,15 @@ class LibraryScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildIssueBooksTab(LibraryController controller) {
-    return Column(
-      children: [
-        // Issue Sub-Tab Bar
-        Container(
-          margin: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
-          decoration: BoxDecoration(
-            color: AppColors.backgroundColor,
-            borderRadius: BorderRadius.circular(20),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.grey.withOpacity(0.2),
-                spreadRadius: 1,
-                blurRadius: 3,
-                offset: const Offset(0, 2),
-              ),
-            ],
-          ),
-          child: TabBar(
-            controller: controller.issueTabController,
-            indicator: BoxDecoration(
-              borderRadius: BorderRadius.circular(20),
-              color: AppColors.parentBgColor.withOpacity(0.8),
-            ),
-            labelColor: AppColors.white,
-            unselectedLabelColor: AppColors.parentBgColor,
-            indicatorSize: TabBarIndicatorSize.tab,
-            dividerColor: Colors.transparent,
-            tabs: [
-              Tab(
-                child: Text(
-                  'Issue',
-                  style: AppTextStyle.mediumNormalText.copyWith(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w600,
-                      color: AppColors.white),
-                ),
-              ),
-              Tab(
-                child: Text(
-                  'Issued',
-                  style: AppTextStyle.mediumNormalText.copyWith(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w600,
-                      color: AppColors.white),
-                ),
-              ),
-            ],
-          ),
-        ),
-        // Issue Sub-Tab Bar View
-        Expanded(
-          child: TabBarView(
-            controller: controller.issueTabController,
-            children: [
-              // Issue Tab (Available books for issuing)
-              _buildIssueTab(controller),
-              // Issued Tab (Currently issued books)
-              _buildIssuedTab(controller),
-            ],
-          ),
-        ),
-      ],
-    );
-  }
-
-// Updated _buildIssueTab and _buildIssuedTab methods for LibraryScreen
-
-  Widget _buildIssueTab(LibraryController controller) {
+  Widget _buildIssuedBooksTab(LibraryController controller) {
     return RefreshIndicator.adaptive(
       color: AppColors.parentBgColor,
       onRefresh: () async {
-        await controller.getIssueBooks();
-      },
-      child: GetBuilder<LibraryController>(
-        id: LibraryController.libraryShimmerKey,
-        builder: (controller) {
-          return controller.isLoading
-              ? const LibraryShimmerLoader()
-              : controller.issueBooks.isEmpty
-                  ? _buildEmptyState(
-                      'No Books Available for Issue',
-                      subtitle: 'No reserved books are ready for issuing',
-                    )
-                  : ListView.builder(
-                      physics: const AlwaysScrollableScrollPhysics(),
-                      padding: const EdgeInsets.symmetric(horizontal: 20),
-                      itemCount: controller.issueBooks.length,
-                      itemBuilder: (context, index) {
-                        final issueBook = controller.issueBooks[index];
-                        return IssueBookCard(
-                          reservationId: issueBook.reservationId ?? '',
-                          bookId: issueBook.bookId ?? '',
-                          userId: issueBook.userId ?? '',
-                          isAllocated: issueBook.isAllocated ?? false,
-                          bookName: issueBook.books?.bookName ?? 'Unknown Book',
-                          isbn: issueBook.books?.isbn ?? 'N/A',
-                          userName: issueBook.users?.name ?? 'Unknown User',
-                          createdAt: issueBook.createdAt ?? DateTime.now(),
-                          canIssue: true,
-                          onIssue: () =>
-                              controller.issueBookFromReservation(issueBook),
-                          onTap: () {
-                            // Navigate to issue book details
-                            _navigateToIssueBookDetails(context, issueBook);
-                          },
-                        );
-                      },
-                    );
-        },
-      ),
-    );
-  }
-
-  Widget _buildIssuedTab(LibraryController controller) {
-    return RefreshIndicator.adaptive(
-      color: AppColors.parentBgColor,
-      onRefresh: () async {
-        await controller.getIssuedBooks();
+        if (controller.searchQuery.isNotEmpty) {
+          await controller.searchIssuedBooks(controller.searchQuery);
+        } else {
+          await controller.getIssuedBooks();
+        }
       },
       child: GetBuilder<LibraryController>(
         id: LibraryController.libraryShimmerKey,
@@ -375,8 +331,12 @@ class LibraryScreen extends StatelessWidget {
               ? const LibraryShimmerLoader()
               : controller.issuedBooks.isEmpty
                   ? _buildEmptyState(
-                      'No Issued Books',
-                      subtitle: 'No books have been issued yet',
+                      controller.searchQuery.isNotEmpty 
+                        ? 'No Issued Books Found' 
+                        : 'No Issued Books',
+                      subtitle: controller.searchQuery.isNotEmpty 
+                        ? 'Try searching with different keywords'
+                        : 'No books have been issued yet',
                     )
                   : ListView.builder(
                       physics: const AlwaysScrollableScrollPhysics(),
@@ -405,7 +365,6 @@ class LibraryScreen extends StatelessWidget {
                           canReturn: !(allotment.isReturned ?? false),
                           onReturn: () => controller.returnBook(allotment),
                           onTap: () {
-                            // Navigate to issued book details
                             _navigateToIssuedBookDetails(context, allotment);
                           },
                         );
@@ -416,46 +375,6 @@ class LibraryScreen extends StatelessWidget {
     );
   }
 
-// Helper method to navigate to issue book details
-  void _navigateToIssueBookDetails(BuildContext context, IssueBook issueBook) {
-    // You can create a detailed screen for issue book or use existing BookDetailsScreen
-    // For now, showing a simple dialog
-    showDialog(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: Text(issueBook.books?.bookName ?? 'Book Details'),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text('ISBN: ${issueBook.books?.isbn ?? 'N/A'}'),
-            Text('User: ${issueBook.users?.name ?? 'Unknown'}'),
-            Text(
-                'Status: ${issueBook.isAllocated == true ? 'Allocated' : 'Pending'}'),
-            Text(
-                'Reserved Date: ${issueBook.createdAt?.toString().split(' ')[0] ?? 'N/A'}'),
-          ],
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: const Text('Close'),
-          ),
-          if (issueBook.isAllocated != true)
-            ElevatedButton(
-              onPressed: () {
-                Navigator.pop(context);
-                final controller = Get.find<LibraryController>();
-                controller.issueBookFromReservation(issueBook);
-              },
-              child: const Text('Issue Book'),
-            ),
-        ],
-      ),
-    );
-  }
-
-// Helper method to navigate to issued book details
   void _navigateToIssuedBookDetails(BuildContext context, Allotment allotment) {
     showDialog(
       context: context,
@@ -550,7 +469,7 @@ class LibraryScreen extends StatelessWidget {
           totalCopies: book.totalCopies ?? 0,
           isReserved: book.isReserved == true,
           isAvailable: (book.availableCount ?? 0) > 0,
-          publisherName: book.publisher?.publisherName,
+          publisherName: book.publisher?.publisherName.toString(),
           shelfName: book.bookShelf?.shelfName,
           rackName: book.racks?.rackName?.toString(),
           createdAt: book.createdAt,

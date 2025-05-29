@@ -5,30 +5,32 @@ import 'package:office_book_app/utils/constants/local_storage_key_strings.dart';
 import '../../../utils/networks/toast_services/toast_services.dart';
 import '../model/book_model.dart';
 import '../model/reserve_book_model.dart';
-import '../model/issue_book_model.dart';
 import '../model/issued_book_model.dart';
 import '../repo/library_repo.dart';
 
 class LibraryController extends GetxController with GetTickerProviderStateMixin {
   static const String libraryShimmerKey = 'library_shimmer';
   static const String tabKey = 'tab_controller';
-  static const String issueTabKey = 'issue_tab_controller';
 
   TabController? tabController;
-  TabController? issueTabController;
   bool isLoading = false;
+
+  // Search functionality
+  final TextEditingController searchController = TextEditingController();
+  String searchQuery = '';
+  bool isSearching = false;
 
   @override
   void onInit() {
     super.onInit();
-    // Main tabs: All Books, Reserved Books, Issue Books
+    // Main tabs: All Books, Reserved Books, Issued Books (no nested tabs)
     tabController = TabController(length: 3, vsync: this);
-    // Issue sub-tabs: Issue, Issued
-    issueTabController = TabController(length: 2, vsync: this);
     
     // Listen to tab changes to load data accordingly
     tabController?.addListener(_onTabChanged);
-    issueTabController?.addListener(_onIssueTabChanged);
+    
+    // Listen to search changes
+    searchController.addListener(_onSearchChanged);
     
     // Load initial data
     getAllBooksData();
@@ -37,12 +39,63 @@ class LibraryController extends GetxController with GetTickerProviderStateMixin 
   @override
   void onClose() {
     tabController?.dispose();
-    issueTabController?.dispose();
+    searchController.dispose();
     super.onClose();
+  }
+
+  void _onSearchChanged() {
+    final query = searchController.text.trim();
+    if (query != searchQuery) {
+      searchQuery = query;
+      _performSearch();
+    }
+  }
+
+  void _performSearch() {
+    if (searchQuery.isEmpty) {
+      // Clear search and load normal data
+      _loadCurrentTabData();
+    } else {
+      // Perform search based on current tab
+      switch (tabController?.index) {
+        case 0:
+          // Search in All Books
+          searchAllBooks(searchQuery);
+          break;
+        case 1:
+          // Search in Reserved Books
+          searchReservedBooks(searchQuery);
+          break;
+        case 2:
+          // Search in Issued Books
+          searchIssuedBooks(searchQuery);
+          break;
+      }
+    }
+  }
+
+  void _loadCurrentTabData() {
+    switch (tabController?.index) {
+      case 0:
+        getAllBooksData();
+        break;
+      case 1:
+        getAllReserveBooks();
+        break;
+      case 2:
+        getIssuedBooks();
+        break;
+    }
   }
 
   void _onTabChanged() {
     if (tabController?.indexIsChanging == false) {
+      // Clear search when switching tabs
+      if (searchQuery.isNotEmpty) {
+        searchController.clear();
+        searchQuery = '';
+      }
+      
       switch (tabController?.index) {
         case 0:
           // All Books tab - data already loaded
@@ -54,35 +107,12 @@ class LibraryController extends GetxController with GetTickerProviderStateMixin 
           }
           break;
         case 2:
-          // Issue Books tab
-          // Load issue/issued books data when tab is selected
-          _loadIssueTabData();
+          // Issued Books tab
+          if (issuedBooks.isEmpty) {
+            getIssuedBooks();
+          }
           break;
       }
-    }
-  }
-
-  void _onIssueTabChanged() {
-    if (issueTabController?.indexIsChanging == false) {
-      _loadIssueTabData();
-    }
-  }
-
-  void _loadIssueTabData() {
-    // Load data based on current issue sub-tab
-    switch (issueTabController?.index) {
-      case 0:
-        // Issue tab - load books available for issuing
-        if (issueBooks.isEmpty) {
-          getIssueBooks();
-        }
-        break;
-      case 1:
-        // Issued tab - load issued books
-        if (issuedBooks.isEmpty) {
-          getIssuedBooks();
-        }
-        break;
     }
   }
 
@@ -100,12 +130,6 @@ class LibraryController extends GetxController with GetTickerProviderStateMixin 
   ReserveBookModel? get reserveBookModel => _reserveBookModel;
   List<Datum> get reservedBooks => _reserveBookModel?.data ?? [];
 
-  // Issue Books Data (Books available for issuing)
-  IssueBookModel? _issueBookModel;
-  final issueBookUpdateWidgetKey = "issueBookUpdateWidgetKey";
-  IssueBookModel? get issueBookModel => _issueBookModel;
-  List<IssueBook> get issueBooks => _issueBookModel?.data ?? [];
-
   // Issued Books Data (Already issued books)
   IssuedBookModelResponse? _issuedBookModelResponse;
   final issuedBookUpdateWidgetKey = "issuedBookUpdateWidgetKey";
@@ -120,9 +144,9 @@ class LibraryController extends GetxController with GetTickerProviderStateMixin 
       
       String? clientId =
           GetStorage().read(LocalStorageKeyStrings.clientId.toString());
-      Map<String, dynamic> data = {"client_id": clientId};
+      Map<String, dynamic> data = {};
 
-      _bookModel = await _libraryRepo.getAllBooks(data: data,clientId:clientId );
+      _bookModel = await _libraryRepo.getAllBooks(data: data, clientId: clientId);
       
       isLoading = false;
       update([bookUpdateWidgetKey, libraryShimmerKey]);
@@ -131,6 +155,33 @@ class LibraryController extends GetxController with GetTickerProviderStateMixin 
       update([bookUpdateWidgetKey, libraryShimmerKey]);
       ToastServices.error(
           "Error", "Something went wrong! Please try after some time!");
+    }
+  }
+
+  /// Search All Books
+  Future searchAllBooks(String query) async {
+    try {
+      isLoading = true;
+      isSearching = true;
+      update([bookUpdateWidgetKey, libraryShimmerKey]);
+      
+      String? clientId =
+          GetStorage().read(LocalStorageKeyStrings.clientId.toString());
+      Map<String, dynamic> data = {
+        "k": query,
+      };
+
+      _bookModel = await _libraryRepo.searchAllBooks(data: data, clientId: clientId);
+      
+      isLoading = false;
+      isSearching = false;
+      update([bookUpdateWidgetKey, libraryShimmerKey]);
+    } catch (e) {
+      isLoading = false;
+      isSearching = false;
+      update([bookUpdateWidgetKey, libraryShimmerKey]);
+      ToastServices.error(
+          "Error", "Something went wrong while searching books!");
     }
   }
 
@@ -142,9 +193,9 @@ class LibraryController extends GetxController with GetTickerProviderStateMixin 
 
       String? clientId =
           GetStorage().read(LocalStorageKeyStrings.clientId.toString());
-      Map<String, dynamic> data = {"client_id": clientId};
+      Map<String, dynamic> data = {};
 
-      _reserveBookModel = await _libraryRepo.getAllReserveBooks(data: data,clientId: clientId);
+      _reserveBookModel = await _libraryRepo.getAllReserveBooks(data: data, clientId: clientId);
       
       isLoading = false;
       update([reserveBookUpdateWidgetKey, libraryShimmerKey]);
@@ -156,25 +207,30 @@ class LibraryController extends GetxController with GetTickerProviderStateMixin 
     }
   }
 
-  /// Get Issue Books Data (Books available for issuing)
-  Future getIssueBooks() async {
+  /// Search Reserved Books
+  Future searchReservedBooks(String query) async {
     try {
       isLoading = true;
-      update([issueBookUpdateWidgetKey, libraryShimmerKey]);
+      isSearching = true;
+      update([reserveBookUpdateWidgetKey, libraryShimmerKey]);
 
       String? clientId =
           GetStorage().read(LocalStorageKeyStrings.clientId.toString());
-      Map<String, dynamic> data = {"client_id": clientId};
+      Map<String, dynamic> data = {
+        "k": query,
+      };
 
-      _issueBookModel = await _libraryRepo.getIssueBooks(data: data,clientId: clientId);
+      _reserveBookModel = await _libraryRepo.searchReservedBooks(data: data, clientId: clientId);
       
       isLoading = false;
-      update([issueBookUpdateWidgetKey, libraryShimmerKey]);
+      isSearching = false;
+      update([reserveBookUpdateWidgetKey, libraryShimmerKey]);
     } catch (e) {
       isLoading = false;
-      update([issueBookUpdateWidgetKey, libraryShimmerKey]);
+      isSearching = false;
+      update([reserveBookUpdateWidgetKey, libraryShimmerKey]);
       ToastServices.error(
-          "Error", "Something went wrong loading issue books!");
+          "Error", "Something went wrong while searching reserved books!");
     }
   }
 
@@ -186,9 +242,9 @@ class LibraryController extends GetxController with GetTickerProviderStateMixin 
 
       String? clientId =
           GetStorage().read(LocalStorageKeyStrings.clientId.toString());
-      Map<String, dynamic> data = {"client_id": clientId};
+      Map<String, dynamic> data = {};
 
-      _issuedBookModelResponse = await _libraryRepo.getIssuedBooks(data: data,clientId: clientId);
+      _issuedBookModelResponse = await _libraryRepo.getIssuedBooks(data: data, clientId: clientId);
       
       isLoading = false;
       update([issuedBookUpdateWidgetKey, libraryShimmerKey]);
@@ -198,6 +254,41 @@ class LibraryController extends GetxController with GetTickerProviderStateMixin 
       ToastServices.error(
           "Error", "Something went wrong loading issued books!");
     }
+  }
+
+  /// Search Issued Books
+  Future searchIssuedBooks(String query) async {
+    try {
+      isLoading = true;
+      isSearching = true;
+      update([issuedBookUpdateWidgetKey, libraryShimmerKey]);
+
+      String? clientId =
+          GetStorage().read(LocalStorageKeyStrings.clientId.toString());
+      Map<String, dynamic> data = {
+        "k": query,
+      };
+
+      _issuedBookModelResponse = await _libraryRepo.searchIssuedBooks(data: data, clientId: clientId);
+      
+      isLoading = false;
+      isSearching = false;
+      update([issuedBookUpdateWidgetKey, libraryShimmerKey]);
+    } catch (e) {
+      isLoading = false;
+      isSearching = false;
+      update([issuedBookUpdateWidgetKey, libraryShimmerKey]);
+      ToastServices.error(
+          "Error", "Something went wrong while searching issued books!");
+    }
+  }
+
+  /// Clear Search
+  void clearSearch() {
+    searchController.clear();
+    searchQuery = '';
+    isSearching = false;
+    _loadCurrentTabData();
   }
 
   /// Reserve Book Action
@@ -238,28 +329,13 @@ class LibraryController extends GetxController with GetTickerProviderStateMixin 
     }
   }
 
-  /// Issue Book Action (from Issue tab)
-  Future<void> issueBookFromReservation(IssueBook issueBook) async {
-    try {
-      // TODO: Implement issue book API call
-      ToastServices.success("Success", "Book issued successfully!");
-      
-      // Refresh data to update both tabs
-      await getIssueBooks();
-      await getIssuedBooks();
-    } catch (e) {
-      ToastServices.error("Error", "Failed to issue book!");
-    }
-  }
-
-  /// Return Book Action (from Issued tab)
+  /// Return Book Action (from Issued Books tab)
   Future<void> returnBook(Allotment allotment) async {
     try {
       // TODO: Implement return book API call
       ToastServices.success("Success", "Book returned successfully!");
       
-      // Refresh data to update both tabs
-      await getIssueBooks();
+      // Refresh data
       await getIssuedBooks();
     } catch (e) {
       ToastServices.error("Error", "Failed to return book!");
@@ -268,20 +344,19 @@ class LibraryController extends GetxController with GetTickerProviderStateMixin 
 
   /// Refresh All Data
   Future<void> refreshData() async {
+    // Clear search when refreshing
+    if (searchQuery.isNotEmpty) {
+      clearSearch();
+      return;
+    }
+    
     await getAllBooksData();
     await getAllReserveBooks();
-    await getIssueBooks();
     await getIssuedBooks();
   }
 
   /// Get current tab index
   int get currentTabIndex => tabController?.index ?? 0;
-  int get currentIssueTabIndex => issueTabController?.index ?? 0;
-
-  /// Check if book is available for issue
-  bool isBookAvailableForIssue(IssueBook issueBook) {
-    return issueBook.isAllocated != true && issueBook.isDeleted != true;
-  }
 
   /// Calculate fine amount for overdue books
   int calculateFine(Allotment allotment) {
@@ -303,5 +378,19 @@ class LibraryController extends GetxController with GetTickerProviderStateMixin 
       return DateTime.now().isAfter(allotment.returnDate!);
     }
     return false;
+  }
+
+  /// Get search placeholder text based on current tab
+  String get searchPlaceholder {
+    switch (tabController?.index) {
+      case 0:
+        return 'Search books by title, author, ISBN...';
+      case 1:
+        return 'Search reserved books...';
+      case 2:
+        return 'Search issued books...';
+      default:
+        return 'Search books...';
+    }
   }
 }
