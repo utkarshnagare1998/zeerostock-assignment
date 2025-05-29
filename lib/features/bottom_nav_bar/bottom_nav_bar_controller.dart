@@ -59,6 +59,12 @@ class BottomNavBarController extends GetxController {
       route: AppRouter.feesDetailsScreen,
       permissionCode: 'ADS', // Admission permission code (matches API)
     ),
+      NavigationItem(
+      moduleName: 'Admission & Fees',
+      iconIndex: 6,
+      route: AppRouter.libraryScreen,
+      permissionCode: 'ADS', // Admission permission code (matches API)
+    ),
   ];
   
   int get getBottomNavIndex => _bottomNavIndex;
