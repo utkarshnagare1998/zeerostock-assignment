@@ -13,11 +13,19 @@ class GroupRepo {
 
   final NetworkService _service = getIt<NetworkService>();
 
-  Future<GroupResponseModel?> getGroupData({required String? userId}) async {
+  Future<GroupResponseModel?> getGroupData({required String? userId,String? orgnName}) async {
     try {
       GroupResponseModel? groupReponseData;
+        // Add query parameters
+      Map<String, dynamic> queryParams = {};
+      if (userId != null && userId.isNotEmpty) {
+        queryParams['user_id'] = userId;
+      }
+      if (orgnName != null && orgnName.isNotEmpty) {
+        queryParams['orgn_name'] = orgnName;
+      }
       final response = await _service.getRequest(
-        EndPoint.groupUrl,
+        EndPoint.groupUrl,queryParameters: queryParams
       );
       groupReponseData = GroupResponseModel.fromJson(response);
       return groupReponseData;

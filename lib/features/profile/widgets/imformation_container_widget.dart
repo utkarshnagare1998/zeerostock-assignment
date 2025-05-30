@@ -182,8 +182,8 @@ class InformationContainerWidget extends StatelessWidget {
           ),
         ),
         10.height,
-        // _buildMenuItem("Banking Information", () {}),
-        // _buildMenuItem("Preferences", () {}),
+        _buildMenuItem("Banking Information", () {}),
+        _buildMenuItem("Preferences", () {}),
         _buildMenuItem("Delete User Permanently", () {
           LocalStorageKeyStrings.appNavKey.currentContext?.push(AppRouter.accountDeleteScreen);
           // Navigator.push(

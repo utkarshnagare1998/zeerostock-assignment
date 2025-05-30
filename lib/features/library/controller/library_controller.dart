@@ -6,6 +6,7 @@ import 'package:get_storage/get_storage.dart';
 import 'package:intl/intl.dart';
 import 'package:office_book_app/utils/constants/local_storage_key_strings.dart';
 import 'package:office_book_app/utils/widgets/loader/show_loading_dialog.dart';
+import '../../../utils/mic/office_book_webluncher.dart';
 import '../../../utils/networks/toast_services/toast_services.dart';
 import '../model/book_model.dart';
 import '../model/reserve_book_model.dart';
@@ -399,39 +400,45 @@ class LibraryController extends GetxController
   Future<void> payFine(
       String allotmentId, String providerId, String mode) async {
     try {
-      if (allotmentId == null || providerId == null || mode == null) {
+      if (allotmentId.isEmpty || providerId.isEmpty || mode.isEmpty) {
         ToastServices.error(
             "Error", "Invalid allotment or providerId or mode id missing!");
         return;
       }
 
-      String? clientId =
+      String clientId =
           GetStorage().read(LocalStorageKeyStrings.clientId.toString());
-      final String returnUrl = Platform.isIOS
-          ? "https://platform.baap.company/"
-          : "https://platform.baap.company/";
+
+      final String returnUrl =
+          "https://platform.baap.company/payment-return/library"
+          "?clientId=${Uri.encodeComponent(clientId)}"
+          "&allotmentId=${Uri.encodeComponent(allotmentId)}";
 
       Map<String, dynamic> data = {
         "client_id": clientId,
-        "allotment_id": allotmentId.toString(),
-        "provider_id": providerId.toString(),
-        "payment_mode": mode.toString(),
-        "return_url": returnUrl
+        "allotment_id": allotmentId,
+        "provider_id": providerId,
+        "payment_mode": mode,
+        "return_url": returnUrl,
       };
+
       showLoadingDialog();
-      bool response = await _libraryRepo.payFineReturnBook(data: data);
-      if (response) {
+
+      final response = await _libraryRepo.payFineReturnBook(data: data);
+
+      hideLoadingDialog();
+
+      if (response != null && response['url'] != null) {
+        launchWebUrl(response['url']);
         await refreshData();
-        hideLoadingDialog();
-        ToastServices.success("Success", "payment Initialize successfully!");
+        ToastServices.success("Success", "Payment initialized successfully!");
       } else {
-        hideLoadingDialog();
-        ToastServices.error("Error", "Failed to payment initializze.");
+        ToastServices.error("Error", "Failed to initialize payment.");
       }
     } catch (e, stackTrace) {
       hideLoadingDialog();
-      debugPrint('UnreserveBook Error: $e\n$stackTrace');
-      ToastServices.error("Error", "Failed to payment initializze.");
+      debugPrint('payFine Error: $e\n$stackTrace');
+      ToastServices.error("Error", "Failed to initialize payment.");
     }
   }
 

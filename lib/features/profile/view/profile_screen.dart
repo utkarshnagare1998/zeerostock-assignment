@@ -130,13 +130,27 @@ class ProfileScreen extends StatelessWidget {
                                         profileData.dateOfBirth?.toString() ??
                                             'N/A'),
                                 emailvalue: profileData.email ?? 'N/A',
-                                locationvalue: 'Paregaon LIVE',
+                                locationvalue: profileData.userMappings!
+                                        .firstWhere(
+                                          (e) =>
+                                              e.clientId ==
+                                              GetStorage().read(
+                                                  LocalStorageKeyStrings
+                                                      .clientId),
+                                          orElse: () =>
+                                              profileData.userMappings!.first,
+                                        )
+                                        .location
+                                        ?.name
+                                        .toString() ??
+                                    "",
                                 deptvalue:
                                     profileData.officialInformation != null &&
                                             profileData
                                                 .officialInformation!.isNotEmpty
                                         ? profileData.officialInformation![0]
-                                                .department
+                                                .department?.name
+                                                .toString()
                                                 .toString() ??
                                             'N/A'
                                         : 'N/A',
@@ -145,27 +159,17 @@ class ProfileScreen extends StatelessWidget {
                                             profileData
                                                 .officialInformation!.isNotEmpty
                                         ? profileData.officialInformation![0]
-                                                .searchManager ??
+                                                .manager?.name
+                                                .toString() ??
                                             'N/A'
                                         : 'N/A',
                                 joiningDatevalue:
                                     DateTimeConversion.formatDateString(
-                                        profileData.customFields != null &&
-                                                profileData.customFields
-                                                    is List &&
-                                                (profileData.customFields
-                                                        as List)
-                                                    .isNotEmpty
-                                            ? ("N/A")
-                                            : "N/A"),
-                                empIdvalue:
-                                    profileData.officialInformation != null &&
-                                            profileData
-                                                .officialInformation!.isNotEmpty
-                                        ? profileData.officialInformation![0]
-                                                .employeeId ??
-                                            'N/A'
-                                        : 'N/A',
+                                            profileData.createdAt.toString()) ??
+                                        "N/A",
+                                empIdvalue: DateTimeConversion.formatDateString(
+                                        profileData.createdAt.toString()) ??
+                                    'N/A',
                                 statusLabel: profileData.status ?? 'N/A',
                               ),
                               10.height,
