@@ -41,21 +41,22 @@ Future<ProfileUserModel?> getProfileUserData({String? clientId}) async {
       LoggerService.log("No profile image found in response");
     }
 
-if ((response.containsKey('first_name') && response['first_name'] != null && response['first_name'].toString().isNotEmpty) ||
-    (response.containsKey('last_name') && response['last_name'] != null && response['last_name'].toString().isNotEmpty)) {
-  
-  String firstName = response['first_name']?.toString() ?? '';
-  String lastName = response['last_name']?.toString() ?? '';
-  String fullName = "$firstName $lastName".trim();
+    // Handle user name
+    if ((response.containsKey('first_name') && response['first_name'] != null && response['first_name'].toString().isNotEmpty) ||
+        (response.containsKey('last_name') && response['last_name'] != null && response['last_name'].toString().isNotEmpty)) {
+      
+      String firstName = response['first_name']?.toString() ?? '';
+      String lastName = response['last_name']?.toString() ?? '';
+      String fullName = "$firstName $lastName".trim();
 
-  GetStorage().write(LocalStorageKeyStrings.userName, fullName);
-  LoggerService.log("Stored user Profile Name: $fullName");
+      GetStorage().write(LocalStorageKeyStrings.userName, fullName);
+      LoggerService.log("Stored user Profile Name: $fullName");
 
-} else {
-  LoggerService.log("No valid name found in response");
-}
+    } else {
+      LoggerService.log("No valid name found in response");
+    }
 
-    // Handle official information
+    // Handle official information - FIXED MANAGER HANDLING
     if (response.containsKey('official_information') &&
         response['official_information'] is List &&
         response['official_information'].isNotEmpty) {
@@ -64,8 +65,9 @@ if ((response.containsKey('first_name') && response['first_name'] != null && res
       // Store role name from official_information if available
       if (officialInfo.containsKey('role') &&
           officialInfo['role'] != null &&
-          officialInfo['role'].toString().isNotEmpty) {
-        String roleName = officialInfo['role'].toString();
+          officialInfo['role'] is Map &&
+          officialInfo['role'].containsKey('name')) {
+        String roleName = officialInfo['role']['name'].toString();
         LoggerService.log("Found role name in official_information: $roleName");
         GetStorage().write(LocalStorageKeyStrings.roleName, roleName);
         LoggerService.log("Stored role name from official_information in local storage");
@@ -73,34 +75,30 @@ if ((response.containsKey('first_name') && response['first_name'] != null && res
         LoggerService.log("No role name found in official_information");
       }
       
-      // Handle search manager from official_information
-      if (officialInfo.containsKey('search_manager') &&
-          officialInfo['search_manager'] != null &&
-          officialInfo['search_manager'].toString().isNotEmpty) {
-        String searchManager = officialInfo['search_manager'].toString();
-        LoggerService.log("Found search_manager: $searchManager");
-        GetStorage().write(LocalStorageKeyStrings.searchManagerName, searchManager);
+      // Handle manager from official_information - CORRECTED
+      if (officialInfo.containsKey('manager') &&
+          officialInfo['manager'] != null &&
+          officialInfo['manager'] is Map) {
         
-        // Store manager ID if available
-        if (officialInfo.containsKey('manager_id') &&
-            officialInfo['manager_id'] != null &&
-            officialInfo['manager_id'].toString().isNotEmpty) {
-          String searchManagerId = officialInfo['manager_id'].toString();
-          LoggerService.log("Found manager_id: $searchManagerId");
-          GetStorage().write(LocalStorageKeyStrings.searchManagerId, searchManagerId);
-          LoggerService.log("Stored search_manager name and ID in local storage");
-        } else {
-          LoggerService.log("Search manager found but no manager_id available");
-        }}
-        else if (officialInfo.containsKey('manager_id') &&
-          officialInfo['manager_id'] != null &&
-          officialInfo['manager_id'].toString().isNotEmpty) {
-        String managerId = officialInfo['manager_id'].toString();
-        LoggerService.log("Found manager_id: $managerId");
-        GetStorage().write(LocalStorageKeyStrings.searchManagerName, managerId);
-        LoggerService.log("Stored manager_id as searchManager in local storage");
+        var managerInfo = officialInfo['manager'];
+        
+        // Store manager ID
+        if (managerInfo.containsKey('id') && managerInfo['id'] != null) {
+          String managerId = managerInfo['id'].toString();
+          LoggerService.log("Found manager_id: $managerId");
+          GetStorage().write(LocalStorageKeyStrings.searchManagerId, managerId);
+        }
+        
+        // Store manager name
+        if (managerInfo.containsKey('name') && managerInfo['name'] != null) {
+          String managerName = managerInfo['name'].toString();
+          LoggerService.log("Found manager name: $managerName");
+          GetStorage().write(LocalStorageKeyStrings.searchManagerName, managerName);
+        }
+        
+        LoggerService.log("Stored manager information from official_information");
       } else {
-        LoggerService.log("No search_manager or manager_id found in official_information");
+        LoggerService.log("No manager found in official_information");
       }
     } else {
       LoggerService.log("No official_information found or it's empty");
@@ -146,17 +144,26 @@ if ((response.containsKey('first_name') && response['first_name'] != null && res
             }
           }
           
-          // Store shift ID if available
+          // Store shift ID if available - FIXED
           if (mapping.containsKey('shift_id') && 
               mapping['shift_id'] != null && 
               mapping['shift_id'].toString().isNotEmpty) {
             String shiftId = mapping['shift_id'].toString();
             GetStorage().write(LocalStorageKeyStrings.shiftId, shiftId);
             LoggerService.log("Successfully stored shift ID from user_mappings: $shiftId");
+            
+            // Store shift name if shift object is available
+            if (mapping.containsKey('shift') && 
+                mapping['shift'] != null && 
+                mapping['shift'] is Map &&
+                mapping['shift'].containsKey('shift_type')) {
+              String shiftType = mapping['shift']['shift_type'].toString();
+              GetStorage().write(LocalStorageKeyStrings.shiftName, shiftType);
+              LoggerService.log("Successfully stored shift type: $shiftType");
+            }
           } else {
             LoggerService.log("No shift ID found in the matching user mapping");
           }
-          
           break; // Exit loop after finding the matching mapping
         }
       }
@@ -189,16 +196,62 @@ if ((response.containsKey('first_name') && response['first_name'] != null && res
           }
         }
         
+        // Store shift ID and type from first mapping - FIXED
         if (userMapping.containsKey('shift_id') && 
             userMapping['shift_id'] != null && 
             userMapping['shift_id'].toString().isNotEmpty) {
           String shiftId = userMapping['shift_id'].toString();
           GetStorage().write(LocalStorageKeyStrings.shiftId, shiftId);
           LoggerService.log("Stored shift_id from first mapping: $shiftId");
+          
+          // Store shift name if shift object is available
+          if (userMapping.containsKey('shift') && 
+              userMapping['shift'] != null && 
+              userMapping['shift'] is Map &&
+              userMapping['shift'].containsKey('shift_type')) {
+            String shiftType = userMapping['shift']['shift_type'].toString();
+            GetStorage().write(LocalStorageKeyStrings.shiftName, shiftType);
+            LoggerService.log("Stored shift type from first mapping: $shiftType");
+          }
         }
       }
     } else {
       LoggerService.log("No user_mappings found or it's empty");
+    }
+
+    // ADDITIONAL: Handle user_official_information for manager data as fallback
+    if (response.containsKey('user_official_information') &&
+        response['user_official_information'] is List &&
+        response['user_official_information'].isNotEmpty) {
+      
+      var userOfficialInfo = response['user_official_information'][0];
+      
+      // Check if manager info is available in user_official_information
+      if (userOfficialInfo.containsKey('managers') &&
+          userOfficialInfo['managers'] != null &&
+          userOfficialInfo['managers'] is Map) {
+        
+        var managerInfo = userOfficialInfo['managers'];
+        
+        // Store manager ID if not already stored
+        if (managerInfo.containsKey('id') && managerInfo['id'] != null) {
+          String managerId = managerInfo['id'].toString();
+          String managerFirstName = managerInfo['first_name']?.toString() ?? '';
+          String managerLastName = managerInfo['last_name']?.toString() ?? '';
+          String managerFullName = "$managerFirstName $managerLastName".trim();
+          
+          // Only store if not already stored from official_information
+          if (GetStorage().read(LocalStorageKeyStrings.searchManagerId) == null) {
+            GetStorage().write(LocalStorageKeyStrings.searchManagerId, managerId);
+            LoggerService.log("Stored manager_id from user_official_information: $managerId");
+          }
+          
+          if (GetStorage().read(LocalStorageKeyStrings.searchManagerName) == null && managerFullName.isNotEmpty) {
+            GetStorage().write(LocalStorageKeyStrings.searchManagerName, managerFullName);
+            LoggerService.log("Stored manager name from user_official_information: $managerFullName");
+          }
+        }
+      }
     }
 
     return ProfileUserModel.fromJson(response);
@@ -207,6 +260,7 @@ if ((response.containsKey('first_name') && response['first_name'] != null && res
     return null;
   }
 }
+
 Future<ProfileUserModel?> getAdmissionUserData({String? clientId, String? userId}) async {
   try {
     String id = clientId ?? 

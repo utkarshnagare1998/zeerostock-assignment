@@ -12,10 +12,11 @@ class BottomNavBar extends StatelessWidget {
   Widget build(BuildContext context) {
     // Initialize controller
     if (!Get.isRegistered<BottomNavBarController>()) {
-      Get.put<BottomNavBarController>(BottomNavBarController(), permanent: true);
+      Get.put<BottomNavBarController>(BottomNavBarController(),
+          permanent: true);
     }
     final controller = Get.find<BottomNavBarController>();
-        
+    controller.fetchAppVersion(context);
     return GetBuilder<BottomNavBarController>(
       id: controller.bottomBarWidgetKey,
       builder: (logic) {
@@ -26,16 +27,16 @@ class BottomNavBar extends StatelessWidget {
             ),
           );
         }
-                
+
         if (logic.getBottomNavIconPaths.isEmpty) {
           return const SizedBox();
         }
-                
+
         return _buildNavBar(logic);
       },
     );
   }
-    
+
   Widget _buildNavBar(BottomNavBarController logic) {
     return Align(
       alignment: Alignment.centerLeft,
@@ -52,10 +53,10 @@ class BottomNavBar extends StatelessWidget {
       ),
     );
   }
-    
+
   Widget _buildNavItem(BottomNavBarController logic, int index) {
     bool isSelected = index == logic.getBottomNavIndex;
-        
+
     return Padding(
       padding: const EdgeInsets.only(right: 10.0),
       child: InkWell(
@@ -65,9 +66,9 @@ class BottomNavBar extends StatelessWidget {
           width: 50,
           height: 50,
           decoration: BoxDecoration(
-            color: isSelected 
-              ? AppColors.parentBgColor 
-              : AppColors.bottomBarBackColor,
+            color: isSelected
+                ? AppColors.parentBgColor
+                : AppColors.bottomBarBackColor,
             borderRadius: BorderRadius.circular(10),
           ),
           child: Center(
@@ -93,7 +94,7 @@ class PermissionBasedWidget extends StatelessWidget {
   final Widget child;
   final Widget? fallbackWidget;
   final List<String>? requiredActions;
-  
+
   const PermissionBasedWidget({
     super.key,
     required this.permissionCode,
@@ -105,17 +106,18 @@ class PermissionBasedWidget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final controller = Get.find<BottomNavBarController>();
-    
+
     // Check if user has the required permission
     bool hasPermission = controller.hasSpecificPermission(permissionCode);
-    
+
     // If specific actions are required, check for those
-    if (hasPermission && requiredActions != null && requiredActions!.isNotEmpty) {
+    if (hasPermission &&
+        requiredActions != null &&
+        requiredActions!.isNotEmpty) {
       hasPermission = requiredActions!.every(
-        (action) => controller.hasPermissionAction(permissionCode, action)
-      );
+          (action) => controller.hasPermissionAction(permissionCode, action));
     }
-    
+
     if (hasPermission) {
       return child;
     } else {
@@ -123,4 +125,3 @@ class PermissionBasedWidget extends StatelessWidget {
     }
   }
 }
-

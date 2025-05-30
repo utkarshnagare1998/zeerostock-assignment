@@ -4,7 +4,10 @@ import 'package:get_storage/get_storage.dart';
 import 'package:go_router/go_router.dart';
 import 'package:office_book_app/features/bottom_nav_bar/bottom_nav_bar_controller.dart';
 import 'package:office_book_app/features/profile/repo/profile_repo.dart';
+import 'package:office_book_app/utils/extension/sized_box_extension.dart';
 import 'package:office_book_app/utils/networks/toast_services/toast_services.dart';
+import 'package:office_book_app/utils/themes/app_text_style.dart';
+import 'package:office_book_app/utils/widgets/buttons/primary_elevated_button.dart';
 import '../../../utils/constants/app_colors.dart';
 import '../../../utils/constants/app_images.dart';
 import '../../../utils/constants/local_storage_key_strings.dart';
@@ -16,13 +19,14 @@ import '../controller/group_controller.dart';
 import '../widget/custom_group_card_widget.dart';
 
 class GroupScreen extends StatelessWidget {
- const GroupScreen({super.key});
+  const GroupScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
     final ProfileRepo profileRepo = ProfileRepo();
-      final NotificationService notificationService = NotificationService();
-      final BottomNavBarController bottomNavBarController=BottomNavBarController();
+    final NotificationService notificationService = NotificationService();
+    final BottomNavBarController bottomNavBarController = BottomNavBarController();
+
     return Scaffold(
       backgroundColor: AppColors.backgroundColor,
       body: Stack(
@@ -36,98 +40,211 @@ class GroupScreen extends StatelessWidget {
               ),
               Expanded(
                 child: Padding(
-                  padding: const EdgeInsets.all(20.0),
-                  child: GetBuilder<GroupController>(
-                    id: GroupController.groupDataWidgetKey,
-                    builder: (controller) {
-                      if (controller.isLoading) {
-                        return const Center(
-                            child: CircularProgressIndicator(
-                          color: AppColors.parentBgColor,
-                        ));
-                      }
-                      // Check if we have clients data
-                      final clients = controller.groupDataResponse?.clients;
-
-                      if (clients == null || clients.isEmpty) {
-                        return const Center(child: Text("No Groups Available"));
-                      }
-
-                      // Filter out any null or invalid clients
-                      final validClients = clients
-                          .where((client) =>
-                              client != null &&
-                              client.orgnDetails != null &&
-                              client.orgnDetails!.isNotEmpty)
-                          .toList();
-
-                      if (validClients.isEmpty) {
-                        return const Center(child: Text("No Groups Available"));
-                      }
-
-                      return ListView.builder(
-                        padding: EdgeInsets.zero,
-                        physics: const BouncingScrollPhysics(),
-                        shrinkWrap: true,
-                        itemCount: validClients.length,
-                        itemBuilder: (context, index) {
-                          final group = validClients[index];
-                          final orgnDetails = group.orgnDetails!.first;
-
-                          // Skip entries with empty organization name
-                          if (orgnDetails.orgnName == null ||
-                              orgnDetails.orgnName!.isEmpty) {
-                            return const SizedBox();
-                          }
-
-                          return Padding(
-                            padding: const EdgeInsets.only(bottom: 8.0),
-                            child: GroupCustomWidget(
-                              title: orgnDetails.orgnName ?? "",
-                              subtitle: orgnDetails.address ?? "",
-                              path: orgnDetails.logo,
-                              isNetworkImage: true,
-                              onTap: () async {
-                                final clientId = group.id;
-                                final userId=GetStorage().read(LocalStorageKeyStrings.loggedInUserId).toString();
-                                final response =
-                              await profileRepo.getProfileUserData(clientId: clientId);
-                              await profileRepo.getAdmissionUserData(clientId: clientId,userId: userId);
-                          String? token= await  "";
-                               await controller.saveFirebaseToken(token.toString());
-                                if (response != null) {
-                                  if (clientId != null) {
-                                   await bottomNavBarController.fetchBottomNavData();
-                                    GetStorage().write(
-                                        LocalStorageKeyStrings.clientId,
-                                        clientId);
-                                    GetStorage().write(
-                                        LocalStorageKeyStrings.clientName,
-                                        orgnDetails.orgnName);
-                                    GetStorage().write(
-                                        LocalStorageKeyStrings.isLogin, true);
-                                    LocalStorageKeyStrings
-                                        .appNavKey.currentContext
-                                        ?.go(AppRouter.dashboardScreen);
-                                  }
-                                } else {
-                                  ToastServices.error("Error",
-                                      "Something Went Wrong, Please Try Again Later!");
-                                }
-                              },
+                  padding: const EdgeInsets.only(left: 16,right: 16,bottom: 16),
+                  child: Column(
+                    children: [
+                      // Search Filter Widget
+                      GetBuilder<GroupController>(
+                        id: GroupController.groupDataWidgetKey,
+                        builder: (controller) {
+                          return Container(
+                            margin: const EdgeInsets.only(bottom: 10.0),
+                            decoration: BoxDecoration(
+                              color: Colors.white.withOpacity(0.1),
+                              borderRadius: BorderRadius.circular(10),
+                            ),
+                            child: TextField(
+                              style: AppTextStyle.mediumNormalText.copyWith(color: AppColors.white,fontSize: 18),
+                              cursorColor: AppColors.parentBgColor,
+                              controller: controller.searchController,
+                              onChanged: controller.onSearchChanged,
+                              decoration: InputDecoration(
+                                hintText: 'Search organizations...',
+                                hintStyle: AppTextStyle.mediumNormalText.copyWith(
+                                  color: AppColors.white,
+                                  fontSize: 14,
+                                ),
+                                prefixIcon: Icon(
+                                  Icons.search,
+                                  color: AppColors.parentBgColor,
+                                  size: 24,
+                                ),
+                                suffixIcon: controller.searchQuery.isNotEmpty
+                                    ? IconButton(
+                                        icon: Icon(
+                                          Icons.clear,
+                                          color: AppColors.parentBgColor,
+                                          size: 20,
+                                        ),
+                                        onPressed: controller.clearSearch,
+                                      )
+                                    : null,
+                                border: OutlineInputBorder(
+                                  borderRadius: BorderRadius.circular(12),
+                                  borderSide: BorderSide.none,
+                                ),
+                                // filled: true,
+                                // fillColor: Colors.white.withOpacity(0.3),
+                                contentPadding: const EdgeInsets.symmetric(
+                                  horizontal: 16,
+                                  vertical: 12,
+                                ),
+                              ),
                             ),
                           );
                         },
-                      );
-                    },
+                      ),
+                      // Groups List
+                      Expanded(
+                        child: GetBuilder<GroupController>(
+                          id: GroupController.groupDataWidgetKey,
+                          builder: (controller) {
+                            if (controller.isLoading) {
+                              return const Center(
+                                child: CircularProgressIndicator(
+                                  color: AppColors.parentBgColor,
+                                ),
+                              );
+                            }
+
+                            final clients = controller.groupDataResponse?.clients;
+
+                            if (clients == null || clients.isEmpty) {
+                              return Center(
+                                child: Column(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    Icon(
+                                      Icons.search_off,
+                                      size: 64,
+                                      color: Colors.grey.shade400,
+                                    ),
+                                    const SizedBox(height: 16),
+                                    Text(
+                                      controller.searchQuery.isNotEmpty
+                                          ? "No organizations found for '${controller.searchQuery}'"
+                                          : "No Groups Available",
+                                      style: TextStyle(
+                                        fontSize: 16,
+                                        color: Colors.grey.shade600,
+                                      ),
+                                      textAlign: TextAlign.center,
+                                    ),
+                                    if (controller.searchQuery.isNotEmpty) ...[
+                                      20.height,
+                                      PrimaryElevatedButton(
+                                        onPressed: controller.clearSearch,
+                                         label:  "Clear Search",
+                                         borderRadius: 16,
+                                         buttonColor: AppColors.parentBgColor,
+                                      ),
+                                    ],
+                                  ],
+                                ),
+                              );
+                            }
+
+                            // Filter out any null or invalid clients
+                            final validClients = clients
+                                .where((client) =>
+                                    client != null &&
+                                    client.orgnDetails != null &&
+                                    client.orgnDetails!.isNotEmpty)
+                                .toList();
+
+                            if (validClients.isEmpty) {
+                              return Center(
+                                child: Column(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    Icon(
+                                      Icons.business_outlined,
+                                      size: 64,
+                                      color: Colors.grey.shade400,
+                                    ),
+                                    const SizedBox(height: 16),
+                                    Text(
+                                      "No valid organizations found",
+                                      style: TextStyle(
+                                        fontSize: 16,
+                                        color: Colors.grey.shade600,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              );
+                            }
+
+                            return ListView.builder(
+                              padding: EdgeInsets.zero,
+                              physics: const BouncingScrollPhysics(),
+                              shrinkWrap: true,
+                              itemCount: validClients.length,
+                              itemBuilder: (context, index) {
+                                final group = validClients[index];
+                                final orgnDetails = group.orgnDetails!.first;
+
+                                // Skip entries with empty organization name
+                                if (orgnDetails.orgnName == null ||
+                                    orgnDetails.orgnName!.isEmpty) {
+                                  return const SizedBox();
+                                }
+
+                                return Padding(
+                                  padding: const EdgeInsets.only(bottom: 8.0),
+                                  child: GroupCustomWidget(
+                                    title: orgnDetails.orgnName ?? "",
+                                    subtitle: orgnDetails.address ?? "",
+                                    path: orgnDetails.logo,
+                                    isNetworkImage: true,
+                                    onTap: () async {
+                                      final clientId = group.id;
+                                      final userId = GetStorage()
+                                          .read(LocalStorageKeyStrings.loggedInUserId)
+                                          .toString();
+                                      final response = await profileRepo
+                                          .getProfileUserData(clientId: clientId);
+                                      await profileRepo.getAdmissionUserData(
+                                          clientId: clientId, userId: userId);
+                                      String? token = await "";
+                                      await controller
+                                          .saveFirebaseToken(token.toString());
+                                      if (response != null) {
+                                        if (clientId != null) {
+                                          await bottomNavBarController
+                                              .fetchBottomNavData();
+                                          GetStorage().write(
+                                              LocalStorageKeyStrings.clientId,
+                                              clientId);
+                                          GetStorage().write(
+                                              LocalStorageKeyStrings.clientName,
+                                              orgnDetails.orgnName);
+                                          GetStorage().write(
+                                              LocalStorageKeyStrings.isLogin, true);
+                                          LocalStorageKeyStrings
+                                              .appNavKey.currentContext
+                                              ?.go(AppRouter.dashboardScreen);
+                                        }
+                                      } else {
+                                        ToastServices.error("Error",
+                                            "Something Went Wrong, Please Try Again Later!");
+                                      }
+                                    },
+                                  ),
+                                );
+                              },
+                            );
+                          },
+                        ),
+                      ),
+                    ],
                   ),
                 ),
               ),
             ],
           ),
           const Padding(
-            padding:
-                EdgeInsets.only(left: 20.0, bottom: 20.0, right: 20, top: 40),
+            padding: EdgeInsets.only(left: 20.0, bottom: 20.0, right: 20, top: 40),
             child: HeaderWidget(),
           ),
         ],
