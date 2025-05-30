@@ -77,86 +77,53 @@ class BottomNavBarController extends GetxController {
   UserPermissionResponseModel? get getUserPermissionModelResponse => _userPermissionResponseModel;
   List<int> get navigationHistory => List.unmodifiable(_navigationHistory);
 
-  void updateBottomNavIndex(int newIndex) {
-    if (newIndex >= 0 && newIndex < _navigationRoutes.length) {
-      // Only add to history if it's different from the last entry
-      if (_navigationHistory.isEmpty || _navigationHistory.last != newIndex) {
-        _navigationHistory.add(newIndex);
-        
-        // Limit history size to prevent memory issues
-        if (_navigationHistory.length > 10) {
-          _navigationHistory.removeAt(0);
-        }
-      }
-      
-      _bottomNavIndex = newIndex;
-      LocalStorageKeyStrings.appNavKey.currentContext?.go(_navigationRoutes[newIndex]);
-      update([bottomBarWidgetKey]);
+void updateBottomNavIndex(int newIndex) {
+  if (newIndex >= 0 && newIndex < _navigationRoutes.length) {
+    // Remove index if it already exists to ensure uniqueness
+    _navigationHistory.remove(newIndex);
+    _navigationHistory.add(newIndex); // Push new index to top
+
+    // Limit history size (optional)
+    if (_navigationHistory.length > 20) {
+      _navigationHistory.removeAt(0);
     }
-  }  
+
+    _bottomNavIndex = newIndex;
+    LocalStorageKeyStrings.appNavKey.currentContext?.go(_navigationRoutes[newIndex]);
+    update([bottomBarWidgetKey]);
+  }
+}
   
-  /// Handle back button press with sequential navigation
+  /// Handle back button press with unique reverse navigation
   /// Returns true if back navigation was handled, false if app should exit
-  bool handleBackNavigation() {
-    // Check if navigation routes are properly initialized
-    if (_navigationRoutes.isEmpty) {
-      return false; // Allow app exit since navigation is broken
-    }
-    
-    // If we're at dashboard (index 0) and it's the only item in history, allow app exit
-    if (_bottomNavIndex == 0 && _navigationHistory.length <= 1) {
-      return false; // Allow app to exit
-    }
-    
-    // If history has more than one item, go back to previous
-    if (_navigationHistory.length > 1) {
-      // Remove current index from history
-      _navigationHistory.removeLast();
-      
-      // Get the previous index
-      int previousIndex = _navigationHistory.last;
-      
-      // Validate the previous index
-      if (previousIndex < 0 || previousIndex >= _navigationRoutes.length) {
-        _navigationHistory.clear();
-        _navigationHistory.add(0);
-        previousIndex = 0;
-      }
-      
-      // Update the bottom nav index
-      _bottomNavIndex = previousIndex;
-      
-      // Navigate to the route
-      try {
-        String targetRoute = _navigationRoutes[previousIndex];
-        LocalStorageKeyStrings.appNavKey.currentContext?.go(targetRoute);
-        update([bottomBarWidgetKey]);
-      } catch (e) {
-        return false;
-      }
-      
-      return true; // Back navigation handled
-    }
-    
-    // If only one item in history, go to dashboard
-    if (_navigationHistory.length == 1 && _bottomNavIndex != 0) {
-      _bottomNavIndex = 0;
-      _navigationHistory.clear();
-      _navigationHistory.add(0);
-      
-      try {
-        LocalStorageKeyStrings.appNavKey.currentContext?.go(_navigationRoutes[0]);
-        update([bottomBarWidgetKey]);
-      } catch (e) {
-        return false;
-      }
-      
-      return true;
-    }
-    
-    // If we're already at dashboard with one item in history, allow exit
+bool handleBackNavigation() {
+  if (_navigationRoutes.isEmpty) return false;
+
+  if (_navigationHistory.length <= 1) return false;
+
+  // Remove current screen
+  _navigationHistory.removeLast();
+
+  // Get the previous screen (now top of the stack)
+  int previousIndex = _navigationHistory.last;
+
+  if (previousIndex < 0 || previousIndex >= _navigationRoutes.length) {
+    previousIndex = 0;
+    _navigationHistory = [0];
+  }
+
+  _bottomNavIndex = previousIndex;
+
+  try {
+    String targetRoute = _navigationRoutes[previousIndex];
+    LocalStorageKeyStrings.appNavKey.currentContext?.go(targetRoute);
+    update([bottomBarWidgetKey]);
+  } catch (e) {
     return false;
   }
+
+  return true;
+}
   
   /// Reset navigation history (useful when navigating to dashboard from drawer)
   void resetNavigationHistory() {
@@ -170,6 +137,18 @@ class BottomNavBarController extends GetxController {
   void clearNavigationHistory() {
     _navigationHistory.clear();
     _bottomNavIndex = 0;
+  }
+  
+  /// Get current navigation path as string (for debugging)
+  String getNavigationPath() {
+    return _navigationHistory.join(' → ');
+  }
+  
+  /// Get unique navigation path (what user sees during reverse)
+  String getUniqueNavigationPath() {
+
+    return _navigationHistory.reversed.join(' → ');
+
   }
   
   Future<void> fetchBottomNavData() async {
