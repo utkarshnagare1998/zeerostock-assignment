@@ -37,12 +37,33 @@
 				</array>
 			</dict>
 		</array>
+		
+		<!-- Document types supported for file downloads -->
+		<key>CFBundleDocumentTypes</key>
+		<array>
+			<dict>
+				<key>CFBundleTypeName</key>
+				<string>PDF Document</string>
+				<key>CFBundleTypeRole</key>
+				<string>Viewer</string>
+				<key>LSItemContentTypes</key>
+				<array>
+					<string>com.adobe.pdf</string>
+				</array>
+			</dict>
+		</array>
+		
 		<key>com.apple.developer.associated-domains</key>
         <array>
             <string>applinks:platform.baap.company</string>
         </array>
 		<key>FirebaseAppDelegateProxyEnabled</key>
 		<false/>
+		
+		<!-- Enable file sharing for downloads -->
+		<key>LSSupportsOpeningDocumentsInPlace</key>
+		<true/>
+		
 		<key>LSRequiresIPhoneOS</key>
 		<true/>
 		<key>NSAppTransportSecurity</key>
@@ -71,6 +92,11 @@
 			<string>fetch</string>
 			<string>remote-notification</string>
 		</array>
+		
+		<!-- Enable file sharing in iTunes/Finder -->
+		<key>UIFileSharingEnabled</key>
+		<true/>
+		
 		<key>UILaunchStoryboardName</key>
 		<string>LaunchScreen</string>
 		<key>UIMainStoryboardFile</key>
@@ -92,5 +118,28 @@
 		<true/>
 		<key>UIViewControllerBasedStatusBarAppearance</key>
 		<false/>
+		
+		<!-- Document types export declaration -->
+		<key>UTExportedTypeDeclarations</key>
+		<array>
+			<dict>
+				<key>UTTypeIdentifier</key>
+				<string>com.schookbook.pdf</string>
+				<key>UTTypeConformsTo</key>
+				<array>
+					<string>public.data</string>
+				    <string>public.composite-content</string>
+				</array>
+				<key>UTTypeDescription</key>
+				<string>SchoolBook PDF Document</string>
+				<key>UTTypeTagSpecification</key>
+				<dict>
+					<key>public.filename-extension</key>
+					<array>
+						<string>pdf</string>
+					</array>
+				</dict>
+			</dict>
+		</array>
 	</dict>
 </plist>

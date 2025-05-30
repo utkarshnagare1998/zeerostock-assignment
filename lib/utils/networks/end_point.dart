@@ -53,6 +53,11 @@ class EndPoint {
   static const String paymentProcessUrl='/auth/api/fees-payment/upi/process-response';
   static const String paymentInitialCertificateUrl='/auth/api/certificate_requests/upi/initiate';
   static const String paymentProcessCertificateUrl='/auth/api/certificate_requests/upi/process-response';
+  static const String libraryGetAllBooksUrl='/auth/api/books/client/';
+  static const String libraryGetAllReserveBookUrl='/auth/api/reserve-books/client/';
+  static const String libraryGetAllIssuedBookUrl='/auth/api/book-allotment/client/';
+  static const String librarayCancleReservationUrl='/auth/api/reserve-books/';
+  static const String libraryPaymentInitialUrl='/auth/api/book-allotment/upi/initiate';
 }
 
 // schoolbook://certificates/certificates/request?certificateId=5b57c4a4-dbdd-42cb-9d38-65d3ca3c7b6aproduct_details=&payload=oV05dfntXol__hKHoj_hM122dMmYaRM5ma2vL8RnQFrrC_ZQjCRC3MYwttd8oPQdgZlxj23O--qZbWkmpwIEVfk2gMi4ppPVN2t3fwQ-pXD5VzY5E56JfM5fNUR2D7izp37vkfDoEK7fdnKL7B8q-RUnzx_JxykDCHuM16n6J6rzG-iIjv0ECrT8ZrVIC_CPJQAoLgnK603yITxeT-_3mlJ-NPbe0ZN1CLQGYkUkSPA&merchant_code=PERP00276&scheme_code=PERP00276_S1

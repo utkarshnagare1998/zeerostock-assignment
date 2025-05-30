@@ -7,6 +7,7 @@ import 'package:get_storage/get_storage.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:flutter/services.dart';
+import 'package:share_plus/share_plus.dart'; // Add this dependency
 
 import '../constants/local_storage_key_strings.dart';
 import '../networks/toast_services/toast_services.dart';
@@ -18,8 +19,8 @@ Future<bool> downloadFileWithFallback({
   Map<String, String>? headers,
 }) async {
   try {
-    // Check permissions first
-    if (!await _requestStoragePermission()) {
+    // Check permissions first (Android only)
+    if (Platform.isAndroid && !await _requestStoragePermission()) {
       ToastServices.error('Permission Denied', 'Storage permission required');
       return false;
     }
@@ -76,9 +77,8 @@ Future<bool> downloadFileWithFallback({
       // Verify file exists and has content
       final file = File(savePath);
       if (await file.exists() && await file.length() > 0) {
-        // Add file to media scanner so it shows up in Downloads
-        await _notifyMediaScanner(savePath);
-        ToastServices.success('Download Complete', 'File saved to Downloads folder');
+        // Handle platform-specific post-download actions
+        await _handlePostDownload(savePath, safeFilename);
         return true;
       }
     } catch (dioError) {
@@ -180,6 +180,18 @@ Future<Directory?> _getDownloadDirectory() async {
       } catch (e) {
         log('External storage error: $e');
       }
+    } else if (Platform.isIOS) {
+      // For iOS, use Application Support directory which is accessible via Files app
+      try {
+        final appSupportDir = await getApplicationSupportDirectory();
+        final downloadPath = Directory('${appSupportDir.path}/Downloads');
+        if (!await downloadPath.exists()) {
+          await downloadPath.create(recursive: true);
+        }
+        return downloadPath;
+      } catch (e) {
+        log('iOS Application Support directory error: $e');
+      }
     }
     
     // Fallback to app documents directory
@@ -202,6 +214,18 @@ String _sanitizeFilename(String filename) {
   return sanitized;
 }
 
+// Handle platform-specific post-download actions
+Future<void> _handlePostDownload(String filePath, String filename) async {
+  if (Platform.isAndroid) {
+    // Add file to media scanner so it shows up in Downloads
+    await _notifyMediaScanner(filePath);
+    ToastServices.success('Download Complete', 'File saved to Downloads folder');
+  } else if (Platform.isIOS) {
+    // For iOS, offer to share the file or save to Files app
+    await _handleIOSDownload(filePath, filename);
+  }
+}
+
 // Add file to Android Media Scanner so it appears in Downloads
 Future<void> _notifyMediaScanner(String filePath) async {
   if (!Platform.isAndroid) return;
@@ -212,6 +236,29 @@ Future<void> _notifyMediaScanner(String filePath) async {
   } catch (e) {
     log('Media scanner notification failed: $e');
     // Not critical, file still exists
+  }
+}
+
+// Handle iOS-specific download completion
+Future<void> _handleIOSDownload(String filePath, String filename) async {
+  try {
+    // Show success message
+    ToastServices.success('Download Complete', 'Tap to save to Files or share');
+    
+    // Auto-share the file so user can save it to Files app
+    final file = File(filePath);
+    if (await file.exists()) {
+      // Use share_plus to allow user to save to Files app
+      await Share.shareXFiles(
+        [XFile(filePath)],
+        text: 'Downloaded: $filename',
+        subject: filename,
+      );
+    }
+  } catch (e) {
+    log('iOS download handling error: $e');
+    // Still show success as file was downloaded
+    ToastServices.success('Download Complete', 'File downloaded successfully');
   }
 }
 
@@ -234,12 +281,11 @@ Future<bool> _fallbackDownload(String url, String filename, Map<String, dynamic>
         log('Fallback download completed: $path');
         downloadPath = path;
         
-        // Notify media scanner for fallback download too
+        // Handle platform-specific post-download actions
         if (path != null) {
-          await _notifyMediaScanner(path);
+          await _handlePostDownload(path, filename);
         }
         
-        ToastServices.success('Download Complete', 'File saved to Downloads folder');
         success = true;
         completed = true;
       },

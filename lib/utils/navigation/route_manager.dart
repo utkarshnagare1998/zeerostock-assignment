@@ -6,6 +6,8 @@ import 'package:office_book_app/features/certificates/view/certificate_screen.da
 import 'package:office_book_app/features/fees/controller/fees_payment_history_controller.dart';
 import 'package:office_book_app/features/fees/view/fees_details_screen.dart';
 import 'package:office_book_app/features/fees/view/fees_payment_history_screen.dart';
+import 'package:office_book_app/features/library/controller/library_controller.dart';
+import 'package:office_book_app/features/library/view/library_screen.dart';
 import 'package:office_book_app/features/login/view/login_fields.dart';
 
 import '../../features/bottom_nav_bar/bottom_nav_bar.dart';
@@ -26,6 +28,8 @@ import '../../features/leave/view/leave_screen.dart';
 import '../../features/leave/widget/apply_leave_widget.dart';
 import '../../features/leave_request/controller/leave_request_controller.dart';
 import '../../features/leave_request/view/leave_request_screen.dart';
+import '../../features/library/model/book_model.dart';
+import '../../features/library/view/book_details_screen.dart';
 import '../../features/login/controller/login_controller.dart';
 import '../../features/login/view/login_screen.dart';
 import '../../features/notifications/screen/notification_screen.dart';
@@ -85,6 +89,7 @@ class AppRouter {
   static const String feesComponentsScreen = '/fees-components-screen';
   static const String feesPaymentScreen = '/fees-payment-screen';
   static const String accountDeleteScreen = '/account-delete-screen';
+  static const String libraryScreen='/libarary-screen';
 
   // Define routes
   static final GoRouter router = GoRouter(
@@ -230,6 +235,23 @@ class AppRouter {
           return hcCustomTransitionPage(const LeaveRequest());
         },
       ),
+       GoRoute(
+        path: libraryScreen,
+        pageBuilder: (context, state) {
+          Get.lazyPut<LibraryController>(
+            () => LibraryController(),
+          );
+          return hcCustomTransitionPage(const LibraryScreen());
+        },
+      ),
+    GoRoute(
+  path: '/book-details',
+  pageBuilder: (context, state) {
+    final book = state.extra as Book; 
+    return hcCustomTransitionPage(BookDetailsScreen());
+  },
+),
+
       GoRoute(
         path: profileScreen,
         pageBuilder: (context, state) {

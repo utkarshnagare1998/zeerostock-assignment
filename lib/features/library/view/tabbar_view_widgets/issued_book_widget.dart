@@ -1,0 +1,155 @@
+import 'package:flutter/material.dart';
+import 'package:get/get.dart';
+
+import '../../../../utils/constants/app_colors.dart';
+import '../../../../utils/mic/payment_provider_utility.dart';
+import '../../../../utils/themes/app_text_style.dart';
+import '../../../fees/repo/fees_repo.dart';
+import '../../controller/library_controller.dart';
+import '../../model/issued_book_model.dart';
+import '../../widget/empty_state_widget.dart';
+import '../../widget/issued_book_card_widget.dart';
+import '../../widget/library_shimmer_loader.dart';
+
+class IssuedBooksTabWidget extends StatelessWidget {
+  final LibraryController controller;
+
+  const IssuedBooksTabWidget({super.key, required this.controller});
+
+  @override
+  Widget build(BuildContext context) {
+    return RefreshIndicator.adaptive(
+      color: AppColors.parentBgColor,
+      onRefresh: () async {
+        if (controller.searchQuery.isNotEmpty) {
+          await controller.searchIssuedBooks(controller.searchQuery);
+        } else {
+          await controller.getIssuedBooks();
+        }
+      },
+      child: GetBuilder<LibraryController>(
+        id: LibraryController.libraryShimmerKey,
+        builder: (_) {
+          if (controller.isLoading) {
+            return const LibraryShimmerLoader();
+          } else if (controller.issuedBooks.isEmpty) {
+            return EmptyStateWidget(
+              title: controller.searchQuery.isNotEmpty
+                  ? 'No Issued Books Found'
+                  : 'No Issued Books',
+              subtitle: controller.searchQuery.isNotEmpty
+                  ? 'Try searching with different keywords'
+                  : 'No books have been issued yet',
+            );
+          }
+
+          return ListView.builder(
+            physics: const AlwaysScrollableScrollPhysics(),
+            padding: const EdgeInsets.symmetric(horizontal: 20),
+            itemCount: controller.issuedBooks.length,
+            itemBuilder: (context, index) {
+              final allotment = controller.issuedBooks[index];
+              final isOverdue = controller.isBookOverdue(allotment);
+              final fineAmount = controller.calculateFine(allotment);
+
+              return IssuedBookCard(
+                allotmentId: allotment.allotmentId ?? '',
+                bookId: allotment.bookId ?? '',
+                userId: allotment.userId ?? '',
+                bookName: allotment.books?.bookName ?? 'Unknown Book',
+                isbn: allotment.books?.isbn ?? 'N/A',
+                userName:
+                    '${allotment.user?.firstName ?? ''} ${allotment.user?.lastName ?? ''}',
+                issuedDate: allotment.issuedDate,
+                returnDate: allotment.returnDate,
+                returnedDate: allotment.returnedDate,
+                isReturned: allotment.isReturned ?? false,
+                fineAmount: fineAmount,
+                isOverdue: isOverdue,
+                paidStatus: allotment.paidStatus ?? false,
+                canReturn: !(allotment.isReturned ?? false),
+                onReturn: () {
+                  controller.returnBook(allotment.allotmentId.toString());
+                },
+                onTap: () {
+                  _showIssuedBookDetailsDialog(context, allotment);
+                },
+                onPayFine: () async {
+                  if (!Get.isRegistered<FeesRepo>()) {
+                    Get.put(FeesRepo());
+                  }
+                  Get.put(
+                      PaymentProviderSelectorController(feesRepo: FeesRepo()));
+                  final PaymentProviderResult? result =
+                      await PaymentProviderUtils.selectProvider(
+                    context: context,
+                    title: "Choose Payment Method",
+                    buttonText: "Continue Payment",
+                    hintText: "Select your preferred payment provider",
+                  );
+                  if (result != null) {
+                    controller.payFine(
+                      allotment.allotmentId.toString(),
+                      result.providerId,
+                      result.providerName,
+                    );
+                  }
+                },
+              );
+            },
+          );
+        },
+      ),
+    );
+  }
+
+  void _showIssuedBookDetailsDialog(BuildContext context, Allotment allotment) {
+    showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(allotment.books?.bookName ?? 'Issued Book Details'),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text('ISBN: ${allotment.books?.isbn ?? 'N/A'}'),
+            Text(
+                'User: ${allotment.user?.firstName ?? ''} ${allotment.user?.lastName ?? ''}'),
+            Text('Issued Date: ${_formatDate(allotment.issuedDate)}'),
+            Text('Return Date: ${_formatDate(allotment.returnDate)}'),
+            if (allotment.returnedDate != null)
+              Text('Returned Date: ${_formatDate(allotment.returnedDate)}'),
+            Text(
+              'Status: ${allotment.isReturned == true ? 'Returned' : 'Issued'}',
+            ),
+            if ((allotment.fineAmount ?? 0) > 0)
+              Text(
+                'Fine: ₹${allotment.fineAmount}',
+                style:
+                    AppTextStyle.mediumNormalText.copyWith(color: Colors.red),
+              ),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('Close'),
+          ),
+          if (allotment.isReturned != true)
+            ElevatedButton(
+              onPressed: () {
+                Navigator.pop(context);
+                final controller = Get.find<LibraryController>();
+                controller.returnBook(allotment.allotmentId.toString());
+              },
+              child: const Text('Return Book'),
+            ),
+        ],
+      ),
+    );
+  }
+
+  String _formatDate(DateTime? date) {
+    return date?.toString().split(' ')[0] ?? 'N/A';
+  }
+}
