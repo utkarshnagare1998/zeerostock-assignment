@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:get/get.dart';
+import 'package:get_storage/get_storage.dart';
+import 'package:office_book_app/features/profile/repo/profile_repo.dart';
 import 'package:office_book_app/utils/date_conversion.dart';
 import 'package:office_book_app/utils/extension/sized_box_extension.dart';
 import 'package:office_book_app/utils/widgets/background_profile_widget.dart';
@@ -10,6 +12,7 @@ import '../../../utils/constants/local_storage_key_strings.dart';
 import '../../../utils/themes/app_text_style.dart';
 import '../../../utils/widgets/data_not_found/data_not_found_button_widget.dart';
 import '../controller/profile_controller.dart';
+import '../model/profile_user_model.dart';
 import '../widgets/imformation_container_widget.dart';
 import 'package:go_router/go_router.dart';
 
@@ -19,15 +22,28 @@ class ProfileScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final ProfileController profileController = Get.find<ProfileController>();
+    final ProfileRepo service = ProfileRepo();
+    String userId = GetStorage().read(LocalStorageKeyStrings.loggedInUserId);
+    String clientId = GetStorage().read(LocalStorageKeyStrings.clientId);
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
       profileController.getAllProfileUserData();
+      service.getAdmissionUserData(clientId: clientId, userId: userId);
     });
 
     return GetBuilder<ProfileController>(
       id: ProfileController.profileUserDataWidgetKey,
       builder: (controller) {
         final profileData = controller.profileUserDataResponse;
+        String getRoleNameForClient(
+            String clientId, List<UserMapping> userMappings) {
+          final matchedMapping = userMappings.firstWhere(
+            (mapping) => mapping.client!.id == clientId,
+            orElse: () => UserMapping(),
+          );
+          return matchedMapping?.role?.name ?? 'Unknown';
+        }
+
         return Scaffold(
           body: BackgroundProfileWidget(
             backgroundImageUrl: profileData?.profileImage,
@@ -97,13 +113,8 @@ class ProfileScreen extends StatelessWidget {
                                       ),
                                     ),
                                     Text(
-                                      profileData.officialInformation != null &&
-                                              profileData.officialInformation!
-                                                  .isNotEmpty
-                                          ? profileData.officialInformation![0]
-                                                  .role ??
-                                              'Unknown'
-                                          : 'Unknown',
+                                      getRoleNameForClient(clientId,
+                                          profileData.userMappings ?? []),
                                       style: AppTextStyle.mediumHeader.copyWith(
                                         color: AppColors.white,
                                       ),
@@ -115,8 +126,8 @@ class ProfileScreen extends StatelessWidget {
                               InformationContainerWidget(
                                 phonenumbervalue: profileData.phone ?? 'N/A',
                                 datebirthvalue:
-                                    DateTimeConversion.formatDateSafe(
-                                        profileData.createdAt?.toString() ??
+                                    DateTimeConversion.formatDateStringProfile(
+                                        profileData.dateOfBirth?.toString() ??
                                             'N/A'),
                                 emailvalue: profileData.email ?? 'N/A',
                                 locationvalue: 'Paregaon LIVE',
@@ -125,7 +136,8 @@ class ProfileScreen extends StatelessWidget {
                                             profileData
                                                 .officialInformation!.isNotEmpty
                                         ? profileData.officialInformation![0]
-                                                .department ??
+                                                .department
+                                                .toString() ??
                                             'N/A'
                                         : 'N/A',
                                 managervalue:
@@ -133,19 +145,18 @@ class ProfileScreen extends StatelessWidget {
                                             profileData
                                                 .officialInformation!.isNotEmpty
                                         ? profileData.officialInformation![0]
-                                                .department ??
+                                                .searchManager ??
                                             'N/A'
                                         : 'N/A',
                                 joiningDatevalue:
-                                    DateTimeConversion.formatDateSafe(
+                                    DateTimeConversion.formatDateString(
                                         profileData.customFields != null &&
                                                 profileData.customFields
                                                     is List &&
                                                 (profileData.customFields
                                                         as List)
                                                     .isNotEmpty
-                                            ? ( 
-                                                "N/A")
+                                            ? ("N/A")
                                             : "N/A"),
                                 empIdvalue:
                                     profileData.officialInformation != null &&

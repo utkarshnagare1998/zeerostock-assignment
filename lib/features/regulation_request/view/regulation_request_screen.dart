@@ -19,9 +19,12 @@ class RegulationRequestScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final RegulationController controller = Get.find<RegulationController>();
+    
+    // Call API once when screen loads
     WidgetsBinding.instance.addPostFrameCallback((_) {
       controller.getAllRegulizationRequest();
     });
+    
     return Scaffold(
       backgroundColor: AppColors.backgroundColor,
       body: Stack(
@@ -51,7 +54,7 @@ class RegulationRequestScreen extends StatelessWidget {
                 ),
                 20.height,
                 GetBuilder<RegulationController>(
-                  id: controller.regulationRequestShimmerKey,
+                  id: controller.uiUpdate,
                   builder: (controller) {
                     if (controller.isLoading) {
                       return SizedBox(
@@ -70,75 +73,80 @@ class RegulationRequestScreen extends StatelessWidget {
                     }
 
                     return Expanded(
-                      child: ListView.builder(
-                        padding: EdgeInsets.zero,
-                        physics: const BouncingScrollPhysics(),
-                        itemCount: requests.length,
-                        itemBuilder: (context, index) {
-                          final request = requests[index];
-
-                          // Format dates for display
-                          final date = request.date != null
-                              ? DateFormat('dd/MM/yyyy').format(request.date!)
-                              : "N/A";
-
-                          final inTime = request.inTime != null
-                              ? DateFormat('HH:mm').format(request.inTime!)
-                              : "N/A";
-
-                          final outTime = request.outTime != null
-                              ? DateFormat('HH:mm').format(request.outTime!)
-                              : "N/A";
-
-                          final isApproved =
-                              request.status?.toLowerCase() == "approved";
-                          final isPending =
-                              request.status?.toLowerCase() == "pending";
-
-                          return Padding(
-                            padding: const EdgeInsets.only(bottom: 15.0),
-                            child: RegulationWidget(
-                              employeeName:
-                                  request.reason ?? "Unknown Employee",
-                              status: request.status?.capitalize ?? "Unknown",
-                              date: date,
-                              inTime: inTime,
-                              outTime: outTime,
-                              reason: request.reason ?? "No reason provided",
-                              isApproved: isApproved,
-                              onApprove: isPending
-                                  ? () {
-                                      AddReasonSheet.showCommentSheet(
-                                        addCallBack: (value) async {
-                                          if (value != null &&
-                                              value.isNotEmpty) {
-                                            controller
-                                                .updateRegulizationRequest(
-                                                    request.id, "approved",
-                                                    reason: value);
-                                          }
-                                        },
-                                      );
-                                    }
-                                  : null,
-                              onReject: isPending
-                                  ? () {
-                                      AddReasonSheet.showCommentSheet(
-                                        addCallBack: (value) async {
-                                          if (value != null &&
-                                              value.isNotEmpty) {
-                                            controller
-                                                .updateRegulizationRequest(
-                                                    request.id, "rejected",
-                                                    reason: value);
-                                          }
-                                        },
-                                      );
-                                    }
-                                  : null,
-                            ),
-                          );
+                      child: RefreshIndicator(
+                        onRefresh: () async {
+                          await controller.getAllRegulizationRequest();
                         },
+                        child: ListView.builder(
+                          padding: EdgeInsets.zero,
+                          physics: const AlwaysScrollableScrollPhysics(
+                            parent: BouncingScrollPhysics(),
+                          ),
+                          itemCount: requests.length,
+                          itemBuilder: (context, index) {
+                            final request = requests[index];
+                            final date = request.date != null
+                                ? DateFormat('dd/MM/yyyy').format(request.date!)
+                                : "N/A";
+
+                            final inTime = request.inTime != null
+                                ? DateFormat('HH:mm').format(request.inTime!)
+                                : "N/A";
+
+                            final outTime = request.outTime != null
+                                ? DateFormat('HH:mm').format(request.outTime!)
+                                : "N/A";
+
+                            final isApproved =
+                                request.status?.toLowerCase() == "approved";
+                            final isPending =
+                                request.status?.toLowerCase() == "pending";
+
+                            return Padding(
+                              padding: const EdgeInsets.only(bottom: 15.0),
+                              child: RegulationWidget(
+                                employeeName:
+                                    request.reason ?? "Unknown Employee",
+                                status: request.status?.capitalize ?? "Unknown",
+                                date: date,
+                                inTime: inTime,
+                                outTime: outTime,
+                                reason: request.reason ?? "No reason provided",
+                                isApproved: isApproved,
+                                onApprove: isPending
+                                    ? () {
+                                        AddReasonSheet.showCommentSheet(
+                                          addCallBack: (value) async {
+                                            if (value != null &&
+                                                value.isNotEmpty) {
+                                              await controller
+                                                  .updateRegulizationRequest(
+                                                      request.id, "approved",
+                                                      reason: value);
+                                            }
+                                          },
+                                        );
+                                      }
+                                    : null,
+                                onReject: isPending
+                                    ? () {
+                                        AddReasonSheet.showCommentSheet(
+                                          addCallBack: (value) async {
+                                            if (value != null &&
+                                                value.isNotEmpty) {
+                                              await controller
+                                                  .updateRegulizationRequest(
+                                                      request.id, "rejected",
+                                                      reason: value);
+                                            }
+                                          },
+                                        );
+                                      }
+                                    : null,
+                              ),
+                            );
+                          },
+                        ),
                       ),
                     );
                   },

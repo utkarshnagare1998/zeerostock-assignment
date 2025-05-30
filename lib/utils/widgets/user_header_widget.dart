@@ -35,13 +35,17 @@ class UserHeaderWidget extends StatelessWidget {
             children: [
               Expanded(
                 child: Text(
-                    GetStorage()
-                            .read(LocalStorageKeyStrings.userName.toString()) ??
-                        "Raosaheb Ghuge",
-                    style: AppTextStyle.largeHeader.copyWith(
-                        color: AppColors.black,
-                        fontSize: 34,
-                        fontWeight: FontWeight.bold)),
+                  GetStorage()
+                          .read(LocalStorageKeyStrings.userName.toString()) ??
+                      "Raosaheb Ghuge",
+                  style: AppTextStyle.largeHeader.copyWith(
+                    color: AppColors.black,
+                    fontSize: 34,
+                    fontWeight: FontWeight.bold,
+                  ),
+                  overflow: TextOverflow.ellipsis,
+                  maxLines: 1,
+                ),
               ),
               _buildNotificationIcon(
                 context,
@@ -55,8 +59,7 @@ class UserHeaderWidget extends StatelessWidget {
           Row(
             children: [
               Text(
-                "${GetStorage()
-                            .read(LocalStorageKeyStrings.roleName.toString())} ,"?? "Team Leader,",
+                "${GetStorage().read(LocalStorageKeyStrings.roleName.toString())?.toString().capitalizeFirst() ?? "Team Leader,"} ,",
                 style: AppTextStyle.mediumNormalText.copyWith(
                   color: AppColors.black,
                   fontSize: 16,
@@ -67,7 +70,9 @@ class UserHeaderWidget extends StatelessWidget {
               Expanded(
                 child: Text(
                   GetStorage()
-                          .read(LocalStorageKeyStrings.clientName.toString()) ??
+                          .read(LocalStorageKeyStrings.clientName.toString())
+                          ?.toString()
+                          .capitalizeFirst() ??
                       " Bhanudas Dere English Medium SchoolBhanudas Dere English Medium School",
                   style: AppTextStyle.mediumNormalText.copyWith(
                     color: AppColors.black,

@@ -6,6 +6,7 @@ import 'package:get/get.dart';
 import 'package:office_book_app/utils/constants/regex_strings.dart';
 import 'package:office_book_app/utils/networks/toast_services/toast_services.dart';
 import '../../../utils/constants/local_storage_key_strings.dart';
+import '../../../utils/logger_service.dart';
 import '../../../utils/navigation/route_manager.dart';
 import 'package:go_router/go_router.dart';
 
@@ -29,9 +30,9 @@ class LoginController extends GetxController {
   final TextEditingController passwordTextEditingController =
       TextEditingController();
   final TextEditingController emailController =
-      TextEditingController(text: "rao.ghuge@gmail.com");
+      TextEditingController();
   final TextEditingController passTextEditingController =
-      TextEditingController(text: "raoghuge@2025");
+      TextEditingController();
 
   // Add focus nodes for the text fields
   final FocusNode phoneFocusNode = FocusNode();
@@ -151,8 +152,8 @@ class LoginController extends GetxController {
 
   void submitForm() {
     if (isPhoneValid && isOtpValid) {
-      debugPrint("Phone Number: ${phoneNumberEditingController.text}");
-      debugPrint("Password: ${passwordTextEditingController.text}");
+      LoggerService.log("Phone Number: ${phoneNumberEditingController.text}");
+      LoggerService.log("Password: ${passwordTextEditingController.text}");
       verifyOtp();
     } else {
       if (!isPhoneValid) {
@@ -165,36 +166,33 @@ class LoginController extends GetxController {
         update([otpValidationKey]);
       }
 
-      debugPrint("Please enter valid details.");
+      LoggerService.log("Please enter valid details.");
     }
   }
 
   // Send OTP API Call - Modified to start timer
-  Future<void> sendOtp() async {
-    showLoadingDialog();
-    try {
-      Map<String, dynamic> data = {"phone": phoneNumberEditingController.text};
-      await _loginRepo.sendOtp(data: data);
-      passwordTextEditingController.clear();
-      isPhoneValid = true;
-      update([phoneValidationKey]);
-      isOtpValid = false;
-      showLoginButton = false;
-      update([otpValidationKey, buttonVisibilityKey]);
-      
-      // Start the OTP timer when OTP is sent
-      startOtpTimer();
-      
-      ToastServices.success("Success", "OTP sent successfully.");
-    } catch (e) {
-      log("Error sending OTP: $e");
-      ToastServices.error("Error", "Failed to send OTP. Try again.");
-    } finally {
-      hideLoadingDialog();
-    }
+Future<void> sendOtp() async {
+  showLoadingDialog();
+  try {
+    Map<String, dynamic> data = {"phone": phoneNumberEditingController.text};
+    await _loginRepo.sendOtp(data: data);
+    
+    passwordTextEditingController.clear();
+    isPhoneValid = true;
+    update([phoneValidationKey]);
+    isOtpValid = false;
+    showLoginButton = false;
+    update([otpValidationKey, buttonVisibilityKey]);
+    
+    startOtpTimer();
+    ToastServices.success("Success", "OTP sent successfully.");
+  } catch (e) {
+    String errorMessage = e.toString().replaceFirst('Exception: ', '');
+    ToastServices.error("Error", errorMessage);
+  } finally {
+    hideLoadingDialog();
   }
-
-  // Verify OTP API Call
+}  // Verify OTP API Call
   Future<void> verifyOtp() async {
     showLoadingDialog();
     try {
@@ -208,7 +206,7 @@ class LoginController extends GetxController {
       LocalStorageKeyStrings.appNavKey.currentContext?.go(AppRouter.group);
     } catch (e) {
       log("Error verifying OTP: $e");
-      ToastServices.success("Error", "Invalid OTP. Please try again.");
+      ToastServices.error("Error", "Invalid OTP. Please try again.");
     } finally {
       hideLoadingDialog();
     }
@@ -241,8 +239,8 @@ class LoginController extends GetxController {
 
   void submitEmailPassForm() {
     if (isEmailValid && isPassValid) {
-      debugPrint("Email: ${emailController.text}");
-      debugPrint("Password: ${passTextEditingController.text}");
+      LoggerService.log("Email: ${emailController.text}");
+      LoggerService.log("Password: ${passTextEditingController.text}");
       verifyEmailPassword();
     } else {
       if (!isEmailValid) {
@@ -253,7 +251,7 @@ class LoginController extends GetxController {
         autovalidateMode = true;
         update([passValidationKey]);
       }
-      debugPrint("Please enter valid email and password.");
+      LoggerService.log("Please enter valid email and password.");
     }
   }
 

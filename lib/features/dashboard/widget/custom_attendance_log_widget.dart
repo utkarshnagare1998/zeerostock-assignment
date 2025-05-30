@@ -2,13 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:get/get.dart';
 import 'package:office_book_app/utils/extension/sized_box_extension.dart';
-
+ 
 import '../../../utils/constants/app_colors.dart';
 import '../../../utils/constants/app_images.dart';
 import '../../../utils/constants/app_strings.dart';
 import '../../../utils/themes/app_text_style.dart';
 import '../../../utils/widgets/bottomSheet/common_bottom_sheet.dart';
 import '../../../utils/widgets/data_not_found/data_not_found_button_widget.dart';
+import '../controller/attendance_regularization_controller.dart';
 import '../controller/calendar_controller.dart';
 import '../controller/dashboard_controller.dart';
 import '../model/history_log_model.dart';
@@ -42,34 +43,58 @@ class CustomAttendanceLogWidget extends StatelessWidget {
       children: [
         Row(
           children: [
-            InkWell(
+            GestureDetector(
                 onTap: dashboardController.toggleAttendanceView,
                 child: SvgPicture.asset(AppImages.coreArrowLeft)),
             10.width,
-            Text(
-              AppStrings.attendanceLogText,
-              style: AppTextStyle.mediumNormalText.copyWith(
-                  color: AppColors.white,
-                  fontSize: 15,
-                  fontWeight: FontWeight.bold),
-            ),
-            const Spacer(),
             InkWell(
-              onTap: () {
-                CommonBottomSheet.show(
-                  body: AttendanceRegularizationBottomSheet(),
-                  constraints: BoxConstraints(
-                      maxWidth: MediaQuery.of(context).size.width,
-                      maxHeight: MediaQuery.of(context).size.height),
-                );
-              },
+            onTap: () => dashboardController.toggleAttendanceView(),
               child: Text(
-                AppStrings.regularizeText,
+                AppStrings.attendanceLogText,
                 style: AppTextStyle.mediumNormalText.copyWith(
-                    color: AppColors.parentBgColor,
+                    color: AppColors.white,
                     fontSize: 15,
                     fontWeight: FontWeight.bold),
               ),
+            ),
+            const Spacer(),
+            Builder(
+              builder: (context) {
+                final attendance = calendarController.selectedDateAttendance;
+                final validStatuses = [
+                  'half_day',
+                  'absent',
+                  'holiday',
+                  'working'
+                ];
+                final showRegularize = attendance != null &&
+                    validStatuses.contains(attendance.status?.toLowerCase());
+
+                return showRegularize
+                    ? InkWell(
+                        onTap: () {
+                          CommonBottomSheet.show(
+                            body: AttendanceRegularizationBottomSheet(),
+                            constraints: BoxConstraints(
+                              maxWidth: MediaQuery.of(context).size.width,
+                              maxHeight: MediaQuery.of(context).size.height,
+                            ),
+                          ).whenComplete(() {
+                            Get.find<AttendanceRegularizationController>()
+                                .resetForm();
+                          });
+                        },
+                        child: Text(
+                          AppStrings.regularizeText,
+                          style: AppTextStyle.mediumNormalText.copyWith(
+                            color: AppColors.parentBgColor,
+                            fontSize: 15,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                      )
+                    : const SizedBox.shrink();
+              },
             ),
           ],
         ),
@@ -141,22 +166,22 @@ class CustomAttendanceLogWidget extends StatelessWidget {
           ],
         ),
         10.height,
-        historyLogs.where((log) => log.status != "absent").toList().isEmpty
+        historyLogs.isEmpty
             ? const DataNotFoundButtonWidget(buttonActive: false)
             : Column(
-                children: historyLogs
-                    .where((log) => log.status != "absent")
-                    .map((log) => Padding(
-                          padding: const EdgeInsets.only(bottom: 20),
-                          child: CustomInOutRowHistoryWidget(
-                            buttonColor: log.buttonColor,
-                            buttonText: log.buttonText,
-                            location: log.location,
-                            onTap: log.onTap,
-                            title: log.time, // Use the direct time string from historyLogs
-                          ),
-                        ))
-                    .toList(),
+                children: historyLogs.map((log) {
+                  ;
+                  return Padding(
+                    padding: const EdgeInsets.only(bottom: 20),
+                    child: CustomInOutRowHistoryWidget(
+                      buttonColor: log.buttonColor,
+                      buttonText: log.buttonText,
+                      location: log.location,
+                      onTap: log.onTap,
+                      title: log.time,
+                    ),
+                  );
+                }).toList(),
               ),
       ],
     );

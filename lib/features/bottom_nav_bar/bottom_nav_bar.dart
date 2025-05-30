@@ -15,23 +15,27 @@ class BottomNavBar extends StatelessWidget {
       Get.put<BottomNavBarController>(BottomNavBarController(), permanent: true);
     }
     final controller = Get.find<BottomNavBarController>();
-    
+        
     return GetBuilder<BottomNavBarController>(
       id: controller.bottomBarWidgetKey,
       builder: (logic) {
         if (logic.isLoading) {
-          return const Center(child: CircularProgressIndicator(color: AppColors.parentBgColor,));
+          return const Center(
+            child: CircularProgressIndicator(
+              color: AppColors.parentBgColor,
+            ),
+          );
         }
-        
+                
         if (logic.getBottomNavIconPaths.isEmpty) {
           return const SizedBox();
         }
-        
+                
         return _buildNavBar(logic);
       },
     );
   }
-  
+    
   Widget _buildNavBar(BottomNavBarController logic) {
     return Align(
       alignment: Alignment.centerLeft,
@@ -48,10 +52,10 @@ class BottomNavBar extends StatelessWidget {
       ),
     );
   }
-  
+    
   Widget _buildNavItem(BottomNavBarController logic, int index) {
     bool isSelected = index == logic.getBottomNavIndex;
-    
+        
     return Padding(
       padding: const EdgeInsets.only(right: 10.0),
       child: InkWell(
@@ -61,7 +65,9 @@ class BottomNavBar extends StatelessWidget {
           width: 50,
           height: 50,
           decoration: BoxDecoration(
-            color: isSelected ? AppColors.parentBgColor : AppColors.bottomBarBackColor,
+            color: isSelected 
+              ? AppColors.parentBgColor 
+              : AppColors.bottomBarBackColor,
             borderRadius: BorderRadius.circular(10),
           ),
           child: Center(
@@ -80,3 +86,41 @@ class BottomNavBar extends StatelessWidget {
     );
   }
 }
+
+// Helper widget for permission-based visibility
+class PermissionBasedWidget extends StatelessWidget {
+  final String permissionCode;
+  final Widget child;
+  final Widget? fallbackWidget;
+  final List<String>? requiredActions;
+  
+  const PermissionBasedWidget({
+    super.key,
+    required this.permissionCode,
+    required this.child,
+    this.fallbackWidget,
+    this.requiredActions,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final controller = Get.find<BottomNavBarController>();
+    
+    // Check if user has the required permission
+    bool hasPermission = controller.hasSpecificPermission(permissionCode);
+    
+    // If specific actions are required, check for those
+    if (hasPermission && requiredActions != null && requiredActions!.isNotEmpty) {
+      hasPermission = requiredActions!.every(
+        (action) => controller.hasPermissionAction(permissionCode, action)
+      );
+    }
+    
+    if (hasPermission) {
+      return child;
+    } else {
+      return fallbackWidget ?? const SizedBox.shrink();
+    }
+  }
+}
+

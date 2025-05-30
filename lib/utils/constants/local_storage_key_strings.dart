@@ -11,7 +11,8 @@ class LocalStorageKeyStrings {
   static const clientId='clientId';
   static const userName='userName';
   static const clientName='clientName';
-  static const searchManager='searchManager';
+  static const searchManagerName='searchManager';
+  static const searchManagerId='searchManagerId';
   static const userRole='userRole';
   static const profileImage='profileImage';
   static const shiftId='shiftId';

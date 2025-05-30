@@ -3,17 +3,18 @@ import 'package:flutter/material.dart';
 import '../../constants/local_storage_key_strings.dart';
 
 class CommonBottomSheet {
-  static void show({
+  static Future<T?> show<T>({
     required Widget body,
     bool isDismissible = true,
     bool enableDrag = true,
-    BoxConstraints? constraints
+    BoxConstraints? constraints,
   }) {
-    showModalBottomSheet(
+    return showModalBottomSheet<T>(
       constraints: constraints,
       context: LocalStorageKeyStrings.appNavKey.currentContext!,
       isScrollControlled: true,
       isDismissible: isDismissible,
+      enableDrag: enableDrag,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
@@ -23,7 +24,7 @@ class CommonBottomSheet {
     );
   }
 
-  static hideBottomSheet() {
+  static void hideBottomSheet() {
     Navigator.pop(LocalStorageKeyStrings.appNavKey.currentContext!);
   }
 }

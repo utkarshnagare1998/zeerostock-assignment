@@ -1,8 +1,13 @@
 import 'dart:developer';
 import 'package:dio/dio.dart';
+import 'package:get_storage/get_storage.dart';
+import 'package:go_router/go_router.dart';
 
+import '../../features/bottom_nav_bar/bottom_nav_bar_controller.dart';
+import '../constants/local_storage_key_strings.dart';
 import 'api_logger.dart';
 import 'end_point.dart';
+import 'package:get/get.dart' as get_x;
 
 
 enum RefreshTokenStatus { active, expired, fail, pending }
@@ -25,8 +30,7 @@ class AppInterceptor extends Interceptor {
     RequestOptions options,
     RequestInterceptorHandler handler,
   ) async {
- //   String? authorization = GetStorage().read(LocalStorageKeyStrings.authToken);
-    //options.headers[HttpHeaders.authorizationHeader] = authorization;
+    // options.headers[HttpHeaders.authorizationHeader] = authorization;
     handler.next(options);
     // log()
   }
@@ -90,7 +94,7 @@ class AppInterceptor extends Interceptor {
         return handler.resolve(response);
       } on DioException catch (e) {
         if (e.response?.statusCode == 401) {
-         // logout();
+         logout();
         }
       }
     }
@@ -116,11 +120,11 @@ class AppInterceptor extends Interceptor {
   }
 }
 
-// logout() async {
-//   await GetStorage().erase();
-//   get_x.Get.delete<BottomNavBarController>(force: true);
-//   LocalStorageKeyStrings.appNavKey.currentContext!.go('/');
-// }
+logout() async {
+  await GetStorage().erase();
+  get_x.Get.delete<BottomNavBarController>(force: true);
+  LocalStorageKeyStrings.appNavKey.currentContext!.go('/');
+}
 
 class Logging extends Interceptor {
   final Dio dio;

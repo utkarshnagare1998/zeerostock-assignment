@@ -98,11 +98,12 @@ class ProfileController extends GetxController {
     update([editProfileWidgetKey]);
   }
 
-  Future<void> updateProfileData(String uuid, String? profileImage,bool imageTrue) async {
+  Future<void> updateProfileData(String uuid, String? profileImage, bool imageTrue) async {
     try {
       isEditing = true;
       update([editProfileWidgetKey]);
-            if (profileImage != null && imageTrue ==false) {
+      
+      if (profileImage != null && imageTrue == false) {
         final Map<String, dynamic> updateImageData = {
           "profile_image": profileImage,
           "id": uuid,
@@ -187,20 +188,29 @@ class ProfileController extends GetxController {
   
   Future<void> _pickAndUpdateImage(ImageSource source, String uuid, ImageUploadController imageUploadController) async {
     try {
-      imageUploadController.isLoading = true;
-      imageUploadController.update([imageUploadWidgetKey]);
       showLoadingDialog();
-      final pickedFile = await _picker.pickImage(source: source);
+      
+      // Pick image using the updated method signature
+      final XFile? pickedFile = await imageUploadController.pickImage(source);
+      
       if (pickedFile != null) {
-        imageUploadController.uploadedImageUrl = pickedFile.path;
-        imageUploadController.update([imageUploadWidgetKey]);
-        await updateProfileData(uuid, pickedFile.path,false);
+        // Wait for the image to be uploaded and get the network URL
+        String? uploadedUrl = imageUploadController.uploadedImageUrl;
+        
+        if (uploadedUrl.isNotEmpty) {
+          // Update profile with the network URL (not local file path)
+          await updateProfileData(uuid, uploadedUrl, false);
+          
+          // Update the profile data to reflect the new image
+          _profileUserResponseData?.profileImage = uploadedUrl;
+          update([profileUserDataWidgetKey]);
+        } else {
+          ToastServices.error("Error", "Failed to upload image. Please try again.");
+        }
       }
     } catch (e) {
       ToastServices.error("Error", "Failed to update profile image. Please try again.");
     } finally {
-      imageUploadController.isLoading = false;
-      imageUploadController.update([imageUploadWidgetKey]);
       hideLoadingDialog();
     }
   }

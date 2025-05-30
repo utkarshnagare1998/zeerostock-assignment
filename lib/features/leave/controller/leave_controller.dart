@@ -8,6 +8,7 @@ import 'package:go_router/go_router.dart';
 import 'package:office_book_app/utils/widgets/loader/show_loading_dialog.dart';
 
 import '../../../utils/constants/local_storage_key_strings.dart';
+import '../../../utils/logger_service.dart';
 import '../../../utils/navigation/route_manager.dart';
 import '../../../utils/networks/toast_services/toast_services.dart';
 import '../model/get_count_response_model.dart';
@@ -45,7 +46,7 @@ class LeaveController extends GetxController {
   }
 
 Future <void > refreshData()async {
-      getAllLeaveData();
+    getAllLeaveData();
     getAllLeaveRequest();
     getAllManagerResponse();
     getAllLeaveCount();
@@ -123,32 +124,34 @@ Future <void > refreshData()async {
 
   // Get managers for dropdown - returns a list of maps with id and name
   List<Map<String, String>> get managerMaps {
-    if (_managerResponseModelData?.users != null &&
-        _managerResponseModelData!.users!.isNotEmpty) {
-      return _managerResponseModelData!.users!.map((user) {
-        return {
-          'id': user.user?.id ?? '',
-          'name': '${user.user?.firstName ?? ''} ${user.user?.lastName ?? ''}'
-              .trim(),
-        };
-      }).toList();
-    }
-    return [];
+  final loginUserId = GetStorage().read(LocalStorageKeyStrings.loggedInUserId);
+  if (_managerResponseModelData?.users != null &&
+      _managerResponseModelData!.users!.isNotEmpty) {
+    return _managerResponseModelData!.users!
+        .where((user) => user.user?.id != loginUserId)
+        .map((user) {
+          return {
+            'id': user.user?.id ?? '',
+            'name': '${user.user?.firstName ?? ''} ${user.user?.lastName ?? ''}'.trim(),
+          };
+        }).toList();
   }
+  return [];
+}
 
   // Get only manager names as strings for dropdown
-  List<String> get managerNames {
-    if (_managerResponseModelData?.users != null &&
-        _managerResponseModelData!.users!.isNotEmpty) {
-      return _managerResponseModelData!.users!
-          .map((user) =>
-              '${user.user?.firstName ?? ''} ${user.user?.lastName ?? ''}'
-                  .trim())
-          .where((name) => name.isNotEmpty)
-          .toList();
-    }
-    return [];
+List<String> get managerNames {
+  final loginUserId = GetStorage().read(LocalStorageKeyStrings.loggedInUserId);
+  if (_managerResponseModelData?.users != null &&
+      _managerResponseModelData!.users!.isNotEmpty) {
+    return _managerResponseModelData!.users!
+        .where((user) => user.user?.id != loginUserId)
+        .map((user) => '${user.user?.firstName ?? ''} ${user.user?.lastName ?? ''}'.trim())
+        .where((name) => name.isNotEmpty)
+        .toList();
   }
+  return [];
+}
 
   Future<void> getAllManagerResponse() async {
     try {
@@ -405,7 +408,7 @@ Future <void > refreshData()async {
         "client_id":
             GetStorage().read(LocalStorageKeyStrings.clientId).toString(),
       };
-      debugPrint("payload data : $data");
+      LoggerService.log("payload data : $data");
       final response = await _leaveRepo.applyLeave(data: data);
       if (response['success'] == true) {
         ToastServices.success("Success", response['message'].toString());

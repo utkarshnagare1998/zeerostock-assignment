@@ -1,18 +1,19 @@
 import 'dart:io';
 
-import 'package:dio/dio.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter_file_downloader/flutter_file_downloader.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:intl/intl.dart';
-import 'package:path_provider/path_provider.dart';
+import 'package:office_book_app/utils/mic/download_utility.dart';
 import 'package:office_book_app/features/certificates/model/get_request_certificate_response_model.dart';
 import 'package:office_book_app/features/certificates/repo/certificate_repo.dart';
+import 'package:office_book_app/utils/mic/office_book_webluncher.dart';
 import 'package:office_book_app/utils/networks/toast_services/toast_services.dart';
+import 'package:office_book_app/utils/widgets/loader/show_loading_dialog.dart';
 import '../../../utils/constants/local_storage_key_strings.dart';
 import '../../../utils/networks/end_point.dart';
 import '../model/get_approve_certificate_response_model.dart';
+import '../model/payment_provider_model.dart';
+import 'package:go_router/go_router.dart';
 
 class CertificatesController extends GetxController {
   // Widget rebuild keys
@@ -21,6 +22,14 @@ class CertificatesController extends GetxController {
   final String requestCertificatesListKey = 'requestCertificateWidgetKey';
   final String getCertificateRequestWidgetKey =
       'getCertificateRequestWidgetKey';
+  final String paymentProvidersKey = 'paymentProvidersKey';
+
+  static CertificatesController to() {
+    if (!Get.isRegistered<CertificatesController>()) {
+      Get.lazyPut<CertificatesController>(() => CertificatesController());
+    }
+    return Get.find<CertificatesController>();
+  }
 
   // Loading states
   bool isLoading = true;
@@ -43,10 +52,10 @@ class CertificatesController extends GetxController {
     getAllCertificates();
   }
 
+  Future<void> refreshData() async {
+    getAllCertificates();
+  }
 
-Future<void> refreshData() async{
- getAllCertificates();
-}
   // Get all approved certificates from API
   Future<void> getAllCertificates() async {
     try {
@@ -72,62 +81,30 @@ Future<void> refreshData() async{
   // Available certificates to request (this will be replaced by API data)
   List<CertificateToRequest> availableCertificates = [];
 
-  // Selected certificates for request
-  final List<CertificateToRequest> selectedCertificates =
-      <CertificateToRequest>[];
+  // MODIFIED: Changed from List to single certificate selection
+  CertificateToRequest? selectedCertificate;
 
-  // Check if a certificate is selected
+  // MODIFIED: Check if a certificate is selected
   bool isCertificateSelected(String id) {
-    return selectedCertificates.any((cert) => cert.id == id);
+    return selectedCertificate != null && selectedCertificate!.id == id;
   }
 
-  // Toggle certificate selection
-  void toggleCertificateSelection(CertificateToRequest certificate) {
+  // MODIFIED: Select a single certificate
+  void selectCertificate(CertificateToRequest certificate) {
     if (isCertificateSelected(certificate.id)) {
-      selectedCertificates.removeWhere((cert) => cert.id == certificate.id);
+      // If the same certificate is selected again, deselect it
+      selectedCertificate = null;
       print(
-          'Unselected Certificate - ID: ${certificate.id}, Name: ${certificate.name}');
+          'Deselected Certificate - ID: ${certificate.id}, Name: ${certificate.name}');
     } else {
-      selectedCertificates.add(certificate);
+      // Select the new certificate
+      selectedCertificate = certificate;
       print(
           'Selected Certificate - ID: ${certificate.id}, Name: ${certificate.name}');
     }
 
-    update([requestButtonKey]);
+    update([requestButtonKey, requestCertificatesListKey]);
   }
-
-  // Request certificates
-  Future<void> requestCertificate(BuildContext context) async {
-    if (selectedCertificates.isEmpty) return;
-
-    final certificateNames =
-        selectedCertificates.map((cert) => cert.name).join(', ');
-
-    // Print all selected certificates before submission
-    print('Submitting certificates:');
-    for (var cert in selectedCertificates) {
-      print('ID: ${cert.id}, Name: ${cert.name}');
-    }
-
-    // For now, simulate with a delay
-    await Future.delayed(const Duration(milliseconds: 300));
-
-    Navigator.pop(context);
-    ToastServices.success(
-      'Certificates Requested',
-      'Your request for $certificateNames has been submitted.',
-    );
-
-    selectedCertificates.clear();
-    update([requestButtonKey]);
-
-    // Refresh the list after submitting a request
-    await getAllCertificates();
-  }
-
-  GetRequestCertificateResponse? _getRequestCertificateResponse;
-  GetRequestCertificateResponse? get getRequestCertificateResponse =>
-      _getRequestCertificateResponse;
 
   // Get all request certificates from API
   Future<void> getAllRequestCertificates() async {
@@ -148,13 +125,15 @@ Future<void> refreshData() async{
             .map((cert) => CertificateToRequest(
                   id: cert.id ?? '',
                   name: cert.certificateName ?? 'Unknown',
+                  isPaid: cert.isPaid ?? false,
+                  amount: cert.fees ?? 0,
                 ))
             .toList();
       }
 
       requestCertificateLoading = false;
       update([requestCertificatesListKey]);
-      update([requestButtonKey]); 
+      update([requestButtonKey]);
     } catch (e) {
       print('Error fetching request certificates: $e');
       requestCertificateLoading = false;
@@ -164,184 +143,165 @@ Future<void> refreshData() async{
     }
   }
 
+  GetRequestCertificateResponse? _getRequestCertificateResponse;
+  GetRequestCertificateResponse? get getRequestCertificateResponse =>
+      _getRequestCertificateResponse;
+
   Future<void> downloadCertificate(String id) async {
+    final formatter = DateFormat('dd-MM-yyyy_HHmmss');
+    final formattedDate = formatter.format(DateTime.now());
+    final filename = 'certificate_$formattedDate.pdf';
+    final url =
+        'https://${EndPoint.appBaseUrl}/auth/api/certificate-master/$id/download';
+
+    ToastServices.success('Download Started', 'Downloading certificate...');
+    await downloadFileWithFallback(
+      url: url,
+      filename: filename,
+    );
+  }
+
+  // MODIFIED: Get amount for selected certificate
+  double getTotalAmount() {
+    if (selectedCertificate != null && selectedCertificate!.isPaid) {
+      return selectedCertificate!.amount.toDouble();
+    }
+    return 0;
+  }
+
+  // Controller Updates
+  bool isLoadingPaymentProviders = false;
+  PaymentProviderGatewayResponse? _paymentProviderResponse;
+  List<Datum> get paymentProviders => _paymentProviderResponse?.data ?? [];
+  Datum? selectedPaymentProvider;
+
+  Future<void> getPaymentProviders() async {
     try {
-      _isDownloading.value = true;
-      update([certificatesListKey]);
+      isLoadingPaymentProviders = true;
+      update([paymentProvidersKey]);
+      _paymentProviderResponse =
+          await certificateRepo.GetPaymentProviderGateway();
 
-      ToastServices.success(
-        'Download Started',
-        'Your certificate is being downloaded...',
-      );
-
-      // Get auth token from storage
-      final String? token =
-          GetStorage().read(LocalStorageKeyStrings.accessToken.toString());
-      if (token == null) {
-        ToastServices.error('Error', 'Authentication token not found');
-        _isDownloading.value = false;
-        update([certificatesListKey]);
-        return;
-      }
-
-      final String downloadUrl =
-          'https://${EndPoint.appBaseUrl}/auth/api/certificate-master/$id/download';
-
-      print("Starting certificate download from: $downloadUrl");
-
-      // Format date for unique filename
-      final formatter = DateFormat('dd-MM-yyyy_HHmmss');
-      final formattedDate = formatter.format(DateTime.now());
-
-      // Try to directly use the dio download approach
-      try {
-        final dio = Dio();
-        dio.options.headers = {
-          'Authorization': 'Bearer $token',
-          'accept': 'application/pdf,application/octet-stream',
-          'accept-language': 'en-US,en;q=0.9',
-          'user-agent': 'Mozilla/5.0 (Flutter; Download Client)'
-        };
-
-        // Get the directory for downloads
-        Directory? directory;
-        if (Platform.isAndroid) {
-          directory = Directory('/storage/emulated/0/Download');
-          // Create the directory if it doesn't exist
-          if (!await directory.exists()) {
-            directory = await getExternalStorageDirectory();
-          }
-        } else {
-          directory = await getApplicationDocumentsDirectory();
-        }
-
-        if (directory == null) {
-          throw Exception("Could not access download directory");
-        }
-
-        final savePath = '${directory.path}/certificate_$formattedDate.pdf';
-
-        await dio.download(
-          downloadUrl,
-          savePath,
-          onReceiveProgress: (received, total) {
-            print(
-                'Download progress: ${(received / total * 100).toStringAsFixed(0)}%');
-          },
-        );
-
-        print('Certificate downloaded to: $savePath');
-        ToastServices.success(
-          'Download Complete',
-          'Certificate downloaded successfully to Downloads folder',
-        );
-      } catch (e) {
-        ToastServices.error(
-          'Download Failed',
-          'Could not download the certificate. Please try again.',
-        );
-        print('Direct download error: $e');
-
-        // Fallback to FileDownloader if direct download fails
-        await FileDownloader.downloadFile(
-          url: downloadUrl,
-          name: "certificate_$formattedDate.pdf",
-          headers: {
-            'Authorization': 'Bearer $token',
-            'accept': 'application/pdf,application/octet-stream',
-            'accept-language': 'en-US,en;q=0.9',
-            'user-agent': 'Mozilla/5.0 (Flutter; Download Client)'
-          },
-          onProgress: (String? fileName, double progress) {
-            print('Download progress: $progress%');
-          },
-          onDownloadCompleted: (String? path) {
-            print('Certificate downloaded to: $path');
-            ToastServices.success(
-              'Download Complete',
-              'Certificate downloaded successfully',
-            );
-          },
-          onDownloadError: (String? error) {
-            print('Download error: $error');
-            ToastServices.error(
-              'Download Failed',
-              'Could not download the certificate. Please try again.',
-            );
-          },
-        );
-      }
-
-      _isDownloading.value = false;
-      update([certificatesListKey]);
+      isLoadingPaymentProviders = false;
+      update([paymentProvidersKey, requestButtonKey]);
     } catch (e) {
-      print('Error in downloadCertificate: $e');
+      print('Error fetching payment providers: $e');
+      isLoadingPaymentProviders = false;
+      update([paymentProvidersKey]);
       ToastServices.error(
-        'Download Failed',
-        'An error occurred: ${e.toString()}',
-      );
-      _isDownloading.value = false;
-      update([certificatesListKey]);
+          "Error", "Failed to load payment providers. Please try again later.");
     }
   }
 
-  // // Add this function to your CertificatesController class
-  // Future<bool> _requestStoragePermission() async {
-  //   try {
-  //     if (Platform.isAndroid) {
-  //       // For Android 10+ (API 29+), we need to handle scoped storage
-  //       DeviceInfoPlugin deviceInfo = DeviceInfoPlugin();
-  //       AndroidDeviceInfo androidInfo = await deviceInfo.androidInfo;
+  // Method to set selected payment provider
+  void setSelectedPaymentProvider(Datum? provider) {
+    selectedPaymentProvider = provider;
+    update([requestButtonKey]);
+  }
 
-  //       // For Android 13+ (API 33+)
-  //       if (androidInfo.version.sdkInt >= 33) {
-  //         // Request notification permission for downloads
-  //         final notificationStatus = await Permission.notification.status;
-  //         if (!notificationStatus.isGranted) {
-  //           await Permission.notification.request();
-  //         }
+  // MODIFIED: Submit certificate request for single certificate
+  Future<void> submitCertificateRequest() async {
+    try {
+      // Check if loading or no certificate selected
+      if (isLoading || selectedCertificate == null) return;
 
-  //         // For Android 13+, we don't need to request storage permission
-  //         // for downloads to the Download folder
-  //         return true;
-  //       }
-  //       // For Android 10-12
-  //       else if (androidInfo.version.sdkInt >= 29) {
-  //         // Check storage permission
-  //         var status = await Permission.storage.status;
-  //         if (!status.isGranted) {
-  //           status = await Permission.storage.request();
-  //           if (!status.isGranted) {
-  //             return false;
-  //           }
-  //         }
-  //         return true;
-  //       }
-  //       // For Android 9 and below
-  //       else {
-  //         var status = await Permission.storage.status;
-  //         if (!status.isGranted) {
-  //           status = await Permission.storage.request();
-  //           return status.isGranted;
-  //         }
-  //         return true;
-  //       }
-  //     }
-  //     // For non-Android platforms
-  //     return true;
-  //   } catch (e) {
-  //     print("Error requesting storage permission: $e");
-  //     return false;
-  //   }
-  // }
-} // Simple model for certificate request
+      isLoading = true;
+      update([requestButtonKey]);
+
+      String? clientId =
+          GetStorage().read(LocalStorageKeyStrings.clientId.toString());
+      String? userId =
+          GetStorage().read(LocalStorageKeyStrings.loggedInUserId.toString());
+
+      // Check if selected certificate requires payment
+      bool isPaidCertificate = selectedCertificate!.isPaid;
+      bool success = false;
+
+      if (isPaidCertificate) {
+        final String returnUrl = Platform.isIOS
+            ? "https://platform.baap.company/certificates/certificates/request?certificateId=${selectedCertificate!.id}"
+            : "https://platform.baap.company/certificates/certificates/request?certificateId=${selectedCertificate!.id}";
+
+        // Handle payment for the selected certificate
+        Map<String, dynamic> paymentData = {
+          "certificate_id": selectedCertificate!.id,
+          "client_id": clientId,
+          "user_id": userId,
+          "provider_id": selectedPaymentProvider?.id,
+          "gateway": selectedPaymentProvider?.providerName?.toLowerCase() ??
+              "cashfree",
+          "amount": selectedCertificate!.amount,
+          // "return_url": "schoolbook://certificates/certificates/request?certificateId=${selectedCertificate!.id}",
+          "return_url": returnUrl,
+          "date": DateTime.now().toIso8601String(),
+          "remarks": "Certificate payment for ${selectedCertificate!.name}"
+        };
+
+        showLoadingDialog();
+        final paymentUrl =
+            await certificateRepo.requestCertificatePayment(data: paymentData);
+        hideLoadingDialog();
+        getAllRequestCertificates();
+
+        if (paymentUrl != null) {
+          launchWebUrl(paymentUrl);
+        } else {
+          LocalStorageKeyStrings.appNavKey.currentContext?.pop();
+          ToastServices.error("Error",
+              "Failed to process payment for ${selectedCertificate!.name}");
+        }
+      } else {
+        // Process non-paid certificate
+        Map<String, dynamic> requestData = {
+          "certificate": selectedCertificate!.id,
+          "requested_by": userId,
+          "client_id": clientId
+        };
+
+        showLoadingDialog();
+        success = await certificateRepo.requestCertificate(data: requestData);
+        hideLoadingDialog();
+
+        if (success) {
+          getAllRequestCertificates();
+          ToastServices.success(
+              "Success", "Certificate request submitted successfully");
+          resetSelection();
+          LocalStorageKeyStrings.appNavKey.currentContext?.pop();
+        } else {
+          LocalStorageKeyStrings.appNavKey.currentContext?.pop();
+          ToastServices.error("Error", "Failed to submit certificate request");
+        }
+      }
+
+      isLoading = false;
+      update([requestButtonKey]);
+    } catch (e) {
+      print('Error submitting certificate request: $e');
+      isLoading = false;
+      update([requestButtonKey]);
+      ToastServices.error("Error", "An unexpected error occurred");
+    }
+  }
+
+  // MODIFIED: Helperπ method to reset selection after successful submission
+  void resetSelection() {
+    selectedCertificate = null;
+    selectedPaymentProvider = null;
+    update([requestButtonKey, requestCertificatesListKey]);
+  }
+}
 
 class CertificateToRequest {
   final String id;
   final String name;
+  final bool isPaid;
+  final int amount;
 
   CertificateToRequest({
     required this.id,
     required this.name,
+    this.isPaid = false,
+    this.amount = 0,
   });
 }

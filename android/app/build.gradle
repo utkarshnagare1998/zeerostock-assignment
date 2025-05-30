@@ -119,7 +119,8 @@ android {
 
     defaultConfig {
         applicationId "com.office.book.app"
-        minSdk 23
+        // minSdk 23
+        minSdk 21
         targetSdk localProperties.getProperty('flutter.targetSdkVersion', '34').toInteger()
         versionCode flutterVersionCode
         versionName flutterVersionName
@@ -143,9 +144,7 @@ android {
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
             if (hasKeystoreFile) {
                 signingConfig signingConfigs.release
-            } else {
-                signingConfig signingConfigs.debug
-            }
+            } 
         }
     }
 }

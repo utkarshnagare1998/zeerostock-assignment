@@ -4,15 +4,15 @@ class AppStrings {
   static const String authenticateYourselfText =
       "Authenticate yourself with your phone number";
   static const String enterNumberText = "Enter your phone number";
-  static const String enterPasswordText = "Enter Password";
+  static const String enterPasswordText = "Enter OTP";
   static const String enterEmailText = "Enter Email";
-  static const String enterPassText = "Enter Password /Otp";
-  static const String loginScreenText = "Login screen ...";
+  static const String enterPassText = "Enter Password";
+  static const String loginScreenText = "Login Screen";
   static const String officeText = "School";
   static const String bookText = "Book";
   static const String cAPTUREDText = "CAPTURED";
   static const String sTANDSTILLText = "STAND STILL";
-  static const String scannerScreenText = "Scanner screen ..";
+  static const String scannerScreenText = "Scanner Screen ..";
   static const String byBaapCompanyText = "By the baap company";
   static const String breservedBaapCompanyText =
       "All right reserved @ baap company";

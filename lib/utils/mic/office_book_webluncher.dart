@@ -1,6 +1,8 @@
 import 'package:flutter/foundation.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../logger_service.dart';
+
 Future<void> launchWebUrl(String url) async {
   String pageUrl;
   if (url.startsWith("https://") || url.startsWith("http://")) {
@@ -29,7 +31,7 @@ Future<void> launchWebUrl(String url) async {
     }
   } catch (e) {
     if (kDebugMode) {
-      debugPrint("Error launching URL: $e");
+      LoggerService.log("Error launching URL: $e");
     }
     
     try {
@@ -39,7 +41,7 @@ Future<void> launchWebUrl(String url) async {
       );
     } catch (secondError) {
       if (kDebugMode) {
-        debugPrint("Second attempt failed: $secondError");
+        LoggerService.log("Second attempt failed: $secondError");
       }
       throw 'Could not launch $pageUrl';
     }

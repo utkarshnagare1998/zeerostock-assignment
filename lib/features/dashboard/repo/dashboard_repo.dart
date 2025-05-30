@@ -1,5 +1,7 @@
 import 'dart:developer';
 
+import 'package:dio/dio.dart';
+
 import '../../../utils/dependency_locator.dart';
 import '../../../utils/networks/end_point.dart';
 import '../../../utils/networks/network_service.dart';
@@ -13,15 +15,27 @@ class DashboardRepo {
   }
   final NetworkService _service = getIt<NetworkService>();
 
-  Future puntchInOut({required Map<String, dynamic> data}) async {
+  Future<Map<String, dynamic>> puntchInOut(
+      {required Map<String, dynamic> data}) async {
     try {
       final response =
           await _service.postRequest(EndPoint.attendanceInOut, body: data);
-      log("Verify OTP Response: $response");
+      log("Punch In/Out Response: $response");
       return response;
     } catch (e) {
-      log("Error in verifyOtp: $e");
-      return e;
+      log("Error in punchInOut: $e");
+
+      if (e is DioError && e.response != null) {
+        final responseData = e.response!.data;
+        log("Error response: $responseData");
+        if (responseData is Map && responseData.containsKey('message')) {
+          return {"success": false, "message": responseData['message']};
+        }
+      }
+      return {
+        "success": false,
+        "message": "An unexpected error occurred. Please try again."
+      };
     }
   }
 
@@ -43,8 +57,7 @@ class DashboardRepo {
   // Verify OTP API
   Future<bool> regulationalRequest({required Map<String, dynamic> data}) async {
     try {
-    await _service
-          .postRequest(EndPoint.regulizationRequestUrl, body: data);
+      await _service.postRequest(EndPoint.regulizationRequestUrl, body: data);
       return true;
     } catch (e) {
       return false;

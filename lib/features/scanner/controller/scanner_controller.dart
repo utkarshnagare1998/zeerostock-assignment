@@ -9,6 +9,7 @@ import 'package:office_book_app/utils/widgets/loader/show_loading_dialog.dart';
 import 'package:permission_handler/permission_handler.dart';
 
 import '../../../utils/constants/local_storage_key_strings.dart';
+import '../../../utils/logger_service.dart';
 import '../../../utils/navigation/route_manager.dart';
 import '../../../utils/networks/toast_services/toast_services.dart';
 import '../../visitor/controller/image_upload_controller.dart';
@@ -64,7 +65,7 @@ class ScannerController extends GetxController {
   if (LocalStorageKeyStrings.appNavKey.currentContext != null) {
     LocalStorageKeyStrings.appNavKey.currentContext?.pop();
   } else {
-    debugPrint('Navigation context is null.');
+    LoggerService.log('Navigation context is null.');
   }
 }
 
@@ -115,7 +116,7 @@ class ScannerController extends GetxController {
       // Initialize with front camera for face detection
       await initializeFrontCamera();
     } catch (e) {
-      debugPrint('Error initializing camera: $e');
+      LoggerService.log('Error initializing camera: $e');
       ToastServices.error("Error", "Failed to initialize camera");
     }
   }
@@ -139,7 +140,7 @@ class ScannerController extends GetxController {
       // If front camera isn't found, use the default camera
       await _initializeCameraWithDescription(frontCamera ?? cameras[0]);
     } catch (e) {
-      debugPrint('Error initializing front camera: $e');
+      LoggerService.log('Error initializing front camera: $e');
       ToastServices.error("Error", "Failed to initialize front camera");
     }
   }
@@ -163,7 +164,7 @@ class ScannerController extends GetxController {
       isCameraInitialized = true;
       update([cameraViewId]);
     } catch (e) {
-      debugPrint('Error initializing camera: $e');
+      LoggerService.log('Error initializing camera: $e');
       isCameraInitialized = false;
       update([cameraViewId]);
       ToastServices.error("Error", "Failed to initialize camera");
@@ -207,7 +208,7 @@ class ScannerController extends GetxController {
     } catch (e) {
       isCapturing = false;
       update([captureButtonId]);
-      debugPrint('Error taking picture: $e');
+      LoggerService.log('Error taking picture: $e');
       ToastServices.error(
           "Error", "Failed to capture image. Please try again.");
     }
@@ -232,7 +233,7 @@ Future<void> _uploadCapturedImage(File imageFile,String mode, String action) asy
       ToastServices.error("Error", "User ID not found. Please login again.");
       return;
     }
-    debugPrint('Uploading image with userId: $userId');
+    LoggerService.log('Uploading image with userId: $userId');
 
     final result = await _scannerRepo.searchEmployee(imageFile);
     
@@ -268,8 +269,8 @@ LocalStorageKeyStrings.appNavKey.currentContext?.push(
     }
   } catch (e, stackTrace) {
           hideLoadingDialog();
-    debugPrint("Error in _uploadCapturedImage: $e");
-    debugPrint("StackTrace: $stackTrace");
+    LoggerService.log("Error in _uploadCapturedImage: $e");
+    LoggerService.log("StackTrace: $stackTrace");
     ToastServices.error("Error", "Failed to process image. Please try again.");
   } finally {
     if (Get.isDialogOpen ?? false) {
@@ -333,7 +334,7 @@ Future<bool> puntchInOut(String mode, String action, String shiftId) async {
     }
   } catch (e) {
     hideLoadingDialog();
-    debugPrint("Error in puntchInOut: $e");
+    LoggerService.log("Error in puntchInOut: $e");
     ToastServices.error("Error", e.toString());
     return false;
   } finally {
@@ -369,7 +370,7 @@ Future<bool> puntchInOut(String mode, String action, String shiftId) async {
     try {
       return await location.getLocation();
     } catch (e) {
-      debugPrint('Error getting location: $e');
+      LoggerService.log('Error getting location: $e');
       return null;
     }
   }

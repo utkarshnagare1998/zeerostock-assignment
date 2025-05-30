@@ -5,69 +5,70 @@ class DateTimeConversion {
 
   static final DateTimeConversion _instance = DateTimeConversion._internal();
 
-  factory DateTimeConversion() {
-    return _instance;
-  }
-    static final  String dateFormat='yyyy-MM-dd';
+  factory DateTimeConversion() => _instance;
 
-  ///Format 2024-12-26
-  static String formatShiftRangeDate(String dateTime) {
-    DateTime parsedDate = DateTime.parse(dateTime);
-    return DateFormat(dateFormat).format(parsedDate);
-  }
+  static const String _defaultDateFormat = 'yyyy-MM-dd';
 
-// foramat 03:24 am
-  String formatTimestamp(String? timestamp) {
-    if (timestamp == null || timestamp.isEmpty) return "";
-    try {
-      DateTime dateTime = DateTime.parse(timestamp);
-      String formattedTime = DateFormat('hh:mm a').format(dateTime);
-      return formattedTime;
-    } catch (e) {
-      return "";
+  /// Formats [dateStr] to 'yyyy-MM-dd'. Returns 'Invalid Date' if parse fails.
+    static String formatDateString(String? dateStr) {
+      if (dateStr == null || dateStr.isEmpty) return 'N/A';
+      try {
+        final date = DateTime.parse(dateStr);
+        return DateFormat(_defaultDateFormat).format(date);
+      } catch (_) {
+        return 'Invalid Date';
+      }
     }
-  }
- static String formatDateSafe(String? dateTimeString) {
-  if (dateTimeString == null || dateTimeString.isEmpty) {
-    return 'N/A';
-  }
 
+static String formatDateStringProfile(String? dateStr) {
+  if (dateStr == null || dateStr.isEmpty) return 'N/A';
   try {
-    DateTime parsedDate = DateTime.parse(dateTimeString);
-    return DateFormat(dateFormat).format(parsedDate);
-  } catch (e) {
-    return 'Invalid Date'; 
+    final date = DateTime.parse(dateStr).toLocal(); // optional: convert to local timezone
+    return DateFormat(_defaultDateFormat).format(date);
+  } catch (_) {
+    return 'Invalid Date';
   }
 }
 
-// format string type
-  String updateStatusMapping(String shift) {
-    String status;
+
+  /// Formats ISO string to local time in 'h:mm a'.
+  static String formatIsoTime(String? isoTime) {
+    if (isoTime == null || isoTime.isEmpty) return "N/A";
+    try {
+      final dateTime = DateTime.parse(isoTime).toLocal();
+      return DateFormat('h:mm a').format(dateTime);
+    } catch (_) {
+      return "N/A";
+    }
+  }
+
+  /// Maps availability shift status to display string.
+  static String mapShiftStatus(String shift) {
     switch (shift) {
       case "available":
-        status = "Available";
-        break;
+        return "Available";
       case "less-preferred":
-        status = "Less Preferred";
-        break;
+        return "Less Preferred";
       case "not-available":
-        status = "Not Available";
-        break;
+        return "Not Available";
       default:
-        status = '--- : ---';
+        return "--- : ---";
     }
-    return status;
   }
 
-  // Helper functions to format date and time
-  static String formatDate(DateTime? dateTime) {
-    if (dateTime == null) return "N/A";
-    return "${dateTime.day.toString().padLeft(2, '0')} / ${dateTime.month.toString().padLeft(2, '0')} / ${dateTime.year}";
+  /// Formats [date] to 'dd / MM / yyyy'.
+  static String formatDate(DateTime? date) {
+    if (date == null) return "N/A";
+    return "${date.day.toString().padLeft(2, '0')} / "
+        "${date.month.toString().padLeft(2, '0')} / "
+        "${date.year}";
   }
 
-  static String formatTime(DateTime? dateTime) {
-    if (dateTime == null) return "N/A";
-    return "${dateTime.hour.toString().padLeft(2, '0')}: ${dateTime.minute.toString().padLeft(2, '0')}";
+  /// Formats [time] to 'HH:MM'.
+  static String formatTime(DateTime? time) {
+    if (time == null) return "N/A";
+    return "${time.hour.toString().padLeft(2, '0')}:"
+        "${time.minute.toString().padLeft(2, '0')}";
   }
 static String formatHeaderDate(DateTime date) {
   final day = DateFormat('d').format(date); 

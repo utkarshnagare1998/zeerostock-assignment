@@ -11,6 +11,7 @@ class EndPoint {
   static const String loginUrl = '/auth/api/auth/login';
   static const String groupUrl='/auth/api/clients';
   static const String attendanceInOut='/auth/api/attendance/';
+  static const String getUserRolePermission='/auth/api/permissions/permissions/role/';
   static const String leaveUrl='/auth/api/leave-management/';
   static const String getAllShiftUrl = '/teai/worker/shifts';
   static const String shiftLog = '/teai/shift-log';
@@ -38,14 +39,20 @@ class EndPoint {
   static const String getFeesDetailsUrl='/auth/api/fees-installment/getalldetails';
   static const String getFeesDetailsUrlComponents='/auth/api/fees-template/';
   static const String getApprovedCertificateUrl='/auth/api/certificate_requests/approved';
+  static const String paymentProviderGatewayUrl='/auth/api/payment-provider';
   static const String getAllCertificatesUrl='/auth/api/certificate-master';
   static const String requestCertificateUrl='/auth/api/certificate_requests';
   static const String faceDetactionApiUrl='search_employee';
   static const String certificateDownloadUrl='/auth/api/certificate-master';
+  static const String createrequestCertificateUrl='/auth/api/certificate_requests/';
   static const String markAttendanceByFace='/auth/api/attendance/user';
   static const String initicalPaymentUrl='/auth/api/fees-payment/upi/initiate';
   static const String getFeesPaymentHistoryUrl = 'auth/api/fees-payment/client';
   static const String admissionDetailsUrl='/auth/api/fees-installment/getaddmissionbyuserid';
   static const String academicSectionUrl='/auth/api/academic-session';
   static const String paymentProcessUrl='/auth/api/fees-payment/upi/process-response';
+  static const String paymentInitialCertificateUrl='/auth/api/certificate_requests/upi/initiate';
+  static const String paymentProcessCertificateUrl='/auth/api/certificate_requests/upi/process-response';
 }
+
+// schoolbook://certificates/certificates/request?certificateId=5b57c4a4-dbdd-42cb-9d38-65d3ca3c7b6aproduct_details=&payload=oV05dfntXol__hKHoj_hM122dMmYaRM5ma2vL8RnQFrrC_ZQjCRC3MYwttd8oPQdgZlxj23O--qZbWkmpwIEVfk2gMi4ppPVN2t3fwQ-pXD5VzY5E56JfM5fNUR2D7izp37vkfDoEK7fdnKL7B8q-RUnzx_JxykDCHuM16n6J6rzG-iIjv0ECrT8ZrVIC_CPJQAoLgnK603yITxeT-_3mlJ-NPbe0ZN1CLQGYkUkSPA&merchant_code=PERP00276&scheme_code=PERP00276_S1

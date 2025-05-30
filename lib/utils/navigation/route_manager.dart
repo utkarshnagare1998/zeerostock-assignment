@@ -30,6 +30,7 @@ import '../../features/login/controller/login_controller.dart';
 import '../../features/login/view/login_screen.dart';
 import '../../features/notifications/screen/notification_screen.dart';
 import '../../features/profile/controller/profile_controller.dart';
+import '../../features/profile/view/delete_account_screen.dart';
 import '../../features/profile/view/edit_profile_screen.dart';
 import '../../features/profile/view/profile_screen.dart';
 import '../../features/regulation_request/controller/regulation_controller.dart';
@@ -83,6 +84,7 @@ class AppRouter {
   static const String certificateScreen = '/certificate-screen';
   static const String feesComponentsScreen = '/fees-components-screen';
   static const String feesPaymentScreen = '/fees-payment-screen';
+  static const String accountDeleteScreen = '/account-delete-screen';
 
   // Define routes
   static final GoRouter router = GoRouter(
@@ -374,6 +376,11 @@ class AppRouter {
         pageBuilder: (context, state) =>
             hcCustomTransitionPage(const NotificationScreen()),
       ),
+      GoRoute(
+        path: accountDeleteScreen,
+        pageBuilder: (context, state) =>
+            hcCustomTransitionPage(DeleteAccountScreen()),
+      )
     ],
   );
 }

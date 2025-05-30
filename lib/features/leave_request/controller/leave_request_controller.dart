@@ -19,7 +19,7 @@ class LeaveRequestController extends GetxController {
   @override
   void onInit() {
     super.onInit();
-    Timer(const Duration(seconds: 2), () {
+    Timer(const Duration(seconds: 1), () {
       isLoading = false;
       update([leaveRequestShimmerKey]);
     });

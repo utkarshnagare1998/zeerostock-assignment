@@ -7,7 +7,7 @@ import '../../../utils/constants/local_storage_key_strings.dart';
 import '../../../utils/navigation/route_manager.dart';
 import '../../../utils/themes/app_text_style.dart';
 import 'package:go_router/go_router.dart';
-
+ 
 class InformationContainerWidget extends StatelessWidget {
   final String statusLabel;
   final String phonenumbervalue;
@@ -32,17 +32,28 @@ class InformationContainerWidget extends StatelessWidget {
     required this.statusLabel,
   });
 
-  Widget _buildInfoRow(String label, String value) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(label,
+  Widget _buildInfoRow(String label, String value, {double? maxWidth}) {
+    return Container(
+      width: maxWidth,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            label,
             style: AppTextStyle.veryLargeHeader
-                .copyWith(color: AppColors.textGreyColor, fontSize: 13)),
-        Text(value,
+                .copyWith(color: AppColors.textGreyColor, fontSize: 13),
+            overflow: TextOverflow.ellipsis,
+            maxLines: 1,
+          ),
+          Text(
+            value,
             style: AppTextStyle.veryLargeHeader
-                .copyWith(color: AppColors.white, fontSize: 14)),
-      ],
+                .copyWith(color: AppColors.white, fontSize: 14),
+            overflow: TextOverflow.ellipsis,
+            maxLines: 2,
+          ),
+        ],
+      ),
     );
   }
 
@@ -62,9 +73,15 @@ class InformationContainerWidget extends StatelessWidget {
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text(title,
+                Expanded(
+                  child: Text(
+                    title,
                     style: AppTextStyle.veryLargeHeader
-                        .copyWith(color: AppColors.white, fontSize: 15)),
+                        .copyWith(color: AppColors.white, fontSize: 15),
+                    overflow: TextOverflow.ellipsis,
+                    maxLines: 1,
+                  ),
+                ),
                 if (trailing != null) trailing,
               ],
             ),
@@ -85,13 +102,19 @@ class InformationContainerWidget extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  _buildInfoRow("Phone No", phonenumbervalue),
-                  _buildInfoRow("Email", emailvalue),
-                  const SizedBox(),
-                ],
+              LayoutBuilder(
+                builder: (context, constraints) {
+                  double availableWidth = constraints.maxWidth;
+                  double itemWidth = (availableWidth - 20) / 2; 
+                  
+                  return Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      _buildInfoRow("Phone No", phonenumbervalue, maxWidth: itemWidth),
+                      _buildInfoRow("Email", emailvalue, maxWidth: itemWidth),
+                    ],
+                  );
+                },
               ),
               10.height,
               _buildInfoRow("Date of Birth", datebirthvalue),
@@ -113,45 +136,63 @@ class InformationContainerWidget extends StatelessWidget {
                 color: AppColors.white,
                 fontSize: 14,
               ),
+              overflow: TextOverflow.ellipsis,
+              maxLines: 1,
             ),
           ),
           child: Column(
             children: [
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Column(
+              LayoutBuilder(
+                builder: (context, constraints) {
+                  double availableWidth = constraints.maxWidth;
+                  double itemWidth = (availableWidth - 40) / 3; 
+                  
+                  return Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      _buildInfoRow("Employee ID", empIdvalue),
-                      10.height,
-                      _buildInfoRow("Manager", managervalue),
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          _buildInfoRow("Employee ID", empIdvalue, maxWidth: itemWidth),
+                          10.height,
+                          _buildInfoRow("Manager", managervalue, maxWidth: itemWidth),
+                        ],
+                      ),
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          _buildInfoRow("Joining Date", joiningDatevalue, maxWidth: itemWidth),
+                          10.height,
+                          _buildInfoRow("Dept", deptvalue, maxWidth: itemWidth),
+                        ],
+                      ),
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          50.height,
+                          _buildInfoRow("Location", locationvalue, maxWidth: itemWidth),
+                        ],
+                      ),
                     ],
-                  ),
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      _buildInfoRow("Joining Date", joiningDatevalue),
-                      10.height,
-                      _buildInfoRow("Dept", deptvalue),
-                    ],
-                  ),
-                  20.height,
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      43.height,
-                      _buildInfoRow("Location", locationvalue),
-                    ],
-                  ),
-                ],
+                  );
+                },
               ),
             ],
           ),
         ),
         10.height,
-        _buildMenuItem("Banking Information", () {}),
-        _buildMenuItem("Preferences", () {}),
+        // _buildMenuItem("Banking Information", () {}),
+        // _buildMenuItem("Preferences", () {}),
+        _buildMenuItem("Delete User Permanently", () {
+          LocalStorageKeyStrings.appNavKey.currentContext?.push(AppRouter.accountDeleteScreen);
+          // Navigator.push(
+          //   context,
+          //   MaterialPageRoute(
+          //     builder: (context) => const DeleteAccountScreen(),
+          //   ),
+          // );
+        }),
         _buildMenuItem("Log Out", () async {
           _exitAppDialog(context);
         }),
@@ -173,9 +214,15 @@ class InformationContainerWidget extends StatelessWidget {
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(title,
+              Expanded(
+                child: Text(
+                  title,
                   style: AppTextStyle.veryLargeHeader
-                      .copyWith(color: AppColors.white, fontSize: 16)),
+                      .copyWith(color: AppColors.white, fontSize: 16),
+                  overflow: TextOverflow.ellipsis,
+                  maxLines: 1,
+                ),
+              ),
               const Icon(Icons.arrow_forward, color: AppColors.white, size: 15),
             ],
           ),
@@ -194,12 +241,16 @@ class InformationContainerWidget extends StatelessWidget {
               children: [
                 const Icon(Icons.exit_to_app, color: AppColors.parentBgColor),
                 5.width,
-                Text(
-                  "Exit",
-                  style: AppTextStyle.mediumNormalText.copyWith(
-                      fontSize: 22,
-                      fontWeight: FontWeight.bold,
-                      color: Colors.white),
+                Expanded(
+                  child: Text(
+                    "Exit",
+                    style: AppTextStyle.mediumNormalText.copyWith(
+                        fontSize: 22,
+                        fontWeight: FontWeight.bold,
+                        color: Colors.white),
+                    overflow: TextOverflow.ellipsis,
+                    maxLines: 1,
+                  ),
                 ),
               ],
             ),
@@ -207,6 +258,8 @@ class InformationContainerWidget extends StatelessWidget {
               "Are you sure you want to log out?",
               style: AppTextStyle.mediumNormalText
                   .copyWith(fontSize: 18, color: Colors.white),
+              overflow: TextOverflow.ellipsis,
+              maxLines: 2,
             ),
             actions: [
               TextButton(

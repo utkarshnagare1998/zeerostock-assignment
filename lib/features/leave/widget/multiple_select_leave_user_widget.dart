@@ -54,6 +54,20 @@ class MultipleSelectLeaveUserWidget extends StatelessWidget {
                   return BorderSide.none;
                 }),
               ),
+              // Add button theme for OK button styling and icon theme for dropdown icon
+              elevatedButtonTheme: ElevatedButtonThemeData(
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: AppColors.parentBgColor, 
+                  foregroundColor: AppColors.white, // White text for OK button
+                  textStyle: AppTextStyle.mediumNormalText.copyWith(
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ),
+              // Add icon theme for dropdown icon color
+              iconTheme: const IconThemeData(
+                color: AppColors.parentBgColor, // Green color for icons
+              ),
             ),
             child: DropdownSearch<String>.multiSelection(
               items: (filter, loadProps) => items,
@@ -108,6 +122,21 @@ class MultipleSelectLeaveUserWidget extends StatelessWidget {
                         )),
                   );
                 },
+                // Add empty builder for "no data found" text styling
+                emptyBuilder: (context, searchEntry) {
+                  return  Center(
+                    child: Padding(
+                      padding: EdgeInsets.all(16.0),
+                      child: Text(
+                        'No data found',
+                        style: AppTextStyle.mediumNormalText.copyWith(
+                          color: AppColors.white,
+                          fontSize: 16,
+                        ),
+                      ),
+                    ),
+                  );
+                },
               ),
               dropdownBuilder: (context, selectedItems) {
                 if (selectedItems.isEmpty) {
@@ -144,6 +173,11 @@ class MultipleSelectLeaveUserWidget extends StatelessWidget {
                   focusedBorder: const UnderlineInputBorder(
                     borderSide: BorderSide(color: Colors.white),
                   ),
+                  // Green dropdown icon
+                  // suffixIcon: const Icon(
+                  //   Icons.arrow_drop_down,
+                  //   color: AppColors.parentBgColor, // Green dropdown icon
+                  // ),
                 ),
               ),
             ),

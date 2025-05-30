@@ -20,6 +20,7 @@ class EditProfileScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final ImageUploadController imageUploadController =
         Get.put(ImageUploadController());
+        final ProfileController profileController=Get.find();
     return GetBuilder<ProfileController>(
       id: ProfileController.editProfileWidgetKey,
       builder: (controller) {
@@ -99,7 +100,7 @@ class EditProfileScreen extends StatelessWidget {
                                     right: 0,
                                     child: InkWell(
                                       onTap: () =>
-                                          controller.pickImage(context, 0),
+                                          profileController.showImagePickerDialog(context,),
                                       child: Container(
                                         padding: const EdgeInsets.all(8),
                                         // ignore: prefer_const_constructors

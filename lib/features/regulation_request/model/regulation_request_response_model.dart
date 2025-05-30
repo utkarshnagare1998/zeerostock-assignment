@@ -1,3 +1,4 @@
+
 class RegulationRequestResponseModel {
     bool? success;
     String? message;

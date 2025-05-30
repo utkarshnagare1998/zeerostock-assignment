@@ -33,10 +33,14 @@
 				<string>com.office.book.app</string>
 				<key>CFBundleURLSchemes</key>
 				<array>
-					<string>schoolbook</string>
+					<string>platform.baap.company</string>
 				</array>
 			</dict>
 		</array>
+		<key>com.apple.developer.associated-domains</key>
+        <array>
+            <string>applinks:platform.baap.company</string>
+        </array>
 		<key>FirebaseAppDelegateProxyEnabled</key>
 		<false/>
 		<key>LSRequiresIPhoneOS</key>

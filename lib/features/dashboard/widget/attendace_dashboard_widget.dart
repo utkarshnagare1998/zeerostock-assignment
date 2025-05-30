@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:intl/intl.dart';
+import 'package:office_book_app/utils/date_conversion.dart';
 import 'package:office_book_app/utils/extension/sized_box_extension.dart';
 
 import '../../../utils/constants/app_colors.dart';
@@ -83,27 +83,18 @@ class AttendaceDashboardWidget extends StatelessWidget {
           child: GetBuilder<CalendarController>(
               id: calendarController.calendarWidgetKey,
               builder: (controller) {
-                String formatTimeString(String? timeString) {
-                  if (timeString == null || timeString == "null") return "N/A";
-                  try {
-                    DateTime dateTime = DateTime.parse(timeString);
-                    return DateFormat('hh:mm a').format(dateTime);
-                  } catch (e) {
-                    return "N/A";
-                  }
-                }
                 final attendance = controller.selectedDateAttendance;
 
                 return Row(
                   children: [
                     CustomTimeTrackerWidget(
                       title: AppStrings.lnTimeText,
-                      time: formatTimeString(attendance?.inTime.toString()),
+                      time:DateTimeConversion.formatIsoTime(attendance?.inTime.toString()),
                     ),
                     10.width,
                     CustomTimeTrackerWidget(
                       title: AppStrings.outTimeText,
-                      time: formatTimeString(attendance?.outTime.toString()),
+                      time: DateTimeConversion.formatIsoTime(attendance?.outTime.toString()),
                     ),
                     10.width,
                     CustomTimeTrackerWidget(

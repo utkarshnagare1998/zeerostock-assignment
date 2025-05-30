@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:office_book_app/features/visitor/widget/multi_options_select_dropdown.dart';
 import 'package:office_book_app/utils/extension/sized_box_extension.dart';
 import 'package:office_book_app/utils/networks/toast_services/toast_services.dart';
@@ -157,7 +158,7 @@ class NewVisitorScreen extends StatelessWidget {
                   child: Padding(
                     padding: const EdgeInsets.only(bottom: 10),
                     child: GestureDetector(
-                      onTap: () => controller.pickImage(context, 0),
+                      onTap: () => _showImagePickerDialog(context, controller),
                       child: Text(
                         AppStrings.retakeText,
                         style: AppTextStyle.mediumHeader,
@@ -183,7 +184,7 @@ class NewVisitorScreen extends StatelessWidget {
 
       if (!hasImage) {
         return GestureDetector(
-          onTap: () => controller.pickImage(context, 0),
+          onTap: () => _showImagePickerDialog(context, controller),
           child:  Column(
             children: [
               20.height,
@@ -279,4 +280,42 @@ class NewVisitorScreen extends StatelessWidget {
       },
     );
   }
+
+    void _showImagePickerDialog(BuildContext context, ImageUploadController controller) {
+    showDialog(
+      context: context,
+      builder: (BuildContext context) {
+        return AlertDialog(
+          backgroundColor: AppColors.backgroundColor,
+          title: Text(
+            'Select Image Source',
+            style: AppTextStyle.largeHeader.copyWith(color: AppColors.white),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () {
+                Navigator.pop(context);
+                controller.pickImage(ImageSource.camera);
+              },
+              child: Text(
+                'Camera',
+                style: AppTextStyle.mediumHeader.copyWith(color: AppColors.parentBgColor),
+              ),
+            ),
+            TextButton(
+              onPressed: () {
+                Navigator.pop(context);
+                controller.pickImage(ImageSource.gallery);
+              },
+              child: Text(
+                'Gallery',
+                style: AppTextStyle.mediumHeader.copyWith(color: AppColors.parentBgColor),
+              ),
+            ),
+          ],
+        );
+      },
+    );
+
+}
 }
