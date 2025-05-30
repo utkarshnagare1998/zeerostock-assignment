@@ -37,7 +37,7 @@ class BookModel {
 
 class Book {
     String? bookId;
-    dynamic bookImg;
+    String? bookImg;
     String? bookName;
     String? author;
     String? isbn;
@@ -102,8 +102,7 @@ class Book {
         availableCount: json["available_count"],
         publisher: json["publisher"] == null ? null : Publisher.fromJson(json["publisher"]),
         bookShelf: json["book_shelf"] == null ? null : BookShelf.fromJson(json["book_shelf"]),
-        racks: json["racks"] == null ? null : Racks.fromJson(json["racks"]),
-          isReserved: json["is_reserved"] ??
+        racks: json["racks"] == null ? null : Racks.fromJson(json["racks"]),          isReserved: json["is_reserved"] ??
               false, // Added this property with default value
     );
 
@@ -173,13 +172,13 @@ class Publisher {
 }
 
 enum PublisherName {
-    DDWDWDW,
-    ROHIT
+    ROHIT,
+    SK_PUBLISHERS
 }
 
 final publisherNameValues = EnumValues({
-    "ddwdwdw": PublisherName.DDWDWDW,
-    "Rohit": PublisherName.ROHIT
+    "Rohit": PublisherName.ROHIT,
+    "Sk Publishers": PublisherName.SK_PUBLISHERS
 });
 
 class Racks {
