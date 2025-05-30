@@ -36,7 +36,7 @@ class UserHeaderWidget extends StatelessWidget {
               Expanded(
                 child: Text(
                   GetStorage()
-                          .read(LocalStorageKeyStrings.userName.toString()) ??
+                          .read(LocalStorageKeyStrings.userName.toString())?.toString().capitalizeFirst() ??
                       "Raosaheb Ghuge",
                   style: AppTextStyle.largeHeader.copyWith(
                     color: AppColors.black,

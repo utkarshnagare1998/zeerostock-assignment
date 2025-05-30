@@ -6,11 +6,12 @@ import '../../../utils/widgets/backgourn_image_widget.dart';
 import '../../../utils/widgets/custom_drawer_widget.dart';
 import '../../../utils/widgets/footer_widget.dart';
 import '../../../utils/widgets/user_header_widget.dart';
+import '../../bottom_nav_bar/bottom_navigation_handler.dart';
 import '../../shimmer/leave_shimmer_loadder.dart';
 import '../widget/leave_dashboard_widget.dart';
 import '../controller/leave_controller.dart';
 
-class LeaveScreen extends StatelessWidget {
+class LeaveScreen extends StatelessWidget with BackNavigationHandler {
   const LeaveScreen({super.key});
 
   @override
@@ -21,7 +22,19 @@ class LeaveScreen extends StatelessWidget {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       controller.refreshData();
     });
-    return  Scaffold(
+
+    // Use PopScope instead of WillPopScope for better compatibility
+    return PopScope(
+      canPop: false,
+      onPopInvoked: (bool didPop) async {
+        if (didPop) return;
+        
+        bool shouldExit = await handleBackPress(context);
+        if (shouldExit && context.mounted) {
+          Navigator.of(context).pop();
+        }
+      },
+      child: Scaffold(
         key: scaffoldKey,
         backgroundColor: AppColors.backgroundColor,
         drawer: const CustomDrawer(),
@@ -38,28 +51,29 @@ class LeaveScreen extends StatelessWidget {
                   child: Column(
                     children: [
                       Expanded(
-                        child: RefreshIndicator.adaptive(                          
+                        child: RefreshIndicator.adaptive(
                           color: AppColors.parentBgColor,
                           onRefresh: () async {
                             await controller.refreshData();
                           },
-                        child: ListView(
-                              physics: const AlwaysScrollableScrollPhysics(),
-                              padding: const EdgeInsets.symmetric(horizontal: 20),
-                              children: [
-                                GetBuilder<LeaveController>(
-                                  id: LeaveController().leaveShimmerKey,
-                                  builder: (controller) {
-                                    return controller.isLoading
-                                        ? const LeaveShimmerLoader()
-                                        : const Column(
-                                            children: [
-                                              LeaveDashboardWidget(),
-                                            ],
-                                          );
-                                  },
-                                ),
-                              ]),
+                          child: ListView(
+                            physics: const AlwaysScrollableScrollPhysics(),
+                            padding: const EdgeInsets.symmetric(horizontal: 20),
+                            children: [
+                              GetBuilder<LeaveController>(
+                                id: LeaveController().leaveShimmerKey,
+                                builder: (controller) {
+                                  return controller.isLoading
+                                      ? const LeaveShimmerLoader()
+                                      : const Column(
+                                          children: [
+                                            LeaveDashboardWidget(),
+                                          ],
+                                        );
+                                },
+                              ),
+                            ],
+                          ),
                         ),
                       ),
                       const Padding(
@@ -84,6 +98,7 @@ class LeaveScreen extends StatelessWidget {
             ),
           ],
         ),
+      ),
     );
   }
 }

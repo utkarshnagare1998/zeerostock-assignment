@@ -29,6 +29,11 @@ class BottomNavBarController extends GetxController {
   GetUserModelResponse? _getUserModelResponse;
   UserPermissionResponseModel? _userPermissionResponseModel;
   bool isLoading = false;
+  
+  // Track navigation history for sequential back navigation
+  List<int> _navigationHistory = [0]; // Start with dashboard (index 0)
+  
+  // Navigation configuration with permission codes from API
 
   // Updated navigation configuration with correct permission codes from API
   final List<NavigationItem> _navigationConfig = [
@@ -36,65 +41,125 @@ class BottomNavBarController extends GetxController {
       moduleName: 'Dashboard',
       iconIndex: 0,
       route: AppRouter.dashboardScreen,
-      permissionCode: null, // No specific permission required for dashboard
+      permissionCode: null,
     ),
     NavigationItem(
       moduleName: 'My HRMS',
       iconIndex: 1,
       route: AppRouter.leave,
-      permissionCode: 'AT', // Attendance permission code (matches API)
+      permissionCode: 'AT',
     ),
     NavigationItem(
       moduleName: 'My TASK',
       iconIndex: 2,
       route: AppRouter.taskScreen,
-      permissionCode:
-          null, // No task permission in API response, so making it null
+      permissionCode: null,
     ),
     NavigationItem(
       moduleName: 'VISITOR',
       iconIndex: 3,
       route: AppRouter.visitorScreen,
-      permissionCode: null, // No specific permission required
+      permissionCode: null,
     ),
     NavigationItem(
       moduleName: 'Certificates',
       iconIndex: 4,
       route: AppRouter.certificateScreen,
-      permissionCode: 'C', // Certificates permission code (matches API)
+      permissionCode: 'C',
     ),
     NavigationItem(
       moduleName: 'Admission & Fees',
       iconIndex: 5,
       route: AppRouter.feesDetailsScreen,
-      permissionCode: 'ADS', // Admission permission code (matches API)
+      permissionCode: 'ADS',
     ),
     NavigationItem(
-      moduleName: 'Admission & Fees',
+      moduleName: 'Library',
       iconIndex: 6,
       route: AppRouter.libraryScreen,
-      permissionCode: 'BK', // Admission permission code (matches API)
+      permissionCode: 'ADS',
     ),
   ];
-
+  
+  // Getters
   int get getBottomNavIndex => _bottomNavIndex;
   List<String> get getBottomNavIconPaths => _bottomNavIconPaths;
   GetUserModelResponse? get getUserModelResponse => _getUserModelResponse;
-  UserPermissionResponseModel? get getUserPermissionModelResponse =>
-      _userPermissionResponseModel;
+  UserPermissionResponseModel? get getUserPermissionModelResponse => _userPermissionResponseModel;
+  List<int> get navigationHistory => List.unmodifiable(_navigationHistory);
 
-  @override
-  void onInit() {
-    super.onInit();
+void updateBottomNavIndex(int newIndex) {
+  if (newIndex >= 0 && newIndex < _navigationRoutes.length) {
+    // Remove index if it already exists to ensure uniqueness
+    _navigationHistory.remove(newIndex);
+    _navigationHistory.add(newIndex); // Push new index to top
+
+    // Limit history size (optional)
+    if (_navigationHistory.length > 20) {
+      _navigationHistory.removeAt(0);
+    }
+
+    _bottomNavIndex = newIndex;
+    LocalStorageKeyStrings.appNavKey.currentContext?.go(_navigationRoutes[newIndex]);
+    update([bottomBarWidgetKey]);
+  }
+}
+  
+  /// Handle back button press with unique reverse navigation
+  /// Returns true if back navigation was handled, false if app should exit
+bool handleBackNavigation() {
+  if (_navigationRoutes.isEmpty) return false;
+
+  if (_navigationHistory.length <= 1) return false;
+
+  // Remove current screen
+  _navigationHistory.removeLast();
+
+  // Get the previous screen (now top of the stack)
+  int previousIndex = _navigationHistory.last;
+
+  if (previousIndex < 0 || previousIndex >= _navigationRoutes.length) {
+    previousIndex = 0;
+    _navigationHistory = [0];
   }
 
-  void updateBottomNavIndex(int newIndex) {
-    if (newIndex >= 0 && newIndex < _navigationRoutes.length) {
-      _bottomNavIndex = newIndex;
-      LocalStorageKeyStrings.appNavKey.currentContext
-          ?.go(_navigationRoutes[newIndex]);
-      update([bottomBarWidgetKey]);
-    }
+  _bottomNavIndex = previousIndex;
+
+  try {
+    String targetRoute = _navigationRoutes[previousIndex];
+    LocalStorageKeyStrings.appNavKey.currentContext?.go(targetRoute);
+    update([bottomBarWidgetKey]);
+  } catch (e) {
+    return false;
+  }
+
+  return true;
+}
+  
+  /// Reset navigation history (useful when navigating to dashboard from drawer)
+  void resetNavigationHistory() {
+    _navigationHistory.clear();
+    _navigationHistory.add(0);
+    _bottomNavIndex = 0;
+    update([bottomBarWidgetKey]);
+  }
+  
+  /// Clear navigation history for logout or similar actions
+  void clearNavigationHistory() {
+    _navigationHistory.clear();
+    _bottomNavIndex = 0;
+  }
+  
+  /// Get current navigation path as string (for debugging)
+  String getNavigationPath() {
+    return _navigationHistory.join(' → ');
+  }
+  
+  /// Get unique navigation path (what user sees during reverse)
+  String getUniqueNavigationPath() {
+
+    return _navigationHistory.reversed.join(' → ');
+
   }
 
   Future<void> fetchBottomNavData() async {
@@ -107,22 +172,12 @@ class BottomNavBarController extends GetxController {
       _getUserModelResponse = await _repo.getBottomModel(clienId: clientId);
 
       // Fetch permissions data
-      String? roleId =
-          GetStorage().read(LocalStorageKeyStrings.roleId.toString());
-      _userPermissionResponseModel =
-          await _repo.getBottomeUserPermission(roleId: roleId);
-
-      // Debug: Print API response for verification
-      print("=== DEBUG: API Response ===");
-      print(
-          "Modules: ${_getUserModelResponse?.modules?.map((m) => m.name).toList()}");
-      print(
-          "Permissions: ${_userPermissionResponseModel?.permissions?.map((p) => '${p.permission?.name} (${p.permission?.code})').toList()}");
-
+      String? roleId = GetStorage().read(LocalStorageKeyStrings.roleId.toString());
+      _userPermissionResponseModel = await _repo.getBottomeUserPermission(roleId: roleId);
+      
       _setupNavigation();
       _setLoading(false);
     } catch (e) {
-      print("Error fetching navigation data: $e");
       _setLoading(false);
       _setEmergencyNavigation();
       ToastServices.error(
@@ -149,43 +204,26 @@ class BottomNavBarController extends GetxController {
         _bottomNavIconPaths
             .add(AppImages.bottomNavIconPaths[navItem.iconIndex]);
         _navigationRoutes.add(navItem.route);
-        print("Added navigation item: ${navItem.moduleName}");
-      } else {
-        print(
-            "Skipped navigation item: ${navItem.moduleName} - Permission: ${navItem.permissionCode}");
       }
     }
-
-    print("Final navigation items: $_navigationRoutes");
   }
 
   bool _shouldShowNavigationItem(NavigationItem navItem) {
-    // Check if module exists (make comparison case-insensitive and flexible)
+    // Check if module exists
     bool moduleExists = _moduleExists(navItem.moduleName);
-    print("Module '${navItem.moduleName}' exists: $moduleExists");
-
     if (!moduleExists) return false;
 
     // If no permission required, show the item
-    if (navItem.permissionCode == null) {
-      print("No permission required for '${navItem.moduleName}', showing item");
-      return true;
-    }
-
+    if (navItem.permissionCode == null) return true;
+    
     // Check if user has the required permission
-    bool hasPermission = _hasPermission(navItem.permissionCode!);
-    print(
-        "Permission '${navItem.permissionCode}' for '${navItem.moduleName}': $hasPermission");
-    return hasPermission;
+    return _hasPermission(navItem.permissionCode!);
   }
 
   bool _moduleExists(String moduleName) {
-    if (_getUserModelResponse?.modules == null) {
-      print("No modules found in response");
-      return false;
-    }
-
-    bool exists = _getUserModelResponse!.modules!.any((module) {
+    if (_getUserModelResponse?.modules == null) return false;
+    
+    return _getUserModelResponse!.modules!.any((module) {
       String moduleNameFromApi = module.name?.trim() ?? '';
       String configModuleName = moduleName.trim();
 
@@ -202,28 +240,14 @@ class BottomNavBarController extends GetxController {
               .toLowerCase()
               .contains(moduleNameFromApi.toLowerCase());
     });
-
-    print("Checking module existence: '$moduleName' -> $exists");
-    print(
-        "Available modules: ${_getUserModelResponse!.modules!.map((m) => m.name).toList()}");
-
-    return exists;
   }
 
   bool _hasPermission(String permissionCode) {
-    if (_userPermissionResponseModel?.permissions == null) {
-      print("No permissions found in response");
-      return false;
-    }
-
-    bool hasPermission = _userPermissionResponseModel!.permissions!
-        .any((permission) => permission.permission?.code == permissionCode);
-
-    print("Checking permission: '$permissionCode' -> $hasPermission");
-    print(
-        "Available permissions: ${_userPermissionResponseModel!.permissions!.map((p) => p.permission?.code).toList()}");
-
-    return hasPermission;
+    if (_userPermissionResponseModel?.permissions == null) return false;
+    
+    return _userPermissionResponseModel!.permissions!.any(
+      (permission) => permission.permission?.code == permissionCode
+    );
   }
 
   void _clearNavigationData() {
@@ -235,30 +259,26 @@ class BottomNavBarController extends GetxController {
     _bottomNavIconPaths = [AppImages.bottomNavIconPaths[0]];
     _navigationRoutes = [AppRouter.dashboardScreen];
   }
-
-  // Helper method to check specific permissions for UI elements
+  
+  // Helper methods for UI elements
   bool hasSpecificPermission(String permissionCode) {
     return _hasPermission(permissionCode);
   }
-
-  // Helper method to check specific actions for a permission
+  
   bool hasPermissionAction(String permissionCode, String action) {
-    if (_userPermissionResponseModel?.permissions == null) {
-      return false;
-    }
-
-    var permission = _userPermissionResponseModel!.permissions!
-        .firstWhereOrNull((p) => p.permission?.code == permissionCode);
-
+    if (_userPermissionResponseModel?.permissions == null) return false;
+    
+    var permission = _userPermissionResponseModel!.permissions!.firstWhereOrNull(
+      (p) => p.permission?.code == permissionCode
+    );
+    
     if (permission == null) return false;
-
-    // Case-insensitive action comparison
-    return permission.actions?.any(
-            (a) => a.toLowerCase().trim() == action.toLowerCase().trim()) ??
-        false;
+    
+    return permission.actions?.any((a) => 
+      a.toLowerCase().trim() == action.toLowerCase().trim()
+    ) ?? false;
   }
-
-  // Helper method to get all available permission codes (for debugging)
+  
   List<String> getAvailablePermissionCodes() {
     return _userPermissionResponseModel?.permissions
             ?.map((p) => p.permission?.code ?? '')
@@ -266,8 +286,7 @@ class BottomNavBarController extends GetxController {
             .toList() ??
         [];
   }
-
-  // Helper method to get all available module names (for debugging)
+  
   List<String> getAvailableModuleNames() {
     return _getUserModelResponse?.modules
             ?.map((m) => m.name ?? '')
@@ -408,7 +427,7 @@ void _showUpdateDialog(BuildContext context, String url,
       ),
       actionsPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
       actions: [
-        if (forceUpdate)
+        if (!forceUpdate)
           TextButton(
             onPressed: () {
               if (version != null) {
