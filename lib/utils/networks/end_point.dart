@@ -59,6 +59,7 @@ class EndPoint {
   static const String libraryGetAllIssuedBookUrl='/auth/api/book-allotment/client/';
   static const String librarayCancleReservationUrl='/auth/api/reserve-books/';
   static const String libraryPaymentInitialUrl='/auth/api/book-allotment/upi/initiate';
+  static const String libraryPaymentProcessUrl="/auth/api/book-allotment/upi/process-response";
   static const String getAppVersionCheckUrl='/auth/api/app/version';
 }
 

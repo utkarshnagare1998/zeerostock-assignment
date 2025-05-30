@@ -153,12 +153,12 @@ class LibraryRepo {
     }
   }
 
-  Future<bool> payFineReturnBook({Map<String, dynamic>? data}) async {
-    try {
-      await _service.postRequest(EndPoint.libraryPaymentInitialUrl, body: data);
-      return true;
-    } catch (e) {
-      return false;
-    }
+Future<Map<String, dynamic>?> payFineReturnBook({Map<String, dynamic>? data}) async {
+  try {
+    final response = await _service.postRequest(EndPoint.libraryPaymentInitialUrl, body: data);
+    return response;
+  } catch (e) {
+    return null;
   }
+}
 }
