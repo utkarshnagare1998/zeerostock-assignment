@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:get/state_manager.dart';
 import 'package:get_storage/get_storage.dart';
@@ -17,31 +19,109 @@ class GroupController extends GetxController {
   /// Network Service
   final GroupRepo groupRepo = GroupRepo();
 
+  /// Search functionality
+  final TextEditingController searchController = TextEditingController();
+  String _searchQuery = '';
+
   @override
   void onInit() {
     getAllGroupData();
     super.onInit();
   }
 
+  @override
+  void onClose() {
+    searchController.dispose();
+    super.onClose();
+  }
+
   GroupResponseModel? _groupResopnsedata;
-  bool isLoading = false; 
+  GroupResponseModel? _originalGroupData; // Store original data for filtering
+  bool isLoading = false;
 
   /// Getter for _groupResopnsedata
   GroupResponseModel? get groupDataResponse => _groupResopnsedata;
+  String get searchQuery => _searchQuery;
 
-  Future getAllGroupData() async {
+  Future getAllGroupData({String? orgnName}) async {
     try {
       isLoading = true;
       update([groupDataWidgetKey]);
       String? userId =
           GetStorage().read(LocalStorageKeyStrings.loggedInUserId.toString());
-      _groupResopnsedata = await groupRepo.getGroupData(userId: userId);
+      
+      // Call API with optional orgn_name filter
+      _groupResopnsedata = await groupRepo.getGroupData(
+        userId: userId, 
+        orgnName: orgnName
+      );
+      
+      // Store original data only when no filter is applied
+      if (orgnName == null || orgnName.isEmpty) {
+        _originalGroupData = _groupResopnsedata;
+      }
+      
       isLoading = false;
       update([groupDataWidgetKey]);
     } catch (e) {
+      isLoading = false;
+      update([groupDataWidgetKey]);
       ToastServices.error(
           "Error ", "Somethings Went's Wrong Please Try Aftersome Time !");
     }
+  }
+
+  // Method to handle search
+  void onSearchChanged(String query) {
+    _searchQuery = query;
+    if (query.isEmpty) {
+      // Reset to original data when search is cleared
+      _groupResopnsedata = _originalGroupData;
+      update([groupDataWidgetKey]);
+    } else {
+      // Filter data locally first for immediate response
+      filterGroupsLocally(query);
+      
+      // Then call API for server-side filtering (debounced)
+      _debounceApiCall(query);
+    }
+  }
+
+  // Local filtering for immediate response
+  void filterGroupsLocally(String query) {
+    if (_originalGroupData?.clients != null) {
+      final filteredClients = _originalGroupData!.clients!.where((client) {
+        if (client?.orgnDetails != null && client!.orgnDetails!.isNotEmpty) {
+          final orgnName = client.orgnDetails!.first.orgnName ?? '';
+          return orgnName.toLowerCase().contains(query.toLowerCase());
+        }
+        return false;
+      }).toList();
+
+      // Create a new GroupResponseModel with filtered data
+      _groupResopnsedata = GroupResponseModel(
+        clients: filteredClients,
+        // Copy other properties if they exist in your model
+      );
+      update([groupDataWidgetKey]);
+    }
+  }
+
+  // Debounce API calls to avoid too many requests
+  Timer? _debounceTimer;
+  void _debounceApiCall(String query) {
+    _debounceTimer?.cancel();
+    _debounceTimer = Timer(const Duration(milliseconds: 500), () {
+      getAllGroupData(orgnName: query);
+    });
+  }
+
+  // Method to clear search
+  void clearSearch() {
+    searchController.clear();
+    _searchQuery = '';
+    _groupResopnsedata = _originalGroupData;
+    update([groupDataWidgetKey]);
   }
 
   Future<void> saveFirebaseToken(String token) async {

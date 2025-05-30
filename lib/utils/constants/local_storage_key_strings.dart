@@ -16,6 +16,7 @@ class LocalStorageKeyStrings {
   static const userRole='userRole';
   static const profileImage='profileImage';
   static const shiftId='shiftId';
+  static const shiftName='shiftName';
   static const roleId='roleId';
   static const roleName='roleName';
   static const admissionId='admissionId';
