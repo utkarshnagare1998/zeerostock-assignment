@@ -15,7 +15,8 @@ class LibraryRepo {
   final NetworkService _service = getIt<NetworkService>();
 
   /// Get all books data
-  Future<BookModel?> getAllBooks({required Map<String, dynamic> data, String? clientId}) async {
+  Future<BookModel?> getAllBooks(
+      {required Map<String, dynamic> data, String? clientId}) async {
     try {
       BookModel? bookModel;
 
@@ -31,7 +32,8 @@ class LibraryRepo {
   }
 
   /// Search all books
-  Future<BookModel?> searchAllBooks({required Map<String, dynamic> data, String? clientId}) async {
+  Future<BookModel?> searchAllBooks(
+      {required Map<String, dynamic> data, String? clientId}) async {
     try {
       BookModel? bookModel;
 
@@ -47,7 +49,8 @@ class LibraryRepo {
   }
 
   /// Get all reserved books data
-  Future<ReserveBookModel?> getAllReserveBooks({required Map<String, dynamic> data, String? clientId}) async {
+  Future<ReserveBookModel?> getAllReserveBooks(
+      {required Map<String, dynamic> data, String? clientId}) async {
     try {
       ReserveBookModel? reserveBookModel;
 
@@ -63,7 +66,8 @@ class LibraryRepo {
   }
 
   /// Search reserved books
-  Future<ReserveBookModel?> searchReservedBooks({required Map<String, dynamic> data, String? clientId}) async {
+  Future<ReserveBookModel?> searchReservedBooks(
+      {required Map<String, dynamic> data, String? clientId}) async {
     try {
       ReserveBookModel? reserveBookModel;
 
@@ -79,7 +83,8 @@ class LibraryRepo {
   }
 
   /// Get issued books data
-  Future<IssuedBookModelResponse?> getIssuedBooks({required Map<String, dynamic> data, String? clientId}) async {
+  Future<IssuedBookModelResponse?> getIssuedBooks(
+      {required Map<String, dynamic> data, String? clientId}) async {
     try {
       IssuedBookModelResponse? issuedBookModelResponse;
 
@@ -95,7 +100,8 @@ class LibraryRepo {
   }
 
   /// Search issued books
-  Future<IssuedBookModelResponse?> searchIssuedBooks({required Map<String, dynamic> data, String? clientId}) async {
+  Future<IssuedBookModelResponse?> searchIssuedBooks(
+      {required Map<String, dynamic> data, String? clientId}) async {
     try {
       IssuedBookModelResponse? issuedBookModelResponse;
 
@@ -107,6 +113,52 @@ class LibraryRepo {
       return issuedBookModelResponse;
     } catch (e) {
       return null;
+    }
+  }
+
+  Future<bool> createBookReservation(
+      {required Map<String, dynamic> data, String? clientId}) async {
+    try {
+      await _service.postRequest(
+          "${EndPoint.libraryGetAllReserveBookUrl}$clientId",
+          body: data);
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  Future<bool> cancelBookReservation({String? bookId}) async {
+    try {
+      await _service.deleteRequest(
+        "${EndPoint.librarayCancleReservationUrl}$bookId",
+      );
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  Future<bool> returnBookReservation(
+      {String? allotmentId,
+      String? clientId,
+      Map<String, dynamic>? data}) async {
+    try {
+      await _service.putRequest(
+          "${EndPoint.libraryGetAllIssuedBookUrl}$clientId/allotment/$allotmentId",
+          body: data);
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  Future<bool> payFineReturnBook({Map<String, dynamic>? data}) async {
+    try {
+      await _service.postRequest(EndPoint.libraryPaymentInitialUrl, body: data);
+      return true;
+    } catch (e) {
+      return false;
     }
   }
 }

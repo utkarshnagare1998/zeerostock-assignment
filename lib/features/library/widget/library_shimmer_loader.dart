@@ -33,7 +33,6 @@ class LibraryShimmerLoader extends StatelessWidget {
                     Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        // Book Image Shimmer
                         Container(
                           width: 80,
                           height: 100,
@@ -43,7 +42,6 @@ class LibraryShimmerLoader extends StatelessWidget {
                           ),
                         ),
                         const SizedBox(width: 16),
-                        // Book Details Shimmer
                         Expanded(
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
@@ -71,7 +69,6 @@ class LibraryShimmerLoader extends StatelessWidget {
                       ],
                     ),
                     const SizedBox(height: 16),
-                    // Additional Info Shimmer
                     Column(
                       children: List.generate(4, (index) {
                         return Padding(
@@ -95,7 +92,6 @@ class LibraryShimmerLoader extends StatelessWidget {
                       }),
                     ),
                     const SizedBox(height: 16),
-                    // Button Shimmer
                     Container(
                       height: 45,
                       width: double.infinity,

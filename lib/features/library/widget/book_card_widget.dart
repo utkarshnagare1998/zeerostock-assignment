@@ -4,40 +4,28 @@
   import '../../../utils/constants/app_colors.dart';
 
   class BookCard extends StatelessWidget {
-    // Book basic info
     final String? bookTitle;
     final String? author;
     final String? bookImageUrl;
     final String? isbn;
-    
-    // Availability info
     final int availableCount;
     final int totalCopies;
     final bool isReserved;
     final bool isAvailable;
-    
-    // Publisher and location info
     final String? publisherName;
     final String? shelfName;
     final String? rackName;
-    
-    // Action callbacks
     final VoidCallback onReserve;
     final VoidCallback onTap;
-    
-    // Custom button text (optional)
     final String? customButtonText;
     final Color? customButtonColor;
     
     const BookCard({
       super.key,
-      // Required parameters
       required this.onReserve,
       required this.onTap,
       required this.availableCount,
       required this.totalCopies,
-      
-      // Optional parameters with defaults
       this.bookTitle,
       this.author,
       this.bookImageUrl,
@@ -51,7 +39,6 @@
       this.customButtonColor,
     });
 
-    // Constructor from Book model (for backward compatibility)
     factory BookCard.fromBook({
       required dynamic book,
       required VoidCallback onReserve,
@@ -100,10 +87,8 @@
                   Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      // Book Image
                       _buildBookImage(),
                       16.width,
-                      // Book Details
                       Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
@@ -119,10 +104,8 @@
                     ],
                   ),
                   12.height,
-                  // Book Additional Info
                   _buildAdditionalInfo(),
                   16.height,
-                  // Action Button
                   _buildActionButton(),
                 ],
               ),

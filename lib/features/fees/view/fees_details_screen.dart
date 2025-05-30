@@ -10,6 +10,7 @@ import '../../../utils/constants/app_colors.dart';
 import '../../../utils/constants/app_images.dart';
 import '../../../utils/constants/app_strings.dart';
 import '../../../utils/constants/local_storage_key_strings.dart';
+import '../../../utils/mic/payment_provider_utility.dart';
 import '../../../utils/themes/app_text_style.dart';
 import '../../../utils/widgets/backgourn_image_widget.dart';
 import '../../../utils/widgets/custom_drawer_widget.dart';
@@ -763,80 +764,176 @@ Widget _buildExpandableFeeTemplateCard(
                                     bottom: 12, left: 16, right: 16),
                                 child: InkWell(
                                   onTap: () {
-                                    CommonBottomSheet.show(
-                                      body: PaymentProviderBottomSheet(
-                                        controller: controller,
-                                          onPayTap: (selectedProvider) {
-                                        final admissionId = GetStorage().read(
-                                                LocalStorageKeyStrings
-                                                    .admissionId) ??
-                                            "";
-                                        final clientId = controller
-                                                .feesDetailsResponse
-                                                ?.feesDetails
-                                                ?.firstWhere(
-                                                    (detail) =>
-                                                        detail.id ==
-                                                        template.id,
-                                                    orElse: () => FeesDetail())
-                                                .clientId ??
-                                            "";
-                                        final academicSessionId = controller
-                                                .selectedAcademicSession?.id
-                                                .toString() ??
-                                            "";
-                                        final userId = GetStorage().read(
-                                            LocalStorageKeyStrings
-                                                .loggedInUserId);
-                                        final amount = int.parse(
-                                            installment.amount.split('.')[0]);
-                                        final providerId =
-                                            selectedProvider.id?.toString() ??
-                                                "";
-                                                final providerName =
-                                            selectedProvider.providerName?.toString() ??
-                                                "";
+                                    // CommonBottomSheet.show(
+                                    //   body: PaymentProviderBottomSheet(
+                                    //     controller: controller,
+                                    //       onPayTap: (selectedProvider) {
+                                    //     final admissionId = GetStorage().read(
+                                    //             LocalStorageKeyStrings
+                                    //                 .admissionId) ??
+                                    //         "";
+                                    //     final clientId = controller
+                                    //             .feesDetailsResponse
+                                    //             ?.feesDetails
+                                    //             ?.firstWhere(
+                                    //                 (detail) =>
+                                    //                     detail.id ==
+                                    //                     template.id,
+                                    //                 orElse: () => FeesDetail())
+                                    //             .clientId ??
+                                    //         "";
+                                    //     final academicSessionId = controller
+                                    //             .selectedAcademicSession?.id
+                                    //             .toString() ??
+                                    //         "";
+                                    //     final userId = GetStorage().read(
+                                    //         LocalStorageKeyStrings
+                                    //             .loggedInUserId);
+                                    //     final amount = int.parse(
+                                    //         installment.amount.split('.')[0]);
+                                    //     final providerId =
+                                    //         selectedProvider.id?.toString() ??
+                                    //             "";
+                                    //             final providerName =
+                                    //         selectedProvider.providerName?.toString() ??
+                                    //             "";
 
-                                        // 🔍 PRINT ALL VALUES
-                                        print(
-                                            '📦 installmentId: ${installment.id}');
-                                        print(
-                                            '📦 feesDetailsId: ${template.id}');
-                                        print(
-                                            '📦 templateId: ${template.templeteId}');
-                                        print('📦 admissionId: $admissionId');
-                                        print('📦 clientId: $clientId');
-                                        print(
-                                            '📦 academicSessionId: $academicSessionId');
-                                        print('📦 userId: $userId');
-                                        print('📦 amount: $amount');
-                                        print('📦 providerId: $providerId');
+                                    //     // 🔍 PRINT ALL VALUES
+                                    //     print(
+                                    //         '📦 installmentId: ${installment.id}');
+                                    //     print(
+                                    //         '📦 feesDetailsId: ${template.id}');
+                                    //     print(
+                                    //         '📦 templateId: ${template.templeteId}');
+                                    //     print('📦 admissionId: $admissionId');
+                                    //     print('📦 clientId: $clientId');
+                                    //     print(
+                                    //         '📦 academicSessionId: $academicSessionId');
+                                    //     print('📦 userId: $userId');
+                                    //     print('📦 amount: $amount');
+                                    //     print('📦 providerId: $providerId');
 
-                                        // controller.payInstallment(
-                                        //   installment.id,
-                                        //   template.id,
-                                        //   template.templeteId,
-                                        //   admissionId,
-                                        //   clientId,
-                                        //   academicSessionId,
-                                        //   userId,
-                                        //   amount,
-                                        //   providerId,
-                                        // );
-                                        controller.payInstallment(
-                                          installment.id, 
-                                          template.id, 
-                                          admissionId, 
-                                          template.templeteId,
-                                          clientId,
-                                          academicSessionId,
-                                          userId,
-                                          amount,
-                                          providerId, 
-                                          providerName
-                                        );
-                                      }),
-                                    );
+                                    //     // controller.payInstallment(
+                                    //     //   installment.id,
+                                    //     //   template.id,
+                                    //     //   template.templeteId,
+                                    //     //   admissionId,
+                                    //     //   clientId,
+                                    //     //   academicSessionId,
+                                    //     //   userId,
+                                    //     //   amount,
+                                    //     //   providerId,
+                                    //     // );
+                                    //     controller.payInstallment(
+                                    //       installment.id,
+                                    //       template.id,
+                                    //       admissionId,
+                                    //       template.templeteId,
+                                    //       clientId,
+                                    //       academicSessionId,
+                                    //       userId,
+                                    //       amount,
+                                    //       providerId,
+                                    //       providerName
+                                    //     );
+                                    //   }),
+                                    // );
+                                    if (installment.status != "Paid")
+                                      Padding(
+                                        padding: const EdgeInsets.only(
+                                            bottom: 12, left: 16, right: 16),
+                                        child: InkWell(
+                                          onTap: () async {
+                                            final PaymentProviderResult?
+                                                result =
+                                                await PaymentProviderUtils
+                                                    .selectProvider(
+                                              context: context,
+                                              title: "Choose Payment Method",
+                                              buttonText: "Continue Payment",
+                                              hintText:
+                                                  "Select your preferred payment provider",
+                                            );
+
+                                            // Handle the result
+                                            if (result != null) {
+                                              final String providerId =
+                                                  result.providerId;
+                                              final String providerName =
+                                                  result.providerName;
+                                              final Datum providerData =
+                                                  result.providerData;
+
+                                              final admissionId = GetStorage()
+                                                      .read(
+                                                          LocalStorageKeyStrings
+                                                              .admissionId) ??
+                                                  "";
+                                              final clientId = controller
+                                                      .feesDetailsResponse
+                                                      ?.feesDetails
+                                                      ?.firstWhere(
+                                                          (detail) =>
+                                                              detail.id ==
+                                                              template.id,
+                                                          orElse: () =>
+                                                              FeesDetail())
+                                                      .clientId ??
+                                                  "";
+                                              final academicSessionId = controller
+                                                      .selectedAcademicSession
+                                                      ?.id
+                                                      .toString() ??
+                                                  "";
+                                              final userId = GetStorage().read(
+                                                  LocalStorageKeyStrings
+                                                      .loggedInUserId);
+                                              final amount = int.parse(
+                                                  installment.amount
+                                                      .split('.')[0]);
+
+                                              // Now use these values for payment
+                                              controller.payInstallment(
+                                                installment.id,
+                                                template.id,
+                                                admissionId,
+                                                template.templeteId,
+                                                clientId,
+                                                academicSessionId,
+                                                userId,
+                                                amount,
+                                                providerId, // ✅ Clean provider ID
+                                                providerName, // ✅ Clean provider name
+                                              );
+                                            }
+                                          },
+                                          child: Container(
+                                            padding: const EdgeInsets.symmetric(
+                                                vertical: 12),
+                                            width: double.infinity,
+                                            alignment: Alignment.center,
+                                            decoration: const BoxDecoration(
+                                                gradient: LinearGradient(
+                                                  colors: [
+                                                    AppColors.parentBgColor,
+                                                    AppColors.parentBgColor
+                                                  ],
+                                                ),
+                                                borderRadius: BorderRadius.all(
+                                                    Radius.circular(10))),
+                                            child: Text(
+                                              "Pay Now",
+                                              style: AppTextStyle
+                                                  .largeNormalText
+                                                  .copyWith(
+                                                fontSize: 14,
+                                                fontWeight: FontWeight.w600,
+                                                color: AppColors.white,
+                                              ),
+                                            ),
+                                          ),
+                                        ),
+                                      );
                                   },
                                   child: Container(
                                     padding: const EdgeInsets.symmetric(
@@ -925,17 +1022,17 @@ class PaymentProviderBottomSheet extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               children: [
                 10.height,
-                  Row(mainAxisAlignment: MainAxisAlignment.start,
-                    children:[ Text(
-                        'Select Payment Provider',
-                        style: AppTextStyle.smallNormalText.copyWith(
-                          color: AppColors.white,
-                          fontWeight: FontWeight.bold,
-                          fontSize: 16,
-                        ),
-                      ),
-               ] ),
-                    20.height,
+                Row(mainAxisAlignment: MainAxisAlignment.start, children: [
+                  Text(
+                    'Select Payment Provider',
+                    style: AppTextStyle.smallNormalText.copyWith(
+                      color: AppColors.white,
+                      fontWeight: FontWeight.bold,
+                      fontSize: 16,
+                    ),
+                  ),
+                ]),
+                20.height,
                 controller.isLoadingPaymentProviders
                     ? const CircularProgressIndicator()
                     : Container(
@@ -956,7 +1053,8 @@ class PaymentProviderBottomSheet extends StatelessWidget {
                             ),
                             value: controller.selectedPaymentProvider,
                             dropdownColor: AppColors.backgroundColor,
-                            icon: const Icon(Icons.arrow_drop_down, color: AppColors.white),
+                            icon: const Icon(Icons.arrow_drop_down,
+                                color: AppColors.white),
                             items: controller.paymentProviders
                                 .map<DropdownMenuItem<Datum>>((Datum provider) {
                               return DropdownMenuItem<Datum>(
@@ -981,7 +1079,8 @@ class PaymentProviderBottomSheet extends StatelessWidget {
                   onPressed: () {
                     if (controller.selectedPaymentProvider != null) {
                       Navigator.pop(context); // Close BottomSheet
-                      onPayTap(controller.selectedPaymentProvider!); // Send the selected provider
+                      onPayTap(controller
+                          .selectedPaymentProvider!); // Send the selected provider
                     } else {
                       ToastServices.error(
                         "Error",
@@ -991,7 +1090,8 @@ class PaymentProviderBottomSheet extends StatelessWidget {
                   },
                   style: ElevatedButton.styleFrom(
                     backgroundColor: AppColors.parentBgColor,
-                    padding: const EdgeInsets.symmetric(horizontal: 30, vertical: 12),
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 30, vertical: 12),
                   ),
                   child: Text(
                     "Proceed to Pay",
@@ -1010,5 +1110,3 @@ class PaymentProviderBottomSheet extends StatelessWidget {
     );
   }
 }
-
-

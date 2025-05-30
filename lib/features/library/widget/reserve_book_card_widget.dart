@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:office_book_app/utils/date_conversion.dart';
 import 'package:office_book_app/utils/extension/sized_box_extension.dart';
 import 'package:office_book_app/utils/themes/app_text_style.dart';
 import '../../../utils/constants/app_colors.dart';
 
 class ReserveBookCard extends StatelessWidget {
-  // Reservation info
   final String reservationId;
   final String bookId;
   final String userId;
@@ -13,21 +13,13 @@ class ReserveBookCard extends StatelessWidget {
   final String clientId;
   final DateTime createdAt;
   final DateTime updatedAt;
-  
-  // Book info
   final String bookName;
   final String isbn;
   final String? bookImageUrl;
-  
-  // User info
   final String userName;
-  
-  // Action callbacks
   final VoidCallback? onUnreserve;
   final VoidCallback? onTap;
   final VoidCallback? onAllocate;
-  
-  // Custom styling
   final Color? customButtonColor;
   final String? customButtonText;
   
@@ -52,7 +44,6 @@ class ReserveBookCard extends StatelessWidget {
     this.customButtonText,
   });
 
-  // Factory constructor from API response
   factory ReserveBookCard.fromApiResponse({
     required Map<String, dynamic> reservationData,
     VoidCallback? onUnreserve,
@@ -104,10 +95,8 @@ class ReserveBookCard extends StatelessWidget {
                 Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    // Book Image
                     _buildBookImage(),
                     16.width,
-                    // Book Details
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -123,10 +112,8 @@ class ReserveBookCard extends StatelessWidget {
                   ],
                 ),
                 12.height,
-                // Reservation Details
                 _buildReservationInfo(),
                 16.height,
-                // Action Buttons
                 _buildActionButtons(),
               ],
             ),
@@ -243,11 +230,11 @@ class ReserveBookCard extends StatelessWidget {
       children: [
         _buildInfoRow(Icons.qr_code, 'ISBN', isbn),
         const SizedBox(height: 4),
-        _buildInfoRow(Icons.calendar_today, 'Reserved On', _formatDate(createdAt)),
+        _buildInfoRow(Icons.calendar_today, 'Reserved On',DateTimeConversion.libraryformatDate(createdAt)),
         const SizedBox(height: 4),
-        _buildInfoRow(Icons.update, 'Last Updated', _formatDate(updatedAt)),
+        _buildInfoRow(Icons.update, 'Last Updated', DateTimeConversion.libraryformatDate(updatedAt)),
         const SizedBox(height: 4),
-        _buildInfoRow(Icons.confirmation_number, 'Reservation ID', _truncateId(reservationId)),
+        _buildInfoRow(Icons.confirmation_number, 'Reservation ID', DateTimeConversion.librarytruncateId(reservationId)),
       ],
     );
   }
@@ -335,11 +322,4 @@ class ReserveBookCard extends StatelessWidget {
     );
   }
 
-  String _formatDate(DateTime date) {
-    return '${date.day}/${date.month}/${date.year} ${date.hour}:${date.minute.toString().padLeft(2, '0')}';
-  }
-
-  String _truncateId(String id) {
-    return id.length > 8 ? '${id.substring(0, 8)}...' : id;
-  }
 }

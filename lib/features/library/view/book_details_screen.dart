@@ -3,44 +3,33 @@ import 'package:get/get.dart';
 import 'package:office_book_app/utils/extension/sized_box_extension.dart';
 import 'package:office_book_app/utils/themes/app_text_style.dart';
 import '../../../utils/constants/app_colors.dart';
+import '../../../utils/date_conversion.dart';
 import '../../../utils/widgets/hc_normal_appbar_widget.dart';
 import '../controller/library_controller.dart';
 
 class BookDetailsScreen extends StatelessWidget {
-  // Book basic info
   final String? bookTitle;
   final String? author;
   final String? bookImageUrl;
   final String? isbn;
   final String? description;
-  
-  // Availability info
   final int? availableCount;
   final int? totalCopies;
   final bool isReserved;
   final bool isAvailable;
-  
-  // Publisher and location info
   final String? publisherName;
   final String? shelfName;
   final String? rackName;
-  
-  // Dates
   final DateTime? createdAt;
   final DateTime? updatedAt;
-  
-  // Actions
   final VoidCallback? onReserveAction;
   final String? customButtonText;
   final Color? customButtonColor;
-  
+
   const BookDetailsScreen({
     super.key,
-    // Required parameters
-     this.availableCount,
-     this.totalCopies,
-    
-    // Optional parameters
+    this.availableCount,
+    this.totalCopies,
     this.bookTitle,
     this.author,
     this.bookImageUrl,
@@ -58,7 +47,6 @@ class BookDetailsScreen extends StatelessWidget {
     this.customButtonColor,
   });
 
-  // Constructor from Book model (for backward compatibility)
   factory BookDetailsScreen.fromBook({
     required dynamic book,
     VoidCallback? onReserveAction,
@@ -99,18 +87,14 @@ class BookDetailsScreen extends StatelessWidget {
               title: "Book Details",
             ),
             20.height,
-            // Book Header Card
             _buildBookHeaderCard(),
             20.height,
-            // Book Details Card
             _buildBookDetailsCard(),
             20.height,
-            // Description Card (if available)
             if (description != null && description!.isNotEmpty)
               _buildDescriptionCard(),
             if (description != null && description!.isNotEmpty) 20.height,
             30.height,
-            // Action Buttons
             _buildActionButtons(),
             20.height,
           ],
@@ -133,7 +117,6 @@ class BookDetailsScreen extends StatelessWidget {
           children: [
             _buildBookImage(),
             20.width,
-            // Book Basic Info
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -285,8 +268,8 @@ class BookDetailsScreen extends StatelessWidget {
             _buildDetailRow('Available Copies', availableCount.toString()),
             _buildDetailRow('Shelf', shelfName ?? 'N/A'),
             _buildDetailRow('Rack', rackName ?? 'N/A'),
-            _buildDetailRow('Added On', _formatDate(createdAt)),
-            _buildDetailRow('Last Updated', _formatDate(updatedAt)),
+            _buildDetailRow('Added On', DateTimeConversion.libraryformatDate(createdAt!)),
+            _buildDetailRow('Last Updated', DateTimeConversion.libraryformatDate(updatedAt!)),
           ],
         ),
       ),
@@ -328,42 +311,42 @@ class BookDetailsScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildActionButtons() {
-    Color buttonColor = customButtonColor ?? 
-        (isReserved 
-            ? Colors.red 
-            : (isAvailable ? AppColors.parentBgColor : Colors.grey));
-    
-    String buttonText = customButtonText ?? 
-        (isReserved 
-            ? 'Unreserve Book' 
-            : (isAvailable ? 'Reserve Book' : 'Not Available'));
+    Widget _buildActionButtons() {
+      Color buttonColor = customButtonColor ?? 
+          (isReserved 
+              ? Colors.red 
+              : (isAvailable ? AppColors.parentBgColor : Colors.grey));
+      
+      String buttonText = customButtonText ?? 
+          (isReserved 
+              ? 'Unreserve Book' 
+              : (isAvailable ? 'Reserve Book' : 'Not Available'));
 
-    return Row(
-      children: [
-        Expanded(
-          child: ElevatedButton(
-            onPressed: onReserveAction ?? _defaultReserveAction,
-            style: ElevatedButton.styleFrom(
-              backgroundColor: buttonColor,
-              foregroundColor: Colors.white,
-              padding: const EdgeInsets.symmetric(vertical: 16),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(12),
+      return Row(
+        children: [
+          Expanded(
+            child: ElevatedButton(
+              onPressed: onReserveAction ?? _defaultReserveAction,
+              style: ElevatedButton.styleFrom(
+                backgroundColor: buttonColor,
+                foregroundColor: Colors.white,
+                padding: const EdgeInsets.symmetric(vertical: 16),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12),
+                ),
               ),
-            ),
-            child: Text(
-              buttonText,
-              style: AppTextStyle.mediumNormalText.copyWith(
-                fontSize: 18,
-                fontWeight: FontWeight.w600,
+              child: Text(
+                buttonText,
+                style: AppTextStyle.mediumNormalText.copyWith(
+                  fontSize: 18,
+                  fontWeight: FontWeight.w600,
+                ),
               ),
             ),
           ),
-        ),
-      ],
-    );
-  }
+        ],
+      );
+    }
 
   Widget _buildDetailRow(String label, String value) {
     return Padding(
@@ -396,17 +379,9 @@ class BookDetailsScreen extends StatelessWidget {
     );
   }
 
-  String _formatDate(DateTime? date) {
-    if (date == null) return 'N/A';
-    return '${date.day}/${date.month}/${date.year}';
-  }
-
   void _defaultReserveAction() {
-    // Default implementation - tries to use LibraryController if available
     try {
       final controller = Get.find<LibraryController>();
-      // Note: This won't work without the actual book object
-      // You should provide onReserveAction when using constructor parameters
       print('Default reserve action - please provide onReserveAction callback');
     } catch (e) {
       print('LibraryController not found - please provide onReserveAction callback');
