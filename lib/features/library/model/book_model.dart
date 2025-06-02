@@ -1,4 +1,3 @@
-
 class BookModel {
     bool? success;
     String? message;
@@ -55,7 +54,7 @@ class Book {
     int? availableCount;
     Publisher? publisher;
     BookShelf? bookShelf;
-    Racks? racks;
+    Racks? racks;   
     bool? isReserved; // Added this property
 
     Book({
@@ -78,8 +77,8 @@ class Book {
         this.availableCount,
         this.publisher,
         this.bookShelf,
-        this.racks,
-        this.isReserved, // Added this property
+        this.racks, 
+        this.isReserved,
     });
 
     factory Book.fromJson(Map<String, dynamic> json) => Book(
@@ -102,8 +101,8 @@ class Book {
         availableCount: json["available_count"],
         publisher: json["publisher"] == null ? null : Publisher.fromJson(json["publisher"]),
         bookShelf: json["book_shelf"] == null ? null : BookShelf.fromJson(json["book_shelf"]),
-        racks: json["racks"] == null ? null : Racks.fromJson(json["racks"]),          isReserved: json["is_reserved"] ??
-              false, // Added this property with default value
+        racks: json["racks"] == null ? null : Racks.fromJson(json["racks"]),
+        isReserved: json["is_reserved"] ?? false, // Added this property with default value
     );
 
     Map<String, dynamic> toJson() => {
@@ -126,7 +125,7 @@ class Book {
         "available_count": availableCount,
         "publisher": publisher?.toJson(),
         "book_shelf": bookShelf?.toJson(),
-        "racks": racks?.toJson(),       
+        "racks": racks?.toJson(),
         "is_reserved": isReserved, // Added this property
     };
 }
@@ -162,24 +161,40 @@ class Publisher {
 
     factory Publisher.fromJson(Map<String, dynamic> json) => Publisher(
         publisherId: json["publisher_id"],
-        publisherName: publisherNameValues.map[json["publisher_name"]]!,
+        publisherName: json["publisher_name"] != null 
+            ? PublisherName.fromString(json["publisher_name"]) 
+            : null,
     );
 
     Map<String, dynamic> toJson() => {
         "publisher_id": publisherId,
-        "publisher_name": publisherNameValues.reverse[publisherName],
+        "publisher_name": publisherName?.toJson(),
     };
 }
 
 enum PublisherName {
-    ROHIT,
-    SK_PUBLISHERS
-}
+    rohit("Rohit"),
+    sarthakTrimbakGaikwad("Sarthak Trimbak Gaikwad");
 
-final publisherNameValues = EnumValues({
-    "Rohit": PublisherName.ROHIT,
-    "Sk Publishers": PublisherName.SK_PUBLISHERS
-});
+    const PublisherName(this.value);
+    final String value;
+
+    // Convert from string to enum
+    static PublisherName? fromString(String value) {
+        for (PublisherName publisher in PublisherName.values) {
+            if (publisher.value.toLowerCase() == value.toLowerCase()) {
+                return publisher;
+            }
+        }
+        return null;
+    }
+
+    // Convert enum to JSON string
+    String toJson() => value;
+
+    @override
+    String toString() => value;
+}
 
 class Racks {
     String? rackId;
@@ -199,16 +214,4 @@ class Racks {
         "rack_id": rackId,
         "rack_name": rackName,
     };
-}
-
-class EnumValues<T> {
-    Map<String, T> map;
-    late Map<T, String> reverseMap;
-
-    EnumValues(this.map);
-
-    Map<T, String> get reverse {
-            reverseMap = map.map((k, v) => MapEntry(v, k));
-            return reverseMap;
-    }
 }

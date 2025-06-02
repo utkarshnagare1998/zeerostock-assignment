@@ -77,7 +77,7 @@ class BottomNavBarController extends GetxController {
       moduleName: 'Library',
       iconIndex: 6,
       route: AppRouter.libraryScreen,
-      permissionCode: 'ADS',
+      permissionCode: 'BK',
     ),
   ];
   

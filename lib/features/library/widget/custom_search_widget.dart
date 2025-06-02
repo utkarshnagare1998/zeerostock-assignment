@@ -26,7 +26,7 @@ class SearchBoxWidget extends StatelessWidget {
                 color: AppColors.white,
                 fontSize: 14,
               ),
-              prefixIcon: Icon(
+              prefixIcon: Icon( 
                 Icons.search,
                 color: AppColors.parentBgColor,
                 size: 22,
@@ -34,7 +34,7 @@ class SearchBoxWidget extends StatelessWidget {
               suffixIcon: IconButton(
                 icon: Icon(
                   Icons.clear,
-                  color: AppColors.white,
+                  color: AppColors.parentBgColor,
                   size: 20,
                 ),
                 onPressed: () => controller.clearSearch(),
