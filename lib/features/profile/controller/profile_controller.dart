@@ -74,29 +74,29 @@ class ProfileController extends GetxController {
   final ImagePicker _picker = ImagePicker();
 
   void navigateToEditProfile(String uuid) {
-    // _initializeEditControllers();
+    _initializeEditControllers();
     LocalStorageKeyStrings.appNavKey.currentContext?.push("${AppRouter.editProfileScreen}/$uuid");
   }
 
-  // void _initializeEditControllers() {
-  //   if (_profileUserResponseData != null) {
-  //     firstNameController.text = _profileUserResponseData!.firstName ?? '';
-  //     lastNameController.text = _profileUserResponseData!.lastName ?? '';
-  //     phoneController.text = _profileUserResponseData!.phone ?? '';
-  //     emailController.text = _profileUserResponseData!.email ?? '';
+  void _initializeEditControllers() {
+    if (_profileUserResponseData != null) {
+      firstNameController.text = _profileUserResponseData!.firstName ?? '';
+      lastNameController.text = _profileUserResponseData!.lastName ?? '';
+      phoneController.text = _profileUserResponseData!.phone ?? '';
+      emailController.text = _profileUserResponseData!.email ?? '';
       
-  //     if (_profileUserResponseData!.officialInformation != null && 
-  //         _profileUserResponseData!.officialInformation!.isNotEmpty) {
-  //       empIdController.text = _profileUserResponseData!.officialInformation![0].employeeId ?? '';
-  //       departmentController.text = _profileUserResponseData!.officialInformation![0].department ?? '';
-  //       roleController.text = _profileUserResponseData!.officialInformation![0].role ?? '';
-  //       managerController.text = _profileUserResponseData!.officialInformation![0].department ?? ''; // Assuming manager is stored in department
-  //     }
-  //     final ImageUploadController imageUploadController = Get.find<ImageUploadController>();
-  //     imageUploadController.uploadedImageUrl = _profileUserResponseData?.profileImage ?? "";
-  //   }
-  //   update([editProfileWidgetKey]);
-  // }
+      // if (_profileUserResponseData!.officialInformation != null && 
+      //     _profileUserResponseData!.officialInformation!.isNotEmpty) {
+      //   empIdController.text = _profileUserResponseData!.officialInformation![0].department?.id ?? '';
+      //   departmentController.text = _profileUserResponseData!.officialInformation![0].department?.name ?? '';
+      //   roleController.text = _profileUserResponseData!.officialInformation![0].role?.name ?? '';
+      //   managerController.text = _profileUserResponseData!.officialInformation![0].department?.name ?? ''; // Assuming manager is stored in department
+      // }
+      final ImageUploadController imageUploadController = Get.find<ImageUploadController>();
+      imageUploadController.uploadedImageUrl = _profileUserResponseData?.profileImage ?? "";
+    }
+    update([editProfileWidgetKey]);
+  }
 
   Future<void> updateProfileData(String uuid, String? profileImage, bool imageTrue) async {
     try {
