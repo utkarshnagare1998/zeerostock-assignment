@@ -219,8 +219,8 @@ class CertificatesController extends GetxController {
 
       if (isPaidCertificate) {
         final String returnUrl = Platform.isIOS
-            ? "https://platform.baap.company/certificates/certificates/request?certificateId=${selectedCertificate!.id}"
-            : "https://platform.baap.company/certificates/certificates/request?certificateId=${selectedCertificate!.id}";
+            ? "https://baapcompany.com/certificates/certificates/request?certificateId=${selectedCertificate!.id}"
+            : "https://baapcompany.com/certificates/certificates/request?certificateId=${selectedCertificate!.id}";
 
         // Handle payment for the selected certificate
         Map<String, dynamic> paymentData = {

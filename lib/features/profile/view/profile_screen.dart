@@ -12,7 +12,7 @@ import '../../../utils/constants/local_storage_key_strings.dart';
 import '../../../utils/themes/app_text_style.dart';
 import '../../../utils/widgets/data_not_found/data_not_found_button_widget.dart';
 import '../controller/profile_controller.dart';
-import '../model/profile_user_model.dart';
+import '../model/profile_user_model.dart';  
 import '../widgets/imformation_container_widget.dart';
 import 'package:go_router/go_router.dart';
 
