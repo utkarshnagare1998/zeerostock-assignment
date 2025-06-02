@@ -6,7 +6,7 @@
 	<string>development</string>
 	<key>com.apple.developer.associated-domains</key>
 	<array>
-		<string>applinks:platform.baap.company</string>
+		<string>applinks:baapcompany.com</string>
 	</array>
 </dict>
 </plist>

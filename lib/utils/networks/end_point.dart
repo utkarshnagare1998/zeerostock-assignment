@@ -4,7 +4,7 @@ class EndPoint {
   
   // dev appId
   static const  int appId = 3498234234232;
-  static const String currentAppVersion = '1.0.1';
+  static const String currentAppVersion = '1.0.2';
   static const String faveBaseUrl='13.127.215.111:8000';
   // static const String baseUrl = 'ssp-dev.simplifysandbox.net';
   static var appBaseUrl = EnvironmentConfiguration.baseUrlApi!;

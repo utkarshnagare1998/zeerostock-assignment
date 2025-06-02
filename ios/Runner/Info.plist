@@ -33,7 +33,7 @@
 				<string>com.office.book.app</string>
 				<key>CFBundleURLSchemes</key>
 				<array>
-					<string>platform.baap.company</string>
+					<string>baapcompany.com</string>
 				</array>
 			</dict>
 		</array>
@@ -55,7 +55,7 @@
 		
 		<key>com.apple.developer.associated-domains</key>
         <array>
-            <string>applinks:platform.baap.company</string>
+            <string>applinks:baapcompany.com</string>
         </array>
 		<key>FirebaseAppDelegateProxyEnabled</key>
 		<false/>

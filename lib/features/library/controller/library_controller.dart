@@ -410,7 +410,7 @@ class LibraryController extends GetxController
           GetStorage().read(LocalStorageKeyStrings.clientId.toString());
 
       final String returnUrl =
-          "https://platform.baap.company/payment-return/library"
+          "https://baapcompany.com/payment-return/library"
           "?clientId=${Uri.encodeComponent(clientId)}"
           "&allotmentId=${Uri.encodeComponent(allotmentId)}";
 

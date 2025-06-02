@@ -1,98 +1,66 @@
 
 class GetManagerResponseModel {
     List<UserElement>? users;
-    Pagination? pagination;
 
     GetManagerResponseModel({
         this.users,
-        this.pagination,
     });
 
     factory GetManagerResponseModel.fromJson(Map<String, dynamic> json) => GetManagerResponseModel(
         users: json["users"] == null ? [] : List<UserElement>.from(json["users"]!.map((x) => UserElement.fromJson(x))),
-        pagination: json["pagination"] == null ? null : Pagination.fromJson(json["pagination"]),
     );
 
     Map<String, dynamic> toJson() => {
         "users": users == null ? [] : List<dynamic>.from(users!.map((x) => x.toJson())),
-        "pagination": pagination?.toJson(),
-    };
-}
-
-class Pagination {
-    int? page;
-    int? limit;
-    int? totalCount;
-    int? totalPages;
-
-    Pagination({
-        this.page,
-        this.limit,
-        this.totalCount,
-        this.totalPages,
-    });
-
-    factory Pagination.fromJson(Map<String, dynamic> json) => Pagination(
-        page: json["page"],
-        limit: json["limit"],
-        totalCount: json["totalCount"],
-        totalPages: json["totalPages"],
-    );
-
-    Map<String, dynamic> toJson() => {
-        "page": page,
-        "limit": limit,
-        "totalCount": totalCount,
-        "totalPages": totalPages,
     };
 }
 
 class UserElement {
-    String? userMappingId;
+    String? id;
     String? clientId;
     String? employeeId;
     String? position;
     DateTime? joiningDate;
     DateTime? lastActiveAt;
-    String? mappingStatus;
+    String? status;
     UserUser? user;
-    Department? role;
+    Role? role;
     Department? department;
 
     UserElement({
-        this.userMappingId,
+        this.id,
         this.clientId,
         this.employeeId,
         this.position,
         this.joiningDate,
         this.lastActiveAt,
-        this.mappingStatus,
+        this.status,
         this.user,
         this.role,
         this.department,
     });
 
     factory UserElement.fromJson(Map<String, dynamic> json) => UserElement(
-        userMappingId: json["user_mapping_id"],
+        id: json["id"],
         clientId: json["client_id"],
         employeeId: json["employee_id"],
         position: json["position"],
         joiningDate: json["joining_date"] == null ? null : DateTime.parse(json["joining_date"]),
         lastActiveAt: json["last_active_at"] == null ? null : DateTime.parse(json["last_active_at"]),
-        mappingStatus: json["mapping_status"],
+        status: json["status"],
         user: json["user"] == null ? null : UserUser.fromJson(json["user"]),
-        role: json["role"] == null ? null : Department.fromJson(json["role"]),
+        role: json["role"] == null ? null : Role.fromJson(json["role"]),
         department: json["department"] == null ? null : Department.fromJson(json["department"]),
     );
 
     Map<String, dynamic> toJson() => {
-        "user_mapping_id": userMappingId,
+        "id": id,
         "client_id": clientId,
         "employee_id": employeeId,
         "position": position,
         "joining_date": joiningDate?.toIso8601String(),
         "last_active_at": lastActiveAt?.toIso8601String(),
-        "mapping_status": mappingStatus,
+        "status": status,
         "user": user?.toJson(),
         "role": role?.toJson(),
         "department": department?.toJson(),
@@ -102,17 +70,41 @@ class UserElement {
 class Department {
     String? id;
     String? name;
-    String? description;
-    int? isDefault;
+    String? code;
 
     Department({
+        this.id,
+        this.name,
+        this.code,
+    });
+
+    factory Department.fromJson(Map<String, dynamic> json) => Department(
+        id: json["id"],
+        name: json["name"],
+        code: json["code"],
+    );
+
+    Map<String, dynamic> toJson() => {
+        "id": id,
+        "name": name,
+        "code": code,
+    };
+}
+
+class Role {
+    String? id;
+    String? name;
+    String? description;
+    bool? isDefault;
+
+    Role({
         this.id,
         this.name,
         this.description,
         this.isDefault,
     });
 
-    factory Department.fromJson(Map<String, dynamic> json) => Department(
+    factory Role.fromJson(Map<String, dynamic> json) => Role(
         id: json["id"],
         name: json["name"],
         description: json["description"],
@@ -129,44 +121,44 @@ class Department {
 
 class UserUser {
     String? id;
-    String? email;
-    String? phone;
     String? title;
-    String? status;
-    String? lastName;
     String? firstName;
     String? middleName;
+    String? lastName;
+    String? email;
+    String? phone;
+    String? status;
 
     UserUser({
         this.id,
-        this.email,
-        this.phone,
         this.title,
-        this.status,
-        this.lastName,
         this.firstName,
         this.middleName,
+        this.lastName,
+        this.email,
+        this.phone,
+        this.status,
     });
 
     factory UserUser.fromJson(Map<String, dynamic> json) => UserUser(
         id: json["id"],
-        email: json["email"],
-        phone: json["phone"],
         title: json["title"],
-        status: json["status"],
-        lastName: json["last_name"],
         firstName: json["first_name"],
         middleName: json["middle_name"],
+        lastName: json["last_name"],
+        email: json["email"],
+        phone: json["phone"],
+        status: json["status"],
     );
 
     Map<String, dynamic> toJson() => {
         "id": id,
-        "email": email,
-        "phone": phone,
         "title": title,
-        "status": status,
-        "last_name": lastName,
         "first_name": firstName,
         "middle_name": middleName,
+        "last_name": lastName,
+        "email": email,
+        "phone": phone,
+        "status": status,
     };
 }

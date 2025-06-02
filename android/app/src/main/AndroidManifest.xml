@@ -53,7 +53,8 @@
             <action android:name="android.intent.action.VIEW" />
             <category android:name="android.intent.category.DEFAULT" />
             <category android:name="android.intent.category.BROWSABLE" />
-            <data android:scheme="https" android:host="platform.baap.company"/>
+            <data android:scheme="https" android:host="baapcompany.com"/>
+            <data android:scheme="https" android:host="www.baapcompany.com"/>
         </intent-filter>
     </activity>
     

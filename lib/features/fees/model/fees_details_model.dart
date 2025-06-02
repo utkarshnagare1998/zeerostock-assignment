@@ -51,7 +51,7 @@ class FeesDetail {
     String? id;
     String? clientId;
     String? addmissionId;
-    int? isPaid;
+    bool? isPaid;
     String? status;
     int? installmentsNo;
     String? templateId;
@@ -65,7 +65,7 @@ class FeesDetail {
     int? totalPaid;
     int? installmentAmount;
     int? remainingAmount;
-    dynamic isFullyPaid;
+    bool? isFullyPaid;
 
     FeesDetail({
         this.id,
@@ -184,7 +184,7 @@ class Installment {
 }
 
 class Pagination {
-    int? totalRecords;
+    String? totalRecords;
     int? totalPages;
     int? currentPage;
     int? limit;

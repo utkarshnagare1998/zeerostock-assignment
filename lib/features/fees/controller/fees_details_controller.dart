@@ -121,8 +121,8 @@ class FeesDetailsController extends GetxController {
     String dateTime = DateTime.now().toIso8601String();
 
     final String returnUrl = Platform.isIOS
-        ? "https://platform.baap.company/payment-return?templateId=${Uri.encodeComponent(installmentId)}&admissionId=${Uri.encodeComponent(admissionId)}"
-        : "https://platform.baap.company/payment-return?templateId=${Uri.encodeComponent(installmentId)}&admissionId=${Uri.encodeComponent(admissionId)}";
+        ? "https://baapcompany.com/payment-return?templateId=${Uri.encodeComponent(installmentId)}&admissionId=${Uri.encodeComponent(admissionId)}"
+        : "https://baapcompany.com/payment-return?templateId=${Uri.encodeComponent(installmentId)}&admissionId=${Uri.encodeComponent(admissionId)}";
 
     final Map<String, dynamic> data = {
       "fees_details_id": feesDetailsId,
