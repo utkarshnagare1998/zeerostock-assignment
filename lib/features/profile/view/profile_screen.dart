@@ -41,7 +41,7 @@ class ProfileScreen extends StatelessWidget {
             (mapping) => mapping.client!.id == clientId,
             orElse: () => UserMapping(),
           );
-          return matchedMapping?.role?.name ?? 'Unknown';
+          return matchedMapping.role?.name ?? 'Unknown';
         }
 
         return Scaffold(
@@ -90,9 +90,15 @@ class ProfileScreen extends StatelessWidget {
                 ],
               ),
             ),
-            bodyWidget: profileData == null
-                ? const DataNotFoundButtonWidget()
-                : Column(
+            bodyWidget: controller.isLoading
+                ? const Center(
+                    child: CircularProgressIndicator(
+                    color: AppColors.parentBgColor,
+                  ))
+                : profileData == null
+                    ? const DataNotFoundButtonWidget()
+                    :
+                Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Expanded(
@@ -175,7 +181,7 @@ class ProfileScreen extends StatelessWidget {
                               10.height,
                             ],
                           ),
-                        ),
+                        ),  
                       ),
                     ],
                   ),
