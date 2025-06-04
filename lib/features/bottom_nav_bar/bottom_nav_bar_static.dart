@@ -39,6 +39,7 @@ class BottomNavBarStatic extends StatelessWidget {
                     child: SvgPicture.asset(
                       AppImages.bottomNavIconPaths[i],
                       width: 24,
+                      color: AppColors.white,
                       height: 24,
                     ),
                   ),

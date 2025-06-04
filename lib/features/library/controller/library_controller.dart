@@ -1,4 +1,4 @@
-import 'dart:io';
+import 'dart:developer' as dev;
 
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -6,7 +6,9 @@ import 'package:get_storage/get_storage.dart';
 import 'package:intl/intl.dart';
 import 'package:office_book_app/utils/constants/local_storage_key_strings.dart';
 import 'package:office_book_app/utils/widgets/loader/show_loading_dialog.dart';
-import '../../../utils/mic/office_book_webluncher.dart';
+import '../../../utils/mic/payment_webview_screen.dart';
+import '../../../utils/networks/end_point.dart';
+import '../../../utils/networks/network_service.dart';
 import '../../../utils/networks/toast_services/toast_services.dart';
 import '../model/book_model.dart';
 import '../model/reserve_book_model.dart';
@@ -397,50 +399,124 @@ class LibraryController extends GetxController
     }
   }
 
-  Future<void> payFine(
-      String allotmentId, String providerId, String mode) async {
-    try {
-      if (allotmentId.isEmpty || providerId.isEmpty || mode.isEmpty) {
-        ToastServices.error(
-            "Error", "Invalid allotment or providerId or mode id missing!");
-        return;
-      }
+Future<void> payFine(String allotmentId, String providerId, String mode) async {
+  try {
+    if (allotmentId.isEmpty || providerId.isEmpty || mode.isEmpty) {
+      ToastServices.error(
+          "Error", "Invalid allotment or providerId or mode id missing!");
+      return;
+    }
 
-      String clientId =
-          GetStorage().read(LocalStorageKeyStrings.clientId.toString());
+    String clientId =
+        GetStorage().read(LocalStorageKeyStrings.clientId.toString());
 
-      final String returnUrl =
-          "https://baapcompany.com/payment-return/library"
-          "?clientId=${Uri.encodeComponent(clientId)}"
-          "&allotmentId=${Uri.encodeComponent(allotmentId)}";
+    final String returnUrl =
+        "https://baapcompany.com/payment-return/library"
+        "?clientId=${Uri.encodeComponent(clientId)}"
+        "&allotmentId=${Uri.encodeComponent(allotmentId)}";
 
-      Map<String, dynamic> data = {
-        "client_id": clientId,
-        "allotment_id": allotmentId,
-        "provider_id": providerId,
-        "payment_mode": mode,
-        "return_url": returnUrl,
-      };
+    Map<String, dynamic> data = {
+      "client_id": clientId,
+      "allotment_id": allotmentId,
+      "provider_id": providerId,
+      "payment_mode": mode,
+      "return_url": returnUrl,
+    };
 
-      showLoadingDialog();
+    showLoadingDialog();
 
-      final response = await _libraryRepo.payFineReturnBook(data: data);
+    final response = await _libraryRepo.payFineReturnBook(data: data);
 
-      hideLoadingDialog();
+    hideLoadingDialog();
 
-      if (response != null && response['url'] != null) {
-        launchWebUrl(response['url']);
-        await refreshData();
-        ToastServices.success("Success", "Payment initialized successfully!");
-      } else {
-        ToastServices.error("Error", "Failed to initialize payment.");
-      }
-    } catch (e, stackTrace) {
-      hideLoadingDialog();
-      debugPrint('payFine Error: $e\n$stackTrace');
+    if (response != null && response['url'] != null) {
+      // Use the new PaymentWebView instead of external browser
+      _openPaymentWebView(response['url'], allotmentId, clientId);
+      ToastServices.success("Success", "Payment initialized successfully!");
+    } else {
       ToastServices.error("Error", "Failed to initialize payment.");
     }
+  } catch (e, stackTrace) {
+    hideLoadingDialog();
+    debugPrint('payFine Error: $e\n$stackTrace');
+    ToastServices.error("Error", "Failed to initialize payment.");
   }
+}
+
+
+void _openPaymentWebView(String paymentUrl, String allotmentId, String clientId) {
+  Navigator.push(
+    LocalStorageKeyStrings.appNavKey.currentContext!,
+    MaterialPageRoute(
+      builder: (context) => PaymentWebView(
+        paymentUrl: paymentUrl,
+        paymentType: PaymentType.library,
+        onPaymentComplete: (bool success, Map<String, String>? params) async {
+          Navigator.of(context).pop(); // Close the WebView
+          
+          if (success && params != null) {
+            // Process the library fine payment
+            await _processLibraryFinePayment(params, allotmentId);
+          } else {
+            ToastServices.error("Payment", "Payment was cancelled or failed");
+          }
+        },
+      ),
+    ),
+  );
+}
+// Add this method to handle library payment processing:
+Future<void> _processLibraryFinePayment(Map<String, String> params, String allotmentId) async {
+  try {
+    showLoadingDialog();
+    
+    // Extract payload parameter (main requirement for payment processing)
+    final payload = params['payload'];
+    
+    if (payload != null && payload.isNotEmpty) {
+      // Call library fine payment processing API
+      bool success = await _processLibraryPayment(allotmentId, payload);
+      
+      hideLoadingDialog();
+      
+      if (success) {
+        ToastServices.success("Payment", "Fine payment processed successfully!");
+        await refreshData(); // Refresh the library data
+      } else {
+        ToastServices.error("Payment", "Failed to process fine payment");
+      }
+    } else {
+      hideLoadingDialog();
+      ToastServices.error("Payment", "Invalid payment response - missing payload");
+    }
+  } catch (e) {
+    hideLoadingDialog();
+    debugPrint('Error processing library fine payment: $e');
+    ToastServices.error("Error", "An unexpected error occurred while processing payment");
+  }
+}
+Future<bool> _processLibraryPayment(String allotmentId, String payload) async {
+  try {
+    final response = await NetworkService().postRequest(
+      EndPoint.libraryPaymentProcessUrl, // You need to add this endpoint
+      body: {
+        "allotment_id": allotmentId,
+        "payload": payload,
+      },
+    );
+
+    dev.log("Library payment process response: $response");
+
+    return response is Map<String, dynamic> && 
+           (response['success'] == true || response['status'] == 'success');
+           
+  } catch (e) {
+    dev.log("Library payment processing failed: $e");
+    return false;
+  }
+}
+
+    
 
   /// Refresh All Data
   Future<void> refreshData() async {

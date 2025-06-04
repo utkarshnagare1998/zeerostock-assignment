@@ -6,13 +6,16 @@ import 'package:get_storage/get_storage.dart';
 import 'package:office_book_app/features/fees/model/admission_seation_model.dart';
 import 'package:office_book_app/utils/logger_service.dart';
 import '../../../utils/constants/local_storage_key_strings.dart';
-import '../../../utils/mic/office_book_webluncher.dart';
+import '../../../utils/mic/payment_webview_screen.dart';
+import '../../../utils/networks/end_point.dart';
+import '../../../utils/networks/network_service.dart';
 import '../../../utils/networks/toast_services/toast_services.dart';
 import '../../certificates/model/payment_provider_model.dart';
 import '../model/fees_details_model.dart';
 import '../model/fees_details_reponse_components_model.dart';
 import '../repo/fees_repo.dart';
-import 'package:go_router/go_router.dart';
+import 'package:flutter/material.dart';
+import 'dart:developer' as dev;
 
 class InstallmentModel {
   final String id;
@@ -84,18 +87,38 @@ class FeesDetailsController extends GetxController {
     super.onInit();
     fetchFeesDetails();
     getPaymentProviders();
-    // getFeesDetailsComponnents();
     fetchAcademicSessions();
   }
 
   void refreshData() {
     // Add slight delay to ensure external process is complete
     Future.delayed(const Duration(milliseconds: 500), () {
-      fetchFeesDetails();
-      // getFeesDetailsComponnents();
-      fetchAcademicSessions();
-      getPaymentProviders();
+      _refreshAllData();
     });
+  }
+
+  // ADDED: Method to refresh all data
+  Future<void> _refreshAllData() async {
+    try {
+      // Show loading state
+      isLoading = true;
+      update([feeDetailsId, paymentProvidersKey, academicSessionId]);
+
+      // Refresh all data in parallel for better performance
+      await Future.wait([
+        Future(() => fetchFeesDetails()),
+        Future(() => getPaymentProviders()),
+        Future(() => fetchAcademicSessions()),
+      ]);
+
+      dev.log("All data refreshed successfully");
+    } catch (e) {
+      dev.log("Error refreshing data: $e");
+      ToastServices.error("Error", "Failed to refresh data");
+    } finally {
+      isLoading = false;
+      update([feeDetailsId, paymentProvidersKey, academicSessionId]);
+    }
   }
 
   // Toggle expansion state of fee template
@@ -158,26 +181,93 @@ class FeesDetailsController extends GetxController {
         final paymentUrl = result['payment_url'];
 
         if (paymentUrl != null && paymentUrl is String) {
-          await launchWebUrl(paymentUrl);
-          LocalStorageKeyStrings.appNavKey.currentContext!.pop();
-          ToastServices.success("Payment", "Payment initiated for installment");
+          // FIXED: Call the method without passing controller instance
+          await _openPaymentWebView(paymentUrl, admissionId, feesDetailsId);
         } else {
-          LocalStorageKeyStrings.appNavKey.currentContext!.pop();
           ToastServices.error("Payment", "Invalid payment URL");
         }
       } else {
-        LocalStorageKeyStrings.appNavKey.currentContext!.pop();
         ToastServices.error(
             "Payment", result['message'] ?? "Failed to initiate payment");
       }
     } catch (e) {
-      LocalStorageKeyStrings.appNavKey.currentContext!.pop();
       ToastServices.error("Payment", "Error: ${e.toString()}");
     }
   }
 
+  // MOVED INSIDE CONTROLLER: Payment WebView method
+  Future<void> _openPaymentWebView(
+      String paymentUrl, String admissionId, String feesDetailsId) async {
+    final context = LocalStorageKeyStrings.appNavKey.currentContext!;
+
+    Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (context) => PaymentWebView(
+          paymentUrl: paymentUrl,
+          paymentType: PaymentType.fees,
+          onPaymentComplete: (bool success, Map<String, String>? params) async {
+            // Safely close the WebView if context is still valid
+            if (context.mounted) {
+              Navigator.of(context).pop();
+            }
+
+            // ALWAYS refresh data first (regardless of success/failure)
+            await _refreshAllData();
+
+            if (success && params != null) {
+              final payload = params['payload'];
+              final feesPaymentId = params['feesPaymentId'];
+
+              if (payload != null && feesPaymentId != null) {
+                // Call payment processing API
+                final processed = await _processPayment(feesPaymentId, payload);
+
+                if (processed) {
+                  ToastServices.success(
+                      "Payment", "Payment completed successfully!");
+                  _handlePaymentSuccess(admissionId, feesDetailsId);
+                  // Refresh data again after successful processing
+                  await _refreshAllData();
+                } else {
+                  ToastServices.error("Payment", "Payment verification failed");
+                }
+              } else {
+                ToastServices.error("Payment", "Invalid payment response");
+              }
+            } else {
+              ToastServices.error("Payment", "Payment was cancelled or failed");
+            }
+          },
+        ),
+      ),
+    );
+  }
+
+
+  // MOVED INSIDE CONTROLLER: Payment processing method
+  Future<bool> _processPayment(String paymentId, String payload) async {
+    try {
+      final response = await NetworkService().postRequest(
+        EndPoint.paymentProcessUrl,
+        body: {"payment_id": paymentId, "payload": payload},
+      );
+
+      dev.log("Payment process response: $response");
+      return response is Map<String, dynamic> && response['success'] == true;
+    } catch (e) {
+      dev.log("Payment processing failed: $e");
+      return false;
+    }
+  }
+
+  // MOVED INSIDE CONTROLLER: Payment success handler
+  void _handlePaymentSuccess(String admissionId, String feesDetailsId) {
+    dev.log("Payment successful for admission: $admissionId");
+    // Additional success handling can be added here if needed
+  }
+
   // Fetch fees details from API
-  void fetchFeesDetails() async {
+  Future<void> fetchFeesDetails() async {
     try {
       isLoading = true;
       update([feeDetailsId]);
@@ -216,10 +306,6 @@ class FeesDetailsController extends GetxController {
           clientId.isEmpty ||
           admissionId == null ||
           admissionId.isEmpty) {
-        // ToastS ervices.error(
-        //   "Missing Data",
-        //   "Client ID or Admission ID is missing. Cannot fetch fee details.",
-        // );
         return null;
       }
       Map<String, dynamic> data = {
@@ -372,17 +458,14 @@ class FeesDetailsController extends GetxController {
     }
   }
 
-// 2. MODIFY YOUR CONTROLLER PROPERTIES TO EXPLICITLY DEFINE THE TYPE
-// Add these properties
+  // Academic Session properties
   static const String academicSessionId = "academic_session_id";
   bool isLoadingAcademicSessions = true;
-
-// Academic Session properties with new model
   List<SessionData> academicSessions = <SessionData>[];
   SessionData? selectedAcademicSession;
   String? academicSessionIdValue;
 
-// 3. FIX THE fetchAcademicSessions METHOD
+  // Fetch academic sessions
   Future<void> fetchAcademicSessions() async {
     try {
       isLoadingAcademicSessions = true;
@@ -430,9 +513,6 @@ class FeesDetailsController extends GetxController {
 
             // Log selected session details
             log("Selected session: ${selectedAcademicSession?.session} (ID: ${selectedAcademicSession?.id})");
-
-            // Refresh fees details with the selected academic session
-            fetchFeesDetails();
           }
         }
       } else {
@@ -450,7 +530,7 @@ class FeesDetailsController extends GetxController {
     }
   }
 
-// Session selection method
+  // Session selection method
   void changeAcademicSession(SessionData? newSession) {
     if (newSession != null && newSession.id != selectedAcademicSession?.id) {
       selectedAcademicSession = newSession;
@@ -466,6 +546,7 @@ class FeesDetailsController extends GetxController {
     }
   }
 
+  // Payment provider properties
   final String paymentProvidersKey = "paymentProviderKeyWidget";
   bool isLoadingPaymentProviders = false;
   PaymentProviderGatewayResponse? _paymentProviderResponse;
@@ -481,7 +562,7 @@ class FeesDetailsController extends GetxController {
       update([paymentProvidersKey]);
       _paymentProviderResponse = await feesRepo.GetPaymentProviderGateway();
       isLoadingPaymentProviders = false;
-      update([]);
+      update([paymentProvidersKey]);
     } catch (e) {
       print('Error fetching payment providers: $e');
       isLoadingPaymentProviders = false;
@@ -497,126 +578,3 @@ class FeesDetailsController extends GetxController {
     update([paymentProvidersKey]);
   }
 }
-
-// Class to represent a fee component
-// class FeeComponentModel {
-//   final String id;
-//   final String name;
-//   final int amount;
-//   final int totalAmount;
-//   final bool taxable;
-//   final int tax;
-
-//   FeeComponentModel({
-//     required this.id,
-//     required this.name,
-//     required this.amount,
-//     required this.totalAmount,
-//     required this.taxable,
-//     required this.tax,
-//   });
-// }
-
-// class FeeComponentsController extends GetxController {
-//   final String templateId;
-
-//   FeeComponentsController({required this.templateId});
-
-//   // Properties
-//   final List<FeeComponentModel> feeComponents = <FeeComponentModel>[];
-//   bool isLoading = true;
-//   String? templateType;
-//   String? academicSession;
-//   bool allowInstallments = false;
-//   bool allowDiscount = false;
-
-//   // Repository instance
-//   final FeesRepo feesRepo = FeesRepo();
-
-//   @override
-//   void onInit() {
-//     super.onInit();
-//     fetchFeeComponents();
-//   }
-
-//   // Calculate total amount from all components
-//   int calculateTotalAmount() {
-//     int total = 0;
-//     for (var component in feeComponents) {
-//       total += component.totalAmount;
-//     }
-//     return total;
-//   }
-
-//   // Fetch fee components from API
-//   void fetchFeeComponents() async {
-//     try {
-//       isLoading = true;
-//       update();
-
-//       await getFeeComponentsFromApi();
-
-//       isLoading = false;
-//       update();
-//     } catch (e) {
-//       isLoading = false;
-//       Get.snackbar('Error', 'Failed to load fee components: ${e.toString()}');
-//       update();
-//     }
-//   }
-
-//   // Get fee components from API
-//   Future getFeeComponentsFromApi() async {
-//     try {
-//       String? clientId =
-//           GetStorage().read(LocalStorageKeyStrings.clientId.toString());
-//       Map<String, dynamic> data = {
-//         "client_id": clientId,
-//         "template_id": templateId
-//       };
-
-//       final componentsResponse =
-//           await feesRepo.getFeesDetailsComponnents(data: data);
-
-//       if (componentsResponse?.success == true &&
-//           componentsResponse?.feesTemplates != null &&
-//           componentsResponse!.feesTemplates!.isNotEmpty) {
-//         final template = componentsResponse.feesTemplates![0];
-
-//         // Get template metadata
-//         if (template.templateType != null) {
-//           templateType = template.templateType!.templateType;
-//         }
-
-//         if (template.academicSession != null) {
-//           academicSession = template.academicSession!.session;
-//         }
-
-//         allowInstallments = template.allowInstallments == 1;
-//         allowDiscount = template.allowDiscount == 1;
-
-//         // Get components
-//         if (template.components != null) {
-//           feeComponents.clear();
-
-//           for (var component in template.components!) {
-//             feeComponents.add(
-//               FeeComponentModel(
-//                 id: component.id ?? "",
-//                 name: component.name ?? "Unknown",
-//                 amount: component.amount ?? 0,
-//                 totalAmount: component.totalAmount ?? 0,
-//                 taxable: component.taxable == 1,
-//                 tax: component.tax ?? 0,
-//               ),
-//             );
-//           }
-//         }
-//       }
-//     } catch (e) {
-//       ToastServices.error(
-//           "Error", "Failed to load fee components: ${e.toString()}");
-//       throw e;
-//     }
-//   }
-// }

@@ -17,7 +17,7 @@ Future<void> launchWebUrl(String url) async {
     if (await canLaunchUrl(uri)) {
       final bool launched = await launchUrl(
         uri,
-        mode: LaunchMode.externalApplication,
+        mode: LaunchMode.inAppWebView,
       );
       
       if (!launched) {
