@@ -174,7 +174,7 @@ class DarkThemeWeekCalendarWidget extends StatelessWidget {
                     textColor = AppColors.blueColor;
                   } else {
                     textColor = Colors.white;
-                  }
+                  } 
                 }
 
                 return Expanded(
