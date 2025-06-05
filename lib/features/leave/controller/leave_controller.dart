@@ -125,14 +125,14 @@ Future <void > refreshData()async {
   // Get managers for dropdown - returns a list of maps with id and name
   List<Map<String, String>> get managerMaps {
   final loginUserId = GetStorage().read(LocalStorageKeyStrings.loggedInUserId);
-  if (_managerResponseModelData?.users != null &&
-      _managerResponseModelData!.users!.isNotEmpty) {
-    return _managerResponseModelData!.users!
-        .where((user) => user.user?.id != loginUserId)
+  if (_managerResponseModelData?.data != null &&
+      _managerResponseModelData!.data!.isNotEmpty) {
+    return _managerResponseModelData!.data!
+        .where((user) => user.id != loginUserId)
         .map((user) {
           return {
-            'id': user.user?.id ?? '',
-            'name': '${user.user?.firstName ?? ''} ${user.user?.lastName ?? ''}'.trim(),
+            'id': user.id ?? '',
+            'name': '${user.firstName ?? ''} ${user.lastName ?? ''}'.trim(),
           };
         }).toList();
   }
@@ -142,11 +142,11 @@ Future <void > refreshData()async {
   // Get only manager names as strings for dropdown
 List<String> get managerNames {
   final loginUserId = GetStorage().read(LocalStorageKeyStrings.loggedInUserId);
-  if (_managerResponseModelData?.users != null &&
-      _managerResponseModelData!.users!.isNotEmpty) {
-    return _managerResponseModelData!.users!
-        .where((user) => user.user?.id != loginUserId)
-        .map((user) => '${user.user?.firstName ?? ''} ${user.user?.lastName ?? ''}'.trim())
+  if (_managerResponseModelData?.data != null &&
+      _managerResponseModelData!.data!.isNotEmpty) {
+    return _managerResponseModelData!.data!
+        .where((user) => user.id != loginUserId)
+        .map((user) => '${user.firstName ?? ''} ${user.lastName ?? ''}'.trim())
         .where((name) => name.isNotEmpty)
         .toList();
   }
@@ -242,17 +242,17 @@ List<String> get managerNames {
 
   // Method for single manager selection (keeping for backward compatibility)
   void selectManager(String? managerName) {
-    if (managerName != null && _managerResponseModelData?.users != null) {
-      final matchingUser = _managerResponseModelData!.users!.firstWhere(
+    if (managerName != null && _managerResponseModelData?.data != null) {
+      final matchingUser = _managerResponseModelData!.data!.firstWhere(
         (user) =>
-            '${user.user?.firstName ?? ''} ${user.user?.lastName ?? ''}'
+            '${user.firstName ?? ''} ${user.lastName ?? ''}'
                 .trim() ==
             managerName,
-        orElse: () => UserElement(),
+        orElse: () => Datum(),
       );
 
       selectedManager = managerName;
-      selectedManagerId = matchingUser.user?.id;
+      selectedManagerId = matchingUser.id;
     } else {
       selectedManager = null;
       selectedManagerId = null;
@@ -264,23 +264,23 @@ List<String> get managerNames {
 
   // Method for multiple manager selection
   void updateSelectedManagers(List<String> managerNames) {
-    if (managerNames.isNotEmpty && _managerResponseModelData?.users != null) {
+    if (managerNames.isNotEmpty && _managerResponseModelData?.data != null) {
       // Clear previous selections
       selectedManagers = managerNames;
       selectedManagerIds = [];
 
       // Find the IDs for all selected managers
       for (String managerName in managerNames) {
-        final matchingUser = _managerResponseModelData!.users!.firstWhere(
+        final matchingUser = _managerResponseModelData!.data!.firstWhere(
           (user) =>
-              '${user.user?.firstName ?? ''} ${user.user?.lastName ?? ''}'
+              '${user.firstName ?? ''} ${user.lastName ?? ''}'
                   .trim() ==
               managerName,
-          orElse: () => UserElement(),
+          orElse: () => Datum(),
         );
 
-        if (matchingUser.user?.id != null) {
-          selectedManagerIds.add(matchingUser.user!.id!);
+        if (matchingUser.id != null) {
+          selectedManagerIds.add(matchingUser.id!);
         }
       }
 

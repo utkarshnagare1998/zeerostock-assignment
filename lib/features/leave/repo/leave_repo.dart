@@ -72,8 +72,11 @@ class LeaveRepo {
       String? clientId =
           GetStorage().read(LocalStorageKeyStrings.clientId.toString());
       GetManagerResponseModel? getManagerResponseData;
+      Map<String , dynamic> data ={
+        'client_id':clientId
+      };
       final response = await _service.getRequest(
-        "${EndPoint.getManagerResponseUrl}$clientId",
+        "${EndPoint.getManagerResponseUrl}", queryParameters: data
       );
       getManagerResponseData = GetManagerResponseModel.fromJson(response);
       return getManagerResponseData;

@@ -236,23 +236,23 @@ List<String> selectedManagerIds = []; // Store the selected manager IDs
 
 // 4. Update the selectManager method to properly update the UI
 void updateSelectedManagers(List<String> managerNames) {
-  if (managerNames.isNotEmpty && _managerResponseModelData?.users != null) {
+  if (managerNames.isNotEmpty && _managerResponseModelData?.data != null) {
     // Clear previous selections
     selectedManagers = managerNames;
     selectedManagerIds = [];
     
     // Find the IDs for all selected managers
     for (String managerName in managerNames) {
-      final matchingUser = _managerResponseModelData!.users!.firstWhere(
+      final matchingUser = _managerResponseModelData!.data!.firstWhere(
         (user) =>
-            '${user.user?.firstName ?? ''} ${user.user?.lastName ?? ''}'
+            '${user.firstName ?? ''} ${user.lastName ?? ''}'
                 .trim() ==
             managerName,
-        orElse: () => UserElement(),
+        orElse: () => Datum(),
       );
       
-      if (matchingUser.user?.id != null) {
-        selectedManagerIds.add(matchingUser.user!.id!);
+      if (matchingUser.id != null) {
+        selectedManagerIds.add(matchingUser.id!);
       }
     }
     
@@ -285,11 +285,11 @@ bool validateManagerSelection() {
       _managerResponseModelData;
 // Get only manager names as strings
   List<String> get managerNames {
-    if (_managerResponseModelData?.users != null &&
-        _managerResponseModelData!.users!.isNotEmpty) {
-      return _managerResponseModelData!.users!
+    if (_managerResponseModelData?.data != null &&
+        _managerResponseModelData!.data!.isNotEmpty) {
+      return _managerResponseModelData!.data!
           .map((user) =>
-              '${user.user?.firstName ?? ''} ${user.user?.lastName ?? ''}'
+              '${user.firstName ?? ''} ${user.lastName ?? ''}'
                   .trim())
           .where((name) => name.isNotEmpty)
           .toList();
