@@ -153,7 +153,7 @@ class UserHeaderWidget extends StatelessWidget {
     return GetBuilder<ImageUploadController>(
         id: "profileImage",
         builder: (controller) {
-          String profileImageUrl = imageUploadController.uploadedImageUrl;
+          String profileImageUrl = controller.uploadedImageUrl;
          
           return InkWell(
             onTap: () {
