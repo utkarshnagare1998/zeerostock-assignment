@@ -30,7 +30,7 @@ class AttendaceDashboardWidget extends StatelessWidget {
           AppStrings.attendanceText,
           style: AppTextStyle.mediumNormalText.copyWith(
               color: AppColors.white,
-              fontSize: 15,
+              fontSize: 20,
               fontWeight: FontWeight.bold),
         ),
         10.height,

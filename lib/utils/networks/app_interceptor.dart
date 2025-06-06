@@ -94,7 +94,7 @@ class AppInterceptor extends Interceptor {
         return handler.resolve(response);
       } on DioException catch (e) {
         if (e.response?.statusCode == 401) {
-         logout();
+        //  logout();
         }
       }
     }
