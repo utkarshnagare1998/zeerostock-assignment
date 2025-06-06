@@ -37,6 +37,11 @@
 				</array>
 			</dict>
 		</array>
+		<key>ITSAppUsesNonExemptEncryption</key>
+		<false/>
+
+		<key>ITSEncryptionExportComplianceCode</key>
+		<string>063c5b32-286b-4375-9200-e22805954e56</string>
 		
 		<!-- Document types supported for file downloads -->
 		<key>CFBundleDocumentTypes</key>
@@ -46,6 +51,8 @@
 				<string>PDF Document</string>
 				<key>CFBundleTypeRole</key>
 				<string>Viewer</string>
+			    <key>LSHandlerRank</key>
+                <string>Alternate</string> <!-- You can also use 'Owner', 'Default', or 'None' depending on your intent -->
 				<key>LSItemContentTypes</key>
 				<array>
 					<string>com.adobe.pdf</string>
