@@ -45,7 +45,7 @@ class DashboardScreen extends StatelessWidget with BackNavigationHandler {
       canPop: false,
       onPopInvoked: (bool didPop) async {
         if (didPop) return;
-        
+
         bool shouldExit = await handleBackPress(context);
         if (shouldExit && context.mounted) {
           Navigator.of(context).pop();
@@ -97,17 +97,17 @@ class DashboardScreen extends StatelessWidget with BackNavigationHandler {
             Padding(
               padding: const EdgeInsets.all(20),
               child: GetBuilder<ImageUploadController>(
-                id: 'profileImage',
-                builder: (controller) => 
-                 Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    UserHeaderWidget(
-                      scaffoldKey: scaffoldKey,
-                    ),
-                  ],
-                ),
-              ),
+                  id: 'profileImage',
+                  builder: (controller) {
+                    return Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        UserHeaderWidget(
+                          scaffoldKey: scaffoldKey,
+                        ),
+                      ],
+                    );
+                  }),
             ),
           ],
         ),
