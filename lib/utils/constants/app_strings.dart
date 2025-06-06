@@ -18,7 +18,7 @@ class AppStrings {
       "All right reserved @ baap company";
   static const String leaveManagementText = "LEAVE MANAGEMENT";
   static const String leaveHistoryText = "LEAVE HISTORY";
-  static const String attendanceText = "ATTENDANCE";
+  static const String attendanceText = "Attendance";
   static const String lnTimeText = "In time";
   static const String regularizeText = "Regularize ?";
   static const String inOfficeText = "In Office";

@@ -99,13 +99,16 @@ class AppRouter {
       GoRoute(
         path: defaultLocation,
         builder: (context, state) {
-          Get.put<BottomNavBarController>(BottomNavBarController(),
-              permanent: true);
-
           ///If logged in and not onboarded
           bool isLogin =
               GetStorage().read(LocalStorageKeyStrings.isLogin) ?? false;
           if (isLogin) {
+            Get.put<BottomNavBarController>(BottomNavBarController(),
+                permanent: true);
+            Get.lazyPut<ImageUploadController>(
+              () => ImageUploadController(),
+            );
+
             Get.lazyPut<DashboardController>(
               () => DashboardController(),
             );
@@ -192,6 +195,9 @@ class AppRouter {
         pageBuilder: (context, state) {
           Get.put<BottomNavBarController>(BottomNavBarController(),
               permanent: true);
+          Get.lazyPut<ImageUploadController>(
+              () => ImageUploadController(),
+            );
           Get.lazyPut<DashboardController>(
             () => DashboardController(),
           );
