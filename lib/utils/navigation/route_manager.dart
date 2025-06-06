@@ -89,7 +89,7 @@ class AppRouter {
   static const String feesComponentsScreen = '/fees-components-screen';
   static const String feesPaymentScreen = '/fees-payment-screen';
   static const String accountDeleteScreen = '/account-delete-screen';
-  static const String libraryScreen='/libarary-screen';
+  static const String libraryScreen = '/libarary-screen';
 
   // Define routes
   static final GoRouter router = GoRouter(
@@ -201,6 +201,7 @@ class AppRouter {
           Get.lazyPut<CalendarController>(
             () => CalendarController(),
           );
+          Get.lazyPut<ImageUploadController>(() => ImageUploadController());
           return hcCustomTransitionPage(const DashboardScreen());
         },
       ),
@@ -235,7 +236,7 @@ class AppRouter {
           return hcCustomTransitionPage(const LeaveRequest());
         },
       ),
-       GoRoute(
+      GoRoute(
         path: libraryScreen,
         pageBuilder: (context, state) {
           Get.lazyPut<LibraryController>(
@@ -244,14 +245,13 @@ class AppRouter {
           return hcCustomTransitionPage(const LibraryScreen());
         },
       ),
-    GoRoute(
-  path: '/book-details',
-  pageBuilder: (context, state) {
-    final book = state.extra as Book; 
-    return hcCustomTransitionPage(BookDetailsScreen());
-  },
-),
-
+      GoRoute(
+        path: '/book-details',
+        pageBuilder: (context, state) {
+          final book = state.extra as Book;
+          return hcCustomTransitionPage(BookDetailsScreen());
+        },
+      ),
       GoRoute(
         path: profileScreen,
         pageBuilder: (context, state) {
