@@ -150,15 +150,7 @@ class EditProfileScreen extends StatelessWidget {
                         CustomTextField(
                           hintText: 'Last Name',
                           controller: controller.lastNameController,
-                          validator: (value) {
-                            if (value == null || value.isEmpty) {
-                              return ValidatorErrorMsg.lastNameRequired;
-                            } else if (!RegExp(r'^[a-zA-Z]+$')
-                                .hasMatch(value)) {
-                              return ValidatorErrorMsg.lettersAllow;
-                            }
-                            return null;
-                          },
+                         
                         ),
                         10.height,
                         CustomTextField(

@@ -1,0 +1,194 @@
+import 'package:flutter/material.dart';
+import 'package:get/get.dart';
+import 'package:office_book_app/features/bottom_nav_bar/bottom_navigation_handler.dart';
+import 'package:office_book_app/features/hostel/getpass/widgets/getepass_card_widget.dart';
+import 'package:office_book_app/utils/constants/local_storage_key_strings.dart';
+import 'package:office_book_app/utils/extension/sized_box_extension.dart';
+import 'package:office_book_app/utils/navigation/route_manager.dart';
+import 'package:office_book_app/utils/widgets/data_not_found/data_not_found_button_widget.dart';
+import 'package:office_book_app/utils/widgets/user_header_widget.dart';
+
+import '../../../../utils/constants/app_colors.dart';
+import '../../../../utils/constants/app_images.dart';
+import '../../../../utils/widgets/backgourn_image_widget.dart';
+import '../../../../utils/widgets/buttons/primary_elevated_button.dart';
+import '../../../../utils/widgets/custom_drawer_widget.dart';
+import '../../../../utils/widgets/footer_widget.dart';
+import '../controller/getpass_controller.dart';
+import 'package:go_router/go_router.dart';
+
+class GatepassScreen extends StatelessWidget with BackNavigationHandler {
+  const GatepassScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final GlobalKey<ScaffoldState> scaffoldKey = GlobalKey<ScaffoldState>();
+    final GatepassController controller = Get.find<GatepassController>();
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      controller.getAllGatepasses();
+    });
+
+    return PopScope(
+      canPop: false,
+      onPopInvoked: (bool didPop) async {
+        print(
+            "=== GATEPASS SCREEN: PopScope onPopInvoked triggered, didPop: $didPop ===");
+
+        if (didPop) {
+          return;
+        }
+
+        bool shouldExit = await handleBackPress(context);
+        print("=== GATEPASS SCREEN: handleBackPress returned: $shouldExit ===");
+
+        if (shouldExit && context.mounted) {
+          Navigator.of(context).pop();
+        }
+      },
+      child: Scaffold(
+        key: scaffoldKey,
+        drawer: const CustomDrawer(),
+        backgroundColor: AppColors.backgroundColor,
+        body: Stack(
+          children: [
+            Column(
+              children: [
+                const BackgroundImageWidget(
+                  mobileHeightFactor: 0.25,
+                  webHeight: 0.2,
+                  imagePath: AppImages.dashboardScreenBgImage,
+                ),
+                Expanded(
+                  child: Padding(
+                    padding:
+                        const EdgeInsets.only(left: 20.0, right: 20.0, top: 5),
+                    child: Column(
+                      children: [
+                        Expanded(
+                          child: RefreshIndicator.adaptive(
+                            color: AppColors.parentBgColor,
+                            onRefresh: () async {
+                              await controller.refreshData();
+                            },
+                            child: GetBuilder<GatepassController>(
+                              id: controller.gatepassListKey,
+                              builder: (_) {
+                                if (controller.isLoading) {
+                                  return const Center(
+                                    child: CircularProgressIndicator(
+                                      color: AppColors.parentBgColor,
+                                    ),
+                                  );
+                                }
+
+                                final gatepasses =
+                                    controller.gatepassResponse?.gatepass;
+                                if (gatepasses == null || gatepasses.isEmpty) {
+                                  return ListView(
+                                    physics:
+                                        const AlwaysScrollableScrollPhysics(),
+                                    children: const [
+                                      Center(
+                                        child: DataNotFoundButtonWidget(
+                                          title: "No gatepasses found",
+                                          buttonActive: false,
+                                        ),
+                                      ),
+                                    ],
+                                  );
+                                }
+
+                                return ListView.builder(
+                                  physics: const BouncingScrollPhysics(),
+                                  padding: EdgeInsets.zero,
+                                  itemCount: gatepasses.length,
+                                  itemBuilder: (context, index) {
+                                    final gatepass = gatepasses[index];
+                                    final status =
+                                        gatepass.status?.toUpperCase() ?? 'N/A';
+                                    return GatepassCardWidget(
+                                      gatepassId: gatepass.gatepassId,
+                                      reason: gatepass.reason,
+                                      startDate: gatepass.startDate.toString(),
+                                      returnDate:
+                                          gatepass.returnDate.toString(),
+                                      returnedDate:
+                                          gatepass.returnedDate.toString(),
+                                      status: gatepass.status,
+                                      fineAmount: gatepass.fineAmount,
+                                      firstName:
+                                          gatepass.gatepassUser?.firstName,
+                                      lastName: gatepass.gatepassUser?.lastName,
+                                      createdAt: gatepass.createdAt.toString(),
+                                      paidStatus: gatepass.paidStatus,
+                                    );
+                                  },
+                                );
+                              },
+                            ),
+                          ),
+                        )
+                      ],
+                    ),
+                  ),
+                ),
+                const Padding(
+                  padding: EdgeInsets.only(left: 20.0, bottom: 20),
+                  child: FooterWidget(
+                    getStart: false,
+                  ),
+                ),
+              ],
+            ),
+            Padding(
+              padding: const EdgeInsets.all(20),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  UserHeaderWidget(
+                    scaffoldKey: scaffoldKey,
+                  ),
+                  20.height,
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.end,
+                    children: [
+                      GetBuilder<GatepassController>(
+                        id: controller.createButtonKey,
+                        builder: (_) {
+                          return PrimaryElevatedButton(
+                            label: "Create Gatepass",
+                            onPressed: () => {
+                              LocalStorageKeyStrings.appNavKey.currentContext
+                                  ?.push(AppRouter.crateGatePassScreen)
+                            },
+                            buttonColor: AppColors.backgroundColor,
+                            borderRadius: 10,
+                          );
+                        },
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  // Helper method to get status color
+  Color getStatusColor(String status) {
+    switch (status.toLowerCase()) {
+      case 'approved':
+        return Colors.green;
+      case 'rejected':
+        return Colors.red;
+      case 'pending':
+        return Colors.orange;
+      default:
+        return AppColors.white;
+    }
+  }
+}
