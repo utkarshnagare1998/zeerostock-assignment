@@ -219,6 +219,8 @@ class EditProfileScreen extends StatelessWidget {
                                       return null;
                                     },
                                     inputFormatters: [
+                                      FilteringTextInputFormatter.allow(
+                                          RegExp(r'[a-zA-Z0-9@.]')),
                                       TextInputFormatter.withFunction(
                                         (oldValue, newValue) {
                                           if (newValue.text.contains('.com') &&
@@ -294,6 +296,8 @@ class EditProfileScreen extends StatelessWidget {
                                           return null;
                                         },
                                         inputFormatters: [
+                                          FilteringTextInputFormatter.allow(
+                                              RegExp(r'[a-zA-Z0-9@.]')),
                                           TextInputFormatter.withFunction(
                                             (oldValue, newValue) {
                                               if (newValue.text
