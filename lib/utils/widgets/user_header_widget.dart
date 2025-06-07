@@ -147,9 +147,6 @@ class UserHeaderWidget extends StatelessWidget {
 
   /// Creates a circular profile image
   Widget _buildProfileImage() {
-    final ImageUploadController imageUploadController =
-        Get.find<ImageUploadController>();
-
     return GetBuilder<ImageUploadController>(
         id: "profileImage",
         builder: (controller) {

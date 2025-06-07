@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:office_book_app/utils/constants/validator_error_msg.dart';
 import 'package:office_book_app/utils/extension/sized_box_extension.dart';
 import 'package:office_book_app/utils/widgets/buttons/primary_elevated_button.dart';
 import '../../../utils/constants/app_colors.dart';
@@ -20,7 +21,7 @@ class EditProfileScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final ImageUploadController imageUploadController =
         Get.put(ImageUploadController());
-        final ProfileController profileController=Get.find();
+    final ProfileController profileController = Get.find();
     return GetBuilder<ProfileController>(
       id: ProfileController.editProfileWidgetKey,
       builder: (controller) {
@@ -99,12 +100,14 @@ class EditProfileScreen extends StatelessWidget {
                                     bottom: 0,
                                     right: 0,
                                     child: InkWell(
-                                      onTap: () =>
-                                          profileController.showImagePickerDialog(context,),
+                                      onTap: () => profileController
+                                          .showImagePickerDialog(
+                                        context,
+                                      ),
                                       child: Container(
                                         padding: const EdgeInsets.all(8),
                                         // ignore: prefer_const_constructors
-                                        decoration:  BoxDecoration(
+                                        decoration: BoxDecoration(
                                           color: AppColors.backgroundColor,
                                           shape: BoxShape.circle,
                                         ),
@@ -133,11 +136,29 @@ class EditProfileScreen extends StatelessWidget {
                         CustomTextField(
                           hintText: 'First Name',
                           controller: controller.firstNameController,
+                          validator: (value) {
+                            if (value == null || value.isEmpty) {
+                              return ValidatorErrorMsg.nameRequired;
+                            } else if (!RegExp(r'^[a-zA-Z]+$')
+                                .hasMatch(value)) {
+                              return ValidatorErrorMsg.lettersAllow;
+                            }
+                            return null;
+                          },
                         ),
                         10.height,
                         CustomTextField(
                           hintText: 'Last Name',
                           controller: controller.lastNameController,
+                          validator: (value) {
+                            if (value == null || value.isEmpty) {
+                              return ValidatorErrorMsg.lastNameRequired;
+                            } else if (!RegExp(r'^[a-zA-Z]+$')
+                                .hasMatch(value)) {
+                              return ValidatorErrorMsg.lettersAllow;
+                            }
+                            return null;
+                          },
                         ),
                         10.height,
                         CustomTextField(
@@ -205,7 +226,8 @@ class EditProfileScreen extends StatelessWidget {
                                 buttonColor: AppColors.parentBgColor,
                                 onPressed: () => controller.updateProfileData(
                                     uuid,
-                                    imageUploadController.uploadedImageUrl,true),
+                                    imageUploadController.uploadedImageUrl,
+                                    true),
                                 label: 'Save Changes',
                               ),
                             ),

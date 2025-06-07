@@ -25,6 +25,8 @@ class CustomTextField extends StatelessWidget {
   final bool expands;
   final bool? readOnly;
   final double? suffixIconHeight;
+  final bool enableInteractiveSelection;
+
   const CustomTextField({
     super.key,
     required this.hintText,
@@ -44,7 +46,9 @@ class CustomTextField extends StatelessWidget {
     this.focusNode,
     this.maxLines = 1,
     this.expands = false,
-    this.readOnly, this.suffixIconHeight,
+    this.readOnly,
+    this.suffixIconHeight,
+    this.enableInteractiveSelection = false,
   });
 
   @override
@@ -53,6 +57,7 @@ class CustomTextField extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         TextFormField(
+          enableInteractiveSelection: enableInteractiveSelection,
           readOnly: readOnly ?? false,
           inputFormatters: inputFormatters ??
               [FilteringTextInputFormatter.deny(RegExp(r'^\s+'))],
@@ -85,6 +90,9 @@ class CustomTextField extends StatelessWidget {
             ),
             suffixIcon: _buildSuffixIcon(),
           ),
+          contextMenuBuilder: (context, editableTextState) {
+            return SizedBox.shrink();
+          },
         ),
       ],
     );
