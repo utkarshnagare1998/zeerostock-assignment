@@ -94,6 +94,16 @@ class CustomDrawer extends StatelessWidget {
                           _navigateAndPop(context, AppRouter.visitorAddScreen);
                         },
                       ),
+                       if (_hasModule(logic, 'My HRMS'))
+                      DrawerPermissionItem(
+                        permissionCode: 'LM',
+                        requiredActions: ['Apply Leave'],
+                        title: "Gatepass Request",
+                        onTap: () {
+                          _navigateAndPop(context, AppRouter.gatepassRequestScreen);
+                        },
+                      ),
+
 
                     // // Certificate Request - Show if Certificates module exists and user has C permission with Request Certificate action
                     // if (_hasModule(logic, 'Certificates'))
