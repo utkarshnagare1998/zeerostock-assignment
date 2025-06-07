@@ -1,4 +1,4 @@
-package com.office.book.app
+package com.school.book.app
 
 import android.media.MediaScannerConnection
 import android.os.Build

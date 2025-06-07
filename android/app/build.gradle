@@ -27,7 +27,7 @@
 // def flutterVersionName = localProperties.getProperty('flutter.versionName', '1.0')
 
 // android {
-//     namespace "com.office.book.app"
+//     namespace "com.school.book.app"
 //     compileSdk 35
 
 //     ndkVersion localProperties.getProperty('flutter.ndkVersion', '21.3.6528147')
@@ -42,7 +42,7 @@
 //     }
 
 //     defaultConfig {
-//         applicationId "com.office.book.app"
+//         applicationId "com.school.book.app"
 //         minSdk 23
 //         targetSdk localProperties.getProperty('flutter.targetSdkVersion', '34').toInteger()
 //         versionCode flutterVersionCode
@@ -103,7 +103,7 @@ def flutterVersionCode = localProperties.getProperty('flutter.versionCode', '1')
 def flutterVersionName = localProperties.getProperty('flutter.versionName', '1.0')
 
 android {
-    namespace "com.office.book.app"
+    namespace "com.school.book.app"
     compileSdk 35
 
     ndkVersion localProperties.getProperty('flutter.ndkVersion', '21.3.6528147')
@@ -118,7 +118,7 @@ android {
     }
 
     defaultConfig {
-        applicationId "com.office.book.app"
+        applicationId "com.school.book.app"
         // minSdk 23 
         minSdk 21
         targetSdk localProperties.getProperty('flutter.targetSdkVersion', '34').toInteger()

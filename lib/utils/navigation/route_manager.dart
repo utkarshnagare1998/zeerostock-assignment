@@ -164,10 +164,12 @@ class AppRouter {
       GoRoute(
         path: certificateScreen,
         pageBuilder: (context, state) {
+                      Get.lazyPut<ImageUploadController>(
+              () => ImageUploadController(),
+            );
           Get.lazyPut<CertificatesController>(
             () => CertificatesController(),
           );
-
           return hcCustomTransitionPage(CertificateScreen());
         },
       ),
@@ -253,6 +255,9 @@ class AppRouter {
       GoRoute(
         path: libraryScreen,
         pageBuilder: (context, state) {
+                      Get.lazyPut<ImageUploadController>(
+              () => ImageUploadController(),
+            );
           Get.lazyPut<LibraryController>(
             () => LibraryController(),
           );
