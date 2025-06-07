@@ -19,6 +19,14 @@ class DateTimeConversion {
         return 'Invalid Date';
       }
     }
+  static String formatDateTime(DateTime? date) {
+    if (date == null) return 'N/A';
+    try {
+      return DateFormat(_defaultDateFormat).format(date);
+    } catch (_) {
+      return 'Invalid Date';
+    }
+  }
 
 static String formatDateStringProfile(String? dateStr) {
   if (dateStr == null || dateStr.isEmpty) return 'N/A';
