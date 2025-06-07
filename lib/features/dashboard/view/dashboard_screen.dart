@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:intl/intl.dart';
 import 'package:office_book_app/features/bottom_nav_bar/bottom_nav_bar_controller.dart';
+import 'package:office_book_app/features/visitor/controller/image_upload_controller.dart';
 import 'package:office_book_app/utils/date_conversion.dart';
 
 import '../../../utils/constants/app_colors.dart';
@@ -44,7 +45,7 @@ class DashboardScreen extends StatelessWidget with BackNavigationHandler {
       canPop: false,
       onPopInvoked: (bool didPop) async {
         if (didPop) return;
-        
+
         bool shouldExit = await handleBackPress(context);
         if (shouldExit && context.mounted) {
           Navigator.of(context).pop();
@@ -95,14 +96,18 @@ class DashboardScreen extends StatelessWidget with BackNavigationHandler {
             ),
             Padding(
               padding: const EdgeInsets.all(20),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  UserHeaderWidget(
-                    scaffoldKey: scaffoldKey,
-                  ),
-                ],
-              ),
+              child: GetBuilder<ImageUploadController>(
+                  id: 'profileImage',
+                  builder: (controller) {
+                    return Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        UserHeaderWidget(
+                          scaffoldKey: scaffoldKey,
+                        ),
+                      ],
+                    );
+                  }),
             ),
           ],
         ),
