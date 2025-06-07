@@ -96,18 +96,18 @@ class DashboardScreen extends StatelessWidget with BackNavigationHandler {
             ),
             Padding(
               padding: const EdgeInsets.all(20),
-              child: GetBuilder<ImageUploadController>(
-                  id: 'profileImage',
-                  builder: (controller) {
-                    return Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        UserHeaderWidget(
-                          scaffoldKey: scaffoldKey,
-                        ),
-                      ],
-                    );
-                  }),
+              child: Builder(
+                builder: (context) {
+                  return Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      UserHeaderWidget(
+                        scaffoldKey: scaffoldKey,
+                      ),
+                    ],
+                  );
+                }
+              ),
             ),
           ],
         ),
