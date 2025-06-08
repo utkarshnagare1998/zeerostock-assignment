@@ -32,7 +32,7 @@ class _FeeComponentsWidgetState extends State<FeeComponentsWidget> {
   void initState() {
     super.initState();
     controller = Get.find<FeesDetailsController>();
-    controller.getFeesDetailsComponnents(widget.templateId);
+    controller.getFeesDetailsComponents(widget.templateId);
   }
 
   @override
@@ -65,7 +65,7 @@ class _FeeComponentsWidgetState extends State<FeeComponentsWidget> {
             ],
           ),
           GetBuilder<FeesDetailsController>(
-            id: FeesDetailsController.fff,
+            id: FeesDetailsController.feesDetailsComponentsId,
             builder: (controller) {
               if (controller.isLoading) {
                 return const Center(
@@ -75,9 +75,8 @@ class _FeeComponentsWidgetState extends State<FeeComponentsWidget> {
                 );
               }
 
-              final templates =
-                  controller.feesDetailsModelResponseComponents!.data;
-              if (templates == null ) {
+              final templates = controller.feesDetailsModelResponseComponents?.data;
+              if (templates == null) {
                 return Center(
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.center,
@@ -97,7 +96,7 @@ class _FeeComponentsWidgetState extends State<FeeComponentsWidget> {
                       const SizedBox(height: 8),
                       ElevatedButton(
                         onPressed: () {
-                          controller.getFeesDetailsComponnents(widget.templateId);
+                          controller.getFeesDetailsComponents(widget.templateId);
                         },
                         style: ElevatedButton.styleFrom(
                           backgroundColor: AppColors.parentBgColor,
@@ -187,8 +186,7 @@ class _FeeComponentsWidgetState extends State<FeeComponentsWidget> {
     );
   }
 
-  void _navigateToComponentsScreen(
-      BuildContext context, Data template) {
+  void _navigateToComponentsScreen(BuildContext context, Data template) {
     LocalStorageKeyStrings.appNavKey.currentContext?.push(
       AppRouter.feesComponentsScreen,
       extra: {
