@@ -150,6 +150,7 @@ class EditProfileScreen extends StatelessWidget {
                                   CustomTextField(
                                     hintText: 'First Name',
                                     controller: controller.firstNameController,
+                                    enableInteractiveSelection: true,
                                     validator: (value) {
                                       if (value == null || value.isEmpty) {
                                         return ValidatorErrorMsg.nameRequired;
@@ -178,6 +179,7 @@ class EditProfileScreen extends StatelessWidget {
                                       }
                                       return null;
                                     },
+                                    enableInteractiveSelection: true,
                                     inputFormatters: [
                                       FilteringTextInputFormatter.allow(
                                           RegExp(r'[a-zA-Z]')),
@@ -192,6 +194,7 @@ class EditProfileScreen extends StatelessWidget {
                                       LengthLimitingTextInputFormatter(10),
                                       FilteringTextInputFormatter.digitsOnly,
                                     ],
+                                    enableInteractiveSelection: true,
                                     validator: (value) {
                                       if (value == null || value.isEmpty) {
                                         return ValidatorErrorMsg
@@ -218,6 +221,7 @@ class EditProfileScreen extends StatelessWidget {
                                       }
                                       return null;
                                     },
+                                    enableInteractiveSelection: true,
                                     inputFormatters: [
                                       FilteringTextInputFormatter.allow(
                                           RegExp(r'[a-zA-Z0-9@.]')),
@@ -279,6 +283,7 @@ class EditProfileScreen extends StatelessWidget {
                                       CustomTextField(
                                         hintText: 'Enter your address',
                                         maxLines: 3,
+                                        enableInteractiveSelection: true,
                                         controller:
                                             controller.addressController,
                                         validator: (value) {
@@ -323,16 +328,18 @@ class EditProfileScreen extends StatelessWidget {
                                         child: PrimaryElevatedButton(
                                           width: double.infinity,
                                           buttonColor: AppColors.parentBgColor,
-                                          onPressed: () {
+                                          onPressed: ()async {
                                             controller.autoValidateMode =
                                                 AutovalidateMode
                                                     .onUserInteraction;
                                             if (controller.formKey.currentState!
                                                 .validate()) {
-                                              controller.updateProfileData(
+                                                // await imageUploadController.uploadImage();
+                                            await  controller.updateProfileData(
                                                 uuid,
                                                 imageUploadController
                                                     .uploadedImageUrl,
+
                                                 true,
                                               );
                                             } else {
@@ -360,3 +367,4 @@ class EditProfileScreen extends StatelessWidget {
     );
   }
 }
+
