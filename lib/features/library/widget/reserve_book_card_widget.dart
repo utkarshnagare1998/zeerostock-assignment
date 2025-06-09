@@ -242,27 +242,27 @@ class ReserveBookCard extends StatelessWidget {
   Widget _buildActionButtons() {
     return Row(
       children: [
-        if (!isAllocated && onAllocate != null)
-          Expanded(
-            child: ElevatedButton(
-              onPressed: onAllocate,
-              style: ElevatedButton.styleFrom(
-                backgroundColor: Colors.green,
-                foregroundColor: Colors.white,
-                padding: const EdgeInsets.symmetric(vertical: 12),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(8),
-                ),
-              ),
-              child: Text(
-                'Allocate Book',
-                style: AppTextStyle.mediumNormalText.copyWith(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-            ),
-          ),
+        // if (!isAllocated && onAllocate != null)
+          // Expanded(
+          //   child: ElevatedButton(
+          //     onPressed: onAllocate,
+          //     style: ElevatedButton.styleFrom(
+          //       backgroundColor: Colors.green,
+          //       foregroundColor: Colors.white,
+          //       padding: const EdgeInsets.symmetric(vertical: 12),
+          //       shape: RoundedRectangleBorder(
+          //         borderRadius: BorderRadius.circular(8),
+          //       ),
+          //     ),
+          //     child: Text(
+          //       'Allocate Book',
+          //       style: AppTextStyle.mediumNormalText.copyWith(
+          //         fontSize: 14,
+          //         fontWeight: FontWeight.w600,
+          //       ),
+          //     ),
+          //   ),
+          // ),
         if (!isAllocated && onAllocate != null && onUnreserve != null)
           12.width,
         if (onUnreserve != null)
