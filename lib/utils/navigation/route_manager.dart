@@ -6,6 +6,9 @@ import 'package:office_book_app/features/certificates/view/certificate_screen.da
 import 'package:office_book_app/features/fees/controller/fees_payment_history_controller.dart';
 import 'package:office_book_app/features/fees/view/fees_details_screen.dart';
 import 'package:office_book_app/features/fees/view/fees_payment_history_screen.dart';
+import 'package:office_book_app/features/hostel/getpass/controller/gatepass_request_controller.dart';
+import 'package:office_book_app/features/hostel/getpass/view/create_gatepass_screen.dart';
+import 'package:office_book_app/features/hostel/getpass/view/gate_pass_request_screen.dart';
 import 'package:office_book_app/features/library/controller/library_controller.dart';
 import 'package:office_book_app/features/library/view/library_screen.dart';
 import 'package:office_book_app/features/login/view/login_fields.dart';
@@ -23,6 +26,8 @@ import '../../features/fees/widgets/fees_components_screen.dart';
 import '../../features/first/view/first_screen.dart';
 import '../../features/group/controller/group_controller.dart';
 import '../../features/group/view/group_screen.dart';
+import '../../features/hostel/getpass/controller/getpass_controller.dart';
+import '../../features/hostel/getpass/view/gatepass_screen.dart';
 import '../../features/leave/controller/leave_controller.dart';
 import '../../features/leave/view/leave_screen.dart';
 import '../../features/leave/widget/apply_leave_widget.dart';
@@ -89,7 +94,10 @@ class AppRouter {
   static const String feesComponentsScreen = '/fees-components-screen';
   static const String feesPaymentScreen = '/fees-payment-screen';
   static const String accountDeleteScreen = '/account-delete-screen';
-  static const String libraryScreen='/libarary-screen';
+  static const String libraryScreen = '/libarary-screen';
+  static const String gatePassScreen = '/gatepass-screen';
+  static const String crateGatePassScreen = '/create-gatepass';
+  static const String gatepassRequestScreen='/gatepass-reaquest-screen';
 
   // Define routes
   static final GoRouter router = GoRouter(
@@ -99,13 +107,14 @@ class AppRouter {
       GoRoute(
         path: defaultLocation,
         builder: (context, state) {
-          Get.put<BottomNavBarController>(BottomNavBarController(),
-              permanent: true);
-
           ///If logged in and not onboarded
           bool isLogin =
               GetStorage().read(LocalStorageKeyStrings.isLogin) ?? false;
           if (isLogin) {
+            Get.put<BottomNavBarController>(BottomNavBarController(),
+                permanent: true);
+               Get.put<ImageUploadController>(ImageUploadController(),
+              permanent: true);
             Get.lazyPut<DashboardController>(
               () => DashboardController(),
             );
@@ -192,6 +201,9 @@ class AppRouter {
         pageBuilder: (context, state) {
           Get.put<BottomNavBarController>(BottomNavBarController(),
               permanent: true);
+          Get.lazyPut<ImageUploadController>(
+            () => ImageUploadController(),
+          );
           Get.lazyPut<DashboardController>(
             () => DashboardController(),
           );
@@ -201,6 +213,7 @@ class AppRouter {
           Get.lazyPut<CalendarController>(
             () => CalendarController(),
           );
+          Get.lazyPut<ImageUploadController>(() => ImageUploadController());
           return hcCustomTransitionPage(const DashboardScreen());
         },
       ),
@@ -235,7 +248,7 @@ class AppRouter {
           return hcCustomTransitionPage(const LeaveRequest());
         },
       ),
-       GoRoute(
+      GoRoute(
         path: libraryScreen,
         pageBuilder: (context, state) {
           Get.lazyPut<LibraryController>(
@@ -244,14 +257,13 @@ class AppRouter {
           return hcCustomTransitionPage(const LibraryScreen());
         },
       ),
-    GoRoute(
-  path: '/book-details',
-  pageBuilder: (context, state) {
-    final book = state.extra as Book; 
-    return hcCustomTransitionPage(BookDetailsScreen());
-  },
-),
-
+      GoRoute(
+        path: '/book-details',
+        pageBuilder: (context, state) {
+          final book = state.extra as Book;
+          return hcCustomTransitionPage(BookDetailsScreen());
+        },
+      ),
       GoRoute(
         path: profileScreen,
         pageBuilder: (context, state) {
@@ -402,7 +414,27 @@ class AppRouter {
         path: accountDeleteScreen,
         pageBuilder: (context, state) =>
             hcCustomTransitionPage(DeleteAccountScreen()),
-      )
+      ),
+
+      // hostel model
+      GoRoute(
+          path: gatePassScreen,
+          pageBuilder: (context, state) {
+            Get.lazyPut<GatepassController>(() => GatepassController());
+            return hcCustomTransitionPage(GatepassScreen());
+          }),
+      GoRoute(
+          path: crateGatePassScreen,
+          pageBuilder: (context, state) {
+            Get.lazyPut<GatepassController>(() => GatepassController());
+            return hcCustomTransitionPage(CreateGatepassScreen());
+          }),
+           GoRoute(
+          path: gatepassRequestScreen,
+          pageBuilder: (context, state) {
+            Get.lazyPut<GatepassRequestController>(() => GatepassRequestController());
+            return hcCustomTransitionPage(GatePassRequestScreen());
+          }),
     ],
   );
 }

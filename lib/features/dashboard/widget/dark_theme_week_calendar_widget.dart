@@ -174,7 +174,7 @@ class DarkThemeWeekCalendarWidget extends StatelessWidget {
                     textColor = AppColors.blueColor;
                   } else {
                     textColor = Colors.white;
-                  }
+                  } 
                 }
 
                 return Expanded(
@@ -184,10 +184,13 @@ class DarkThemeWeekCalendarWidget extends StatelessWidget {
                       final today = DateTime(now.year, now.month, now.day);
                       final selected =
                           DateTime(date.year, date.month, date.day);
+                      final status = controller.getShiftStatus(date);
 
                       // Only allow if selected date is today or before
                       if (selected.isBefore(today) ||
-                          selected.isAtSameMomentAs(today)) {
+                          selected.isAtSameMomentAs(today) ||
+                          status.contains('leave') ||
+                          status.contains('holiday')) {
                         calendarController.toggleAttendanceView();
                         controller.selectDate(date);
                       }

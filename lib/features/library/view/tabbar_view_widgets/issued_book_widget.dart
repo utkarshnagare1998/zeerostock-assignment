@@ -75,25 +75,26 @@ class IssuedBooksTabWidget extends StatelessWidget {
                   _showIssuedBookDetailsDialog(context, allotment);
                 },
                 onPayFine: () async {
-                  if (!Get.isRegistered<FeesRepo>()) {
-                    Get.put(FeesRepo());
-                  }
-                  Get.put(
-                      PaymentProviderSelectorController(feesRepo: FeesRepo()));
-                  final PaymentProviderResult? result =
-                      await PaymentProviderUtils.selectProvider(
-                    context: context,
-                    title: "Choose Payment Method",
-                    buttonText: "Continue Payment",
-                    hintText: "Select your preferred payment provider",
-                  );
-                  if (result != null) {
-                    controller.payFine(
-                      allotment.allotmentId.toString(),
-                      result.providerId,
-                      result.providerName,
-                    );
-                  }
+                  
+                  // if (!Get.isRegistered<FeesRepo>()) {
+                  //   Get.put(FeesRepo());
+                  // }
+                  // Get.put(
+                  //     PaymentProviderSelectorController(feesRepo: FeesRepo()));
+                  // final PaymentProviderResult? result =
+                  //     await PaymentProviderUtils.selectProvider(
+                  //   context: context,
+                  //   title: "Choose Payment Method",
+                  //   buttonText: "Continue Payment",
+                  //   hintText: "Select your preferred payment provider",
+                  // );
+                  // if (result != null) {
+                  //   controller.payFine(
+                  //     allotment.allotmentId.toString(),
+                  //     result.providerId,
+                  //     result.providerName,
+                  //   );
+                  // }
                 },
               );
             },

@@ -4,8 +4,10 @@ import 'dart:typed_data';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:get_storage/get_storage.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:mime/mime.dart';
+import 'package:office_book_app/utils/constants/local_storage_key_strings.dart';
 import 'package:office_book_app/utils/themes/app_text_style.dart';
 
 import '../../../utils/constants/app_colors.dart';
@@ -26,21 +28,32 @@ class ImageUploadController extends GetxController {
     log('Image data cleared');
   }
 
+  @override
+  void onInit() {
+    super.onInit();
+    uploadedImageUrl = GetStorage().read(LocalStorageKeyStrings.profileImage);
+  }
+
   // Method to show the dialog to choose the image source
   Future<ImageSource?> _showImageSourceDialog(BuildContext context) async {
     return await showDialog<ImageSource>(
       context: context,
       builder: (context) => AlertDialog(
         backgroundColor: AppColors.backgroundColor,
-        title: Text('Select Image Source', style: AppTextStyle.largeHeader.copyWith(color: AppColors.white)),
+        title: Text('Select Image Source',
+            style: AppTextStyle.largeHeader.copyWith(color: AppColors.white)),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, ImageSource.camera),
-            child: Text('Camera', style: AppTextStyle.mediumHeader.copyWith(color: AppColors.parentBgColor)),
+            child: Text('Camera',
+                style: AppTextStyle.mediumHeader
+                    .copyWith(color: AppColors.parentBgColor)),
           ),
           TextButton(
             onPressed: () => Navigator.pop(context, ImageSource.gallery),
-            child: Text('Gallery', style: AppTextStyle.mediumHeader.copyWith(color: AppColors.parentBgColor)),
+            child: Text('Gallery',
+                style: AppTextStyle.mediumHeader
+                    .copyWith(color: AppColors.parentBgColor)),
           ),
         ],
       ),
@@ -61,10 +74,10 @@ class ImageUploadController extends GetxController {
       if (pickedFile != null) {
         imageFile = File(pickedFile.path);
         update(['profileImage']); // Update UI
-        
+
         // Process the image for upload and wait for completion
         await _processImage(pickedFile);
-        
+
         return pickedFile;
       } else {
         _showToast('Info', 'No image selected');
@@ -110,11 +123,11 @@ class ImageUploadController extends GetxController {
     try {
       isLoading = true;
       update(['profileImage']);
-      
+
       final filePath = pickedFile.path;
       final bytes = await pickedFile.readAsBytes();
       final mimeType = lookupMimeType(filePath) ?? 'image/jpeg';
-      
+
       await getImageUrl(
         imageName: filePath.split('/').last,
         imageType: mimeType,
@@ -175,7 +188,7 @@ class ImageUploadController extends GetxController {
   ) async {
     try {
       final Uri url = Uri.parse(uploadUrl);
-      
+
       Dio dioClient = Dio();
       final response = await dioClient.put(
         url.toString(),
@@ -221,10 +234,10 @@ class ImageUploadController extends GetxController {
   void _showToast(String title, String message) {
     ToastServices.error(title, message);
   }
-  
+
   // Check if we have an image (either file or URL)
   bool get hasImage => imageFile != null || uploadedImageUrl.isNotEmpty;
-  
+
   // Get the current image URL or empty string
   String get currentImageUrl => uploadedImageUrl;
 }

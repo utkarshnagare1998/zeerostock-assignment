@@ -306,8 +306,7 @@ class FeesPaymentHistoryScreen extends StatelessWidget {
                           : () => controller.downloadReceipt(
                                 admissionId: GetStorage()
                                     .read(LocalStorageKeyStrings.admissionId),
-                                clientId: GetStorage()
-                                    .read(LocalStorageKeyStrings.clientId),
+                                clientId: payment.clientId.toString(),
                                 paymentId: payment.id!,
                               ),
                       child: Container(

@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-
 import '../../../utils/constants/app_colors.dart';
 import '../../../utils/constants/app_images.dart';
 import '../../../utils/themes/app_text_style.dart';
@@ -29,11 +28,6 @@ class _FeeComponentsScreenState extends State<FeeComponentsScreen> {
   void initState() {
     super.initState();
     controller = Get.find<FeesDetailsController>();
-  }
-
-  @override
-  void dispose() {
-    super.dispose();
   }
 
   @override
@@ -68,16 +62,9 @@ class _FeeComponentsScreenState extends State<FeeComponentsScreen> {
           GetBuilder<FeesDetailsController>(
             builder: (controller) {
               // Find the template by ID
-              final template = controller
-                  .feesDetailsModelResponseComponents!.data;
+              final template = controller.feesDetailsModelResponseComponents?.data;
 
-              // if (template == null || template.id == null) {
-              //   return const Center(
-              //     child: Text("Template not found"),
-              //   );
-              // }
-
-              if (Data == null ) {
+              if (template == null) {
                 return Center(
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.center,
@@ -99,7 +86,7 @@ class _FeeComponentsScreenState extends State<FeeComponentsScreen> {
                 );
               }
 
-              return _buildComponentsList(template!);
+              return _buildComponentsList(template);
             },
           ),
         ],
@@ -110,9 +97,11 @@ class _FeeComponentsScreenState extends State<FeeComponentsScreen> {
   Widget _buildComponentsList(Data template) {
     // Calculate total
     int totalAmount = 0;
-    for (var component in template.components!) {
-      if (component.totalAmount != null) {
-        totalAmount += component.totalAmount!;
+    if (template.components != null) {
+      for (var component in template.components!) {
+        if (component.totalAmount != null) {
+          totalAmount += component.totalAmount!;
+        }
       }
     }
 
@@ -188,184 +177,197 @@ class _FeeComponentsScreenState extends State<FeeComponentsScreen> {
               ),
             ),
             const SizedBox(height: 8),
-            Container(
-              decoration: BoxDecoration(
-                color: AppColors.cardBackgroundColor,
-                borderRadius: BorderRadius.circular(8),
-              ),
-              child: Column(
-                children: [
-                  // Header
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                        horizontal: 16, vertical: 12),
-                    decoration: const BoxDecoration(
-                      color: AppColors.bottomBarBackColor,
-                      borderRadius: BorderRadius.only(
-                        topLeft: Radius.circular(8),
-                        topRight: Radius.circular(8),
+            
+            if (template.components == null || template.components!.isEmpty)
+              Container(
+                padding: const EdgeInsets.all(24),
+                decoration: BoxDecoration(
+                  color: AppColors.cardBackgroundColor,
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: Center(
+                  child: Text(
+                    "No components available for this template",
+                    style: AppTextStyle.mediumNormalText.copyWith(
+                      color: AppColors.white.withOpacity(0.7),
+                    ),
+                  ),
+                ),
+              )
+            else
+              Container(
+                decoration: BoxDecoration(
+                  color: AppColors.cardBackgroundColor,
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: Column(
+                  children: [
+                    // Header
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                      decoration: const BoxDecoration(
+                        color: AppColors.bottomBarBackColor,
+                        borderRadius: BorderRadius.only(
+                          topLeft: Radius.circular(8),
+                          topRight: Radius.circular(8),
+                        ),
+                      ),
+                      child: Row(
+                        children: [
+                          Expanded(
+                            flex: 3,
+                            child: Text(
+                              "Name",
+                              style: AppTextStyle.smallNormalText.copyWith(
+                                fontWeight: FontWeight.bold,
+                                color: AppColors.white,
+                              ),
+                            ),
+                          ),
+                          Expanded(
+                            flex: 2,
+                            child: Text(
+                              "Amount",
+                              style: AppTextStyle.smallNormalText.copyWith(
+                                fontWeight: FontWeight.bold,
+                                color: AppColors.white,
+                              ),
+                              textAlign: TextAlign.center,
+                            ),
+                          ),
+                          Expanded(
+                            flex: 1,
+                            child: Text(
+                              "Tax",
+                              style: AppTextStyle.smallNormalText.copyWith(
+                                fontWeight: FontWeight.bold,
+                                color: AppColors.white,
+                              ),
+                              textAlign: TextAlign.center,
+                            ),
+                          ),
+                          Expanded(
+                            flex: 2,
+                            child: Text(
+                              "Total",
+                              style: AppTextStyle.smallNormalText.copyWith(
+                                fontWeight: FontWeight.bold,
+                                color: AppColors.white,
+                              ),
+                              textAlign: TextAlign.right,
+                            ),
+                          ),
+                        ],
                       ),
                     ),
-                    child: Row(
-                      children: [
-                        Expanded(
-                          flex: 3,
-                          child: Text(
-                            "Name",
-                            style: AppTextStyle.smallNormalText.copyWith(
-                              fontWeight: FontWeight.bold,
-                              color: AppColors.white,
-                            ),
-                          ),
-                        ),
-                        Expanded(
-                          flex: 2,
-                          child: Text(
-                            "Amount",
-                            style: AppTextStyle.smallNormalText.copyWith(
-                              fontWeight: FontWeight.bold,
-                              color: AppColors.white,
-                            ),
-                            textAlign: TextAlign.center,
-                          ),
-                        ),
-                        Expanded(
-                          flex: 1,
-                          child: Text(
-                            "Tax",
-                            style: AppTextStyle.smallNormalText.copyWith(
-                              fontWeight: FontWeight.bold,
-                              color: AppColors.white,
-                            ),
-                            textAlign: TextAlign.center,
-                          ),
-                        ),
-                        Expanded(
-                          flex: 2,
-                          child: Text(
-                            "Total",
-                            style: AppTextStyle.smallNormalText.copyWith(
-                              fontWeight: FontWeight.bold,
-                              color: AppColors.white,
-                            ),
-                            textAlign: TextAlign.right,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
 
-                  // Component rows
-                  ListView.separated(
-                    shrinkWrap: true,
-                    physics: const NeverScrollableScrollPhysics(),
-                    itemCount: template.components!.length,
-                    separatorBuilder: (context, index) => const Divider(
-                      color: Colors.white12,
-                      height: 1,
+                    // Component rows
+                    ListView.separated(
+                      shrinkWrap: true,
+                      physics: const NeverScrollableScrollPhysics(),
+                      itemCount: template.components!.length,
+                      separatorBuilder: (context, index) => const Divider(
+                        color: Colors.white12,
+                        height: 1,
+                      ),
+                      itemBuilder: (context, index) {
+                        final component = template.components![index];
+                        return Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                          child: Row(
+                            children: [
+                              Expanded(
+                                flex: 3,
+                                child: Text(
+                                  component.name ?? "N/A",
+                                  style: AppTextStyle.mediumNormalText.copyWith(
+                                    color: AppColors.white,
+                                  ),
+                                ),
+                              ),
+                              Expanded(
+                                flex: 2,
+                                child: Text(
+                                  "₹${component.amount ?? 0}",
+                                  style: AppTextStyle.mediumNormalText.copyWith(
+                                    color: AppColors.white,
+                                  ),
+                                  textAlign: TextAlign.center,
+                                ),
+                              ),
+                              Expanded(
+                                flex: 1,
+                                child: Text(
+                                  component.taxable == 1 ? "${component.tax}%" : "-",
+                                  style: AppTextStyle.mediumNormalText.copyWith(
+                                    color: component.taxable == 1
+                                        ? AppColors.parentBgColor
+                                        : AppColors.white,
+                                  ),
+                                  textAlign: TextAlign.center,
+                                ),
+                              ),
+                              Expanded(
+                                flex: 2,
+                                child: Text(
+                                  "₹${component.totalAmount ?? 0}",
+                                  style: AppTextStyle.mediumNormalText.copyWith(
+                                    fontWeight: FontWeight.w600,
+                                    color: AppColors.parentBgColor,
+                                  ),
+                                  textAlign: TextAlign.right,
+                                ),
+                              ),
+                            ],
+                          ),
+                        );
+                      },
                     ),
-                    itemBuilder: (context, index) {
-                      final component = template.components![index];
-                      return Padding(
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 16, vertical: 12),
-                        child: Row(
-                          children: [
-                            Expanded(
-                              flex: 3,
-                              child: Text(
-                                component.name ?? "N/A",
-                                style: AppTextStyle.mediumNormalText.copyWith(
-                                  color: AppColors.white,
-                                ),
-                              ),
-                            ),
-                            Expanded(
-                              flex: 2,
-                              child: Text(
-                                "₹${component.amount ?? 0}",
-                                style: AppTextStyle.mediumNormalText.copyWith(
-                                  color: AppColors.white,
-                                ),
-                                textAlign: TextAlign.center,
-                              ),
-                            ),
-                            Expanded(
-                              flex: 1,
-                              child: Text(
-                                component.taxable == 1
-                                    ? "${component.tax}%"
-                                    : "-",
-                                style: AppTextStyle.mediumNormalText.copyWith(
-                                  color: component.taxable == 1
-                                      ? AppColors.parentBgColor
-                                      : AppColors.white,
-                                ),
-                                textAlign: TextAlign.center,
-                              ),
-                            ),
-                            Expanded(
-                              flex: 2,
-                              child: Text(
-                                "₹${component.totalAmount ?? 0}",
-                                style: AppTextStyle.mediumNormalText.copyWith(
-                                  fontWeight: FontWeight.w600,
-                                  color: AppColors.parentBgColor,
-                                ),
-                                textAlign: TextAlign.right,
-                              ),
-                            ),
-                          ],
-                        ),
-                      );
-                    },
-                  ),
 
-                  // Total row
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                        horizontal: 16, vertical: 12),
-                    decoration: const BoxDecoration(
-                      color: AppColors.bottomBarBackColor,
-                      borderRadius: BorderRadius.only(
-                        bottomLeft: Radius.circular(8),
-                        bottomRight: Radius.circular(8),
+                    // Total row
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                      decoration: const BoxDecoration(
+                        color: AppColors.bottomBarBackColor,
+                        borderRadius: BorderRadius.only(
+                          bottomLeft: Radius.circular(8),
+                          bottomRight: Radius.circular(8),
+                        ),
+                      ),
+                      child: Row(
+                        children: [
+                          const Expanded(
+                            flex: 3,
+                            child: SizedBox(),
+                          ),
+                          Expanded(
+                            flex: 3,
+                            child: Text(
+                              "Total Amount:",
+                              style: AppTextStyle.mediumNormalText.copyWith(
+                                fontWeight: FontWeight.bold,
+                                color: AppColors.white,
+                              ),
+                              textAlign: TextAlign.right,
+                            ),
+                          ),
+                          Expanded(
+                            flex: 2,
+                            child: Text(
+                              "₹$totalAmount",
+                              style: AppTextStyle.mediumNormalText.copyWith(
+                                fontWeight: FontWeight.bold,
+                                color: AppColors.parentBgColor,
+                              ),
+                              textAlign: TextAlign.right,
+                            ),
+                          ),
+                        ],
                       ),
                     ),
-                    child: Row(
-                      children: [
-                        const Expanded(
-                          flex: 3,
-                          child: SizedBox(),
-                        ),
-                        Expanded(
-                          flex: 3,
-                          child: Text(
-                            "Total Amount:",
-                            style: AppTextStyle.mediumNormalText.copyWith(
-                              fontWeight: FontWeight.bold,
-                              color: AppColors.white,
-                            ),
-                            textAlign: TextAlign.right,
-                          ),
-                        ),
-                        Expanded(
-                          flex: 2,
-                          child: Text(
-                            "₹$totalAmount",
-                            style: AppTextStyle.mediumNormalText.copyWith(
-                              fontWeight: FontWeight.bold,
-                              color: AppColors.parentBgColor,
-                            ),
-                            textAlign: TextAlign.right,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
+                  ],
+                ),
               ),
-            ),
           ],
         ),
       ),

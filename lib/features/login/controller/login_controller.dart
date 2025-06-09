@@ -202,7 +202,6 @@ Future<void> sendOtp() async {
       };
       await _loginRepo.verifyOtp(data: data);
       ToastServices.success("Success", "Login successful.");
-      // Store login status
       LocalStorageKeyStrings.appNavKey.currentContext?.go(AppRouter.group);
     } catch (e) {
       log("Error verifying OTP: $e");
