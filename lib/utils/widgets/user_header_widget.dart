@@ -2,7 +2,6 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
-import 'package:get/get_instance/get_instance.dart';
 import 'package:get/state_manager.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:office_book_app/features/visitor/controller/image_upload_controller.dart';
@@ -147,14 +146,11 @@ class UserHeaderWidget extends StatelessWidget {
 
   /// Creates a circular profile image
   Widget _buildProfileImage() {
-    final ImageUploadController imageUploadController =
-        Get.find<ImageUploadController>();
-
     return GetBuilder<ImageUploadController>(
         id: "profileImage",
         builder: (controller) {
           String profileImageUrl = controller.uploadedImageUrl;
-         
+
           return InkWell(
             onTap: () {
               LocalStorageKeyStrings.appNavKey.currentContext

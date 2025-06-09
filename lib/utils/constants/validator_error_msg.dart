@@ -7,4 +7,7 @@ class ValidatorErrorMsg {
   static const String otpValidMessage = "Please enter valid OTP number";
   static const String passwordRequired = "Password / Otp is required ";
   static const String invalidPassword = "Password must be exactly 6 digits";
+  static const String nameRequired = "Please Enter Your Name";
+  static const String lastNameRequired = "Please Enter Your Last Name";
+  static const String lettersAllow = "Only letters are allowed";
 }

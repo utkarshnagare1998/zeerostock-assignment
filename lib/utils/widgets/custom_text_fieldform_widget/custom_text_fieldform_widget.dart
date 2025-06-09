@@ -25,6 +25,7 @@ class CustomTextField extends StatelessWidget {
   final bool expands;
   final bool? readOnly;
   final double? suffixIconHeight;
+
   const CustomTextField({
     super.key,
     required this.hintText,
@@ -44,7 +45,8 @@ class CustomTextField extends StatelessWidget {
     this.focusNode,
     this.maxLines = 1,
     this.expands = false,
-    this.readOnly, this.suffixIconHeight,
+    this.readOnly,
+    this.suffixIconHeight,
   });
 
   @override
@@ -85,6 +87,9 @@ class CustomTextField extends StatelessWidget {
             ),
             suffixIcon: _buildSuffixIcon(),
           ),
+          contextMenuBuilder: (context, editableTextState) {
+            return SizedBox.shrink();
+          },
         ),
       ],
     );
