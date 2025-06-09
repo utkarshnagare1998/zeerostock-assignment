@@ -247,7 +247,7 @@ class DashboardScreen extends StatelessWidget with BackNavigationHandler {
             'time': breakItem.breakTime,
             'buttonText': "Break",
             'displayText': "Break ${i + 1} Start",
-            'color': const Color.fromARGB(255, 216, 21, 7),
+            'color': const Color.fromARGB(255, 223, 131, 240),
             'status': "break",
             'statusIndex': breakStartCount,
           });
@@ -273,7 +273,7 @@ class DashboardScreen extends StatelessWidget with BackNavigationHandler {
         'time': attendance.outTime,
         'buttonText': "Out",
         'displayText': "Final Check Out",
-        'color': AppColors.outButtonColor,
+        'color': AppColors.redColorDark,
         'status': "out",
         'statusIndex': 1, // Always index 1 for final check out
       });

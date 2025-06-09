@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:office_book_app/utils/extension/sized_box_extension.dart';
 import '../../../utils/constants/app_colors.dart';
 import '../../../utils/constants/local_storage_key_strings.dart';
+import '../../../utils/constants/regex_strings.dart';
 import '../../../utils/navigation/route_manager.dart';
 import '../../../utils/themes/app_text_style.dart';
 import 'package:go_router/go_router.dart';
@@ -152,6 +154,10 @@ class _DeleteAccountScreenState extends State<DeleteAccountScreen> {
           12.height,
           TextField(
             controller: _confirmationController,
+            cursorColor:AppColors.parentBgColor,
+             inputFormatters: [
+              FilteringTextInputFormatter.deny(RegexStrings.space),
+            ],
             style: AppTextStyle.mediumNormalText.copyWith(
               color: AppColors.white,
               fontSize: 16,
@@ -162,6 +168,7 @@ class _DeleteAccountScreenState extends State<DeleteAccountScreen> {
                 color: AppColors.textGreyColor.withOpacity(0.7),
                 fontSize: 14,
               ),
+               
               filled: true,
               fillColor: AppColors.backgroundColor,
               border: OutlineInputBorder(

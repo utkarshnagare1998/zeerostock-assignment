@@ -214,4 +214,20 @@ class ProfileController extends GetxController {
       hideLoadingDialog();
     }
   }
+  String? activeTooltipValue;
+  String topTooltip='topTooltip';
+
+  void toggleTooltip(String value) {
+    if (activeTooltipValue == value) {
+      activeTooltipValue = null;
+    } else {
+      activeTooltipValue = value;
+    }
+    update([topTooltip]);
+  }
+
+  void hideTooltip() {
+    activeTooltipValue = null;
+    update([topTooltip]);
+  }
 }
