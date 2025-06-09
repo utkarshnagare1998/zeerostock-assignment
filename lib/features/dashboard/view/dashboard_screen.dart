@@ -252,7 +252,7 @@ class DashboardScreen extends StatelessWidget with BackNavigationHandler {
             'time': breakItem.breakTime,
             'buttonText': "Break",
             'displayText': "Break ${i + 1} Start",
-            'color': const Color.fromARGB(255, 223, 131, 240),
+            'color': AppColors.breakButtonColor,
             'status': "break",
             'statusIndex': breakStartCount,
           });
