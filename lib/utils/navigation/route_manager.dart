@@ -113,10 +113,8 @@ class AppRouter {
           if (isLogin) {
             Get.put<BottomNavBarController>(BottomNavBarController(),
                 permanent: true);
-            Get.lazyPut<ImageUploadController>(
-              () => ImageUploadController(),
-            );
-
+               Get.put<ImageUploadController>(ImageUploadController(),
+              permanent: true);
             Get.lazyPut<DashboardController>(
               () => DashboardController(),
             );

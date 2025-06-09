@@ -1,3 +1,4 @@
+import 'package:dio/dio.dart';
 import 'package:office_book_app/features/library/model/reserve_book_model.dart';
 import '../../../utils/dependency_locator.dart';
 import '../../../utils/networks/end_point.dart';
@@ -116,15 +117,26 @@ class LibraryRepo {
     }
   }
 
-  Future<bool> createBookReservation(
-      {required Map<String, dynamic> data, String? clientId}) async {
+  Future<bool> createBookReservation({
+    required Map<String, dynamic> data,
+    String? clientId,
+  }) async {
     try {
       await _service.postRequest(
-          "${EndPoint.libraryGetAllReserveBookUrl}$clientId",
-          body: data);
+        "${EndPoint.libraryGetAllReserveBookUrl}$clientId",
+        body: data,
+      );
       return true;
+    } on DioException catch (e) {
+      if (e.response != null && e.response?.data != null) {
+        final errorData = e.response!.data;
+        if (errorData is Map && errorData.containsKey('error')) {
+          throw errorData['error'];
+        }
+      }
+      throw "Failed to reserve book. Please try again.";
     } catch (e) {
-      return false;
+      throw "Something went wrong.";
     }
   }
 
@@ -134,8 +146,16 @@ class LibraryRepo {
         "${EndPoint.librarayCancleReservationUrl}$bookId",
       );
       return true;
+    } on DioException catch (e) {
+      if (e.response != null && e.response?.data != null) {
+        final errorData = e.response!.data;
+        if (errorData is Map && errorData.containsKey('error')) {
+          throw errorData['error'];
+        }
+      }
+      throw "Failed to cancel reservation. Please try again.";
     } catch (e) {
-      return false;
+      throw "Something went wrong.";
     }
   }
 
@@ -153,12 +173,12 @@ class LibraryRepo {
     }
   }
 
-Future<Map<String, dynamic>?> payFineReturnBook({Map<String, dynamic>? data}) async {
-  try {
-    final response = await _service.postRequest(EndPoint.libraryPaymentInitialUrl, body: data);
-    return response;
-  } catch (e) {
-    return null;
-  }
-}
+// Future<Map<String, dynamic>?> payFineReturnBook({Map<String, dynamic>? data}) async {
+//   try {
+//     final response = await _service.postRequest(EndPoint.libraryPaymentInitialUrl, body: data);
+//     return response;
+//   } catch (e) {
+//     return null;
+//   }
+// }
 }
