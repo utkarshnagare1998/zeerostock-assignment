@@ -213,7 +213,7 @@ class ProfileController extends GetxController {
 
         if (uploadedUrl.isNotEmpty) {
           // Update profile with the network URL (not local file path)
-
+          await updateProfileData(uuid, uploadedUrl, false);
 
           // Update the profile data to reflect the new image
           _profileUserResponseData?.profileImage = uploadedUrl;

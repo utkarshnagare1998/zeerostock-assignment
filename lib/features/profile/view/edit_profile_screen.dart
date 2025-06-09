@@ -282,38 +282,6 @@ class EditProfileScreen extends StatelessWidget {
                                         maxLines: 3,
                                         controller:
                                             controller.addressController,
-                                        validator: (value) {
-                                          if (value == null || value.isEmpty) {
-                                            return ValidatorErrorMsg
-                                                .emailRequired;
-                                          } else if (!RegexStrings.emailRegEx
-                                              .hasMatch(value)) {
-                                            return ValidatorErrorMsg
-                                                .invalidEmail;
-                                          } else if (!value.contains('@') ||
-                                              !value.contains('.')) {
-                                            return 'Email must contain @ and .';
-                                          }
-                                          return null;
-                                        },
-                                        inputFormatters: [
-                                          FilteringTextInputFormatter.allow(
-                                              RegExp(r'[a-zA-Z0-9@.]')),
-                                          TextInputFormatter.withFunction(
-                                            (oldValue, newValue) {
-                                              if (newValue.text
-                                                      .contains('.com') &&
-                                                  newValue.selection
-                                                          .baseOffset >
-                                                      newValue.text
-                                                              .indexOf('.com') +
-                                                          4) {
-                                                return oldValue;
-                                              }
-                                              return newValue;
-                                            },
-                                          ),
-                                        ],
                                       ),
                                     ],
                                   ),
