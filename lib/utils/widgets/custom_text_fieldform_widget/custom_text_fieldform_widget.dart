@@ -25,6 +25,7 @@ class CustomTextField extends StatelessWidget {
   final bool expands;
   final bool? readOnly;
   final double? suffixIconHeight;
+  final String? errorText;
 
   const CustomTextField({
     super.key,
@@ -47,6 +48,7 @@ class CustomTextField extends StatelessWidget {
     this.expands = false,
     this.readOnly,
     this.suffixIconHeight,
+    this.errorText,
   });
 
   @override
@@ -85,6 +87,7 @@ class CustomTextField extends StatelessWidget {
               color: AppColors.textGreyColor,
               fontSize: 15,
             ),
+            errorText:  errorText?.isNotEmpty == true ? errorText : null,
             suffixIcon: _buildSuffixIcon(),
           ),
           contextMenuBuilder: (context, editableTextState) {

@@ -7,6 +7,8 @@ import '../../../utils/constants/local_storage_key_strings.dart';
 import '../../../utils/navigation/route_manager.dart';
 import '../../../utils/themes/app_text_style.dart';
 import 'package:go_router/go_router.dart';
+
+import '../controller/profile_controller.dart';
  
 class InformationContainerWidget extends StatelessWidget {
   final String statusLabel;
@@ -32,30 +34,119 @@ class InformationContainerWidget extends StatelessWidget {
     required this.statusLabel,
   });
 
-  Widget _buildInfoRow(String label, String value, {double? maxWidth}) {
-    return Container(
-      width: maxWidth,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            label,
-            style: AppTextStyle.veryLargeHeader
-                .copyWith(color: AppColors.textGreyColor, fontSize: 13),
-            overflow: TextOverflow.ellipsis,
-            maxLines: 1,
+Widget _buildInfoRow(String label, String value, {double? maxWidth}) {
+  final controller = Get.find<ProfileController>();
+
+  return GetBuilder<ProfileController>(
+    id: controller.topTooltip,
+    builder: (_) {
+      return GestureDetector(
+        behavior: HitTestBehavior.translucent,
+        onTap: () {
+          if (controller.activeTooltipValue != null) {
+            controller.hideTooltip();
+          }
+        },
+        child: Container(
+          width: maxWidth,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                label,
+                style: AppTextStyle.veryLargeHeader
+                    .copyWith(color: AppColors.textGreyColor, fontSize: 13),
+                overflow: TextOverflow.ellipsis,
+                maxLines: 1,
+              ),
+
+              LayoutBuilder(builder: (context, constraints) {
+                final textPainter = TextPainter(
+                  text: TextSpan(
+                    text: value,
+                    style: AppTextStyle.veryLargeHeader.copyWith(
+                      color: AppColors.white,
+                      fontSize: 14,
+                    ),
+                  ),
+                  maxLines: 1,
+                  textDirection: TextDirection.ltr,
+                );
+
+                textPainter.layout(maxWidth: constraints.maxWidth);
+
+                final isOverflowing = textPainter.didExceedMaxLines;
+
+                return Stack(
+                  clipBehavior: Clip.none,
+                  children: [
+                    GestureDetector(
+                      behavior: HitTestBehavior.translucent,
+                      onTap: () {
+                        if (isOverflowing) {
+                          controller.toggleTooltip(value);
+                        }
+                      },
+                      child: Container(
+                        width: maxWidth,
+                        alignment: Alignment.centerLeft,
+                        child: Text(
+                          value,
+                          style: AppTextStyle.veryLargeHeader.copyWith(
+                            color: AppColors.white,
+                            fontSize: 14,
+                          ),
+                          overflow:
+                              isOverflowing ? TextOverflow.ellipsis : TextOverflow.visible,
+                          maxLines: 1,
+                          softWrap: false,
+                        ),
+                      ),
+                    ),
+
+                    if (isOverflowing && controller.activeTooltipValue == value)
+                      Positioned(
+                        top: -70,
+                        left: 0,
+                        child: ConstrainedBox(
+                          constraints: BoxConstraints(
+                            maxWidth: maxWidth ??
+                                MediaQuery.of(Get.context!).size.width * 0.8,
+                          ),
+                          child: Material(
+                            color: AppColors.textGreyColor.withOpacity(0.7),
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: 12, vertical: 8),
+                              decoration: BoxDecoration(
+                                color: AppColors.backgroundColor,
+                                
+                              ),
+                              child: Text(
+                                value,
+                                style: AppTextStyle.veryLargeHeader.copyWith(
+                                  color: AppColors.white,
+                                  fontSize: 13,
+                                ),
+                                softWrap: true,
+                                maxLines: 10,
+                                overflow: TextOverflow.visible,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                  ],
+                );
+              }),
+            ],
           ),
-          Text(
-            value,
-            style: AppTextStyle.veryLargeHeader
-                .copyWith(color: AppColors.white, fontSize: 14),
-            overflow: TextOverflow.ellipsis,
-            maxLines: 2,
-          ),
-        ],
-      ),
-    );
-  }
+        ),
+      );
+    },
+  );
+}
+
 
   Widget _buildContainer(
       {required String title, required Widget child, Widget? trailing}) {
