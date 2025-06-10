@@ -26,11 +26,22 @@ class ApplyLeaveWidget extends StatelessWidget {
       body: Stack(
         children: [
           Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               const BackgroundImageWidget(
                 mobileHeightFactor: 0.25,
                 webHeight: 0.2,
                 imagePath: AppImages.dashboardScreenBgImage,
+              ),
+              Padding(
+                padding: const EdgeInsets.only(left: 20.0),
+                child: Text(
+                  "APPLY FOR LEAVE",
+                  style: AppTextStyle.mediumNormalText.copyWith(
+                      color: AppColors.white,
+                      fontSize: 15,
+                      fontWeight: FontWeight.bold),
+                ),
               ),
               Expanded(
                 child: Padding(
@@ -40,13 +51,6 @@ class ApplyLeaveWidget extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(
-                          "APPLY FOR LEAVE",
-                          style: AppTextStyle.mediumNormalText.copyWith(
-                              color: AppColors.white,
-                              fontSize: 15,
-                              fontWeight: FontWeight.bold),
-                        ),
                         20.height,
                         CustomDropdown(
                           id: 'leaveType',
@@ -55,12 +59,19 @@ class ApplyLeaveWidget extends StatelessWidget {
                           onChanged: controller.selectLeaveType,
                           controller: controller,
                         ),
-                        20.height,
-                        CustomTextField(
-                          hintText: 'Reason',
-                          controller: SearchController(),
-                          onChanged: controller.setReason,
+
+                        GetBuilder<LeaveController>(
+                          id: 'reason',
+                          builder: (controller) => CustomTextField(
+                            hintText: 'Reason',
+                            controller: controller.reasonController,
+                            onChanged: controller.setReason,
+                            errorText: controller.reasonError.isNotEmpty
+                                ? controller.reasonError
+                                : null,
+                          ),
                         ),
+
                         20.height,
                         // Date Pickers
                         DatePickerField(
@@ -91,7 +102,7 @@ class ApplyLeaveWidget extends StatelessWidget {
                               );
                             }),
                         30.height,
-  
+
                         Row(
                           mainAxisAlignment: MainAxisAlignment.end,
                           children: [
