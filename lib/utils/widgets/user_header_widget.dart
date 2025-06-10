@@ -70,7 +70,6 @@ class UserHeaderWidget extends StatelessWidget {
                   fontWeight: FontWeight.bold,
                 ),
               ),
-              5.width,
               Expanded(
                 child: Text(
                   GetStorage()

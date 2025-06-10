@@ -12,7 +12,7 @@ import '../../../utils/constants/local_storage_key_strings.dart';
 import '../../../utils/themes/app_text_style.dart';
 import '../../../utils/widgets/data_not_found/data_not_found_button_widget.dart';
 import '../controller/profile_controller.dart';
-import '../model/profile_user_model.dart';  
+import '../model/profile_user_model.dart';
 import '../widgets/imformation_container_widget.dart';
 import 'package:go_router/go_router.dart';
 
@@ -97,92 +97,138 @@ class ProfileScreen extends StatelessWidget {
                   ))
                 : profileData == null
                     ? const DataNotFoundButtonWidget()
-                    :
-                Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Expanded(
-                        child: SingleChildScrollView(
-                          physics: const BouncingScrollPhysics(),
-                          child: Column(
-                            children: [
-                              Center(
-                                child: Column(
-                                  children: [
-                                    Text(
-                                      "${profileData.firstName ?? ''} ${profileData.lastName ?? ''}",
-                                      style:
-                                          AppTextStyle.veryLargeHeader.copyWith(
-                                        color: AppColors.white,
-                                        fontSize: 25,
-                                        fontWeight: FontWeight.bold,
-                                      ),
+                    : Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Expanded(
+                            child: SingleChildScrollView(
+                              physics: const BouncingScrollPhysics(),
+                              child: Column(
+                                children: [
+                                  Center(
+                                    child: Column(
+                                      children: [
+                                        Text(
+                                          "${profileData.firstName ?? ''} ${profileData.lastName ?? ''}",
+                                          style: AppTextStyle.veryLargeHeader
+                                              .copyWith(
+                                            color: AppColors.white,
+                                            fontSize: 25,
+                                            fontWeight: FontWeight.bold,
+                                          ),
+                                        ),
+                                        Text(
+                                          getRoleNameForClient(clientId,
+                                              profileData.userMappings ?? []),
+                                          style: AppTextStyle.mediumHeader
+                                              .copyWith(
+                                            color: AppColors.white,
+                                          ),
+                                        ),
+                                        const Divider(),
+                                      ],
                                     ),
-                                    Text(
-                                      getRoleNameForClient(clientId,
-                                          profileData.userMappings ?? []),
-                                      style: AppTextStyle.mediumHeader.copyWith(
-                                        color: AppColors.white,
-                                      ),
-                                    ),
-                                    const Divider(),
-                                  ],
-                                ),
+                                  ),
+                                  InformationContainerWidget(
+                                    phonenumbervalue:
+                                        profileData.phone ?? '--',
+                                    datebirthvalue: DateTimeConversion
+                                        .formatDateStringProfile(profileData
+                                                .dateOfBirth
+                                                ?.toString() ??
+                                            '--'),
+                                    emailvalue: profileData.email ?? '--',
+                                    locationvalue: profileData.userMappings!
+                                            .firstWhere(
+                                              (e) =>
+                                                  e.clientId ==
+                                                  GetStorage().read(
+                                                      LocalStorageKeyStrings
+                                                          .clientId),
+                                              orElse: () => profileData
+                                                  .userMappings!.first,
+                                            )
+                                            .location
+                                            ?.name
+                                            .toString() ??
+                                        "--",
+                                    deptvalue:
+                                        profileData.officialInformation !=
+                                                    null &&
+                                                profileData.officialInformation!
+                                                    .isNotEmpty
+                                            ? profileData
+                                                    .officialInformation![0]
+                                                    .department
+                                                    ?.name
+                                                    .toString()
+                                                    .toString() ??
+                                                '--'
+                                            : '--',
+                                    managervalue:
+                                        profileData.officialInformation !=
+                                                    null &&
+                                                profileData.officialInformation!
+                                                    .isNotEmpty
+                                            ? profileData
+                                                    .officialInformation![0]
+                                                    .manager
+                                                    ?.name
+                                                    .toString() ??
+                                                '--'
+                                            : '--',
+                                    joiningDatevalue:
+                                        DateTimeConversion.formatDateString(
+                                                profileData.createdAt
+                                                    .toString()) ??
+                                            "--",
+                                    empIdvalue: "--",
+                                    statusLabel: profileData.status ?? '--',
+                                   // id: userEmergencyData?.id ?? '--',
+                                    name:
+                                        profileData.userEmergencyContacts !=
+                                                    null &&
+                                                profileData.userEmergencyContacts!
+                                                    .isNotEmpty
+                                            ? profileData
+                                                    .userEmergencyContacts![0]
+                                                    .name
+                                                    .toString()
+                                                    .toString() ??
+                                                '--' : '--',
+                                            
+                                       relationship:
+                                        profileData.userEmergencyContacts !=
+                                                    null &&
+                                                profileData.userEmergencyContacts!
+                                                    .isNotEmpty
+                                            ? profileData
+                                                    .userEmergencyContacts![0]
+                                                    .relationship
+                                                    .toString()
+                                                    .toString() ??
+                                                '--': '--',
+                                     phoneNo:
+                                        profileData.userEmergencyContacts !=
+                                                    null &&
+                                                profileData.userEmergencyContacts!
+                                                    .isNotEmpty
+                                            ? profileData
+                                                    .userEmergencyContacts![0]
+                                                    .phoneNumber
+                                                    .toString()
+                                                    .toString() ??
+                                                '--': '--',
+                                    
+                                    //userId: userEmergencyData?.userId ?? '--',
+                                  ),
+                                  10.height,
+                                ],
                               ),
-                              InformationContainerWidget(
-                                phonenumbervalue: profileData.phone ?? 'N/A',
-                                datebirthvalue:
-                                    DateTimeConversion.formatDateStringProfile(
-                                        profileData.dateOfBirth?.toString() ??
-                                            'N/A'),
-                                emailvalue: profileData.email ?? 'N/A',
-                                locationvalue: profileData.userMappings!
-                                        .firstWhere(
-                                          (e) =>
-                                              e.clientId ==
-                                              GetStorage().read(
-                                                  LocalStorageKeyStrings
-                                                      .clientId),
-                                          orElse: () =>
-                                              profileData.userMappings!.first,
-                                        )
-                                        .location
-                                        ?.name
-                                        .toString() ??
-                                    "",
-                                deptvalue:
-                                    profileData.officialInformation != null &&
-                                            profileData
-                                                .officialInformation!.isNotEmpty
-                                        ? profileData.officialInformation![0]
-                                                .department?.name
-                                                .toString()
-                                                .toString() ??
-                                            'N/A'
-                                        : 'N/A',
-                                managervalue:
-                                    profileData.officialInformation != null &&
-                                            profileData
-                                                .officialInformation!.isNotEmpty
-                                        ? profileData.officialInformation![0]
-                                                .manager?.name
-                                                .toString() ??
-                                            'N/A'
-                                        : 'N/A',
-                                joiningDatevalue:
-                                    DateTimeConversion.formatDateString(
-                                            profileData.createdAt.toString()) ??
-                                        "N/A",
-                                empIdvalue:"-----",
-                                statusLabel: profileData.status ?? 'N/A',
-                              ),
-                              10.height,
-                            ],
+                            ),
                           ),
-                        ),  
+                        ],
                       ),
-                    ],
-                  ),
           ),
         );
       },

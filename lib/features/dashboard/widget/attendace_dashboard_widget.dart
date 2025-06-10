@@ -30,7 +30,7 @@ class AttendaceDashboardWidget extends StatelessWidget {
           AppStrings.attendanceText,
           style: AppTextStyle.mediumNormalText.copyWith(
               color: AppColors.white,
-              fontSize: 20,
+              fontSize: 15,
               fontWeight: FontWeight.bold),
         ),
         10.height,
@@ -99,12 +99,12 @@ class AttendaceDashboardWidget extends StatelessWidget {
                     10.width,
                     CustomTimeTrackerWidget(
                       title: AppStrings.totalBreakTimeText,
-                      time: attendance?.totalBreak ?? "--",
+                      time: attendance?.totalBreak ?? "N/A",
                     ),
                     10.width,
                     CustomTimeTrackerWidget(
                       title: AppStrings.totalTimeText,
-                      time: attendance?.totalHours ?? "--",
+                      time: attendance?.totalHours ?? "N/A",
                     ),
                   ],
                 );
