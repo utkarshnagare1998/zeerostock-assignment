@@ -129,9 +129,10 @@ class UserHeaderWidget extends StatelessWidget {
   String _getSafeClientName() {
     try {
       final storage = GetStorage();
-      final clientName = storage.read(LocalStorageKeyStrings.clientName.toString());
+      final clientName =
+          storage.read(LocalStorageKeyStrings.clientName.toString());
       if (clientName != null && clientName.toString().isNotEmpty) {
-        return clientName.toString()?? clientName.toString();
+        return clientName.toString() ?? clientName.toString();
       }
     } catch (e) {
       print("Error reading client name: $e");
@@ -176,7 +177,8 @@ class UserHeaderWidget extends StatelessWidget {
                 } catch (e) {
                   print("Error navigating to notifications from badge: $e");
                   try {
-                    Navigator.of(context).pushNamed(AppRouter.notificationScreen);
+                    Navigator.of(context)
+                        .pushNamed(AppRouter.notificationScreen);
                   } catch (e2) {
                     print("Fallback badge navigation failed: $e2");
                   }
@@ -215,7 +217,7 @@ class UserHeaderWidget extends StatelessWidget {
   /// Safe profile image builder that handles controller initialization
   Widget _buildSafeProfileImage() {
     ImageUploadController? controller;
-    
+
     try {
       // Try to find existing controller
       controller = Get.find<ImageUploadController>();
@@ -289,7 +291,7 @@ class UserHeaderWidget extends StatelessWidget {
       if (profileImageUrl != null && profileImageUrl.isNotEmpty) {
         if (profileImageUrl.startsWith('http')) {
           return Image.network(
-            profileImageUrl, 
+            profileImageUrl,
             fit: BoxFit.cover,
             errorBuilder: (context, error, stackTrace) {
               print("Network image error: $error");
@@ -309,7 +311,7 @@ class UserHeaderWidget extends StatelessWidget {
           final file = File(profileImageUrl);
           if (file.existsSync()) {
             return Image.file(
-              file, 
+              file,
               fit: BoxFit.cover,
               errorBuilder: (context, error, stackTrace) {
                 print("File image error: $error");
@@ -322,37 +324,42 @@ class UserHeaderWidget extends StatelessWidget {
     } catch (e) {
       print("Error building image widget: $e");
     }
-    
+
     return _buildDefaultProfileLogo();
   }
 
   /// Builds default profile logo (replaces the old default image)
   Widget _buildDefaultProfileLogo() {
-    return Container(
-      height: 28,
-      width: 28,
-      decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        gradient: LinearGradient(
-          colors: [
-            AppColors.parentBgColor.withOpacity(0.8),
-            AppColors.parentBgColor.withOpacity(0.6),
-          ],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
+    return InkWell(
+      onTap: () {
+          LocalStorageKeyStrings.appNavKey.currentContext
+              ?.push(AppRouter.profileScreen);      },
+      child: Container(
+        height: 28,
+        width: 28,
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          gradient: LinearGradient(
+            colors: [
+              AppColors.parentBgColor.withOpacity(0.8),
+              AppColors.parentBgColor.withOpacity(0.6),
+            ],
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+          ),
+          border: Border.all(
+            color: AppColors.parentBgColor.withOpacity(0.3),
+            width: 1.5,
+          ),
         ),
-        border: Border.all(
-          color: AppColors.parentBgColor.withOpacity(0.3),
-          width: 1.5,
-        ),
-      ),
-      child: Center(
-        child: Text(
-          _getUserInitials(),
-          style: AppTextStyle.mediumNormalText.copyWith(
-            color: Colors.white,
-            fontSize: 12,
-            fontWeight: FontWeight.bold,
+        child: Center(
+          child: Text(
+            _getUserInitials(),
+            style: AppTextStyle.mediumNormalText.copyWith(
+              color: Colors.white,
+              fontSize: 12,
+              fontWeight: FontWeight.bold,
+            ),
           ),
         ),
       ),
@@ -366,7 +373,7 @@ class UserHeaderWidget extends StatelessWidget {
       if (userName == "Welcome User") {
         return "OB"; // Office Book initials as fallback
       }
-      
+
       final words = userName.trim().split(' ');
       if (words.length >= 2) {
         return (words[0][0] + words[1][0]).toUpperCase();

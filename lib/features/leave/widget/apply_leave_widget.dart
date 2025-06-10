@@ -59,6 +59,7 @@ class ApplyLeaveWidget extends StatelessWidget {
                           onChanged: controller.selectLeaveType,
                           controller: controller,
                         ),
+                        20.height,
 
                         GetBuilder<LeaveController>(
                           id: 'reason',
