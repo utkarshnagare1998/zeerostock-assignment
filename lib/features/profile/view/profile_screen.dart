@@ -173,9 +173,7 @@ class ProfileScreen extends StatelessWidget {
                                     DateTimeConversion.formatDateString(
                                             profileData.createdAt.toString()) ??
                                         "N/A",
-                                empIdvalue: DateTimeConversion.formatDateString(
-                                        profileData.createdAt.toString()) ??
-                                    'N/A',
+                                empIdvalue:"-----",
                                 statusLabel: profileData.status ?? 'N/A',
                               ),
                               10.height,

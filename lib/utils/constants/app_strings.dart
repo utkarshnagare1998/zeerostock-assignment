@@ -20,7 +20,7 @@ class AppStrings {
   static const String leaveHistoryText = "LEAVE HISTORY";
   static const String attendanceText = "Attendance";
   static const String lnTimeText = "In time";
-  static const String regularizeText = "Regularize ?";
+  static const String regularizeText = "Regularize?";
   static const String inOfficeText = "In Office";
   static const String outTimeText = "Out time";
   static const String totalTimeText = "Total Time";
@@ -34,7 +34,7 @@ class AppStrings {
       "Explain the reason for regularization";
   static const String enterReasonText = "Enter reason";
   static const String reasonForRegularizationText =
-      "Please enter a reason for regularization";
+      "Please enter a reason for regularization.";
   static const String pleaseenterAReasonText = "Please enter a reason";
   static const String successText = "Success";
   static const String regularizationRequestText =

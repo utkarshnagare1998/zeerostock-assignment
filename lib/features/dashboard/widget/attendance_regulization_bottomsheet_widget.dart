@@ -61,12 +61,6 @@ class AttendanceRegularizationBottomSheet extends StatelessWidget {
                 borderColor: AppColors.textGreyColor,
                 maxLines: 3,
                 controller: controller.reasonController,
-                validator: (value) {
-                  if (value == null || value.isEmpty) {
-                    return AppStrings.pleaseenterAReasonText;
-                  }
-                  return null;
-                },
               ),
               10.height,
               GetBuilder<AttendanceRegularizationController>(

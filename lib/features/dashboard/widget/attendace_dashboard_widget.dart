@@ -99,12 +99,12 @@ class AttendaceDashboardWidget extends StatelessWidget {
                     10.width,
                     CustomTimeTrackerWidget(
                       title: AppStrings.totalBreakTimeText,
-                      time: attendance?.totalBreak ?? "N/A",
+                      time: attendance?.totalBreak ?? "--",
                     ),
                     10.width,
                     CustomTimeTrackerWidget(
                       title: AppStrings.totalTimeText,
-                      time: attendance?.totalHours ?? "N/A",
+                      time: attendance?.totalHours ?? "--",
                     ),
                   ],
                 );
