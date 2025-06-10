@@ -8,6 +8,7 @@ import '../../../utils/themes/app_text_style.dart';
 import '../../../utils/widgets/backgourn_image_widget.dart';
 import '../../../utils/widgets/data_not_found/data_not_found_button_widget.dart';
 import '../../../utils/widgets/hc_normal_appbar_widget.dart';
+import '../../../features/bottom_nav_bar/bottom_nav_bar_controller.dart'; // Add this import
 import '../../leave_request/widget/comment_bottom_sheet_widget.dart';
 import '../../shimmer/leave_request_shimmer_lodder.dart';
 import '../controller/regulation_controller.dart';
@@ -19,6 +20,7 @@ class RegulationRequestScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final RegulationController controller = Get.find<RegulationController>();
+    final BottomNavBarController bottomNavController = Get.find<BottomNavBarController>();
     
     // Call API once when screen loads
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -101,6 +103,10 @@ class RegulationRequestScreen extends StatelessWidget {
                                 request.status?.toLowerCase() == "approved";
                             final isPending =
                                 request.status?.toLowerCase() == "pending";
+                            
+                            // Check permissions for approve/reject actions
+                            final bool canApprove = bottomNavController.hasPermissionAction('RR', 'Approve');
+                            final bool canReject = bottomNavController.hasPermissionAction('RR', 'Reject');
 
                             return Padding(
                               padding: const EdgeInsets.only(bottom: 15.0),
@@ -113,7 +119,7 @@ class RegulationRequestScreen extends StatelessWidget {
                                 outTime: outTime,
                                 reason: request.reason ?? "No reason provided",
                                 isApproved: isApproved,
-                                onApprove: isPending
+                                onApprove: (isPending && canApprove)
                                     ? () {
                                         AddReasonSheet.showCommentSheet(
                                           addCallBack: (value) async {
@@ -128,7 +134,7 @@ class RegulationRequestScreen extends StatelessWidget {
                                         );
                                       }
                                     : null,
-                                onReject: isPending
+                                onReject: (isPending && canReject)
                                     ? () {
                                         AddReasonSheet.showCommentSheet(
                                           addCallBack: (value) async {
@@ -156,6 +162,4 @@ class RegulationRequestScreen extends StatelessWidget {
           ),
         ],
       ),
-    );
-  }
-}
+    );}}

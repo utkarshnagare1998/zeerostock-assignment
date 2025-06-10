@@ -14,6 +14,7 @@ import '../../../utils/widgets/buttons/primary_elevated_button.dart';
 import '../../../utils/widgets/custom_drawer_widget.dart';
 import '../../../utils/widgets/footer_widget.dart';
 import '../../../utils/widgets/user_header_widget.dart';
+import '../../../features/bottom_nav_bar/bottom_nav_bar_controller.dart'; // Add this import
 import '../controller/certificate_controller.dart';
 import '../widget/bottomsheet_widget.dart';
 
@@ -25,13 +26,15 @@ class CertificateScreen extends StatelessWidget with BackNavigationHandler{
     final GlobalKey<ScaffoldState> scaffoldKey = GlobalKey<ScaffoldState>();
     final CertificatesController controller =
         Get.find<CertificatesController>();
+    final BottomNavBarController bottomNavController = Get.find<BottomNavBarController>();
+    
     WidgetsBinding.instance.addPostFrameCallback((_) {
       controller.getAllCertificates();
     });
     return PopScope(
       canPop: false, // Prevent default pop behavior
       onPopInvoked: (bool didPop) async {
-        print("=== LEAVE SCREEN: PopScope onPopInvoked triggered, didPop: $didPop ===");
+        print("=== CERTIFICATE SCREEN: PopScope onPopInvoked triggered, didPop: $didPop ===");
         
         if (didPop) {
           return; // Already popped, don't do anything
@@ -39,7 +42,7 @@ class CertificateScreen extends StatelessWidget with BackNavigationHandler{
         
         // Handle the back navigation
         bool shouldExit = await handleBackPress(context);
-        print("=== LEAVE SCREEN: handleBackPress returned: $shouldExit ===");
+        print("=== CERTIFICATE SCREEN: handleBackPress returned: $shouldExit ===");
         
         if (shouldExit && context.mounted) {
           // If we should exit, pop the current route
@@ -233,7 +236,9 @@ class CertificateScreen extends StatelessWidget with BackNavigationHandler{
                                                 ),
                                               ),
                                             12.height,
-                                            if (certificate.status == "approved")
+                                            // Download button with permission check
+                                            if (certificate.status == "approved" &&
+                                                bottomNavController.hasPermissionAction('C', 'Download Certificate'))
                                               Row(
                                                 mainAxisAlignment:
                                                     MainAxisAlignment
@@ -259,6 +264,31 @@ class CertificateScreen extends StatelessWidget with BackNavigationHandler{
                                                         fontSize: 16,
                                                         color: AppColors
                                                             .parentBgColor,
+                                                      ),
+                                                    ),
+                                                  ),
+                                                ],
+                                              )
+                                            else if (certificate.status == "approved")
+                                              // Show disabled download button if no permission
+                                              Row(
+                                                mainAxisAlignment:
+                                                    MainAxisAlignment
+                                                        .spaceBetween,
+                                                children: [
+                                                  TextButton.icon(
+                                                    onPressed: null, 
+                                                    icon: const Icon(
+                                                        Icons.download,
+                                                        color: AppColors.textGreyColor,
+                                                        size: 18),
+                                                    label: Text(
+                                                      'Download',
+                                                      style: AppTextStyle
+                                                          .smallNormalText
+                                                          .copyWith(
+                                                        fontSize: 16,
+                                                        color: AppColors.textGreyColor,
                                                       ),
                                                     ),
                                                   ),
@@ -301,20 +331,29 @@ class CertificateScreen extends StatelessWidget with BackNavigationHandler{
                       GetBuilder<CertificatesController>(
                         id: controller.requestButtonKey,
                         builder: (_) {
-                          return PrimaryElevatedButton(
-                            label: "Request",
-                            onPressed: () => {
-                              CommonBottomSheet.show(
-                                body: const BottomsheetWidget(),
-                                constraints: BoxConstraints(
-                                    maxWidth: MediaQuery.of(context).size.width,
-                                    maxHeight:
-                                        MediaQuery.of(context).size.height),
-                              ),
-                            },
-                            buttonColor: AppColors.backgroundColor,
-                            borderRadius: 10,
-                          );
+                          if (bottomNavController.hasPermissionAction('C', 'Request Certificate')) {
+                            return PrimaryElevatedButton(
+                              label: "Request",
+                              onPressed: () => {
+                                CommonBottomSheet.show(
+                                  body: const BottomsheetWidget(),
+                                  constraints: BoxConstraints(
+                                      maxWidth: MediaQuery.of(context).size.width,
+                                      maxHeight:
+                                          MediaQuery.of(context).size.height),
+                                ),
+                              },
+                              buttonColor: AppColors.backgroundColor,
+                              borderRadius: 10,
+                            );
+                          } else {
+                            return PrimaryElevatedButton(
+                              label: "Request",
+                              onPressed: null, 
+                              buttonColor: AppColors.textGreyColor,
+                              borderRadius: 10,
+                            );
+                          }
                         },
                       ),
                     ],

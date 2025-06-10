@@ -9,6 +9,7 @@ import '../../../../utils/themes/app_text_style.dart';
 import '../../../../utils/widgets/backgourn_image_widget.dart';
 import '../../../../utils/widgets/data_not_found/data_not_found_button_widget.dart';
 import '../../../../utils/widgets/hc_normal_appbar_widget.dart';
+import '../../../../features/bottom_nav_bar/bottom_nav_bar_controller.dart';
 import '../../../leave_request/widget/comment_bottom_sheet_widget.dart';
 import '../../../shimmer/leave_request_shimmer_lodder.dart';
 import '../controller/gatepass_request_controller.dart';
@@ -22,6 +23,8 @@ class GatePassRequestScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final GatepassRequestController gatepassRequestController =
         Get.find<GatepassRequestController>();
+    final BottomNavBarController bottomNavController = Get.find<BottomNavBarController>();
+        
     WidgetsBinding.instance.addPostFrameCallback((_) {
       gatepassRequestController.getAllGatepassRequest();
     });
@@ -110,6 +113,14 @@ class GatePassRequestScreen extends StatelessWidget {
                     
                                   final bool showApprovalButtons =
                                       request.status?.toLowerCase() == "pending";
+                                  
+                                  // Check permissions for gatepass approval actions
+                                  // Using GRA (Gatepass Request Approvals) permission code
+                                  final bool canApprove = bottomNavController.hasPermissionAction('GRA', 'create') ||
+                                                         bottomNavController.hasPermissionAction('GRA', 'read');
+                                  
+                                  final bool canReject = bottomNavController.hasPermissionAction('GRA', 'create') ||
+                                                        bottomNavController.hasPermissionAction('GRA', 'read');
                     
                                   return GatepassRequestContainerWidget(
                                     firstname: request.gatepassUser?.firstName ?? "Unknown User",
@@ -120,22 +131,25 @@ class GatePassRequestScreen extends StatelessWidget {
                                     returnDate: returnDate,
                                     returnedDate: returnedDate,
                                     fineAmount: request.fineAmount ?? 0,
-                                    showApprovalButtons: showApprovalButtons,
+                                    showApprovalButtons: showApprovalButtons && (canApprove || canReject),
                                     isApproved: isApproved,
                                     isRejected: isRejected,
-                                    onApprove: () =>
-                                        controller.approveGatepass(request.gatepassId, "approved"),
-                                    onReject: () {
-                                      AddReasonSheet.showCommentSheet(
-                                        addCallBack: (value) async {
-                                          if (value != null && value.isNotEmpty) {
-                                            controller.approveGatepass(
-                                                request.gatepassId, "rejected",
-                                                reason: value);
+                                    onApprove: canApprove 
+                                        ? () => controller.approveGatepass(request.gatepassId, "approved")
+                                        : () {}, // Empty function if no permission
+                                    onReject: canReject 
+                                        ? () {
+                                            AddReasonSheet.showCommentSheet(
+                                              addCallBack: (value) async {
+                                                if (value != null && value.isNotEmpty) {
+                                                  controller.approveGatepass(
+                                                      request.gatepassId, "rejected",
+                                                      reason: value);
+                                                }
+                                              },
+                                            );
                                           }
-                                        },
-                                      );
-                                    },
+                                        : () {}, // Empty function if no permission
                                   );
                                 },
                               ),
