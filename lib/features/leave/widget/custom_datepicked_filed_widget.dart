@@ -40,7 +40,7 @@ class DatePickerField extends StatelessWidget {
                 children: [
                   Text(
                     date != null
-                        ? DateFormat('MMM dd, yyyy').format(date)
+                        ? DateFormat('dd/MM/yyyy').format(date)
                         : hint,
                     style: date == null
                         ? AppTextStyle.hintStyle.copyWith(

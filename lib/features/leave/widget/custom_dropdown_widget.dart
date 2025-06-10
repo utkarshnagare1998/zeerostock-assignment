@@ -59,50 +59,61 @@ class _CustomDropdownState extends State<CustomDropdown> {
   OverlayEntry _buildOverlayEntry() {
     final RenderBox renderBox = context.findRenderObject() as RenderBox;
     final size = renderBox.size;
-
+    final offset = renderBox.localToGlobal(Offset.zero);
+ 
     return OverlayEntry(
-      builder: (context) => Positioned(
-        width: size.width,
-        child: CompositedTransformFollower(
-          link: _layerLink,
-          showWhenUnlinked: false,
-          offset: Offset(0.0, size.height),
-          child: Material(
-            elevation: 4.0,
-            color: Colors.transparent,
-            child: Container(
-              constraints: BoxConstraints(
-                maxHeight: 200,
-              ),
-              child: ListView(
-                padding: EdgeInsets.zero,
-                shrinkWrap: true,
-                children: widget.items.map<Widget>((String item) {
-                  return InkWell(
-                    onTap: () {
-                      widget.onChanged(item);
-                      _toggleDropdown();
-                    },
-                    child: Container(
-                      padding: const EdgeInsets.all(15),
-                      width: double.infinity,
-                      decoration: const BoxDecoration(
-                        color: AppColors.buttonBackgroundColor,
-                      ),
-                      child: Text(
-                        item,
-                        style: AppTextStyle.hintStyle.copyWith(
-                          color: AppColors.whiteColor,
-                          fontWeight: FontWeight.bold,
-                          fontSize: 18,
-                        ),
-                      ),
+      builder: (context) => GestureDetector(
+        behavior: HitTestBehavior.translucent,
+        onTap: () {
+          if (_isOpen) _toggleDropdown();
+        },
+        child: Stack(
+          children: [
+            Positioned(
+              left: offset.dx,
+              top: offset.dy + size.height,
+              width: size.width,
+              child: CompositedTransformFollower(
+                link: _layerLink,
+                showWhenUnlinked: false,
+                offset: Offset(0.0, 0),
+                child: Material(
+                  elevation: 4.0,
+                  color: Colors.transparent,
+                  child: Container(
+                    constraints: const BoxConstraints(maxHeight: 200),
+                    decoration: const BoxDecoration(
+                      color: AppColors.buttonBackgroundColor,
                     ),
-                  );
-                }).toList(),
+                    child: ListView(
+                      padding: EdgeInsets.zero,
+                      shrinkWrap: true,
+                      children: widget.items.map<Widget>((String item) {
+                        return InkWell(
+                          onTap: () {
+                            widget.onChanged(item);
+                            _toggleDropdown();
+                          },
+                          child: Container(
+                            padding: const EdgeInsets.all(15),
+                            width: double.infinity,
+                            child: Text(
+                              item,
+                              style: AppTextStyle.hintStyle.copyWith(
+                                color: AppColors.whiteColor,
+                                fontWeight: FontWeight.bold,
+                                fontSize: 18,
+                              ),
+                            ),
+                          ),
+                        );
+                      }).toList(),
+                    ),
+                  ),
+                ),
               ),
             ),
-          ),
+          ],
         ),
       ),
     );
