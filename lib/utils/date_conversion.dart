@@ -31,10 +31,10 @@ class DateTimeConversion {
 static String formatDateStringProfile(String? dateStr) {
   if (dateStr == null || dateStr.isEmpty) return 'N/A';
   try {
-    final date = DateTime.parse(dateStr).toLocal(); // optional: convert to local timezone
+    final date = DateTime.parse(dateStr).toLocal();
     return DateFormat(_defaultDateFormat).format(date);
   } catch (_) {
-    return 'Invalid Date';
+    return '--';
   }
 }
 
