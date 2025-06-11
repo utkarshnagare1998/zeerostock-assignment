@@ -87,15 +87,15 @@ class RegulationRequestScreen extends StatelessWidget {
                             final request = requests[index];
                             final date = request.date != null
                                 ? DateFormat('dd/MM/yyyy').format(request.date!)
-                                : "N/A";
+                                : "--";
 
                             final inTime = request.inTime != null
                                 ? DateFormat('HH:mm').format(request.inTime!)
-                                : "N/A";
+                                : "--";
 
                             final outTime = request.outTime != null
                                 ? DateFormat('HH:mm').format(request.outTime!)
-                                : "N/A";
+                                : "--";
 
                             final isApproved =
                                 request.status?.toLowerCase() == "approved";
