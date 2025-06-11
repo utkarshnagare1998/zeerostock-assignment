@@ -304,6 +304,11 @@ class EditProfileScreen extends StatelessWidget {
                                           builder: (controller) =>
                                               PrimaryElevatedButton(
                                             width: double.infinity,
+                                            borderColor:
+                                                controller.isSaveButtonEnable
+                                                    ? AppColors.parentBgColor
+                                                    : AppColors.textGreyColor
+                                                        .withOpacity(0.7),
                                             buttonColor: controller
                                                     .isSaveButtonEnable
                                                 ? AppColors.parentBgColor

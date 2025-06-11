@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:get/get.dart';
 import 'package:office_book_app/utils/extension/sized_box_extension.dart';
- 
+
 import '../../../utils/constants/app_colors.dart';
 import '../../../utils/constants/app_images.dart';
 import '../../../utils/constants/app_strings.dart';
@@ -48,7 +48,7 @@ class CustomAttendanceLogWidget extends StatelessWidget {
                 child: SvgPicture.asset(AppImages.coreArrowLeft)),
             10.width,
             InkWell(
-            onTap: () => dashboardController.toggleAttendanceView(),
+              onTap: () => dashboardController.toggleAttendanceView(),
               child: Text(
                 AppStrings.attendanceLogText,
                 style: AppTextStyle.mediumNormalText.copyWith(
@@ -128,22 +128,26 @@ class CustomAttendanceLogWidget extends StatelessWidget {
                   children: [
                     CustomTimeTrackerWidget(
                       title: AppStrings.lnTimeText,
-                      time: inTime,
+                      time: (inTime.isEmpty || inTime == 'N/A') ? '--' : inTime,
                     ),
                     10.width,
                     CustomTimeTrackerWidget(
                       title: AppStrings.outTimeText,
-                      time: outTime,
+                      time: (outTime.isEmpty || outTime == 'N/A')
+                          ? '--'
+                          : outTime,
                     ),
                     10.width,
                     CustomTimeTrackerWidget(
                       title: AppStrings.totalTimeText,
-                      time: totalTime,
+                     time: (totalTime.isEmpty || totalTime == 'N/A')
+                          ? '--'
+                          : totalTime,
                     ),
                     10.width,
                     CustomTimeTrackerWidget(
                       title: AppStrings.totalBreakTimeText,
-                      time: attendance?.totalBreak ?? "N/A",
+                      time: attendance?.totalBreak ?? "--",
                     ),
                   ],
                 );

@@ -90,25 +90,33 @@ class AttendanceRegularizationBottomSheet extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Text(AppStrings.applyIeaveInsteadText,
-                  
                       style: AppTextStyle.mediumHeader
                           .copyWith(color: AppColors.textGreyColor)),
-                  PrimaryElevatedButton(
-                    label: ButtonStrings.saveText,
-                    
-                    buttonColor: const Color(0xFF98BE12),
-                    onPressed: () {
-                      if (controller.reasonControllerr.text.isEmpty) {
-                        controller.errorMessage =
-                            AppStrings.pleaseenterAReasonText;
-                        controller.update([controller.errorWidgetkey]);
-                        return;
-                      }
+                  GetBuilder<AttendanceRegularizationController>(
+                    id: controller.timePickerWidgetKey,
+                    builder: (controller) => PrimaryElevatedButton(
+                      label: ButtonStrings.saveText,
+                      borderColor: controller.isSaveButtonEnable
+                          ? AppColors.parentBgColor
+                          : AppColors.textGreyColor.withOpacity(0.7),
+                      buttonColor: const Color(0xFF98BE12),
+                      onPressed: controller.isSaveButtonEnable
+                          ? () {
+                              if (controller.reasonControllerr.text.isEmpty) {
+                                controller.errorMessage =
+                                    AppStrings.pleaseenterAReasonText;
+                                controller.update([controller.errorWidgetkey]);
+                                return;
+                              }                                       
 
-                      if (controller.validate()) {
-                            controller.regularizationRequest(DateTimeConversion.formatHeaderDate(calencontroller.selectedDate));
-                      }
-                    },
+                              if (controller.validate()) {
+                                controller.regularizationRequest(
+                                    DateTimeConversion.formatHeaderDate(
+                                        calencontroller.selectedDate));
+                              }
+                            }
+                          : null,
+                    ),
                   ),
                 ],
               ),

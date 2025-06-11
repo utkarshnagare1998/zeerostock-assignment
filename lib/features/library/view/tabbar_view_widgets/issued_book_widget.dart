@@ -75,7 +75,6 @@ class IssuedBooksTabWidget extends StatelessWidget {
                   _showIssuedBookDetailsDialog(context, allotment);
                 },
                 onPayFine: () async {
-                  
                   // if (!Get.isRegistered<FeesRepo>()) {
                   //   Get.put(FeesRepo());
                   // }
@@ -108,20 +107,31 @@ class IssuedBooksTabWidget extends StatelessWidget {
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        title: Text(allotment.books?.bookName ?? 'Issued Book Details'),
+        backgroundColor: AppColors.cardBackgroundColor,
+        title: Text(
+          allotment.books?.bookName ?? 'Issued Book Details',
+          style: AppTextStyle.largeHeader
+              .copyWith(color: AppColors.white, fontSize: 25),
+        ),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('ISBN: ${allotment.books?.isbn ?? 'N/A'}'),
+            Text('ISBN: ${allotment.books?.isbn ?? 'N/A'}',style: AppTextStyle.mediumNormalText
+              .copyWith(color: AppColors.white,),),
             Text(
-                'User: ${allotment.user?.firstName ?? ''} ${allotment.user?.lastName ?? ''}'),
-            Text('Issued Date: ${_formatDate(allotment.issuedDate)}'),
-            Text('Return Date: ${_formatDate(allotment.returnDate)}'),
+                'User: ${allotment.user?.firstName ?? ''} ${allotment.user?.lastName ?? ''}',style: AppTextStyle.mediumNormalText
+              .copyWith(color: AppColors.white, ),),
+            Text('Issued Date: ${_formatDate(allotment.issuedDate)}',style: AppTextStyle.mediumNormalText
+              .copyWith(color: AppColors.white,),),
+            Text('Return Date: ${_formatDate(allotment.returnDate)}',style: AppTextStyle.mediumNormalText
+              .copyWith(color: AppColors.white, ),),
             if (allotment.returnedDate != null)
-              Text('Returned Date: ${_formatDate(allotment.returnedDate)}'),
+              Text('Returned Date: ${_formatDate(allotment.returnedDate)}',style: AppTextStyle.mediumNormalText
+              .copyWith(color: AppColors.white,),),
             Text(
-              'Status: ${allotment.isReturned == true ? 'Returned' : 'Issued'}',
+              'Status: ${allotment.isReturned == true ? 'Returned' : 'Issued'}',style: AppTextStyle.mediumNormalText
+              .copyWith(color: AppColors.white, ),
             ),
             if ((allotment.fineAmount ?? 0) > 0)
               Text(

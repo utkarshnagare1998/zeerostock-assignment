@@ -57,7 +57,7 @@ class MultipleSelectLeaveUserWidget extends StatelessWidget {
               // Add button theme for OK button styling and icon theme for dropdown icon
               elevatedButtonTheme: ElevatedButtonThemeData(
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.parentBgColor, 
+                  backgroundColor: AppColors.parentBgColor,
                   foregroundColor: AppColors.white, // White text for OK button
                   textStyle: AppTextStyle.mediumNormalText.copyWith(
                     fontWeight: FontWeight.bold,
@@ -70,6 +70,7 @@ class MultipleSelectLeaveUserWidget extends StatelessWidget {
               ),
             ),
             child: DropdownSearch<String>.multiSelection(
+              suffixProps: DropdownSuffixProps(dropdownButtonProps: DropdownButtonProps(color: AppColors.white)),
               items: (filter, loadProps) => items,
               selectedItems: controller.getSelectedItems(id),
               onChanged: (List<String> selected) {
@@ -82,6 +83,7 @@ class MultipleSelectLeaveUserWidget extends StatelessWidget {
                   controller.clearError(id);
                 }
               },
+              
               popupProps: PopupPropsMultiSelection.menu(
                 showSearchBox: true,
                 searchFieldProps: TextFieldProps(
@@ -124,7 +126,7 @@ class MultipleSelectLeaveUserWidget extends StatelessWidget {
                 },
                 // Add empty builder for "no data found" text styling
                 emptyBuilder: (context, searchEntry) {
-                  return  Center(
+                  return Center(
                     child: Padding(
                       padding: EdgeInsets.all(16.0),
                       child: Text(
@@ -139,24 +141,14 @@ class MultipleSelectLeaveUserWidget extends StatelessWidget {
                 },
               ),
               dropdownBuilder: (context, selectedItems) {
-                if (selectedItems.isEmpty) {
-                  return Text(
-                    hint,
-                    style: AppTextStyle.mediumNormalText.copyWith(
-                      color: AppColors.textGreyColor,
-                      fontSize: 15,
-                      fontWeight: FontWeight.w400,
-                    ),
-                  );
-                }
-
                 String displayText = selectedItems.join(', ');
                 return Text(
                   displayText,
                   style: AppTextStyle.mediumNormalText.copyWith(
-                      color: AppColors.white,
-                      fontSize: 18,
-                      fontWeight: FontWeight.bold),
+                    color: AppColors.white,
+                    fontSize: 18,
+                    fontWeight: FontWeight.bold,
+                  ),
                 );
               },
               decoratorProps: DropDownDecoratorProps(
@@ -180,6 +172,7 @@ class MultipleSelectLeaveUserWidget extends StatelessWidget {
                   // ),
                 ),
               ),
+              
             ),
           ),
         ),
@@ -198,7 +191,7 @@ class MultipleSelectLeaveUserWidget extends StatelessWidget {
                     padding: const EdgeInsets.only(top: 8.0),
                     child: Text(errorText,
                         style: AppTextStyle.mediumNormalText.copyWith(
-                          color: AppColors.redColorDark,
+                          color: AppColors.redColor,
                         )),
                   )
                 : const SizedBox.shrink();
