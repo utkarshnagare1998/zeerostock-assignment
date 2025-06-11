@@ -2,6 +2,7 @@ import 'package:dropdown_search/dropdown_search.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:office_book_app/utils/constants/app_colors.dart';
+import 'package:office_book_app/utils/constants/app_images.dart';
 import 'package:office_book_app/utils/themes/app_text_style.dart';
 
 import '../controller/leave_controller.dart';
@@ -26,6 +27,7 @@ class MultipleSelectLeaveUserWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final TextEditingController searchController = TextEditingController();
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -70,7 +72,9 @@ class MultipleSelectLeaveUserWidget extends StatelessWidget {
               ),
             ),
             child: DropdownSearch<String>.multiSelection(
-              suffixProps: DropdownSuffixProps(dropdownButtonProps: DropdownButtonProps(color: AppColors.white)),
+              suffixProps: DropdownSuffixProps(
+                  dropdownButtonProps:
+                      DropdownButtonProps(color: AppColors.white)),
               items: (filter, loadProps) => items,
               selectedItems: controller.getSelectedItems(id),
               onChanged: (List<String> selected) {
@@ -83,10 +87,10 @@ class MultipleSelectLeaveUserWidget extends StatelessWidget {
                   controller.clearError(id);
                 }
               },
-              
               popupProps: PopupPropsMultiSelection.menu(
                 showSearchBox: true,
                 searchFieldProps: TextFieldProps(
+                  controller: searchController,
                   style: AppTextStyle.mediumNormalText.copyWith(
                     color: AppColors.white,
                     fontWeight: FontWeight.w400,
@@ -96,6 +100,15 @@ class MultipleSelectLeaveUserWidget extends StatelessWidget {
                   decoration: InputDecoration(
                     hintText: "Search Here",
                     hintStyle: AppTextStyle.hintStyle,
+                    suffixIcon: IconButton(
+                      onPressed: () {
+                        searchController.clear();
+                      },
+                      icon: Icon(
+                        Icons.clear,
+                        color: AppColors.white,
+                      ),
+                    ),
                     enabledBorder: const UnderlineInputBorder(
                       borderSide: BorderSide(
                         color: AppColors.textGreyColor,
@@ -172,7 +185,6 @@ class MultipleSelectLeaveUserWidget extends StatelessWidget {
                   // ),
                 ),
               ),
-              
             ),
           ),
         ),

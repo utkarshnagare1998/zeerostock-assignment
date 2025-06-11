@@ -107,12 +107,24 @@ class ApplyLeaveWidget extends StatelessWidget {
                         Row(
                           mainAxisAlignment: MainAxisAlignment.end,
                           children: [
-                            PrimaryElevatedButton(
-                              label: "Apply",
-                              onPressed: controller.submitApplication,
-                              buttonColor: AppColors.parentBgColor,
-                              showIcon: true,
-                              iconPath: AppImages.coreArrowRight,
+                            GetBuilder<LeaveController>(
+                              id: LeaveController.leaveRequestWidgetKey,
+                              builder: (controller) => PrimaryElevatedButton(
+                                borderColor: controller.enableApplyButton
+                                    ? AppColors.parentBgColor
+                                    : AppColors.textGreyColor.withOpacity(0.7),
+                                label: "Apply",
+                                //onPressed: controller.submitApplication,
+                                onPressed: controller.enableApplyButton
+                                    ? controller.submitApplication
+                                    : null,
+                                //buttonColor: AppColors.parentBgColor,
+                                buttonColor: controller.enableApplyButton
+                                    ? AppColors.parentBgColor
+                                    : AppColors.textGreyColor,
+                                showIcon: true,
+                                iconPath: AppImages.coreArrowRight,
+                              ),
                             ),
                           ],
                         ),

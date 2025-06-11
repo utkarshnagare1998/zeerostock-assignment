@@ -33,6 +33,7 @@ class LeaveController extends GetxController {
 
   bool isLoading = true;
   bool isLoaddingCount = true;
+  bool enableApplyButton = false;
 
   @override
   void onInit() {
@@ -40,6 +41,12 @@ class LeaveController extends GetxController {
     getAllLeaveRequest();
     getAllManagerResponse();
     getAllLeaveCount();
+    reasonController.addListener(
+      () {
+        reason = reasonController.text.trim();
+        applyButton();
+      },
+    );
     super.onInit();
     Timer(const Duration(seconds: 1), () {
       isLoading = false;
@@ -47,11 +54,23 @@ class LeaveController extends GetxController {
     });
   }
 
+  void applyButton() {
+    bool isEnable = leaveTypes.isNotEmpty &&
+        reason.isNotEmpty &&
+        startDate != null &&
+        endDate != null &&
+        selectedManagers.isNotEmpty;
+    enableApplyButton = isEnable;
+    update([leaveDataWidgetKey, leaveRequestWidgetKey]);
+  }
+
   Future<void> refreshData() async {
     getAllLeaveData();
     getAllLeaveRequest();
     getAllManagerResponse();
     getAllLeaveCount();
+    applyButton();
+
     super.onInit();
     Timer(const Duration(seconds: 1), () {
       isLoading = false;
@@ -224,18 +243,21 @@ class LeaveController extends GetxController {
     }
 
     validateLeaveType();
+
     update(['leaveType']);
   }
 
   void setReason(String value) {
     reason = value;
     validateReason();
+    applyButton();
     update(['reason']);
   }
 
   void setStartDate(DateTime? date) {
     startDate = date;
     validateStartDate();
+
     if (endDate != null) validateEndDate();
     update(['startDate', 'endDate']);
   }
@@ -293,6 +315,7 @@ class LeaveController extends GetxController {
     }
 
     validateMultipleManagers();
+    applyButton();
     update([managerDropdownKey]);
   }
 
