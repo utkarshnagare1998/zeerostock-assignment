@@ -150,6 +150,8 @@ class EditProfileScreen extends StatelessWidget {
                                   CustomTextField(
                                     hintText: 'First Name',
                                     controller: controller.firstNameController,
+                                    onChanged: (value) =>
+                                        controller.validProfile(),
                                     validator: (value) {
                                       if (value == null || value.isEmpty) {
                                         return ValidatorErrorMsg.nameRequired;
@@ -168,6 +170,8 @@ class EditProfileScreen extends StatelessWidget {
                                   CustomTextField(
                                     hintText: 'Last Name',
                                     controller: controller.lastNameController,
+                                    onChanged: (value) =>
+                                        controller.validProfile(),
                                     validator: (value) {
                                       if (value == null || value.isEmpty) {
                                         return ValidatorErrorMsg
@@ -187,6 +191,8 @@ class EditProfileScreen extends StatelessWidget {
                                   CustomTextField(
                                     hintText: 'Phone Number',
                                     controller: controller.phoneController,
+                                    onChanged: (value) =>
+                                        controller.validProfile(),
                                     keyboardType: TextInputType.phone,
                                     inputFormatters: [
                                       LengthLimitingTextInputFormatter(10),
@@ -205,8 +211,9 @@ class EditProfileScreen extends StatelessWidget {
                                   CustomTextField(
                                     hintText: 'Email',
                                     controller: controller.emailController,
+                                    onChanged: (value) =>
+                                        controller.validProfile(),
                                     keyboardType: TextInputType.emailAddress,
-                                    
                                     validator: (value) {
                                       if (value == null || value.isEmpty) {
                                         return ValidatorErrorMsg.emailRequired;
@@ -280,6 +287,8 @@ class EditProfileScreen extends StatelessWidget {
                                       CustomTextField(
                                         hintText: 'Enter your address',
                                         maxLines: 3,
+                                        onChanged: (value) =>
+                                            controller.validProfile(),
                                         controller:
                                             controller.addressController,
                                       ),
@@ -289,28 +298,42 @@ class EditProfileScreen extends StatelessWidget {
                                   Row(
                                     children: [
                                       Expanded(
-                                        child: PrimaryElevatedButton(
-                                          width: double.infinity,
-                                          buttonColor: AppColors.parentBgColor,
-                                          onPressed: ()async {
-                                            controller.autoValidateMode =
-                                                AutovalidateMode
-                                                    .onUserInteraction;
-                                            if (controller.formKey.currentState!
-                                                .validate()) {
-                                            await  controller.updateProfileData(
-                                                uuid,
-                                                imageUploadController
-                                                    .uploadedImageUrl,
-
-                                                true,
-                                              );
-                                            } else {
-                                              ToastServices.error("Error",
-                                                  "Please fill all the fields.");
-                                            }
-                                          },
-                                          label: 'Save Changes',
+                                        child: GetBuilder<ProfileController>(
+                                          id: ProfileController
+                                              .editProfileWidgetKey,
+                                          builder: (controller) =>
+                                              PrimaryElevatedButton(
+                                            width: double.infinity,
+                                            buttonColor: controller
+                                                    .isSaveButtonEnable
+                                                ? AppColors.parentBgColor
+                                                : AppColors.bottomBarBackColor,
+                                            onPressed:
+                                                controller.isSaveButtonEnable
+                                                    ? () async {
+                                                        controller
+                                                                .autoValidateMode =
+                                                            AutovalidateMode
+                                                                .onUserInteraction;
+                                                        if (controller.formKey
+                                                            .currentState!
+                                                            .validate()) {
+                                                          await controller
+                                                              .updateProfileData(
+                                                            uuid,
+                                                            imageUploadController
+                                                                .uploadedImageUrl,
+                                                            true,
+                                                          );
+                                                        } else {
+                                                          ToastServices.error(
+                                                              "Error",
+                                                              "Please fill all the fields.");
+                                                        }
+                                                      }
+                                                    : null,
+                                            label: 'Save Changes',
+                                          ),
                                         ),
                                       ),
                                     ],
@@ -330,4 +353,3 @@ class EditProfileScreen extends StatelessWidget {
     );
   }
 }
-
