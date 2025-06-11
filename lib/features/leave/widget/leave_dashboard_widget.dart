@@ -11,6 +11,7 @@ import '../../../utils/themes/app_text_style.dart';
 import '../../../utils/widgets/buttons/primary_elevated_button.dart';
 import '../../../utils/widgets/data_not_found/data_not_found_button_widget.dart';
 import '../controller/leave_controller.dart';
+import '../../../features/bottom_nav_bar/bottom_nav_bar_controller.dart'; // Add this import
 import 'custom_leave_balance_card_widget.dart';
 import 'custom_leave_history_card_widget.dart';
 
@@ -19,6 +20,9 @@ class LeaveDashboardWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Get the controller for permission checking
+    final BottomNavBarController bottomNavController = Get.find<BottomNavBarController>();
+    
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -97,14 +101,25 @@ class LeaveDashboardWidget extends StatelessWidget {
                 fontWeight: FontWeight.bold,
               ),
             ),
-            PrimaryElevatedButton(
-              label: ButtonStrings.applyLeaveText,
-              onPressed: () =>
-                  GoRouter.of(context).push(AppRouter.leaveApplyScreen),
-              buttonColor: AppColors.parentBgColor,
-              showIcon: true,
-              iconPath: AppImages.coreArrowRight,
-            ),
+            // Apply Leave Button with Permission Check
+            if (bottomNavController.hasPermissionAction('LM', 'Apply Leave'))
+              PrimaryElevatedButton(
+                label: ButtonStrings.applyLeaveText,
+                onPressed: () =>
+                    GoRouter.of(context).push(AppRouter.leaveApplyScreen),
+                buttonColor: AppColors.parentBgColor,
+                showIcon: true,
+                iconPath: AppImages.coreArrowRight,
+              )
+            else
+              // Show disabled button or nothing if no permission
+              PrimaryElevatedButton(
+                label: ButtonStrings.applyLeaveText,
+                onPressed: null, // Disabled
+                buttonColor: AppColors.textGreyColor,
+                showIcon: true,
+                iconPath: AppImages.coreArrowRight,
+              ),
           ],
         ),
         const SizedBox(height: 10),

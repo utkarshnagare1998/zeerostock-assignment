@@ -2,12 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:intl/intl.dart';
 import 'package:office_book_app/features/bottom_nav_bar/bottom_nav_bar_controller.dart';
-import 'package:office_book_app/features/visitor/controller/image_upload_controller.dart';
 import 'package:office_book_app/utils/date_conversion.dart';
-
 import '../../../utils/constants/app_colors.dart';
 import '../../../utils/constants/app_images.dart';
-import '../../../utils/date_conversion.dart';
 import '../../../utils/logger_service.dart';
 import '../../../utils/widgets/backgourn_image_widget.dart';
 import '../../../utils/widgets/custom_drawer_widget.dart';
@@ -96,18 +93,18 @@ class DashboardScreen extends StatelessWidget with BackNavigationHandler {
             ),
             Padding(
               padding: const EdgeInsets.all(20),
-              child: GetBuilder<ImageUploadController>(
-                  id: 'profileImage',
-                  builder: (controller) {
-                    return Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        UserHeaderWidget(
-                          scaffoldKey: scaffoldKey,
-                        ),
-                      ],
-                    );
-                  }),
+              child: Builder(
+                builder: (context) {
+                  return Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      UserHeaderWidget(
+                        scaffoldKey: scaffoldKey,
+                      ),
+                    ],
+                  );
+                }
+              ),
             ),
           ],
         ),

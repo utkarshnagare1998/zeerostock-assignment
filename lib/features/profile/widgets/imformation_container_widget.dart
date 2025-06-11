@@ -7,7 +7,9 @@ import '../../../utils/constants/local_storage_key_strings.dart';
 import '../../../utils/navigation/route_manager.dart';
 import '../../../utils/themes/app_text_style.dart';
 import 'package:go_router/go_router.dart';
- 
+
+import '../controller/profile_controller.dart';
+
 class InformationContainerWidget extends StatelessWidget {
   final String statusLabel;
   final String phonenumbervalue;
@@ -18,6 +20,10 @@ class InformationContainerWidget extends StatelessWidget {
   final String empIdvalue;
   final String managervalue;
   final String joiningDatevalue;
+
+  final String name;
+  final String relationship;
+  final String phoneNo;
 
   const InformationContainerWidget({
     super.key,
@@ -30,30 +36,120 @@ class InformationContainerWidget extends StatelessWidget {
     required this.joiningDatevalue,
     required this.empIdvalue,
     required this.statusLabel,
+    required this.name,
+    required this.relationship,
+    required this.phoneNo,
   });
 
   Widget _buildInfoRow(String label, String value, {double? maxWidth}) {
-    return Container(
-      width: maxWidth,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            label,
-            style: AppTextStyle.veryLargeHeader
-                .copyWith(color: AppColors.textGreyColor, fontSize: 13),
-            overflow: TextOverflow.ellipsis,
-            maxLines: 1,
+    final controller = Get.find<ProfileController>();
+
+    return GetBuilder<ProfileController>(
+      id: controller.topTooltip,
+      builder: (_) {
+        return GestureDetector(
+          behavior: HitTestBehavior.translucent,
+          onTap: () {
+            if (controller.activeTooltipValue != null) {
+              controller.hideTooltip();
+            }
+          },
+          child: Container(
+            width: maxWidth,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  label,
+                  style: AppTextStyle.veryLargeHeader
+                      .copyWith(color: AppColors.textGreyColor, fontSize: 13),
+                  overflow: TextOverflow.ellipsis,
+                  maxLines: 1,
+                ),
+                LayoutBuilder(builder: (context, constraints) {
+                  final textPainter = TextPainter(
+                    text: TextSpan(
+                      text: value,
+                      style: AppTextStyle.veryLargeHeader.copyWith(
+                        color: AppColors.white,
+                        fontSize: 14,
+                      ),
+                    ),
+                    maxLines: 1,
+                    textDirection: TextDirection.ltr,
+                  );
+
+                  textPainter.layout(maxWidth: constraints.maxWidth);
+
+                  final isOverflowing = textPainter.didExceedMaxLines;
+
+                  return Stack(
+                    clipBehavior: Clip.none,
+                    children: [
+                      GestureDetector(
+                        behavior: HitTestBehavior.translucent,
+                        onTap: () {
+                          if (isOverflowing) {
+                            controller.toggleTooltip(value);
+                          }
+                        },
+                        child: Container(
+                          width: maxWidth,
+                          alignment: Alignment.centerLeft,
+                          child: Text(
+                            value,
+                            style: AppTextStyle.veryLargeHeader.copyWith(
+                              color: AppColors.white,
+                              fontSize: 14,
+                            ),
+                            overflow: isOverflowing
+                                ? TextOverflow.ellipsis
+                                : TextOverflow.visible,
+                            maxLines: 1,
+                            softWrap: false,
+                          ),
+                        ),
+                      ),
+                      if (isOverflowing &&
+                          controller.activeTooltipValue == value)
+                        Positioned(
+                          top: 21,
+                          left: 0,
+                          child: ConstrainedBox(
+                            constraints: BoxConstraints(
+                              maxWidth: maxWidth ??
+                                  MediaQuery.of(Get.context!).size.width * 0.8,
+                            ),
+                            child: Material(
+                              color: AppColors.textGreyColor.withOpacity(0.7),
+                              child: Container(
+                                padding: const EdgeInsets.symmetric(
+                                    horizontal: 7, vertical: 7),
+                                decoration: BoxDecoration(
+                                  color: AppColors.backgroundColor,
+                                ),
+                                child: Text(
+                                  value,
+                                  style: AppTextStyle.veryLargeHeader.copyWith(
+                                    color: AppColors.white,
+                                    fontSize: 13,
+                                  ),
+                                  softWrap: true,
+                                  maxLines: 10,
+                                  overflow: TextOverflow.visible,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                    ],
+                  );
+                }),
+              ],
+            ),
           ),
-          Text(
-            value,
-            style: AppTextStyle.veryLargeHeader
-                .copyWith(color: AppColors.white, fontSize: 14),
-            overflow: TextOverflow.ellipsis,
-            maxLines: 2,
-          ),
-        ],
-      ),
+        );
+      },
     );
   }
 
@@ -105,12 +201,13 @@ class InformationContainerWidget extends StatelessWidget {
               LayoutBuilder(
                 builder: (context, constraints) {
                   double availableWidth = constraints.maxWidth;
-                  double itemWidth = (availableWidth - 20) / 2; 
-                  
+                  double itemWidth = (availableWidth - 20) / 2;
+
                   return Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      _buildInfoRow("Phone No", phonenumbervalue, maxWidth: itemWidth),
+                      _buildInfoRow("Phone No", phonenumbervalue,
+                          maxWidth: itemWidth),
                       _buildInfoRow("Email", emailvalue, maxWidth: itemWidth),
                     ],
                   );
@@ -145,8 +242,8 @@ class InformationContainerWidget extends StatelessWidget {
               LayoutBuilder(
                 builder: (context, constraints) {
                   double availableWidth = constraints.maxWidth;
-                  double itemWidth = (availableWidth - 40) / 3; 
-                  
+                  double itemWidth = (availableWidth - 40) / 3;
+
                   return Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -154,15 +251,18 @@ class InformationContainerWidget extends StatelessWidget {
                       Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          _buildInfoRow("Employee ID", empIdvalue, maxWidth: itemWidth),
+                          _buildInfoRow("Employee ID", empIdvalue,
+                              maxWidth: itemWidth),
                           10.height,
-                          _buildInfoRow("Manager", managervalue, maxWidth: itemWidth),
+                          _buildInfoRow("Manager", managervalue,
+                              maxWidth: itemWidth),
                         ],
                       ),
                       Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          _buildInfoRow("Joining Date", joiningDatevalue, maxWidth: itemWidth),
+                          _buildInfoRow("Joining Date", joiningDatevalue,
+                              maxWidth: itemWidth),
                           10.height,
                           _buildInfoRow("Dept", deptvalue, maxWidth: itemWidth),
                         ],
@@ -171,7 +271,45 @@ class InformationContainerWidget extends StatelessWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           50.height,
-                          _buildInfoRow("Location", locationvalue, maxWidth: itemWidth),
+                          _buildInfoRow("Location", locationvalue,
+                              maxWidth: itemWidth),
+                        ],
+                      ),
+                    ],
+                  );
+                },
+              ),
+            ],
+          ),
+        ),
+        15.height,
+        _buildContainer(
+          title: "USER EMERGENCY",
+          child: Column(
+            children: [
+              LayoutBuilder(
+                builder: (context, constraints) {
+                  double availableWidth = constraints.maxWidth;
+                  double itemWidth = (availableWidth - 40) / 3;
+
+                  return Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          _buildInfoRow("Name", name, maxWidth: itemWidth),
+                          10.height,
+                          _buildInfoRow("Relationship", relationship,
+                              maxWidth: itemWidth),
+                        ],
+                      ),
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          _buildInfoRow("Phone No.", phoneNo,
+                              maxWidth: itemWidth),
                         ],
                       ),
                     ],
@@ -182,10 +320,11 @@ class InformationContainerWidget extends StatelessWidget {
           ),
         ),
         10.height,
-        _buildMenuItem("Banking Information", () {}),
         _buildMenuItem("Preferences", () {}),
+        5.height,
         _buildMenuItem("Delete User Permanently", () {
-          LocalStorageKeyStrings.appNavKey.currentContext?.push(AppRouter.accountDeleteScreen);
+          LocalStorageKeyStrings.appNavKey.currentContext
+              ?.push(AppRouter.accountDeleteScreen);
           // Navigator.push(
           //   context,
           //   MaterialPageRoute(
@@ -193,6 +332,7 @@ class InformationContainerWidget extends StatelessWidget {
           //   ),
           // );
         }),
+        5.height,
         _buildMenuItem("Log Out", () async {
           _exitAppDialog(context);
         }),

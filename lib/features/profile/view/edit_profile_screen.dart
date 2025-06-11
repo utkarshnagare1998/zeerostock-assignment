@@ -1,10 +1,14 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:get/get.dart';
+import 'package:office_book_app/utils/constants/regex_strings.dart';
+import 'package:office_book_app/utils/constants/validator_error_msg.dart';
 import 'package:office_book_app/utils/extension/sized_box_extension.dart';
 import 'package:office_book_app/utils/widgets/buttons/primary_elevated_button.dart';
 import '../../../utils/constants/app_colors.dart';
 import '../../../utils/constants/app_images.dart';
 import '../../../utils/constants/app_strings.dart';
+import '../../../utils/networks/toast_services/toast_services.dart';
 import '../../../utils/themes/app_text_style.dart';
 import '../../../utils/widgets/backgourn_image_widget.dart';
 import '../../../utils/widgets/custom_text_fieldform_widget/custom_text_fieldform_widget.dart';
@@ -20,7 +24,8 @@ class EditProfileScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final ImageUploadController imageUploadController =
         Get.put(ImageUploadController());
-        final ProfileController profileController=Get.find();
+    final ProfileController profileController = Get.find();
+
     return GetBuilder<ProfileController>(
       id: ProfileController.editProfileWidgetKey,
       builder: (controller) {
@@ -37,12 +42,10 @@ class EditProfileScreen extends StatelessWidget {
                     child: CircularProgressIndicator(
                     color: AppColors.parentBgColor,
                   ))
-                : SingleChildScrollView(
-                    padding: const EdgeInsets.all(20.0),
+                : Padding(
+                    padding: const EdgeInsets.all(20),
                     child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        10.height,
                         HcNormalAppbarWidget(title: AppStrings.editProfileText),
                         20.height,
                         GetBuilder<ImageUploadController>(
@@ -99,12 +102,14 @@ class EditProfileScreen extends StatelessWidget {
                                     bottom: 0,
                                     right: 0,
                                     child: InkWell(
-                                      onTap: () =>
-                                          profileController.showImagePickerDialog(context,),
+                                      onTap: () => profileController
+                                          .showImagePickerDialog(
+                                        context,
+                                      ),
                                       child: Container(
                                         padding: const EdgeInsets.all(8),
                                         // ignore: prefer_const_constructors
-                                        decoration:  BoxDecoration(
+                                        decoration: BoxDecoration(
                                           color: AppColors.backgroundColor,
                                           shape: BoxShape.circle,
                                         ),
@@ -122,96 +127,223 @@ class EditProfileScreen extends StatelessWidget {
                           },
                         ),
                         30.height,
-                        Text(
-                          'Personal Information',
-                          style: AppTextStyle.mediumHeader.copyWith(
-                              fontWeight: FontWeight.bold,
-                              color: AppColors.textGreyColor,
-                              fontSize: 20),
+                        Align(
+                          alignment: Alignment.centerLeft,
+                          child: Text(
+                            'Personal Information',
+                            style: AppTextStyle.mediumHeader.copyWith(
+                                fontWeight: FontWeight.bold,
+                                color: AppColors.textGreyColor,
+                                fontSize: 20),
+                          ),
                         ),
-                        15.height,
-                        CustomTextField(
-                          hintText: 'First Name',
-                          controller: controller.firstNameController,
-                        ),
-                        10.height,
-                        CustomTextField(
-                          hintText: 'Last Name',
-                          controller: controller.lastNameController,
-                        ),
-                        10.height,
-                        CustomTextField(
-                          hintText: 'Phone Number',
-                          controller: controller.phoneController,
-                          keyboardType: TextInputType.phone,
-                        ),
-                        10.height,
-                        CustomTextField(
-                          hintText: 'Email',
-                          controller: controller.emailController,
-                          keyboardType: TextInputType.emailAddress,
-                        ),
-                        // 30.height,
-                        // Text(
-                        //   'Official Information',
-                        //   style: AppTextStyle.mediumHeader.copyWith(
-                        //       fontWeight: FontWeight.bold,
-                        //       color: AppColors.textGreyColor,
-                        //       fontSize: 20),
-                        // ),
-                        // 15.height,
-                        // CustomTextField(
-                        //   hintText: 'Employee ID',
-                        //   controller: controller.empIdController,
-                        // ),
-                        // 10.height,
-                        // CustomTextField(
-                        //   hintText: 'Department',
-                        //   controller: controller.departmentController,
-                        // ),
-                        // 10.height,
-                        // CustomTextField(
-                        //   hintText: 'Role',
-                        //   controller: controller.roleController,
-                        // ),
-                        // 10.height,
-                        // CustomTextField(
-                        //   hintText: 'Manager',
-                        //   controller: controller.managerController,
-                        // ),
-                        40.height,
-                        Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              'Address',
-                              style: AppTextStyle.smallHeader.copyWith(
-                                  color: AppColors.textGreyColor, fontSize: 20),
-                            ),
-                            5.height,
-                            CustomTextField(
-                              hintText: 'Enter your address',
-                              maxLines: 3,
-                              controller: controller.addressController,
-                            ),
-                          ],
-                        ),
-                        40.height,
-                        Row(
-                          children: [
-                            Expanded(
-                              child: PrimaryElevatedButton(
-                                width: double.infinity,
-                                buttonColor: AppColors.parentBgColor,
-                                onPressed: () => controller.updateProfileData(
-                                    uuid,
-                                    imageUploadController.uploadedImageUrl,true),
-                                label: 'Save Changes',
+                        Expanded(
+                          child: SingleChildScrollView(
+                            scrollDirection: Axis.vertical,
+                            child: Form(
+                              key: controller.formKey,
+                              autovalidateMode: controller.autoValidateMode,
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  15.height,
+                                  CustomTextField(
+                                    hintText: 'First Name',
+                                    controller: controller.firstNameController,
+                                    onChanged: (value) =>
+                                        controller.validProfile(),
+                                    validator: (value) {
+                                      if (value == null || value.isEmpty) {
+                                        return ValidatorErrorMsg.nameRequired;
+                                      } else if (!RegExp(r'^[a-zA-Z]+$')
+                                          .hasMatch(value)) {
+                                        return ValidatorErrorMsg.lettersAllow;
+                                      }
+                                      return null;
+                                    },
+                                    inputFormatters: [
+                                      FilteringTextInputFormatter.allow(
+                                          RegExp(r'[a-zA-Z]')),
+                                    ],
+                                  ),
+                                  10.height,
+                                  CustomTextField(
+                                    hintText: 'Last Name',
+                                    controller: controller.lastNameController,
+                                    onChanged: (value) =>
+                                        controller.validProfile(),
+                                    validator: (value) {
+                                      if (value == null || value.isEmpty) {
+                                        return ValidatorErrorMsg
+                                            .lastNameRequired;
+                                      } else if (!RegExp(r'^[a-zA-Z]+$')
+                                          .hasMatch(value)) {
+                                        return ValidatorErrorMsg.lettersAllow;
+                                      }
+                                      return null;
+                                    },
+                                    inputFormatters: [
+                                      FilteringTextInputFormatter.allow(
+                                          RegExp(r'[a-zA-Z]')),
+                                    ],
+                                  ),
+                                  10.height,
+                                  CustomTextField(
+                                    hintText: 'Phone Number',
+                                    controller: controller.phoneController,
+                                    onChanged: (value) =>
+                                        controller.validProfile(),
+                                    keyboardType: TextInputType.phone,
+                                    inputFormatters: [
+                                      LengthLimitingTextInputFormatter(10),
+                                      FilteringTextInputFormatter.digitsOnly,
+                                    ],
+                                    validator: (value) {
+                                      if (value == null || value.isEmpty) {
+                                        return ValidatorErrorMsg
+                                            .phoneNumberRequired;
+                                      }
+                                      return null;
+                                    },
+                                  ),
+
+                                  10.height,
+                                  CustomTextField(
+                                    hintText: 'Email',
+                                    controller: controller.emailController,
+                                    onChanged: (value) =>
+                                        controller.validProfile(),
+                                    keyboardType: TextInputType.emailAddress,
+                                    validator: (value) {
+                                      if (value == null || value.isEmpty) {
+                                        return ValidatorErrorMsg.emailRequired;
+                                      } else if (!RegexStrings.emailRegEx
+                                          .hasMatch(value)) {
+                                        return ValidatorErrorMsg.invalidEmail;
+                                      } else if (!value.contains('@') ||
+                                          !value.contains('.')) {
+                                        return 'Email must contain @ and .';
+                                      }
+                                      return null;
+                                    },
+                                    inputFormatters: [
+                                      FilteringTextInputFormatter.allow(
+                                          RegExp(r'[a-zA-Z0-9@.]')),
+                                      TextInputFormatter.withFunction(
+                                        (oldValue, newValue) {
+                                          if (newValue.text.contains('.com') &&
+                                              newValue.selection.baseOffset >
+                                                  newValue.text
+                                                          .indexOf('.com') +
+                                                      4) {
+                                            return oldValue;
+                                          }
+                                          return newValue;
+                                        },
+                                      ),
+                                    ],
+                                  ),
+                                  // 30.height,
+                                  // Text(
+                                  //   'Official Information',
+                                  //   style: AppTextStyle.mediumHeader.copyWith(
+                                  //       fontWeight: FontWeight.bold,
+                                  //       color: AppColors.textGreyColor,
+                                  //       fontSize: 20),
+                                  // ),
+                                  // 15.height,
+                                  // CustomTextField(
+                                  //   hintText: 'Employee ID',
+                                  //   controller: controller.empIdController,
+                                  // ),
+                                  // 10.height,
+                                  // CustomTextField(
+                                  //   hintText: 'Department',
+                                  //   controller: controller.departmentController,
+                                  // ),
+                                  // 10.height,
+                                  // CustomTextField(
+                                  //   hintText: 'Role',
+                                  //   controller: controller.roleController,
+                                  // ),
+                                  // 10.height,
+                                  // CustomTextField(
+                                  //   hintText: 'Manager',
+                                  //   controller: controller.managerController,
+                                  // ),
+                                  40.height,
+                                  Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        'Address',
+                                        style: AppTextStyle.smallHeader
+                                            .copyWith(
+                                                color: AppColors.textGreyColor,
+                                                fontSize: 20),
+                                      ),
+                                      5.height,
+                                      CustomTextField(
+                                        hintText: 'Enter your address',
+                                        maxLines: 3,
+                                        onChanged: (value) =>
+                                            controller.validProfile(),
+                                        controller:
+                                            controller.addressController,
+                                      ),
+                                    ],
+                                  ),
+                                  40.height,
+                                  Row(
+                                    children: [
+                                      Expanded(
+                                        child: GetBuilder<ProfileController>(
+                                          id: ProfileController
+                                              .editProfileWidgetKey,
+                                          builder: (controller) =>
+                                              PrimaryElevatedButton(
+                                            width: double.infinity,
+                                            buttonColor: controller
+                                                    .isSaveButtonEnable
+                                                ? AppColors.parentBgColor
+                                                : AppColors.bottomBarBackColor,
+                                            onPressed:
+                                                controller.isSaveButtonEnable
+                                                    ? () async {
+                                                        controller
+                                                                .autoValidateMode =
+                                                            AutovalidateMode
+                                                                .onUserInteraction;
+                                                        if (controller.formKey
+                                                            .currentState!
+                                                            .validate()) {
+                                                          await controller
+                                                              .updateProfileData(
+                                                            uuid,
+                                                            imageUploadController
+                                                                .uploadedImageUrl,
+                                                            true,
+                                                          );
+                                                        } else {
+                                                          ToastServices.error(
+                                                              "Error",
+                                                              "Please fill all the fields.");
+                                                        }
+                                                      }
+                                                    : null,
+                                            label: 'Save Changes',
+                                          ),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                  20.height,
+                                ],
                               ),
                             ),
-                          ],
+                          ),
                         ),
-                        20.height,
                       ],
                     ),
                   ),

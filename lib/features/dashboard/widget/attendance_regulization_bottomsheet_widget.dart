@@ -42,7 +42,9 @@ class AttendanceRegularizationBottomSheet extends StatelessWidget {
                     color: AppColors.white),
               ),
               10.height,
-              Text(DateTimeConversion.formatHeaderDate(calencontroller.selectedDate),
+              Text(
+                  DateTimeConversion.formatHeaderDate(
+                      calencontroller.selectedDate),
                   style: AppTextStyle.mediumNormalText.copyWith(
                       fontWeight: FontWeight.bold, color: AppColors.white)),
               20.height,
@@ -54,19 +56,22 @@ class AttendanceRegularizationBottomSheet extends StatelessWidget {
                 ],
               ),
               20.height,
-              TitleTextFormField(
-                isStarTitleRequired: true,
-                title: AppStrings.reasonForRegularizationText,
-                hintText: AppStrings.enterReasonText,
-                borderColor: AppColors.textGreyColor,
-                maxLines: 3,
-                controller: controller.reasonController,
-                validator: (value) {
-                  if (value == null || value.isEmpty) {
-                    return AppStrings.pleaseenterAReasonText;
-                  }
-                  return null;
-                },
+              GetBuilder<AttendanceRegularizationController>(
+                id: controller.errorWidgetkey,
+                builder: (controller) => TitleTextFormField(
+                  isStarTitleRequired: true,
+                  title: AppStrings.reasonForRegularizationText,
+                  hintText: AppStrings.enterReasonText,
+                  borderColor: AppColors.textGreyColor,
+                  maxLines: 3,
+                  controller: controller.reasonControllerr,
+                  validator: (value) {
+                    if (value == null || value.isEmpty) {
+                      return AppStrings.pleaseenterAReasonText;
+                    }
+                    return null;
+                  },
+                ),
               ),
               10.height,
               GetBuilder<AttendanceRegularizationController>(
@@ -85,13 +90,15 @@ class AttendanceRegularizationBottomSheet extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Text(AppStrings.applyIeaveInsteadText,
+                  
                       style: AppTextStyle.mediumHeader
                           .copyWith(color: AppColors.textGreyColor)),
                   PrimaryElevatedButton(
                     label: ButtonStrings.saveText,
+                    
                     buttonColor: const Color(0xFF98BE12),
                     onPressed: () {
-                      if (controller.reasonController.text.isEmpty) {
+                      if (controller.reasonControllerr.text.isEmpty) {
                         controller.errorMessage =
                             AppStrings.pleaseenterAReasonText;
                         controller.update([controller.errorWidgetkey]);

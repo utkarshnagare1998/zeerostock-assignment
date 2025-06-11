@@ -29,6 +29,8 @@ class LeaveController extends GetxController {
   static const String leaveCountWidgetKey = 'leaveCountWidgetKey';
   static const String managerDropdownKey = 'manager';
 
+  final TextEditingController reasonController = TextEditingController();
+
   bool isLoading = true;
   bool isLoaddingCount = true;
 
@@ -45,7 +47,7 @@ class LeaveController extends GetxController {
     });
   }
 
-Future <void > refreshData()async {
+  Future<void> refreshData() async {
     getAllLeaveData();
     getAllLeaveRequest();
     getAllManagerResponse();
@@ -55,7 +57,8 @@ Future <void > refreshData()async {
       isLoading = false;
       update([leaveShimmerKey]);
     });
-}
+  }
+
   final LeaveRepo leaveRepo = LeaveRepo();
 
   LeaveMasterResponseModel? _leaveResponseData;
@@ -124,34 +127,37 @@ Future <void > refreshData()async {
 
   // Get managers for dropdown - returns a list of maps with id and name
   List<Map<String, String>> get managerMaps {
-  final loginUserId = GetStorage().read(LocalStorageKeyStrings.loggedInUserId);
-  if (_managerResponseModelData?.data != null &&
-      _managerResponseModelData!.data!.isNotEmpty) {
-    return _managerResponseModelData!.data!
-        .where((user) => user.id != loginUserId)
-        .map((user) {
-          return {
-            'id': user.id ?? '',
-            'name': '${user.firstName ?? ''} ${user.lastName ?? ''}'.trim(),
-          };
-        }).toList();
+    final loginUserId =
+        GetStorage().read(LocalStorageKeyStrings.loggedInUserId);
+    if (_managerResponseModelData?.data != null &&
+        _managerResponseModelData!.data!.isNotEmpty) {
+      return _managerResponseModelData!.data!
+          .where((user) => user.id != loginUserId)
+          .map((user) {
+        return {
+          'id': user.id ?? '',
+          'name': '${user.firstName ?? ''} ${user.lastName ?? ''}'.trim(),
+        };
+      }).toList();
+    }
+    return [];
   }
-  return [];
-}
 
   // Get only manager names as strings for dropdown
-List<String> get managerNames {
-  final loginUserId = GetStorage().read(LocalStorageKeyStrings.loggedInUserId);
-  if (_managerResponseModelData?.data != null &&
-      _managerResponseModelData!.data!.isNotEmpty) {
-    return _managerResponseModelData!.data!
-        .where((user) => user.id != loginUserId)
-        .map((user) => '${user.firstName ?? ''} ${user.lastName ?? ''}'.trim())
-        .where((name) => name.isNotEmpty)
-        .toList();
+  List<String> get managerNames {
+    final loginUserId =
+        GetStorage().read(LocalStorageKeyStrings.loggedInUserId);
+    if (_managerResponseModelData?.data != null &&
+        _managerResponseModelData!.data!.isNotEmpty) {
+      return _managerResponseModelData!.data!
+          .where((user) => user.id != loginUserId)
+          .map(
+              (user) => '${user.firstName ?? ''} ${user.lastName ?? ''}'.trim())
+          .where((name) => name.isNotEmpty)
+          .toList();
+    }
+    return [];
   }
-  return [];
-}
 
   Future<void> getAllManagerResponse() async {
     try {
@@ -245,8 +251,7 @@ List<String> get managerNames {
     if (managerName != null && _managerResponseModelData?.data != null) {
       final matchingUser = _managerResponseModelData!.data!.firstWhere(
         (user) =>
-            '${user.firstName ?? ''} ${user.lastName ?? ''}'
-                .trim() ==
+            '${user.firstName ?? ''} ${user.lastName ?? ''}'.trim() ==
             managerName,
         orElse: () => Datum(),
       );
@@ -273,8 +278,7 @@ List<String> get managerNames {
       for (String managerName in managerNames) {
         final matchingUser = _managerResponseModelData!.data!.firstWhere(
           (user) =>
-              '${user.firstName ?? ''} ${user.lastName ?? ''}'
-                  .trim() ==
+              '${user.firstName ?? ''} ${user.lastName ?? ''}'.trim() ==
               managerName,
           orElse: () => Datum(),
         );
@@ -283,14 +287,13 @@ List<String> get managerNames {
           selectedManagerIds.add(matchingUser.id!);
         }
       }
-
     } else {
       selectedManagers = [];
       selectedManagerIds = [];
     }
 
     validateMultipleManagers();
-    update([managerDropdownKey]); 
+    update([managerDropdownKey]);
   }
 
   bool validateLeaveType() {
@@ -307,11 +310,11 @@ List<String> get managerNames {
   bool validateReason() {
     if (reason.trim().isEmpty) {
       reasonError = 'Please provide a reason for your leave';
-      update(['reasonError']);
+      update(['reason', 'reasonError']);
       return false;
     }
     reasonError = '';
-    update(['reasonError']);
+    update(['reason', 'reasonError']);
     return true;
   }
 
@@ -374,8 +377,7 @@ List<String> get managerNames {
     bool reasonValid = validateReason();
     bool startDateValid = validateStartDate();
     bool endDateValid = validateEndDate();
-    bool managerValid =
-        validateMultipleManagers();
+    bool managerValid = validateMultipleManagers();
 
     return leaveTypeValid &&
         reasonValid &&
@@ -403,8 +405,7 @@ List<String> get managerNames {
         "date_from": DateFormat('yyyy-MM-dd').format(startDate!).toString(),
         "date_to": DateFormat('yyyy-MM-dd').format(endDate!).toString(),
         "leave_reason": reason.toString(),
-        "search_approver_array":
-            selectedManagerIds, 
+        "search_approver_array": selectedManagerIds,
         "client_id":
             GetStorage().read(LocalStorageKeyStrings.clientId).toString(),
       };
@@ -536,7 +537,7 @@ List<String> get managerNames {
     }
   }
 
-    Color getStatusColor(String status) {
+  Color getStatusColor(String status) {
     switch (status.toLowerCase()) {
       case 'approved':
         return Colors.green;
@@ -549,7 +550,7 @@ List<String> get managerNames {
     }
   }
 
- String getStatusLable(String status) {
+  String getStatusLable(String status) {
     switch (status.toLowerCase()) {
       case 'approved':
         return "Approved";
@@ -561,5 +562,4 @@ List<String> get managerNames {
         return "Empty";
     }
   }
-
 }

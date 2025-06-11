@@ -2,8 +2,7 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
-import 'package:get/get_instance/get_instance.dart';
-import 'package:get/state_manager.dart';
+import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:office_book_app/features/visitor/controller/image_upload_controller.dart';
 import 'package:office_book_app/utils/constants/local_storage_key_strings.dart';
@@ -27,7 +26,17 @@ class UserHeaderWidget extends StatelessWidget {
   Widget build(BuildContext context) {
     return InkWell(
       onTap: () {
-        scaffoldKey.currentState?.openDrawer();
+        try {
+          scaffoldKey.currentState?.openDrawer();
+        } catch (e) {
+          print("Error opening drawer: $e");
+          // Fallback: try to open drawer using context
+          try {
+            Scaffold.of(context).openDrawer();
+          } catch (e2) {
+            print("Fallback drawer open failed: $e2");
+          }
+        }
       },
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -38,11 +47,7 @@ class UserHeaderWidget extends StatelessWidget {
             children: [
               Expanded(
                 child: Text(
-                  GetStorage()
-                          .read(LocalStorageKeyStrings.userName.toString())
-                          ?.toString()
-                          .capitalizeFirst() ??
-                      "Raosaheb Ghuge",
+                  _getSafeUserName(),
                   style: AppTextStyle.largeHeader.copyWith(
                     color: AppColors.black,
                     fontSize: 34,
@@ -64,21 +69,16 @@ class UserHeaderWidget extends StatelessWidget {
           Row(
             children: [
               Text(
-                "${GetStorage().read(LocalStorageKeyStrings.roleName.toString())?.toString().capitalizeFirst() ?? "Team Leader,"} ,",
+                "${_getSafeRoleName()},",
                 style: AppTextStyle.mediumNormalText.copyWith(
                   color: AppColors.black,
                   fontSize: 16,
                   fontWeight: FontWeight.bold,
                 ),
               ),
-              5.width,
               Expanded(
                 child: Text(
-                  GetStorage()
-                          .read(LocalStorageKeyStrings.clientName.toString())
-                          ?.toString()
-                          .capitalizeFirst() ??
-                      " Bhanudas Dere English Medium SchoolBhanudas Dere English Medium School",
+                  _getSafeClientName(),
                   style: AppTextStyle.mediumNormalText.copyWith(
                     color: AppColors.black,
                     fontSize: 16,
@@ -96,14 +96,67 @@ class UserHeaderWidget extends StatelessWidget {
     );
   }
 
+  /// Safe method to get user name with fallback
+  String _getSafeUserName() {
+    try {
+      final storage = GetStorage();
+      final userName = storage.read(LocalStorageKeyStrings.userName.toString());
+      if (userName != null && userName.toString().isNotEmpty) {
+        return userName.toString() ?? userName.toString();
+      }
+    } catch (e) {
+      print("Error reading user name: $e");
+    }
+    return "Welcome User";
+  }
+
+  /// Safe method to get role name with fallback
+  String _getSafeRoleName() {
+    try {
+      final storage = GetStorage();
+      final roleName = storage.read(LocalStorageKeyStrings.roleName.toString());
+      if (roleName != null && roleName.toString().isNotEmpty) {
+        return roleName.toString() ?? roleName.toString();
+      }
+    } catch (e) {
+      print("Error reading role name: $e");
+    }
+    return "User";
+  }
+
+  /// Safe method to get client name with fallback
+  String _getSafeClientName() {
+    try {
+      final storage = GetStorage();
+      final clientName =
+          storage.read(LocalStorageKeyStrings.clientName.toString());
+      if (clientName != null && clientName.toString().isNotEmpty) {
+        return clientName.toString() ?? clientName.toString();
+      }
+    } catch (e) {
+      print("Error reading client name: $e");
+    }
+    return "Office Book App";
+  }
+
   /// Builds a notification icon with badge showing count
   Widget _buildNotificationIcon(BuildContext context, String asset, int count) {
     return Stack(
       children: [
         InkWell(
           onTap: () {
-            LocalStorageKeyStrings.appNavKey.currentContext
-                ?.push(AppRouter.notificationScreen);
+            try {
+              LocalStorageKeyStrings.appNavKey.currentContext
+                  ?.push(AppRouter.notificationScreen);
+            } catch (e) {
+              print("Error navigating to notifications: $e");
+              // Fallback navigation
+              try {
+                Navigator.of(context).pushNamed(AppRouter.notificationScreen);
+              } catch (e2) {
+                print("Fallback notification navigation failed: $e2");
+              }
+            }
           },
           child: SvgPicture.asset(
             asset,
@@ -117,8 +170,18 @@ class UserHeaderWidget extends StatelessWidget {
             top: 0,
             child: InkWell(
               onTap: () {
-                LocalStorageKeyStrings.appNavKey.currentContext
-                    ?.push(AppRouter.notificationScreen);
+                try {
+                  LocalStorageKeyStrings.appNavKey.currentContext
+                      ?.push(AppRouter.notificationScreen);
+                } catch (e) {
+                  print("Error navigating to notifications from badge: $e");
+                  try {
+                    Navigator.of(context)
+                        .pushNamed(AppRouter.notificationScreen);
+                  } catch (e2) {
+                    print("Fallback badge navigation failed: $e2");
+                  }
+                }
               },
               child: Container(
                 decoration: const BoxDecoration(
@@ -145,38 +208,180 @@ class UserHeaderWidget extends StatelessWidget {
     );
   }
 
-  /// Creates a circular profile image
+  /// Creates a circular profile image with safe controller access
   Widget _buildProfileImage() {
-    final ImageUploadController imageUploadController =
-        Get.find<ImageUploadController>();
+    return _buildSafeProfileImage();
+  }
 
-    return GetBuilder<ImageUploadController>(
+  /// Safe profile image builder that handles controller initialization
+  Widget _buildSafeProfileImage() {
+    ImageUploadController? controller;
+
+    try {
+      // Try to find existing controller
+      controller = Get.find<ImageUploadController>();
+    } catch (e) {
+      print("ImageUploadController not found: $e");
+      // Try to create and put controller
+      try {
+        controller = Get.put(ImageUploadController());
+      } catch (e2) {
+        print("Failed to create ImageUploadController: $e2");
+        // Return fallback image
+        return _buildDefaultProfileLogo();
+      }
+    }
+
+    // If we have a controller, use GetBuilder
+    if (controller != null) {
+      return GetBuilder<ImageUploadController>(
+        init: controller,
         id: "profileImage",
-        builder: (controller) {
-          String profileImageUrl = controller.uploadedImageUrl;
-         
-          return InkWell(
-            onTap: () {
-              LocalStorageKeyStrings.appNavKey.currentContext
-                  ?.push(AppRouter.profileScreen);
+        builder: (ctrl) {
+          try {
+            return _buildProfileImageContent(ctrl.uploadedImageUrl);
+          } catch (e) {
+            print("Error building profile image content: $e");
+            return _buildDefaultProfileLogo();
+          }
+        },
+      );
+    } else {
+      return _buildDefaultProfileLogo();
+    }
+  }
+
+  /// Builds the actual profile image content
+  Widget _buildProfileImageContent(String? profileImageUrl) {
+    return InkWell(
+      onTap: () {
+        try {
+          LocalStorageKeyStrings.appNavKey.currentContext
+              ?.push(AppRouter.profileScreen);
+        } catch (e) {
+          print("Error navigating to profile: $e");
+          // Fallback navigation
+          try {
+            // You can use context from the build method or find it differently
+            final context = Get.context;
+            if (context != null) {
+              Navigator.of(context).pushNamed(AppRouter.profileScreen);
+            }
+          } catch (e2) {
+            print("Fallback profile navigation failed: $e2");
+          }
+        }
+      },
+      child: Container(
+        height: 28,
+        width: 28,
+        decoration: const BoxDecoration(
+          shape: BoxShape.circle,
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: _buildImageWidget(profileImageUrl),
+      ),
+    );
+  }
+
+  /// Builds the image widget with proper error handling
+  Widget _buildImageWidget(String? profileImageUrl) {
+    try {
+      if (profileImageUrl != null && profileImageUrl.isNotEmpty) {
+        if (profileImageUrl.startsWith('http')) {
+          return Image.network(
+            profileImageUrl,
+            fit: BoxFit.cover,
+            errorBuilder: (context, error, stackTrace) {
+              print("Network image error: $error");
+              return _buildDefaultProfileLogo();
             },
-            child: Container(
-              height: 28,
-              width: 28,
-              decoration: const BoxDecoration(
-                shape: BoxShape.circle,
-              ),
-              clipBehavior: Clip.antiAlias,
-              child: profileImageUrl != null && profileImageUrl.isNotEmpty
-                  ? (profileImageUrl.startsWith('http')
-                      ? Image.network(profileImageUrl, fit: BoxFit.cover)
-                      : Image.file(File(profileImageUrl), fit: BoxFit.cover))
-                  : Image.network(
-                      "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSAzBE_P3rPclK8gJnC-y1Mq7kNOvyL8yUHlg&s",
-                      fit: BoxFit.cover,
-                    ),
-            ),
+            loadingBuilder: (context, child, loadingProgress) {
+              if (loadingProgress == null) return child;
+              return const Center(
+                child: CircularProgressIndicator(
+                  strokeWidth: 2,
+                ),
+              );
+            },
           );
-        });
+        } else {
+          // Local file
+          final file = File(profileImageUrl);
+          if (file.existsSync()) {
+            return Image.file(
+              file,
+              fit: BoxFit.cover,
+              errorBuilder: (context, error, stackTrace) {
+                print("File image error: $error");
+                return _buildDefaultProfileLogo();
+              },
+            );
+          }
+        }
+      }
+    } catch (e) {
+      print("Error building image widget: $e");
+    }
+
+    return _buildDefaultProfileLogo();
+  }
+
+  /// Builds default profile logo (replaces the old default image)
+  Widget _buildDefaultProfileLogo() {
+    return InkWell(
+      onTap: () {
+          LocalStorageKeyStrings.appNavKey.currentContext
+              ?.push(AppRouter.profileScreen);      },
+      child: Container(
+        height: 28,
+        width: 28,
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          gradient: LinearGradient(
+            colors: [
+              AppColors.parentBgColor.withOpacity(0.8),
+              AppColors.parentBgColor.withOpacity(0.6),
+            ],
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+          ),
+          border: Border.all(
+            color: AppColors.parentBgColor.withOpacity(0.3),
+            width: 1.5,
+          ),
+        ),
+        child: Center(
+          child: Text(
+            _getUserInitials(),
+            style: AppTextStyle.mediumNormalText.copyWith(
+              color: Colors.white,
+              fontSize: 12,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// Gets user initials for the profile logo
+  String _getUserInitials() {
+    try {
+      final userName = _getSafeUserName();
+      if (userName == "Welcome User") {
+        return "OB"; // Office Book initials as fallback
+      }
+
+      final words = userName.trim().split(' ');
+      if (words.length >= 2) {
+        return (words[0][0] + words[1][0]).toUpperCase();
+      } else if (words.isNotEmpty && words[0].isNotEmpty) {
+        return words[0].substring(0, 1).toUpperCase();
+      }
+    } catch (e) {
+      print("Error getting user initials: $e");
+    }
+    return "OB"; // Office Book initials as fallback
   }
 }

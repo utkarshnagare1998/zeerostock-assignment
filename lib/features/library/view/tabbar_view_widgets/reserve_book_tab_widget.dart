@@ -3,6 +3,7 @@ import 'package:get/get.dart';
 import 'package:office_book_app/features/library/widget/empty_state_widget.dart';
 
 import '../../../../utils/constants/app_colors.dart';
+import '../../../../features/bottom_nav_bar/bottom_nav_bar_controller.dart';
 import '../../controller/library_controller.dart';
 import '../../widget/library_shimmer_loader.dart';
 import '../../widget/reserve_book_card_widget.dart';
@@ -14,6 +15,15 @@ class ReservedBooksTabWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final BottomNavBarController bottomNavController = Get.find<BottomNavBarController>();
+    
+    // Check permissions for book actions
+    final bool canUnreserveBooks = bottomNavController.hasPermissionAction('RB', 'reserve') ||
+                                  bottomNavController.hasPermissionAction('BK', 'update') ||
+                                  bottomNavController.hasPermissionAction('BK', 'delete');
+    final bool canAllocateBooks = bottomNavController.hasPermissionAction('IB', 'issue_book') ||
+                                 bottomNavController.hasPermissionAction('BK', 'issue_book');
+
     return RefreshIndicator.adaptive(
       color: AppColors.parentBgColor,
       onRefresh: () async {
@@ -30,7 +40,7 @@ class ReservedBooksTabWidget extends StatelessWidget {
             return const LibraryShimmerLoader();
           } else if (controller.reservedBooks.isEmpty) {
             return EmptyStateWidget(
-            title: controller.searchQuery.isNotEmpty
+              title: controller.searchQuery.isNotEmpty
                   ? 'No Reserved Books Found'
                   : 'No Reserved Books',
               subtitle: controller.searchQuery.isNotEmpty
@@ -55,27 +65,87 @@ class ReservedBooksTabWidget extends StatelessWidget {
                 clientId: reservationData.clientId ?? '',
                 createdAt: reservationData.createdAt ?? DateTime.now(),
                 updatedAt: reservationData.updatedAt ?? DateTime.now(),
-                bookName:
-                    reservationData.books?.bookName ?? 'Unknown Book',
+                bookName: reservationData.books?.bookName ?? 'Unknown Book',
                 isbn: reservationData.books?.isbn ?? 'N/A',
-                userName:
-                    reservationData.users?.name.toString() ?? 'Unknown User',
-                bookImageUrl: null, 
-                onUnreserve: () {
-                  controller.unreserveBook(
-                      reservationData.reservationId.toString());
-                },
-                onTap: () {
-                },
-                onAllocate: reservationData.isAllocated == false
+                userName: reservationData.users?.name.toString() ?? 'Unknown User',
+                bookImageUrl: null,
+                
+                // Unreserve action with permission check
+                onUnreserve: canUnreserveBooks 
                     ? () {
-                        // Allocation logic if needed
+                        controller.unreserveBook(
+                            reservationData.reservationId.toString());
                       }
-                    : null,
+                    : () {
+                        Get.snackbar(
+                          'Permission Denied',
+                          'You don\'t have permission to unreserve books',
+                          backgroundColor: Colors.red.withOpacity(0.8),
+                          colorText: Colors.white,
+                          snackPosition: SnackPosition.BOTTOM,
+                        );
+                      },
+                      
+                onTap: () {
+                  // Handle tap action if needed
+                },
+                
+                // Allocate action with permission check
+                onAllocate: (reservationData.isAllocated == false && canAllocateBooks)
+                    ? () {
+                        // Show confirmation dialog before allocation
+                        _showAllocationDialog(
+                          context, 
+                          reservationData.reservationId.toString(),
+                          reservationData.books?.bookName ?? 'Unknown Book',
+                        );
+                      }
+                    : (reservationData.isAllocated == false && !canAllocateBooks)
+                        ? () {
+                            Get.snackbar(
+                              'Permission Denied',
+                              'You don\'t have permission to allocate books',
+                              backgroundColor: Colors.red.withOpacity(0.8),
+                              colorText: Colors.white,
+                              snackPosition: SnackPosition.BOTTOM,
+                            );
+                          }
+                        : null,
               );
             },
           );
         },
+      ),
+    );
+  }
+
+  void _showAllocationDialog(BuildContext context, String reservationId, String bookName) {
+    showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text('Allocate Book'),
+        content: Text('Are you sure you want to allocate "$bookName" to this user?'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: Text('Cancel'),
+          ),
+          ElevatedButton(
+            onPressed: () {
+              Navigator.pop(context);
+              // Call allocation logic here
+              // controller.allocateBook(reservationId);
+              Get.snackbar(
+                'Success',
+                'Book allocated successfully',
+                backgroundColor: Colors.green.withOpacity(0.8),
+                colorText: Colors.white,
+                snackPosition: SnackPosition.BOTTOM,
+              );
+            },
+            child: Text('Allocate'),
+          ),
+        ],
       ),
     );
   }

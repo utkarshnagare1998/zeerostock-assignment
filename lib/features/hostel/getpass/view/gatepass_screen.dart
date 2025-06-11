@@ -14,6 +14,7 @@ import '../../../../utils/widgets/backgourn_image_widget.dart';
 import '../../../../utils/widgets/buttons/primary_elevated_button.dart';
 import '../../../../utils/widgets/custom_drawer_widget.dart';
 import '../../../../utils/widgets/footer_widget.dart';
+import '../../../../features/bottom_nav_bar/bottom_nav_bar_controller.dart';
 import '../controller/getpass_controller.dart';
 import 'package:go_router/go_router.dart';
 
@@ -24,6 +25,7 @@ class GatepassScreen extends StatelessWidget with BackNavigationHandler {
   Widget build(BuildContext context) {
     final GlobalKey<ScaffoldState> scaffoldKey = GlobalKey<ScaffoldState>();
     final GatepassController controller = Get.find<GatepassController>();
+    final BottomNavBarController bottomNavController = Get.find<BottomNavBarController>();
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
       controller.getAllGatepasses();
@@ -156,13 +158,21 @@ class GatepassScreen extends StatelessWidget with BackNavigationHandler {
                       GetBuilder<GatepassController>(
                         id: controller.createButtonKey,
                         builder: (_) {
+                          // Check if user has permission to create gatepass
+                          // Using GR (Gatepass Requests) permission code with create action
+                          final bool canCreateGatepass = bottomNavController.hasPermissionAction('GR', 'create');
+                          
                           return PrimaryElevatedButton(
                             label: "Create Gatepass",
-                            onPressed: () => {
-                              LocalStorageKeyStrings.appNavKey.currentContext
-                                  ?.push(AppRouter.crateGatePassScreen)
-                            },
-                            buttonColor: AppColors.backgroundColor,
+                            onPressed: canCreateGatepass 
+                                ? () => {
+                                    LocalStorageKeyStrings.appNavKey.currentContext
+                                        ?.push(AppRouter.crateGatePassScreen)
+                                  }
+                                : null, // Disabled if no permission
+                            buttonColor: canCreateGatepass 
+                                ? AppColors.backgroundColor 
+                                : AppColors.textGreyColor.withOpacity(0.5),
                             borderRadius: 10,
                           );
                         },
