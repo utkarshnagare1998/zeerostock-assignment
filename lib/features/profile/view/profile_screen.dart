@@ -184,7 +184,6 @@ class ProfileScreen extends StatelessWidget {
                                             "--",
                                     empIdvalue: "--",
                                     statusLabel: profileData.status ?? '--',
-                                   // id: userEmergencyData?.id ?? '--',
                                     name:
                                         profileData.userEmergencyContacts !=
                                                     null &&
@@ -220,7 +219,6 @@ class ProfileScreen extends StatelessWidget {
                                                     .toString() ??
                                                 '--': '--',
                                     
-                                    //userId: userEmergencyData?.userId ?? '--',
                                   ),
                                   10.height,
                                 ],
