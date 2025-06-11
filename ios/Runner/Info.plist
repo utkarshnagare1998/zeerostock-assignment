@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
-<plist version="1.0"><dict>
+<plist version="1.0">
+<dict>
 	<key>CADisableMinimumFrameDurationOnPhone</key>
 	<true/>
 	<key>CFBundleDevelopmentRegion</key>
@@ -53,8 +54,6 @@
 	<string>$(FLUTTER_BUILD_NUMBER)</string>
 	<key>FirebaseAppDelegateProxyEnabled</key>
 	<false/>
-	<key>ITSAppUsesNonExemptEncryption</key>
-	<false/>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
 	<key>LSSupportsOpeningDocumentsInPlace</key>
@@ -64,6 +63,10 @@
 		<key>NSAllowsArbitraryLoads</key>
 		<true/>
 	</dict>
+	<key>NSMicrophoneUsageDescription</key>
+    <string>This app may request access to the microphone for features like audio recording or voice-based attendance confirmation, even if not used actively.</string>
+	<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
+	<string>This app uses your location to mark attendance accurately when you enter or leave your workplace, even when the app is in the background. This ensures accurate work hour tracking and geo-fencing.</string>
 	<key>NSCameraUsageDescription</key>
 	<string>This app needs access to your camera to capture a photo for your profile picture. For example, you can use the camera to take a photo to personalize your account and make your profile unique.</string>
 	<key>NSDocumentsFolderUsageDescription</key>
@@ -76,15 +79,22 @@
 	<string>This app uses your location to verify your attendance at the workplace by confirming your presence at a specific location. For example, your live location is checked to ensure you are at the office when marking your attendance.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>This app requires access to your photo library to upload a profile picture. For example, you can select a photo from your gallery to update your profile photo and personalize your account.</string>
-	<key>NSPushNotificationsUsageDescription</key>
-	<string>This app uses push notifications to keep you informed about important updates such as attendance confirmations, leave approvals, task reminders, and visitor updates. For example, you'll receive notifications when your attendance is successfully marked, a leave request is approved, or a task update is available.</string>
-	<key>UIApplicationSupportsIndirectInputEvents</key>
-	<true/>
 	<key>UIBackgroundModes</key>
 	<array>
 		<string>fetch</string>
 		<string>remote-notification</string>
 	</array>
+	<key>NSPushNotificationsUsageDescription</key>
+	<string>This app uses push notifications to keep you informed about important updates such as attendance confirmations, leave approvals, task reminders, and visitor updates. For example, you&apos;ll receive notifications when your attendance is successfully marked, a leave request is approved, or a task update is available.</string>
+	<key>UISupportedInterfaceOrientations~ipad</key>
+	<array>
+		<string>UIInterfaceOrientationPortrait</string>
+		<string>UIInterfaceOrientationPortraitUpsideDown</string>
+		<string>UIInterfaceOrientationLandscapeLeft</string>
+		<string>UIInterfaceOrientationLandscapeRight</string>
+	</array>
+	<key>UIApplicationSupportsIndirectInputEvents</key>
+	<true/>
 	<key>UIFileSharingEnabled</key>
 	<true/>
 	<key>UILaunchStoryboardName</key>
@@ -96,13 +106,6 @@
 	<key>UISupportedInterfaceOrientations</key>
 	<array>
 		<string>UIInterfaceOrientationPortrait</string>
-		<string>UIInterfaceOrientationLandscapeLeft</string>
-		<string>UIInterfaceOrientationLandscapeRight</string>
-	</array>
-	<key>UISupportedInterfaceOrientations~ipad</key>
-	<array>
-		<string>UIInterfaceOrientationPortrait</string>
-		<string>UIInterfaceOrientationPortraitUpsideDown</string>
 		<string>UIInterfaceOrientationLandscapeLeft</string>
 		<string>UIInterfaceOrientationLandscapeRight</string>
 	</array>
