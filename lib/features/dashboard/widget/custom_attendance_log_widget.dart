@@ -65,7 +65,6 @@ class CustomAttendanceLogWidget extends StatelessWidget {
                   'half_day',
                   'absent',
                   'holiday',
-                  'working'
                 ];
                 final showRegularize = attendance != null &&
                     validStatuses.contains(attendance.status?.toLowerCase());

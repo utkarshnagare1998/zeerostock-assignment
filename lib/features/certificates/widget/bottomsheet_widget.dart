@@ -17,7 +17,8 @@ class BottomsheetWidget extends StatelessWidget {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (controller.getRequestCertificateResponse == null) {
         controller.getAllRequestCertificates();
-        controller.getPaymentProviders();
+        // COMMENTED: Payment providers loading
+        // controller.getPaymentProviders();
       }
     });
 
@@ -113,13 +114,34 @@ class BottomsheetWidget extends StatelessWidget {
                                 ),
                               ),
                               if (isPaid)
-                                Text(
-                                  '₹${amount.toStringAsFixed(2)}',
-                                  style: AppTextStyle.smallNormalText.copyWith(
-                                    color: AppColors.white,
-                                    fontSize: 14,
-                                    fontWeight: FontWeight.bold,
-                                  ),
+                                Row(
+                                  children: [
+                                    Text(
+                                      '₹${amount.toStringAsFixed(2)}',
+                                      style: AppTextStyle.smallNormalText.copyWith(
+                                        color: AppColors.white,
+                                        fontSize: 14,
+                                        fontWeight: FontWeight.bold,
+                                      ),
+                                    ),
+                                    5.width,
+                                    Container(
+                                      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                                      decoration: BoxDecoration(
+                                        color: Colors.orange.withOpacity(0.2),
+                                        borderRadius: BorderRadius.circular(8),
+                                        border: Border.all(color: Colors.orange),
+                                      ),
+                                      child: Text(
+                                        'PAID',
+                                        style: AppTextStyle.smallNormalText.copyWith(
+                                          color: Colors.orange,
+                                          fontSize: 10,
+                                          fontWeight: FontWeight.bold,
+                                        ),
+                                      ),
+                                    ),
+                                  ],
                                 ),
                             ],
                           ),
@@ -143,12 +165,32 @@ class BottomsheetWidget extends StatelessWidget {
                       if (isPaid && isSelected)
                         Padding(
                           padding: const EdgeInsets.only(left: 32.0, bottom: 8.0),
-                          child: Text(
-                            'Payment required: ₹${amount.toStringAsFixed(2)}',
-                            style: AppTextStyle.smallNormalText.copyWith(
-                              color: Colors.amber,
-                              fontSize: 12,
-                              fontStyle: FontStyle.italic,
+                          child: Container(
+                            padding: const EdgeInsets.all(8),
+                            decoration: BoxDecoration(
+                              color: Colors.orange.withOpacity(0.1),
+                              borderRadius: BorderRadius.circular(8),
+                              border: Border.all(color: Colors.orange.withOpacity(0.3)),
+                            ),
+                            child: Row(
+                              children: [
+                                Icon(
+                                  Icons.info_outline,
+                                  color: Colors.orange,
+                                  size: 16,
+                                ),
+                                8.width,
+                                Expanded(
+                                  child: Text(
+                                    'Payment required: ₹${amount.toStringAsFixed(2)} - Payment feature is under development',
+                                    style: AppTextStyle.smallNormalText.copyWith(
+                                      color: Colors.orange,
+                                      fontSize: 12,
+                                      fontStyle: FontStyle.italic,
+                                    ),
+                                  ),
+                                ),
+                              ],
                             ),
                           ),
                         ),
@@ -160,7 +202,9 @@ class BottomsheetWidget extends StatelessWidget {
             },
           ),
           20.height,
-          // Payment provider section - only show if selected certificate requires payment
+          
+          // COMMENTED: Payment provider section
+          /* 
           GetBuilder<CertificatesController>(
             id: controller.requestButtonKey,
             builder: (_) {
@@ -237,6 +281,7 @@ class BottomsheetWidget extends StatelessWidget {
               return const SizedBox.shrink();
             },
           ),
+          */
 
           Row(
             children: [
@@ -244,17 +289,20 @@ class BottomsheetWidget extends StatelessWidget {
                 child: GetBuilder<CertificatesController>(
                   id: controller.requestButtonKey,
                   builder: (_) {
-                    bool isPaymentRequired = controller.selectedCertificate?.isPaid == true;
-                    bool isPaymentProviderSelected = controller.selectedPaymentProvider != null;
-                    bool enableButton = controller.selectedCertificate != null &&
-                        (!isPaymentRequired || (isPaymentRequired && isPaymentProviderSelected));
+                    bool enableButton = controller.selectedCertificate != null;
 
                     return PrimaryElevatedButton(
                       buttonColor: AppColors.parentBgColor,
                       label: controller.isLoading ? 'Processing...' : 'Submit Request',
                       onPressed: enableButton
                           ? () async {
-                              await controller.submitCertificateRequest();
+                              // Show development dialog for paid certificates
+                              if (controller.selectedCertificate?.isPaid == true) {
+                                _showPaymentUnderDevelopmentDialog(context);
+                              } else {
+                                // Process free certificates normally
+                                await controller.submitCertificateRequest();
+                              }
                             }
                           : null,
                     );
@@ -266,6 +314,97 @@ class BottomsheetWidget extends StatelessWidget {
           20.height,
         ],
       ),
+    );
+  }
+
+  // Show dialog for payment under development
+  void _showPaymentUnderDevelopmentDialog(BuildContext context) {
+    showDialog(
+      context: context,
+      barrierDismissible: true,
+      builder: (BuildContext context) {
+        return AlertDialog(
+          backgroundColor: AppColors.backgroundColor,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(15),
+          ),
+          title: Row(
+            children: [
+              Icon(
+                Icons.construction,
+                color: Colors.orange,
+                size: 24,
+              ),
+              10.width,
+              Expanded(
+                child: Text(
+                  'Payment Under Development',
+                  style: AppTextStyle.smallNormalText.copyWith(
+                    color: AppColors.white,
+                    fontSize: 18,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                'The payment feature for paid certificates is currently under development.',
+                style: AppTextStyle.smallNormalText.copyWith(
+                  color: AppColors.white,
+                  fontSize: 14,
+                ),
+              ),
+              15.height,
+              Container(
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                  color: Colors.orange.withOpacity(0.1),
+                  borderRadius: BorderRadius.circular(8),
+                  border: Border.all(color: Colors.orange.withOpacity(0.3)),
+                ),
+                child: Row(
+                  children: [
+                    Icon(
+                      Icons.info_outline,
+                      color: Colors.orange,
+                      size: 20,
+                    ),
+                    10.width,
+                    Expanded(
+                      child: Text(
+                        'Please try again later or contact support for assistance.',
+                        style: AppTextStyle.smallNormalText.copyWith(
+                          color: Colors.orange,
+                          fontSize: 12,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          actions: [
+            TextButton(
+              onPressed: () {
+                Navigator.of(context).pop();
+              },
+              child: Text(
+                'OK',
+                style: AppTextStyle.smallNormalText.copyWith(
+                  color: AppColors.parentBgColor,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+            ),
+          ],
+        );
+      },
     );
   }
 }
