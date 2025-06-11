@@ -35,6 +35,14 @@ class CustomToastWidget extends StatelessWidget {
       ),
       child: Stack(
         children: [
+          Positioned(
+            bottom: 0,
+            right: 0,
+            child: SvgPicture.asset(
+              AppImages.greenBubbleIcon,
+              color: bubbleColor,
+            ),
+          ),
           Padding(
             padding: const EdgeInsets.all(14.0),
             child: Row(
@@ -70,14 +78,6 @@ class CustomToastWidget extends StatelessWidget {
                   ),
                 ),
               ],
-            ),
-          ),
-          Positioned(
-            bottom: 0,
-            right: 0,
-            child: SvgPicture.asset(
-              AppImages.greenBubbleIcon,
-              color: bubbleColor,
             ),
           ),
           Positioned(

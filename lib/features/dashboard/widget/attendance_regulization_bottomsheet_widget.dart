@@ -79,10 +79,12 @@ class AttendanceRegularizationBottomSheet extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Text(AppStrings.applyIeaveInsteadText,
+                  
                       style: AppTextStyle.mediumHeader
                           .copyWith(color: AppColors.textGreyColor)),
                   PrimaryElevatedButton(
                     label: ButtonStrings.saveText,
+                    
                     buttonColor: const Color(0xFF98BE12),
                     onPressed: () {
                       if (controller.reasonController.text.isEmpty) {
