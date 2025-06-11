@@ -29,13 +29,13 @@ class BottomNavBarController extends GetxController {
   GetUserModelResponse? _getUserModelResponse;
   UserPermissionResponseModel? _userPermissionResponseModel;
   bool isLoading = false;
+  bool _hasNoPermissions = false;
+  bool _hasApiError = false; // Add flag to track API errors
   
   // Track navigation history for sequential back navigation
   List<int> _navigationHistory = [0]; // Start with dashboard (index 0)
   
   // Navigation configuration with permission codes from API
-
-  // Updated navigation configuration with correct permission codes from API
   final List<NavigationItem> _navigationConfig = [
     NavigationItem(
       moduleName: 'Dashboard',
@@ -50,10 +50,10 @@ class BottomNavBarController extends GetxController {
       permissionCode: 'AT',
     ),
     NavigationItem(
-      moduleName: 'My TASK',
+      moduleName: 'Task Management',
       iconIndex: 2,
       route: AppRouter.taskScreen,
-      permissionCode: null,
+      permissionCode: 'MT',
     ),
     NavigationItem(
       moduleName: 'VISITOR',
@@ -79,12 +79,12 @@ class BottomNavBarController extends GetxController {
       route: AppRouter.libraryScreen,
       permissionCode: 'BK',
     ),
-    // NavigationItem(
-    //   moduleName: 'Hostel',
-    //   iconIndex: 6,
-    //   route: AppRouter.gatePassScreen,
-    //   permissionCode: 'BK',
-    // ),
+    NavigationItem(
+      moduleName: 'My HRMS',
+      iconIndex: 7,
+      route: AppRouter.gatePassScreen,
+      permissionCode: 'GRA',
+    ),
   ];
   
   // Getters
@@ -93,54 +93,66 @@ class BottomNavBarController extends GetxController {
   GetUserModelResponse? get getUserModelResponse => _getUserModelResponse;
   UserPermissionResponseModel? get getUserPermissionModelResponse => _userPermissionResponseModel;
   List<int> get navigationHistory => List.unmodifiable(_navigationHistory);
+  bool get hasNoPermissions => _hasNoPermissions;
+  bool get hasApiError => _hasApiError; // Expose API error status
 
-void updateBottomNavIndex(int newIndex) {
-  if (newIndex >= 0 && newIndex < _navigationRoutes.length) {
-    // Remove index if it already exists to ensure uniqueness
-    _navigationHistory.remove(newIndex);
-    _navigationHistory.add(newIndex); // Push new index to top
+  void updateBottomNavIndex(int newIndex) {
+    if (newIndex >= 0 && newIndex < _navigationRoutes.length) {
+      // Remove index if it already exists to ensure uniqueness
+      _navigationHistory.remove(newIndex);
+      _navigationHistory.add(newIndex); // Push new index to top
 
-    // Limit history size (optional)
-    if (_navigationHistory.length > 20) {
-      _navigationHistory.removeAt(0);
+      // Limit history size (optional)
+      if (_navigationHistory.length > 20) {
+        _navigationHistory.removeAt(0);
+      }
+
+      _bottomNavIndex = newIndex;
+      
+      // Add null check for context
+      try {
+        LocalStorageKeyStrings.appNavKey.currentContext?.go(_navigationRoutes[newIndex]);
+      } catch (e) {
+        print("Navigation error: $e");
+        // Fallback to basic navigation setup
+        _setEmergencyNavigation();
+      }
+      
+      update([bottomBarWidgetKey]);
     }
-
-    _bottomNavIndex = newIndex;
-    LocalStorageKeyStrings.appNavKey.currentContext?.go(_navigationRoutes[newIndex]);
-    update([bottomBarWidgetKey]);
   }
-}
   
   /// Handle back button press with unique reverse navigation
   /// Returns true if back navigation was handled, false if app should exit
-bool handleBackNavigation() {
-  if (_navigationRoutes.isEmpty) return false;
+  bool handleBackNavigation() {
+    if (_navigationRoutes.isEmpty) return false;
 
-  if (_navigationHistory.length <= 1) return false;
+    if (_navigationHistory.length <= 1) return false;
 
-  // Remove current screen
-  _navigationHistory.removeLast();
+    // Remove current screen
+    _navigationHistory.removeLast();
 
-  // Get the previous screen (now top of the stack)
-  int previousIndex = _navigationHistory.last;
+    // Get the previous screen (now top of the stack)
+    int previousIndex = _navigationHistory.last;
 
-  if (previousIndex < 0 || previousIndex >= _navigationRoutes.length) {
-    previousIndex = 0;
-    _navigationHistory = [0];
+    if (previousIndex < 0 || previousIndex >= _navigationRoutes.length) {
+      previousIndex = 0;
+      _navigationHistory = [0];
+    }
+
+    _bottomNavIndex = previousIndex;
+
+    try {
+      String targetRoute = _navigationRoutes[previousIndex];
+      LocalStorageKeyStrings.appNavKey.currentContext?.go(targetRoute);
+      update([bottomBarWidgetKey]);
+    } catch (e) {
+      print("Back navigation error: $e");
+      return false;
+    }
+
+    return true;
   }
-
-  _bottomNavIndex = previousIndex;
-
-  try {
-    String targetRoute = _navigationRoutes[previousIndex];
-    LocalStorageKeyStrings.appNavKey.currentContext?.go(targetRoute);
-    update([bottomBarWidgetKey]);
-  } catch (e) {
-    return false;
-  }
-
-  return true;
-}
   
   /// Reset navigation history (useful when navigating to dashboard from drawer)
   void resetNavigationHistory() {
@@ -163,32 +175,276 @@ bool handleBackNavigation() {
   
   /// Get unique navigation path (what user sees during reverse)
   String getUniqueNavigationPath() {
-
     return _navigationHistory.reversed.join(' → ');
-
   }
 
   Future<void> fetchBottomNavData() async {
     try {
       _setLoading(true);
+      _hasApiError = false; // Reset error flag
 
-      // Fetch modules data
-      String? clientId =
-          GetStorage().read(LocalStorageKeyStrings.clientId.toString());
-      _getUserModelResponse = await _repo.getBottomModel(clienId: clientId);
-
-      // Fetch permissions data
-      String? roleId = GetStorage().read(LocalStorageKeyStrings.roleId.toString());
-      _userPermissionResponseModel = await _repo.getBottomeUserPermission(roleId: roleId);
+      // Fetch modules data with timeout and error handling
+      String? clientId = GetStorage().read(LocalStorageKeyStrings.clientId.toString());
+      print("=== FETCHING DATA ===");
+      print("Client ID: $clientId");
       
-      _setupNavigation();
+      if (clientId == null || clientId.isEmpty) {
+        print("Client ID is null or empty");
+        _handleMissingClientId();
+        return;
+      }
+
+      try {
+        _getUserModelResponse = await _repo.getBottomModel(clienId: clientId)
+          .timeout(const Duration(seconds: 30));
+        print("User Model Response: ${_getUserModelResponse != null ? 'Success' : 'Null'}");
+      } catch (e) {
+        print("Error fetching user model: $e");
+        _getUserModelResponse = null;
+        _hasApiError = true;
+      }
+
+      // Fetch permissions data with timeout and error handling
+      String? roleId = GetStorage().read(LocalStorageKeyStrings.roleId.toString());
+      print("Role ID: $roleId");
+      
+      if (roleId == null || roleId.isEmpty) {
+        print("Role ID is null or empty");
+        _handleMissingRoleId();
+        return;
+      }
+
+      try {
+        _userPermissionResponseModel = await _repo.getBottomeUserPermission(roleId: roleId)
+          .timeout(const Duration(seconds: 30));
+        print("Permission Response: ${_userPermissionResponseModel != null ? 'Success' : 'Null'}");
+      } catch (e) {
+        print("Error fetching permissions: $e");
+        _userPermissionResponseModel = null;
+        _hasApiError = true;
+      }
+      
+      // Always setup navigation, even with API errors
+      if (_hasApiError) {
+        _handleApiErrorNavigation();
+      } else if (_shouldNavigateToNoPermissionScreen()) {
+        _setLoading(false);
+        _navigateToNoPermissionScreen();
+        return;
+      } else {
+        _setupNavigation();
+      }
+      
       _setLoading(false);
     } catch (e) {
       _setLoading(false);
-      _setEmergencyNavigation();
-      ToastServices.error(
-          "Error", "Something went wrong. Please try again later.");
+      _hasApiError = true;
+      _handleDataFetchError(e);
     }
+  }
+
+  // Handle missing client ID
+  void _handleMissingClientId() {
+    print("Client ID missing - redirecting to login");
+    _setLoading(false);
+    _hasApiError = true;
+    
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      ToastServices.error("Session Error", "Please login again");
+      try {
+        LocalStorageKeyStrings.appNavKey.currentContext?.go(AppRouter.splash);
+      } catch (e) {
+        print("Navigation error: $e");
+      }
+    });
+  }
+
+  // Handle missing role ID
+  void _handleMissingRoleId() {
+    print("Role ID missing - setting up basic navigation");
+    _setLoading(false);
+    _hasApiError = true;
+    _setEmergencyNavigation();
+    
+    ToastServices.warning("Limited Access", "Some features may not be available");
+  }
+
+  // Handle API error by setting up basic navigation
+  void _handleApiErrorNavigation() {
+    print("API error detected - setting up basic navigation");
+    _setEmergencyNavigation();
+    
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      ToastServices.warning(
+        "Connection Issue", 
+        "Some features may not be available. Please check your connection."
+      );
+    });
+  }
+
+  // Helper method to check if navigation to no permission screen is needed
+  bool _shouldNavigateToNoPermissionScreen() {
+    // If we have API errors, don't navigate to no permission screen
+    if (_hasApiError) return false;
+    
+    // Check if user model response is null or empty
+    bool hasNoModules = _getUserModelResponse == null || 
+                       _getUserModelResponse?.modules == null ||
+                       _getUserModelResponse!.modules!.isEmpty;
+    
+    // Check if permission response is null, empty array, or count is 0
+    bool hasNoPermissions = _userPermissionResponseModel == null ||
+                           _userPermissionResponseModel?.permissions == null ||
+                           _userPermissionResponseModel!.permissions!.isEmpty ||
+                           (_userPermissionResponseModel?.count != null && _userPermissionResponseModel?.count == 0);
+    
+    // Additional check for API response structure
+    if (_userPermissionResponseModel != null) {
+      // Check if success is false
+      if (_userPermissionResponseModel!.success == false) {
+        print("API returned success: false");
+        return true;
+      }
+      
+      // Check if count explicitly shows 0 permissions
+      if (_userPermissionResponseModel?.count != null && _userPermissionResponseModel!.count! <= 0) {
+        print("Permission count is 0 or negative");
+        return true;
+      }
+    }
+    
+    // Check if user has only very basic access (no meaningful permissions)
+    bool hasMinimalAccess = false;
+    if (_userPermissionResponseModel?.permissions != null && _userPermissionResponseModel!.permissions!.isNotEmpty) {
+      // Count meaningful permissions (exclude basic ones like 'Read' only)
+      int meaningfulPermissions = _userPermissionResponseModel!.permissions!
+          .where((permission) => 
+              permission.actions != null && 
+              permission.actions!.isNotEmpty &&
+              (permission.actions!.length > 1 || // More than just 'Read'
+               !permission.actions!.every((action) => action.toLowerCase().trim() == 'read')))
+          .length;
+      
+      hasMinimalAccess = meaningfulPermissions == 0;
+    }
+    
+    print("=== PERMISSION CHECK ===");
+    print("User Model Response: ${_getUserModelResponse != null ? 'Available' : 'Null'}");
+    print("Permission Response: ${_userPermissionResponseModel != null ? 'Available' : 'Null'}");
+    print("Permission Success: ${_userPermissionResponseModel?.success}");
+    print("Permission Count: ${_userPermissionResponseModel?.count}");
+    print("Permission Array Length: ${_userPermissionResponseModel?.permissions?.length}");
+    print("Has no modules: $hasNoModules");
+    print("Has no permissions: $hasNoPermissions");
+    print("Has minimal access: $hasMinimalAccess");
+    print("API Error: $_hasApiError");
+    print("Should navigate to no permission: ${hasNoModules || hasNoPermissions || hasMinimalAccess}");
+    print("========================");
+    
+    return hasNoModules || hasNoPermissions || hasMinimalAccess;
+  }
+
+  // Navigate to no permission screen
+  void _navigateToNoPermissionScreen() {
+    // Set emergency navigation state
+    _setEmergencyNoPermissionNavigation();
+    
+    // Show appropriate message
+    String message = _getNoPermissionMessage();
+    
+    ToastServices.warning("Access Restricted", message);
+    
+    // Navigate to no permission screen after a short delay
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      Future.delayed(const Duration(milliseconds: 500), () {
+        try {
+          if (LocalStorageKeyStrings.appNavKey.currentContext != null) {
+            LocalStorageKeyStrings.appNavKey.currentContext!.go(AppRouter.permissioinDeniedScreen);
+          }
+        } catch (e) {
+          print("Error navigating to permission denied screen: $e");
+          // Fallback navigation
+          _setEmergencyNavigation();
+        }
+      });
+    });
+  }
+
+  // Get appropriate message based on what data is missing
+  String _getNoPermissionMessage() {
+    if (_hasApiError) {
+      return "Unable to connect to server. Please check your internet connection.";
+    }
+    
+    if (_getUserModelResponse == null) {
+      return "Unable to load user modules. Please contact your administrator.";
+    }
+    
+    if (_getUserModelResponse!.modules == null || _getUserModelResponse!.modules!.isEmpty) {
+      return "No modules assigned to your account. Please contact your administrator.";
+    }
+    
+    if (_userPermissionResponseModel == null) {
+      return "Unable to load user permissions. Please contact your administrator.";
+    }
+    
+    if (_userPermissionResponseModel!.success == false) {
+      return "Permission request failed. Please contact your administrator.";
+    }
+    
+    if (_userPermissionResponseModel!.permissions == null || 
+        _userPermissionResponseModel!.permissions!.isEmpty ||
+        (_userPermissionResponseModel!.count != null && _userPermissionResponseModel!.count! <= 0)) {
+      return "No permissions assigned to your role. Please contact your administrator.";
+    }
+    
+    return "Your account has limited access. Please contact your administrator for additional permissions.";
+  }
+
+  // Enhanced error handling
+  void _handleDataFetchError(dynamic error) {
+    print("Error fetching bottom nav data: $error");
+    _hasApiError = true;
+    
+    // Determine error type and show appropriate message
+    String errorMessage = "Something went wrong. Please try again later.";
+    
+    if (error.toString().contains('401') || error.toString().contains('Unauthorized')) {
+      errorMessage = "Your session has expired. Please login again.";
+      _handleUnauthorizedError();
+      return;
+    } else if (error.toString().contains('403') || error.toString().contains('Forbidden')) {
+      errorMessage = "You don't have permission to access this data.";
+      _setEmergencyNavigation();
+    } else if (error.toString().contains('404') || error.toString().contains('Not Found')) {
+      errorMessage = "User data not found. Please contact your administrator.";
+      _setEmergencyNavigation();
+    } else if (error.toString().contains('timeout') || error.toString().contains('connection')) {
+      errorMessage = "Connection timeout. Please check your internet connection.";
+      _setEmergencyNavigation();
+    } else {
+      // For any other error, set up emergency navigation
+      _setEmergencyNavigation();
+    }
+    
+    ToastServices.error("Error", errorMessage);
+  }
+
+  // Handle unauthorized access
+  void _handleUnauthorizedError() {
+    // Clear user data
+    GetStorage().erase();
+    
+    // Navigate to login screen
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      try {
+        if (LocalStorageKeyStrings.appNavKey.currentContext != null) {
+          LocalStorageKeyStrings.appNavKey.currentContext!.go(AppRouter.splash);
+        }
+      } catch (e) {
+        print("Error navigating to splash: $e");
+      }
+    });
   }
 
   void _setLoading(bool value) {
@@ -204,34 +460,68 @@ bool handleBackNavigation() {
     _navigationRoutes.add(AppRouter.dashboardScreen);
 
     // Setup other navigation items based on modules and permissions
+    int accessibleItems = 1; // Dashboard is always accessible
+    
     for (int i = 1; i < _navigationConfig.length; i++) {
       NavigationItem navItem = _navigationConfig[i];
       if (_shouldShowNavigationItem(navItem)) {
-        _bottomNavIconPaths
-            .add(AppImages.bottomNavIconPaths[navItem.iconIndex]);
-        _navigationRoutes.add(navItem.route);
+        // Ensure we don't exceed available icons
+        if (navItem.iconIndex < AppImages.bottomNavIconPaths.length) {
+          _bottomNavIconPaths.add(AppImages.bottomNavIconPaths[navItem.iconIndex]);
+          _navigationRoutes.add(navItem.route);
+          accessibleItems++;
+        }
       }
     }
+
+    // Check if user has very limited access (only dashboard)
+    _hasNoPermissions = accessibleItems <= 1;
+    
+    print("=== NAVIGATION SETUP ===");
+    print("Accessible items: $accessibleItems");
+    print("Has no permissions: $_hasNoPermissions");
+    print("Navigation routes: $_navigationRoutes");
+    print("Navigation icons: ${_bottomNavIconPaths.length}");
+    print("========================");
   }
 
   bool _shouldShowNavigationItem(NavigationItem navItem) {
+    // If we have API errors, only show basic navigation
+    if (_hasApiError) {
+      return navItem.permissionCode == null; // Only show items that don't require permissions
+    }
+    
     // Check if module exists
     bool moduleExists = _moduleExists(navItem.moduleName);
-    if (!moduleExists) return false;
+    if (!moduleExists) {
+      print("Module '${navItem.moduleName}' does not exist");
+      return false;
+    }
 
     // If no permission required, show the item
-    if (navItem.permissionCode == null) return true;
+    if (navItem.permissionCode == null) {
+      print("No permission required for '${navItem.moduleName}' - showing");
+      return true;
+    }
     
     // Check if user has the required permission
-    return _hasPermission(navItem.permissionCode!);
+    bool hasPermission = _hasPermission(navItem.permissionCode!);
+    print("Permission '${navItem.permissionCode}' for '${navItem.moduleName}': $hasPermission");
+    return hasPermission;
   }
 
   bool _moduleExists(String moduleName) {
-    if (_getUserModelResponse?.modules == null) return false;
+    if (_hasApiError || _getUserModelResponse?.modules == null || _getUserModelResponse!.modules!.isEmpty) {
+      return false;
+    }
     
     return _getUserModelResponse!.modules!.any((module) {
-      String moduleNameFromApi = module.name?.trim() ?? '';
+      String moduleNameFromApi = (module.name ?? '').trim();
       String configModuleName = moduleName.trim();
+
+      if (moduleNameFromApi.isEmpty || configModuleName.isEmpty) {
+        return false;
+      }
 
       // Try exact match first
       if (moduleNameFromApi.toLowerCase() == configModuleName.toLowerCase()) {
@@ -249,21 +539,121 @@ bool handleBackNavigation() {
   }
 
   bool _hasPermission(String permissionCode) {
-    if (_userPermissionResponseModel?.permissions == null) return false;
+    if (_hasApiError || 
+        _userPermissionResponseModel?.permissions == null || 
+        _userPermissionResponseModel!.permissions!.isEmpty) {
+      return false;
+    }
     
-    return _userPermissionResponseModel!.permissions!.any(
-      (permission) => permission.permission?.code == permissionCode
-    );
+    return _userPermissionResponseModel!.permissions!.any((permission) {
+      String? code = permission.permission?.code;
+      return code != null && code.trim().toLowerCase() == permissionCode.trim().toLowerCase();
+    });
   }
 
   void _clearNavigationData() {
     _bottomNavIconPaths = [];
     _navigationRoutes = [];
+    _hasNoPermissions = false;
   }
 
   void _setEmergencyNavigation() {
-    _bottomNavIconPaths = [AppImages.bottomNavIconPaths[0]];
-    _navigationRoutes = [AppRouter.dashboardScreen];
+    _clearNavigationData();
+    
+    // Ensure we have at least the dashboard icon
+    if (AppImages.bottomNavIconPaths.isNotEmpty) {
+      _bottomNavIconPaths = [AppImages.bottomNavIconPaths[0]];
+      _navigationRoutes = [AppRouter.dashboardScreen];
+    } else {
+      // Fallback if even icons are not available
+      _bottomNavIconPaths = ['default_icon'];
+      _navigationRoutes = [AppRouter.dashboardScreen];
+    }
+    
+    _hasNoPermissions = false;
+    _bottomNavIndex = 0;
+    _navigationHistory = [0];
+    
+    print("=== EMERGENCY NAVIGATION SET ===");
+    print("Routes: $_navigationRoutes");
+    print("Icons: ${_bottomNavIconPaths.length}");
+    print("================================");
+  }
+
+  /// Set emergency navigation when user has no meaningful permissions
+  void _setEmergencyNoPermissionNavigation() {
+    // Clear existing navigation
+    _bottomNavIconPaths.clear();
+    _navigationRoutes.clear();
+    
+    // Add dashboard (always accessible)
+    if (AppImages.bottomNavIconPaths.isNotEmpty) {
+      _bottomNavIconPaths.add(AppImages.bottomNavIconPaths[0]);
+      _navigationRoutes.add(AppRouter.dashboardScreen);
+      
+      // Add a "No Access" navigation item that leads to permission screen
+      if (AppImages.bottomNavIconPaths.length > 1) {
+        _bottomNavIconPaths.add(AppImages.bottomNavIconPaths[1]); // Use any available icon
+        _navigationRoutes.add(AppRouter.permissioinDeniedScreen);
+      }
+    } else {
+      // Fallback if icons are not available
+      _bottomNavIconPaths.add('default_icon');
+      _navigationRoutes.add(AppRouter.dashboardScreen);
+    }
+    
+    _hasNoPermissions = true;
+    
+    print("=== EMERGENCY NAVIGATION SET ===");
+    print("Routes: $_navigationRoutes");
+    print("Icons: ${_bottomNavIconPaths.length}");
+    print("================================");
+  }
+
+  /// Navigate to no permission screen
+  void navigateToNoPermissionScreen() {
+    try {
+      LocalStorageKeyStrings.appNavKey.currentContext?.go(AppRouter.permissioinDeniedScreen);
+    } catch (e) {
+      print("Error navigating to no permission screen: $e");
+    }
+  }
+
+  /// Check if current user has sufficient permissions
+  bool hasSufficientPermissions() {
+    if (_hasApiError || _userPermissionResponseModel?.permissions == null) return false;
+    
+    // User should have at least one meaningful permission beyond basic access
+    return _userPermissionResponseModel!.permissions!.length > 1;
+  }
+
+  /// Get permission status message for user
+  String getPermissionStatusMessage() {
+    if (_hasApiError) {
+      return "Unable to verify permissions due to connection issues.";
+    }
+    
+    if (_hasNoPermissions) {
+      return "You have limited access to the application. Please contact your administrator to request additional permissions.";
+    }
+    
+    int permissionCount = _userPermissionResponseModel?.permissions?.length ?? 0;
+    int moduleCount = _getUserModelResponse?.modules?.length ?? 0;
+    
+    return "You have access to $moduleCount modules with $permissionCount permissions.";
+  }
+
+  /// Get list of denied features for user information
+  List<String> getDeniedFeatures() {
+    List<String> deniedFeatures = [];
+    
+    for (var navItem in _navigationConfig) {
+      if (navItem.permissionCode != null && !_shouldShowNavigationItem(navItem)) {
+        deniedFeatures.add(navItem.moduleName);
+      }
+    }
+    
+    return deniedFeatures;
   }
   
   // Helper methods for UI elements
@@ -272,35 +662,49 @@ bool handleBackNavigation() {
   }
   
   bool hasPermissionAction(String permissionCode, String action) {
-    if (_userPermissionResponseModel?.permissions == null) return false;
+    if (_hasApiError ||
+        _userPermissionResponseModel?.permissions == null || 
+        _userPermissionResponseModel!.permissions!.isEmpty) {
+      return false;
+    }
     
-    var permission = _userPermissionResponseModel!.permissions!.firstWhereOrNull(
-      (p) => p.permission?.code == permissionCode
-    );
-    
-    if (permission == null) return false;
-    
-    return permission.actions?.any((a) => 
-      a.toLowerCase().trim() == action.toLowerCase().trim()
-    ) ?? false;
+    try {
+      var permission = _userPermissionResponseModel!.permissions!.firstWhereOrNull(
+        (p) => p.permission?.code?.trim().toLowerCase() == permissionCode.trim().toLowerCase()
+      );
+      
+      if (permission == null || permission.actions == null || permission.actions!.isEmpty) {
+        return false;
+      }
+      
+      return permission.actions!.any((a) => 
+        (a ?? '').toLowerCase().trim() == action.toLowerCase().trim()
+      );
+    } catch (e) {
+      print("Error checking permission action: $e");
+      return false;
+    }
   }
   
   List<String> getAvailablePermissionCodes() {
-    return _userPermissionResponseModel?.permissions
-            ?.map((p) => p.permission?.code ?? '')
+    if (_hasApiError || _userPermissionResponseModel?.permissions == null) return [];
+    
+    return _userPermissionResponseModel!.permissions!
+            .map((p) => p.permission?.code ?? '')
             .where((code) => code.isNotEmpty)
-            .toList() ??
-        [];
+            .toList();
   }
   
   List<String> getAvailableModuleNames() {
-    return _getUserModelResponse?.modules
-            ?.map((m) => m.name ?? '')
+    if (_hasApiError || _getUserModelResponse?.modules == null) return [];
+    
+    return _getUserModelResponse!.modules!
+            .map((m) => m.name ?? '')
             .where((name) => name.isNotEmpty)
-            .toList() ??
-        [];
+            .toList();
   }
 
+  // App version checking code remains the same...
   AppVersionModelResponse? _appVersionModelResponse;
   AppVersionModelResponse? get appVersionModelResponse =>
       _appVersionModelResponse;
@@ -326,9 +730,6 @@ bool handleBackNavigation() {
         final minSupported = versionData?.minSupportedVersion ?? '0.0.0';
         final latest = versionData?.latestVersion ?? '0.0.0';
         final storeUrl = versionData?.storeUrl ?? '';
-      // final storeUrl = Platform.isAndroid
-      //     ? versionData?.storeUrl ?? ''
-      //     : versionData?.iosStoreUrl ?? '';
         final currentVersion = EndPoint.currentAppVersion;
 
         final box = GetStorage();
@@ -370,103 +771,69 @@ bool handleBackNavigation() {
         .toList();
   }
 
-  // void _showUpdateDialog(BuildContext context, String url,
-  //     {bool forceUpdate = false, String? version}) {
-  //   showDialog(
-  //     context: context,
-  //     barrierDismissible: !forceUpdate,
-  //     builder: (context) => AlertDialog(
-  //       title: Text("Update Available"),
-  //       content: Text(forceUpdate
-  //           ? "A new version is required to continue."
-  //           : "A new version is available. Would you like to update?"),
-  //       actions: [
-  //         if (!forceUpdate)
-  //           TextButton(
-  //             onPressed: () {
-  //               if (version != null) {
-  //                 final box = GetStorage();
-  //                 box.write(_dismissedVersionKey, version);
-  //               }
-  //               Navigator.pop(context);
-  //             },
-  //             child: Text("Later"),
-  //           ),
-  //         TextButton(
-  //           onPressed: () {
-  //             launchWebUrl(url);
-  //             if (!forceUpdate) Navigator.pop(context);
-  //           },
-  //           child: Text("Update"),
-  //         ),
-  //       ],
-  //     ),
-  //   );
-  // }
-void _showUpdateDialog(BuildContext context, String url,
-    {bool forceUpdate = false, String? version}) {
-  showDialog(
-    context: context,
-    barrierDismissible: !forceUpdate,
-    builder: (context) => AlertDialog(
-      backgroundColor: AppColors.bottomBarBackColor,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-      title: Row(
-        children: [
-          Icon(Icons.warning_amber_rounded, color: AppColors.redColorDark),
-          const SizedBox(width: 8),
-          Text(
-            "Update Available",
-            style: AppTextStyle.mediumNormalText.copyWith(
-              fontSize: 20,
-              fontWeight: FontWeight.bold,
-              color: Colors.white,
+  void _showUpdateDialog(BuildContext context, String url,
+      {bool forceUpdate = false, String? version}) {
+    showDialog(
+      context: context,
+      barrierDismissible: !forceUpdate,
+      builder: (context) => AlertDialog(
+        backgroundColor: AppColors.bottomBarBackColor,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        title: Row(
+          children: [
+            Icon(Icons.warning_amber_rounded, color: AppColors.redColorDark),
+            const SizedBox(width: 8),
+            Text(
+              "Update Available",
+              style: AppTextStyle.mediumNormalText.copyWith(
+                fontSize: 20,
+                fontWeight: FontWeight.bold,
+                color: Colors.white,
+              ),
             ),
+          ],
+        ),
+        content: Text(
+          forceUpdate
+              ? "A new version of the app is required to continue using it."
+              : "A new version of the app is available. Would you like to update now?",
+          style: AppTextStyle.mediumNormalText.copyWith(fontSize: 16, color: Colors.white70),
+        ),
+        actionsPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+        actions: [
+          if (!forceUpdate)
+            TextButton(
+              onPressed: () {
+                if (version != null) {
+                  final box = GetStorage();
+                  box.write(_dismissedVersionKey, version);
+                }
+                Navigator.pop(context);
+              },
+              style: TextButton.styleFrom(
+                foregroundColor: AppColors.parentBgColor,
+              ),
+              child: Text("Later",style: AppTextStyle.mediumNormalText.copyWith(fontSize: 16, color: AppColors.parentBgColor,fontWeight: FontWeight.bold),),
+            ),
+            20.width,
+          ElevatedButton(
+            onPressed: () {
+              launchWebUrl(url);
+              if (!forceUpdate) Navigator.pop(context);
+            },
+            style: ElevatedButton.styleFrom(
+              backgroundColor: AppColors.parentBgColor,
+              foregroundColor: AppColors.white,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(8),
+              ),
+            ),
+            child: Text("Update",style: AppTextStyle.mediumNormalText.copyWith(fontSize: 16, color: Colors.white70,fontWeight: FontWeight.bold),),
           ),
         ],
       ),
-      content: Text(
-        forceUpdate
-            ? "A new version of the app is required to continue using it."
-            : "A new version of the app is available. Would you like to update now?",
-        style: AppTextStyle.mediumNormalText.copyWith(fontSize: 16, color: Colors.white70),
-      ),
-      actionsPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-      actions: [
-        if (!forceUpdate)
-          TextButton(
-            onPressed: () {
-              if (version != null) {
-                final box = GetStorage();
-                box.write(_dismissedVersionKey, version);
-              }
-              Navigator.pop(context);
-            },
-            style: TextButton.styleFrom(
-              foregroundColor: AppColors.parentBgColor,
-            ),
-            child: Text("Later",style: AppTextStyle.mediumNormalText.copyWith(fontSize: 16, color: AppColors.parentBgColor,fontWeight: FontWeight.bold),),
-          ),
-          20.width,
-        ElevatedButton(
-          onPressed: () {
-            launchWebUrl(url);
-            if (!forceUpdate) Navigator.pop(context);
-          },
-          style: ElevatedButton.styleFrom(
-            backgroundColor: AppColors.parentBgColor,
-            foregroundColor: AppColors.white,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(8),
-            ),
-          ),
-          child: Text("Update",style: AppTextStyle.mediumNormalText.copyWith(fontSize: 16, color: Colors.white70,fontWeight: FontWeight.bold),),
-        ),
-      ],
-    ),
-  );
-}
-
+    );
+  }
 }
 
 // Helper class for navigation configuration

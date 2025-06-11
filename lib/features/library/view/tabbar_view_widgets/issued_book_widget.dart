@@ -4,6 +4,7 @@ import 'package:get/get.dart';
 import '../../../../utils/constants/app_colors.dart';
 import '../../../../utils/mic/payment_provider_utility.dart';
 import '../../../../utils/themes/app_text_style.dart';
+import '../../../../features/bottom_nav_bar/bottom_nav_bar_controller.dart';
 import '../../../fees/repo/fees_repo.dart';
 import '../../controller/library_controller.dart';
 import '../../model/issued_book_model.dart';
@@ -18,6 +19,15 @@ class IssuedBooksTabWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final BottomNavBarController bottomNavController = Get.find<BottomNavBarController>();
+    
+    // Check permissions for book actions
+    final bool canReturnBooks = bottomNavController.hasPermissionAction('IB', 'issue_book') ||
+                               bottomNavController.hasPermissionAction('BK', 'issue_book') ||
+                               bottomNavController.hasPermissionAction('BK', 'update');
+    final bool canProcessPayments = bottomNavController.hasPermissionAction('FDS', 'Add Payment') ||
+                                   bottomNavController.hasPermissionAction('FDS', 'Get Payment');
+
     return RefreshIndicator.adaptive(
       color: AppColors.parentBgColor,
       onRefresh: () async {
@@ -67,34 +77,61 @@ class IssuedBooksTabWidget extends StatelessWidget {
                 fineAmount: fineAmount,
                 isOverdue: isOverdue,
                 paidStatus: allotment.paidStatus ?? false,
-                canReturn: !(allotment.isReturned ?? false),
-                onReturn: () {
-                  controller.returnBook(allotment.allotmentId.toString());
-                },
+                canReturn: !(allotment.isReturned ?? false) && canReturnBooks,
+                
+                // Return book action with permission check
+                onReturn: canReturnBooks 
+                    ? () {
+                        controller.returnBook(allotment.allotmentId.toString());
+                      }
+                    : () {
+                        Get.snackbar(
+                          'Permission Denied',
+                          'You don\'t have permission to return books',
+                          backgroundColor: Colors.red.withOpacity(0.8),
+                          colorText: Colors.white,
+                          snackPosition: SnackPosition.BOTTOM,
+                        );
+                      },
+                      
                 onTap: () {
-                  _showIssuedBookDetailsDialog(context, allotment);
+                  _showIssuedBookDetailsDialog(context, allotment, canReturnBooks);
                 },
-                onPayFine: () async {
-                  // if (!Get.isRegistered<FeesRepo>()) {
-                  //   Get.put(FeesRepo());
-                  // }
-                  // Get.put(
-                  //     PaymentProviderSelectorController(feesRepo: FeesRepo()));
-                  // final PaymentProviderResult? result =
-                  //     await PaymentProviderUtils.selectProvider(
-                  //   context: context,
-                  //   title: "Choose Payment Method",
-                  //   buttonText: "Continue Payment",
-                  //   hintText: "Select your preferred payment provider",
-                  // );
-                  // if (result != null) {
-                  //   controller.payFine(
-                  //     allotment.allotmentId.toString(),
-                  //     result.providerId,
-                  //     result.providerName,
-                  //   );
-                  // }
-                },
+                
+                // Fine payment action with permission check
+                onPayFine: canProcessPayments 
+                    ? () async {
+                        _showPaymentNotAvailableDialog(context);
+                        // Payment logic is commented out in original code
+                        // if (!Get.isRegistered<FeesRepo>()) {
+                        //   Get.put(FeesRepo());
+                        // }
+                        // Get.put(
+                        //     PaymentProviderSelectorController(feesRepo: FeesRepo()));
+                        // final PaymentProviderResult? result =
+                        //     await PaymentProviderUtils.selectProvider(
+                        //   context: context,
+                        //   title: "Choose Payment Method",
+                        //   buttonText: "Continue Payment",
+                        //   hintText: "Select your preferred payment provider",
+                        // );
+                        // if (result != null) {
+                        //   controller.payFine(
+                        //     allotment.allotmentId.toString(),
+                        //     result.providerId,
+                        //     result.providerName,
+                        //   );
+                        // }
+                      }
+                    : () {
+                        Get.snackbar(
+                          'Permission Denied',
+                          'You don\'t have permission to process payments',
+                          backgroundColor: Colors.red.withOpacity(0.8),
+                          colorText: Colors.white,
+                          snackPosition: SnackPosition.BOTTOM,
+                        );
+                      },
               );
             },
           );
@@ -103,7 +140,7 @@ class IssuedBooksTabWidget extends StatelessWidget {
     );
   }
 
-  void _showIssuedBookDetailsDialog(BuildContext context, Allotment allotment) {
+  void _showIssuedBookDetailsDialog(BuildContext context, Allotment allotment, bool canReturnBooks) {
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
@@ -146,7 +183,7 @@ class IssuedBooksTabWidget extends StatelessWidget {
             onPressed: () => Navigator.pop(context),
             child: const Text('Close'),
           ),
-          if (allotment.isReturned != true)
+          if (allotment.isReturned != true && canReturnBooks)
             ElevatedButton(
               onPressed: () {
                 Navigator.pop(context);
@@ -154,7 +191,39 @@ class IssuedBooksTabWidget extends StatelessWidget {
                 controller.returnBook(allotment.allotmentId.toString());
               },
               child: const Text('Return Book'),
+            )
+          else if (allotment.isReturned != true && !canReturnBooks)
+            ElevatedButton(
+              onPressed: () {
+                Get.snackbar(
+                  'Permission Denied',
+                  'You don\'t have permission to return books',
+                  backgroundColor: Colors.red.withOpacity(0.8),
+                  colorText: Colors.white,
+                  snackPosition: SnackPosition.BOTTOM,
+                );
+              },
+              style: ElevatedButton.styleFrom(
+                backgroundColor: Colors.grey,
+              ),
+              child: const Text('No Permission'),
             ),
+        ],
+      ),
+    );
+  }
+
+  void _showPaymentNotAvailableDialog(BuildContext context) {
+    showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text('Payment Feature'),
+        content: Text('Payment processing feature is currently under development.'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: Text('OK'),
+          ),
         ],
       ),
     );
