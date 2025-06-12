@@ -69,7 +69,7 @@ class CurrentTripScreen extends StatelessWidget with BackNavigationHandler {
                         child: RefreshIndicator.adaptive(
                           color: AppColors.parentBgColor,
                           onRefresh: () async {
-                            tripController.loadPassengers();
+                            await tripController.getAllActiveParticipents();
                           },
                           child: ListView(
                             physics: const AlwaysScrollableScrollPhysics(),
@@ -124,26 +124,53 @@ class CurrentTripScreen extends StatelessWidget with BackNavigationHandler {
                               20.height,
 
                               /// Dynamic Passenger List using GetBuilder
+                              // Inside ListView children (in RefreshIndicator)
                               GetBuilder<TripController>(
+                                id: tripController
+                                    .activeTripParticipentsWidgetKey,
                                 builder: (controller) {
+                                  final participants = controller
+                                          .tripParticipantsResponseModel
+                                          ?.data ??
+                                      [];
+
+                                  if (participants.isEmpty) {
+                                    return const Center(
+                                      child: Padding(
+                                        padding:
+                                            EdgeInsets.symmetric(vertical: 20),
+                                        child: Text(
+                                          "No active participants found.",
+                                          style: TextStyle(color: Colors.white),
+                                        ),
+                                      ),
+                                    );
+                                  }
+
                                   return ListView.builder(
                                     shrinkWrap: true,
                                     physics:
                                         const NeverScrollableScrollPhysics(),
-                                    itemCount: controller.passengers.length,
+                                    itemCount: participants.length,
                                     itemBuilder: (context, index) {
-                                      final p = controller.passengers[index];
+                                      final participant = participants[index];
+                                      final user = participant.user;
+
                                       return Padding(
                                         padding:
                                             const EdgeInsets.only(bottom: 12),
                                         child: PassengerTileWidget(
-                                          name: p['name'],
-                                          location: p['location'],
-                                          imageUrl: p['imageUrl'],
-                                          isOnboarded: p['isOnboarded'],
-                                          onboardedTime: p['time'],
+                                          name:
+                                              "${user?.firstName ?? ''} ${user?.lastName ?? ''}",
+                                          location:
+                                              "${participant.route?.boardingPoint ?? '-'} ➝ ${participant.route?.droppingPoint ?? '-'}",
+                                          imageUrl:
+                                              '', 
+                                          isOnboarded:
+                                              false, 
+                                          onboardedTime:
+                                              '', 
                                           onTap: () {
-                                            controller.markAsOnboarded(index);
                                           },
                                         ),
                                       );

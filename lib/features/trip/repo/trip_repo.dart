@@ -2,6 +2,7 @@ import '../../../utils/dependency_locator.dart';
 import '../../../utils/networks/end_point.dart';
 import '../../../utils/networks/network_service.dart';
 import '../model/recent_trip_model.dart';
+import '../model/trip_participent_response_model.dart';
 
 class TripRepo {
   static final _instance = TripRepo._internal();
@@ -36,4 +37,22 @@ Future<bool> onboard({required Map<String, dynamic> data,required String clientI
     return false;
   }
 }
+
+//get all active trip Participents
+  Future<TripParticipantsResponseModel?> getTripParticipants(
+      {String? clientId,String? routeId}) async {
+    try {
+      TripParticipantsResponseModel? tripParticipantsResponseModel;
+      final response = await _service.getRequest(
+        "${EndPoint.getTripParticipantsUrl}/$clientId/route/$routeId",
+        // queryParameters: data,
+      );
+      tripParticipantsResponseModel = TripParticipantsResponseModel.fromJson(response);
+      return tripParticipantsResponseModel; 
+    } catch (e) {
+      return null;
+    }
+  }
+
+
 }
