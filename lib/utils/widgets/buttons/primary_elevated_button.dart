@@ -16,6 +16,7 @@ class PrimaryElevatedButton extends StatelessWidget {
   final double? fontSize;
   final bool showIcon;
   final String? iconPath;
+  final Color? borderColor;
 
   const PrimaryElevatedButton({
     super.key,
@@ -30,6 +31,7 @@ class PrimaryElevatedButton extends StatelessWidget {
     this.fontSize,
     this.showIcon = false,
     this.iconPath,
+    this.borderColor,
   });
 
   @override
@@ -45,6 +47,9 @@ class PrimaryElevatedButton extends StatelessWidget {
             ? AppColors.disabledForegroundColor
             : (textColor ?? Colors.white),
         shape: RoundedRectangleBorder(
+          side: borderColor != null
+              ? BorderSide(color: borderColor!)
+              : BorderSide.none,
           borderRadius: BorderRadius.circular(borderRadius ?? 4.0),
         ),
         padding:
@@ -62,7 +67,7 @@ class PrimaryElevatedButton extends StatelessWidget {
                 BlendMode.srcIn,
               ),
             ),
-           10.width,
+            10.width,
           ],
           Text(
             label,

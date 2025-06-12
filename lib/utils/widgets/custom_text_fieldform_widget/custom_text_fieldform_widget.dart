@@ -87,7 +87,11 @@ class CustomTextField extends StatelessWidget {
               color: AppColors.textGreyColor,
               fontSize: 15,
             ),
-            errorText:  errorText?.isNotEmpty == true ? errorText : null,
+            errorText: errorText?.isNotEmpty == true ? errorText : null,
+            errorStyle: AppTextStyle.mediumNormalText.copyWith(
+              color: AppColors.redColor,
+              fontSize: 14,
+            ),
             suffixIcon: _buildSuffixIcon(),
           ),
           contextMenuBuilder: (context, editableTextState) {

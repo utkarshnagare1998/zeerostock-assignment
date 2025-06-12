@@ -39,9 +39,7 @@ class DatePickerField extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Text(
-                    date != null
-                        ? DateFormat('dd/MM/yyyy').format(date)
-                        : hint,
+                    date != null ? DateFormat('dd/MM/yyyy').format(date) : hint,
                     style: date == null
                         ? AppTextStyle.hintStyle.copyWith(
                             color: AppColors.textGreyColor,
@@ -61,6 +59,10 @@ class DatePickerField extends StatelessWidget {
                         initialDate: date ?? DateTime.now(),
                         firstDate: DateTime(2020),
                         lastDate: DateTime(2030),
+                        selectableDayPredicate: (day) {
+                          return !day.isBefore(
+                              DateTime.now().subtract(Duration(days: 1)));
+                        },
                         builder: (BuildContext context, Widget? child) {
                           return Theme(
                             data: ThemeData.dark().copyWith(
@@ -102,9 +104,9 @@ class DatePickerField extends StatelessWidget {
                     padding: const EdgeInsets.only(top: 8.0, left: 0),
                     child: Text(
                       errorText,
-                      style: const TextStyle(
-                        color: Colors.red,
-                        fontSize: 12,
+                      style: AppTextStyle.hintStyle.copyWith(
+                        color: AppColors.redColor,
+                        fontSize: 14,
                       ),
                     ),
                   )
