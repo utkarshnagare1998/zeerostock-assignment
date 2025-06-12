@@ -31,14 +31,7 @@ class SearchBoxWidget extends StatelessWidget {
                 color: AppColors.parentBgColor,
                 size: 22,
               ),
-              suffixIcon: IconButton(
-                icon: Icon(
-                  Icons.clear,
-                  color: AppColors.parentBgColor,
-                  size: 20,
-                ),
-                onPressed: () => controller.clearSearch(),
-              ),
+             
               border: InputBorder.none,
               contentPadding: const EdgeInsets.symmetric(
                 horizontal: 16,
