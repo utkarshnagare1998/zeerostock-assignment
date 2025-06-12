@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:office_book_app/features/trip/view/trip_history_screen.dart';
+import 'package:get/get.dart';
+import 'package:office_book_app/features/bottom_nav_bar/bottom_nav_bar_controller.dart';
+import 'package:office_book_app/utils/extension/sized_box_extension.dart';
 import '../../../utils/constants/app_colors.dart';
 import '../../../utils/constants/app_images.dart';
 import '../../../utils/widgets/backgourn_image_widget.dart';
@@ -7,20 +9,21 @@ import '../../../utils/widgets/custom_drawer_widget.dart';
 import '../../../utils/widgets/footer_widget.dart';
 import '../../../utils/widgets/user_header_widget.dart';
 import '../../bottom_nav_bar/bottom_navigation_handler.dart';
+import '../controller/trip_controller.dart';
+import '../widget/passenger_card.dart';
 
 class CurrentTripScreen extends StatelessWidget with BackNavigationHandler {
   const CurrentTripScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
+    final TripController tripController = Get.find<TripController>();
     final GlobalKey<ScaffoldState> scaffoldKey = GlobalKey<ScaffoldState>();
 
-    // Use PopScope instead of WillPopScope for better compatibility
     return PopScope(
       canPop: false,
       onPopInvoked: (bool didPop) async {
         if (didPop) return;
-
         bool shouldExit = await handleBackPress(context);
         if (shouldExit && context.mounted) {
           Navigator.of(context).pop();
@@ -40,31 +43,115 @@ class CurrentTripScreen extends StatelessWidget with BackNavigationHandler {
                   imagePath: AppImages.dashboardScreenBgImage,
                 ),
                 Expanded(
+                    child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 20),
                   child: Column(
                     children: [
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Text(
+                            "TRIPS",
+                            style: TextStyle(color: AppColors.white),
+                          ),
+                          Container(
+                            padding: EdgeInsets.all(8),
+                            decoration: BoxDecoration(
+                                color: AppColors.bottomBarBackColor),
+                            child: Text(
+                              "StartTrip",
+                              style: TextStyle(color: AppColors.white),
+                            ),
+                          ),
+                        ],
+                      ),
+                      Divider(),
                       Expanded(
                         child: RefreshIndicator.adaptive(
                           color: AppColors.parentBgColor,
                           onRefresh: () async {
-                            // await controller.refreshData();
+                            tripController.loadPassengers();
                           },
                           child: ListView(
                             physics: const AlwaysScrollableScrollPhysics(),
-                            padding: const EdgeInsets.symmetric(horizontal: 20),
                             children: [
-                              TripHistoryScreen(),
-                              // GetBuilder<LeaveController>(
-                              //   id: LeaveController().leaveShimmerKey,
-                              //   builder: (controller) {
-                              //     return controller.isLoading
-                              //         ? const LeaveShimmerLoader()
-                              //         : const Column(
-                              //             children: [
-                              //               LeaveDashboardWidget(),
-                              //             ],
-                              //           );
-                              //   },
-                              // ),
+                              Row(
+                                mainAxisAlignment:
+                                    MainAxisAlignment.spaceBetween,
+                                children: [
+                                  Expanded(
+                                    child: _buildStatBox("Passenger", "10",
+                                        AppColors.parentBgColor),
+                                  ),
+                                  8.width,
+                                  Expanded(
+                                    child: _buildStatBox(
+                                        "Stops", "6", AppColors.parentBgColor),
+                                  ),
+                                  8.width,
+                                  Expanded(
+                                    child: _buildStatBox("Onboarded", "8",
+                                        AppColors.parentBgColor),
+                                  ),
+                                ],
+                              ),
+
+                              20.height,
+                              Row(
+                                mainAxisAlignment:
+                                    MainAxisAlignment.spaceBetween,
+                                children: [
+                                  const Text(
+                                    "NEXT STOP - PAREGAON",
+                                    style: TextStyle(
+                                      color: Colors.white,
+                                      fontWeight: FontWeight.bold,
+                                      fontSize: 14,
+                                    ),
+                                  ),
+                                  ElevatedButton(
+                                    style: ElevatedButton.styleFrom(
+                                        backgroundColor:
+                                            AppColors.bottomBarBackColor),
+                                    onPressed: () {},
+                                    child: const Text("Next",
+                                        style:
+                                            TextStyle(color: AppColors.white)),
+                                  )
+                                ],
+                              ),
+                              Divider(),
+
+                              20.height,
+
+                              /// Dynamic Passenger List using GetBuilder
+                              GetBuilder<TripController>(
+                                builder: (controller) {
+                                  return ListView.builder(
+                                    shrinkWrap: true,
+                                    physics:
+                                        const NeverScrollableScrollPhysics(),
+                                    itemCount: controller.passengers.length,
+                                    itemBuilder: (context, index) {
+                                      final p = controller.passengers[index];
+                                      return Padding(
+                                        padding:
+                                            const EdgeInsets.only(bottom: 12),
+                                        child: PassengerTileWidget(
+                                          name: p['name'],
+                                          location: p['location'],
+                                          imageUrl: p['imageUrl'],
+                                          isOnboarded: p['isOnboarded'],
+                                          onboardedTime: p['time'],
+                                          onTap: () {
+                                            controller.markAsOnboarded(index);
+                                          },
+                                        ),
+                                      );
+                                    },
+                                  );
+                                },
+                              ),
                             ],
                           ),
                         ),
@@ -75,17 +162,17 @@ class CurrentTripScreen extends StatelessWidget with BackNavigationHandler {
                       ),
                     ],
                   ),
-                )
+                )),
               ],
             ),
+
+            /// Header
             Padding(
-              padding: const EdgeInsets.all(20),
+              padding: const EdgeInsets.all(10),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  UserHeaderWidget(
-                    scaffoldKey: scaffoldKey,
-                  ),
+                  UserHeaderWidget(scaffoldKey: scaffoldKey),
                 ],
               ),
             ),
@@ -94,4 +181,29 @@ class CurrentTripScreen extends StatelessWidget with BackNavigationHandler {
       ),
     );
   }
+}
+
+Widget _buildStatBox(String title, String value, Color valueColor) {
+  return Container(
+    padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 16),
+    decoration: BoxDecoration(
+      color: AppColors.bottomBarBackColor,
+      borderRadius: BorderRadius.circular(8),
+    ),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(title, style: const TextStyle(color: Colors.white)),
+        const SizedBox(height: 8),
+        Text(
+          value,
+          style: TextStyle(
+            color: valueColor,
+            fontSize: 14,
+            fontWeight: FontWeight.bold,
+          ),
+        )
+      ],
+    ),
+  );
 }

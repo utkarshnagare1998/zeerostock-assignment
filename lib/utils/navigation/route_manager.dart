@@ -56,6 +56,7 @@ import '../../features/task/controller/task_create_controller.dart';
 import '../../features/task/view/task_create_screen.dart';
 import '../../features/task/view/task_screen.dart';
 import '../../features/task/widget/view_task_widget.dart';
+import '../../features/trip/controller/trip_controller.dart';
 import '../../features/visitor/controller/image_upload_controller.dart';
 import '../../features/visitor/controller/new_visitor_controller.dart';
 import '../../features/visitor/controller/visitor_controller.dart';
@@ -346,9 +347,9 @@ class AppRouter {
       GoRoute(
         path: currentTripScreen,
         pageBuilder: (context, state) {
-          // Get.lazyPut<TaskController>(
-          //   () => TaskController(),
-          // );
+          Get.lazyPut<TripController>(
+            () => TripController(),
+          );
           return hcCustomTransitionPage(const CurrentTripScreen());
         },
       ),
