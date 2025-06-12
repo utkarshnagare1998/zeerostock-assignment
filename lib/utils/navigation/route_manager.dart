@@ -13,6 +13,7 @@ import 'package:office_book_app/features/hostel/getpass/view/gate_pass_request_s
 import 'package:office_book_app/features/library/controller/library_controller.dart';
 import 'package:office_book_app/features/library/view/library_screen.dart';
 import 'package:office_book_app/features/login/view/login_fields.dart';
+import 'package:office_book_app/features/trip/view/current_trip_screen.dart';
 
 import '../../features/bottom_nav_bar/bottom_nav_bar.dart';
 import '../../features/bottom_nav_bar/bottom_nav_bar_controller.dart';
@@ -100,6 +101,7 @@ class AppRouter {
   static const String crateGatePassScreen = '/create-gatepass';
   static const String gatepassRequestScreen = '/gatepass-reaquest-screen';
   static const String permissioinDeniedScreen = '/permission-denied-screen';
+  static const String currentTripScreen='/current-screen';
 
   // Define routes
   static final GoRouter router = GoRouter(
@@ -339,6 +341,15 @@ class AppRouter {
           );
           Get.lazyPut<CalendarController>(() => CalendarController());
           return hcCustomTransitionPage(const TaskCreateScreen());
+        },
+      ),
+      GoRoute(
+        path: currentTripScreen,
+        pageBuilder: (context, state) {
+          // Get.lazyPut<TaskController>(
+          //   () => TaskController(),
+          // );
+          return hcCustomTransitionPage(const CurrentTripScreen());
         },
       ),
       GoRoute(
