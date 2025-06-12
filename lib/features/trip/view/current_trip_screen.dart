@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:get/get.dart';
+import 'package:office_book_app/features/trip/view/trip_history_screen.dart';
 import '../../../utils/constants/app_colors.dart';
 import '../../../utils/constants/app_images.dart';
 import '../../../utils/widgets/backgourn_image_widget.dart';
@@ -7,7 +7,6 @@ import '../../../utils/widgets/custom_drawer_widget.dart';
 import '../../../utils/widgets/footer_widget.dart';
 import '../../../utils/widgets/user_header_widget.dart';
 import '../../bottom_nav_bar/bottom_navigation_handler.dart';
-import '../../shimmer/leave_shimmer_loadder.dart';
 
 class CurrentTripScreen extends StatelessWidget with BackNavigationHandler {
   const CurrentTripScreen({super.key});
@@ -21,7 +20,7 @@ class CurrentTripScreen extends StatelessWidget with BackNavigationHandler {
       canPop: false,
       onPopInvoked: (bool didPop) async {
         if (didPop) return;
-        
+
         bool shouldExit = await handleBackPress(context);
         if (shouldExit && context.mounted) {
           Navigator.of(context).pop();
@@ -53,6 +52,7 @@ class CurrentTripScreen extends StatelessWidget with BackNavigationHandler {
                             physics: const AlwaysScrollableScrollPhysics(),
                             padding: const EdgeInsets.symmetric(horizontal: 20),
                             children: [
+                              TripHistoryScreen(),
                               // GetBuilder<LeaveController>(
                               //   id: LeaveController().leaveShimmerKey,
                               //   builder: (controller) {
