@@ -1,4 +1,10 @@
 import 'package:get/get.dart';
+import 'package:get_storage/get_storage.dart';
+import 'package:office_book_app/features/trip/model/recent_trip_model.dart';
+import 'package:office_book_app/features/trip/repo/trip_repo.dart';
+import 'package:office_book_app/utils/constants/local_storage_key_strings.dart';
+
+import '../../../utils/networks/toast_services/toast_services.dart';
 
 class TripController extends GetxController {
   List<Map<String, dynamic>> passengers = [];
@@ -6,32 +12,34 @@ class TripController extends GetxController {
   @override
   void onInit() {
     super.onInit();
-    loadPassengers();
+    getAllRecentTrip();
   }
 
-  void loadPassengers() {
-    passengers = [
-      {
-        "name": "Raosaheb Ghuge",
-        "location": "Paregaon Kh",
-        "imageUrl": "https://via.placeholder.com/150",
-        "isOnboarded": false,
-        "time": null,
-      },
-      {
-        "name": "Disha Sharma",
-        "location": "Paregaon Kh",
-        "imageUrl": "https://via.placeholder.com/150",
-        "isOnboarded": true,
-        "time": "10:30 AM",
-      },
-    ];
-    update(); // Notify GetBuilder
-  }
+  final TripRepo tripRepo = TripRepo();
 
-  void markAsOnboarded(int index) {
-    passengers[index]["isOnboarded"] = true;
-    passengers[index]["time"] = "10:45 AM"; // or use current time
-    update(); // Notify GetBuilder
+  final String recentTripWidgetKey = 'recentTripWidgetKey';
+
+  bool isLoading = true;
+
+  RecentTripResponseModel? _recentTripResponseModel;
+
+  RecentTripResponseModel? get recentTripResponseModel => _recentTripResponseModel;
+
+  Future getAllRecentTrip() async {
+    try {
+      isLoading = true;
+      update([recentTripWidgetKey]);
+      String? clientId =
+          GetStorage().read(LocalStorageKeyStrings.clientId.toString());
+      Map<String, dynamic> data = {"status": "completed"};
+      _recentTripResponseModel =
+          await tripRepo.getRecentTrip(data: data, clientId: clientId);
+      isLoading = false;
+      update([recentTripWidgetKey]);
+    } catch (e) {
+      ToastServices.error(
+          "Error", "Somethings Went's Wrong Please Try After Some time !");
+      update([recentTripWidgetKey]);
+    }
   }
 }
