@@ -1,16 +1,19 @@
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
+import 'package:intl/intl.dart';
 import 'package:office_book_app/features/trip/model/recent_trip_model.dart';
 import 'package:office_book_app/features/trip/repo/trip_repo.dart';
 import 'package:office_book_app/utils/constants/local_storage_key_strings.dart';
 import 'package:office_book_app/utils/widgets/loader/show_loading_dialog.dart';
 
+import '../../../utils/navigation/route_manager.dart';
 import '../../../utils/networks/toast_services/toast_services.dart';
 import '../model/get_next_stop_model.dart';
 import '../model/get_statistics_model.dart';
 import '../model/route_response_model.dart';
 import '../model/trip_participent_response_model.dart';
 import '../service/location_service.dart';
+import 'package:go_router/go_router.dart' as route;
 
 class TripController extends GetxController {
   @override
@@ -77,27 +80,44 @@ class TripController extends GetxController {
   }
 
   // start trip
-  Future StartTrip(Map<String, dynamic>? data) async {
+  Future StartTrip({required Map<String, dynamic> data}) async {
     try {
       showLoadingDialog();
       String clientId =
           GetStorage().read(LocalStorageKeyStrings.clientId.toString());
-      Map<String, dynamic> data = {
-        "start_date": "2025-06-10",
-        "end_date": "2025-06-12",
-        "start_time": "09:30:00",
-        "type": "Pick-up",
-        "end_time": "12:00:00",
-        "route_id": "7708b585-d4d9-46e0-8c4e-606dca94d8fa",
-        "driver_id": "d24eb98f-25cf-4ffb-b0a4-4c07373f1760",
-        "vehicle_id": "0b873b9f-5382-44af-bb15-231ee7c1dde2",
-        "caretaker_id": "32e09c47-dff7-48f0-93b8-60b3a559da13"
-      };
       await tripRepo.startTrip(data: data, clientId: clientId);
       onTripStart();
-            ToastServices.success(
-          "Success", "Trip created successfully");
 
+      ToastServices.success("Success", "Trip created successfully");
+      LocalStorageKeyStrings.appNavKey.currentContext!
+          .go(AppRouter.tripMainScreen);
+    } catch (e) {
+      ToastServices.error(
+          "Error", "Somethings Went's Wrong Please Try After Some time !");
+    } finally {
+      hideLoadingDialog();
+    }
+  }
+
+  Future endTrip() async {
+    try {
+      showLoadingDialog();
+      String clientId =
+          GetStorage().read(LocalStorageKeyStrings.clientId.toString());
+      String tripId =
+          GetStorage().read(LocalStorageKeyStrings.tripsId.toString());
+      final now = DateTime.now();
+      final formattedDate = DateFormat('yyyy-MM-dd').format(now);
+      final formattedTime = DateFormat('HH:mm:ss').format(now);
+
+      Map<String, dynamic> data = {
+        "end_date": formattedDate,
+        "end_time": formattedTime,
+        "status": "completed"
+      };
+      await tripRepo.endTrip(data: data, clientId: clientId, tripId: tripId);
+      onTripEnd();
+      ToastServices.success("Success", "Trip ended successfully");
     } catch (e) {
       ToastServices.error(
           "Error", "Somethings Went's Wrong Please Try After Some time !");
@@ -122,7 +142,7 @@ class TripController extends GetxController {
       String clientId =
           GetStorage().read(LocalStorageKeyStrings.clientId.toString());
       Map<String, dynamic> data = {
-        "trip_id":GetStorage().read(LocalStorageKeyStrings.tripsId).toString(),
+        "trip_id": GetStorage().read(LocalStorageKeyStrings.tripsId).toString(),
         "coordinates": {"lat": lat, "lng": lon}
       };
       await tripRepo.updateActiveTripLocation(data: data, clientId: clientId);
@@ -153,7 +173,8 @@ class TripController extends GetxController {
       }
 
       Map<String, dynamic> data = {
-        "user_id":GetStorage().read(LocalStorageKeyStrings.loggedInUserId).toString(),
+        "user_id":
+            GetStorage().read(LocalStorageKeyStrings.loggedInUserId).toString(),
       };
 
       _routeResponseModel =
@@ -178,12 +199,11 @@ class TripController extends GetxController {
     }
   }
 
-
- GetNextStopModel? _getNextStopModel;
+  GetNextStopModel? _getNextStopModel;
   int _currentStopIndex = 0;
   GetNextStopModel? get getNextStopModel => _getNextStopModel;
   int get currentStopIndex => _currentStopIndex;
- 
+
   // Get current stop details
   RouteDetail? get currentStop {
     if (_getNextStopModel?.route?.routeDetails != null &&
@@ -193,7 +213,7 @@ class TripController extends GetxController {
     }
     return null;
   }
- 
+
   // Get next stop details
   RouteDetail? get nextStop {
     if (_getNextStopModel?.route?.routeDetails != null &&
@@ -204,7 +224,7 @@ class TripController extends GetxController {
     }
     return null;
   }
- 
+
   // Check if there's a next stop available
   bool get hasNextStop {
     if (_getNextStopModel?.route?.routeDetails != null &&
@@ -214,7 +234,7 @@ class TripController extends GetxController {
     }
     return false;
   }
- 
+
   // Check if this is the last stop
   bool get isLastStop {
     if (_getNextStopModel?.route?.routeDetails != null &&
@@ -224,7 +244,7 @@ class TripController extends GetxController {
     }
     return false;
   }
- 
+
   // Get display text for current stop
   String get currentStopDisplayText {
     if (currentStop != null) {
@@ -236,7 +256,7 @@ class TripController extends GetxController {
     }
     return "NO STOP AVAILABLE";
   }
- 
+
   // Get display text for next stop
   String get nextStopDisplayText {
     if (nextStop != null) {
@@ -246,18 +266,18 @@ class TripController extends GetxController {
     }
     return "NO NEXT STOP";
   }
- 
+
   Future<void> getNextStopTrip() async {
     try {
       isLoading = true;
       update([getNextStopWidgetKey]);
- 
+
       String? clientId =
           GetStorage().read(LocalStorageKeyStrings.clientId.toString());
- 
+
       _getNextStopModel = await tripRepo.getNextStop(
           clientId: clientId, routeId: "4ee435cb-9d11-499c-9fb3-ecae4f1c5d9e");
- 
+
       // Reset to first stop when data is loaded
       _currentStopIndex = 0;
       isLoading = false;
@@ -269,7 +289,7 @@ class TripController extends GetxController {
       update([getNextStopWidgetKey]);
     }
   }
- 
+
   // Helper method to get route by ID
   RouteData? getRouteById(String routeId) {
     if (_routeResponseModel?.data == null) return null;
@@ -290,11 +310,12 @@ class TripController extends GetxController {
         .map((route) => route.route!.id!)
         .toList();
   }
-   void moveToNextStop() {
+
+  void moveToNextStop() {
     if (hasNextStop) {
       _currentStopIndex++;
       update([getNextStopWidgetKey]);
- 
+
       // Optional: Show toast for stop change
       ToastServices.success("Stop Updated",
           "Moved to ${currentStop?.boardingPoint ?? 'next stop'}");
@@ -303,18 +324,18 @@ class TripController extends GetxController {
           "Journey Complete", "You have reached the final destination!");
     }
   }
- 
+
   // Reset to first stop
   void resetToFirstStop() {
     _currentStopIndex = 0;
     update([getNextStopWidgetKey]);
   }
- 
+
   // Get total stops count
   int get totalStops {
     return _getNextStopModel?.route?.routeDetails?.length ?? 0;
   }
- 
+
   // Get current stop number (1-based)
   int get currentStopNumber {
     return _currentStopIndex + 1;
@@ -344,6 +365,4 @@ class TripController extends GetxController {
       update([getStaticticsWidgetKey]);
     }
   }
- 
 }
-
