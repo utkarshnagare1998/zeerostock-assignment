@@ -58,6 +58,7 @@ import '../../features/task/view/task_create_screen.dart';
 import '../../features/task/view/task_screen.dart';
 import '../../features/task/widget/view_task_widget.dart';
 import '../../features/trip/controller/trip_controller.dart';
+import '../../features/trip/view/main_trip_screen.dart';
 import '../../features/visitor/controller/image_upload_controller.dart';
 import '../../features/visitor/controller/new_visitor_controller.dart';
 import '../../features/visitor/controller/visitor_controller.dart';
@@ -103,8 +104,9 @@ class AppRouter {
   static const String crateGatePassScreen = '/create-gatepass';
   static const String gatepassRequestScreen = '/gatepass-reaquest-screen';
   static const String permissioinDeniedScreen = '/permission-denied-screen';
-  static const String currentTripScreen='/current-screen';
-  static const String recentTripScreen='/recent-trip-screen';
+  static const String currentTripScreen = '/current-screen';
+  static const String recentTripScreen = '/recent-trip-screen';
+  static const String tripMainScreen = '/trip-main-screen';
 
   // Define routes
   static final GoRouter router = GoRouter(
@@ -365,6 +367,12 @@ class AppRouter {
         },
       ),
       GoRoute(
+        path: tripMainScreen,
+        pageBuilder: (context, state) {
+          return hcCustomTransitionPage(const TripMainScreen());
+        },
+      ),
+      GoRoute(
         path: visitorScreen,
         pageBuilder: (context, state) {
           Get.lazyPut<VisitorController>(
@@ -470,7 +478,7 @@ class AppRouter {
               'You have limited access to this application. Your current permissions only allow basic functionality.',
           featureName: 'Application Features',
           icon: Icons.security,
-          onBackPressed:()=> defaultLocation,
+          onBackPressed: () => defaultLocation,
         ),
       ),
     ],

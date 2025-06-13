@@ -88,6 +88,30 @@ class TripRepo {
     }
   }
 
+// end Trip
+  Future<bool> endTrip(
+      {required Map<String, dynamic> data,
+      required String clientId,
+      required String tripId}) async {
+    try {
+      final response = await _service.putRequest(
+        "${EndPoint.getAllRecentTripsUrl}/$clientId/trip/$tripId",
+        body: data,
+      );
+
+      if (response != null && response['success'] == true) {
+        final tripId = response['data']?['trips_id'];
+        if (tripId != null) {
+          GetStorage().remove(LocalStorageKeyStrings.tripsId.toString());
+        }
+        return true;
+      }
+      return false;
+    } catch (e) {
+      return false;
+    }
+  }
+
   /// update active trip locaiton
   Future<bool> updateActiveTripLocation(
       {required Map<String, dynamic> data, required String clientId}) async {

@@ -88,15 +88,15 @@ class BottomNavBarController extends GetxController {
    NavigationItem(
       moduleName: 'Library',
       iconIndex: 7, 
-      route: AppRouter.currentTripScreen,
+      route: AppRouter.tripMainScreen,
       permissionCode: 'BK',
     ),
-       NavigationItem(
-      moduleName: 'Library',
-      iconIndex: 8, 
-      route: AppRouter.recentTripScreen,
-      permissionCode: 'BK',
-    ),
+    //    NavigationItem(
+    //   moduleName: 'Library',
+    //   iconIndex: 8, 
+    //   route: AppRouter.recentTripScreen,
+    //   permissionCode: 'BK',
+    // ),
 
     // NavigationItem(
     //   moduleName: 'Library',
