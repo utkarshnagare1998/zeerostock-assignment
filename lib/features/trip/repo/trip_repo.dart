@@ -5,6 +5,7 @@ import '../../../utils/dependency_locator.dart';
 import '../../../utils/networks/end_point.dart';
 import '../../../utils/networks/network_service.dart';
 import '../model/get_next_stop_model.dart';
+import '../model/get_statistics_model.dart';
 import '../model/recent_trip_model.dart';
 import '../model/route_response_model.dart';
 import '../model/trip_participent_response_model.dart';
@@ -151,6 +152,22 @@ class TripRepo {
       );
       routeResponseModel = RouteResponseModel.fromJson(response);
       return routeResponseModel;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  // statictics count
+
+  Future<GetTripStaticsticsModel?> getStaticstics(
+      {String? clientId, String? routeId}) async {
+    try {
+      GetTripStaticsticsModel? getTripStaticsticsModel;
+      final response = await _service.getRequest(
+        "${EndPoint.getStaticsticsUrl}/$clientId/route/$routeId/statistics",
+      );
+      getTripStaticsticsModel = GetTripStaticsticsModel.fromJson(response);
+      return getTripStaticsticsModel;
     } catch (e) {
       return null;
     }
