@@ -9,6 +9,7 @@ import '../../../utils/themes/app_text_style.dart';
 import '../../../utils/widgets/backgourn_image_widget.dart';
 import '../../../utils/widgets/data_not_found/data_not_found_button_widget.dart';
 import '../../../utils/widgets/hc_normal_appbar_widget.dart';
+import '../../../features/bottom_nav_bar/bottom_nav_bar_controller.dart'; // Add this import
 import '../../leave_request/widget/leave_request_container_widget.dart';
 import '../../shimmer/leave_request_shimmer_lodder.dart';
 import '../controller/leave_request_controller.dart';
@@ -21,6 +22,8 @@ class LeaveRequest extends StatelessWidget {
   Widget build(BuildContext context) {
     final LeaveRequestController leaveRequestController =
         Get.find<LeaveRequestController>();
+    final BottomNavBarController bottomNavController = Get.find<BottomNavBarController>();
+    
     WidgetsBinding.instance.addPostFrameCallback((_) {
       leaveRequestController.getAllLeaveRequest();
     });
@@ -102,6 +105,12 @@ class LeaveRequest extends StatelessWidget {
                     
                                   final bool showApprovalButtons =
                                       request.status?.toLowerCase() == "pending";
+                                  
+                                  // Check permissions for approve/reject actions
+                                  final bool canApprove = bottomNavController.hasPermissionAction('LM', 'Update') ||
+                                                         bottomNavController.hasPermissionAction('LM', 'Approve Leave');
+                                  final bool canReject = bottomNavController.hasPermissionAction('LM', 'Update') ||
+                                                        bottomNavController.hasPermissionAction('LM', 'Reject Leave');
                     
                                   return LeaveRequestContainerWidget(
                                     firstname:  request.user?.firstName ?? "Unknown User",
@@ -111,21 +120,24 @@ class LeaveRequest extends StatelessWidget {
                                     fromDate: fromDate,
                                     toDate: toDate,
                                     reason: request.leaveReason ?? "No reason provided",
-                                    showApprovalButtons: showApprovalButtons,
+                                    showApprovalButtons: showApprovalButtons && (canApprove || canReject),
                                     isApproved: isApproved,
-                                    onApprove: () =>
-                                        controller.approveLeave(request.id, "approved"),
-                                    onReject: () {
-                                      AddReasonSheet.showCommentSheet(
-                                        addCallBack: (value) async {
-                                          if (value != null && value.isNotEmpty) {
-                                            controller.approveLeave(
-                                                request.id, "rejected",
-                                                reason: value);
+                                    onApprove: canApprove 
+                                        ? () => controller.approveLeave(request.id, "approved") 
+                                        : () {},
+                                    onReject: canReject 
+                                        ? () {
+                                            AddReasonSheet.showCommentSheet(
+                                              addCallBack: (value) async {
+                                                if (value != null && value.isNotEmpty) {
+                                                  controller.approveLeave(
+                                                      request.id, "rejected",
+                                                      reason: value);
+                                                }
+                                              },
+                                            );
                                           }
-                                        },
-                                      );
-                                    },
+                                        : () {}, 
                                   );
                                 },
                               ),

@@ -34,12 +34,19 @@ class LeaveController extends GetxController {
   bool isLoading = true;
   bool isLoaddingCount = true;
   String? searchManagerId;
+  bool enableApplyButton = false;
 
   @override
   void onInit() {
     getAllLeaveRequest();
     getAllManagerResponse();
     getAllLeaveCount();
+    reasonController.addListener(
+      () {
+        reason = reasonController.text.trim();
+        applyButton();
+      },
+    );
     super.onInit();
     Timer(const Duration(seconds: 1), () {
       isLoading = false;
@@ -47,10 +54,22 @@ class LeaveController extends GetxController {
     });
   }
 
+  void applyButton() {
+    bool isEnable = leaveTypes.isNotEmpty &&
+        reason.isNotEmpty &&
+        startDate != null &&
+        endDate != null &&
+        selectedManagers.isNotEmpty;
+    enableApplyButton = isEnable;
+    update([leaveDataWidgetKey, leaveRequestWidgetKey]);
+  }
+
   Future<void> refreshData() async {
     getAllLeaveRequest();
     getAllManagerResponse();
     getAllLeaveCount();
+    applyButton();
+
     super.onInit();
     Timer(const Duration(seconds: 1), () {
       isLoading = false;
@@ -191,7 +210,7 @@ class LeaveController extends GetxController {
 
   // For multiple manager selection
   List<String> selectedManagers = []; // Store the selected manager names
-
+  // List<String> selectedManagerIds = []; // Store the selected manager IDs
   String leaveTypeError = '';
   String reasonError = '';
   String startDateError = '';
@@ -213,18 +232,21 @@ class LeaveController extends GetxController {
     }
 
     validateLeaveType();
+
     update(['leaveType']);
   }
 
   void setReason(String value) {
     reason = value;
     validateReason();
+    applyButton();
     update(['reason']);
   }
 
   void setStartDate(DateTime? date) {
     startDate = date;
     validateStartDate();
+
     if (endDate != null) validateEndDate();
     update(['startDate', 'endDate']);
   }
@@ -325,7 +347,6 @@ class LeaveController extends GetxController {
     bool reasonValid = validateReason();
     bool startDateValid = validateStartDate();
     bool endDateValid = validateEndDate();
-   
 
     return leaveTypeValid && reasonValid && startDateValid && endDateValid;
   }
@@ -366,7 +387,7 @@ class LeaveController extends GetxController {
       if (response['success'] == true) {
         ToastServices.success("Success", response['message'].toString());
         LocalStorageKeyStrings.appNavKey.currentContext?.go(AppRouter.leave);
-        
+
         getAllLeaveRequest();
         clearFormData();
       } else {
@@ -389,6 +410,7 @@ class LeaveController extends GetxController {
     selectedManager = null;
     selectedManagerId = null;
     selectedManagers = [];
+    searchManagerId = '';
     selectedManagerId = '';
     leaveTypeError = '';
     reasonError = '';
@@ -450,7 +472,7 @@ class LeaveController extends GetxController {
   // Update selected items for a specific dropdown
   void updateSelectedItems(String id, List<String> values) {
     selectedItemsMap[id] = values;
-    
+
     update([id]);
   }
 

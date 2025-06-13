@@ -3,6 +3,7 @@ import 'package:get/get.dart';
 import 'package:office_book_app/features/library/widget/empty_state_widget.dart';
 
 import '../../../../utils/constants/app_colors.dart';
+import '../../../../features/bottom_nav_bar/bottom_nav_bar_controller.dart';
 import '../../controller/library_controller.dart';
 import '../../model/book_model.dart';
 import '../../widget/book_card_widget.dart';
@@ -16,6 +17,12 @@ class AllBooksTabWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final BottomNavBarController bottomNavController = Get.find<BottomNavBarController>();
+    
+    // Check permissions for book actions
+    final bool canReserveBooks = bottomNavController.hasPermissionAction('RB', 'reserve') ||
+                                bottomNavController.hasPermissionAction('BK', 'create');
+
     return RefreshIndicator.adaptive(
       color: AppColors.parentBgColor,
       onRefresh: () async {
@@ -59,8 +66,20 @@ class AllBooksTabWidget extends StatelessWidget {
                 publisherName: book.publisher?.publisherName.toString(),
                 shelfName: book.bookShelf?.shelfName,
                 rackName: book.racks?.rackName.toString(),
-                onReserve: () => controller.reserveBook(book),
-                onTap: () => _navigateToBookDetails(context, book),
+                // Only enable reserve function if user has permission
+                onReserve: canReserveBooks 
+                    ? () => controller.reserveBook(book)
+                    : () {
+                        // Show permission denied message
+                        Get.snackbar(
+                          'Permission Denied',
+                          'You don\'t have permission to reserve books',
+                          backgroundColor: Colors.red.withOpacity(0.8),
+                          colorText: Colors.white,
+                          snackPosition: SnackPosition.BOTTOM,
+                        );
+                      },
+                onTap: () => _navigateToBookDetails(context, book, canReserveBooks),
               );
             },
           );
@@ -69,7 +88,7 @@ class AllBooksTabWidget extends StatelessWidget {
     );
   }
 
-  void _navigateToBookDetails(BuildContext context, Book book) {
+  void _navigateToBookDetails(BuildContext context, Book book, bool canReserveBooks) {
     Navigator.push(
       context,
       MaterialPageRoute(
@@ -88,17 +107,32 @@ class AllBooksTabWidget extends StatelessWidget {
           rackName: book.racks?.rackName?.toString(),
           createdAt: book.createdAt,
           updatedAt: book.updatedAt,
-          onReserveAction: () {
-            final controller = Get.find<LibraryController>();
-            if (book.isReserved == true) {
-              // controller.unreserveBook(book); // Optional
-            } else {
-              controller.reserveBook(book);
-            }
-            Navigator.pop(context);
-          },
-          customButtonText:
-              book.isReserved == true ? 'Cancel Reservation' : 'Reserve Now',
+          onReserveAction: canReserveBooks 
+              ? () {
+                  final controller = Get.find<LibraryController>();
+                  if (book.isReserved == true) {
+                    // controller.unreserveBook(book); // Optional
+                  } else {
+                    controller.reserveBook(book);
+                  }
+                  Navigator.pop(context);
+                }
+              : () {
+                  // Show permission denied message
+                  Get.snackbar(
+                    'Permission Denied',
+                    'You don\'t have permission to reserve books',
+                    backgroundColor: Colors.red.withOpacity(0.8),
+                    colorText: Colors.white,
+                    snackPosition: SnackPosition.BOTTOM,
+                  );
+                },
+          customButtonText: !canReserveBooks 
+              ? 'No Permission'
+              : (book.isReserved == true ? 'Cancel Reservation' : 'Reserve Now'),
+          customButtonColor: !canReserveBooks 
+              ? Colors.grey 
+              : null,
         ),
       ),
     );

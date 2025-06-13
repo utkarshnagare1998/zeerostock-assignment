@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
@@ -41,6 +42,18 @@ class ProfileController extends GetxController {
   final formKey = GlobalKey<FormState>();
   var autoValidateMode = AutovalidateMode.disabled;
 
+  bool isSaveButtonEnable = false;
+  @override
+  void onInit() {
+    super.onInit();
+    firstNameController.addListener(validProfile);
+    lastNameController.addListener(validProfile);
+    phoneController.addListener(validProfile);
+    emailController.addListener(validProfile);
+    addressController.addListener(validProfile);
+    validProfile();
+  }
+
   @override
   void onClose() {
     firstNameController.dispose();
@@ -53,6 +66,16 @@ class ProfileController extends GetxController {
     managerController.dispose();
     addressController.dispose();
     super.onClose();
+  }
+
+  void validProfile() {
+    bool isValid = firstNameController.text.trim().isNotEmpty &&
+        lastNameController.text.trim().isNotEmpty &&
+        phoneController.text.trim().isNotEmpty &&
+        emailController.text.trim().isNotEmpty &&
+        addressController.text.trim().isNotEmpty;
+    isSaveButtonEnable = isValid;
+    update([editProfileWidgetKey]);
   }
 
   Future<void> getAllProfileUserData() async {
@@ -89,7 +112,7 @@ class ProfileController extends GetxController {
       lastNameController.text = _profileUserResponseData!.lastName ?? '';
       phoneController.text = _profileUserResponseData!.phone ?? '';
       emailController.text = _profileUserResponseData!.email ?? '';
-
+      addressController.clear();
       // if (_profileUserResponseData!.officialInformation != null &&
       //     _profileUserResponseData!.officialInformation!.isNotEmpty) {
       //   empIdController.text = _profileUserResponseData!.officialInformation![0].department?.id ?? '';
@@ -130,6 +153,7 @@ class ProfileController extends GetxController {
           "address": addressController.text,
         };
         await _profileRepo.updateProfileUserData(updateData, uuid);
+        addressController.clear();
       }
 
       await getAllProfileUserData();
@@ -230,8 +254,9 @@ class ProfileController extends GetxController {
       hideLoadingDialog();
     }
   }
+
   String? activeTooltipValue;
-  String topTooltip='topTooltip';
+  String topTooltip = 'topTooltip';
 
   void toggleTooltip(String value) {
     if (activeTooltipValue == value) {
@@ -247,4 +272,3 @@ class ProfileController extends GetxController {
     update([topTooltip]);
   }
 }
-

@@ -61,15 +61,20 @@ class TitleTextFormField extends StatelessWidget {
       borderRadius: BorderRadius.circular(8),
       borderSide: BorderSide(color: borderColor ?? AppColors.textGreyColor),
     );
+    final OutlineInputBorder redBorder = OutlineInputBorder(
+        borderRadius: BorderRadius.circular(8),
+      borderSide: const BorderSide(color: AppColors.redColor),
+
+    );
     final InputDecoration inputDecoration = InputDecoration(
         contentPadding: const EdgeInsets.all(10.0),
         border: outlineInputBorder,
         enabledBorder: outlineInputBorder,
         disabledBorder: outlineInputBorder,
-        errorBorder: outlineInputBorder,
+        errorBorder: redBorder,
         focusedBorder: outlineInputBorder,
         errorMaxLines: 1,
-        focusedErrorBorder: outlineInputBorder,
+        focusedErrorBorder: redBorder,
         suffixIcon: showCalenderIcon
             ? IconButton(
                 icon: const Icon(Icons.calendar_today, color: Colors.grey),
@@ -113,7 +118,8 @@ class TitleTextFormField extends StatelessWidget {
           validator: validator,
           obscureText: obscureText ?? false,
           cursorColor: AppColors.parentBgColor,
-          cursorErrorColor:AppColors.parentBgColor ,
+          cursorErrorColor: AppColors.parentBgColor,
+
           /// onTap: onTap,
           onChanged: onChanged,
           keyboardType: keyboardType,

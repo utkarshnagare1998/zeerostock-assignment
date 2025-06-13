@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:go_router/go_router.dart';
+import 'package:office_book_app/features/bottom_nav_bar/permission_denied_screen.dart';
 import 'package:office_book_app/features/certificates/view/certificate_screen.dart';
 import 'package:office_book_app/features/fees/controller/fees_payment_history_controller.dart';
 import 'package:office_book_app/features/fees/view/fees_details_screen.dart';
@@ -12,6 +13,7 @@ import 'package:office_book_app/features/hostel/getpass/view/gate_pass_request_s
 import 'package:office_book_app/features/library/controller/library_controller.dart';
 import 'package:office_book_app/features/library/view/library_screen.dart';
 import 'package:office_book_app/features/login/view/login_fields.dart';
+import 'package:office_book_app/features/trip/view/current_trip_screen.dart';
 
 import '../../features/bottom_nav_bar/bottom_nav_bar.dart';
 import '../../features/bottom_nav_bar/bottom_nav_bar_controller.dart';
@@ -54,6 +56,7 @@ import '../../features/task/controller/task_create_controller.dart';
 import '../../features/task/view/task_create_screen.dart';
 import '../../features/task/view/task_screen.dart';
 import '../../features/task/widget/view_task_widget.dart';
+import '../../features/trip/controller/trip_controller.dart';
 import '../../features/visitor/controller/image_upload_controller.dart';
 import '../../features/visitor/controller/new_visitor_controller.dart';
 import '../../features/visitor/controller/visitor_controller.dart';
@@ -97,7 +100,9 @@ class AppRouter {
   static const String libraryScreen = '/libarary-screen';
   static const String gatePassScreen = '/gatepass-screen';
   static const String crateGatePassScreen = '/create-gatepass';
-  static const String gatepassRequestScreen='/gatepass-reaquest-screen';
+  static const String gatepassRequestScreen = '/gatepass-reaquest-screen';
+  static const String permissioinDeniedScreen = '/permission-denied-screen';
+  static const String currentTripScreen='/current-screen';
 
   // Define routes
   static final GoRouter router = GoRouter(
@@ -113,8 +118,8 @@ class AppRouter {
           if (isLogin) {
             Get.put<BottomNavBarController>(BottomNavBarController(),
                 permanent: true);
-               Get.put<ImageUploadController>(ImageUploadController(),
-              permanent: true);
+            // Get.put<ImageUploadController>(ImageUploadController(),
+            //     permanent: true);
             Get.lazyPut<DashboardController>(
               () => DashboardController(),
             );
@@ -340,6 +345,15 @@ class AppRouter {
         },
       ),
       GoRoute(
+        path: currentTripScreen,
+        pageBuilder: (context, state) {
+          Get.lazyPut<TripController>(
+            () => TripController(),
+          );
+          return hcCustomTransitionPage(const CurrentTripScreen());
+        },
+      ),
+      GoRoute(
         path: visitorScreen,
         pageBuilder: (context, state) {
           Get.lazyPut<VisitorController>(
@@ -429,12 +443,25 @@ class AppRouter {
             Get.lazyPut<GatepassController>(() => GatepassController());
             return hcCustomTransitionPage(CreateGatepassScreen());
           }),
-           GoRoute(
+      GoRoute(
           path: gatepassRequestScreen,
           pageBuilder: (context, state) {
-            Get.lazyPut<GatepassRequestController>(() => GatepassRequestController());
+            Get.lazyPut<GatepassRequestController>(
+                () => GatepassRequestController());
             return hcCustomTransitionPage(GatePassRequestScreen());
           }),
+      GoRoute(
+        path: permissioinDeniedScreen,
+        name: 'noPermissionScreen',
+        builder: (context, state) => NoPermissionScreen(
+          title: 'Access Restricted',
+          message:
+              'You have limited access to this application. Your current permissions only allow basic functionality.',
+          featureName: 'Application Features',
+          icon: Icons.security,
+          onBackPressed:()=> defaultLocation,
+        ),
+      ),
     ],
   );
 }

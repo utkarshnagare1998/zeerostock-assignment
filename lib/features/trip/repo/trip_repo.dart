@@ -1,0 +1,73 @@
+import '../../../utils/dependency_locator.dart';
+import '../../../utils/networks/end_point.dart';
+import '../../../utils/networks/network_service.dart';
+import '../model/get_next_stop_model.dart';
+import '../model/recent_trip_model.dart';
+import '../model/trip_participent_response_model.dart';
+
+class TripRepo {
+  static final _instance = TripRepo._internal();
+  TripRepo._internal();
+  factory TripRepo() {
+    return _instance;
+  }
+
+  final NetworkService _service = getIt<NetworkService>();
+
+  Future<RecentTripResponseModel?> getRecentTrip(
+      {required Map<String, dynamic> data,String? clientId}) async {
+    try {
+      RecentTripResponseModel? recentTripResponseModel;
+      final response = await _service.getRequest(
+        "${EndPoint.getAllRecentTripsUrl}/$clientId",
+        queryParameters: data,
+      );
+      recentTripResponseModel = RecentTripResponseModel.fromJson(response);
+      return recentTripResponseModel;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  // Add this method to your TripRepo class
+Future<bool> onboard({required Map<String, dynamic> data,required String clientId}) async {
+  try {
+    await _service.putRequest("${EndPoint.leaveApproveRejectUrl}/$clientId",body: data);
+    return true;
+  } catch (e) {
+    return false;
+  }
+}
+
+//get all active trip Participents
+  Future<TripParticipantsResponseModel?> getTripParticipants(
+      {String? clientId,String? routeId}) async {
+    try {
+      TripParticipantsResponseModel? tripParticipantsResponseModel;
+      final response = await _service.getRequest(
+        "${EndPoint.getTripParticipantsUrl}/$clientId/route/$routeId",
+        // queryParameters: data,
+      );
+      tripParticipantsResponseModel = TripParticipantsResponseModel.fromJson(response);
+      return tripParticipantsResponseModel; 
+    } catch (e) {
+      return null;
+    }
+  }
+
+    Future<GetNextStopModel?> getNextStop(
+     { String? clientId, String? routeId}) async {
+    try {
+      GetNextStopModel? getNextStopModel;
+      final response = await _service.getRequest(
+        "${EndPoint.getNextStopUrl}/$clientId/route/$routeId",
+      );
+      getNextStopModel = GetNextStopModel.fromJson(response);
+      return getNextStopModel;
+    } catch (e) {
+      return null;
+    }
+  }
+
+
+}
