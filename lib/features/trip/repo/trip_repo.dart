@@ -1,9 +1,13 @@
+import 'package:get_storage/get_storage.dart';
+import 'package:office_book_app/utils/constants/local_storage_key_strings.dart';
+
 import '../../../utils/dependency_locator.dart';
 import '../../../utils/networks/end_point.dart';
 import '../../../utils/networks/network_service.dart';
 import '../model/get_next_stop_model.dart';
 import '../model/get_statistics_model.dart';
 import '../model/recent_trip_model.dart';
+import '../model/route_response_model.dart';
 import '../model/trip_participent_response_model.dart';
 
 class TripRepo {
@@ -15,8 +19,9 @@ class TripRepo {
 
   final NetworkService _service = getIt<NetworkService>();
 
+// get all recent trip
   Future<RecentTripResponseModel?> getRecentTrip(
-      {required Map<String, dynamic> data,String? clientId}) async {
+      {required Map<String, dynamic> data, String? clientId}) async {
     try {
       RecentTripResponseModel? recentTripResponseModel;
       final response = await _service.getRequest(
@@ -31,33 +36,75 @@ class TripRepo {
   }
 
   // Add this method to your TripRepo class
-Future<bool> onboard({required Map<String, dynamic> data,required String clientId}) async {
-  try {
-    await _service.putRequest("${EndPoint.leaveApproveRejectUrl}/$clientId",body: data);
-    return true;
-  } catch (e) {
-    return false;
+  Future<bool> onboard(
+      {required Map<String, dynamic> data, required String clientId}) async {
+    try {
+      await _service.putRequest("${EndPoint.leaveApproveRejectUrl}/$clientId",
+          body: data);
+      return true;
+    } catch (e) {
+      return false;
+    }
   }
-}
 
 //get all active trip Participents
   Future<TripParticipantsResponseModel?> getTripParticipants(
-      {String? clientId,String? routeId}) async {
+      {String? clientId, String? routeId}) async {
     try {
       TripParticipantsResponseModel? tripParticipantsResponseModel;
       final response = await _service.getRequest(
         "${EndPoint.getTripParticipantsUrl}/$clientId/route/$routeId",
         // queryParameters: data,
       );
-      tripParticipantsResponseModel = TripParticipantsResponseModel.fromJson(response);
-      return tripParticipantsResponseModel; 
+      tripParticipantsResponseModel =
+          TripParticipantsResponseModel.fromJson(response);
+      return tripParticipantsResponseModel;
     } catch (e) {
       return null;
     }
   }
 
-    Future<GetNextStopModel?> getNextStop(
-     { String? clientId, String? routeId}) async {
+// start trip
+  Future<bool> startTrip({
+    required Map<String, dynamic> data,
+    required String clientId,
+  }) async {
+    try {
+      final response = await _service.postRequest(
+        "${EndPoint.getAllRecentTripsUrl}/$clientId",
+        body: data,
+      );
+
+      if (response != null && response['success'] == true) {
+        final tripId = response['data']?['trips_id'];
+        if (tripId != null) {
+          GetStorage().write(LocalStorageKeyStrings.tripsId, tripId);
+        }
+        return true;
+      }
+      return false;
+    } catch (e) {
+      // Optionally log or handle the exception
+      return false;
+    }
+  }
+
+  /// update active trip locaiton
+  Future<bool> updateActiveTripLocation(
+      {required Map<String, dynamic> data, required String clientId}) async {
+    try {
+      await _service.postRequest(
+          "${EndPoint.updateActiveTripLocationUrl}$clientId",
+          body: data);
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+
+// next
+  Future<GetNextStopModel?> getNextStop(
+      {String? clientId, String? routeId}) async {
     try {
       GetNextStopModel? getNextStopModel;
       final response = await _service.getRequest(
@@ -70,7 +117,25 @@ Future<bool> onboard({required Map<String, dynamic> data,required String clientI
     }
   }
 
-    Future<GetTripStaticsticsModel?> getStaticstics(
+// get driver routes
+  Future<RouteResponseModel?> getDriverRoutes(
+      {required Map<String, dynamic> data, String? clientId}) async {
+    try {
+      RouteResponseModel? routeResponseModel;
+      final response = await _service.getRequest(
+        "${EndPoint.getAllRouteUrl}/$clientId",
+        queryParameters: data,
+      );
+      routeResponseModel = RouteResponseModel.fromJson(response);
+      return routeResponseModel;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  // statictics count
+
+   Future<GetTripStaticsticsModel?> getStaticstics(
      { String? clientId, String? routeId}) async {
     try {
       GetTripStaticsticsModel? getTripStaticsticsModel;
@@ -83,6 +148,5 @@ Future<bool> onboard({required Map<String, dynamic> data,required String clientI
       return null;
     }
   }
-
 
 }

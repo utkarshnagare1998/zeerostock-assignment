@@ -79,22 +79,29 @@ class BottomNavBarController extends GetxController {
       route: AppRouter.libraryScreen,
       permissionCode: 'BK',
     ),
-    NavigationItem(
-      moduleName: 'My HRMS',
-      iconIndex: 7,
-      route: AppRouter.gatePassScreen,
-      permissionCode: 'GRA',
-    ),
+    // NavigationItem(
+    //   moduleName: 'My HRMS',
+    //   iconIndex: 7,
+    //   route: AppRouter.gatePassScreen,
+    //   permissionCode: 'GRA',
+    // ),
    NavigationItem(
       moduleName: 'Library',
-      iconIndex: 8,
+      iconIndex: 7, 
       route: AppRouter.currentTripScreen,
       permissionCode: 'BK',
     ),
+       NavigationItem(
+      moduleName: 'Library',
+      iconIndex: 8, 
+      route: AppRouter.recentTripScreen,
+      permissionCode: 'BK',
+    ),
+
     // NavigationItem(
     //   moduleName: 'Library',
     //   iconIndex: 9,
-    //   route: AppRouter.libraryScreen,
+    //   route: AppRouter.,
     //   permissionCode: 'BK',
     // ),
   ];

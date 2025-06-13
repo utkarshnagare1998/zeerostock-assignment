@@ -357,10 +357,15 @@ class CurrentTripScreen extends StatelessWidget with BackNavigationHandler {
                                               "${user?.firstName ?? ''} ${user?.lastName ?? ''}",
                                           location:
                                               "${participant.route?.boardingPoint ?? '-'} ➝ ${participant.route?.droppingPoint ?? '-'}",
-                                          imageUrl: '',
-                                          isOnboarded: false,
-                                          onboardedTime: '',
-                                          onTap: () {},
+                                          imageUrl:
+                                              '', 
+                                          isOnboarded:
+                                              false, 
+                                          onboardedTime:
+                                              '', // Set time if available
+                                          onTap: () {
+                                          },
+
                                         ),
                                       );
                                     },
