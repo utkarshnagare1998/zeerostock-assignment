@@ -1,14 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get/get.dart';
+import 'package:intl/intl.dart';
 import 'package:office_book_app/features/trip/widgets/trip_history_card.dart';
 import 'package:office_book_app/utils/constants/app_images.dart';
 import 'package:office_book_app/utils/extension/sized_box_extension.dart';
 import 'package:office_book_app/utils/widgets/backgourn_image_widget.dart';
 import 'package:office_book_app/utils/widgets/custom_drawer_widget.dart';
 import '../../../utils/constants/app_colors.dart';
-import '../../../utils/constants/local_storage_key_strings.dart';
-import '../../../utils/networks/toast_services/toast_services.dart';
 import '../../../utils/themes/app_text_style.dart';
 import '../../../utils/widgets/buttons/primary_elevated_button.dart';
 import '../../../utils/widgets/footer_widget.dart';
@@ -17,6 +16,7 @@ import '../../../utils/widgets/user_header_widget.dart';
 import '../../bottom_nav_bar/bottom_navigation_handler.dart';
 import '../controller/trip_controller.dart';
 import '../model/route_response_model.dart';
+import '../widget/start_trip_dailoag_box_widget.dart';
 
 class RecentTripScreen extends StatelessWidget with BackNavigationHandler {
   const RecentTripScreen({super.key});
@@ -444,70 +444,20 @@ class _RecentTripScreenStateState extends State<RecentTripScreenState>
     _showStartTripConfirmation();
   }
 
-  // Show confirmation dialog before starting trip
- void _showStartTripConfirmation() {
-  String? selectedPath;
-
-  List<String> pathOptions = ['Pick-Up', 'Drop'];
-
-  showDialog(
-    context: LocalStorageKeyStrings.appNavKey.currentContext!,
-    builder: (context) {
-      return StatefulBuilder(
-        builder: (context, setState) {
-          return AlertDialog(
-            backgroundColor: AppColors.white,
-            title: Text("Start Trip", style: TextStyle(color: AppColors.black)),
-            content: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text("Select Trip Path:", style: TextStyle(color: AppColors.black)),
-                const SizedBox(height: 10),
-                DropdownButton<String>(
-                  value: selectedPath,
-                  hint: const Text("Select Path"),
-                  isExpanded: true,
-                  items: pathOptions.map((path) {
-                    return DropdownMenuItem<String>(
-                      value: path,
-                      child: Text(path),
-                    );
-                  }).toList(),
-                  onChanged: (value) {
-                    setState(() {
-                      selectedPath = value;
-                    });
-                  },
-                ),
-              ],
-            ),
-            actions: [
-              TextButton(
-                onPressed: () => Navigator.pop(context),
-                child: const Text("Cancel"),
-              ),
-              ElevatedButton(
-                onPressed: () {
-                  if (selectedPath != null) {
-                    Navigator.pop(context);
-                    _callStartTripAPI(selectedPath!);
-                  } else {
-                    ToastServices.error("Error", "Please select a path.");
-                  }
-                },
-                child: const Text("Start Trip"),
-              ),
-            ],
-          );
-        },
-      );
+void _showStartTripConfirmation() {
+  context.showStartTripDialog(
+    routeNumber: selectedRouteData!.route?.routeNumber.toString() ?? 'N/A',
+    boardingPoint: selectedRouteData!.route?.boardingPoint ?? 'N/A',
+    droppingPoint: selectedRouteData!.route?.droppingPoint ?? 'N/A',
+    vehicleNumber: selectedRouteData!.vehicle?.vehicleNumber ?? 'N/A',
+    driverName: "${selectedRouteData!.driver?.firstName ?? ''} ${selectedRouteData!.driver?.lastName ?? ''}".trim(),
+    onConfirm: (selectedPath) {
+      _callStartTripAPI(selectedPath);
     },
   );
+}
 
 
-
-  }
 
   // Call start trip API with selected route data
   void _callStartTripAPI(String selectedPath) {
@@ -516,20 +466,21 @@ class _RecentTripScreenStateState extends State<RecentTripScreenState>
         "${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')}";
     String currentTime =
         "${now.hour.toString().padLeft(2, '0')}:${now.minute.toString().padLeft(2, '0')}:00";
+      final formattedTime = DateFormat('HH:mm:ss').format(now);
 
     Map<String, dynamic> data = {
       "start_date": currentDate,
       "end_date": currentDate,
       "start_time": currentTime,
       "type": selectedPath,
-      "end_time": "18:00:00",
+      "end_time": formattedTime,
       "route_id": selectedRouteData!.route!.id!,
       "driver_id": selectedRouteData!.driverId!,
       "vehicle_id": selectedRouteData!.vehicleId!,
       "caretaker_id": selectedRouteData!.caretakerId!,
     };
 
-    tripController.StartTrip(data);
+    tripController.StartTrip(data: data);
   }
 
   // Build selected route info widget

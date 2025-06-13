@@ -60,16 +60,21 @@ class CurrentTripScreen extends StatelessWidget with BackNavigationHandler {
                               fontWeight: FontWeight.bold,
                             ),
                           ),
-                          Container(
-                            padding: EdgeInsets.all(8),
-                            decoration: BoxDecoration(
-                                color: AppColors.bottomBarBackColor),
-                            child: Text(
-                              "StartTrip",
-                              style: AppTextStyle.mediumNormalText.copyWith(
-                                color: AppColors.white,
-                                fontSize: 12,
-                                fontWeight: FontWeight.bold,
+                          InkWell(
+                            onTap: (){
+                              tripController.endTrip();
+                            },
+                            child: Container(
+                              padding: EdgeInsets.all(8),
+                              decoration: BoxDecoration(
+                                  color: AppColors.bottomBarBackColor),
+                              child: Text(
+                                "End Trip",
+                                style: AppTextStyle.mediumNormalText.copyWith(
+                                  color: AppColors.white,
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.bold,
+                                ),
                               ),
                             ),
                           ),
