@@ -1,6 +1,7 @@
 import '../../../utils/dependency_locator.dart';
 import '../../../utils/networks/end_point.dart';
 import '../../../utils/networks/network_service.dart';
+import '../model/get_next_stop_model.dart';
 import '../model/recent_trip_model.dart';
 import '../model/trip_participent_response_model.dart';
 
@@ -49,6 +50,20 @@ Future<bool> onboard({required Map<String, dynamic> data,required String clientI
       );
       tripParticipantsResponseModel = TripParticipantsResponseModel.fromJson(response);
       return tripParticipantsResponseModel; 
+    } catch (e) {
+      return null;
+    }
+  }
+
+    Future<GetNextStopModel?> getNextStop(
+     { String? clientId, String? routeId}) async {
+    try {
+      GetNextStopModel? getNextStopModel;
+      final response = await _service.getRequest(
+        "${EndPoint.getNextStopUrl}/$clientId/route/$routeId",
+      );
+      getNextStopModel = GetNextStopModel.fromJson(response);
+      return getNextStopModel;
     } catch (e) {
       return null;
     }
