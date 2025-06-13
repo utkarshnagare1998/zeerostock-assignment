@@ -6,6 +6,7 @@ import 'package:office_book_app/utils/constants/local_storage_key_strings.dart';
 
 import '../../../utils/networks/toast_services/toast_services.dart';
 import '../model/get_next_stop_model.dart';
+import '../model/get_statistics_model.dart';
 import '../model/trip_participent_response_model.dart';
 
 class TripController extends GetxController {
@@ -16,6 +17,7 @@ class TripController extends GetxController {
     super.onInit();
     getAllRecentTrip();
     getNextStopTrip();
+    getStaticsticsCountTrip();
   }
 
   final TripRepo tripRepo = TripRepo();
@@ -24,6 +26,7 @@ class TripController extends GetxController {
   final String activeTripParticipentsWidgetKey =
       'activeTripParticipentsWidgetKey';
   final String getNextStopWidgetKey = 'getNextStopWidgetKey';
+  final String getStaticticsWidgetKey = 'getStaticticsWidgetKey';
 
   bool isLoading = true;
 
@@ -191,5 +194,30 @@ class TripController extends GetxController {
   // Get current stop number (1-based)
   int get currentStopNumber {
     return _currentStopIndex + 1;
+  }
+
+  GetTripStaticsticsModel? _getTripStaticsticsModel;
+
+  GetTripStaticsticsModel? get getTripStaticsticsModel =>
+      _getTripStaticsticsModel;
+
+  Future<void> getStaticsticsCountTrip() async {
+    try {
+      isLoading = true;
+      update([getStaticticsWidgetKey]);
+
+      String? clientId =
+          GetStorage().read(LocalStorageKeyStrings.clientId.toString());
+
+      _getTripStaticsticsModel = await tripRepo.getStaticstics(
+          clientId: clientId, routeId: "4ee435cb-9d11-499c-9fb3-ecae4f1c5d9e");
+      isLoading = false;
+      update([getStaticticsWidgetKey]);
+    } catch (e) {
+      isLoading = false;
+      ToastServices.error(
+          "Error", "Something went wrong! Please try after some time.");
+      update([getStaticticsWidgetKey]);
+    }
   }
 }

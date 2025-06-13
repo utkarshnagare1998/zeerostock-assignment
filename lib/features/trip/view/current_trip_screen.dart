@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:office_book_app/features/visitor/widget/multi_options_select_dropdown.dart';
 import 'package:office_book_app/utils/extension/sized_box_extension.dart';
 import '../../../utils/constants/app_colors.dart';
 import '../../../utils/constants/app_images.dart';
@@ -9,7 +10,6 @@ import '../../../utils/widgets/custom_drawer_widget.dart';
 import '../../../utils/widgets/footer_widget.dart';
 import '../../../utils/widgets/user_header_widget.dart';
 import '../../bottom_nav_bar/bottom_navigation_handler.dart';
-import '../../leave/widget/custom_leave_balance_card_widget.dart';
 import '../controller/trip_controller.dart';
 import '../widget/passenger_card.dart';
 import '../widget/staticstics_count.dart';
@@ -81,38 +81,18 @@ class CurrentTripScreen extends StatelessWidget with BackNavigationHandler {
                           color: AppColors.parentBgColor,
                           onRefresh: () async {
                             await tripController.getAllActiveParticipents();
+                                await tripController.getStaticsticsCountTrip();
                           },
                           child: ListView(
                             physics: const AlwaysScrollableScrollPhysics(),
                             children: [
-                              Row(
-                                mainAxisAlignment:
-                                    MainAxisAlignment.spaceBetween,
-                                children: [
-                                  StaticsticsCountWidget(
-                                    title: "passenger",
-                                    count: 10,
-                                  ),
-                                  8.width,
-                                  StaticsticsCountWidget(
-                                    title: "Stops",
-                                    count: 6,
-                                  ),
-                                  8.width,
-                                  StaticsticsCountWidget(
-                                    title: "Onboarded",
-                                    count: 0,
-                                  ),
-                                ],
-                              ),
-
-                              20.height,
                               GetBuilder<TripController>(
-                                id: tripController.getNextStopWidgetKey,
-                                builder: (controller) {
+                                id: tripController.getStaticticsWidgetKey,
+                                builder: (TripController controller) {
+                                  // Add loading indicator for statistics
                                   if (controller.isLoading) {
                                     return Container(
-                                      padding: const EdgeInsets.all(16),
+                                      height: 80,
                                       child: const Center(
                                         child: CircularProgressIndicator(
                                           color: AppColors.parentBgColor,
@@ -121,6 +101,44 @@ class CurrentTripScreen extends StatelessWidget with BackNavigationHandler {
                                     );
                                   }
 
+                                  // Get statistics data
+                                  final statsData =
+                                      controller.getTripStaticsticsModel?.data;
+
+                                  return Row(
+                                    mainAxisAlignment:
+                                        MainAxisAlignment.spaceBetween,
+                                    children: [
+                                      Expanded(
+                                        child: StaticsticsCountWidget(
+                                          title: "Passenger",
+                                          count:
+                                              statsData?.participantCount ?? 0,
+                                        ),
+                                      ),
+                                      8.width,
+                                      Expanded(
+                                        child: StaticsticsCountWidget(
+                                          title: "Stops",
+                                          count: statsData?.stopCount ?? 0,
+                                        ),
+                                      ),
+                                      8.width,
+                                      Expanded(
+                                        child: StaticsticsCountWidget(
+                                          title: "Onboarded",
+                                          count: statsData?.onboarded ?? 0,
+                                        ),
+                                      ),
+                                    ],
+                                  );
+                                },
+                              ),
+
+                              20.height,
+                              GetBuilder<TripController>(
+                                id: tripController.getNextStopWidgetKey,
+                                builder: (controller) {
                                   if (controller.getNextStopModel == null) {
                                     return Container(
                                       padding: const EdgeInsets.all(8),
@@ -378,29 +396,4 @@ class CurrentTripScreen extends StatelessWidget with BackNavigationHandler {
       ),
     );
   }
-}
-
-Widget _buildStatBox(String title, String value, Color valueColor) {
-  return Container(
-    padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 16),
-    decoration: BoxDecoration(
-      color: AppColors.bottomBarBackColor,
-      borderRadius: BorderRadius.circular(8),
-    ),
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(title, style: const TextStyle(color: Colors.white)),
-        const SizedBox(height: 8),
-        Text(
-          value,
-          style: TextStyle(
-            color: valueColor,
-            fontSize: 14,
-            fontWeight: FontWeight.bold,
-          ),
-        )
-      ],
-    ),
-  );
 }
