@@ -3,8 +3,8 @@ class TripParticipantsResponseModel {
     String? message;
     List<Datum>? data;
     int? count;
-    String? page;
-    String? limit;
+    int? page;
+    int? limit;
 
     TripParticipantsResponseModel({
         this.message,
@@ -39,6 +39,7 @@ class Datum {
     DateTime? startDate;
     DateTime? endDate;
     String? totalFees;
+    dynamic boardingPointId;
     bool? isDeleted;
     String? createdBy;
     String? updatedBy;
@@ -55,6 +56,7 @@ class Datum {
         this.startDate,
         this.endDate,
         this.totalFees,
+        this.boardingPointId,
         this.isDeleted,
         this.createdBy,
         this.updatedBy,
@@ -72,6 +74,7 @@ class Datum {
         startDate: json["start_date"] == null ? null : DateTime.parse(json["start_date"]),
         endDate: json["end_date"] == null ? null : DateTime.parse(json["end_date"]),
         totalFees: json["total_fees"],
+        boardingPointId: json["boarding_point_id"],
         isDeleted: json["is_deleted"],
         createdBy: json["created_by"],
         updatedBy: json["updated_by"],
@@ -89,6 +92,7 @@ class Datum {
         "start_date": startDate?.toIso8601String(),
         "end_date": endDate?.toIso8601String(),
         "total_fees": totalFees,
+        "boarding_point_id": boardingPointId,
         "is_deleted": isDeleted,
         "created_by": createdBy,
         "updated_by": updatedBy,

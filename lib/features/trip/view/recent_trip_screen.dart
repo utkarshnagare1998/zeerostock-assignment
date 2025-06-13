@@ -9,12 +9,14 @@ import 'package:office_book_app/utils/widgets/backgourn_image_widget.dart';
 import 'package:office_book_app/utils/widgets/custom_drawer_widget.dart';
 import '../../../utils/constants/app_colors.dart';
 import '../../../utils/date_conversion.dart';
+import '../../../utils/logger_service.dart';
 import '../../../utils/themes/app_text_style.dart';
 import '../../../utils/widgets/buttons/primary_elevated_button.dart';
 import '../../../utils/widgets/footer_widget.dart';
 import '../../../utils/widgets/title_dropdown_widget/title_dropdown_widget.dart';
 import '../../../utils/widgets/user_header_widget.dart';
 import '../../bottom_nav_bar/bottom_navigation_handler.dart';
+import '../../leave/widget/table_calender_range_widget.dart';
 import '../controller/trip_controller.dart';
 import '../model/route_response_model.dart';
 import '../widget/start_trip_dailoag_box_widget.dart';
@@ -76,22 +78,23 @@ class _RecentTripScreenStateState extends State<RecentTripScreenState>
                   imagePath: AppImages.dashboardScreenBgImage,
                 ),
                 Expanded(
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 20),
-                    child: Column(
-                      children: [
-                        Expanded(
-                          child: RefreshIndicator.adaptive(
-                            color: AppColors.parentBgColor,
-                            onRefresh: () async {
-                              await tripController.getAllActiveParticipents();
-                              await tripController.getAllAvalaibleRoute();
-                            },
-                            child: ListView(
-                              physics: const AlwaysScrollableScrollPhysics(),
-                              children: [
-                                Form(
-                                  key: _formKey,
+                  child: Column(
+                    children: [
+                      Expanded(
+                        child: RefreshIndicator.adaptive(
+                          color: AppColors.parentBgColor,
+                          onRefresh: () async {
+                            await tripController.getAllAvalaibleRoute();
+                          },
+                          child: ListView(
+                            padding: EdgeInsets.zero,
+                            physics: const AlwaysScrollableScrollPhysics(),
+                            children: [
+                              Form(
+                                key: _formKey,
+                                child: Padding(
+                                  padding: const EdgeInsets.symmetric(
+                                      horizontal: 20),
                                   child: Column(
                                     crossAxisAlignment:
                                         CrossAxisAlignment.start,
@@ -238,16 +241,30 @@ class _RecentTripScreenStateState extends State<RecentTripScreenState>
 
                                       _buildTitleWithTrailing(
                                         title: "RECENT TRIPS",
-                                        trailingWidget: Container(
-                                          padding: const EdgeInsets.all(5),
-                                          decoration: BoxDecoration(
-                                            color: AppColors.white
-                                                .withOpacity(0.05),
-                                            borderRadius:
-                                                BorderRadius.circular(5),
+                                        trailingWidget: GestureDetector(
+                                          onTap: () {
+                                            ShowCalenderRageSheet
+                                                .showCalenderRangeBottomSheet(
+                                              startDate: null,
+                                              endDate: null,
+                                              onDateRangeSelected:
+                                                  (startDate, endDate) {
+                                                LoggerService.log(
+                                                    'Selected date range: ${startDate.toString()} to ${endDate.toString()}');
+                                              },
+                                            );
+                                          },
+                                          child: Container(
+                                            padding: const EdgeInsets.all(5),
+                                            decoration: BoxDecoration(
+                                              color: AppColors.white
+                                                  .withOpacity(0.05),
+                                              borderRadius:
+                                                  BorderRadius.circular(5),
+                                            ),
+                                            child: SvgPicture.asset(
+                                                AppImages.calendarIcon),
                                           ),
-                                          child: SvgPicture.asset(
-                                              AppImages.calendarIcon),
                                         ),
                                       ),
                                       const Divider(),
@@ -297,6 +314,7 @@ class _RecentTripScreenStateState extends State<RecentTripScreenState>
                                           }
 
                                           return ListView.builder(
+                                            padding: EdgeInsets.zero,
                                             shrinkWrap: true,
                                             physics:
                                                 const NeverScrollableScrollPhysics(),
@@ -332,16 +350,16 @@ class _RecentTripScreenStateState extends State<RecentTripScreenState>
                                     ],
                                   ),
                                 ),
-                              ],
-                            ),
+                              ),
+                            ],
                           ),
                         ),
-                        const Padding(
-                          padding: EdgeInsets.only(left: 20, bottom: 20),
-                          child: FooterWidget(getStart: false),
-                        ),
-                      ],
-                    ),
+                      ),
+                      const Padding(
+                        padding: EdgeInsets.only(left: 20, bottom: 20),
+                        child: FooterWidget(getStart: false),
+                      ),
+                    ],
                   ),
                 ),
               ],
@@ -573,59 +591,3 @@ class _RecentTripScreenStateState extends State<RecentTripScreenState>
     );
   }
 }
-
-// Extension to TripController for handling start trip with route data
-// extension TripControllerStartTripExtension on TripController {
-//   Future<void> startTripWithRoute({
-//     required String routeId,
-//     required String vehicleId,
-//     required String driverId,
-//     required String caretakerId,
-//   }) async {
-//     try {
-//       showLoadingDialog();
-      
-//       String clientId = GetStorage().read(LocalStorageKeyStrings.clientId.toString());
-      
-//       // Get current date and time
-//       DateTime now = DateTime.now();
-//       String currentDate = "${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')}";
-//       String currentTime = "${now.hour.toString().padLeft(2, '0')}:${now.minute.toString().padLeft(2, '0')}:00";
-      
-//       Map<String, dynamic> data = {
-//         "start_date": currentDate,
-//         "end_date": currentDate,
-//         "start_time": currentTime,
-//         "type": "Pick-up",
-//         "end_time": "18:00:00",
-//         "route_id": routeId,
-//         "driver_id": driverId,
-//         "vehicle_id": vehicleId,
-//         "caretaker_id": caretakerId,
-//       };
-      
-//       print("=== START TRIP API DATA ===");
-//       print(data);
-//       print("===========================");
-      
-//       await tripRepo.startTrip(data: data, clientId: clientId);
-      
-//       Get.snackbar(
-//         "Success",
-//         "Trip started successfully!",
-//         backgroundColor: Colors.green.withOpacity(0.8),
-//         colorText: Colors.white,
-//         snackPosition: SnackPosition.TOP,
-//       );
-      
-//       // Start location tracking
-//       onTripStart();
-      
-//     } catch (e) {
-//       print("Error starting trip: $e");
-//       ToastServices.error("Error", "Something went wrong. Please try after some time!");
-//     } finally {
-//       hideLoadingDialog();
-//     }
-//   }
-// }
