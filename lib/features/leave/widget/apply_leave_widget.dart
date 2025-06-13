@@ -90,8 +90,13 @@ class ApplyLeaveWidget extends StatelessWidget {
                           hint: 'Leave End Date',
                           controller: controller,
                         ),
-                        20.height,
-                       
+                        10.height,
+                        Text("Manager Name",
+                            style: AppTextStyle.mediumNormalText.copyWith(
+                                color: AppColors.textGreyColor,
+                                fontSize: 15,
+                                fontWeight: FontWeight.bold)),
+                        5.height,
                         TextField(
                           controller: TextEditingController(
                               text: searchManagerName ??
@@ -115,7 +120,7 @@ class ApplyLeaveWidget extends StatelessWidget {
                                 horizontal: 12, vertical: 8),
                           ),
                         ),
-                        30.height,
+                        70.height,
 
                         Row(
                           mainAxisAlignment: MainAxisAlignment.end,
