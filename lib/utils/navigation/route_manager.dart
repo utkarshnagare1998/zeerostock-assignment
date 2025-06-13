@@ -14,6 +14,7 @@ import 'package:office_book_app/features/library/controller/library_controller.d
 import 'package:office_book_app/features/library/view/library_screen.dart';
 import 'package:office_book_app/features/login/view/login_fields.dart';
 import 'package:office_book_app/features/trip/view/current_trip_screen.dart';
+import 'package:office_book_app/features/trip/view/recent_trip_screen.dart';
 
 import '../../features/bottom_nav_bar/bottom_nav_bar.dart';
 import '../../features/bottom_nav_bar/bottom_nav_bar_controller.dart';
@@ -103,6 +104,7 @@ class AppRouter {
   static const String gatepassRequestScreen = '/gatepass-reaquest-screen';
   static const String permissioinDeniedScreen = '/permission-denied-screen';
   static const String currentTripScreen='/current-screen';
+  static const String recentTripScreen='/recent-trip-screen';
 
   // Define routes
   static final GoRouter router = GoRouter(
@@ -332,6 +334,15 @@ class AppRouter {
             () => TaskController(),
           );
           return hcCustomTransitionPage(const TaskScreen());
+        },
+      ),
+      GoRoute(
+        path: recentTripScreen,
+        pageBuilder: (context, state) {
+          Get.lazyPut<TripController>(
+            () => TripController(),
+          );
+          return hcCustomTransitionPage(const RecentTripScreen());
         },
       ),
       GoRoute(

@@ -169,7 +169,7 @@ class CurrentTripScreen extends StatelessWidget with BackNavigationHandler {
                                           isOnboarded:
                                               false, 
                                           onboardedTime:
-                                              '', 
+                                              '', // Set time if available
                                           onTap: () {
                                           },
                                         ),

@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:dropdown_button2/dropdown_button2.dart';
+import 'package:get/get.dart';
 import 'package:office_book_app/utils/themes/app_text_style.dart';
-
+import '../../../features/trip/controller/trip_controller.dart';
 import '../../constants/app_colors.dart';
-
 
 class TitleDropdownWidget extends StatelessWidget {
   final String? title;
@@ -11,7 +11,7 @@ class TitleDropdownWidget extends StatelessWidget {
   final bool? isTitleRequired;
   final List<String> items;
   final String? hintText;
-  final String selectedValue;
+  final String? selectedValue; // Changed from String to String?
   final void Function(String?)? onChanged;
   final FormFieldValidator<String>? validator;
   final AutovalidateMode? autovalidateMode;
@@ -29,7 +29,7 @@ class TitleDropdownWidget extends StatelessWidget {
     super.key,
     this.title,
     required this.items,
-    required this.selectedValue,
+    this.selectedValue, // Changed to nullable
     this.hintText,
     this.onChanged,
     this.textStyle,
@@ -57,99 +57,139 @@ class TitleDropdownWidget extends StatelessWidget {
                 Text(
                   "* ",
                   style: AppTextStyle.largeNormalText.copyWith(
-                
-                      color: AppColors.redColor,
-                      fontWeight: FontWeight.w500,
-                      fontSize: textStyle?.fontSize ?? 14),
-                      
+                    color: AppColors.redColor,
+                    fontWeight: FontWeight.w500,
+                    fontSize: textStyle?.fontSize ?? 14,
+                  ),
                 ),
               Text(
                 title ?? "",
-                style: AppTextStyle.largeNormalText.copyWith(
-                
-                      fontSize: textStyle?.fontSize ?? 14),
-                      
+                style: textStyle ?? AppTextStyle.largeNormalText.copyWith(
+                  fontSize: 14,
+                ),
               ),
-              SizedBox(width: 4),
+              const SizedBox(width: 4),
               if (isOptional ?? false)
-                 Text(
+                Text(
                   "(Optional)",
-                   style: AppTextStyle.largeNormalText.copyWith(
-                
-                      color: AppColors.greyTextColor,
-                      fontSize: 14),
-                      
-                
+                  style: AppTextStyle.largeNormalText.copyWith(
+                    color: AppColors.greyTextColor,
+                    fontSize: 14,
+                  ),
                 ),
             ],
           ),
-        if (isDropdownOnly ?? false) SizedBox(height: 5),
-        DropdownButtonHideUnderline(
-          child: DropdownButton2<String>(
+        if (isDropdownOnly ?? false) const SizedBox(height: 5),
+        Container(
+          width: width ?? double.infinity,
+          constraints: const BoxConstraints(minHeight: 48), // Add minimum height
+          child: DropdownButtonFormField2<String>(
             isExpanded: true,
             isDense: isDence ?? false,
             hint: hintText != null
-                ? Align(
-                    alignment: AlignmentDirectional.centerStart,
-                    child: Text(
-                      hintText!,
-                      style: AppTextStyle.largeNormalText.copyWith(
-                
+                ? Text(
+                    hintText!,
+                    style: AppTextStyle.largeNormalText.copyWith(
                       color: AppColors.greyTextColor,
-                  ),
-                      
                     ),
                   )
                 : null,
-            items: items
-                .map(
-                  (String item) => DropdownMenuItem<String>(
-                    value: item,
-                    child: Text(
-                      item,
-
-                       style: AppTextStyle.largeNormalText.copyWith(
-                
-                  
-                      fontWeight: FontWeight.w400,
-                     ),
-                      
-                   
-                    ),
+            items: items.map((String item) {
+              return DropdownMenuItem<String>(
+                value: item,
+                child: Text(
+                  item,
+                  style: AppTextStyle.largeNormalText.copyWith(
+                    fontWeight: FontWeight.w400,
                   ),
-                )
-                .toList(),
-            value: items.contains(selectedValue) ? selectedValue : null,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              );
+            }).toList(),
+            value: (selectedValue != null && items.contains(selectedValue)) 
+                ? selectedValue 
+                : null, // Fixed selectedValue handling
             onChanged: onChanged,
+            validator: validator,
+            autovalidateMode: autovalidateMode,
+            decoration: InputDecoration(
+              contentPadding: EdgeInsets.only(
+                left: paddingLeft ?? 12,
+                right: 8,
+                top: 8,
+                bottom: 8,
+              ),
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(8),
+                borderSide: BorderSide(
+                  color: AppColors.textGreyColor.withOpacity(0.3), // Fixed opacity
+                ),
+              ),
+              enabledBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(8),
+                borderSide: BorderSide(
+                  color: AppColors.textGreyColor.withOpacity(0.3), // Fixed opacity
+                ),
+              ),
+              focusedBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(8),
+                borderSide: BorderSide(
+                  color: AppColors.parentBgColor.withOpacity(0.5),
+                  width: 2,
+                ),
+              ),
+              errorBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(8),
+                borderSide: const BorderSide(
+                  color: Colors.red,
+                ),
+              ),
+              focusedErrorBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(8),
+                borderSide: const BorderSide(
+                  color: Colors.red,
+                  width: 2,
+                ),
+              ),
+              filled: true,
+              fillColor: Colors.transparent,
+            ),
             buttonStyleData: ButtonStyleData(
-              width: width,
-              padding: EdgeInsets.only(left: paddingLeft ?? 0, right: 14),
+              padding: const EdgeInsets.only(right: 8),
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(8),
-                border: Border.all(color: AppColors.textGreyColor.withOpacity(3.0)),
-                color: AppColors.transparent,
+                color: Colors.transparent,
               ),
               elevation: 0,
             ),
             iconStyleData: IconStyleData(
-              icon: Icon(Icons.arrow_drop_down, color:AppColors.greyTextColor),
+              icon: Icon(
+                Icons.arrow_drop_down,
+                color: AppColors.greyTextColor,
+              ),
+              iconSize: 24,
             ),
-            alignment: AlignmentDirectional.center,
             dropdownStyleData: DropdownStyleData(
               maxHeight: 200,
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(8),
-                color:AppColors.white,
+                color: AppColors.white,
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withOpacity(0.1),
+                    blurRadius: 8,
+                    offset: const Offset(0, 2),
+                  ),
+                ],
               ),
-              offset: const Offset(0, 0),
+              offset: const Offset(0, -5),
               scrollbarTheme: ScrollbarThemeData(
                 thumbVisibility: MaterialStateProperty.all(true),
                 trackVisibility: MaterialStateProperty.all(true),
                 thickness: MaterialStateProperty.all(6),
                 radius: const Radius.circular(10),
                 thumbColor: MaterialStateProperty.all(AppColors.greyTextColor),
-                trackColor:
-                    MaterialStateProperty.all(AppColors.lightGrey),
+                trackColor: MaterialStateProperty.all(AppColors.lightGrey),
               ),
             ),
             dropdownSearchData: isSearchable
@@ -163,14 +203,14 @@ class TitleDropdownWidget extends StatelessWidget {
                         expands: true,
                         maxLines: null,
                         controller: _searchController,
-                        decoration: const InputDecoration(
+                        decoration: InputDecoration(
                           isDense: true,
-                          contentPadding: EdgeInsets.symmetric(
+                          contentPadding: const EdgeInsets.symmetric(
                             horizontal: 8,
                             vertical: 8,
                           ),
                           hintText: 'Search',
-                          hintStyle: TextStyle(fontSize: 12),
+                          hintStyle: const TextStyle(fontSize: 12),
                           border: UnderlineInputBorder(
                             borderSide: BorderSide(color: AppColors.parentBgColor),
                           ),
@@ -178,7 +218,7 @@ class TitleDropdownWidget extends StatelessWidget {
                             borderSide: BorderSide(color: AppColors.parentBgColor),
                           ),
                           focusedBorder: UnderlineInputBorder(
-                             borderSide: BorderSide(color: AppColors.parentBgColor),
+                            borderSide: BorderSide(color: AppColors.parentBgColor),
                           ),
                         ),
                       ),

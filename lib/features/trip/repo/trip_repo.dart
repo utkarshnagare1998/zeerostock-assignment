@@ -1,7 +1,11 @@
+import 'package:get_storage/get_storage.dart';
+import 'package:office_book_app/utils/constants/local_storage_key_strings.dart';
+
 import '../../../utils/dependency_locator.dart';
 import '../../../utils/networks/end_point.dart';
 import '../../../utils/networks/network_service.dart';
 import '../model/recent_trip_model.dart';
+import '../model/route_response_model.dart';
 import '../model/trip_participent_response_model.dart';
 
 class TripRepo {
@@ -13,6 +17,7 @@ class TripRepo {
 
   final NetworkService _service = getIt<NetworkService>();
 
+// get all recent trip
   Future<RecentTripResponseModel?> getRecentTrip(
       {required Map<String, dynamic> data,String? clientId}) async {
     try {
@@ -54,5 +59,55 @@ Future<bool> onboard({required Map<String, dynamic> data,required String clientI
     }
   }
 
+// start trip 
+Future<bool> startTrip({
+  required Map<String, dynamic> data,
+  required String clientId,
+}) async {
+  try {
+    final response = await _service.postRequest(
+      "${EndPoint.getAllRecentTripsUrl}/$clientId",
+      body: data,
+    );
 
+    if (response != null && response['success'] == true) {
+      final tripId = response['data']?['trips_id'];
+      if (tripId != null) {
+        GetStorage().write(LocalStorageKeyStrings.tripsId, tripId);
+      }
+      return true;
+    }
+    return false;
+  } catch (e) {
+    // Optionally log or handle the exception
+    return false;
+  }
+}
+
+/// update active trip locaiton
+Future<bool> updateActiveTripLocation({required Map<String, dynamic> data,required String clientId}) async {
+  try {
+    await _service.postRequest("${EndPoint.updateActiveTripLocationUrl}$clientId",body: data);
+    return true;
+  } catch (e) {
+    return false;
+  }
+}
+
+
+// get driver routes
+  Future<RouteResponseModel?> getDriverRoutes(
+      {required Map<String, dynamic> data,String? clientId}) async {
+    try {
+      RouteResponseModel? routeResponseModel;
+      final response = await _service.getRequest(
+        "${EndPoint.getAllRouteUrl}/$clientId",
+        queryParameters: data,
+      );
+      routeResponseModel = RouteResponseModel.fromJson(response);
+      return routeResponseModel;
+    } catch (e) {
+      return null;
+    }
+  }
 }
