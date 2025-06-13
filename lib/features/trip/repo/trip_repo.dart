@@ -135,8 +135,8 @@ class TripRepo {
 
   // statictics count
 
-   Future<GetTripStaticsticsModel?> getStaticstics(
-     { String? clientId, String? routeId}) async {
+  Future<GetTripStaticsticsModel?> getStaticstics(
+      {String? clientId, String? routeId}) async {
     try {
       GetTripStaticsticsModel? getTripStaticsticsModel;
       final response = await _service.getRequest(
@@ -148,5 +148,4 @@ class TripRepo {
       return null;
     }
   }
-
 }
