@@ -8,6 +8,7 @@ import 'package:office_book_app/utils/extension/sized_box_extension.dart';
 import 'package:office_book_app/utils/widgets/backgourn_image_widget.dart';
 import 'package:office_book_app/utils/widgets/custom_drawer_widget.dart';
 import '../../../utils/constants/app_colors.dart';
+import '../../../utils/date_conversion.dart';
 import '../../../utils/themes/app_text_style.dart';
 import '../../../utils/widgets/buttons/primary_elevated_button.dart';
 import '../../../utils/widgets/footer_widget.dart';
@@ -124,14 +125,14 @@ class _RecentTripScreenStateState extends State<RecentTripScreenState>
                                                   SizedBox(
                                                     width: 20,
                                                     height: 20,
-                                                    child:
-                                                        CircularProgressIndicator(
-                                                      strokeWidth: 2,
-                                                      valueColor:
-                                                          AlwaysStoppedAnimation<
-                                                                  Color>(
-                                                              AppColors.white),
-                                                    ),
+
+                                                      child: CircularProgressIndicator(
+                                                    strokeWidth: 2,
+                                                    valueColor:
+                                                        AlwaysStoppedAnimation<
+                                                                Color>(
+                                                            AppColors.white),
+                                                  ),
                                                   ),
                                                   const SizedBox(width: 10),
                                                   Text(
@@ -181,17 +182,20 @@ class _RecentTripScreenStateState extends State<RecentTripScreenState>
                                             title: "Select Route",
                                             isTitleRequired: true,
                                             items: routeItems,
+
                                             selectedValue:
                                                 selectedRoute.toString(),
                                             hintText: "Choose a route",
+                                            hintTextColor: AppColors.white
+                                                .withOpacity(0.7),
                                             textStyle: AppTextStyle.mediumHeader
                                                 .copyWith(
                                                     color: AppColors.white),
-                                            // hintTextColor: AppColors.white.withOpacity(0.7),
+                                            // Uncomment and set these properties for white dropdown
                                             // backgroundColor: Colors.transparent,
                                             // borderColor: AppColors.white.withOpacity(0.3),
-                                            // dropdownBackgroundColor: AppColors.white,
-                                            // itemTextColor: AppColors.black,
+                                            // dropdownBackgroundColor: AppColors.white, // White dropdown background
+                                            // itemTextColor: AppColors.black, // Black text on white background for readability
                                             onChanged: (String? value) {
                                               setState(() {
                                                 selectedRoute = value;
@@ -255,7 +259,9 @@ class _RecentTripScreenStateState extends State<RecentTripScreenState>
                                           if (controller.isLoading) {
                                             return const Center(
                                                 child:
-                                                    CircularProgressIndicator(color: AppColors.parentBgColor,));
+                                                    CircularProgressIndicator(
+                                              color: AppColors.parentBgColor,
+                                            ));
                                           }
                                           if (controller.recentTripResponseModel
                                                       ?.data ==
@@ -444,32 +450,35 @@ class _RecentTripScreenStateState extends State<RecentTripScreenState>
     _showStartTripConfirmation();
   }
 
-void _showStartTripConfirmation() {
-  context.showStartTripDialog(
-    routeNumber: selectedRouteData!.route?.routeNumber.toString() ?? 'N/A',
-    boardingPoint: selectedRouteData!.route?.boardingPoint ?? 'N/A',
-    droppingPoint: selectedRouteData!.route?.droppingPoint ?? 'N/A',
-    vehicleNumber: selectedRouteData!.vehicle?.vehicleNumber ?? 'N/A',
-    driverName: "${selectedRouteData!.driver?.firstName ?? ''} ${selectedRouteData!.driver?.lastName ?? ''}".trim(),
-    onConfirm: (selectedPath) {
-      _callStartTripAPI(selectedPath);
-    },
-  );
-}
-
-
+  void _showStartTripConfirmation() {
+    context.showStartTripDialog(
+      routeNumber: selectedRouteData!.route?.routeNumber.toString() ?? 'N/A',
+      boardingPoint: selectedRouteData!.route?.boardingPoint ?? 'N/A',
+      droppingPoint: selectedRouteData!.route?.droppingPoint ?? 'N/A',
+      vehicleNumber: selectedRouteData!.vehicle?.vehicleNumber ?? 'N/A',
+      driverName:
+          "${selectedRouteData!.driver?.firstName ?? ''} ${selectedRouteData!.driver?.lastName ?? ''}"
+              .trim(),
+      onConfirm: (selectedPath) {
+        _callStartTripAPI(selectedPath);
+      },
+    );
+  }
 
   // Call start trip API with selected route data
   void _callStartTripAPI(String selectedPath) {
     DateTime now = DateTime.now();
-    String currentDate =
-        "${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')}";
+
+    // Use your DateTimeConversion class for dd/MM/yyyy format
+    String currentDate = DateTimeConversion.formatDate(now);
+
+    // Keep the time format as you had it
     String currentTime =
         "${now.hour.toString().padLeft(2, '0')}:${now.minute.toString().padLeft(2, '0')}:00";
-      final formattedTime = DateFormat('HH:mm:ss').format(now);
+    final formattedTime = DateFormat('HH:mm:ss').format(now);
 
     Map<String, dynamic> data = {
-      "start_date": currentDate,
+      "start_date": DateTimeConversion.formatDate(DateTime.now()),
       "end_date": currentDate,
       "start_time": currentTime,
       "type": selectedPath,
