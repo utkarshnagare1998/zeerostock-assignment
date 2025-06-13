@@ -3,13 +3,16 @@ import 'package:get/get.dart';
 import 'package:office_book_app/utils/extension/sized_box_extension.dart';
 import '../../../utils/constants/app_colors.dart';
 import '../../../utils/constants/app_images.dart';
+import '../../../utils/themes/app_text_style.dart';
 import '../../../utils/widgets/backgourn_image_widget.dart';
 import '../../../utils/widgets/custom_drawer_widget.dart';
 import '../../../utils/widgets/footer_widget.dart';
 import '../../../utils/widgets/user_header_widget.dart';
 import '../../bottom_nav_bar/bottom_navigation_handler.dart';
+import '../../leave/widget/custom_leave_balance_card_widget.dart';
 import '../controller/trip_controller.dart';
 import '../widget/passenger_card.dart';
+import '../widget/staticstics_count.dart';
 
 class CurrentTripScreen extends StatelessWidget with BackNavigationHandler {
   const CurrentTripScreen({super.key});
@@ -51,7 +54,11 @@ class CurrentTripScreen extends StatelessWidget with BackNavigationHandler {
                         children: [
                           Text(
                             "TRIPS",
-                            style: TextStyle(color: AppColors.white),
+                            style: AppTextStyle.mediumNormalText.copyWith(
+                              color: AppColors.white,
+                              fontSize: 12,
+                              fontWeight: FontWeight.bold,
+                            ),
                           ),
                           Container(
                             padding: EdgeInsets.all(8),
@@ -59,7 +66,11 @@ class CurrentTripScreen extends StatelessWidget with BackNavigationHandler {
                                 color: AppColors.bottomBarBackColor),
                             child: Text(
                               "StartTrip",
-                              style: TextStyle(color: AppColors.white),
+                              style: AppTextStyle.mediumNormalText.copyWith(
+                                color: AppColors.white,
+                                fontSize: 12,
+                                fontWeight: FontWeight.bold,
+                              ),
                             ),
                           ),
                         ],
@@ -78,46 +89,210 @@ class CurrentTripScreen extends StatelessWidget with BackNavigationHandler {
                                 mainAxisAlignment:
                                     MainAxisAlignment.spaceBetween,
                                 children: [
-                                  Expanded(
-                                    child: _buildStatBox("Passenger", "10",
-                                        AppColors.parentBgColor),
+                                  StaticsticsCountWidget(
+                                    title: "passenger",
+                                    count: 10,
                                   ),
                                   8.width,
-                                  Expanded(
-                                    child: _buildStatBox(
-                                        "Stops", "6", AppColors.parentBgColor),
+                                  StaticsticsCountWidget(
+                                    title: "Stops",
+                                    count: 6,
                                   ),
                                   8.width,
-                                  Expanded(
-                                    child: _buildStatBox("Onboarded", "8",
-                                        AppColors.parentBgColor),
+                                  StaticsticsCountWidget(
+                                    title: "Onboarded",
+                                    count: 0,
                                   ),
                                 ],
                               ),
 
                               20.height,
-                              Row(
-                                mainAxisAlignment:
-                                    MainAxisAlignment.spaceBetween,
-                                children: [
-                                  const Text(
-                                    "NEXT STOP - PAREGAON",
-                                    style: TextStyle(
-                                      color: Colors.white,
-                                      fontWeight: FontWeight.bold,
-                                      fontSize: 14,
+                              GetBuilder<TripController>(
+                                id: tripController.getNextStopWidgetKey,
+                                builder: (controller) {
+                                  if (controller.isLoading) {
+                                    return Container(
+                                      padding: const EdgeInsets.all(16),
+                                      child: const Center(
+                                        child: CircularProgressIndicator(
+                                          color: AppColors.parentBgColor,
+                                        ),
+                                      ),
+                                    );
+                                  }
+
+                                  if (controller.getNextStopModel == null) {
+                                    return Container(
+                                      padding: const EdgeInsets.all(8),
+                                      child: const Text(
+                                        "No route data available",
+                                        style: TextStyle(
+                                          color: Colors.white,
+                                          fontSize: 14,
+                                        ),
+                                      ),
+                                    );
+                                  }
+
+                                  return Container(
+                                    padding: const EdgeInsets.symmetric(
+                                        horizontal: 16, vertical: 8),
+                                    child: Column(
+                                      children: [
+                                        // Current Stop Info
+                                        Row(
+                                          mainAxisAlignment:
+                                              MainAxisAlignment.spaceBetween,
+                                          children: [
+                                            Expanded(
+                                              child: Column(
+                                                crossAxisAlignment:
+                                                    CrossAxisAlignment.start,
+                                                children: [
+                                                  Text(
+                                                    controller
+                                                        .currentStopDisplayText,
+                                                    style: AppTextStyle
+                                                        .mediumNormalText
+                                                        .copyWith(
+                                                      color: AppColors.white,
+                                                      fontSize: 12,
+                                                      fontWeight:
+                                                          FontWeight.bold,
+                                                    ),
+                                                  ),
+                                                  const SizedBox(height: 4),
+                                                  Text(
+                                                    "Stop ${controller.currentStopNumber} of ${controller.totalStops}",
+                                                    style: AppTextStyle
+                                                        .mediumNormalText
+                                                        .copyWith(
+                                                      color: AppColors.white,
+                                                      fontSize: 12,
+                                                    ),
+                                                  ),
+                                                ],
+                                              ),
+                                            ),
+                                            ElevatedButton(
+                                              style: ElevatedButton.styleFrom(
+                                                backgroundColor:
+                                                    controller.hasNextStop
+                                                        ? AppColors
+                                                            .bottomBarBackColor
+                                                        : Colors.grey,
+                                                padding:
+                                                    const EdgeInsets.symmetric(
+                                                        horizontal: 20,
+                                                        vertical: 8),
+                                              ),
+                                              onPressed: controller.hasNextStop
+                                                  ? () => controller
+                                                      .moveToNextStop()
+                                                  : null,
+                                              child: Text(
+                                                controller.isLastStop
+                                                    ? "Completed"
+                                                    : "Next",
+                                                style: AppTextStyle
+                                                    .mediumNormalText
+                                                    .copyWith(
+                                                  color: AppColors.white,
+                                                  fontSize: 12,
+                                                ),
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+
+                                        // Next Stop Preview (if available)
+                                        if (controller.hasNextStop) ...[
+                                          const SizedBox(height: 12),
+                                          Container(
+                                            padding: const EdgeInsets.all(8),
+                                            decoration: BoxDecoration(
+                                              color:
+                                                  Colors.white.withOpacity(0.1),
+                                              borderRadius:
+                                                  BorderRadius.circular(8),
+                                            ),
+                                            child: Row(
+                                              children: [
+                                                const Icon(
+                                                  Icons.arrow_forward,
+                                                  color: Colors.white70,
+                                                  size: 16,
+                                                ),
+                                                const SizedBox(width: 8),
+                                                Text(
+                                                  controller
+                                                      .nextStopDisplayText,
+                                                  style: AppTextStyle
+                                                      .mediumNormalText
+                                                      .copyWith(
+                                                    color: AppColors.white,
+                                                    fontSize: 12,
+                                                  ),
+                                                ),
+                                              ],
+                                            ),
+                                          ),
+                                        ],
+
+                                        // Journey Complete Message
+                                        if (controller.isLastStop) ...[
+                                          const SizedBox(height: 12),
+                                          Container(
+                                            padding: const EdgeInsets.all(8),
+                                            decoration: BoxDecoration(
+                                              color: AppColors.parentBgColor
+                                                  .withOpacity(0.2),
+                                              borderRadius:
+                                                  BorderRadius.circular(8),
+                                            ),
+                                            child: Row(
+                                              children: [
+                                                const Icon(
+                                                  Icons.check_circle,
+                                                  color:
+                                                      AppColors.parentBgColor,
+                                                  size: 16,
+                                                ),
+                                                const SizedBox(width: 8),
+                                                Text(
+                                                  "Final destination",
+                                                  style: AppTextStyle
+                                                      .mediumNormalText
+                                                      .copyWith(
+                                                    color: AppColors.greenColor,
+                                                    fontSize: 12,
+                                                  ),
+                                                ),
+                                                const Spacer(),
+                                                TextButton(
+                                                  onPressed: () => controller
+                                                      .resetToFirstStop(),
+                                                  child: Text(
+                                                    "Reset",
+                                                    style: AppTextStyle
+                                                        .mediumNormalText
+                                                        .copyWith(
+                                                      color:
+                                                          AppColors.greenColor,
+                                                      fontSize: 12,
+                                                      fontWeight:
+                                                          FontWeight.bold,
+                                                    ),
+                                                  ),
+                                                ),
+                                              ],
+                                            ),
+                                          ),
+                                        ],
+                                      ],
                                     ),
-                                  ),
-                                  ElevatedButton(
-                                    style: ElevatedButton.styleFrom(
-                                        backgroundColor:
-                                            AppColors.bottomBarBackColor),
-                                    onPressed: () {},
-                                    child: const Text("Next",
-                                        style:
-                                            TextStyle(color: AppColors.white)),
-                                  )
-                                ],
+                                  );
+                                },
                               ),
                               Divider(),
 
@@ -164,14 +339,10 @@ class CurrentTripScreen extends StatelessWidget with BackNavigationHandler {
                                               "${user?.firstName ?? ''} ${user?.lastName ?? ''}",
                                           location:
                                               "${participant.route?.boardingPoint ?? '-'} ➝ ${participant.route?.droppingPoint ?? '-'}",
-                                          imageUrl:
-                                              '', 
-                                          isOnboarded:
-                                              false, 
-                                          onboardedTime:
-                                              '', 
-                                          onTap: () {
-                                          },
+                                          imageUrl: '',
+                                          isOnboarded: false,
+                                          onboardedTime: '',
+                                          onTap: () {},
                                         ),
                                       );
                                     },
