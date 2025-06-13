@@ -13,6 +13,7 @@ import 'package:office_book_app/features/hostel/getpass/view/gate_pass_request_s
 import 'package:office_book_app/features/library/controller/library_controller.dart';
 import 'package:office_book_app/features/library/view/library_screen.dart';
 import 'package:office_book_app/features/login/view/login_fields.dart';
+import 'package:office_book_app/features/trip/controller/current_trip_controller.dart';
 import 'package:office_book_app/features/trip/view/current_trip_screen.dart';
 import 'package:office_book_app/features/trip/view/recent_trip_screen.dart';
 
@@ -363,12 +364,18 @@ class AppRouter {
           Get.lazyPut<TripController>(
             () => TripController(),
           );
+          Get.lazyPut<CurrentTripController>(
+            () => CurrentTripController(),
+          );
           return hcCustomTransitionPage(const CurrentTripScreen());
         },
       ),
       GoRoute(
         path: tripMainScreen,
         pageBuilder: (context, state) {
+          Get.lazyPut<TripController>(
+            () => TripController(),
+          );
           return hcCustomTransitionPage(const TripMainScreen());
         },
       ),

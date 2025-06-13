@@ -1,4 +1,6 @@
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
+import 'package:office_book_app/utils/themes/app_text_style.dart';
 
 import '../../../utils/constants/app_colors.dart';
 
@@ -32,7 +34,7 @@ class PassengerTileWidget extends StatelessWidget {
         children: [
           CircleAvatar(
             radius: 25,
-            backgroundImage: NetworkImage(imageUrl),
+            backgroundImage: CachedNetworkImageProvider(imageUrl),
           ),
           const SizedBox(width: 12),
           Expanded(
@@ -41,17 +43,17 @@ class PassengerTileWidget extends StatelessWidget {
               children: [
                 Text(
                   name,
-                  style: const TextStyle(
+                  style: AppTextStyle.mediumNormalText.copyWith(
                       color: Colors.white, fontWeight: FontWeight.bold),
                 ),
                 Text(
                   location,
-                  style: const TextStyle(color: Colors.grey),
+                  style: AppTextStyle.mediumNormalText.copyWith(color: Colors.grey),
                 ),
                 if (isOnboarded && onboardedTime != null)
                   Text(
                     "Onboarded at $onboardedTime",
-                    style: const TextStyle(color: Colors.white70, fontSize: 12),
+                    style: AppTextStyle.mediumNormalText.copyWith(color: Colors.white70, fontSize: 12),
                   ),
               ],
             ),
