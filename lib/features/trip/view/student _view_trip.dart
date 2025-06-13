@@ -7,8 +7,6 @@ import '../../../utils/constants/app_images.dart';
 import '../../../utils/widgets/backgourn_image_widget.dart';
 import '../../../utils/widgets/custom_drawer_widget.dart';
 import '../../../utils/widgets/footer_widget.dart';
-import '../../../utils/widgets/hc_normal_appbar_widget.dart';
-
 class StudentViewTrip extends StatelessWidget {
   const StudentViewTrip({super.key});
 

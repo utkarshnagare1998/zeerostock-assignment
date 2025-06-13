@@ -4,6 +4,7 @@ import 'package:office_book_app/utils/constants/local_storage_key_strings.dart';
 import '../../../utils/dependency_locator.dart';
 import '../../../utils/networks/end_point.dart';
 import '../../../utils/networks/network_service.dart';
+import '../model/current_trip_response_model.dart';
 import '../model/get_next_stop_model.dart';
 import '../model/get_statistics_model.dart';
 import '../model/recent_trip_model.dart';
@@ -158,7 +159,6 @@ class TripRepo {
   }
 
   // statictics count
-
   Future<GetTripStaticsticsModel?> getStaticstics(
       {String? clientId, String? routeId}) async {
     try {
@@ -168,6 +168,21 @@ class TripRepo {
       );
       getTripStaticsticsModel = GetTripStaticsticsModel.fromJson(response);
       return getTripStaticsticsModel;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  // statictics count
+  Future<CurrentTripResponseModel?> getCurrentTripData(
+      {String? clientId, String? tripId}) async {
+    try {
+      CurrentTripResponseModel? currentTripResponseModel;
+      final response = await _service.getRequest(
+        "${EndPoint.getAllRecentTripsUrl}/$clientId/trip/$tripId",
+      );
+      currentTripResponseModel = CurrentTripResponseModel.fromJson(response);
+      return currentTripResponseModel;
     } catch (e) {
       return null;
     }

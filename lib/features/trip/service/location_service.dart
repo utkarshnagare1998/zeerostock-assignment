@@ -33,7 +33,7 @@ class LocationTrackerService {
 
     await _location.changeSettings(
       accuracy: LocationAccuracy.high,
-      interval: 30000,
+      interval: 60000,
       distanceFilter: 0,
     );
 
@@ -53,7 +53,7 @@ class LocationTrackerService {
       onLocationUpdate(initialLoc.latitude!, initialLoc.longitude!);
     }
 
-    _trackingTimer = Timer.periodic(const Duration(seconds: 30), (_) async {
+    _trackingTimer = Timer.periodic(const Duration(seconds: 60), (_) async {
       final locationData = await _location.getLocation();
       if (locationData.latitude != null && locationData.longitude != null) {
         onLocationUpdate(locationData.latitude!, locationData.longitude!);
@@ -61,12 +61,11 @@ class LocationTrackerService {
     });
 
     _locationSubscription?.cancel();
-    _locationSubscription = _location.onLocationChanged.listen((locationData) {
-      if (locationData.latitude != null && locationData.longitude != null) {
-        onLocationUpdate(locationData.latitude!, locationData.longitude!);
-      }
-    });
-
+    // _locationSubscription = _location.onLocationChanged.listen((locationData) {
+    //   if (locationData.latitude != null && locationData.longitude != null) {
+    //     onLocationUpdate(locationData.latitude!, locationData.longitude!);
+    //   }
+    // });
     _isTracking = true;
   }
 
