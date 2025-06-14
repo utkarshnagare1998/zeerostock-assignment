@@ -27,11 +27,11 @@ class ImageUploadController extends GetxController {
     log('Image data cleared');
   }
 
-  @override
-  void onInit() {
-    super.onInit();
-    uploadedImageUrl = GetStorage().read(LocalStorageKeyStrings.profileImage);
-  }
+@override
+void onInit() {
+  super.onInit();
+  uploadedImageUrl = GetStorage().read(LocalStorageKeyStrings.profileImage)?? "";
+}
 
   // Method to show the dialog to choose the image source
   Future<ImageSource?> _showImageSourceDialog(BuildContext context) async {

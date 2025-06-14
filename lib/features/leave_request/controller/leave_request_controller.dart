@@ -1,5 +1,5 @@
 import 'dart:async';
-
+import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:office_book_app/utils/widgets/loader/show_loading_dialog.dart';
@@ -15,13 +15,22 @@ class LeaveRequestController extends GetxController {
   final String leaveRequestWidgetKey = 'leaveRequestWidgetKey';
 
   bool isLoading = true;
+  bool isPaginationLoading = false;
+
+  // Pagination properties
+  List<LeaveRequest> _allLeaveRequests = [];
+  int _currentPage = 1;
+  int _totalPages = 1;
+  int _totalLeaveRequests = 0;
+  final int _pageSize = 10;
 
   @override
   void onInit() {
     super.onInit();
     Timer(const Duration(seconds: 1), () {
-      isLoading = false;
-      update([leaveRequestShimmerKey]);
+      _safeUpdate(() {
+        isLoading = false;
+      }, [leaveRequestShimmerKey]);
     });
   }
 
@@ -29,53 +38,169 @@ class LeaveRequestController extends GetxController {
   LeaveApproveRejectModel? _leaveRequestResponse;
 
   LeaveApproveRejectModel? get leaveRequestResponse => _leaveRequestResponse;
+  
+  // Getters for pagination
+  List<LeaveRequest> get allLeaveRequests => _allLeaveRequests;
+  int get totalLeaveRequests => _totalLeaveRequests;
+  int get currentPage => _currentPage;
+  int get totalPages => _totalPages;
+  int get pageSize => _pageSize;
 
-  Future getAllLeaveRequest() async {
+  /// Safe update method to prevent layout conflicts
+  void _safeUpdate(VoidCallback updateFunction, [List<String>? ids]) {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+        updateFunction();
+        if (ids != null) {
+          update(ids);
+        } else {
+          update();
+        }
+      
+    });
+  }
+
+  /// Initial load of leave requests (first page)
+  Future<void> getAllLeaveRequest() async {
     try {
-      isLoading = true;
-      update([leaveRequestWidgetKey]);
-      String? clientId =
-          GetStorage().read(LocalStorageKeyStrings.clientId.toString());
-      Map<String, dynamic> data = {"client_id": clientId};
-      _leaveRequestResponse =
-          await leaveRequestRepo.getLeaveRequestData(data: data);
-      isLoading = false;
-      update([leaveRequestWidgetKey]);
+      _safeUpdate(() {
+        isLoading = true;
+        _currentPage = 1;
+        _allLeaveRequests.clear();
+      }, [leaveRequestWidgetKey]);
+      
+      await _fetchLeaveRequests(page: 1, pageSize: _pageSize);
+      
+      _safeUpdate(() {
+        isLoading = false;
+      }, [leaveRequestWidgetKey]);
+      
     } catch (e) {
+      _safeUpdate(() {
+        isLoading = false;
+      }, [leaveRequestWidgetKey]);
+      
       ToastServices.error(
-          "Error", "Somethings Went's Wrong Please Try After Some time !");
+          "Error", "Something went wrong. Please try again later!");
     }
   }
 
-  // Add approve leave functionality
-  Future<void> approveLeave(String? leaveId, String status,
-      {String? reason}) async {
+  /// Fetch leave requests for pagination
+  Future<void> fetchLeaveRequestsForPagination(int page, int pageSize) async {
+    
+    if (isPaginationLoading || page > _totalPages) {
+      return;
+    }
+    
+    try {
+      isPaginationLoading = true;
+      await _fetchLeaveRequests(page: page, pageSize: pageSize);
+      isPaginationLoading = false;
+    } catch (e) {
+      isPaginationLoading = false;
+      ToastServices.error(
+          "Error", "Failed to load more leave requests");
+    }
+  }
+
+  /// Private method to fetch leave requests
+  Future<void> _fetchLeaveRequests({required int page, required int pageSize}) async {
+    
+    String? clientId = GetStorage().read(LocalStorageKeyStrings.clientId.toString());
+    
+    if (clientId == null || clientId.isEmpty) {
+      ToastServices.error("Error", "Client ID not found. Please login again.");
+      return;
+    }
+    
+    // Fix: Ensure all values are strings and not null
+    Map<String, String> data = {
+      "client_id": clientId.toString(),
+      "page": page.toString(),
+      "page_size": pageSize.toString(),
+    };
+    
+    try {     
+       final response = await leaveRequestRepo.getLeaveRequestData(data: data);
+      if (response != null) {
+        _safeUpdate(() {
+          _leaveRequestResponse = response;
+          _totalLeaveRequests = response.totalLeaveRequests ?? 0;
+          _totalPages = response.totalPages ?? 1;
+          _currentPage = response.currentPage ?? page;
+          
+          if (response.leaveRequests != null) {
+            if (page == 1) {
+              _allLeaveRequests = List<LeaveRequest>.from(response.leaveRequests!);
+            } else {
+              final oldCount = _allLeaveRequests.length;
+              _allLeaveRequests.addAll(response.leaveRequests!);
+            }
+          } else {
+          }
+          
+          // Update the response model with all accumulated data for backward compatibility
+          _leaveRequestResponse = LeaveApproveRejectModel(
+            success: response.success,
+            message: response.message,
+            leaveRequests: _allLeaveRequests,
+            totalLeaveRequests: _totalLeaveRequests,
+            totalPages: _totalPages,
+            currentPage: _currentPage,
+          );
+        }, [leaveRequestWidgetKey]);
+        
+      } else {
+        ToastServices.error("Error", "No data received from server");
+      }
+    } catch (e) {
+      rethrow;
+    }
+  }
+
+  /// Refresh leave requests (pull to refresh)
+  Future<void> refreshLeaveRequests() async {
+    await getAllLeaveRequest();
+  }
+
+  /// Add approve leave functionality
+  Future<void> approveLeave(String? leaveId, String status, {String? reason}) async {
+    
     if (leaveId == null) {
       ToastServices.error("Error", "Leave ID is missing");
       return;
     }
+    
     try {
       showLoadingDialog();
-      update([leaveRequestWidgetKey]);
+      
       Map<String, dynamic> data = {"status": status};
       if (reason != null && reason.isNotEmpty) {
         data["reason"] = reason;
       }
+      
       final response = await leaveRequestRepo.updateLeaveStatus(
           data: data, clientId: leaveId.toString());
+      
       if (response == true) {
-        await getAllLeaveRequest();
+        _safeUpdate(() {
+          refreshLeaveRequests();
+        }, [leaveRequestWidgetKey]);
+        
         ToastServices.success("Success", "Leave request $status successfully");
       } else {
         ToastServices.error("Error", "Failed to $status leave");
       }
     } catch (e) {
-      isLoading = false;
-      update([leaveRequestWidgetKey]);
       ToastServices.error(
           "Error", "Something went wrong. Please try again later!");
     } finally {
       hideLoadingDialog();
     }
+  }
+
+  @override
+  void onClose() {
+    _allLeaveRequests.clear();
+    super.onClose();
   }
 }

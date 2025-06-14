@@ -137,6 +137,7 @@ class ProfileController extends GetxController {
         final Map<String, dynamic> updateImageData = {
           "profile_image": profileImage,
           "id": uuid,
+          "client_id":GetStorage().read(LocalStorageKeyStrings.clientId).toString()
         };
         await _profileRepo.updateProfileUserData(updateImageData, uuid);
       } else {
@@ -145,6 +146,7 @@ class ProfileController extends GetxController {
         final Map<String, dynamic> updateData = {
           "profile_image": imageUploadController.uploadedImageUrl,
           "id": uuid,
+          "client_id":GetStorage().read(LocalStorageKeyStrings.clientId).toString(),
           "first_name": firstNameController.text,
           "last_name": lastNameController.text,
           "phone": phoneController.text,

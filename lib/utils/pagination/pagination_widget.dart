@@ -4,6 +4,7 @@ import 'package:office_book_app/utils/extension/sized_box_extension.dart';
 import '../../../core/annotations/debug_properties.dart';
 import '../../../core/annotations/ephermal.dart';
 import '../../../core/annotations/widget_description.dart';
+import '../logger_service.dart';
 
 typedef FetchDataCallback = Future<void> Function(int page, int pageSize);
 typedef ScrollMaxExtent = int;
@@ -43,7 +44,7 @@ class PaginationWidget extends StatefulWidget {
     required this.itemCount,
     required this.noResultFound,
     required this.shimmer,
-    this.shrinkWrap = true,
+    this.shrinkWrap = false, 
     this.maxExtent = 500,
     this.separatorBuilder,
     this.pageSize = 10,
@@ -99,49 +100,87 @@ class PaginationWidget extends StatefulWidget {
 
 @Ephemeral('Handles scroll state and pagination loading logic')
 class _PaginationWidgetState extends State<PaginationWidget> {
-  final ScrollController _scrollController = ScrollController();
-
+  late ScrollController _scrollController;
   bool _isLoading = false;
+  bool _hasListeners = false;
   late PreCacheExtentHeight _cacheExtent;
-  @override
-  void didChangeDependencies() {
-    _cacheExtent =
-        widget.cacheExtent ?? MediaQuery.sizeOf(context).height * 0.75;
-    final storedScrollOffset =
-        PageStorage.of(context).readState(context) as double?;
-    if (storedScrollOffset != null) {
-      _scrollController.jumpTo(storedScrollOffset);
-    }
-    super.didChangeDependencies();
-  }
 
   @override
   void initState() {
     super.initState();
-    _setupScrollListener();
+    _scrollController = ScrollController();
+    LoggerService.log("📋 PaginationWidget initState - itemCount: ${widget.itemCount}, totalRecords: ${widget.totalRecords}");
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _cacheExtent = widget.cacheExtent ?? MediaQuery.sizeOf(context).height * 0.75;
+    
+    // Setup scroll listener after the frame is built
+    if (!_hasListeners) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        _setupScrollListener();
+      });
+    }
   }
 
   void _setupScrollListener() {
-    if (_scrollController.hasClients) {
-      PageStorage.of(context)
-          .writeState(context, _scrollController.position.pixels);
-    }
-    _scrollController
-        .addListener(() => _shouldFetchNextPage ? _fetchNextPage() : null);
+    if (_hasListeners || !mounted) return;
+    
+    LoggerService.log("🔧 Setting up scroll listener");
+    _scrollController.addListener(_handleScroll);
+    _hasListeners = true;
   }
 
-  bool get _shouldFetchNextPage =>
-      _scrollController.position.extentAfter < widget.maxExtent &&
-      widget.itemCount < widget.totalRecords &&
-      !_isLoading;
+  void _handleScroll() {
+    // Use post frame callback to avoid layout conflicts
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || !_scrollController.hasClients) return;
+      
+      final position = _scrollController.position;
+      final isNearBottom = position.extentAfter < widget.maxExtent;
+      final hasMoreData = widget.itemCount < widget.totalRecords;
+      
+      if (isNearBottom && hasMoreData && !_isLoading) {
+        LoggerService.log("📄 Triggering pagination - extentAfter: ${position.extentAfter}, maxExtent: ${widget.maxExtent}");
+        _fetchNextPage();
+      }
+    });
+  }
 
   Future<void> _fetchNextPage() async {
-    setState(() => _isLoading = true);
+    if (_isLoading || !mounted) {
+      LoggerService.log("⏸️ Skip pagination: isLoading=$_isLoading, mounted=$mounted");
+      return;
+    }
+    
+    LoggerService.log("📞 Starting pagination fetch");
+    
+    // Use post frame callback to safely update state
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) {
+        setState(() {
+          _isLoading = true;
+        });
+      }
+    });
+    
     try {
       final currentPage = (widget.itemCount ~/ widget.pageSize) + 1;
+      LoggerService.log("📞 Fetching page $currentPage with pageSize ${widget.pageSize}");
       await widget.fetchData(currentPage, widget.pageSize);
+    } catch (e) {
+      LoggerService.log("❌ Error fetching next page: $e");
     } finally {
-      setState(() => _isLoading = false);
+      // Use post frame callback to safely update state
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) {
+          setState(() {
+            _isLoading = false;
+          });
+        }
+      });
     }
   }
 
@@ -153,20 +192,58 @@ class _PaginationWidgetState extends State<PaginationWidget> {
 
   @override
   Widget build(BuildContext context) {
-    if (widget.itemCount < 1) return Center(child: widget.noResultFound);
-    int itemCount = _isLoading ? widget.itemCount + 1 : widget.itemCount;
-    return ListView.separated(
-      shrinkWrap: widget.shrinkWrap,
-      cacheExtent: _cacheExtent,
-      addAutomaticKeepAlives: widget.addAutomaticKeepAlives,
-      addRepaintBoundaries: widget.addRepaintBoundary,
-      controller: _scrollController,
-      itemCount: itemCount,
-      separatorBuilder: widget.separatorBuilder ?? (_, __) => 10.toHeight(),
-      itemBuilder: (context, index) {
-        if (_isLoading && index == itemCount - 1) return widget.shimmer;
-        return widget.itemBuilder(context, index);
+    LoggerService.log("🎨 PaginationWidget build - itemCount: ${widget.itemCount}, totalRecords: ${widget.totalRecords}, isLoading: $_isLoading");
+    
+    if (widget.itemCount < 1) {
+      LoggerService.log("📭 No items found, showing noResultFound widget");
+      return Center(child: widget.noResultFound);
+    }
+
+    // Calculate item count safely
+    int displayItemCount = widget.itemCount;
+    bool showLoader = _isLoading && widget.itemCount < widget.totalRecords;
+    if (showLoader) {
+      displayItemCount += 1;
+    }
+
+    LoggerService.log("📊 Display info: itemCount=${widget.itemCount}, displayItemCount=$displayItemCount, showLoader=$showLoader");
+
+    return NotificationListener<ScrollNotification>(
+      onNotification: (ScrollNotification scrollInfo) {
+        // Additional scroll handling if needed
+        return false;
       },
+      child: ListView.separated(
+        key: ValueKey('pagination_${widget.itemCount}_${widget.totalRecords}'),
+        shrinkWrap: widget.shrinkWrap,
+        cacheExtent: _cacheExtent,
+        addAutomaticKeepAlives: widget.addAutomaticKeepAlives,
+        addRepaintBoundaries: widget.addRepaintBoundary,
+        controller: _scrollController,
+        physics: const AlwaysScrollableScrollPhysics(),
+        itemCount: displayItemCount,
+        separatorBuilder: widget.separatorBuilder ?? (_, __) => 10.toHeight(),
+        itemBuilder: (context, index) {
+          LoggerService.log("🏗️ Building item at index $index (total: $displayItemCount)");
+          
+          // Show loading indicator at the end
+          if (showLoader && index == displayItemCount - 1) {
+            LoggerService.log("⏳ Showing loading shimmer at index $index");
+            return Padding(
+              padding: const EdgeInsets.symmetric(vertical: 10),
+              child: widget.shimmer,
+            );
+          }
+          
+          // Ensure index is within bounds
+          if (index >= widget.itemCount) {
+            LoggerService.log("⚠️ Index $index is out of bounds (itemCount: ${widget.itemCount})");
+            return const SizedBox.shrink();
+          }
+          
+          return widget.itemBuilder(context, index);
+        },
+      ),
     );
   }
 }
