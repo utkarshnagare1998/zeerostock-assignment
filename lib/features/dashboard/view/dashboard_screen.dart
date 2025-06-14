@@ -92,7 +92,7 @@ class DashboardScreen extends StatelessWidget with BackNavigationHandler {
               ],
             ),
             Padding(
-              padding: const EdgeInsets.all(20),
+              padding: const EdgeInsets.symmetric(horizontal: 20,vertical: 10),
               child: Builder(
                 builder: (context) {
                   return Column(

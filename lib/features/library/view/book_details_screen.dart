@@ -92,6 +92,7 @@ class BookDetailsScreen extends StatelessWidget {
           children: [
             HcNormalAppbarWidget(
               title: "Book Details",
+              textColor: AppColors.white,
             ),
             20.height,
             _buildBookHeaderCard(),

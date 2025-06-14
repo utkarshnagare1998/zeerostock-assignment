@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:get/get.dart';
@@ -41,7 +42,7 @@ class UserHeaderWidget extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          20.height,
+          if (!kIsWeb) 30.height,
           Row(
             mainAxisAlignment: MainAxisAlignment.start,
             children: [
@@ -331,8 +332,9 @@ class UserHeaderWidget extends StatelessWidget {
   Widget _buildDefaultProfileLogo() {
     return InkWell(
       onTap: () {
-          LocalStorageKeyStrings.appNavKey.currentContext
-              ?.push(AppRouter.profileScreen);      },
+        LocalStorageKeyStrings.appNavKey.currentContext
+            ?.push(AppRouter.profileScreen);
+      },
       child: Container(
         height: 28,
         width: 28,
