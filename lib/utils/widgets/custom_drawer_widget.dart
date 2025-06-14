@@ -347,12 +347,16 @@ class CustomDrawer extends StatelessWidget {
       padding: const EdgeInsets.symmetric(vertical: 10),
       child: InkWell(
         onTap: onTap,
-        child: Text(
-          title,
-          style: AppTextStyle.mediumNormalText.copyWith(
-            fontSize: 18,
-            color: textColor ?? Colors.white,
-          ),
+        child: Row(
+          children: [
+            Text(
+              title,
+              style: AppTextStyle.mediumNormalText.copyWith(
+                fontSize: 18,
+                color: textColor ?? Colors.white,
+              ),
+            ),
+          ],
         ),
       ),
     );

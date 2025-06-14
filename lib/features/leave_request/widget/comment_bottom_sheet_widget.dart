@@ -72,7 +72,9 @@ class _BottomSheetContentState extends State<BottomSheetContent> {
               TextFormField(
                 controller: _textController,
                 inputFormatters: [
-                  FilteringTextInputFormatter.allow(RegExp(r'\S'))
+                  FilteringTextInputFormatter.allow(
+                    RegExp(r"[a-zA-Z0-9\s.,!?'-]"),
+                  ),
                 ],
                 style: AppTextStyle.mediumNormalText.copyWith(
                   color: AppColors.white,
@@ -84,14 +86,17 @@ class _BottomSheetContentState extends State<BottomSheetContent> {
                   hintText: "Reason",
                   hintStyle: AppTextStyle.hintStyle,
                   border: const OutlineInputBorder(
-                      borderSide: BorderSide(color: AppColors.lightGreyColor)),
+                    borderSide: BorderSide(color: AppColors.lightGreyColor),
+                  ),
                   focusedBorder: const OutlineInputBorder(
                     borderSide: BorderSide(color: AppColors.parentBgColor),
                   ),
                   enabledBorder: const OutlineInputBorder(
-                      borderSide: BorderSide(color: AppColors.lightGreyColor)),
+                    borderSide: BorderSide(color: AppColors.lightGreyColor),
+                  ),
                   disabledBorder: const OutlineInputBorder(
-                      borderSide: BorderSide(color: AppColors.lightGreyColor)),
+                    borderSide: BorderSide(color: AppColors.lightGreyColor),
+                  ),
                 ),
                 maxLines: 2,
               ),
@@ -110,7 +115,7 @@ class _BottomSheetContentState extends State<BottomSheetContent> {
                           horizontal: 30, vertical: 5),
                       onPressed: () {
                         Navigator.pop(context);
-                        widget.addCallBack(''); 
+                        widget.addCallBack('');
                       },
                     ),
                     10.width,
