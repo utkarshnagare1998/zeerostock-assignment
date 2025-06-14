@@ -3,6 +3,8 @@ import 'package:office_book_app/utils/constants/app_colors.dart';
 import 'package:office_book_app/utils/extension/sized_box_extension.dart';
 import 'package:office_book_app/utils/themes/app_text_style.dart';
 
+import '../../../utils/date_conversion.dart';
+
 class TripHistoryCard extends StatelessWidget {
   final String? route;
   final String? dateOfTrip;
@@ -85,7 +87,9 @@ class TripHistoryCard extends StatelessWidget {
                               ),
                               6.width,
                               Text(
-                                dateOfTrip ?? "Date not available",
+                                DateTimeConversion.formatDateTimeString(
+                                        dateOfTrip) ??
+                                    "Date not available",
                                 style: AppTextStyle.mediumNormalText.copyWith(
                                   color: AppColors.dateTextColor,
                                   fontSize: 13,
@@ -98,7 +102,8 @@ class TripHistoryCard extends StatelessWidget {
                     ),
                     // Status indicator
                     Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 8, vertical: 4),
                       decoration: BoxDecoration(
                         color: Colors.green.withOpacity(0.2),
                         borderRadius: BorderRadius.circular(12),
@@ -118,18 +123,18 @@ class TripHistoryCard extends StatelessWidget {
                     ),
                   ],
                 ),
-                
+
                 16.height,
-                
+
                 // Divider
                 Container(
                   height: 1,
                   width: double.infinity,
                   color: AppColors.white.withOpacity(0.1),
                 ),
-                
+
                 16.height,
-                
+
                 // Trip Details Section
                 Row(
                   children: [
@@ -137,7 +142,8 @@ class TripHistoryCard extends StatelessWidget {
                       child: _buildTripInfoColumn(
                         icon: Icons.people_outline,
                         title: "Passengers",
-                        value: (onBoardedCount != null && onBoardedCount!.isNotEmpty)
+                        value: (onBoardedCount != null &&
+                                onBoardedCount!.isNotEmpty)
                             ? onBoardedCount!
                             : "0",
                         subtitle: "onboarded",
