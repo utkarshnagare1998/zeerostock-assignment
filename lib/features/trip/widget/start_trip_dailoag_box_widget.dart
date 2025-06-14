@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:office_book_app/utils/constants/app_colors.dart';
 import 'package:office_book_app/utils/extension/sized_box_extension.dart';
-import 'package:office_book_app/utils/themes/app_text_style.dart';
+
+import '../../../utils/constants/app_colors.dart';
+import '../../../utils/themes/app_text_style.dart';
 
 class StartTripConfirmationDialog extends StatefulWidget {
   final String routeNumber;
@@ -201,7 +202,7 @@ class _StartTripConfirmationDialogState extends State<StartTripConfirmationDialo
                Text(
                 "Trip Details",
                 style: AppTextStyle.mediumNormalText.copyWith(
-                  color: Color(0xFF1E293B),
+                  color: const Color(0xFF1E293B),
                   fontSize: 16,
                   fontWeight: FontWeight.w600,
                 ),
@@ -235,7 +236,7 @@ class _StartTripConfirmationDialogState extends State<StartTripConfirmationDialo
         Text(
           "$label:",
           style: AppTextStyle.mediumNormalText.copyWith(
-            color: Color(0xFF64748B),
+            color: const Color(0xFF64748B),
             fontSize: 14,
             fontWeight: FontWeight.w500,
           ),
@@ -245,7 +246,7 @@ class _StartTripConfirmationDialogState extends State<StartTripConfirmationDialo
           child: Text(
             value,
             style:  AppTextStyle.mediumNormalText.copyWith(
-              color: Color(0xFF1E293B),
+              color: const Color(0xFF1E293B),
               fontSize: 14,
               fontWeight: FontWeight.w600,
             ),
@@ -277,7 +278,7 @@ class _StartTripConfirmationDialogState extends State<StartTripConfirmationDialo
              Text(
               "Select Trip Path",
               style: AppTextStyle.mediumNormalText.copyWith(
-                color: Color(0xFF1E293B),
+                color: const Color(0xFF1E293B),
                 fontSize: 16,
                 fontWeight: FontWeight.w600,
               ),
@@ -285,7 +286,7 @@ class _StartTripConfirmationDialogState extends State<StartTripConfirmationDialo
              Text(
               " *",
               style: AppTextStyle.mediumNormalText.copyWith(
-                color: Color(0xFFEF4444),
+                color: const Color(0xFFEF4444),
                 fontSize: 16,
                 fontWeight: FontWeight.w600,
               ),
@@ -307,10 +308,10 @@ class _StartTripConfirmationDialogState extends State<StartTripConfirmationDialo
             child: DropdownButton<String>(
               value: selectedPath,
               hint:  Padding(
-                padding: EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
                 child: Row(
                   children: [
-                    Icon(
+                    const Icon(
                       Icons.arrow_drop_down_circle_outlined,
                       color: Color(0xFF64748B),
                       size: 20,
@@ -319,7 +320,7 @@ class _StartTripConfirmationDialogState extends State<StartTripConfirmationDialo
                     Text(
                       "Choose a path",
                       style: AppTextStyle.mediumNormalText.copyWith(
-                        color: Color(0xFF64748B),
+                        color: const Color(0xFF64748B),
                         fontSize: 16,
                       ),
                     ),
@@ -359,7 +360,7 @@ class _StartTripConfirmationDialogState extends State<StartTripConfirmationDialo
                         Text(
                           path,
                           style:  AppTextStyle.mediumNormalText.copyWith(
-                            color: Color(0xFF1E293B),
+                            color: const Color(0xFF1E293B),
                             fontSize: 16,
                             fontWeight: FontWeight.w500,
                           ),
@@ -406,7 +407,7 @@ class _StartTripConfirmationDialogState extends State<StartTripConfirmationDialo
               child:  Text(
                 "Cancel",
                 style: AppTextStyle.mediumNormalText.copyWith(
-                  color: Color(0xFF64748B),
+                  color: const Color(0xFF64748B),
                   fontSize: 16,
                   fontWeight: FontWeight.w600,
                 ),
@@ -436,8 +437,8 @@ class _StartTripConfirmationDialogState extends State<StartTripConfirmationDialo
               child:  Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Icon(Icons.play_arrow_rounded, size: 20),
-                  SizedBox(width: 8),
+                  const Icon(Icons.play_arrow_rounded, size: 20),
+                  const SizedBox(width: 8),
                   Text(
                     "Start Trip",
                     style: AppTextStyle.mediumNormalText.copyWith(

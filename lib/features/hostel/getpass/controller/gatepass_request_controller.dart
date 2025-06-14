@@ -1,9 +1,9 @@
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
-import 'package:office_book_app/utils/constants/local_storage_key_strings.dart';
-import 'package:office_book_app/utils/networks/toast_services/toast_services.dart';
-import 'package:office_book_app/utils/widgets/loader/show_loading_dialog.dart';
 
+import '../../../../utils/constants/local_storage_key_strings.dart';
+import '../../../../utils/networks/toast_services/toast_services.dart';
+import '../../../../utils/widgets/loader/show_loading_dialog.dart';
 import '../model/getepass_reqeust_response.dart';
 import '../repo/gatepass_repo.dart';
 
@@ -35,7 +35,6 @@ class GatepassRequestController extends GetxController {
           GetStorage().read(LocalStorageKeyStrings.clientId).toString();
       gatepassRequestResponse =
           await _gatepassRepo.getAllGatepassesReqeust(clientId: clientId);
-      ;
       isLoading = false;
       update([gatepassRequestWidgetKey]);
     } catch (e) {

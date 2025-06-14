@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:office_book_app/features/bottom_nav_bar/bottom_nav_bar_controller.dart';
-import 'package:office_book_app/features/dashboard/controller/calendar_controller.dart';
 
 import '../../../utils/constants/local_storage_key_strings.dart';
-import '../../../utils/navigation/route_manager.dart';
+import '../../../utils/navigation/app_routes.dart';
 import 'package:go_router/go_router.dart';
+
+import '../../bottom_nav_bar/bottom_nav_bar_controller.dart';
 
 
 class TaskCreateController extends GetxController {
@@ -109,20 +109,9 @@ class TaskCreateController extends GetxController {
 
   void printFormValues() {
     if (formKey.currentState!.validate()) {
-      print("Task Type: $taskTypeValue");
-      print("Email Or Name: $emailNameValues");
-      print("Task Title : ${taskTitleController.text}");
-      print("Task Details : ${taskDetailsController.text}");
-      print("Project : $projectValues");
-      print("Status : $statusValues");
-      print("Milestone / Sprint: $milestoneSprintValues");
-      print("Tags : $tagsValues");
-      print("Due Date: ${Get.find<CalendarController>().dateController.text}");
-      print("Parent Task: $parentTaskValues");
-      print("Observer Person Name and email : $nameValues");
             bottomNavBarController.updateBottomNavIndex(3);
       LocalStorageKeyStrings.appNavKey.currentContext
-          ?.go(AppRouter.visitorScreen);
+          ?.go(AppRoutes.visitorScreen);
 
     } else {
     }

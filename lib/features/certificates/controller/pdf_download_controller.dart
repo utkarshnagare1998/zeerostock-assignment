@@ -3,8 +3,10 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:intl/intl.dart'; // Import for DateFormat
-import 'package:office_book_app/utils/networks/toast_services/toast_services.dart';
 import 'package:permission_handler/permission_handler.dart';
+
+import '../../../utils/logger_service.dart';
+import '../../../utils/networks/toast_services/toast_services.dart';
 
 class PdfDownLoadDocument extends GetxController {
 
@@ -31,7 +33,7 @@ class PdfDownLoadDocument extends GetxController {
           url: pdfUrl,
           name: "salaryslip_$formattedDate.pdf",
           onProgress: (String? fileName, double progress) {
-            print('FILE $fileName HAS PROGRESS $progress');
+            LoggerService.log('FILE $fileName HAS PROGRESS $progress');
           },
           onDownloadCompleted: (String? path) {
             ToastServices.success("ownload Successful! ", " $path");
@@ -41,7 +43,7 @@ class PdfDownLoadDocument extends GetxController {
             //   snackType: SnackType.success,
             // );
             _isLoading(false);
-            print('Download completed: $path');
+            LoggerService.log('Download completed: $path');
           },
           onDownloadError: (String? error) {
             _isLoading(false);
@@ -51,7 +53,7 @@ class PdfDownLoadDocument extends GetxController {
             //   context: context,
             //   snackType: SnackType.error,
             // );
-            print('Download failed: $error');
+            LoggerService.log('Download failed: $error');
           },
         );
       } catch (e) {
@@ -63,11 +65,11 @@ class PdfDownLoadDocument extends GetxController {
         //   context: context,
         //   snackType: SnackType.error,
         // );
-        print('Download failed: $e');
+        LoggerService.log('Download failed: $e');
       }
     } else {
       _isLoading(false);
-      print('Permission denied');
+      LoggerService.log('Permission denied');
     }
   }
 

@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:office_book_app/utils/date_conversion.dart';
 import 'package:office_book_app/utils/extension/sized_box_extension.dart';
 
 import '../../../../utils/constants/app_colors.dart';
 import '../../../../utils/constants/app_images.dart';
+import '../../../../utils/date_conversion.dart';
 import '../../../../utils/themes/app_text_style.dart';
 import '../../../../utils/widgets/backgourn_image_widget.dart';
 import '../../../../utils/widgets/data_not_found/data_not_found_button_widget.dart';
@@ -100,10 +100,10 @@ class GatePassRequestScreen extends StatelessWidget {
                                       ? DateTimeConversion.formatDateString(request.returnedDate.toString())
                                       : null;
                     
-                                  final String fullName = [
-                                    request.gatepassUser?.firstName ?? "",
-                                    request.gatepassUser?.lastName ?? ""
-                                  ].where((name) => name.isNotEmpty).join(" ");
+                                  // final String fullName = [
+                                  //   request.gatepassUser?.firstName ?? "",
+                                  //   request.gatepassUser?.lastName ?? ""
+                                  // ].where((name) => name.isNotEmpty).join(" ");
                     
                                   final bool isApproved =
                                       request.status?.toLowerCase() == "approved";

@@ -5,19 +5,18 @@ import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:intl/intl.dart';
 import 'package:go_router/go_router.dart';
-import 'package:office_book_app/features/bottom_nav_bar/bottom_nav_bar_controller.dart';
-import 'package:office_book_app/utils/widgets/loader/show_loading_dialog.dart';
 
 import '../../../utils/constants/local_storage_key_strings.dart';
 import '../../../utils/logger_service.dart';
-import '../../../utils/navigation/route_manager.dart';
+import '../../../utils/navigation/app_routes.dart';
 import '../../../utils/networks/toast_services/toast_services.dart';
+import '../../../utils/widgets/loader/show_loading_dialog.dart';
+import '../../bottom_nav_bar/bottom_nav_bar_controller.dart';
 import '../model/get_count_response_model.dart';
 import '../model/get_manager_response_model.dart';
 import '../model/leave_request_response_model.dart';
 import '../repo/leave_repo.dart';
 
-import '../model/leave_master_model.dart';
 
 class LeaveController extends GetxController {
   final LeaveRepo _leaveRepo = LeaveRepo();
@@ -407,7 +406,7 @@ class LeaveController extends GetxController {
       final response = await _leaveRepo.applyLeave(data: data);
       if (response['success'] == true) {
         ToastServices.success("Success", response['message'].toString());
-        LocalStorageKeyStrings.appNavKey.currentContext?.go(AppRouter.leave);
+        LocalStorageKeyStrings.appNavKey.currentContext?.go(AppRoutes.leave);
 
         getAllLeaveRequest();
         clearFormData();

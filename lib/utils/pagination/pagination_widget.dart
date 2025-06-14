@@ -1,6 +1,9 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:office_book_app/utils/extension/sized_box_extension.dart';
+import '../../../core/annotations/debug_properties.dart';
+import '../../../core/annotations/ephermal.dart';
+import '../../../core/annotations/widget_description.dart';
 
 typedef FetchDataCallback = Future<void> Function(int page, int pageSize);
 typedef ScrollMaxExtent = int;
@@ -9,7 +12,14 @@ typedef AddRepaintBoundary = bool;
 typedef PreCacheExtentHeight = double;
 typedef ShimmerWhilePaginationInProcess = Widget;
 
-
+@WidgetDescription(
+  usage: '''
+    A reusable pagination widget that handles loading data in chunks as the user scrolls.
+    Automatically manages scroll state and loading indicators while fetching new data.
+  ''',
+  uniqueKey: 'pagination_list_widget',
+  figmaUrl: "https://www.figma.com/design/Zt2W3hj6beUfHDFKTJmFbe/Candidate-Revamp?node-id=4624-18255&t=05BFa42xCZ1gLxj0-0"
+)
 class PaginationWidget extends StatefulWidget {
   final int totalRecords;
   final int itemCount;
@@ -45,6 +55,23 @@ class PaginationWidget extends StatefulWidget {
   @override
   State<PaginationWidget> createState() => _PaginationWidgetState();
 
+  @DebugProperties(
+    purpose:
+        'Provides debugging information for pagination configuration and state',
+    trackedProperties: [
+      'totalRecords - Total number of records available',
+      'itemCount - Current number of loaded items',
+      'pageSize - Number of items per page',
+      'maxExtent - Scroll threshold for loading more items',
+      'cacheExtent - Extent of item caching',
+      'shrinkWrap - ListView shrink wrap status',
+      'addAutomaticKeepAlives - Keep alive status',
+      'addRepaintBoundary - Repaint boundary status',
+      'separatorBuilder - Custom separator presence'
+    ],
+    notes:
+        'These properties are crucial for understanding pagination behavior and performance optimization',
+  )
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
@@ -70,6 +97,7 @@ class PaginationWidget extends StatefulWidget {
   }
 }
 
+@Ephemeral('Handles scroll state and pagination loading logic')
 class _PaginationWidgetState extends State<PaginationWidget> {
   final ScrollController _scrollController = ScrollController();
 
@@ -128,7 +156,6 @@ class _PaginationWidgetState extends State<PaginationWidget> {
     if (widget.itemCount < 1) return Center(child: widget.noResultFound);
     int itemCount = _isLoading ? widget.itemCount + 1 : widget.itemCount;
     return ListView.separated(
-      padding: EdgeInsets.zero,
       shrinkWrap: widget.shrinkWrap,
       cacheExtent: _cacheExtent,
       addAutomaticKeepAlives: widget.addAutomaticKeepAlives,

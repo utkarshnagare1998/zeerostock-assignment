@@ -36,8 +36,8 @@ class BackgroundProfileWidget extends StatelessWidget {
         ),
         Container(
           height: MediaQuery.sizeOf(context).height * 0.4,
-          decoration: BoxDecoration(
-            borderRadius: const BorderRadius.only(
+          decoration: const BoxDecoration(
+            borderRadius: BorderRadius.only(
               bottomLeft: Radius.circular(24.0),
               bottomRight: Radius.circular(24.0),
             ),

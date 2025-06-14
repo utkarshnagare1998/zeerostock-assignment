@@ -1,5 +1,4 @@
 import 'package:dio/dio.dart';
-import 'package:flutter/material.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:office_book_app/utils/constants/local_storage_key_strings.dart';
 
@@ -24,7 +23,7 @@ Future<ProfileUserModel?> getProfileUserData({String? clientId}) async {
   try {
     LoggerService.log("Fetching profile data for user ID: $userId");
     final response = await _service.getRequest(
-      "${EndPoint.profileUserUrl}client/${id}/user/${userId}",
+      "${EndPoint.profileUserUrl}client/$id/user/$userId",
     );
 
     LoggerService.log("Got response from API");

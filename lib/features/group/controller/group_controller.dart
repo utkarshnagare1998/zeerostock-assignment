@@ -3,13 +3,13 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:get/state_manager.dart';
 import 'package:get_storage/get_storage.dart';
-import 'package:office_book_app/features/group/model/group_reponse_model.dart';
-import 'package:office_book_app/features/group/repo/group_repo.dart';
-import 'package:office_book_app/utils/constants/local_storage_key_strings.dart';
-import 'package:office_book_app/utils/networks/end_point.dart';
-import 'package:office_book_app/utils/networks/toast_services/toast_services.dart';
 
+import '../../../utils/constants/local_storage_key_strings.dart';
 import '../../../utils/logger_service.dart';
+import '../../../utils/networks/end_point.dart';
+import '../../../utils/networks/toast_services/toast_services.dart';
+import '../model/group_reponse_model.dart';
+import '../repo/group_repo.dart';
 
 class GroupController extends GetxController {
   /// Widget Id
@@ -91,7 +91,7 @@ class GroupController extends GetxController {
   void filterGroupsLocally(String query) {
     if (_originalGroupData?.clients != null) {
       final filteredClients = _originalGroupData!.clients!.where((client) {
-        if (client?.orgnDetails != null && client!.orgnDetails!.isNotEmpty) {
+        if (client.orgnDetails != null && client.orgnDetails!.isNotEmpty) {
           final orgnName = client.orgnDetails!.first.orgnName ?? '';
           return orgnName.toLowerCase().contains(query.toLowerCase());
         }

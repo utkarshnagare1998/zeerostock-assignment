@@ -1,18 +1,17 @@
 import 'dart:io';
-import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:image_picker/image_picker.dart';
-import 'package:office_book_app/features/visitor/controller/image_upload_controller.dart';
-import 'package:office_book_app/utils/navigation/route_manager.dart';
-import 'package:office_book_app/utils/themes/app_text_style.dart';
-import 'package:office_book_app/utils/widgets/loader/show_loading_dialog.dart';
 
 import '../../../utils/constants/app_colors.dart';
 import '../../../utils/constants/local_storage_key_strings.dart';
+import '../../../utils/navigation/app_routes.dart';
 import '../../../utils/networks/toast_services/toast_services.dart';
+import '../../../utils/themes/app_text_style.dart';
 import '../../../utils/widgets/bottomSheet/common_bottom_sheet.dart';
+import '../../../utils/widgets/loader/show_loading_dialog.dart';
+import '../../visitor/controller/image_upload_controller.dart';
 import '../model/profile_user_model.dart';
 import '../repo/profile_repo.dart';
 import 'package:go_router/go_router.dart';
@@ -103,7 +102,7 @@ class ProfileController extends GetxController {
   void navigateToEditProfile(String uuid) {
     _initializeEditControllers();
     LocalStorageKeyStrings.appNavKey.currentContext
-        ?.push("${AppRouter.editProfileScreen}/$uuid");
+        ?.push("${AppRoutes.editProfileScreen}/$uuid");
   }
 
   void _initializeEditControllers() {

@@ -1,6 +1,6 @@
 /// Utility class that holds static constant strings for button text.
 class ButtonStrings {
-  /// Text for the "Back" button.
+      const ButtonStrings._();
   static const String backBtnText = "Back";
   static const String signInBtnText= "Sign In";
   static const String loginBtnText = "Log In";

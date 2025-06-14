@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart'; // For SVG icons
 import 'package:office_book_app/utils/extension/sized_box_extension.dart';
-import 'package:office_book_app/utils/themes/app_text_style.dart';
 import '../../constants/app_colors.dart';
+import '../../themes/app_text_style.dart';
 
 class PrimaryElevatedButton extends StatelessWidget {
   final String label;

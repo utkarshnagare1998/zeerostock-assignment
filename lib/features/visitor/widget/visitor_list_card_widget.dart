@@ -1,9 +1,9 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:office_book_app/utils/extension/sized_box_extension.dart';
-import 'package:office_book_app/utils/themes/app_text_style.dart';
 
 import '../../../utils/constants/app_colors.dart';
+import '../../../utils/themes/app_text_style.dart';
 import '../model/visitor_model.dart';
 
 class VisitorCard extends StatelessWidget {

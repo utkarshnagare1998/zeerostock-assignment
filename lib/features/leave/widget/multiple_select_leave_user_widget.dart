@@ -2,7 +2,6 @@ import 'package:dropdown_search/dropdown_search.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:office_book_app/utils/constants/app_colors.dart';
-import 'package:office_book_app/utils/constants/app_images.dart';
 import 'package:office_book_app/utils/themes/app_text_style.dart';
 
 import '../controller/leave_controller.dart';
@@ -72,7 +71,7 @@ class MultipleSelectLeaveUserWidget extends StatelessWidget {
               ),
             ),
             child: DropdownSearch<String>.multiSelection(
-              suffixProps: DropdownSuffixProps(
+              suffixProps: const DropdownSuffixProps(
                   dropdownButtonProps:
                       DropdownButtonProps(color: AppColors.white)),
               items: (filter, loadProps) => items,
@@ -104,7 +103,7 @@ class MultipleSelectLeaveUserWidget extends StatelessWidget {
                       onPressed: () {
                         searchController.clear();
                       },
-                      icon: Icon(
+                      icon: const Icon(
                         Icons.clear,
                         color: AppColors.white,
                       ),
@@ -141,7 +140,7 @@ class MultipleSelectLeaveUserWidget extends StatelessWidget {
                 emptyBuilder: (context, searchEntry) {
                   return Center(
                     child: Padding(
-                      padding: EdgeInsets.all(16.0),
+                      padding: const EdgeInsets.all(16.0),
                       child: Text(
                         'No data found',
                         style: AppTextStyle.mediumNormalText.copyWith(

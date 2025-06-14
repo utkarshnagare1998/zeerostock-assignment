@@ -1,9 +1,10 @@
   import 'package:flutter/material.dart';
   import 'package:flutter_svg/flutter_svg.dart';
   import 'package:cached_network_image/cached_network_image.dart';
-  import 'package:office_book_app/utils/constants/app_colors.dart';
-  import 'package:office_book_app/utils/extension/sized_box_extension.dart';
-  import 'package:office_book_app/utils/themes/app_text_style.dart';
+import 'package:office_book_app/utils/extension/sized_box_extension.dart';
+
+import '../../../utils/constants/app_colors.dart';
+import '../../../utils/themes/app_text_style.dart';
 
   class GroupCustomWidget extends StatelessWidget {
     final String title;
@@ -78,7 +79,7 @@
     }
 Widget _buildImage() {
   if (path == null || path!.isEmpty) {
-    return SizedBox(width: 28, height: 28);
+    return const SizedBox(width: 28, height: 28);
   }
 
   if (isNetworkImage) {

@@ -5,6 +5,7 @@ import '../constants/app_colors.dart';
 
 
 class AppTextStyle {
+    const AppTextStyle._();
   ///Font family
   static const String fontFamily = "DM Sans";
   static TextStyle regularTextStyle = const TextStyle(fontFamily: 'DM Sans');

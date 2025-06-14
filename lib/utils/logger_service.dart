@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:logger/logger.dart';
 
 class LoggerService {
+  const LoggerService._();
   static final Logger _logger = Logger(
     printer: PrettyPrinter(
       colors: true

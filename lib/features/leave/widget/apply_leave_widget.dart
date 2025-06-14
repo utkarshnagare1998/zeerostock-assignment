@@ -1,7 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:get_storage/get_storage.dart';
-import 'package:office_book_app/utils/constants/local_storage_key_strings.dart';
 import 'package:office_book_app/utils/extension/sized_box_extension.dart';
 
 import '../../../utils/constants/app_colors.dart';
@@ -126,7 +124,7 @@ class ApplyLeaveWidget extends StatelessWidget {
                             contentPadding: const EdgeInsets.symmetric(
                                 horizontal: 12, vertical: 8),
                             suffixIcon: controller.hasSelfLeaveApproverPermission 
-                                ? Icon(Icons.verified_user, 
+                                ? const Icon(Icons.verified_user, 
                                        color: AppColors.parentBgColor)
                                 : null,
                           ),

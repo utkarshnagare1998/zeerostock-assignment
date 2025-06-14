@@ -61,7 +61,7 @@ class DatePickerField extends StatelessWidget {
                         lastDate: DateTime(2030),
                         selectableDayPredicate: (day) {
                           return !day.isBefore(
-                              DateTime.now().subtract(Duration(days: 1)));
+                              DateTime.now().subtract(const Duration(days: 1)));
                         },
                         builder: (BuildContext context, Widget? child) {
                           return Theme(

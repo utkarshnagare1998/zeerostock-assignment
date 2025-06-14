@@ -4,7 +4,7 @@ import 'package:office_book_app/utils/extension/sized_box_extension.dart';
 import '../../../utils/constants/app_colors.dart';
 import '../../../utils/constants/app_strings.dart';
 import '../../../utils/constants/local_storage_key_strings.dart';
-import '../../../utils/navigation/route_manager.dart';
+import '../../../utils/navigation/app_routes.dart';
 import '../../../utils/themes/app_text_style.dart';
 import '../../../utils/widgets/buttons/primary_elevated_button.dart';
 import '../../../utils/widgets/data_not_found/data_not_found_button_widget.dart';
@@ -65,7 +65,7 @@ class TaskDashboardWidget extends StatelessWidget {
                 padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 10),
                 onPressed: () {
                   LocalStorageKeyStrings.appNavKey.currentContext
-                      ?.push(AppRouter.taskCreateScreen);
+                      ?.push(AppRoutes.taskCreateScreen);
                 },
                 buttonColor: AppColors.parentBgColor,
               )
@@ -97,7 +97,7 @@ class TaskDashboardWidget extends StatelessWidget {
                   return InkWell(
                     onTap: () {
                       LocalStorageKeyStrings.appNavKey.currentContext
-                          ?.push(AppRouter.viewTaskScreen);
+                          ?.push(AppRoutes.viewTaskScreen);
                     },
                     child: CustomTaskWidget(
                       title: task.title ?? "Unknown Task",

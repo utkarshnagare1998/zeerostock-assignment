@@ -1,16 +1,18 @@
+// ignore_for_file: deprecated_member_use
+
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:office_book_app/features/bottom_nav_bar/bottom_navigation_handler.dart';
 import 'package:office_book_app/utils/extension/sized_box_extension.dart';
-import 'package:office_book_app/utils/themes/app_text_style.dart';
 
 import '../../../utils/constants/app_colors.dart';
 import '../../../utils/constants/app_images.dart';
+import '../../../utils/themes/app_text_style.dart';
 import '../../../utils/widgets/backgourn_image_widget.dart';
 import '../../../utils/widgets/custom_drawer_widget.dart';
 import '../../../utils/widgets/footer_widget.dart';
 import '../../../utils/widgets/user_header_widget.dart';
 import '../../../features/bottom_nav_bar/bottom_nav_bar_controller.dart';
+import '../../bottom_nav_bar/bottom_navigation_handler.dart';
 import '../controller/library_controller.dart';
 import '../widget/custom_search_widget.dart';
 import 'tabbar_view_widgets/all_book_widget.dart';
@@ -112,35 +114,33 @@ class LibraryScreen extends StatelessWidget with BackNavigationHandler{
                     imagePath: AppImages.dashboardScreenBgImage,
                   ),
                   Expanded(
-                    child: Center(
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Icon(
-                            Icons.lock_outline,
-                            size: 64,
-                            color: AppColors.white.withOpacity(0.7),
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Icon(
+                          Icons.lock_outline,
+                          size: 64,
+                          color: AppColors.white.withOpacity(0.7),
+                        ),
+                        20.height,
+                        Text(
+                          'Access Denied',
+                          style: AppTextStyle.mediumHeader.copyWith(
+                            fontSize: 24,
+                            color: AppColors.white,
+                            fontWeight: FontWeight.bold,
                           ),
-                          20.height,
-                          Text(
-                            'Access Denied',
-                            style: AppTextStyle.mediumHeader.copyWith(
-                              fontSize: 24,
-                              color: AppColors.white,
-                              fontWeight: FontWeight.bold,
-                            ),
+                        ),
+                        10.height,
+                        Text(
+                          'You don\'t have permission to access the Library.',
+                          style: AppTextStyle.mediumNormalText.copyWith(
+                            fontSize: 16,
+                            color: AppColors.white.withOpacity(0.8),
                           ),
-                          10.height,
-                          Text(
-                            'You don\'t have permission to access the Library.',
-                            style: AppTextStyle.mediumNormalText.copyWith(
-                              fontSize: 16,
-                              color: AppColors.white.withOpacity(0.8),
-                            ),
-                            textAlign: TextAlign.center,
-                          ),
-                        ],
-                      ),
+                          textAlign: TextAlign.center,
+                        ),
+                      ],
                     ),
                   ),
                   const Padding(
@@ -150,7 +150,7 @@ class LibraryScreen extends StatelessWidget with BackNavigationHandler{
                 ],
               ),
               Padding(
-                padding: const EdgeInsets.all(20),
+              padding: const EdgeInsets.symmetric(horizontal: 20,),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -256,7 +256,7 @@ class LibraryScreen extends StatelessWidget with BackNavigationHandler{
                 ],
               ),
               Padding(
-                padding: const EdgeInsets.all(20),
+              padding: const EdgeInsets.symmetric(horizontal: 20,vertical: 10),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [

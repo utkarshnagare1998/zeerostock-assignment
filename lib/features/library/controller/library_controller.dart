@@ -1,15 +1,11 @@
-import 'dart:developer' as dev;
 
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:intl/intl.dart';
-import 'package:office_book_app/utils/constants/local_storage_key_strings.dart';
-import 'package:office_book_app/utils/widgets/loader/show_loading_dialog.dart';
-import '../../../utils/mic/payment_webview_screen.dart';
-import '../../../utils/networks/end_point.dart';
-import '../../../utils/networks/network_service.dart';
+import '../../../utils/constants/local_storage_key_strings.dart';
 import '../../../utils/networks/toast_services/toast_services.dart';
+import '../../../utils/widgets/loader/show_loading_dialog.dart';
 import '../model/book_model.dart';
 import '../model/reserve_book_model.dart';
 import '../model/issued_book_model.dart';
@@ -436,84 +432,84 @@ Future<void> unreserveBook(String reservationId) async {
 //   }
 // }
 
-  void _openPaymentWebView(
-      String paymentUrl, String allotmentId, String clientId) {
-    Navigator.push(
-      LocalStorageKeyStrings.appNavKey.currentContext!,
-      MaterialPageRoute(
-        builder: (context) => PaymentWebView(
-          paymentUrl: paymentUrl,
-          paymentType: PaymentType.library,
-          onPaymentComplete: (bool success, Map<String, String>? params) async {
-            Navigator.of(context).pop(); // Close the WebView
+  // void _openPaymentWebView(
+  //     String paymentUrl, String allotmentId, String clientId) {
+  //   Navigator.push(
+  //     LocalStorageKeyStrings.appNavKey.currentContext!,
+  //     MaterialPageRoute(
+  //       builder: (context) => PaymentWebView(
+  //         paymentUrl: paymentUrl,
+  //         paymentType: PaymentType.library,
+  //         onPaymentComplete: (bool success, Map<String, String>? params) async {
+  //           Navigator.of(context).pop(); // Close the WebView
 
-            if (success && params != null) {
-              // Process the library fine payment
-              await _processLibraryFinePayment(params, allotmentId);
-            } else {
-              ToastServices.error("Payment", "Payment was cancelled or failed");
-            }
-          },
-        ),
-      ),
-    );
-  }
+  //           if (success && params != null) {
+  //             // Process the library fine payment
+  //             await _processLibraryFinePayment(params, allotmentId);
+  //           } else {
+  //             ToastServices.error("Payment", "Payment was cancelled or failed");
+  //           }
+  //         },
+  //       ),
+  //     ),
+  //   );
+  // }
 
-// Add this method to handle library payment processing:
-  Future<void> _processLibraryFinePayment(
-      Map<String, String> params, String allotmentId) async {
-    try {
-      showLoadingDialog();
+// // Add this method to handle library payment processing:
+//   Future<void> _processLibraryFinePayment(
+//       Map<String, String> params, String allotmentId) async {
+//     try {
+//       showLoadingDialog();
 
-      // Extract payload parameter (main requirement for payment processing)
-      final payload = params['payload'];
+//       // Extract payload parameter (main requirement for payment processing)
+//       final payload = params['payload'];
 
-      if (payload != null && payload.isNotEmpty) {
-        // Call library fine payment processing API
-        bool success = await _processLibraryPayment(allotmentId, payload);
+//       if (payload != null && payload.isNotEmpty) {
+//         // Call library fine payment processing API
+//         bool success = await _processLibraryPayment(allotmentId, payload);
 
-        hideLoadingDialog();
+//         hideLoadingDialog();
 
-        if (success) {
-          ToastServices.success(
-              "Payment", "Fine payment processed successfully!");
-          await refreshData(); // Refresh the library data
-        } else {
-          ToastServices.error("Payment", "Failed to process fine payment");
-        }
-      } else {
-        hideLoadingDialog();
-        ToastServices.error(
-            "Payment", "Invalid payment response - missing payload");
-      }
-    } catch (e) {
-      hideLoadingDialog();
-      debugPrint('Error processing library fine payment: $e');
-      ToastServices.error(
-          "Error", "An unexpected error occurred while processing payment");
-    }
-  }
+//         if (success) {
+//           ToastServices.success(
+//               "Payment", "Fine payment processed successfully!");
+//           await refreshData(); // Refresh the library data
+//         } else {
+//           ToastServices.error("Payment", "Failed to process fine payment");
+//         }
+//       } else {
+//         hideLoadingDialog();
+//         ToastServices.error(
+//             "Payment", "Invalid payment response - missing payload");
+//       }
+//     } catch (e) {
+//       hideLoadingDialog();
+//       debugPrint('Error processing library fine payment: $e');
+//       ToastServices.error(
+//           "Error", "An unexpected error occurred while processing payment");
+//     }
+//   }
 
-  Future<bool> _processLibraryPayment(
-      String allotmentId, String payload) async {
-    try {
-      final response = await NetworkService().postRequest(
-        EndPoint.libraryPaymentProcessUrl, // You need to add this endpoint
-        body: {
-          "allotment_id": allotmentId,
-          "payload": payload,
-        },
-      );
+  // Future<bool> _processLibraryPayment(
+  //     String allotmentId, String payload) async {
+  //   try {
+  //     final response = await NetworkService().postRequest(
+  //       EndPoint.libraryPaymentProcessUrl, // You need to add this endpoint
+  //       body: {
+  //         "allotment_id": allotmentId,
+  //         "payload": payload,
+  //       },
+  //     );
 
-      dev.log("Library payment process response: $response");
+  //     dev.log("Library payment process response: $response");
 
-      return response is Map<String, dynamic> &&
-          (response['success'] == true || response['status'] == 'success');
-    } catch (e) {
-      dev.log("Library payment processing failed: $e");
-      return false;
-    }
-  }
+  //     return response is Map<String, dynamic> &&
+  //         (response['success'] == true || response['status'] == 'success');
+  //   } catch (e) {
+  //     dev.log("Library payment processing failed: $e");
+  //     return false;
+  //   }
+  // }
 
   /// Refresh All Data
   Future<void> refreshData() async {

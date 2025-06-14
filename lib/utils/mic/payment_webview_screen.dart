@@ -11,12 +11,12 @@ class PaymentWebView extends StatefulWidget {
   final String? customReturnUrlPattern; // Optional custom pattern
 
   const PaymentWebView({
-    Key? key,
+    super.key,
     required this.paymentUrl,
     required this.paymentType,
     required this.onPaymentComplete,
     this.customReturnUrlPattern,
-  }) : super(key: key);
+  });
 
   @override
   State<PaymentWebView> createState() => _PaymentWebViewState();
@@ -162,8 +162,8 @@ class _PaymentWebViewState extends State<PaymentWebView> {
                (params.containsKey('transaction_id') || params.containsKey('payment_id'));
     }
     
-    // If no clear success indicators, assume failure for safety
-    return false;
+    // // If no clear success indicators, assume failure for safety
+    // return false;
   }
 
   String get _paymentTypeTitle {

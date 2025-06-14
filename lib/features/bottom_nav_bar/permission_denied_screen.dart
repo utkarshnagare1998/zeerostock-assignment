@@ -1,13 +1,16 @@
+// ignore_for_file: deprecated_member_use
+
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:office_book_app/features/bottom_nav_bar/bottom_navigation_handler.dart';
 import 'package:office_book_app/utils/constants/local_storage_key_strings.dart';
 import 'package:office_book_app/utils/extension/sized_box_extension.dart';
-import 'package:office_book_app/utils/navigation/route_manager.dart';
 
 import '../../utils/constants/app_colors.dart';
 import '../../utils/constants/app_images.dart';
+import '../../utils/logger_service.dart';
+import '../../utils/navigation/app_routes.dart';
 import '../../utils/themes/app_text_style.dart';
 import '../../utils/widgets/backgourn_image_widget.dart';
 import '../../utils/widgets/buttons/primary_elevated_button.dart';
@@ -77,7 +80,7 @@ class NoPermissionScreen extends StatelessWidget with BackNavigationHandler {
         try {
           return _buildMainContent(context, scaffoldKey, controller);
         } catch (e) {
-          print("Error building main content: $e");
+          LoggerService.log("Error building main content: $e");
           return _buildFallbackUI(context, scaffoldKey);
         }
       },
@@ -204,7 +207,7 @@ class NoPermissionScreen extends StatelessWidget with BackNavigationHandler {
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    Icon(
+                    const Icon(
                       Icons.error_outline,
                       size: 80,
                       color: AppColors.redColorDark,
@@ -232,9 +235,9 @@ class NoPermissionScreen extends StatelessWidget with BackNavigationHandler {
                       label: "Return to Dashboard",
                       onPressed: () {
                         try {
-                          Navigator.of(context).pushNamedAndRemoveUntil(AppRouter.defaultLocation, (route) => false);
+                          Navigator.of(context).pushNamedAndRemoveUntil(AppRoutes.defaultLocation, (route) => false);
                         } catch (e) {
-                          print("Error navigating: $e");
+                          LoggerService.log("Error navigating: $e");
                         }
                       },
                       buttonColor: AppColors.parentBgColor,
@@ -278,12 +281,12 @@ class NoPermissionScreen extends StatelessWidget with BackNavigationHandler {
               try {
                 scaffoldKey.currentState?.openDrawer();
               } catch (e) {
-                print("Error opening drawer: $e");
+                LoggerService.log("Error opening drawer: $e");
                 // Try alternative method
                 try {
                   Scaffold.of(scaffoldKey.currentContext!).openDrawer();
                 } catch (e2) {
-                  print("Alternative drawer method failed: $e2");
+                  LoggerService.log("Alternative drawer method failed: $e2");
                 }
               }
             },
@@ -326,7 +329,7 @@ class NoPermissionScreen extends StatelessWidget with BackNavigationHandler {
                   try {
                     Navigator.of(scaffoldKey.currentContext!).pop();
                   } catch (e) {
-                    print("Error navigating back: $e");
+                    LoggerService.log("Error navigating back: $e");
                   }
                 }
               },
@@ -519,7 +522,7 @@ class NoPermissionScreen extends StatelessWidget with BackNavigationHandler {
                       try {
                         controller?.fetchBottomNavData();
                       } catch (e) {
-                        print("Error retrying: $e");
+                        LoggerService.log("Error retrying: $e");
                       }
                     } else if (onBackPressed != null) {
                       onBackPressed!();
@@ -530,7 +533,7 @@ class NoPermissionScreen extends StatelessWidget with BackNavigationHandler {
                           Navigator.of(context).pop();
                         }
                       } catch (e) {
-                        print("Error handling back navigation: $e");
+                        LoggerService.log("Error handling back navigation: $e");
                         Navigator.of(context).pop();
                       }
                     }
@@ -569,12 +572,12 @@ class NoPermissionScreen extends StatelessWidget with BackNavigationHandler {
               controller?.resetNavigationHistory();
               controller?.updateBottomNavIndex(0);
             } catch (e) {
-              print("Error returning to dashboard: $e");
+              LoggerService.log("Error returning to dashboard: $e");
               // Fallback navigation
               try {
                 Navigator.of(context).pushNamedAndRemoveUntil('/', (route) => false);
               } catch (e2) {
-                print("Fallback navigation failed: $e2");
+                LoggerService.log("Fallback navigation failed: $e2");
               }
             }
           },
@@ -595,7 +598,7 @@ class NoPermissionScreen extends StatelessWidget with BackNavigationHandler {
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         title: Row(
           children: [
-            Icon(Icons.support_agent, color: AppColors.parentBgColor),
+            const Icon(Icons.support_agent, color: AppColors.parentBgColor),
             10.width,
             Text(
               'Contact Administrator',

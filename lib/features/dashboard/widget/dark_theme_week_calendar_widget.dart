@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:office_book_app/utils/constants/app_colors.dart';
-import 'package:office_book_app/utils/date_conversion.dart';
-import 'package:office_book_app/utils/themes/app_text_style.dart';
+import '../../../utils/constants/app_colors.dart';
+import '../../../utils/date_conversion.dart';
+import '../../../utils/themes/app_text_style.dart';
 import '../controller/calendar_controller.dart';
 import '../controller/dashboard_controller.dart';
 
@@ -159,7 +159,7 @@ class DarkThemeWeekCalendarWidget extends StatelessWidget {
                   if (status.contains("absent")) {
                     textColor = AppColors.redColorDark.withOpacity(0.7); // Red
                   } else if (status.contains("late-mark")) {
-                    textColor = Color(0xff6610f2);
+                    textColor = const Color(0xff6610f2);
                   } else if (status.contains("Present")) {
                     textColor = Colors.indigo.shade600;
                   } else if (status.contains("pending")) {

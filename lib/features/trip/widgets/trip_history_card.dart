@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:office_book_app/utils/constants/app_colors.dart';
 import 'package:office_book_app/utils/extension/sized_box_extension.dart';
-import 'package:office_book_app/utils/themes/app_text_style.dart';
 
+import '../../../utils/constants/app_colors.dart';
 import '../../../utils/date_conversion.dart';
+import '../../../utils/themes/app_text_style.dart';
 
 class TripHistoryCard extends StatelessWidget {
   final String? route;
@@ -80,7 +80,7 @@ class TripHistoryCard extends StatelessWidget {
                           4.height,
                           Row(
                             children: [
-                              Icon(
+                              const Icon(
                                 Icons.calendar_today_outlined,
                                 size: 14,
                                 color: AppColors.dateTextColor,
@@ -88,8 +88,7 @@ class TripHistoryCard extends StatelessWidget {
                               6.width,
                               Text(
                                 DateTimeConversion.formatDateTimeString(
-                                        dateOfTrip) ??
-                                    "Date not available",
+                                        dateOfTrip),
                                 style: AppTextStyle.mediumNormalText.copyWith(
                                   color: AppColors.dateTextColor,
                                   fontSize: 13,

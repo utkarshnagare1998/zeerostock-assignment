@@ -6,7 +6,7 @@ import '../../../utils/constants/app_colors.dart';
 import '../../../utils/constants/app_images.dart';
 import '../../../utils/constants/app_strings.dart';
 import '../../../utils/constants/button_strings.dart';
-import '../../../utils/navigation/route_manager.dart';
+import '../../../utils/navigation/app_routes.dart';
 import '../../../utils/themes/app_text_style.dart';
 import '../../../utils/widgets/buttons/primary_elevated_button.dart';
 import '../../../utils/widgets/data_not_found/data_not_found_button_widget.dart';
@@ -106,14 +106,14 @@ class LeaveDashboardWidget extends StatelessWidget {
               PrimaryElevatedButton(
                 label: ButtonStrings.applyLeaveText,
                 onPressed: () =>
-                    GoRouter.of(context).push(AppRouter.leaveApplyScreen),
+                    GoRouter.of(context).push(AppRoutes.leaveApplyScreen),
                 buttonColor: AppColors.parentBgColor,
                 showIcon: true,
                 iconPath: AppImages.coreArrowRight,
               )
             else
               // Show disabled button or nothing if no permission
-              PrimaryElevatedButton(
+              const PrimaryElevatedButton(
                 label: ButtonStrings.applyLeaveText,
                 onPressed: null, // Disabled
                 buttonColor: AppColors.textGreyColor,

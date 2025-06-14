@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:office_book_app/utils/widgets/bottomSheet/under_development_dailog_box.dart';
 
 class DialogHelper {
+    const DialogHelper._();
   static void showCustomDialog({
     required BuildContext context,
     required String title,

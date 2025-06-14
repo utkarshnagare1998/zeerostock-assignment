@@ -1,5 +1,6 @@
 
 import '../../../utils/dependency_locator.dart';
+import '../../../utils/logger_service.dart';
 import '../../../utils/networks/end_point.dart';
 import '../../../utils/networks/network_service.dart';
 import '../model/group_reponse_model.dart';
@@ -37,7 +38,7 @@ class GroupRepo {
 
   Future<bool> saveFirebaseToken(Map<String, dynamic> data) async {
     try {
-      print("data := > $data");
+      LoggerService.log("data := > $data");
       final response =
           await _service.postRequest(EndPoint.saveFirebaseToken, body: data);
       return true;

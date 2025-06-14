@@ -1,16 +1,18 @@
+// ignore_for_file: use_build_context_synchronously
+
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
-import 'package:office_book_app/utils/constants/app_colors.dart';
-import 'package:office_book_app/utils/navigation/route_manager.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../utils/constants/app_colors.dart';
 import '../../../utils/constants/local_storage_key_strings.dart';
+import '../../../utils/navigation/app_routes.dart';
 import '../controller/current_trip_controller.dart';
 import '../controller/trip_controller.dart';
 
 class TripMainScreen extends StatefulWidget {
-  const TripMainScreen({Key? key}) : super(key: key);
+  const TripMainScreen({super.key});
 
   @override
   State<TripMainScreen> createState() => _TripMainScreenState();
@@ -39,9 +41,9 @@ class _TripMainScreenState extends State<TripMainScreen> {
             Future.delayed(Duration.zero, () {
               final context = LocalStorageKeyStrings.appNavKey.currentContext!;
               if (tripId != null && tripId.toString().isNotEmpty) {
-                context.push(AppRouter.currentTripScreen);
+                context.push(AppRoutes.currentTripScreen);
               } else {
-                context.push(AppRouter.recentTripScreen);
+                context.push(AppRoutes.recentTripScreen);
               }
             });
           }

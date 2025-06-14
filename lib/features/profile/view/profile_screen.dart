@@ -2,18 +2,19 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
-import 'package:office_book_app/features/profile/repo/profile_repo.dart';
-import 'package:office_book_app/utils/date_conversion.dart';
 import 'package:office_book_app/utils/extension/sized_box_extension.dart';
-import 'package:office_book_app/utils/widgets/background_profile_widget.dart';
 import '../../../utils/constants/app_colors.dart';
 import '../../../utils/constants/app_images.dart';
 import '../../../utils/constants/local_storage_key_strings.dart';
+import '../../../utils/date_conversion.dart';
+import '../../../utils/logger_service.dart';
 import '../../../utils/networks/toast_services/toast_services.dart';
 import '../../../utils/themes/app_text_style.dart';
+import '../../../utils/widgets/background_profile_widget.dart';
 import '../../../utils/widgets/data_not_found/data_not_found_button_widget.dart';
 import '../controller/profile_controller.dart';
 import '../model/profile_user_model.dart';
+import '../repo/profile_repo.dart';
 import '../widgets/imformation_container_widget.dart';
 import 'package:go_router/go_router.dart';
 
@@ -72,12 +73,12 @@ class ProfileScreen extends StatelessWidget {
                       GestureDetector(
                         onTap: () {
                           final userId = controller.profileUserDataResponse?.id;
-                          print("user id $userId");
+                          LoggerService.log("user id $userId");
 
                           if (userId != null) {
                             controller.navigateToEditProfile(userId.toString());
                           } else {
-                            print(
+                            LoggerService.log(
                                 "Error: userId is null - profile data not loaded");
                             // Optionally show a toast or loading indicator
                             ToastServices.error("Error",
@@ -191,8 +192,7 @@ class ProfileScreen extends StatelessWidget {
                                     joiningDatevalue:
                                         DateTimeConversion.formatDateString(
                                                 profileData.createdAt
-                                                    .toString()) ??
-                                            "--",
+                                                    .toString()),
                                     empIdvalue: "--",
                                     statusLabel: profileData.status ?? '--',
                                     name: profileData.userEmergencyContacts !=
@@ -202,8 +202,7 @@ class ProfileScreen extends StatelessWidget {
                                         ? profileData
                                                 .userEmergencyContacts![0].name
                                                 .toString()
-                                                .toString() ??
-                                            '--'
+                                                .toString()
                                         : '--',
                                     relationship:
                                         profileData.userEmergencyContacts !=
@@ -215,8 +214,7 @@ class ProfileScreen extends StatelessWidget {
                                                     .userEmergencyContacts![0]
                                                     .relationship
                                                     .toString()
-                                                    .toString() ??
-                                                '--'
+                                                    .toString()
                                             : '--',
                                     phoneNo:
                                         profileData.userEmergencyContacts !=
@@ -228,8 +226,7 @@ class ProfileScreen extends StatelessWidget {
                                                     .userEmergencyContacts![0]
                                                     .phoneNumber
                                                     .toString()
-                                                    .toString() ??
-                                                '--'
+                                                    .toString()
                                             : '--',
                                   ),
                                   10.height,

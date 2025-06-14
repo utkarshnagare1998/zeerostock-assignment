@@ -1,23 +1,24 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
-import 'package:office_book_app/features/bottom_nav_bar/bottom_nav_bar_static.dart';
-import 'package:office_book_app/features/login/controller/login_controller.dart';
-import 'package:office_book_app/utils/constants/app_images.dart';
-import 'package:office_book_app/utils/constants/app_strings.dart';
-import 'package:office_book_app/utils/constants/button_strings.dart';
-import 'package:office_book_app/utils/constants/local_storage_key_strings.dart';
 import 'package:office_book_app/utils/extension/sized_box_extension.dart';
-import 'package:office_book_app/utils/navigation/route_manager.dart';
-import 'package:office_book_app/utils/widgets/header_widget.dart';
 
 import '../../../utils/constants/app_colors.dart';
+import '../../../utils/constants/app_images.dart';
+import '../../../utils/constants/app_strings.dart';
+import '../../../utils/constants/button_strings.dart';
+import '../../../utils/constants/local_storage_key_strings.dart';
 import '../../../utils/constants/validator_error_msg.dart';
+import '../../../utils/navigation/app_routes.dart';
 import '../../../utils/themes/app_text_style.dart';
 import '../../../utils/widgets/backgourn_image_widget.dart';
 import '../../../utils/widgets/buttons/primary_elevated_button.dart';
 import '../../../utils/widgets/custom_text_fieldform_widget/custom_text_fieldform_widget.dart';
 import 'package:go_router/go_router.dart';
+
+import '../../../utils/widgets/header_widget.dart';
+import '../../bottom_nav_bar/bottom_nav_bar_static.dart';
+import '../controller/login_controller.dart';
 
 class LoginScreen extends StatelessWidget {
   const LoginScreen({super.key});
@@ -90,7 +91,7 @@ class LoginScreen extends StatelessWidget {
                                     ? AutovalidateMode.always
                                     : AutovalidateMode.onUserInteraction,
                                 validator: (value) {
-                                  final pattern = r'^[6-9]\d{9}$';
+                                  const pattern = r'^[6-9]\d{9}$';
                                   final regExp = RegExp(pattern);
 
                                   if (value == null || value.trim().isEmpty) {
@@ -252,7 +253,7 @@ class LoginScreen extends StatelessWidget {
                           InkWell(
                             onTap: () {
                               LocalStorageKeyStrings.appNavKey.currentContext
-                                  ?.push(AppRouter.loginFields);
+                                  ?.push(AppRoutes.loginFields);
                             },
                             child: Text(
                               "Logging in via gmail and password",

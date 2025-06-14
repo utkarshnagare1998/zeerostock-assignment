@@ -1,22 +1,26 @@
+// ignore_for_file: deprecated_member_use
+
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:office_book_app/features/bottom_nav_bar/bottom_navigation_handler.dart';
-import 'package:office_book_app/features/hostel/getpass/widgets/getepass_card_widget.dart';
-import 'package:office_book_app/utils/constants/local_storage_key_strings.dart';
 import 'package:office_book_app/utils/extension/sized_box_extension.dart';
-import 'package:office_book_app/utils/navigation/route_manager.dart';
-import 'package:office_book_app/utils/widgets/data_not_found/data_not_found_button_widget.dart';
-import 'package:office_book_app/utils/widgets/user_header_widget.dart';
 
 import '../../../../utils/constants/app_colors.dart';
 import '../../../../utils/constants/app_images.dart';
+import '../../../../utils/constants/local_storage_key_strings.dart';
+import '../../../../utils/logger_service.dart';
+import '../../../../utils/navigation/app_routes.dart';
 import '../../../../utils/widgets/backgourn_image_widget.dart';
 import '../../../../utils/widgets/buttons/primary_elevated_button.dart';
 import '../../../../utils/widgets/custom_drawer_widget.dart';
+import '../../../../utils/widgets/data_not_found/data_not_found_button_widget.dart';
 import '../../../../utils/widgets/footer_widget.dart';
 import '../../../../features/bottom_nav_bar/bottom_nav_bar_controller.dart';
+import '../../../../utils/widgets/user_header_widget.dart';
+import '../../../bottom_nav_bar/bottom_navigation_handler.dart';
 import '../controller/getpass_controller.dart';
 import 'package:go_router/go_router.dart';
+
+import '../widgets/getepass_card_widget.dart';
 
 class GatepassScreen extends StatelessWidget with BackNavigationHandler {
   const GatepassScreen({super.key});
@@ -34,7 +38,7 @@ class GatepassScreen extends StatelessWidget with BackNavigationHandler {
     return PopScope(
       canPop: false,
       onPopInvoked: (bool didPop) async {
-        print(
+        LoggerService.log(
             "=== GATEPASS SCREEN: PopScope onPopInvoked triggered, didPop: $didPop ===");
 
         if (didPop) {
@@ -42,7 +46,7 @@ class GatepassScreen extends StatelessWidget with BackNavigationHandler {
         }
 
         bool shouldExit = await handleBackPress(context);
-        print("=== GATEPASS SCREEN: handleBackPress returned: $shouldExit ===");
+        LoggerService.log("=== GATEPASS SCREEN: handleBackPress returned: $shouldExit ===");
 
         if (shouldExit && context.mounted) {
           Navigator.of(context).pop();
@@ -107,8 +111,8 @@ class GatepassScreen extends StatelessWidget with BackNavigationHandler {
                                   itemCount: gatepasses.length,
                                   itemBuilder: (context, index) {
                                     final gatepass = gatepasses[index];
-                                    final status =
-                                        gatepass.status?.toUpperCase() ?? 'N/A';
+                                    // final status =
+                                    //     gatepass.status?.toUpperCase() ?? 'N/A';
                                     return GatepassCardWidget(
                                       gatepassId: gatepass.gatepassId,
                                       reason: gatepass.reason,
@@ -144,7 +148,7 @@ class GatepassScreen extends StatelessWidget with BackNavigationHandler {
               ],
             ),
             Padding(
-              padding: const EdgeInsets.all(20),
+              padding: const EdgeInsets.symmetric(horizontal: 20,vertical: 10),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -167,7 +171,7 @@ class GatepassScreen extends StatelessWidget with BackNavigationHandler {
                             onPressed: canCreateGatepass 
                                 ? () => {
                                     LocalStorageKeyStrings.appNavKey.currentContext
-                                        ?.push(AppRouter.crateGatePassScreen)
+                                        ?.push(AppRoutes.crateGatePassScreen)
                                   }
                                 : null, // Disabled if no permission
                             buttonColor: canCreateGatepass 

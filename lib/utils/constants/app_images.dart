@@ -1,4 +1,5 @@
 class AppImages {
+    const AppImages._();
   static const String natureImages = "assets/images/nature.png";
   static const String hirehqicon = "assets/images/hirehq-logo.svg";
   static const String googleimage = "assets/images/googleimage.png";

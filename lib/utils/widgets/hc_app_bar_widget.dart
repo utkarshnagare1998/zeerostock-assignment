@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:office_book_app/utils/extension/sized_box_extension.dart';
-import 'package:office_book_app/utils/navigation/route_manager.dart';
 
 import '../constants/app_colors.dart';
 import '../constants/local_storage_key_strings.dart';
+import '../navigation/app_routes.dart';
 import '../themes/app_text_style.dart';
 import 'package:go_router/go_router.dart';
 
@@ -24,7 +24,7 @@ class HcAppBarWidget extends StatelessWidget {
                 false) {
               LocalStorageKeyStrings.appNavKey.currentContext?.pop();
             } else {
-              LocalStorageKeyStrings.appNavKey.currentContext?.push(AppRouter.dashboardScreen);
+              LocalStorageKeyStrings.appNavKey.currentContext?.push(AppRoutes.dashboardScreen);
               // Handle case where pop is not possible
             }
           },

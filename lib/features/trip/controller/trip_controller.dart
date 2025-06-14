@@ -1,13 +1,14 @@
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:intl/intl.dart';
-import 'package:office_book_app/features/trip/model/recent_trip_model.dart';
-import 'package:office_book_app/features/trip/repo/trip_repo.dart';
-import 'package:office_book_app/utils/constants/local_storage_key_strings.dart';
-import 'package:office_book_app/utils/widgets/loader/show_loading_dialog.dart';
 
+import '../../../utils/constants/local_storage_key_strings.dart';
+import '../../../utils/logger_service.dart';
 import '../../../utils/networks/toast_services/toast_services.dart';
+import '../../../utils/widgets/loader/show_loading_dialog.dart';
+import '../model/recent_trip_model.dart';
 import '../model/route_response_model.dart';
+import '../repo/trip_repo.dart';
 import '../service/location_service.dart';
 
 class TripController extends GetxController {
@@ -53,7 +54,7 @@ class TripController extends GetxController {
   }
 
   // start trip
-  Future StartTrip({required Map<String, dynamic> data}) async {
+  Future startTrip({required Map<String, dynamic> data}) async {
     try {
       showLoadingDialog();
       String clientId =
@@ -101,7 +102,7 @@ class TripController extends GetxController {
 
   void onTripStart() {
     LocationTrackerService.startTracking((lat, lon) {
-      print("Sending location: $lat, $lon");
+      LoggerService.log("Sending location: $lat, $lon");
       sendLocationToServer(lat, lon);
     });
   }
@@ -165,7 +166,7 @@ class TripController extends GetxController {
       update([getAllRouteWidgetKey]);
     } catch (e) {
       isLoading = false;
-      print("Error in getAllAvalaibleRoute: $e");
+      LoggerService.log("Error in getAllAvalaibleRoute: $e");
       ToastServices.error(
           "Error", "Something went wrong. Please try after some time!");
       update([getAllRouteWidgetKey]);

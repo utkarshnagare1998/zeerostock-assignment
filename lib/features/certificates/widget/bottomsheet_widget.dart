@@ -1,3 +1,5 @@
+// ignore_for_file: deprecated_member_use
+
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:office_book_app/utils/extension/sized_box_extension.dart';
@@ -7,7 +9,6 @@ import '../../../utils/mic/dailog_box_helper.dart';
 import '../../../utils/themes/app_text_style.dart';
 import '../../../utils/widgets/buttons/primary_elevated_button.dart';
 import '../controller/certificate_controller.dart';
-import '../model/payment_provider_model.dart';
 
 class BottomsheetWidget extends StatelessWidget {
   const BottomsheetWidget({super.key});
@@ -175,7 +176,7 @@ class BottomsheetWidget extends StatelessWidget {
                             ),
                             child: Row(
                               children: [
-                                Icon(
+                                const Icon(
                                   Icons.info_outline,
                                   color: Colors.orange,
                                   size: 16,

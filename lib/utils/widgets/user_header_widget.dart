@@ -11,7 +11,8 @@ import 'package:office_book_app/utils/extension/sized_box_extension.dart';
 
 import '../constants/app_colors.dart';
 import '../constants/app_images.dart';
-import '../navigation/route_manager.dart';
+import '../logger_service.dart';
+import '../navigation/app_routes.dart';
 import '../themes/app_text_style.dart';
 import 'package:go_router/go_router.dart';
 
@@ -30,12 +31,12 @@ class UserHeaderWidget extends StatelessWidget {
         try {
           scaffoldKey.currentState?.openDrawer();
         } catch (e) {
-          print("Error opening drawer: $e");
+          LoggerService.log("Error opening drawer: $e");
           // Fallback: try to open drawer using context
           try {
             Scaffold.of(context).openDrawer();
           } catch (e2) {
-            print("Fallback drawer open failed: $e2");
+            LoggerService.log("Fallback drawer open failed: $e2");
           }
         }
       },
@@ -106,7 +107,7 @@ class UserHeaderWidget extends StatelessWidget {
         return userName.toString() ?? userName.toString();
       }
     } catch (e) {
-      print("Error reading user name: $e");
+      LoggerService.log("Error reading user name: $e");
     }
     return "Welcome User";
   }
@@ -120,7 +121,7 @@ class UserHeaderWidget extends StatelessWidget {
         return roleName.toString() ?? roleName.toString();
       }
     } catch (e) {
-      print("Error reading role name: $e");
+      LoggerService.log("Error reading role name: $e");
     }
     return "User";
   }
@@ -135,7 +136,7 @@ class UserHeaderWidget extends StatelessWidget {
         return clientName.toString() ?? clientName.toString();
       }
     } catch (e) {
-      print("Error reading client name: $e");
+      LoggerService.log("Error reading client name: $e");
     }
     return "Office Book App";
   }
@@ -148,14 +149,14 @@ class UserHeaderWidget extends StatelessWidget {
           onTap: () {
             try {
               LocalStorageKeyStrings.appNavKey.currentContext
-                  ?.push(AppRouter.notificationScreen);
+                  ?.push(AppRoutes.notificationScreen);
             } catch (e) {
-              print("Error navigating to notifications: $e");
+              LoggerService.log("Error navigating to notifications: $e");
               // Fallback navigation
               try {
-                Navigator.of(context).pushNamed(AppRouter.notificationScreen);
+                Navigator.of(context).pushNamed(AppRoutes.notificationScreen);
               } catch (e2) {
-                print("Fallback notification navigation failed: $e2");
+                LoggerService.log("Fallback notification navigation failed: $e2");
               }
             }
           },
@@ -173,14 +174,14 @@ class UserHeaderWidget extends StatelessWidget {
               onTap: () {
                 try {
                   LocalStorageKeyStrings.appNavKey.currentContext
-                      ?.push(AppRouter.notificationScreen);
+                      ?.push(AppRoutes.notificationScreen);
                 } catch (e) {
-                  print("Error navigating to notifications from badge: $e");
+                  LoggerService.log("Error navigating to notifications from badge: $e");
                   try {
                     Navigator.of(context)
-                        .pushNamed(AppRouter.notificationScreen);
+                        .pushNamed(AppRoutes.notificationScreen);
                   } catch (e2) {
-                    print("Fallback badge navigation failed: $e2");
+                    LoggerService.log("Fallback badge navigation failed: $e2");
                   }
                 }
               },
@@ -222,12 +223,12 @@ class UserHeaderWidget extends StatelessWidget {
       // Try to find existing controller
       controller = Get.find<ImageUploadController>();
     } catch (e) {
-      print("ImageUploadController not found: $e");
+      LoggerService.log("ImageUploadController not found: $e");
       // Try to create and put controller
       try {
         controller = Get.put(ImageUploadController());
       } catch (e2) {
-        print("Failed to create ImageUploadController: $e2");
+        LoggerService.log("Failed to create ImageUploadController: $e2");
         // Return fallback image
         return _buildDefaultProfileLogo();
       }
@@ -242,7 +243,7 @@ class UserHeaderWidget extends StatelessWidget {
           try {
             return _buildProfileImageContent(ctrl.uploadedImageUrl);
           } catch (e) {
-            print("Error building profile image content: $e");
+            LoggerService.log("Error building profile image content: $e");
             return _buildDefaultProfileLogo();
           }
         },
@@ -258,18 +259,18 @@ class UserHeaderWidget extends StatelessWidget {
       onTap: () {
         try {
           LocalStorageKeyStrings.appNavKey.currentContext
-              ?.push(AppRouter.profileScreen);
+              ?.push(AppRoutes.profileScreen);
         } catch (e) {
-          print("Error navigating to profile: $e");
+          LoggerService.log("Error navigating to profile: $e");
           // Fallback navigation
           try {
             // You can use context from the build method or find it differently
             final context = Get.context;
             if (context != null) {
-              Navigator.of(context).pushNamed(AppRouter.profileScreen);
+              Navigator.of(context).pushNamed(AppRoutes.profileScreen);
             }
           } catch (e2) {
-            print("Fallback profile navigation failed: $e2");
+            LoggerService.log("Fallback profile navigation failed: $e2");
           }
         }
       },
@@ -294,7 +295,7 @@ class UserHeaderWidget extends StatelessWidget {
             profileImageUrl,
             fit: BoxFit.cover,
             errorBuilder: (context, error, stackTrace) {
-              print("Network image error: $error");
+              LoggerService.log("Network image error: $error");
               return _buildDefaultProfileLogo();
             },
             loadingBuilder: (context, child, loadingProgress) {
@@ -314,7 +315,7 @@ class UserHeaderWidget extends StatelessWidget {
               file,
               fit: BoxFit.cover,
               errorBuilder: (context, error, stackTrace) {
-                print("File image error: $error");
+                LoggerService.log("File image error: $error");
                 return _buildDefaultProfileLogo();
               },
             );
@@ -322,7 +323,7 @@ class UserHeaderWidget extends StatelessWidget {
         }
       }
     } catch (e) {
-      print("Error building image widget: $e");
+      LoggerService.log("Error building image widget: $e");
     }
 
     return _buildDefaultProfileLogo();
@@ -333,7 +334,7 @@ class UserHeaderWidget extends StatelessWidget {
     return InkWell(
       onTap: () {
         LocalStorageKeyStrings.appNavKey.currentContext
-            ?.push(AppRouter.profileScreen);
+            ?.push(AppRoutes.profileScreen);
       },
       child: Container(
         height: 28,
@@ -349,7 +350,7 @@ class UserHeaderWidget extends StatelessWidget {
             end: Alignment.bottomRight,
           ),
           border: Border.all(
-            color: AppColors.parentBgColor.withOpacity(0.3),
+            color: AppColors.backgroundColor.withOpacity(0.4),
             width: 1.5,
           ),
         ),
@@ -357,7 +358,7 @@ class UserHeaderWidget extends StatelessWidget {
           child: Text(
             _getUserInitials(),
             style: AppTextStyle.mediumNormalText.copyWith(
-              color: Colors.white,
+              color: AppColors.black,
               fontSize: 12,
               fontWeight: FontWeight.bold,
             ),
@@ -382,7 +383,7 @@ class UserHeaderWidget extends StatelessWidget {
         return words[0].substring(0, 1).toUpperCase();
       }
     } catch (e) {
-      print("Error getting user initials: $e");
+      LoggerService.log("Error getting user initials: $e");
     }
     return "OB"; // Office Book initials as fallback
   }
