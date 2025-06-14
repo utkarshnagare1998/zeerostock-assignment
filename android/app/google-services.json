@@ -1,21 +1,21 @@
 {
   "project_info": {
-    "project_number": "816649563759",
-    "project_id": "office-book-app-9e676",
-    "storage_bucket": "office-book-app-9e676.firebasestorage.app"
+    "project_number": "618468275065",
+    "project_id": "school-book-app-cbe4c",
+    "storage_bucket": "school-book-app-cbe4c.firebasestorage.app"
   },
   "client": [
     {
       "client_info": {
-        "mobilesdk_app_id": "1:816649563759:android:6cc8fe5450cb77bd76679a",
+        "mobilesdk_app_id": "1:618468275065:android:c94d6e614ce9a08328f5a8",
         "android_client_info": {
-          "package_name": "com.office.book.app"
+          "package_name": "com.school.book.app"
         }
       },
       "oauth_client": [],
       "api_key": [
         {
-          "current_key": "AIzaSyDiZvHwoqWjdnc1MiuYT8P4e82pxooQyGQ"
+          "current_key": "AIzaSyDTuSNUzgQlxaD7DDPBnzEva63VnuiJDOo"
         }
       ],
       "services": {
