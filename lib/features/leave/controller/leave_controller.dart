@@ -33,11 +33,11 @@ class LeaveController extends GetxController {
 
   bool isLoading = true;
   bool isLoaddingCount = true;
+  String? searchManagerId;
   bool enableApplyButton = false;
 
   @override
   void onInit() {
-    getAllLeaveData();
     getAllLeaveRequest();
     getAllManagerResponse();
     getAllLeaveCount();
@@ -65,7 +65,6 @@ class LeaveController extends GetxController {
   }
 
   Future<void> refreshData() async {
-    getAllLeaveData();
     getAllLeaveRequest();
     getAllManagerResponse();
     getAllLeaveCount();
@@ -80,17 +79,18 @@ class LeaveController extends GetxController {
 
   final LeaveRepo leaveRepo = LeaveRepo();
 
-  LeaveMasterResponseModel? _leaveResponseData;
+  LeaveCountResponseModel? _leaveResponseDataCount;
 
-  LeaveMasterResponseModel? get leaveDataResponse => _leaveResponseData;
+  LeaveCountResponseModel? get leaveDataResponseCount =>
+      _leaveResponseDataCount;
 
   List<Map<String, String>> get leaveTypes {
-    if (_leaveResponseData?.leaveConfigs != null &&
-        _leaveResponseData!.leaveConfigs!.isNotEmpty) {
-      return _leaveResponseData!.leaveConfigs!.map((leaveConfig) {
+    if (_leaveResponseDataCount?.leaveStatistics != null &&
+        _leaveResponseDataCount!.leaveStatistics!.isNotEmpty) {
+      return _leaveResponseDataCount!.leaveStatistics!.map((leaveConfig) {
         return {
-          'id': leaveConfig.id ?? '',
-          'name': leaveConfig.name ?? '',
+          'id': leaveConfig.leaveType ?? '',
+          'name': leaveConfig.leaveType ?? '',
         };
       }).toList();
     }
@@ -99,25 +99,14 @@ class LeaveController extends GetxController {
 
   // Use this method if your dropdown only needs the names as strings
   List<String> get leaveTypeNames {
-    if (_leaveResponseData?.leaveConfigs != null &&
-        _leaveResponseData!.leaveConfigs!.isNotEmpty) {
-      return _leaveResponseData!.leaveConfigs!
-          .map((leaveConfig) => leaveConfig.name ?? '')
+    if (_leaveResponseDataCount!.leaveStatistics != null &&
+        _leaveResponseDataCount!.leaveStatistics!.isNotEmpty) {
+      return _leaveResponseDataCount!.leaveStatistics!
+          .map((leaveConfig) => leaveConfig.leaveType ?? '')
           .where((name) => name.isNotEmpty)
           .toList();
     }
     return [];
-  }
-
-  Future getAllLeaveData() async {
-    isLoading = true;
-    update([leaveDataWidgetKey]);
-    String? clientId =
-        GetStorage().read(LocalStorageKeyStrings.clientId.toString());
-    Map<String, dynamic> data = {"client_id": clientId};
-    _leaveResponseData = await leaveRepo.getLeaveData(data: data);
-    isLoading = false;
-    update([leaveDataWidgetKey]);
   }
 
   LeaveRequestResponseModel? _leaveRequestResponse;
@@ -221,8 +210,7 @@ class LeaveController extends GetxController {
 
   // For multiple manager selection
   List<String> selectedManagers = []; // Store the selected manager names
-  List<String> selectedManagerIds = []; // Store the selected manager IDs
-
+  // List<String> selectedManagerIds = []; // Store the selected manager IDs
   String leaveTypeError = '';
   String reasonError = '';
   String startDateError = '';
@@ -232,12 +220,13 @@ class LeaveController extends GetxController {
   void selectLeaveType(String? type) {
     selectedLeaveType = type;
 
-    if (type != null && _leaveResponseData?.leaveConfigs != null) {
-      final matchingConfig = _leaveResponseData!.leaveConfigs!.firstWhere(
-        (config) => config.name == type,
-        orElse: () => LeaveConfig(),
+    if (type != null && _leaveResponseDataCount!.leaveStatistics != null) {
+      final matchingConfig =
+          _leaveResponseDataCount!.leaveStatistics!.firstWhere(
+        (config) => config.leaveType == type,
+        orElse: () => LeaveStatistic(),
       );
-      selectedLeaveTypeId = matchingConfig.name;
+      selectedLeaveTypeId = matchingConfig.leaveType;
     } else {
       selectedLeaveTypeId = null;
     }
@@ -286,36 +275,6 @@ class LeaveController extends GetxController {
     }
 
     validateManager();
-    update([managerDropdownKey]);
-  }
-
-  // Method for multiple manager selection
-  void updateSelectedManagers(List<String> managerNames) {
-    if (managerNames.isNotEmpty && _managerResponseModelData?.data != null) {
-      // Clear previous selections
-      selectedManagers = managerNames;
-      selectedManagerIds = [];
-
-      // Find the IDs for all selected managers
-      for (String managerName in managerNames) {
-        final matchingUser = _managerResponseModelData!.data!.firstWhere(
-          (user) =>
-              '${user.firstName ?? ''} ${user.lastName ?? ''}'.trim() ==
-              managerName,
-          orElse: () => Datum(),
-        );
-
-        if (matchingUser.id != null) {
-          selectedManagerIds.add(matchingUser.id!);
-        }
-      }
-    } else {
-      selectedManagers = [];
-      selectedManagerIds = [];
-    }
-
-    validateMultipleManagers();
-    applyButton();
     update([managerDropdownKey]);
   }
 
@@ -382,31 +341,14 @@ class LeaveController extends GetxController {
     return true;
   }
 
-  // For multiple manager validation
-  bool validateMultipleManagers() {
-    if (selectedManagers.isEmpty) {
-      managerError = 'Please select at least one manager';
-      update(['managerError']);
-      return false;
-    }
-    managerError = '';
-    update(['managerError']);
-    return true;
-  }
-
   // Validate all form fields - update to use multiple managers validation
   bool validateAll() {
     bool leaveTypeValid = validateLeaveType();
     bool reasonValid = validateReason();
     bool startDateValid = validateStartDate();
     bool endDateValid = validateEndDate();
-    bool managerValid = validateMultipleManagers();
 
-    return leaveTypeValid &&
-        reasonValid &&
-        startDateValid &&
-        endDateValid &&
-        managerValid;
+    return leaveTypeValid && reasonValid && startDateValid && endDateValid;
   }
 
   void submitApplication() {
@@ -421,6 +363,14 @@ class LeaveController extends GetxController {
   }
 
   void leaveCreate() async {
+    String? searchManagerId =
+        GetStorage().read(LocalStorageKeyStrings.searchManagerId);
+    if (searchManagerId == null || searchManagerId.isEmpty) {
+      LocalStorageKeyStrings.appNavKey.currentContext?.pop();
+      ToastServices.error(
+          "Error", "No Approver Found, Please contact your Administrator.");
+      return;
+    }
     showLoadingDialog();
     try {
       Map<String, dynamic> data = {
@@ -428,7 +378,7 @@ class LeaveController extends GetxController {
         "date_from": DateFormat('yyyy-MM-dd').format(startDate!).toString(),
         "date_to": DateFormat('yyyy-MM-dd').format(endDate!).toString(),
         "leave_reason": reason.toString(),
-        "search_approver_array": selectedManagerIds,
+        "search_approver_array": searchManagerId.toString(),
         "client_id":
             GetStorage().read(LocalStorageKeyStrings.clientId).toString(),
       };
@@ -437,7 +387,7 @@ class LeaveController extends GetxController {
       if (response['success'] == true) {
         ToastServices.success("Success", response['message'].toString());
         LocalStorageKeyStrings.appNavKey.currentContext?.go(AppRouter.leave);
-        getAllLeaveData();
+
         getAllLeaveRequest();
         clearFormData();
       } else {
@@ -460,7 +410,8 @@ class LeaveController extends GetxController {
     selectedManager = null;
     selectedManagerId = null;
     selectedManagers = [];
-    selectedManagerIds = [];
+    searchManagerId = '';
+    selectedManagerId = '';
     leaveTypeError = '';
     reasonError = '';
     startDateError = '';
@@ -521,9 +472,7 @@ class LeaveController extends GetxController {
   // Update selected items for a specific dropdown
   void updateSelectedItems(String id, List<String> values) {
     selectedItemsMap[id] = values;
-    if (id == managerId) {
-      updateSelectedManagers(values);
-    }
+
     update([id]);
   }
 
@@ -536,10 +485,7 @@ class LeaveController extends GetxController {
   }
 
   ///get leave count response
-  LeaveCountResponseModel? _leaveResponseDataCount;
 
-  LeaveCountResponseModel? get leaveDataResponseCount =>
-      _leaveResponseDataCount;
   Future getAllLeaveCount() async {
     try {
       isLoaddingCount = true;

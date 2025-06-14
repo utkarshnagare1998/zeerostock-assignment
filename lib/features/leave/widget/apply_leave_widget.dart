@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:get_storage/get_storage.dart';
+import 'package:office_book_app/utils/constants/local_storage_key_strings.dart';
 import 'package:office_book_app/utils/extension/sized_box_extension.dart';
 
 import '../../../utils/constants/app_colors.dart';
@@ -19,6 +21,8 @@ class ApplyLeaveWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    String? searchManagerName =
+        GetStorage().read(LocalStorageKeyStrings.searchManagerName);
     final LeaveController controller = Get.find<LeaveController>();
     return Scaffold(
       resizeToAvoidBottomInset: false,
@@ -86,23 +90,37 @@ class ApplyLeaveWidget extends StatelessWidget {
                           hint: 'Leave End Date',
                           controller: controller,
                         ),
-                        20.height,
-                        // Manager Dropdown
-                        GetBuilder<LeaveController>(
-                            id: 'manager',
-                            builder: (controller) {
-                              return MultipleSelectLeaveUserWidget(
-                                id: 'manager',
-                                hint: "Manager",
-                                items: controller.managerNames,
-                                onChanged: (selectedManagers) {
-                                  controller
-                                      .updateSelectedManagers(selectedManagers);
-                                },
-                                controller: controller,
-                              );
-                            }),
-                        30.height,
+                        10.height,
+                        Text("Manager Name",
+                            style: AppTextStyle.mediumNormalText.copyWith(
+                                color: AppColors.textGreyColor,
+                                fontSize: 15,
+                                fontWeight: FontWeight.bold)),
+                        5.height,
+                        TextField(
+                          controller: TextEditingController(
+                              text: searchManagerName ??
+                                  "Manager not Assigned.."),
+                          readOnly: true,
+                          style: const TextStyle(
+                              color: AppColors.disabledBackgroundColor),
+                          decoration: InputDecoration(
+                            border: InputBorder.none,
+                            enabledBorder: OutlineInputBorder(
+                              borderSide: BorderSide(
+                                  color: AppColors.bottomBarBackColor,
+                                  width: 2),
+                            ),
+                            focusedBorder: OutlineInputBorder(
+                              borderSide: BorderSide(
+                                  color: AppColors.bottomBarBackColor,
+                                  width: 2),
+                            ),
+                            contentPadding: const EdgeInsets.symmetric(
+                                horizontal: 12, vertical: 8),
+                          ),
+                        ),
+                        70.height,
 
                         Row(
                           mainAxisAlignment: MainAxisAlignment.end,
