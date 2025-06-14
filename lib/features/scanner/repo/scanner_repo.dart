@@ -33,7 +33,7 @@ class ScannerRepo {
     // Add the client_id as a field
     final clientId = GetStorage().read(LocalStorageKeyStrings.clientId) ?? "5";
     request.fields['client_id'] = clientId;
-    print("clientId: $clientId");
+    LoggerService.log("clientId: $clientId");
     
     // Add the file
     request.files.add(await http.MultipartFile.fromPath(

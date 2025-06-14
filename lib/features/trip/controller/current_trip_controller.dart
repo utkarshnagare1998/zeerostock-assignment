@@ -2,6 +2,7 @@ import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
 
 import '../../../utils/constants/local_storage_key_strings.dart';
+import '../../../utils/logger_service.dart';
 import '../../../utils/networks/toast_services/toast_services.dart';
 import '../model/current_trip_response_model.dart';
 import '../model/get_next_stop_model.dart';
@@ -128,7 +129,7 @@ class CurrentTripController extends GetxController {
         routeId: routeId
       );
     } catch (e) {
-      print("Error fetching statistics: $e");
+      LoggerService.log("Error fetching statistics: $e");
       rethrow;
     }
   }
@@ -141,7 +142,7 @@ class CurrentTripController extends GetxController {
       );
       _currentStopIndex = 0; // Reset to first stop
     } catch (e) {
-      print("Error fetching next stop: $e");
+      LoggerService.log("Error fetching next stop: $e");
       rethrow;
     }
   }
@@ -153,7 +154,7 @@ class CurrentTripController extends GetxController {
         routeId: routeId
       );
     } catch (e) {
-      print("Error fetching participants: $e");
+      LoggerService.log("Error fetching participants: $e");
       rethrow;
     }
   }
@@ -300,7 +301,7 @@ class CurrentTripController extends GetxController {
   }
 
   void _handleError(String message, dynamic error) {
-    print("$message: $error");
+    LoggerService.log("$message: $error");
     ToastServices.error("Error", "Something went wrong! Please try after some time.");
   }
 

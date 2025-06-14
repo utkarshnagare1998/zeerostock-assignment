@@ -12,10 +12,10 @@ class FeeComponentsScreen extends StatefulWidget {
   final String templateName;
 
   const FeeComponentsScreen({
-    Key? key,
+    super.key,
     required this.templateId,
     required this.templateName,
-  }) : super(key: key);
+  });
 
   @override
   State<FeeComponentsScreen> createState() => _FeeComponentsScreenState();

@@ -76,7 +76,7 @@ class _CustomDropdownState extends State<CustomDropdown> {
               child: CompositedTransformFollower(
                 link: _layerLink,
                 showWhenUnlinked: false,
-                offset: Offset(0.0, 0),
+                offset: const Offset(0.0, 0),
                 child: Material(
                   elevation: 4.0,
                   color: Colors.transparent,

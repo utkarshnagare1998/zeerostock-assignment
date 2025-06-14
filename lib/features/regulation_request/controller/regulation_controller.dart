@@ -14,10 +14,6 @@ class RegulationController extends GetxController {
 
   bool isLoading = true;
 
-  @override
-  void onInit() {
-    super.onInit();
-  }
 
   final RegulationRepo regulationRepo = RegulationRepo();
   RegulationRequestResponseModel? _requestResponseModelData;

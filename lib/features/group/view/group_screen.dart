@@ -2,19 +2,19 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:go_router/go_router.dart';
-import 'package:office_book_app/features/bottom_nav_bar/bottom_nav_bar_controller.dart';
-import 'package:office_book_app/features/profile/repo/profile_repo.dart';
 import 'package:office_book_app/utils/extension/sized_box_extension.dart';
-import 'package:office_book_app/utils/networks/toast_services/toast_services.dart';
-import 'package:office_book_app/utils/themes/app_text_style.dart';
-import 'package:office_book_app/utils/widgets/buttons/primary_elevated_button.dart';
 import '../../../utils/constants/app_colors.dart';
 import '../../../utils/constants/app_images.dart';
 import '../../../utils/constants/local_storage_key_strings.dart';
-import '../../../utils/navigation/route_manager.dart';
+import '../../../utils/navigation/app_routes.dart';
+import '../../../utils/networks/toast_services/toast_services.dart';
 import '../../../utils/notification_service/notification_service.dart';
+import '../../../utils/themes/app_text_style.dart';
 import '../../../utils/widgets/backgourn_image_widget.dart';
+import '../../../utils/widgets/buttons/primary_elevated_button.dart';
 import '../../../utils/widgets/header_widget.dart';
+import '../../bottom_nav_bar/bottom_nav_bar_controller.dart';
+import '../../profile/repo/profile_repo.dart';
 import '../controller/group_controller.dart';
 import '../widget/custom_group_card_widget.dart';
 
@@ -64,14 +64,14 @@ class GroupScreen extends StatelessWidget {
                                   color: AppColors.white,
                                   fontSize: 14,
                                 ),
-                                prefixIcon: Icon(
+                                prefixIcon: const Icon(
                                   Icons.search,
                                   color: AppColors.parentBgColor,
                                   size: 24,
                                 ),
                                 suffixIcon: controller.searchQuery.isNotEmpty
                                     ? IconButton(
-                                        icon: Icon(
+                                        icon: const Icon(
                                           Icons.clear,
                                           color: AppColors.parentBgColor,
                                           size: 20,
@@ -206,7 +206,7 @@ class GroupScreen extends StatelessWidget {
                                           .getProfileUserData(clientId: clientId);
                                       await profileRepo.getAdmissionUserData(
                                           clientId: clientId, userId: userId);
-                                      String? token = await "";
+                                      String? token = await notificationService.getDeviceToken();
                                       await controller
                                           .saveFirebaseToken(token.toString());
                                       if (response != null) {
@@ -223,7 +223,7 @@ class GroupScreen extends StatelessWidget {
                                               LocalStorageKeyStrings.isLogin, true);
                                           LocalStorageKeyStrings
                                               .appNavKey.currentContext
-                                              ?.go(AppRouter.dashboardScreen);
+                                              ?.go(AppRoutes.dashboardScreen);
                                         }
                                       } else {
                                         ToastServices.error("Error",

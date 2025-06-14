@@ -1,9 +1,10 @@
-
 import 'package:flutter/material.dart';
 
+import '../constants/local_storage_key_strings.dart';
 import '../widgets/custom_calendar_widget.dart';
 
 class CalendarHelper {
+  const CalendarHelper._();
   static Future<DateTime?> showCustomCalendar({
     required BuildContext context,
     DateTime? initialDate,
@@ -12,9 +13,9 @@ class CalendarHelper {
     String title = 'Select Date',
   }) async {
     DateTime? selectedDate;
-    
+
     await showModalBottomSheet(
-      context: context,
+      context: LocalStorageKeyStrings.appNavKey.currentContext!,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
       builder: (context) => CustomCalendarWidget(
@@ -27,7 +28,7 @@ class CalendarHelper {
         },
       ),
     );
-    
+
     return selectedDate;
   }
 }

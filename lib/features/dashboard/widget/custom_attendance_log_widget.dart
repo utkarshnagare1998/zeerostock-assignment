@@ -173,7 +173,6 @@ class CustomAttendanceLogWidget extends StatelessWidget {
             ? const DataNotFoundButtonWidget(buttonActive: false)
             : Column(
                 children: historyLogs.map((log) {
-                  ;
                   return Padding(
                     padding: const EdgeInsets.only(bottom: 20),
                     child: CustomInOutRowHistoryWidget(

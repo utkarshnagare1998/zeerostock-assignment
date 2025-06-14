@@ -2,16 +2,15 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get/get.dart';
 import 'package:intl/intl.dart';
-import 'package:office_book_app/features/trip/widgets/trip_history_card.dart';
-import 'package:office_book_app/utils/constants/app_images.dart';
 import 'package:office_book_app/utils/extension/sized_box_extension.dart';
-import 'package:office_book_app/utils/widgets/backgourn_image_widget.dart';
-import 'package:office_book_app/utils/widgets/custom_drawer_widget.dart';
 import '../../../utils/constants/app_colors.dart';
+import '../../../utils/constants/app_images.dart';
 import '../../../utils/date_conversion.dart';
 import '../../../utils/logger_service.dart';
 import '../../../utils/themes/app_text_style.dart';
+import '../../../utils/widgets/backgourn_image_widget.dart';
 import '../../../utils/widgets/buttons/primary_elevated_button.dart';
+import '../../../utils/widgets/custom_drawer_widget.dart';
 import '../../../utils/widgets/footer_widget.dart';
 import '../../../utils/widgets/title_dropdown_widget/title_dropdown_widget.dart';
 import '../../../utils/widgets/user_header_widget.dart';
@@ -20,6 +19,7 @@ import '../../leave/widget/table_calender_range_widget.dart';
 import '../controller/trip_controller.dart';
 import '../model/route_response_model.dart';
 import '../widget/start_trip_dailoag_box_widget.dart';
+import '../widgets/trip_history_card.dart';
 
 class RecentTripScreen extends StatelessWidget with BackNavigationHandler {
   const RecentTripScreen({super.key});
@@ -125,7 +125,7 @@ class _RecentTripScreenStateState extends State<RecentTripScreenState>
                                                       vertical: 15),
                                               child: Row(
                                                 children: [
-                                                  SizedBox(
+                                                  const SizedBox(
                                                     width: 20,
                                                     height: 20,
 
@@ -302,9 +302,9 @@ class _RecentTripScreenStateState extends State<RecentTripScreenState>
                                                         "Route ${index + 40} - Sangamner - Paregaon",
                                                     dateOfTrip:
                                                         "10/10/201${index + 1}",
-                                                    endTime: "01:1${index} AM",
+                                                    endTime: "01:1$index AM",
                                                     startTime:
-                                                        "10:4${index} PM",
+                                                        "10:4$index PM",
                                                     onBoardedCount:
                                                         "${10 + index}",
                                                   ),
@@ -367,7 +367,7 @@ class _RecentTripScreenStateState extends State<RecentTripScreenState>
 
             /// Header
             Padding(
-              padding: const EdgeInsets.all(10),
+              padding: const EdgeInsets.symmetric(horizontal: 20,vertical: 10),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -398,20 +398,20 @@ class _RecentTripScreenStateState extends State<RecentTripScreenState>
   // Print selected route details
   void _printSelectedRouteDetails() {
     if (selectedRouteData != null) {
-      print("=== SELECTED ROUTE DETAILS ===");
-      print("Route ID: ${selectedRouteData!.route?.id}");
-      print("Vehicle ID: ${selectedRouteData!.vehicleId}");
-      print("Driver ID: ${selectedRouteData!.driverId}");
-      print("Caretaker ID: ${selectedRouteData!.caretakerId}");
-      print("Route Number: ${selectedRouteData!.route?.routeNumber}");
-      print("Boarding Point: ${selectedRouteData!.route?.boardingPoint}");
-      print("Dropping Point: ${selectedRouteData!.route?.droppingPoint}");
-      print("Vehicle Number: ${selectedRouteData!.vehicle?.vehicleNumber}");
-      print(
+      LoggerService.log("=== SELECTED ROUTE DETAILS ===");
+      LoggerService.log("Route ID: ${selectedRouteData!.route?.id}");
+      LoggerService.log("Vehicle ID: ${selectedRouteData!.vehicleId}");
+      LoggerService.log("Driver ID: ${selectedRouteData!.driverId}");
+      LoggerService.log("Caretaker ID: ${selectedRouteData!.caretakerId}");
+      LoggerService.log("Route Number: ${selectedRouteData!.route?.routeNumber}");
+      LoggerService.log("Boarding Point: ${selectedRouteData!.route?.boardingPoint}");
+      LoggerService.log("Dropping Point: ${selectedRouteData!.route?.droppingPoint}");
+      LoggerService.log("Vehicle Number: ${selectedRouteData!.vehicle?.vehicleNumber}");
+      LoggerService.log(
           "Driver Name: ${selectedRouteData!.driver?.firstName} ${selectedRouteData!.driver?.lastName}");
-      print(
+      LoggerService.log(
           "Caretaker Name: ${selectedRouteData!.caretaker?.firstName} ${selectedRouteData!.caretaker?.lastName}");
-      print("===============================");
+      LoggerService.log("===============================");
     }
   }
 
@@ -457,12 +457,12 @@ class _RecentTripScreenStateState extends State<RecentTripScreenState>
     }
 
     // Print the required IDs
-    print("=== STARTING TRIP ===");
-    print("Vehicle ID: ${selectedRouteData!.vehicleId}");
-    print("Driver ID: ${selectedRouteData!.driverId}");
-    print("Caretaker ID: ${selectedRouteData!.caretakerId}");
-    print("Route ID: ${selectedRouteData!.route!.id}");
-    print("====================");
+    LoggerService.log("=== STARTING TRIP ===");
+    LoggerService.log("Vehicle ID: ${selectedRouteData!.vehicleId}");
+    LoggerService.log("Driver ID: ${selectedRouteData!.driverId}");
+    LoggerService.log("Caretaker ID: ${selectedRouteData!.caretakerId}");
+    LoggerService.log("Route ID: ${selectedRouteData!.route!.id}");
+    LoggerService.log("====================");
 
     // Show confirmation dialog
     _showStartTripConfirmation();
@@ -507,7 +507,7 @@ class _RecentTripScreenStateState extends State<RecentTripScreenState>
       "caretaker_id": selectedRouteData!.caretakerId!,
     };
 
-    tripController.StartTrip(data: data);
+    tripController.startTrip(data: data);
   }
 
   // Build selected route info widget

@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:office_book_app/features/library/widget/empty_state_widget.dart';
 
 import '../../../../utils/constants/app_colors.dart';
 import '../../../../features/bottom_nav_bar/bottom_nav_bar_controller.dart';
 import '../../controller/library_controller.dart';
+import '../../widget/empty_state_widget.dart';
 import '../../widget/library_shimmer_loader.dart';
 import '../../widget/reserve_book_card_widget.dart';
 
@@ -123,12 +123,12 @@ class ReservedBooksTabWidget extends StatelessWidget {
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        title: Text('Allocate Book'),
+        title: const Text('Allocate Book'),
         content: Text('Are you sure you want to allocate "$bookName" to this user?'),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: Text('Cancel'),
+            child: const Text('Cancel'),
           ),
           ElevatedButton(
             onPressed: () {
@@ -143,7 +143,7 @@ class ReservedBooksTabWidget extends StatelessWidget {
                 snackPosition: SnackPosition.BOTTOM,
               );
             },
-            child: Text('Allocate'),
+            child: const Text('Allocate'),
           ),
         ],
       ),

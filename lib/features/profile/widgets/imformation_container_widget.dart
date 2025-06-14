@@ -4,7 +4,7 @@ import 'package:get_storage/get_storage.dart';
 import 'package:office_book_app/utils/extension/sized_box_extension.dart';
 import '../../../utils/constants/app_colors.dart';
 import '../../../utils/constants/local_storage_key_strings.dart';
-import '../../../utils/navigation/route_manager.dart';
+import '../../../utils/navigation/app_routes.dart';
 import '../../../utils/themes/app_text_style.dart';
 import 'package:go_router/go_router.dart';
 
@@ -54,6 +54,7 @@ class InformationContainerWidget extends StatelessWidget {
               controller.hideTooltip();
             }
           },
+          // ignore: sized_box_for_whitespace
           child: Container(
             width: maxWidth,
             child: Column(
@@ -125,7 +126,7 @@ class InformationContainerWidget extends StatelessWidget {
                               child: Container(
                                 padding: const EdgeInsets.symmetric(
                                     horizontal: 7, vertical: 7),
-                                decoration: BoxDecoration(
+                                decoration: const BoxDecoration(
                                   color: AppColors.backgroundColor,
                                 ),
                                 child: Text(
@@ -324,7 +325,7 @@ class InformationContainerWidget extends StatelessWidget {
         5.height,
         _buildMenuItem("Delete User Permanently", () {
           LocalStorageKeyStrings.appNavKey.currentContext
-              ?.push(AppRouter.accountDeleteScreen);
+              ?.push(AppRoutes.accountDeleteScreen);
           // Navigator.push(
           //   context,
           //   MaterialPageRoute(
@@ -415,7 +416,7 @@ class InformationContainerWidget extends StatelessWidget {
                   // ignore: use_build_context_synchronously
                   Navigator.pop(context);
                   LocalStorageKeyStrings.appNavKey.currentContext
-                      ?.go(AppRouter.splash);
+                      ?.go(AppRoutes.splash);
                 },
                 child: Text("Yes",
                     style: AppTextStyle.mediumNormalText

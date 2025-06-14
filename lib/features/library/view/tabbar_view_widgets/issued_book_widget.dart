@@ -2,10 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 import '../../../../utils/constants/app_colors.dart';
-import '../../../../utils/mic/payment_provider_utility.dart';
+import '../../../../utils/mic/dailog_box_helper.dart';
 import '../../../../utils/themes/app_text_style.dart';
 import '../../../../features/bottom_nav_bar/bottom_nav_bar_controller.dart';
-import '../../../fees/repo/fees_repo.dart';
 import '../../controller/library_controller.dart';
 import '../../model/issued_book_model.dart';
 import '../../widget/empty_state_widget.dart';
@@ -19,14 +18,17 @@ class IssuedBooksTabWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final BottomNavBarController bottomNavController = Get.find<BottomNavBarController>();
-    
+    final BottomNavBarController bottomNavController =
+        Get.find<BottomNavBarController>();
+
     // Check permissions for book actions
-    final bool canReturnBooks = bottomNavController.hasPermissionAction('IB', 'issue_book') ||
-                               bottomNavController.hasPermissionAction('BK', 'issue_book') ||
-                               bottomNavController.hasPermissionAction('BK', 'update');
-    final bool canProcessPayments = bottomNavController.hasPermissionAction('FDS', 'Add Payment') ||
-                                   bottomNavController.hasPermissionAction('FDS', 'Get Payment');
+    final bool canReturnBooks =
+        bottomNavController.hasPermissionAction('IB', 'issue_book') ||
+            bottomNavController.hasPermissionAction('BK', 'issue_book') ||
+            bottomNavController.hasPermissionAction('BK', 'update');
+    final bool canProcessPayments =
+        bottomNavController.hasPermissionAction('FDS', 'Add Payment') ||
+            bottomNavController.hasPermissionAction('FDS', 'Get Payment');
 
     return RefreshIndicator.adaptive(
       color: AppColors.parentBgColor,
@@ -78,9 +80,9 @@ class IssuedBooksTabWidget extends StatelessWidget {
                 isOverdue: isOverdue,
                 paidStatus: allotment.paidStatus ?? false,
                 canReturn: !(allotment.isReturned ?? false) && canReturnBooks,
-                
+
                 // Return book action with permission check
-                onReturn: canReturnBooks 
+                onReturn: canReturnBooks
                     ? () {
                         controller.returnBook(allotment.allotmentId.toString());
                       }
@@ -93,13 +95,14 @@ class IssuedBooksTabWidget extends StatelessWidget {
                           snackPosition: SnackPosition.BOTTOM,
                         );
                       },
-                      
+
                 onTap: () {
-                  _showIssuedBookDetailsDialog(context, allotment, canReturnBooks);
+                  _showIssuedBookDetailsDialog(
+                      context, allotment, canReturnBooks);
                 },
-                
+
                 // Fine payment action with permission check
-                onPayFine: canProcessPayments 
+                onPayFine: canProcessPayments
                     ? () async {
                         _showPaymentNotAvailableDialog(context);
                         // Payment logic is commented out in original code
@@ -140,7 +143,8 @@ class IssuedBooksTabWidget extends StatelessWidget {
     );
   }
 
-  void _showIssuedBookDetailsDialog(BuildContext context, Allotment allotment, bool canReturnBooks) {
+  void _showIssuedBookDetailsDialog(
+      BuildContext context, Allotment allotment, bool canReturnBooks) {
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
@@ -154,21 +158,42 @@ class IssuedBooksTabWidget extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('ISBN: ${allotment.books?.isbn ?? 'N/A'}',style: AppTextStyle.mediumNormalText
-              .copyWith(color: AppColors.white,),),
             Text(
-                'User: ${allotment.user?.firstName ?? ''} ${allotment.user?.lastName ?? ''}',style: AppTextStyle.mediumNormalText
-              .copyWith(color: AppColors.white, ),),
-            Text('Issued Date: ${_formatDate(allotment.issuedDate)}',style: AppTextStyle.mediumNormalText
-              .copyWith(color: AppColors.white,),),
-            Text('Return Date: ${_formatDate(allotment.returnDate)}',style: AppTextStyle.mediumNormalText
-              .copyWith(color: AppColors.white, ),),
+              'ISBN: ${allotment.books?.isbn ?? 'N/A'}',
+              style: AppTextStyle.mediumNormalText.copyWith(
+                color: AppColors.white,
+              ),
+            ),
+            Text(
+              'User: ${allotment.user?.firstName ?? ''} ${allotment.user?.lastName ?? ''}',
+              style: AppTextStyle.mediumNormalText.copyWith(
+                color: AppColors.white,
+              ),
+            ),
+            Text(
+              'Issued Date: ${_formatDate(allotment.issuedDate)}',
+              style: AppTextStyle.mediumNormalText.copyWith(
+                color: AppColors.white,
+              ),
+            ),
+            Text(
+              'Return Date: ${_formatDate(allotment.returnDate)}',
+              style: AppTextStyle.mediumNormalText.copyWith(
+                color: AppColors.white,
+              ),
+            ),
             if (allotment.returnedDate != null)
-              Text('Returned Date: ${_formatDate(allotment.returnedDate)}',style: AppTextStyle.mediumNormalText
-              .copyWith(color: AppColors.white,),),
+              Text(
+                'Returned Date: ${_formatDate(allotment.returnedDate)}',
+                style: AppTextStyle.mediumNormalText.copyWith(
+                  color: AppColors.white,
+                ),
+              ),
             Text(
-              'Status: ${allotment.isReturned == true ? 'Returned' : 'Issued'}',style: AppTextStyle.mediumNormalText
-              .copyWith(color: AppColors.white, ),
+              'Status: ${allotment.isReturned == true ? 'Returned' : 'Issued'}',
+              style: AppTextStyle.mediumNormalText.copyWith(
+                color: AppColors.white,
+              ),
             ),
             if ((allotment.fineAmount ?? 0) > 0)
               Text(
@@ -181,7 +206,9 @@ class IssuedBooksTabWidget extends StatelessWidget {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text('Close'),
+            child: Text('Close',
+                style: AppTextStyle.mediumNormalText
+                    .copyWith(color: AppColors.parentBgColor)),
           ),
           if (allotment.isReturned != true && canReturnBooks)
             ElevatedButton(
@@ -214,18 +241,16 @@ class IssuedBooksTabWidget extends StatelessWidget {
   }
 
   void _showPaymentNotAvailableDialog(BuildContext context) {
-    showDialog(
+    DialogHelper.showCustomDialog(
       context: context,
-      builder: (context) => AlertDialog(
-        title: Text('Payment Feature'),
-        content: Text('Payment processing feature is currently under development.'),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: Text('OK'),
-          ),
-        ],
-      ),
+      title: 'Payment Under Development',
+      subtitle:
+          'The Payment processing feature is currently under development.',
+      icon: Icons.construction,
+      iconColor: AppColors.parentBgColor,
+      buttonText: 'OK',
+      showInfoBox: true,
+      infoText: 'Please try again later or contact support for assistance.',
     );
   }
 

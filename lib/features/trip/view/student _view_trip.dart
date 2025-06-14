@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:office_book_app/utils/extension/sized_box_extension.dart';
-import 'package:office_book_app/utils/themes/app_text_style.dart';
-import 'package:office_book_app/utils/widgets/dropdown/title_dropdown_widget.dart';
 import '../../../utils/constants/app_colors.dart';
 import '../../../utils/constants/app_images.dart';
+import '../../../utils/themes/app_text_style.dart';
 import '../../../utils/widgets/backgourn_image_widget.dart';
 import '../../../utils/widgets/custom_drawer_widget.dart';
+import '../../../utils/widgets/dropdown/title_dropdown_widget.dart';
 import '../../../utils/widgets/footer_widget.dart';
 class StudentViewTrip extends StatelessWidget {
   const StudentViewTrip({super.key});
@@ -70,7 +70,7 @@ class StudentViewTrip extends StatelessWidget {
         child: Column(
           children: [
             _buildTitle(),
-            Divider(
+            const Divider(
               color: AppColors.divideColor,
               thickness: 1.5,
             ),
@@ -117,7 +117,7 @@ class StudentViewTrip extends StatelessWidget {
   }
 
   Widget _buildRouteDropdown() {
-    return TitleDropdownWidget(
+    return const TitleDropdownWidget(
       isOptional: false,
       isSearchable: false,
       items: ["Rout 40 -snagamner to Paregon"],

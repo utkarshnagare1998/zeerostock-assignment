@@ -5,7 +5,7 @@ import 'package:office_book_app/features/bottom_nav_bar/bottom_nav_bar_controlle
 
 import '../constants/app_colors.dart';
 import '../constants/local_storage_key_strings.dart';
-import '../navigation/route_manager.dart';
+import '../navigation/app_routes.dart';
 import '../themes/app_text_style.dart';
 
 class CustomDrawer extends StatelessWidget {
@@ -50,7 +50,7 @@ class CustomDrawer extends StatelessWidget {
                         permissionCode: 'AT',
                         title: "Scanner",
                         onTap: () {
-                          _navigateAndPop(context, AppRouter.scannerScreen);
+                          _navigateAndPop(context, AppRoutes.scannerScreen);
                         },
                       ),
 
@@ -58,7 +58,7 @@ class CustomDrawer extends StatelessWidget {
                     _drawerItem(
                       title: "Profile",
                       onTap: () {
-                        _navigateAndPop(context, AppRouter.profileScreen);
+                        _navigateAndPop(context, AppRoutes.profileScreen);
                       },
                     ),
 
@@ -66,10 +66,10 @@ class CustomDrawer extends StatelessWidget {
                     if (_hasModule(logic, 'My HRMS'))
                       DrawerPermissionItem(
                         permissionCode: 'LM',
-                        requiredActions: ['Apply Leave'],
+                        requiredActions: const ['Apply Leave'],
                         title: "Leave Application",
                         onTap: () {
-                          _navigateAndPop(context, AppRouter.leaveRequest);
+                          _navigateAndPop(context, AppRoutes.leaveRequest);
                         },
                       ),
 
@@ -80,7 +80,7 @@ class CustomDrawer extends StatelessWidget {
                         title: "Regularization",
                         onTap: () {
                           _navigateAndPop(
-                              context, AppRouter.regularizationRequestScreen);
+                              context, AppRoutes.regularizationRequestScreen);
                         },
                       ),
 
@@ -90,16 +90,16 @@ class CustomDrawer extends StatelessWidget {
                       _drawerItem(
                         title: "Visitor",
                         onTap: () {
-                          _navigateAndPop(context, AppRouter.visitorAddScreen);
+                          _navigateAndPop(context, AppRoutes.visitorAddScreen);
                         },
                       ),
                        if (_hasModule(logic, 'My HRMS'))
                       DrawerPermissionItem(
                         permissionCode: 'LM',
-                        requiredActions: ['Apply Leave'],
+                        requiredActions: const ['Apply Leave'],
                         title: "Gatepass Request",
                         onTap: () {
-                          _navigateAndPop(context, AppRouter.gatepassRequestScreen);
+                          _navigateAndPop(context, AppRoutes.gatepassRequestScreen);
                         },
                       ),
 
@@ -111,7 +111,7 @@ class CustomDrawer extends StatelessWidget {
                     //     requiredActions: ['Request Certificate'],
                     //     title: "Certificate Request",
                     //     onTap: () {
-                    //       _navigateAndPop(context, AppRouter.certificateRequestScreen);
+                    //       _navigateAndPop(context, AppRoutes.certificateRequestScreen);
                     //     },
                     //   ),
 
@@ -122,7 +122,7 @@ class CustomDrawer extends StatelessWidget {
                     //     requiredActions: ['Add Payment'],
                     //     title: "Fee Payment",
                     //     onTap: () {
-                    //       _navigateAndPop(context, AppRouter.feePaymentScreen);
+                    //       _navigateAndPop(context, AppRoutes.feePaymentScreen);
                     //     },
                     //   ),
 
@@ -133,7 +133,7 @@ class CustomDrawer extends StatelessWidget {
                     //     requiredActions: ['Create', 'Read'],
                     //     title: "Task Management",
                     //     onTap: () {
-                    //       _navigateAndPop(context, AppRouter.taskManagementScreen);
+                    //       _navigateAndPop(context, AppRoutes.taskManagementScreen);
                     //     },
                     //   ),
 
@@ -144,7 +144,7 @@ class CustomDrawer extends StatelessWidget {
                     //     requiredActions: ['Read'],
                     //     title: "Reports",
                     //     onTap: () {
-                    //       _navigateAndPop(context, AppRouter.reportsScreen);
+                    //       _navigateAndPop(context, AppRoutes.reportsScreen);
                     //     },
                     //   ),
 
@@ -155,7 +155,7 @@ class CustomDrawer extends StatelessWidget {
                     //     requiredActions: ['Read'],
                     //     title: "ID Card Generator",
                     //     onTap: () {
-                    //       _navigateAndPop(context, AppRouter.idCardGeneratorScreen);
+                    //       _navigateAndPop(context, AppRoutes.idCardGeneratorScreen);
                     //     },
                     //   ),
 
@@ -166,7 +166,7 @@ class CustomDrawer extends StatelessWidget {
                     //     requiredActions: ['Read'],
                     //     title: "Leads Management",
                     //     onTap: () {
-                    //       _navigateAndPop(context, AppRouter.leadsScreen);
+                    //       _navigateAndPop(context, AppRoutes.leadsScreen);
                     //     },
                     //   ),
 
@@ -181,7 +181,7 @@ class CustomDrawer extends StatelessWidget {
                     //       requiredActions: ['Read'],
                     //       title: "Organization Profile",
                     //       onTap: () {
-                    //         _navigateAndPop(context, AppRouter.organizationProfileScreen);
+                    //         _navigateAndPop(context, AppRoutes.organizationProfileScreen);
                     //       },
                     //     ),
                         
@@ -191,7 +191,7 @@ class CustomDrawer extends StatelessWidget {
                     //       requiredActions: ['Read'],
                     //       title: "Department Management",
                     //       onTap: () {
-                    //         _navigateAndPop(context, AppRouter.departmentScreen);
+                    //         _navigateAndPop(context, AppRoutes.departmentScreen);
                     //       },
                     //     ),
                         
@@ -201,7 +201,7 @@ class CustomDrawer extends StatelessWidget {
                     //       requiredActions: ['Read'],
                     //       title: "Holiday Management",
                     //       onTap: () {
-                    //         _navigateAndPop(context, AppRouter.holidayScreen);
+                    //         _navigateAndPop(context, AppRoutes.holidayScreen);
                     //       },
                     //     ),
                     //   ],
@@ -218,7 +218,7 @@ class CustomDrawer extends StatelessWidget {
                     //       requiredActions: ['Read'],
                     //       title: "Academic Session",
                     //       onTap: () {
-                    //         _navigateAndPop(context, AppRouter.academicSessionScreen);
+                    //         _navigateAndPop(context, AppRoutes.academicSessionScreen);
                     //       },
                     //     ),
                         
@@ -228,7 +228,7 @@ class CustomDrawer extends StatelessWidget {
                     //       requiredActions: ['Read'],
                     //       title: "Class Management",
                     //       onTap: () {
-                    //         _navigateAndPop(context, AppRouter.classScreen);
+                    //         _navigateAndPop(context, AppRoutes.classScreen);
                     //       },
                     //     ),
                         
@@ -238,7 +238,7 @@ class CustomDrawer extends StatelessWidget {
                     //       requiredActions: ['Read'],
                     //       title: "Course Management",
                     //       onTap: () {
-                    //         _navigateAndPop(context, AppRouter.courseScreen);
+                    //         _navigateAndPop(context, AppRoutes.courseScreen);
                     //       },
                     //     ),
                         
@@ -248,7 +248,7 @@ class CustomDrawer extends StatelessWidget {
                     //       requiredActions: ['Read'],
                     //       title: "Subject Management",
                     //       onTap: () {
-                    //         _navigateAndPop(context, AppRouter.subjectScreen);
+                    //         _navigateAndPop(context, AppRoutes.subjectScreen);
                     //       },
                     //     ),
                     //   ],
@@ -265,7 +265,7 @@ class CustomDrawer extends StatelessWidget {
                     //       requiredActions: ['Read'],
                     //       title: "Users",
                     //       onTap: () {
-                    //         _navigateAndPop(context, AppRouter.userManagementScreen);
+                    //         _navigateAndPop(context, AppRoutes.userManagementScreen);
                     //       },
                     //     ),
                         
@@ -275,7 +275,7 @@ class CustomDrawer extends StatelessWidget {
                     //       requiredActions: ['Read'],
                     //       title: "Roles & Permissions",
                     //       onTap: () {
-                    //         _navigateAndPop(context, AppRouter.roleManagementScreen);
+                    //         _navigateAndPop(context, AppRoutes.roleManagementScreen);
                     //       },
                     //     ),
                     //   ],
@@ -286,7 +286,7 @@ class CustomDrawer extends StatelessWidget {
                     //   _drawerItem(
                     //     title: "Settings",
                     //     onTap: () {
-                    //       _navigateAndPop(context, AppRouter.settingsScreen);
+                    //       _navigateAndPop(context, AppRoutes.settingsScreen);
                     //     },
                     //   ),
                   ],
@@ -329,10 +329,10 @@ class CustomDrawer extends StatelessWidget {
   }
 
   // Helper method to check if user has configuration permissions
-  bool _hasConfigurationPermission(BottomNavBarController controller) {
-    return controller.hasSpecificPermission('OCS') || // Configuration Settings
-           controller.hasSpecificPermission('MO');   // Manage Organization
-  }
+  // bool _hasConfigurationPermission(BottomNavBarController controller) {
+  //   return controller.hasSpecificPermission('OCS') || // Configuration Settings
+  //          controller.hasSpecificPermission('MO');   // Manage Organization
+  // }
 
   // Helper method to navigate and pop the drawer
   void _navigateAndPop(BuildContext context, String route) {

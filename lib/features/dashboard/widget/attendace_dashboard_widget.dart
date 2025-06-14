@@ -1,18 +1,18 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:office_book_app/utils/date_conversion.dart';
 import 'package:office_book_app/utils/extension/sized_box_extension.dart';
 
 import '../../../utils/constants/app_colors.dart';
 import '../../../utils/constants/app_strings.dart';
 import '../../../utils/constants/button_strings.dart';
+import '../../../utils/date_conversion.dart';
 import '../../../utils/themes/app_text_style.dart';
 import '../../../utils/widgets/buttons/primary_elevated_button.dart';
 import '../controller/dashboard_controller.dart';
 import '../controller/calendar_controller.dart';
-import '../../../features/bottom_nav_bar/bottom_nav_bar_controller.dart'; // Add this import
+import '../../../features/bottom_nav_bar/bottom_nav_bar_controller.dart';
 import 'custom_time_tracker_widget.dart';
-import 'dark_theme_week_calendar_widget.dart';
+import 'dark_theme_week_calendar_widget.dart'; // Add this import
 
 class AttendaceDashboardWidget extends StatelessWidget {
   const AttendaceDashboardWidget({super.key});
@@ -50,7 +50,7 @@ class AttendaceDashboardWidget extends StatelessWidget {
         30.height,
         SingleChildScrollView(
           scrollDirection: Axis.horizontal,
-          physics: BouncingScrollPhysics(),
+          physics: const BouncingScrollPhysics(),
           child: GetBuilder<CalendarController>(
               id: calendarController.calendarWidgetKey,
               builder: (controller) {
@@ -152,7 +152,7 @@ class AttendaceDashboardWidget extends StatelessWidget {
                     )
                   else if (!controller.isPunchIn)
                     // Show disabled button if no permission
-                    PrimaryElevatedButton(
+                    const PrimaryElevatedButton(
                       buttonColor: AppColors.textGreyColor,
                       label: ButtonStrings.punchInText,
                       onPressed: null, // Disabled
@@ -176,7 +176,7 @@ class AttendaceDashboardWidget extends StatelessWidget {
                     )
                   else if (controller.isPunchIn && !controller.isOnBreak)
                     // Show disabled Break button if no permission
-                    PrimaryElevatedButton(
+                    const PrimaryElevatedButton(
                       buttonColor: AppColors.textGreyColor,
                       label: "Break",
                       onPressed: null, // Disabled
@@ -200,7 +200,7 @@ class AttendaceDashboardWidget extends StatelessWidget {
                     )
                   else if (controller.isPunchIn && controller.isOnBreak)
                     // Show disabled Resume button if no permission
-                    PrimaryElevatedButton(
+                    const PrimaryElevatedButton(
                       buttonColor: AppColors.textGreyColor,
                       label: "Resume",
                       onPressed: null, // Disabled
@@ -227,7 +227,7 @@ class AttendaceDashboardWidget extends StatelessWidget {
                     )
                   else if (controller.isPunchIn)
                     // Show disabled button if no permission
-                    PrimaryElevatedButton(
+                    const PrimaryElevatedButton(
                       label: ButtonStrings.punchOutText,
                       onPressed: null, // Disabled
                       buttonColor: AppColors.textGreyColor,

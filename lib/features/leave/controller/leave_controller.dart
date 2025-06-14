@@ -5,18 +5,18 @@ import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:intl/intl.dart';
 import 'package:go_router/go_router.dart';
-import 'package:office_book_app/utils/widgets/loader/show_loading_dialog.dart';
 
 import '../../../utils/constants/local_storage_key_strings.dart';
 import '../../../utils/logger_service.dart';
-import '../../../utils/navigation/route_manager.dart';
+import '../../../utils/navigation/app_routes.dart';
 import '../../../utils/networks/toast_services/toast_services.dart';
+import '../../../utils/widgets/loader/show_loading_dialog.dart';
+import '../../bottom_nav_bar/bottom_nav_bar_controller.dart';
 import '../model/get_count_response_model.dart';
 import '../model/get_manager_response_model.dart';
 import '../model/leave_request_response_model.dart';
 import '../repo/leave_repo.dart';
 
-import '../model/leave_master_model.dart';
 
 class LeaveController extends GetxController {
   final LeaveRepo _leaveRepo = LeaveRepo();
@@ -44,7 +44,6 @@ class LeaveController extends GetxController {
     reasonController.addListener(
       () {
         reason = reasonController.text.trim();
-        applyButton();
       },
     );
     super.onInit();
@@ -54,21 +53,19 @@ class LeaveController extends GetxController {
     });
   }
 
-  void applyButton() {
-    bool isEnable = leaveTypes.isNotEmpty &&
-        reason.isNotEmpty &&
-        startDate != null &&
-        endDate != null &&
-        selectedManagers.isNotEmpty;
-    enableApplyButton = isEnable;
-    update([leaveDataWidgetKey, leaveRequestWidgetKey]);
-  }
+  // void applyButton() {
+  //   bool isEnable = leaveTypes.isNotEmpty &&
+  //       reason.isNotEmpty &&
+  //       startDate != null &&
+  //       endDate != null ;
+  //   enableApplyButton = isEnable;
+  //   update([leaveDataWidgetKey, leaveRequestWidgetKey]);
+  // }
 
   Future<void> refreshData() async {
     getAllLeaveRequest();
     getAllManagerResponse();
     getAllLeaveCount();
-    applyButton();
 
     super.onInit();
     Timer(const Duration(seconds: 1), () {
@@ -239,7 +236,6 @@ class LeaveController extends GetxController {
   void setReason(String value) {
     reason = value;
     validateReason();
-    applyButton();
     update(['reason']);
   }
 
@@ -351,6 +347,23 @@ class LeaveController extends GetxController {
     return leaveTypeValid && reasonValid && startDateValid && endDateValid;
   }
 
+  bool get hasSelfLeaveApproverPermission {
+    final BottomNavBarController bottomNavController =
+        Get.find<BottomNavBarController>();
+    return bottomNavController.hasPermissionAction('MP', 'self_leave_approver');
+  }
+
+  // Updated method to get manager name based on permission
+  String? get getManagerName {
+    if (hasSelfLeaveApproverPermission) {
+      // If user has self_leave_approver permission, show their own name
+      return GetStorage().read(LocalStorageKeyStrings.userName);
+    } else {
+      // If no self approval permission, show assigned manager
+      return GetStorage().read(LocalStorageKeyStrings.searchManagerName);
+    }
+  }
+
   void submitApplication() {
     if (validateAll()) {
       leaveCreate();
@@ -363,10 +376,15 @@ class LeaveController extends GetxController {
   }
 
   void leaveCreate() async {
-    String? searchManagerId =
-        GetStorage().read(LocalStorageKeyStrings.searchManagerId);
-    if (searchManagerId == null || searchManagerId.isEmpty) {
-      LocalStorageKeyStrings.appNavKey.currentContext?.pop();
+    if (hasSelfLeaveApproverPermission) {
+      // If user has self_leave_approver permission, use logged in user ID
+      searchManagerId = GetStorage().read(LocalStorageKeyStrings.loggedInUserId);
+    } else {
+      // Use assigned manager ID
+      searchManagerId = GetStorage().read(LocalStorageKeyStrings.searchManagerId);
+    }
+    if (searchManagerId == null || searchManagerId!.isEmpty) {
+      // LocalStorageKeyStrings.appNavKey.currentContext?.pop();
       ToastServices.error(
           "Error", "No Approver Found, Please contact your Administrator.");
       return;
@@ -378,7 +396,9 @@ class LeaveController extends GetxController {
         "date_from": DateFormat('yyyy-MM-dd').format(startDate!).toString(),
         "date_to": DateFormat('yyyy-MM-dd').format(endDate!).toString(),
         "leave_reason": reason.toString(),
-        "search_approver_array": searchManagerId.toString(),
+        "search_approver_array": [
+          searchManagerId.toString()
+          ],
         "client_id":
             GetStorage().read(LocalStorageKeyStrings.clientId).toString(),
       };
@@ -386,7 +406,7 @@ class LeaveController extends GetxController {
       final response = await _leaveRepo.applyLeave(data: data);
       if (response['success'] == true) {
         ToastServices.success("Success", response['message'].toString());
-        LocalStorageKeyStrings.appNavKey.currentContext?.go(AppRouter.leave);
+        LocalStorageKeyStrings.appNavKey.currentContext?.go(AppRoutes.leave);
 
         getAllLeaveRequest();
         clearFormData();

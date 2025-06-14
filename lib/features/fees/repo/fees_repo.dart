@@ -1,6 +1,7 @@
 import 'dart:developer';
 
 import '../../../utils/dependency_locator.dart';
+import '../../../utils/logger_service.dart';
 import '../../../utils/networks/end_point.dart';
 import '../../../utils/networks/network_service.dart';
 import '../../certificates/model/payment_provider_model.dart';
@@ -82,7 +83,7 @@ Future<AcademicSessionData?> getAcademicSessions({
   int limit = 10,
 }) async {
   try {
-    print("appi calling");
+    LoggerService.log("appi calling");
     final response = await _service.getRequest(
       EndPoint.academicSectionUrl,
       queryParameters: {
@@ -100,7 +101,7 @@ Future<AcademicSessionData?> getAcademicSessions({
   }
 }
 
-  Future<PaymentProviderGatewayResponse?> GetPaymentProviderGateway(
+  Future<PaymentProviderGatewayResponse?> getPaymentProviderGateway(
       ) async {
     try {
       PaymentProviderGatewayResponse? providerGatewayResponse;

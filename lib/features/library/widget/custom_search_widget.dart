@@ -26,7 +26,7 @@ class SearchBoxWidget extends StatelessWidget {
                 color: AppColors.white,
                 fontSize: 14,
               ),
-              prefixIcon: Icon( 
+              prefixIcon: const Icon( 
                 Icons.search,
                 color: AppColors.parentBgColor,
                 size: 22,

@@ -3,7 +3,7 @@ import 'package:get/get.dart';
 import '../../../utils/constants/app_colors.dart';
 import '../../../utils/constants/app_images.dart';
 import '../../../utils/constants/local_storage_key_strings.dart';
-import '../../../utils/navigation/route_manager.dart';
+import '../../../utils/navigation/app_routes.dart';
 import '../../../utils/themes/app_text_style.dart';
 import '../../../utils/widgets/backgourn_image_widget.dart';
 import '../controller/fees_details_controller.dart';
@@ -16,10 +16,10 @@ class FeeComponentsWidget extends StatefulWidget {
   final String? templateName;
 
   const FeeComponentsWidget({
-    Key? key,
+    super.key,
     required this.templateId,
     this.templateName,
-  }) : super(key: key);
+  });
 
   @override
   State<FeeComponentsWidget> createState() => _FeeComponentsWidgetState();
@@ -188,7 +188,7 @@ class _FeeComponentsWidgetState extends State<FeeComponentsWidget> {
 
   void _navigateToComponentsScreen(BuildContext context, Data template) {
     LocalStorageKeyStrings.appNavKey.currentContext?.push(
-      AppRouter.feesComponentsScreen,
+      AppRoutes.feesComponentsScreen,
       extra: {
         'templateId': template.id ?? "",
         'templateName': template.name ?? "Unknown Template",

@@ -5,15 +5,15 @@ import 'package:flutter_svg/svg.dart';
 import 'package:camera/camera.dart';
 import 'package:get/get.dart';
 import 'package:office_book_app/utils/extension/sized_box_extension.dart';
-import 'package:office_book_app/utils/themes/app_text_style.dart';
-import 'package:office_book_app/utils/widgets/buttons/primary_elevated_button.dart';
-import 'package:office_book_app/utils/widgets/hc_normal_appbar_widget.dart';
 
 import '../../../utils/constants/app_colors.dart';
 import '../../../utils/constants/app_images.dart';
 import '../../../utils/constants/app_strings.dart';
+import '../../../utils/themes/app_text_style.dart';
 import '../../../utils/widgets/backgourn_image_widget.dart';
+import '../../../utils/widgets/buttons/primary_elevated_button.dart';
 import '../../../utils/widgets/custom_text_fieldform_widget/custom_text_fieldform_widget.dart';
+import '../../../utils/widgets/hc_normal_appbar_widget.dart';
 import '../controller/scanner_controller.dart';
 
 class ScannerScreen extends StatefulWidget {
@@ -106,8 +106,8 @@ class _ScannerScreenState extends State<ScannerScreen>
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
                             30.height,
-                                                        _inOutButtons(),
-30.height,
+                            _inOutButtons(),
+                            30.height,
                             _buildStatusText(),
                             40.height,
                             _buildCameraPreview(),
@@ -148,46 +148,48 @@ class _ScannerScreenState extends State<ScannerScreen>
       },
     );
   }
-   
-Widget _inOutButtons() {
-  return Row(
-    children: [
-      Expanded(
-        child: Obx(() {
-          return PrimaryElevatedButton(
-            buttonColor: mode.value == 'in_time' ? AppColors.bottomBarBackColor : AppColors.parentBgColor.withOpacity(0.2), // Active button color
-            label: "In",
-            onPressed: mode.value == 'in_time'
-                ? () {
-                  }
-                : () {
-                    mode.value = 'in_time';
-                    action.value = 'punch_in';
-                  },
-          );
-        }),
-      ),
-      10.width,
-      Expanded(
-        child: Obx(() {
-          return PrimaryElevatedButton(
-            buttonColor: mode.value == 'out_time' ? AppColors.bottomBarBackColor : AppColors.parentBgColor.withOpacity(0.3), // Active button color
-            label: "Out",
-            onPressed: mode.value == 'out_time'
-                ? () {
-                  }
-                : () {
-                    mode.value = 'out_time'; 
-                    action.value = 'punch_out';
-                  },
-          );
-        }),
-      ),
-    ],
-  );
-}
 
-
+  Widget _inOutButtons() {
+    return Row(
+      children: [
+        Expanded(
+          child: Obx(() {
+            return PrimaryElevatedButton(
+              buttonColor: mode.value == 'in_time'
+                  ? AppColors.bottomBarBackColor
+                  : AppColors.parentBgColor
+                      .withOpacity(0.2), // Active button color
+              label: "In",
+              onPressed: mode.value == 'in_time'
+                  ? () {}
+                  : () {
+                      mode.value = 'in_time';
+                      action.value = 'punch_in';
+                    },
+            );
+          }),
+        ),
+        10.width,
+        Expanded(
+          child: Obx(() {
+            return PrimaryElevatedButton(
+              buttonColor: mode.value == 'out_time'
+                  ? AppColors.bottomBarBackColor
+                  : AppColors.parentBgColor
+                      .withOpacity(0.3), // Active button color
+              label: "Out",
+              onPressed: mode.value == 'out_time'
+                  ? () {}
+                  : () {
+                      mode.value = 'out_time';
+                      action.value = 'punch_out';
+                    },
+            );
+          }),
+        ),
+      ],
+    );
+  }
 
   // Camera preview or captured image
   Widget _buildCameraPreview() {
@@ -234,34 +236,34 @@ Widget _inOutButtons() {
   }
 
   // Capture button
-Widget _buildCaptureButton() {
-  return GetBuilder<ScannerController>(
-    id: ScannerController.captureButtonId,
-    builder: (controller) {
-      return Column(
-        children: [
-          InkWell(
-            onTap: controller.isCapturing
-                ? null
-                : () async {
-                    await controller.takePicture(mode.value, action.value);
-                  },
-            child: SvgPicture.asset(
-              AppImages.fingerPrint,
-              color: AppColors.white,
+  Widget _buildCaptureButton() {
+    return GetBuilder<ScannerController>(
+      id: ScannerController.captureButtonId,
+      builder: (controller) {
+        return Column(
+          children: [
+            InkWell(
+              onTap: controller.isCapturing
+                  ? null
+                  : () async {
+                      await controller.takePicture(mode.value, action.value);
+                    },
+              child: SvgPicture.asset(
+                AppImages.fingerPrint,
+                color: AppColors.white,
+              ),
             ),
-          ),
-          if (controller.isCapturing) ...[
-            10.height,
-            const CircularProgressIndicator(
-              color: Colors.white,
-            ),
+            if (controller.isCapturing) ...[
+              10.height,
+              const CircularProgressIndicator(
+                color: Colors.white,
+              ),
+            ],
           ],
-        ],
-      );
-    },
-  );
-}
+        );
+      },
+    );
+  }
 
   // RFID text field
   Widget _buildRfidTextField() {
@@ -270,12 +272,12 @@ Widget _buildCaptureButton() {
       builder: (controller) {
         return GestureDetector(
           onTap: controller.requestTextFieldFocus,
-          child: CustomTextField(
+          child: const CustomTextField(
             hintText: "RFID Details",
             // focusNode: controller.textFieldFocus,
           ),
         );
       },
     );
-  }}
-
+  }
+}

@@ -1,14 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
-import 'package:office_book_app/utils/constants/app_strings.dart';
-import 'package:office_book_app/utils/constants/button_strings.dart';
-import 'package:office_book_app/utils/extension/sized_box_extension.dart';
 import 'package:go_router/go_router.dart';
+import 'package:office_book_app/utils/extension/sized_box_extension.dart';
 
 import '../../../utils/constants/app_colors.dart';
 import '../../../utils/constants/app_images.dart';
+import '../../../utils/constants/app_strings.dart';
+import '../../../utils/constants/button_strings.dart';
 import '../../../utils/constants/local_storage_key_strings.dart';
-import '../../../utils/navigation/route_manager.dart';
+import '../../../utils/navigation/app_routes.dart';
 import '../../../utils/themes/app_text_style.dart';
 import '../../../utils/widgets/backgourn_image_widget.dart';
 import '../../../utils/widgets/buttons/primary_elevated_button.dart';
@@ -56,7 +56,7 @@ class FirstScreen extends StatelessWidget {
                       buttonColor: AppColors.parentBgColor,
                       onPressed: () {
                         LocalStorageKeyStrings.appNavKey.currentContext
-                            ?.go(AppRouter.login);
+                            ?.go(AppRoutes.login);
                       },
                     ),
                   ],

@@ -1,11 +1,11 @@
 import 'dart:developer' as dev;
 import 'package:go_router/go_router.dart';
 import 'package:get_storage/get_storage.dart';
+import '../../navigation/app_routes.dart';
 import '../../networks/end_point.dart';
 import '../../networks/network_service.dart';
 import '../../networks/toast_services/toast_services.dart';
 import '../../constants/local_storage_key_strings.dart';
-import '../../navigation/route_manager.dart';
 import 'deep_link_processor.dart';
 
 class CertificatePaymentDeepLinkProcessor implements DeepLinkProcessor {
@@ -94,7 +94,8 @@ class CertificatePaymentDeepLinkProcessor implements DeepLinkProcessor {
         final context = LocalStorageKeyStrings.appNavKey.currentContext;
         if (context != null) {
           dev.log("Navigating to certificates screen");
-          context.go(AppRouter.certificateScreen);
+          // ignore: use_build_context_synchronously
+          context.go(AppRoutes.certificateScreen);
         }
       });
     }

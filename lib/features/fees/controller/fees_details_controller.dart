@@ -1,9 +1,10 @@
 import 'dart:developer';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
-import 'package:office_book_app/features/fees/model/admission_seation_model.dart';
 import '../../../utils/constants/local_storage_key_strings.dart';
+import '../../../utils/logger_service.dart';
 import '../../../utils/networks/toast_services/toast_services.dart';
+import '../model/admission_seation_model.dart';
 import '../model/fees_details_model.dart';
 import '../model/fees_details_reponse_components_model.dart';
 import '../repo/fees_repo.dart';
@@ -172,7 +173,7 @@ class FeesDetailsController extends GetxController {
       return _feesDetailsModelResponse;
     } catch (e) {
       ToastServices.error("Error", "Something went wrong. Please try again later!");
-      throw e;
+      rethrow;
     }
   }
 
@@ -285,9 +286,9 @@ class FeesDetailsController extends GetxController {
 
       // Process fee templates data if needed
       if (_feesDetailsModelResponseComponents != null) {
-        print("Loaded fee templates successfully");
+        LoggerService.log("Loaded fee templates successfully");
       } else {
-        print("No fee templates found or response is null");
+        LoggerService.log("No fee templates found or response is null");
       }
 
       isLoading = false;
@@ -297,7 +298,7 @@ class FeesDetailsController extends GetxController {
       isLoading = false;
       update([feesDetailsComponentsId]);
       ToastServices.error("Error", "Something went wrong while loading fee templates. Please try again later!");
-      print("Error loading fee templates: $e");
+      LoggerService.log("Error loading fee templates: $e");
       throw e;
     }
   }

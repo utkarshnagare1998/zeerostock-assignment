@@ -1,4 +1,5 @@
 class ValidatorErrorMsg {
+      const ValidatorErrorMsg._();
   static const String emailRequired = "Email is required.";
   static const String invalidEmail = "Please Enter valid email.";
   static const String phoneNumberRequired = "Phone number is required";

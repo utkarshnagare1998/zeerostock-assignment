@@ -306,7 +306,7 @@ class GatepassCardWidget extends StatelessWidget {
                           ),
                           child: Column(
                             children: [
-                              Icon(
+                              const Icon(
                                 Icons.warning_amber_rounded,
                                 color: Colors.red,
                                 size: 24,
@@ -353,7 +353,7 @@ class GatepassCardWidget extends StatelessWidget {
                       ),
                       child: Row(
                         children: [
-                          Icon(
+                          const Icon(
                             Icons.warning_rounded,
                             color: Colors.red,
                             size: 20,

@@ -115,7 +115,7 @@ class FeesPaymentHistoryScreen extends StatelessWidget {
         }
 
         if (controller.payments.isEmpty) {
-          return Center(
+          return const Center(
             child: DataNotFoundButtonWidget(
               title: "No payment records found",
               buttonActive: false,

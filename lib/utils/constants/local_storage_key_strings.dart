@@ -2,6 +2,8 @@
 import 'package:flutter/widgets.dart';
 
 class LocalStorageKeyStrings {
+      const LocalStorageKeyStrings._();
+
     /// Key used to store and retrieve the user's login status in local storage.
   static const isLogin = 'isLogin';
   static const accessToken = 'accessToken';

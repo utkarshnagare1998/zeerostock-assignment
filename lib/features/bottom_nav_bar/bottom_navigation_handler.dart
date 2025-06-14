@@ -1,3 +1,5 @@
+// ignore_for_file: use_build_context_synchronously, deprecated_member_use
+
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:flutter/services.dart';
@@ -150,7 +152,7 @@ mixin BackNavigationHandler {
 
 /// Base screen widget that handles back navigation with PopScope
 abstract class BaseScreen extends StatelessWidget with BackNavigationHandler {
-  const BaseScreen({Key? key}) : super(key: key);
+  const BaseScreen({super.key});
 
   /// Override this method to provide the screen content
   Widget buildScreenContent(BuildContext context);

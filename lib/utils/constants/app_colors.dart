@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 class AppColors {
+  const AppColors._();
   static const Color bgColor = Color(0xFFEFF1F3);
   static const Color transparent = Colors.transparent;
   static const Color black = Color(0XFF000000);
