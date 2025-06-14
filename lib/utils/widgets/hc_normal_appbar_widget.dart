@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:office_book_app/utils/extension/sized_box_extension.dart';
 
@@ -10,13 +11,14 @@ import 'package:go_router/go_router.dart';
 // ignore: must_be_immutable
 class HcNormalAppbarWidget extends StatelessWidget {
   String title;
-  HcNormalAppbarWidget({super.key, required this.title});
+  Color? textColor; 
+  HcNormalAppbarWidget({super.key, required this.title,this.textColor});
 
   @override
   Widget build(BuildContext context) {
     return Column(
       children: [
-        30.height,
+        if (!kIsWeb) 30.height,
         Row(
           mainAxisAlignment: MainAxisAlignment.start,
           children: [
@@ -27,12 +29,11 @@ class HcNormalAppbarWidget extends StatelessWidget {
                   LocalStorageKeyStrings.appNavKey.currentContext?.pop();
                 } else {
                   LoggerService.log("handle is not working");
-                  // Handle case where pop is not possible
                 }
               },
-              child: const Icon(
+              child:  Icon(
                 Icons.arrow_back_ios,
-                color: AppColors.black,
+                color:textColor?? AppColors.black,
                 // size: 20,
               ),
             ),
@@ -40,7 +41,7 @@ class HcNormalAppbarWidget extends StatelessWidget {
             Text(
               title,
               style: AppTextStyle.largeHeader.copyWith(
-                  color: AppColors.black,
+                  color: textColor?? AppColors.black,
                   fontSize: 20,
                   fontWeight: FontWeight.bold),
             ),

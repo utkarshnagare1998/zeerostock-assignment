@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:office_book_app/utils/extension/sized_box_extension.dart';
@@ -46,7 +47,7 @@ class BackgroundProfileWidget extends StatelessWidget {
         ),
         Column(
           children: [
-            30.height,
+          if (!kIsWeb) 30.height,
             headerWidget ?? const SizedBox.shrink(),
             Expanded(
               child: Container(
