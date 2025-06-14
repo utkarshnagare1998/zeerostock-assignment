@@ -4,8 +4,6 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:go_router/go_router.dart';
-import 'package:office_book_app/features/bottom_nav_bar/model/app_version_model_response.dart';
-import 'package:office_book_app/features/bottom_nav_bar/model/get_user_permission_response.dart';
 import 'package:office_book_app/utils/extension/sized_box_extension.dart';
 import 'package:office_book_app/utils/mic/office_book_webluncher.dart';
 import 'package:office_book_app/utils/networks/end_point.dart';
@@ -16,7 +14,9 @@ import '../../utils/constants/app_images.dart';
 import '../../utils/constants/local_storage_key_strings.dart';
 import '../../utils/navigation/route_manager.dart';
 import '../../utils/networks/toast_services/toast_services.dart';
+import 'model/app_version_model_response.dart';
 import 'model/get_user_model_repsponse.dart';
+import 'model/get_user_permission_response.dart';
 import 'repo/bottom_bar_repo.dart';
 
 class BottomNavBarController extends GetxController {

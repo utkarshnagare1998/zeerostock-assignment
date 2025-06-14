@@ -3,6 +3,7 @@ import 'package:get/get.dart';
 import 'package:office_book_app/utils/extension/sized_box_extension.dart';
 
 import '../../../utils/constants/app_colors.dart';
+import '../../../utils/mic/dailog_box_helper.dart';
 import '../../../utils/themes/app_text_style.dart';
 import '../../../utils/widgets/buttons/primary_elevated_button.dart';
 import '../controller/certificate_controller.dart';
@@ -298,7 +299,7 @@ class BottomsheetWidget extends StatelessWidget {
                           ? () async {
                               // Show development dialog for paid certificates
                               if (controller.selectedCertificate?.isPaid == true) {
-                                _showPaymentUnderDevelopmentDialog(context);
+                                showPaymentUnderDevelopmentDialog(context);
                               } else {
                                 // Process free certificates normally
                                 await controller.submitCertificateRequest();
@@ -318,93 +319,15 @@ class BottomsheetWidget extends StatelessWidget {
   }
 
   // Show dialog for payment under development
-  void _showPaymentUnderDevelopmentDialog(BuildContext context) {
-    showDialog(
+  void showPaymentUnderDevelopmentDialog(BuildContext context) {
+    DialogHelper.showCustomDialog(
       context: context,
-      barrierDismissible: true,
-      builder: (BuildContext context) {
-        return AlertDialog(
-          backgroundColor: AppColors.backgroundColor,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(15),
-          ),
-          title: Row(
-            children: [
-              Icon(
-                Icons.construction,
-                color: Colors.orange,
-                size: 24,
-              ),
-              10.width,
-              Expanded(
-                child: Text(
-                  'Payment Under Development',
-                  style: AppTextStyle.smallNormalText.copyWith(
-                    color: AppColors.white,
-                    fontSize: 18,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-              ),
-            ],
-          ),
-          content: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                'The payment feature for paid certificates is currently under development.',
-                style: AppTextStyle.smallNormalText.copyWith(
-                  color: AppColors.white,
-                  fontSize: 14,
-                ),
-              ),
-              15.height,
-              Container(
-                padding: const EdgeInsets.all(12),
-                decoration: BoxDecoration(
-                  color: Colors.orange.withOpacity(0.1),
-                  borderRadius: BorderRadius.circular(8),
-                  border: Border.all(color: Colors.orange.withOpacity(0.3)),
-                ),
-                child: Row(
-                  children: [
-                    Icon(
-                      Icons.info_outline,
-                      color: Colors.orange,
-                      size: 20,
-                    ),
-                    10.width,
-                    Expanded(
-                      child: Text(
-                        'Please try again later or contact support for assistance.',
-                        style: AppTextStyle.smallNormalText.copyWith(
-                          color: Colors.orange,
-                          fontSize: 12,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-          actions: [
-            TextButton(
-              onPressed: () {
-                Navigator.of(context).pop();
-              },
-              child: Text(
-                'OK',
-                style: AppTextStyle.smallNormalText.copyWith(
-                  color: AppColors.parentBgColor,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-            ),
-          ],
-        );
-      },
+      title: 'Payment Under Development',
+      subtitle: 'The payment feature for paid certificates is currently under development.',
+      icon: Icons.construction,
+      iconColor: AppColors.parentBgColor,
+      buttonText: 'OK',
+      showInfoBox: true,
+      infoText: 'Please try again later or contact support for assistance.',
     );
-  }
-}
+  }}

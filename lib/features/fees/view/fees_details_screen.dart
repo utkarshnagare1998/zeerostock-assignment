@@ -9,6 +9,7 @@ import '../../../utils/constants/app_colors.dart';
 import '../../../utils/constants/app_images.dart';
 import '../../../utils/constants/app_strings.dart';
 import '../../../utils/constants/local_storage_key_strings.dart';
+import '../../../utils/mic/dailog_box_helper.dart';
 import '../../../utils/themes/app_text_style.dart';
 import '../../../utils/widgets/backgourn_image_widget.dart';
 import '../../../utils/widgets/custom_drawer_widget.dart';
@@ -326,7 +327,7 @@ class _FeesDetailsScreenState extends State<FeesDetailsScreen>
 
   // Handle Pay Now button click - Only prints the details
   void _handlePayNowClick(dynamic installment, dynamic template) {
-    print("=== PAY NOW BUTTON CLICKED ===");
+    print("=== PAY NOW BUTTON CLICKED ===");  
     print("Template Name: ${template.templateName}");
     print("Template ID: ${template.id}");
     print("Template ID (alternate): ${template.templeteId}");
@@ -338,16 +339,16 @@ class _FeesDetailsScreenState extends State<FeesDetailsScreen>
     print("Status: ${installment.status}");
     print("==============================");
     
-    // Show a simple snackbar to confirm the action
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(
-          'Pay Now clicked for Installment ${installment.installmentNumber} - Amount: ₹${installment.amount}',
-          style: TextStyle(color: AppColors.white),
-        ),
-        backgroundColor: AppColors.parentBgColor,
-        duration: Duration(seconds: 2),
-      ),
+    DialogHelper.showCustomDialog(
+      context: context,
+      title: 'Payment Under Development',
+      subtitle:
+          'The Payment processing feature is currently under development.',
+      icon: Icons.construction,
+      iconColor: AppColors.parentBgColor,
+      buttonText: 'OK',
+      showInfoBox: true,
+      infoText: 'Please try again later or contact support for assistance.',
     );
   }
 

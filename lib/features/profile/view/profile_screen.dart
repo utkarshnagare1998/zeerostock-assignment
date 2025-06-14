@@ -9,6 +9,7 @@ import 'package:office_book_app/utils/widgets/background_profile_widget.dart';
 import '../../../utils/constants/app_colors.dart';
 import '../../../utils/constants/app_images.dart';
 import '../../../utils/constants/local_storage_key_strings.dart';
+import '../../../utils/networks/toast_services/toast_services.dart';
 import '../../../utils/themes/app_text_style.dart';
 import '../../../utils/widgets/data_not_found/data_not_found_button_widget.dart';
 import '../controller/profile_controller.dart';
@@ -68,10 +69,21 @@ class ProfileScreen extends StatelessWidget {
                         child: SvgPicture.asset(AppImages.cameraIcon),
                       ),
                       15.width,
-                      InkWell(
-                        onTap: () => controller.navigateToEditProfile(
-                            controller.profileUserDataResponse?.id.toString() ??
-                                ""),
+                      GestureDetector(
+                        onTap: () {
+                          final userId = controller.profileUserDataResponse?.id;
+                          print("user id $userId");
+
+                          if (userId != null) {
+                            controller.navigateToEditProfile(userId.toString());
+                          } else {
+                            print(
+                                "Error: userId is null - profile data not loaded");
+                            // Optionally show a toast or loading indicator
+                            ToastServices.error("Error",
+                                "Profile data is loading. Please try again.");
+                          }
+                        },
                         child: Container(
                           padding: const EdgeInsets.all(8),
                           decoration: BoxDecoration(
@@ -130,8 +142,7 @@ class ProfileScreen extends StatelessWidget {
                                     ),
                                   ),
                                   InformationContainerWidget(
-                                    phonenumbervalue:
-                                        profileData.phone ?? '--',
+                                    phonenumbervalue: profileData.phone ?? '--',
                                     datebirthvalue: DateTimeConversion
                                         .formatDateStringProfile(profileData
                                                 .dateOfBirth
@@ -184,41 +195,42 @@ class ProfileScreen extends StatelessWidget {
                                             "--",
                                     empIdvalue: "--",
                                     statusLabel: profileData.status ?? '--',
-                                    name:
+                                    name: profileData.userEmergencyContacts !=
+                                                null &&
+                                            profileData.userEmergencyContacts!
+                                                .isNotEmpty
+                                        ? profileData
+                                                .userEmergencyContacts![0].name
+                                                .toString()
+                                                .toString() ??
+                                            '--'
+                                        : '--',
+                                    relationship:
                                         profileData.userEmergencyContacts !=
                                                     null &&
-                                                profileData.userEmergencyContacts!
-                                                    .isNotEmpty
-                                            ? profileData
-                                                    .userEmergencyContacts![0]
-                                                    .name
-                                                    .toString()
-                                                    .toString() ??
-                                                '--' : '--',
-                                            
-                                       relationship:
-                                        profileData.userEmergencyContacts !=
-                                                    null &&
-                                                profileData.userEmergencyContacts!
+                                                profileData
+                                                    .userEmergencyContacts!
                                                     .isNotEmpty
                                             ? profileData
                                                     .userEmergencyContacts![0]
                                                     .relationship
                                                     .toString()
                                                     .toString() ??
-                                                '--': '--',
-                                     phoneNo:
+                                                '--'
+                                            : '--',
+                                    phoneNo:
                                         profileData.userEmergencyContacts !=
                                                     null &&
-                                                profileData.userEmergencyContacts!
+                                                profileData
+                                                    .userEmergencyContacts!
                                                     .isNotEmpty
                                             ? profileData
                                                     .userEmergencyContacts![0]
                                                     .phoneNumber
                                                     .toString()
                                                     .toString() ??
-                                                '--': '--',
-                                    
+                                                '--'
+                                            : '--',
                                   ),
                                   10.height,
                                 ],
