@@ -2,9 +2,9 @@ import 'dart:async';
 
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
-import 'package:office_book_app/features/task/model/task_details_model.dart';
-import 'package:office_book_app/utils/networks/toast_services/toast_services.dart';
 import '../../../utils/constants/local_storage_key_strings.dart';
+import '../../../utils/networks/toast_services/toast_services.dart';
+import '../model/task_details_model.dart';
 import '../repo/task_repo.dart';
 
 class TaskController extends GetxController {

@@ -1,19 +1,23 @@
+// ignore_for_file: deprecated_member_use
+
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:office_book_app/features/bottom_nav_bar/bottom_navigation_handler.dart';
 import 'package:office_book_app/utils/extension/sized_box_extension.dart';
-import 'package:office_book_app/utils/navigation/route_manager.dart';
-import 'package:office_book_app/utils/networks/toast_services/toast_services.dart';
-import 'package:office_book_app/utils/widgets/data_not_found/data_not_found_button_widget.dart';
 import '../../../utils/constants/app_colors.dart';
 import '../../../utils/constants/app_images.dart';
 import '../../../utils/constants/app_strings.dart';
 import '../../../utils/constants/local_storage_key_strings.dart';
+import '../../../utils/logger_service.dart';
+import '../../../utils/mic/dailog_box_helper.dart';
+import '../../../utils/navigation/app_routes.dart';
+import '../../../utils/networks/toast_services/toast_services.dart';
 import '../../../utils/themes/app_text_style.dart';
 import '../../../utils/widgets/backgourn_image_widget.dart';
 import '../../../utils/widgets/custom_drawer_widget.dart';
+import '../../../utils/widgets/data_not_found/data_not_found_button_widget.dart';
 import '../../../utils/widgets/footer_widget.dart';
 import '../../../utils/widgets/user_header_widget.dart';
+import '../../bottom_nav_bar/bottom_navigation_handler.dart';
 import '../controller/fees_details_controller.dart';
 import '../model/admission_seation_model.dart';
 import 'package:go_router/go_router.dart';
@@ -90,17 +94,17 @@ class _FeesDetailsScreenState extends State<FeesDetailsScreen>
                         ),
                       ),
                       Padding(
-                        padding: EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                         child: Row(
                           mainAxisAlignment: MainAxisAlignment.end,
                           children: [
                             InkWell(
                               onTap: () {
                                 LocalStorageKeyStrings.appNavKey.currentContext?.push(
-                                  AppRouter.feesPaymentScreen,
+                                  AppRoutes.feesPaymentScreen,
                                 );
                               },
-                              child: Row(
+                              child: const Row(
                                 children: [
                                   Icon(
                                     Icons.history,
@@ -166,7 +170,7 @@ class _FeesDetailsScreenState extends State<FeesDetailsScreen>
                             }
 
                             if (controller.feesTemplates.isEmpty) {
-                              return Center(
+                              return const Center(
                                   child: DataNotFoundButtonWidget(
                                 title: "No fees information available",
                                 buttonActive: false,
@@ -203,7 +207,7 @@ class _FeesDetailsScreenState extends State<FeesDetailsScreen>
               ],
             ),
             Padding(
-              padding: const EdgeInsets.all(20),
+              padding: const EdgeInsets.symmetric(horizontal: 20,vertical: 10),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -215,8 +219,8 @@ class _FeesDetailsScreenState extends State<FeesDetailsScreen>
                     id: FeesDetailsController.academicSessionId,
                     builder: (controller) {
                       if (controller.isLoadingAcademicSessions) {
-                        return Padding(
-                          padding: const EdgeInsets.symmetric(vertical: 8.0),
+                        return const Padding(
+                          padding: EdgeInsets.symmetric(vertical: 8.0),
                           child: Center(
                             child: SizedBox(
                               height: 20,
@@ -324,30 +328,30 @@ class _FeesDetailsScreenState extends State<FeesDetailsScreen>
     );
   }
 
-  // Handle Pay Now button click - Only prints the details
+  // Handle Pay Now button click - Only LoggerService.logs the details
   void _handlePayNowClick(dynamic installment, dynamic template) {
-    print("=== PAY NOW BUTTON CLICKED ===");
-    print("Template Name: ${template.templateName}");
-    print("Template ID: ${template.id}");
-    print("Template ID (alternate): ${template.templeteId}");
-    print("Installment Number: ${installment.installmentNumber}");
-    print("Installment ID: ${installment.id}");
-    print("Amount to Pay: ₹${installment.amount}");
-    print("Total Amount: ₹${installment.totalAmount}");
-    print("Due Date: ${installment.dueDate}");
-    print("Status: ${installment.status}");
-    print("==============================");
+    LoggerService.log("=== PAY NOW BUTTON CLICKED ===");  
+    LoggerService.log("Template Name: ${template.templateName}");
+    LoggerService.log("Template ID: ${template.id}");
+    LoggerService.log("Template ID (alternate): ${template.templeteId}");
+    LoggerService.log("Installment Number: ${installment.installmentNumber}");
+    LoggerService.log("Installment ID: ${installment.id}");
+    LoggerService.log("Amount to Pay: ₹${installment.amount}");
+    LoggerService.log("Total Amount: ₹${installment.totalAmount}");
+    LoggerService.log("Due Date: ${installment.dueDate}");
+    LoggerService.log("Status: ${installment.status}");
+    LoggerService.log("==============================");
     
-    // Show a simple snackbar to confirm the action
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(
-          'Pay Now clicked for Installment ${installment.installmentNumber} - Amount: ₹${installment.amount}',
-          style: TextStyle(color: AppColors.white),
-        ),
-        backgroundColor: AppColors.parentBgColor,
-        duration: Duration(seconds: 2),
-      ),
+    DialogHelper.showCustomDialog(
+      context: context,
+      title: 'Payment Under Development',
+      subtitle:
+          'The Payment processing feature is currently under development.',
+      icon: Icons.construction,
+      iconColor: AppColors.parentBgColor,
+      buttonText: 'OK',
+      showInfoBox: true,
+      infoText: 'Please try again later or contact support for assistance.',
     );
   }
 
@@ -515,7 +519,7 @@ class _FeesDetailsScreenState extends State<FeesDetailsScreen>
                         onTap: () {
                           if (template.id != null) {
                             LocalStorageKeyStrings.appNavKey.currentContext?.push(
-                              AppRouter.feesDetailsComponentsScreen,
+                              AppRoutes.feesDetailsComponentsScreen,
                               extra: {
                                 'templateId': template.templeteId,
                                 'templateName': template.templateName,
@@ -528,7 +532,7 @@ class _FeesDetailsScreenState extends State<FeesDetailsScreen>
                         child: Container(
                           width: double.infinity,
                           alignment: Alignment.center,
-                          padding: EdgeInsets.symmetric(vertical: 12),
+                          padding: const EdgeInsets.symmetric(vertical: 12),
                           decoration: BoxDecoration(
                             color: AppColors.bottomBarBackColor,
                             borderRadius: BorderRadius.circular(8),

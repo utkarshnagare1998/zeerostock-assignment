@@ -8,10 +8,9 @@ import 'package:get_storage/get_storage.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:mime/mime.dart';
 import 'package:office_book_app/utils/constants/local_storage_key_strings.dart';
-import 'package:office_book_app/utils/themes/app_text_style.dart';
-
 import '../../../utils/constants/app_colors.dart';
 import '../../../utils/networks/toast_services/toast_services.dart';
+import '../../../utils/themes/app_text_style.dart';
 
 class ImageUploadController extends GetxController {
   final ImagePicker imagePicker = ImagePicker();
@@ -28,11 +27,11 @@ class ImageUploadController extends GetxController {
     log('Image data cleared');
   }
 
-  @override
-  void onInit() {
-    super.onInit();
-    uploadedImageUrl = GetStorage().read(LocalStorageKeyStrings.profileImage);
-  }
+@override
+void onInit() {
+  super.onInit();
+  uploadedImageUrl = GetStorage().read(LocalStorageKeyStrings.profileImage)?? "";
+}
 
   // Method to show the dialog to choose the image source
   Future<ImageSource?> _showImageSourceDialog(BuildContext context) async {

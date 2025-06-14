@@ -1,9 +1,9 @@
 
 import 'package:dio/dio.dart';
-import 'package:office_book_app/utils/logger_service.dart';
-import 'package:office_book_app/utils/networks/end_point.dart';
 
 import '../../../../utils/dependency_locator.dart';
+import '../../../../utils/logger_service.dart';
+import '../../../../utils/networks/end_point.dart';
 import '../../../../utils/networks/network_service.dart';
 import '../model/getepass_reqeust_response.dart';
 import '../model/getpass_response_model.dart';

@@ -1,9 +1,7 @@
 import 'package:flutter/cupertino.dart';
-import 'package:office_book_app/utils/extension/sized_box_extension.dart';
 import '../../../utils/constants/app_colors.dart';
 import '../../../utils/constants/enum_constant.dart';
 import 'empty_notification_widget.dart';
-import 'notification_card_widget.dart';
 
 class AllNotification extends StatelessWidget {
   const AllNotification({super.key});
@@ -29,7 +27,7 @@ class AllNotification extends StatelessWidget {
     //     return 20.height;
     //   },
     // );
-    return EmptyNotificationWidget();
+    return const EmptyNotificationWidget();
   }
 }
 

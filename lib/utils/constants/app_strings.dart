@@ -1,4 +1,5 @@
 class AppStrings {
+    const AppStrings._();
   static const String welcome = "Welcome";
   static const String loginText = "Login";
   static const String authenticateYourselfText =

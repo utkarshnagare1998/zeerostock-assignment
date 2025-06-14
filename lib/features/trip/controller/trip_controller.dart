@@ -1,0 +1,195 @@
+import 'package:get/get.dart';
+import 'package:get_storage/get_storage.dart';
+import 'package:intl/intl.dart';
+
+import '../../../utils/constants/local_storage_key_strings.dart';
+import '../../../utils/logger_service.dart';
+import '../../../utils/networks/toast_services/toast_services.dart';
+import '../../../utils/widgets/loader/show_loading_dialog.dart';
+import '../model/recent_trip_model.dart';
+import '../model/route_response_model.dart';
+import '../repo/trip_repo.dart';
+import '../service/location_service.dart';
+
+class TripController extends GetxController {
+  @override
+  void onInit() {
+    super.onInit();
+    getAllRecentTrip();
+  }
+
+  final TripRepo tripRepo = TripRepo();
+
+  final String getNextStopWidgetKey = 'getNextStopWidgetKey';
+  final String recentTripWidgetKey = 'recentTripWidgetKey';
+  final String activeTripParticipentsWidgetKey =
+      'activeTripParticipentsWidgetKey';
+  final String getStaticticsWidgetKey = 'getStaticticsWidgetKey';
+  final String getAllRouteWidgetKey = 'getAllRouteTripWidgetKey';
+  final String updateMainUiLayoutWidgetKey = 'updateMainUiLayoutWidgetKey';
+
+  bool isLoading = true;
+
+  RecentTripResponseModel? _recentTripResponseModel;
+
+  RecentTripResponseModel? get recentTripResponseModel =>
+      _recentTripResponseModel;
+
+  Future getAllRecentTrip() async {
+    try {
+      isLoading = true;
+      update([recentTripWidgetKey]);
+      String? clientId =
+          GetStorage().read(LocalStorageKeyStrings.clientId.toString());
+      Map<String, dynamic> data = {"status": "completed"};
+      _recentTripResponseModel =
+          await tripRepo.getRecentTrip(data: data, clientId: clientId);
+      isLoading = false;
+      update([recentTripWidgetKey]);
+    } catch (e) {
+      ToastServices.error(
+          "Error", "Somethings Went's Wrong Please Try After Some time !");
+      update([recentTripWidgetKey]);
+    }
+  }
+
+  // start trip
+  Future startTrip({required Map<String, dynamic> data}) async {
+    try {
+      showLoadingDialog();
+      String clientId =
+          GetStorage().read(LocalStorageKeyStrings.clientId.toString());
+      await tripRepo.startTrip(data: data, clientId: clientId);
+      onTripStart();
+
+      ToastServices.success("Success", "Trip created successfully");
+      update([updateMainUiLayoutWidgetKey]);
+    } catch (e) {
+      ToastServices.error(
+          "Error", "Somethings Went's Wrong Please Try After Some time !");
+    } finally {
+      hideLoadingDialog();
+    }
+  }
+
+  Future endTrip() async {
+    try {
+      showLoadingDialog();
+      String clientId =
+          GetStorage().read(LocalStorageKeyStrings.clientId.toString());
+      String tripId =
+          GetStorage().read(LocalStorageKeyStrings.tripsId.toString());
+      final now = DateTime.now();
+      final formattedDate = DateFormat('yyyy-MM-dd').format(now);
+      final formattedTime = DateFormat('HH:mm:ss').format(now);
+
+      Map<String, dynamic> data = {
+        "end_date": formattedDate,
+        "end_time": formattedTime,
+        "status": "completed"
+      };
+      await tripRepo.endTrip(data: data, clientId: clientId, tripId: tripId);
+      onTripEnd();
+      update([updateMainUiLayoutWidgetKey]);
+      ToastServices.success("Success", "Trip ended successfully");
+    } catch (e) {
+      ToastServices.error(
+          "Error", "Somethings Went's Wrong Please Try After Some time !");
+    } finally {
+      hideLoadingDialog();
+    }
+  }
+
+  void onTripStart() {
+    LocationTrackerService.startTracking((lat, lon) {
+      LoggerService.log("Sending location: $lat, $lon");
+      sendLocationToServer(lat, lon);
+    });
+  }
+
+  void onTripEnd() {
+    LocationTrackerService.stopTracking();
+  }
+
+  Future sendLocationToServer(double lat, double lon) async {
+    try {
+      String clientId =
+          GetStorage().read(LocalStorageKeyStrings.clientId.toString());
+      Map<String, dynamic> data = {
+        "trip_id": GetStorage().read(LocalStorageKeyStrings.tripsId).toString(),
+        "coordinates": {"lat": lat, "lng": lon}
+      };
+      await tripRepo.updateActiveTripLocation(data: data, clientId: clientId);
+    } catch (e) {
+      ToastServices.error(
+          "Error", "Somethings Went's Wrong Please Try After Some time !");
+    }
+  }
+
+  RouteResponseModel? _routeResponseModel;
+
+  RouteResponseModel? get routeResponseModel => _routeResponseModel;
+
+  Future<void> getAllAvalaibleRoute() async {
+    try {
+      isLoading = true;
+      update([getAllRouteWidgetKey]);
+
+      String? clientId =
+          GetStorage().read(LocalStorageKeyStrings.clientId.toString());
+
+      if (clientId == null) {
+        ToastServices.error(
+            "Error", "Client ID not found. Please login again.");
+        isLoading = false;
+        update([getAllRouteWidgetKey]);
+        return;
+      }
+
+      Map<String, dynamic> data = {
+        "user_id":
+            GetStorage().read(LocalStorageKeyStrings.loggedInUserId).toString(),
+      };
+
+      _routeResponseModel =
+          await tripRepo.getDriverRoutes(data: data, clientId: clientId);
+
+      if (_routeResponseModel == null) {
+        ToastServices.error(
+            "Error", "Failed to fetch routes. Please try again.");
+      } else if (_routeResponseModel!.data == null ||
+          _routeResponseModel!.data!.isEmpty) {
+        ToastServices.warning("Info", "No routes available at the moment.");
+      }
+
+      isLoading = false;
+      update([getAllRouteWidgetKey]);
+    } catch (e) {
+      isLoading = false;
+      LoggerService.log("Error in getAllAvalaibleRoute: $e");
+      ToastServices.error(
+          "Error", "Something went wrong. Please try after some time!");
+      update([getAllRouteWidgetKey]);
+    }
+  }
+
+  RouteData? getRouteById(String routeId) {
+    if (_routeResponseModel?.data == null) return null;
+    try {
+      return _routeResponseModel!.data!
+          .firstWhere((route) => route.route?.id == routeId);
+    } catch (e) {
+      return null;
+    }
+  }
+
+  // Helper method to get all route IDs
+  List<String> getAllRouteIds() {
+    if (_routeResponseModel?.data == null) return [];
+
+    return _routeResponseModel!.data!
+        .where((route) => route.route?.id != null)
+        .map((route) => route.route!.id!)
+        .toList();
+  }
+}

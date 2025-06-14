@@ -5,18 +5,20 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:intl/intl.dart';
-import 'package:office_book_app/utils/mic/download_utility.dart';
-import 'package:office_book_app/features/certificates/model/get_request_certificate_response_model.dart';
-import 'package:office_book_app/features/certificates/repo/certificate_repo.dart';
-import 'package:office_book_app/utils/networks/toast_services/toast_services.dart';
-import 'package:office_book_app/utils/widgets/loader/show_loading_dialog.dart';
 import '../../../utils/constants/local_storage_key_strings.dart';
+import '../../../utils/logger_service.dart';
+import '../../../utils/mic/download_utility.dart';
 import '../../../utils/mic/payment_webview_screen.dart';
 import '../../../utils/networks/end_point.dart';
 import '../../../utils/networks/network_service.dart';
+import '../../../utils/networks/toast_services/toast_services.dart';
+import '../../../utils/widgets/loader/show_loading_dialog.dart';
 import '../model/get_approve_certificate_response_model.dart';
+import '../model/get_request_certificate_response_model.dart';
 import '../model/payment_provider_model.dart';
 import 'package:go_router/go_router.dart';
+
+import '../repo/certificate_repo.dart';
 
 class CertificatesController extends GetxController {
   // Widget rebuild keys
@@ -69,7 +71,7 @@ class CertificatesController extends GetxController {
           GetStorage().read(LocalStorageKeyStrings.clientId.toString());
       Map<String, dynamic> data = {"client_id": clientId};
       _certificateResponse =
-          await certificateRepo.GetApproveCertificate(data: data);
+          await certificateRepo.getApproveCertificate(data: data);
 
       isLoading = false;
       update([certificatesListKey]);
@@ -97,12 +99,12 @@ class CertificatesController extends GetxController {
     if (isCertificateSelected(certificate.id)) {
       // If the same certificate is selected again, deselect it
       selectedCertificate = null;
-      print(
+      LoggerService.log(
           'Deselected Certificate - ID: ${certificate.id}, Name: ${certificate.name}');
     } else {
       // Select the new certificate
       selectedCertificate = certificate;
-      print(
+      LoggerService.log(
           'Selected Certificate - ID: ${certificate.id}, Name: ${certificate.name}');
     }
 
@@ -119,7 +121,7 @@ class CertificatesController extends GetxController {
           GetStorage().read(LocalStorageKeyStrings.clientId.toString());
       Map<String, dynamic> data = {"client_id": clientId};
       _getRequestCertificateResponse =
-          await certificateRepo.GetRequestCertificate(data: data);
+          await certificateRepo.getRequestCertificate(data: data);
 
       // Update the available certificates list based on API response
       if (_getRequestCertificateResponse != null &&
@@ -138,7 +140,7 @@ class CertificatesController extends GetxController {
       update([requestCertificatesListKey]);
       update([requestButtonKey]);
     } catch (e) {
-      print('Error fetching request certificates: $e');
+      LoggerService.log('Error fetching request certificates: $e');
       requestCertificateLoading = false;
       update([requestCertificatesListKey]);
       ToastServices.error(
@@ -183,12 +185,12 @@ class CertificatesController extends GetxController {
       isLoadingPaymentProviders = true;
       update([paymentProvidersKey]);
       _paymentProviderResponse =
-          await certificateRepo.GetPaymentProviderGateway();
+          await certificateRepo.getPaymentProviderGateway();
 
       isLoadingPaymentProviders = false;
       update([paymentProvidersKey, requestButtonKey]);
     } catch (e) {
-      print('Error fetching payment providers: $e');
+      LoggerService.log('Error fetching payment providers: $e');
       isLoadingPaymentProviders = false;
       update([paymentProvidersKey]);
       ToastServices.error(
@@ -280,7 +282,7 @@ Future<void> submitCertificateRequest() async {
     isLoading = false;
     update([requestButtonKey]);
   } catch (e) {
-    print('Error submitting certificate request: $e');
+    LoggerService.log('Error submitting certificate request: $e');
     isLoading = false;
     update([requestButtonKey]);
     ToastServices.error("Error", "An unexpected error occurred");
@@ -361,7 +363,7 @@ Future<void> _processCertificatePaymentResult(Map<String, String> params) async 
     }
   } catch (e) {
     hideLoadingDialog();
-    print('Error processing certificate payment: $e');
+    LoggerService.log('Error processing certificate payment: $e');
     ToastServices.error("Error", "An unexpected error occurred while processing payment");
   }
 }

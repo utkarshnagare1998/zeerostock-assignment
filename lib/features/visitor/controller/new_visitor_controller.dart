@@ -4,14 +4,14 @@ import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
-import 'package:office_book_app/utils/networks/toast_services/toast_services.dart';
-import 'package:office_book_app/utils/widgets/loader/show_loading_dialog.dart';
 
 import '../../../utils/constants/app_colors.dart';
 import '../../../utils/constants/app_strings.dart';
 import '../../../utils/constants/local_storage_key_strings.dart';
 import '../../../utils/logger_service.dart';
-import '../../../utils/navigation/route_manager.dart';
+import '../../../utils/navigation/app_routes.dart';
+import '../../../utils/networks/toast_services/toast_services.dart';
+import '../../../utils/widgets/loader/show_loading_dialog.dart';
 import '../../bottom_nav_bar/bottom_nav_bar_controller.dart';
 import '../../leave/model/get_manager_response_model.dart';
 import '../repo/visitor_repo.dart';
@@ -331,7 +331,7 @@ bool validateManagerSelection() {
       ();
       bottomNavBarController.updateBottomNavIndex(1);
       LocalStorageKeyStrings.appNavKey.currentContext
-          ?.go(AppRouter.visitorScreen);
+          ?.go(AppRoutes.visitorScreen);
       Future.delayed(const Duration(seconds: 2), () {
         isWaiting = false;
         isApproved = true;

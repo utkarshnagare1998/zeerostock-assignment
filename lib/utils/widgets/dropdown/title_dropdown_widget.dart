@@ -52,7 +52,7 @@ class TitleDropdownWidget extends StatelessWidget {
     this.paddingRight,
     this.iconsData,
     this.dropdownBackgroundColor,
-    this.itemTextColor,
+    this.itemTextColor, required bool isSearchable,
   });
 
   @override

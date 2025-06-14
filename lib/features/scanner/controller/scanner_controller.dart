@@ -5,13 +5,13 @@ import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:location/location.dart' as loc;
 import 'package:location/location.dart';
-import 'package:office_book_app/utils/widgets/loader/show_loading_dialog.dart';
 import 'package:permission_handler/permission_handler.dart';
 
 import '../../../utils/constants/local_storage_key_strings.dart';
 import '../../../utils/logger_service.dart';
-import '../../../utils/navigation/route_manager.dart';
+import '../../../utils/navigation/app_routes.dart';
 import '../../../utils/networks/toast_services/toast_services.dart';
+import '../../../utils/widgets/loader/show_loading_dialog.dart';
 import '../../visitor/controller/image_upload_controller.dart';
 import '../repo/scanner_repo.dart';
 import 'package:go_router/go_router.dart';
@@ -249,7 +249,7 @@ Future<void> _uploadCapturedImage(File imageFile,String mode, String action) asy
       if (punchResult) {
         hideLoadingDialog();
 LocalStorageKeyStrings.appNavKey.currentContext?.push(
-  AppRouter.scnnerDataShowScreen,
+  AppRoutes.scnnerDataShowScreen,
   extra: {
     'imageFilePath': imageFile, 
     'name':employeeData['name'] ?? "Unknown",
@@ -317,7 +317,7 @@ Future<bool> puntchInOut(String mode, String action, String shiftId) async {
       data["location_type"] = "office";
     }
 
-    print("Data to send: $data");
+    LoggerService.log("Data to send: $data");
     final response = await _scannerRepo.puntchInOut(
       data: data,
       clientId: clientId,

@@ -2,15 +2,15 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:intl/intl.dart';
-import 'package:office_book_app/features/scanner/controller/scanner_controller.dart';
 import 'package:office_book_app/utils/extension/sized_box_extension.dart';
-import 'package:office_book_app/utils/themes/app_text_style.dart';
-import 'package:office_book_app/utils/widgets/buttons/primary_elevated_button.dart';
 
 import '../../../utils/constants/app_colors.dart';
 import '../../../utils/constants/app_images.dart';
+import '../../../utils/themes/app_text_style.dart';
 import '../../../utils/widgets/backgourn_image_widget.dart';
+import '../../../utils/widgets/buttons/primary_elevated_button.dart';
 import '../../../utils/widgets/header_widget.dart';
+import '../controller/scanner_controller.dart';
 
 class ScannerDataShowScreen extends StatelessWidget {
   final Map<String, dynamic>? imageData;
@@ -20,7 +20,6 @@ class ScannerDataShowScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final File? imageFilePath = imageData?['imageFilePath'] as File?;
-    ;
     final String name = imageData?['name'] ?? 'UNKNOWN';
     final String position = imageData?['department'] ?? 'UNKNOWN';
     final String status = imageData?['status'] ?? 'In Office';
@@ -40,7 +39,6 @@ class ScannerDataShowScreen extends StatelessWidget {
     final ScannerController scannerController = Get.find<ScannerController>();
 Future.delayed(const Duration(seconds: 5), () async {
    scannerController.backScreenFunction(); 
-  print("Restarting camera...");
 });
 
 

@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:office_book_app/utils/extension/sized_box_extension.dart';
-import 'package:office_book_app/utils/themes/app_text_style.dart';
 import '../../../utils/constants/app_colors.dart';
 import '../../../utils/date_conversion.dart';
+import '../../../utils/logger_service.dart';
+import '../../../utils/themes/app_text_style.dart';
 import '../../../utils/widgets/hc_normal_appbar_widget.dart';
 import '../../../features/bottom_nav_bar/bottom_nav_bar_controller.dart';
 import '../controller/library_controller.dart';
@@ -92,6 +93,7 @@ class BookDetailsScreen extends StatelessWidget {
           children: [
             HcNormalAppbarWidget(
               title: "Book Details",
+              textColor: AppColors.white,
             ),
             20.height,
             _buildBookHeaderCard(),
@@ -413,9 +415,9 @@ class BookDetailsScreen extends StatelessWidget {
   void _defaultReserveAction() {
     try {
       final controller = Get.find<LibraryController>();
-      print('Default reserve action - please provide onReserveAction callback');
+      LoggerService.log('Default reserve action - please provide onReserveAction callback');
     } catch (e) {
-      print('LibraryController not found - please provide onReserveAction callback');
+      LoggerService.log('LibraryController not found - please provide onReserveAction callback');
     }
   }
 }

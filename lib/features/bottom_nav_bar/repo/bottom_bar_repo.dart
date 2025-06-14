@@ -1,4 +1,5 @@
 import '../../../utils/dependency_locator.dart';
+import '../../../utils/logger_service.dart';
 import '../../../utils/networks/end_point.dart';
 import '../../../utils/networks/network_service.dart';
 import '../model/app_version_model_response.dart';
@@ -21,7 +22,7 @@ class BottomBarRepo {
       final response = await _service.getRequest(
         "${EndPoint.groupUrl}/$clienId/modules",
       );
-      print("sucessed");
+      LoggerService.log("sucessed");
       getUserModelResponse = GetUserModelResponse.fromJson(response);
       return getUserModelResponse;
     } catch (e) {
@@ -36,7 +37,7 @@ class BottomBarRepo {
       final response = await _service.getRequest(
         "${EndPoint.getUserRolePermission}/$roleId",
       );
-      print("sucessed");
+      LoggerService.log("sucessed");
       userPermissionResponseModel =
           UserPermissionResponseModel.fromJson(response);
       return userPermissionResponseModel;

@@ -1,13 +1,16 @@
+// ignore_for_file: use_build_context_synchronously
+
 import 'dart:io';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
-import 'package:office_book_app/utils/constants/local_storage_key_strings.dart';
-import 'package:office_book_app/utils/navigation/route_manager.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../environment_config/app_loader.dart';
+import '../constants/local_storage_key_strings.dart';
+import '../logger_service.dart';
+import '../navigation/app_routes.dart';
 
 class NotificationService {
   // Singleton instance
@@ -33,7 +36,7 @@ class NotificationService {
   // Initialize the service only once
   Future<void> initialize(BuildContext context) async {
     if (_isInitialized) {
-      print('NotificationService already initialized, skipping initialization');
+      LoggerService.log('NotificationService already initialized, skipping initialization');
       return;
     }
 
@@ -43,7 +46,7 @@ class NotificationService {
     firebaseInit(context);
     setupInteractMessage(context);
     _isInitialized = true;
-    print('NotificationService initialized successfully');
+    LoggerService.log('NotificationService initialized successfully');
   }
 
   // Check if service is initialized
@@ -63,17 +66,17 @@ class NotificationService {
 
     if (settings.authorizationStatus == AuthorizationStatus.authorized) {
       if (kDebugMode) {
-        print('user granted permission');
+        LoggerService.log('user granted permission');
       }
     } else if (settings.authorizationStatus ==
         AuthorizationStatus.provisional) {
       if (kDebugMode) {
-        print('user granted provisional permission');
+        LoggerService.log('user granted provisional permission');
       }
     } else {
       //appsetting.AppSettings.openNotificationSettings();
       if (kDebugMode) {
-        print('user denied permission');
+        LoggerService.log('user denied permission');
       }
     }
   }
@@ -89,18 +92,18 @@ class NotificationService {
 
     // Ensure permissions are granted
     if (settings.authorizationStatus != AuthorizationStatus.authorized) {
-      print("User denied notifications permission.");
+      LoggerService.log("User denied notifications permission.");
       return null;
     }
 
     // Retrieve FCM token
     String? token = await messaging.getToken();
     if (token == null) {
-      print("FCM Token is null.");
+      LoggerService.log("FCM Token is null.");
       return null;
     }
 
-    print("FCM Token => $token");
+    LoggerService.log("FCM Token => $token");
     return token;
   }
 
@@ -127,10 +130,10 @@ class NotificationService {
       AndroidNotification? android = message.notification!.android;
    
       if (kDebugMode) {
-        print("notifications title:${notification!.title}");
-        print("notifications body:${notification.body}");
-        print('count:${android?.count}');
-        print('data:${message.data.toString()}');
+        LoggerService.log("notifications title:${notification!.title}");
+        LoggerService.log("notifications body:${notification.body}");
+        LoggerService.log('count:${android?.count}');
+        LoggerService.log('data:${message.data.toString()}');
       }
       // Play custom sound
       if (message.notification?.title == "Visitor") {
@@ -222,7 +225,7 @@ class NotificationService {
   //   RemoteMessage message,
   // ) async {
   //   stopCustomSound();
-  //   print(
+  //   LoggerService.log(
   //       "Navigating to appointments screen. Hit here to handle the message. Message data: ${message.data}");
   //   // Extract title and visitorId (only if it exists in the data)
   //   String? title = message.notification?.title;
@@ -245,7 +248,7 @@ class NotificationService {
   //         //     );
   //         //   } else {
   //         //     if (kDebugMode) {
-  //         //       print("Visitor ID is null or invalid.");
+  //         //       LoggerService.log("Visitor ID is null or invalid.");
   //         //     }
   //         //   }
   //         //   break;
@@ -273,7 +276,7 @@ class NotificationService {
   //       }
   //     } else {
   //       if (kDebugMode) {
-  //         print("Navigator context is null. Unable to navigate.");
+  //         LoggerService.log("Navigator context is null. Unable to navigate.");
   //       }
   //     }
   //   });
@@ -283,41 +286,41 @@ class NotificationService {
   RemoteMessage message,
 ) async {
   stopCustomSound();
-  print(
+  LoggerService.log(
       "Navigating to appointments screen. Hit here to handle the message. Message data: ${message.data}");
   
   // Extract title and visitorId
   String? title = message.notification?.title;
   String? visitorId = message.data['visitorId'];
   
-  print("Title: $title, VisitorId: $visitorId"); // Debug print
+  LoggerService.log("Title: $title, VisitorId: $visitorId"); // Debug LoggerService.log
   
   await Future.delayed(Duration.zero, () {
     if (title != null) {
       switch (title) {
         case 'Splash':
           LocalStorageKeyStrings.appNavKey.currentContext
-              ?.push(AppRouter.splash);
+              ?.push(AppRoutes.splash);
           break;
         case 'Visitor':
           if (visitorId != null && visitorId.isNotEmpty) {
-            print("Navigating to visitor approval with ID: $visitorId"); 
+            LoggerService.log("Navigating to visitor approval with ID: $visitorId"); 
             LocalStorageKeyStrings.appNavKey.currentContext
-                ?.push("${AppRouter.visiterApprovelScreen}/$visitorId");
+                ?.push("${AppRoutes.visiterApprovelScreen}/$visitorId");
           } else {
             if (kDebugMode) {
-              print("Visitor ID is null or invalid.");
+              LoggerService.log("Visitor ID is null or invalid.");
             }
           }
           break;
         default:
           LocalStorageKeyStrings.appNavKey.currentContext
-              ?.push(AppRouter.defaultLocation);
+              ?.push(AppRoutes.defaultLocation);
           break;
       }
     } else {
       if (kDebugMode) {
-        print("Title is null. Unable to navigate properly.");
+        LoggerService.log("Title is null. Unable to navigate properly.");
       }
     }
   });

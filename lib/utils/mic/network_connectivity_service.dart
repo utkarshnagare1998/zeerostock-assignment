@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:office_book_app/utils/constants/app_colors.dart';
 import 'package:office_book_app/utils/constants/local_storage_key_strings.dart';
 import 'package:office_book_app/utils/logger_service.dart';
@@ -120,7 +119,7 @@ class NetworkConnectivityService {
                   const SizedBox(height: 20),
                   
                   // Title
-                  Text(
+                  const Text(
                     'No Internet Connection',
                     style: TextStyle(
                       fontSize: 20,
@@ -310,20 +309,20 @@ class NetworkConnectivityService {
     }
   }
 
-  void _openNetworkSettings() {
-    try {
-      // Close the dialog first using safe method
-      _safeCloseDialog();
+  // void _openNetworkSettings() {
+  //   try {
+  //     // Close the dialog first using safe method
+  //     _safeCloseDialog();
       
-      // Add delay before showing settings instructions
-      Future.delayed(const Duration(milliseconds: 300), () {
-        _showSettingsInstructions();
-      });
+  //     // Add delay before showing settings instructions
+  //     Future.delayed(const Duration(milliseconds: 300), () {
+  //       _showSettingsInstructions();
+  //     });
       
-    } catch (e) {
-      LoggerService.log('Error opening network settings: $e');
-    }
-  }
+  //   } catch (e) {
+  //     LoggerService.log('Error opening network settings: $e');
+  //   }
+  // }
 
   void _safeCloseDialog() {
     if (!_isDialogShowing) return;
@@ -347,52 +346,52 @@ class NetworkConnectivityService {
     }
   }
 
-  void _showSettingsInstructions() {
-    final BuildContext? context = LocalStorageKeyStrings.appNavKey.currentContext;
-    if (context == null) return;
+  // void _showSettingsInstructions() {
+  //   final BuildContext? context = LocalStorageKeyStrings.appNavKey.currentContext;
+  //   if (context == null) return;
     
-    try {
-      if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: const Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    Icon(Icons.settings, color: Colors.white),
-                    SizedBox(width: 8),
-                    Text('To enable network:', style: TextStyle(fontWeight: FontWeight.bold)),
-                  ],
-                ),
-                SizedBox(height: 8),
-                Text('1. Open device Settings'),
-                Text('2. Go to Wi-Fi or Mobile Data'),
-                Text('3. Turn on your connection'),
-                Text('4. Return to the app'),
-              ],
-            ),
-            backgroundColor: Colors.blue,
-            duration: const Duration(seconds: 6),
-            behavior: SnackBarBehavior.floating,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(10),
-            ),
-            action: SnackBarAction(
-              label: 'Got it',
-              textColor: Colors.white,
-              onPressed: () {
-                ScaffoldMessenger.of(context).hideCurrentSnackBar();
-              },
-            ),
-          ),
-        );
-      }
-    } catch (e) {
-      LoggerService.log('Error showing settings instructions: $e');
-    }
-  }
+  //   try {
+  //     if (context.mounted) {
+  //       ScaffoldMessenger.of(context).showSnackBar(
+  //         SnackBar(
+  //           content: const Column(
+  //             mainAxisSize: MainAxisSize.min,
+  //             crossAxisAlignment: CrossAxisAlignment.start,
+  //             children: [
+  //               Row(
+  //                 children: [
+  //                   Icon(Icons.settings, color: Colors.white),
+  //                   SizedBox(width: 8),
+  //                   Text('To enable network:', style: TextStyle(fontWeight: FontWeight.bold)),
+  //                 ],
+  //               ),
+  //               SizedBox(height: 8),
+  //               Text('1. Open device Settings'),
+  //               Text('2. Go to Wi-Fi or Mobile Data'),
+  //               Text('3. Turn on your connection'),
+  //               Text('4. Return to the app'),
+  //             ],
+  //           ),
+  //           backgroundColor: Colors.blue,
+  //           duration: const Duration(seconds: 6),
+  //           behavior: SnackBarBehavior.floating,
+  //           shape: RoundedRectangleBorder(
+  //             borderRadius: BorderRadius.circular(10),
+  //           ),
+  //           action: SnackBarAction(
+  //             label: 'Got it',
+  //             textColor: Colors.white,
+  //             onPressed: () {
+  //               ScaffoldMessenger.of(context).hideCurrentSnackBar();
+  //             },
+  //           ),
+  //         ),
+  //       );
+  //     }
+  //   } catch (e) {
+  //     LoggerService.log('Error showing settings instructions: $e');
+  //   }
+  // }
 
   void dispose() {
     _delayTimer?.cancel();

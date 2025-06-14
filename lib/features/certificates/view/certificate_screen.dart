@@ -1,20 +1,23 @@
+// ignore_for_file: deprecated_member_use
+
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:office_book_app/features/bottom_nav_bar/bottom_navigation_handler.dart';
 import 'package:office_book_app/utils/extension/sized_box_extension.dart';
-import 'package:office_book_app/utils/widgets/data_not_found/data_not_found_button_widget.dart';
 
 import '../../../utils/constants/app_colors.dart';
 import '../../../utils/constants/app_images.dart';
 import '../../../utils/date_conversion.dart';
+import '../../../utils/logger_service.dart';
 import '../../../utils/themes/app_text_style.dart';
 import '../../../utils/widgets/backgourn_image_widget.dart';
 import '../../../utils/widgets/bottomSheet/common_bottom_sheet.dart';
 import '../../../utils/widgets/buttons/primary_elevated_button.dart';
 import '../../../utils/widgets/custom_drawer_widget.dart';
+import '../../../utils/widgets/data_not_found/data_not_found_button_widget.dart';
 import '../../../utils/widgets/footer_widget.dart';
 import '../../../utils/widgets/user_header_widget.dart';
 import '../../../features/bottom_nav_bar/bottom_nav_bar_controller.dart'; // Add this import
+import '../../bottom_nav_bar/bottom_navigation_handler.dart';
 import '../controller/certificate_controller.dart';
 import '../widget/bottomsheet_widget.dart';
 
@@ -34,7 +37,7 @@ class CertificateScreen extends StatelessWidget with BackNavigationHandler{
     return PopScope(
       canPop: false, // Prevent default pop behavior
       onPopInvoked: (bool didPop) async {
-        print("=== CERTIFICATE SCREEN: PopScope onPopInvoked triggered, didPop: $didPop ===");
+        LoggerService.log("=== CERTIFICATE SCREEN: PopScope onPopInvoked triggered, didPop: $didPop ===");
         
         if (didPop) {
           return; // Already popped, don't do anything
@@ -42,7 +45,7 @@ class CertificateScreen extends StatelessWidget with BackNavigationHandler{
         
         // Handle the back navigation
         bool shouldExit = await handleBackPress(context);
-        print("=== CERTIFICATE SCREEN: handleBackPress returned: $shouldExit ===");
+        LoggerService.log("=== CERTIFICATE SCREEN: handleBackPress returned: $shouldExit ===");
         
         if (shouldExit && context.mounted) {
           // If we should exit, pop the current route
@@ -100,7 +103,7 @@ class CertificateScreen extends StatelessWidget with BackNavigationHandler{
                                   );
                                 }
                                 return ListView.builder(
-                                  physics: BouncingScrollPhysics(),
+                                  physics: const BouncingScrollPhysics(),
                                   padding: EdgeInsets.zero,
                                   itemCount: certificates.length,
                                   itemBuilder: (context, index) {
@@ -317,7 +320,7 @@ class CertificateScreen extends StatelessWidget with BackNavigationHandler{
               ],
             ),
             Padding(
-              padding: const EdgeInsets.all(20),
+              padding: const EdgeInsets.symmetric(horizontal: 20,vertical: 10),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -347,7 +350,7 @@ class CertificateScreen extends StatelessWidget with BackNavigationHandler{
                               borderRadius: 10,
                             );
                           } else {
-                            return PrimaryElevatedButton(
+                            return const PrimaryElevatedButton(
                               label: "Request",
                               onPressed: null, 
                               buttonColor: AppColors.textGreyColor,

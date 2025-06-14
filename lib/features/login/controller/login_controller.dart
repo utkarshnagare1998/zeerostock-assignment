@@ -3,13 +3,13 @@ import 'dart:developer';
 
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:office_book_app/utils/constants/regex_strings.dart';
-import 'package:office_book_app/utils/networks/toast_services/toast_services.dart';
 import '../../../utils/constants/local_storage_key_strings.dart';
+import '../../../utils/constants/regex_strings.dart';
 import '../../../utils/logger_service.dart';
-import '../../../utils/navigation/route_manager.dart';
+import '../../../utils/navigation/app_routes.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../utils/networks/toast_services/toast_services.dart';
 import '../../../utils/widgets/loader/show_loading_dialog.dart';
 import '../repo/login_repo.dart';
 
@@ -202,7 +202,7 @@ Future<void> sendOtp() async {
       };
       await _loginRepo.verifyOtp(data: data);
       ToastServices.success("Success", "Login successful.");
-      LocalStorageKeyStrings.appNavKey.currentContext?.go(AppRouter.group);
+      LocalStorageKeyStrings.appNavKey.currentContext?.go(AppRoutes.group);
     } catch (e) {
       log("Error verifying OTP: $e");
       ToastServices.error("Error", "Invalid OTP. Please try again.");
@@ -264,7 +264,7 @@ Future<void> sendOtp() async {
       final response = await _loginRepo.verifyEmailPassword(data: data);
       if (response) {
         ToastServices.success("Success", "Login successful.");
-        LocalStorageKeyStrings.appNavKey.currentContext?.go(AppRouter.group);
+        LocalStorageKeyStrings.appNavKey.currentContext?.go(AppRoutes.group);
       } else {
         ToastServices.error(
             "Error", "Invalid email or password. Please try again.");

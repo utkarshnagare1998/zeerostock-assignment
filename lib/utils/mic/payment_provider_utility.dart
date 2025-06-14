@@ -7,6 +7,7 @@ import 'package:office_book_app/utils/extension/sized_box_extension.dart';
 import '../../features/certificates/model/payment_provider_model.dart';
 import '../../features/fees/repo/fees_repo.dart';
 import '../constants/app_colors.dart';
+import '../logger_service.dart';
 import '../networks/toast_services/toast_services.dart';
 import '../themes/app_text_style.dart';
 
@@ -48,13 +49,13 @@ class PaymentProviderSelectorController extends GetxController {
       _selectedProvider = null;
       update([updateKey]);
 
-      final response = await _feesRepo.GetPaymentProviderGateway();
+      final response = await _feesRepo.getPaymentProviderGateway();
       _providers = response?.data ?? [];
 
       _isLoading = false;
       update([updateKey]);
     } catch (e) {
-      print('Error loading payment providers: $e');
+      LoggerService.log('Error loading payment providers: $e');
       _isLoading = false;
       _providers = [];
       update([updateKey]);
@@ -102,7 +103,7 @@ class PaymentProviderSelector extends StatelessWidget {
   final double? borderRadius;
 
   const PaymentProviderSelector({
-    Key? key,
+    super.key,
     required this.controller,
     this.tag,
     this.hintText,
@@ -113,7 +114,7 @@ class PaymentProviderSelector extends StatelessWidget {
     this.iconColor,
     this.padding,
     this.borderRadius,
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -196,6 +197,7 @@ class PaymentProviderBottomSheetSelector {
     await controller.loadPaymentProviders();
 
     final result = await showModalBottomSheet<PaymentProviderResult?>(
+      // ignore: use_build_context_synchronously
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,

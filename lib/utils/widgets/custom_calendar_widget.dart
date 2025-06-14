@@ -130,7 +130,7 @@ class _CustomCalendarWidgetState extends State<CustomCalendarWidget> {
                       color: AppColors.white.withOpacity(0.1),
                       borderRadius: BorderRadius.circular(8),
                     ),
-                    child: Icon(
+                    child: const Icon(
                       Icons.chevron_left,
                       color: AppColors.white,
                     ),
@@ -152,7 +152,7 @@ class _CustomCalendarWidgetState extends State<CustomCalendarWidget> {
                       color: AppColors.white.withOpacity(0.1),
                       borderRadius: BorderRadius.circular(8),
                     ),
-                    child: Icon(
+                    child: const Icon(
                       Icons.chevron_right,
                       color: AppColors.white,
                     ),
@@ -222,7 +222,7 @@ class _CustomCalendarWidgetState extends State<CustomCalendarWidget> {
               children: [
                 Row(
                   children: [
-                    Icon(
+                    const Icon(
                       Icons.event,
                       color: AppColors.parentBgColor,
                       size: 20,

@@ -6,7 +6,7 @@ import 'package:office_book_app/utils/extension/sized_box_extension.dart';
 import '../../../utils/constants/app_colors.dart';
 import '../../../utils/constants/local_storage_key_strings.dart';
 import '../../../utils/constants/regex_strings.dart';
-import '../../../utils/navigation/route_manager.dart';
+import '../../../utils/navigation/app_routes.dart';
 import '../../../utils/themes/app_text_style.dart';
 import 'package:go_router/go_router.dart';
 
@@ -77,7 +77,7 @@ class _DeleteAccountScreenState extends State<DeleteAccountScreen> {
         children: [
           Row(
             children: [
-              Icon(Icons.warning_amber_rounded, 
+              const Icon(Icons.warning_amber_rounded, 
                    color: AppColors.parentBgColor, size: 24),
               8.width,
               Text(
@@ -181,7 +181,7 @@ class _DeleteAccountScreenState extends State<DeleteAccountScreen> {
               ),
               focusedBorder: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(8),
-                borderSide: BorderSide(color: AppColors.parentBgColor),
+                borderSide: const BorderSide(color: AppColors.parentBgColor),
               ),
             ),
           ),
@@ -202,7 +202,7 @@ class _DeleteAccountScreenState extends State<DeleteAccountScreen> {
           ),
           title: Row(
             children: [
-              Icon(Icons.delete_forever, 
+              const Icon(Icons.delete_forever, 
                    color: AppColors.parentBgColor, size: 28),
               8.width,
               Expanded(
@@ -316,7 +316,7 @@ class _DeleteAccountScreenState extends State<DeleteAccountScreen> {
         // Navigate to splash screen
         await Future.delayed(const Duration(seconds: 1));
         if (mounted) {
-          LocalStorageKeyStrings.appNavKey.currentContext?.go(AppRouter.splash);
+          LocalStorageKeyStrings.appNavKey.currentContext?.go(AppRoutes.splash);
         }
       }
     } catch (e) {

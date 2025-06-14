@@ -94,4 +94,15 @@ class DateTimeConversion {
   static String librarytruncateId(String id) {
     return id.length > 8 ? '${id.substring(0, 8)}...' : id;
   }
+
+  static String formatDateTimeString(String? dateStr) {
+    if (dateStr == null || dateStr.isEmpty) return "--";
+    try {
+      final dateTime =
+          DateTime.parse(dateStr).toLocal(); // Convert to local time
+      return DateFormat('dd/MM/yyyy hh:mm a').format(dateTime);
+    } catch (_) {
+      return "--";
+    }
+  }
 }

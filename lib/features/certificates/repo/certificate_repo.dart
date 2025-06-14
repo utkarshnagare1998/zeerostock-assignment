@@ -1,10 +1,9 @@
-import 'package:get/get_connect/http/src/request/request.dart';
-import 'package:office_book_app/features/certificates/model/get_request_certificate_response_model.dart';
 
 import '../../../utils/dependency_locator.dart';
 import '../../../utils/networks/end_point.dart';
 import '../../../utils/networks/network_service.dart';
 import '../model/get_approve_certificate_response_model.dart';
+import '../model/get_request_certificate_response_model.dart';
 import '../model/payment_provider_model.dart';
 
 class CertificateRepo {
@@ -17,7 +16,7 @@ class CertificateRepo {
   final NetworkService _service = getIt<NetworkService>();
 
   /// get leave master data
-  Future<GetApproveCertificateResponse?> GetApproveCertificate(
+  Future<GetApproveCertificateResponse?> getApproveCertificate(
       {required Map<String, dynamic> data}) async {
     try {
       GetApproveCertificateResponse? getApproveCertificateResponse;
@@ -34,7 +33,7 @@ class CertificateRepo {
   }
 
   /// get leave master data
-  Future<PaymentProviderGatewayResponse?> GetPaymentProviderGateway(
+  Future<PaymentProviderGatewayResponse?> getPaymentProviderGateway(
       ) async {
     try {
       PaymentProviderGatewayResponse? providerGatewayResponse;
@@ -49,7 +48,7 @@ class CertificateRepo {
     }
   }
 
-  Future<GetRequestCertificateResponse?> GetRequestCertificate(
+  Future<GetRequestCertificateResponse?> getRequestCertificate(
       {required Map<String, dynamic> data}) async {
     try {
       GetRequestCertificateResponse? getRequestCertificateResponse;

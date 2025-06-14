@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:office_book_app/features/bottom_nav_bar/bottom_navigation_handler.dart';
 import 'package:office_book_app/utils/extension/sized_box_extension.dart';
 import 'package:go_router/go_router.dart';
 
@@ -9,14 +8,15 @@ import '../../../utils/constants/app_images.dart';
 import '../../../utils/constants/app_strings.dart';
 import '../../../utils/constants/local_storage_key_strings.dart';
 import '../../../utils/logger_service.dart';
-import '../../../utils/navigation/route_manager.dart';
-import '../../../utils/pagination copy/pagination_widget.dart';
+import '../../../utils/navigation/app_routes.dart';
+import '../../../utils/pagination/pagination_widget.dart';
 import '../../../utils/themes/app_text_style.dart';
 import '../../../utils/widgets/backgourn_image_widget.dart';
 import '../../../utils/widgets/custom_drawer_widget.dart';
 import '../../../utils/widgets/data_not_found/data_not_found_button_widget.dart';
 import '../../../utils/widgets/footer_widget.dart';
 import '../../../utils/widgets/user_header_widget.dart';
+import '../../bottom_nav_bar/bottom_navigation_handler.dart';
 import '../../leave/widget/table_calender_range_widget.dart';
 import '../../shimmer/visitor_shimmer_loadder.dart';
 import '../controller/visitor_controller.dart';
@@ -36,6 +36,7 @@ class VisitorScreen extends StatelessWidget with BackNavigationHandler{
     
     return PopScope(
       canPop: false,
+      // ignore: deprecated_member_use
       onPopInvoked: (bool didPop) async {
         if (didPop) return;
         
@@ -144,7 +145,7 @@ class VisitorScreen extends StatelessWidget with BackNavigationHandler{
                                         LocalStorageKeyStrings
                                             .appNavKey.currentContext
                                             ?.push(
-                                                "${AppRouter.visiterApprovelScreen}/$visitorId");
+                                                "${AppRoutes.visiterApprovelScreen}/$visitorId");
                                       },
                                       child: VisitorCard(
                                         visitor: visitor,
@@ -167,7 +168,7 @@ class VisitorScreen extends StatelessWidget with BackNavigationHandler{
               ],
             ),
             Padding(
-              padding: const EdgeInsets.all(20.0),
+              padding: const EdgeInsets.symmetric(horizontal: 20,vertical: 10),
               child: Column(
                 children: [
                   UserHeaderWidget(

@@ -95,6 +95,7 @@ class CustomTextField extends StatelessWidget {
             suffixIcon: _buildSuffixIcon(),
           ),
           contextMenuBuilder: (context, editableTextState) {
+            // ignore: prefer_const_constructors
             return SizedBox.shrink();
           },
         ),
