@@ -1,4 +1,4 @@
-// MainActivity.kt
+// MainActivity.kt - Updated with proper service management
 package com.school.book.app
 
 import android.Manifest
@@ -17,7 +17,7 @@ class MainActivity: FlutterActivity() {
     private val MEDIA_SCANNER_CHANNEL = "media_scanner"
     private val ANDROID_VERSION_CHANNEL = "android_version"
     
-    // New background location channel
+    // Background location channel
     private val BACKGROUND_LOCATION_CHANNEL = "com.yourapp.background_location"
     private val LOCATION_PERMISSION_REQUEST_CODE = 1001
 
@@ -57,7 +57,7 @@ class MainActivity: FlutterActivity() {
             }
         }
         
-        // New Background Location Channel
+        // Background Location Channel
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, BACKGROUND_LOCATION_CHANNEL).setMethodCallHandler { call, result ->
             when (call.method) {
                 "initialize" -> {
@@ -74,7 +74,24 @@ class MainActivity: FlutterActivity() {
                     val tripId = arguments?.get("tripId")
                     val baseUrl = arguments?.get("baseUrl")
                     val authToken = arguments?.get("authToken")
-                    startBackgroundLocationServiceWithTripData(clientId, tripId, baseUrl, authToken )
+                    
+                    android.util.Log.d("MainActivity", "Starting service with: clientId=$clientId, tripId=$tripId, baseUrl=$baseUrl, authToken exists=${!authToken.isNullOrEmpty()}")
+                    
+                    val success = startBackgroundLocationServiceWithTripData(clientId, tripId, baseUrl, authToken)
+                    result.success(success)
+                }
+                "updateTripData" -> {
+                    val arguments = call.arguments as? Map<String, String>
+                    val clientId = arguments?.get("clientId")
+                    val tripId = arguments?.get("tripId")
+                    val baseUrl = arguments?.get("baseUrl")
+                    val authToken = arguments?.get("authToken")
+                    
+                    updateTripDataInService(clientId, tripId, baseUrl, authToken)
+                    result.success(true)
+                }
+                "clearTripData" -> {
+                    clearTripDataInService()
                     result.success(true)
                 }
                 "stopBackgroundTracking" -> {
@@ -92,7 +109,6 @@ class MainActivity: FlutterActivity() {
         }
     }
 
-    // Background Location Permission Methods
     private fun checkAndRequestPermissions() {
         val permissions = mutableListOf<String>()
         
@@ -127,42 +143,103 @@ class MainActivity: FlutterActivity() {
         }
     }
 
-    // Method to start service with trip data
-    private fun startBackgroundLocationServiceWithTripData(clientId: String?, tripId: String?,authToken: String?) {
-        val intent = Intent(this, BackgroundLocationService::class.java).apply {
-            putExtra("clientId", clientId)
-            putExtra("tripId", tripId)
-            putExtra("authToken",authToken)
+    private fun startBackgroundLocationServiceWithTripData(
+        clientId: String?, 
+        tripId: String?, 
+        baseUrl: String?, 
+        authToken: String?
+    ): Boolean {
+        return try {
+            // Validate required parameters
+            if (clientId.isNullOrEmpty() || tripId.isNullOrEmpty()) {
+                android.util.Log.e("MainActivity", "Invalid trip data: clientId=$clientId, tripId=$tripId")
+                return false
+            }
+            
+            val intent = Intent(this, BackgroundLocationService::class.java).apply {
+                putExtra("clientId", clientId)
+                putExtra("tripId", tripId)
+                if (!baseUrl.isNullOrEmpty()) {
+                    putExtra("baseUrl", baseUrl)
+                }
+                if (!authToken.isNullOrEmpty()) {
+                    putExtra("authToken", authToken)
+                }
+            }
+            
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                startForegroundService(intent)
+            } else {
+                startService(intent)
+            }
+            
+            android.util.Log.d("MainActivity", "Started background service with trip data successfully")
+            true
+        } catch (e: Exception) {
+            android.util.Log.e("MainActivity", "Error starting background service", e)
+            false
         }
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            startForegroundService(intent)
-        } else {
-            startService(intent)
-        }
-        android.util.Log.d("MainActivity", "Started background service with trip data: clientId=$clientId, tripId=$tripId")
     }
-    
-    // Method to start service with trip data
-    private fun startBackgroundLocationServiceWithTripData(clientId: String?, tripId: String?, baseUrl: String?,authToken: String?) {
-        val intent = Intent(this, BackgroundLocationService::class.java).apply {
-            putExtra("clientId", clientId)
-            putExtra("tripId", tripId)  
-            putExtra("baseUrl", baseUrl)
-            putExtra("authToken",authToken)
+
+    private fun updateTripDataInService(
+        clientId: String?, 
+        tripId: String?, 
+        baseUrl: String?, 
+        authToken: String?
+    ) {
+        try {
+            val intent = Intent(this, BackgroundLocationService::class.java).apply {
+                action = "UPDATE_TRIP_DATA"
+                putExtra("clientId", clientId)
+                putExtra("tripId", tripId)
+                if (!baseUrl.isNullOrEmpty()) {
+                    putExtra("baseUrl", baseUrl)
+                }
+                if (!authToken.isNullOrEmpty()) {
+                    putExtra("authToken", authToken)
+                }
+            }
+            
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                startForegroundService(intent)
+            } else {
+                startService(intent)
+            }
+            
+            android.util.Log.d("MainActivity", "Updated trip data in service")
+        } catch (e: Exception) {
+            android.util.Log.e("MainActivity", "Error updating trip data", e)
         }
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            startForegroundService(intent)
-        } else {
-            startService(intent)
+    }
+
+    private fun clearTripDataInService() {
+        try {
+            val intent = Intent(this, BackgroundLocationService::class.java).apply {
+                action = "CLEAR_TRIP_DATA"
+            }
+            
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                startForegroundService(intent)
+            } else {
+                startService(intent)
+            }
+            
+            android.util.Log.d("MainActivity", "Cleared trip data in service")
+        } catch (e: Exception) {
+            android.util.Log.e("MainActivity", "Error clearing trip data", e)
         }
     }
 
     private fun stopBackgroundLocationService() {
-        val intent = Intent(this, BackgroundLocationService::class.java)
-        stopService(intent)
+        try {
+            val intent = Intent(this, BackgroundLocationService::class.java)
+            stopService(intent)
+            android.util.Log.d("MainActivity", "Stopped background location service")
+        } catch (e: Exception) {
+            android.util.Log.e("MainActivity", "Error stopping background service", e)
+        }
     }
 
-    // Handle permission results
     override fun onRequestPermissionsResult(
         requestCode: Int,
         permissions: Array<out String>,
@@ -172,14 +249,12 @@ class MainActivity: FlutterActivity() {
         
         when (requestCode) {
             LOCATION_PERMISSION_REQUEST_CODE -> {
-                // Handle location permission results
                 val allGranted = grantResults.all { it == PackageManager.PERMISSION_GRANTED }
                 if (allGranted) {
-                    // Permissions granted
                     android.util.Log.d("MainActivity", "All location permissions granted")
                 } else {
-                    // Some permissions denied
                     android.util.Log.d("MainActivity", "Some location permissions denied")
+                    // You might want to show a dialog explaining why permissions are needed
                 }
             }
         }

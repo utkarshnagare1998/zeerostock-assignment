@@ -61,7 +61,6 @@ class TripController extends GetxController {
           GetStorage().read(LocalStorageKeyStrings.clientId.toString());
       await tripRepo.startTrip(data: data, clientId: clientId);
       onTripStart();
-
       ToastServices.success("Success", "Trip created successfully");
       update([updateMainUiLayoutWidgetKey]);
     } catch (e) {
@@ -100,21 +99,39 @@ class TripController extends GetxController {
     }
   }
 
-  void onTripStart() {
-    // Get trip data from storage
-    String clientId = GetStorage().read(LocalStorageKeyStrings.clientId.toString()) ?? '';
-    String tripId = GetStorage().read(LocalStorageKeyStrings.tripsId.toString()) ?? '';
-    
-    // Start background location tracking with trip data for direct API calls
-    LocationTrackerService.startTrackingWithTripData(
-      onLocationUpdate: (lat, lon) {
-        LoggerService.log("Sending location: $lat, $lon");
-        sendLocationToServer(lat, lon);
-      },
-      clientId: clientId,
-      tripId: tripId,
-      baseUrl: "https://dt1wp7hrm9.execute-api.ap-south-1.amazonaws.com", // Replace with your actual API base URL
-    );
+  Future<bool> onTripStart() async {
+    try {
+      // Get trip data from storage
+      String clientId = GetStorage().read(LocalStorageKeyStrings.clientId.toString()) ?? '';
+      String tripId = GetStorage().read(LocalStorageKeyStrings.tripsId.toString()) ?? '';
+      
+      if (clientId.isEmpty || tripId.isEmpty) {
+        LoggerService.log("Error: Missing trip data - clientId=$clientId, tripId=$tripId");
+        return false;
+      }
+      
+      // Start background location tracking with trip data for direct API calls
+      final success = await LocationTrackerService.startTrackingWithTripData(
+        onLocationUpdate: (lat, lon) {
+          LoggerService.log("Location update received: $lat, $lon");
+          sendLocationToServer(lat, lon);
+        },
+        clientId: clientId,
+        tripId: tripId,
+        baseUrl: "https://dt1wp7hrm9.execute-api.ap-south-1.amazonaws.com", // Replace with your actual API base URL
+      );
+      
+      if (success) {
+        LoggerService.log("Trip started successfully with background tracking");
+        return true;
+      } else {
+        LoggerService.log("Failed to start background tracking");
+        return false;
+      }
+    } catch (e) {
+      LoggerService.log("Error in onTripStart: $e");
+      return false;
+    }
   }
 
   void onTripEnd() {

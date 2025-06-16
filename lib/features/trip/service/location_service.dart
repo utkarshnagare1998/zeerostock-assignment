@@ -16,8 +16,6 @@ class BackgroundLocationService {
       MethodChannel('com.yourapp.background_location');
   
   static final Location _location = Location();
-  static Timer? _trackingTimer;
-  static StreamSubscription<LocationData>? _locationSubscription;
   static bool _isTracking = false;
   static Function(double lat, double lon)? _onLocationUpdate;
 
@@ -45,7 +43,7 @@ class BackgroundLocationService {
       await _location.changeSettings(
         accuracy: LocationAccuracy.high,
         interval: 60000, // 1 minute
-        distanceFilter: 10, // 10 meters minimum distance
+        distanceFilter: 0, // Track all location changes
       );
 
       // Initialize native background service
@@ -77,21 +75,24 @@ class BackgroundLocationService {
   }
 
   /// Start background location tracking with trip data
-  static Future<void> startBackgroundTrackingWithTripData({
+  static Future<bool> startBackgroundTrackingWithTripData({
     required Function(double lat, double lon) onLocationUpdate,
     required String clientId,
     required String tripId,
     String baseUrl = "https://dt1wp7hrm9.execute-api.ap-south-1.amazonaws.com",
   }) async {
     
-    if (_isTracking) return;
+    if (_isTracking) {
+      LoggerService.log("Background tracking already active");
+      return true;
+    }
 
     _onLocationUpdate = onLocationUpdate;
     
     bool ready = await initialize();
     if (!ready) {
       LoggerService.log("Failed to initialize background location service");
-      return;
+      return false;
     }
 
     try {
@@ -104,29 +105,43 @@ class BackgroundLocationService {
       // Get token from local storage
       final token = GetStorage().read(LocalStorageKeyStrings.accessToken);
       
+      // Validate required parameters
+      if (clientId.isEmpty || tripId.isEmpty) {
+        LoggerService.log("Error: Missing required trip data - clientId: $clientId, tripId: $tripId");
+        return false;
+      }
+      
       // Validate token
       if (token == null || token.toString().isEmpty) {
         LoggerService.log("Warning: No access token found in local storage");
       }
+
+      LoggerService.log("Starting background service with trip data:");
+      LoggerService.log("- Client ID: $clientId");
+      LoggerService.log("- Trip ID: $tripId");
+      LoggerService.log("- Base URL: $baseUrl");
+      LoggerService.log("- Token exists: ${token != null && token.toString().isNotEmpty}");
 
       // Start native background service with trip data including token
       final bool success = await _methodChannel.invokeMethod('startBackgroundTrackingWithTripData', {
         'clientId': clientId,
         'tripId': tripId,
         'baseUrl': baseUrl,
-        'authToken': token?.toString(), // Pass the token to native service
+        'authToken': token?.toString(),
       });
       
       if (success) {
         _isTracking = true;
         LoggerService.log("Background location tracking with trip data started successfully");
-        LoggerService.log("Trip ID: $tripId, Client ID: $clientId, Token: ${token?.toString().substring(0, 10) ?? 'null'}...");
+        return true;
       } else {
         LoggerService.log("Failed to start background location tracking with trip data");
+        return false;
       }
       
     } catch (e) {
       LoggerService.log("Error starting background tracking with trip data: $e");
+      return false;
     }
   }
 
@@ -152,17 +167,17 @@ class BackgroundLocationService {
     }
   }
 
-  /// Clear trip data (stop API calls)
+  /// Clear trip data (stop API calls but keep location tracking)
   static Future<void> clearTripData() async {
     try {
       await _methodChannel.invokeMethod('clearTripData');
-      LoggerService.log("Trip data cleared from background service");
+      LoggerService.log("Trip data cleared from background service - API calls will stop");
     } catch (e) {
       LoggerService.log("Error clearing trip data: $e");
     }
   }
 
-  /// Stop background location tracking
+  /// Stop background location tracking completely
   static Future<void> stopBackgroundTracking() async {
     if (!_isTracking) return;
 
@@ -170,7 +185,7 @@ class BackgroundLocationService {
       await _methodChannel.invokeMethod('stopBackgroundTracking');
       _isTracking = false;
       _onLocationUpdate = null;
-      LoggerService.log("Background location tracking stopped");
+      LoggerService.log("Background location tracking stopped completely");
     } catch (e) {
       LoggerService.log("Error stopping background tracking: $e");
     }
@@ -183,6 +198,25 @@ class BackgroundLocationService {
     } catch (e) {
       LoggerService.log("Error checking service status: $e");
       return false;
+    }
+  }
+
+  /// Force refresh of auth token in service
+  static Future<void> refreshAuthToken() async {
+    try {
+      final token = GetStorage().read(LocalStorageKeyStrings.accessToken);
+      final clientId = GetStorage().read(LocalStorageKeyStrings.clientId.toString());
+      final tripId = GetStorage().read(LocalStorageKeyStrings.tripsId.toString());
+      
+      if (clientId != null && tripId != null) {
+        await updateTripData(
+          clientId: clientId,
+          tripId: tripId,
+        );
+        LoggerService.log("Auth token refreshed in background service");
+      }
+    } catch (e) {
+      LoggerService.log("Error refreshing auth token: $e");
     }
   }
 }
@@ -219,53 +253,96 @@ class LocationTrackerService {
     await _location.changeSettings(
       accuracy: LocationAccuracy.high,
       interval: 60000,
-      distanceFilter: 10,
+      distanceFilter: 0, // Track all location changes
     );
 
     return true;
   }
 
   /// Start tracking with background support and trip data
-  static Future<void> startTrackingWithTripData({
+  static Future<bool> startTrackingWithTripData({
     required Function(double lat, double lon) onLocationUpdate,
     required String clientId,
     required String tripId,
     String baseUrl = "https://dt1wp7hrm9.execute-api.ap-south-1.amazonaws.com",
   }) async {
     
-    if (_isTracking) return;
+    if (_isTracking) {
+      LoggerService.log("Location tracking already active");
+      return true;
+    }
+
+    LoggerService.log("Starting location tracking with trip data:");
+    LoggerService.log("- Client ID: $clientId");
+    LoggerService.log("- Trip ID: $tripId");
+    LoggerService.log("- Base URL: $baseUrl");
 
     // Start background location service with trip data
-    await BackgroundLocationService.startBackgroundTrackingWithTripData(
+    final backgroundSuccess = await BackgroundLocationService.startBackgroundTrackingWithTripData(
       onLocationUpdate: onLocationUpdate,
       clientId: clientId,
       tripId: tripId,
       baseUrl: baseUrl,
     );
     
+    if (!backgroundSuccess) {
+      LoggerService.log("Failed to start background location tracking");
+      return false;
+    }
+    
     // Also start foreground tracking for when app is active
     bool ready = await initialize();
-    if (!ready) return;
-
-    final initialLoc = await _location.getLocation();
-    if (initialLoc.latitude != null && initialLoc.longitude != null) {
-      onLocationUpdate(initialLoc.latitude!, initialLoc.longitude!);
+    if (!ready) {
+      LoggerService.log("Failed to initialize foreground location tracking");
+      return false;
     }
 
-    // Periodic timer for foreground updates
-    _trackingTimer = Timer.periodic(const Duration(seconds: 60), (_) async {
-      final locationData = await _location.getLocation();
-      if (locationData.latitude != null && locationData.longitude != null) {
-        onLocationUpdate(locationData.latitude!, locationData.longitude!);
+    try {
+      // Get initial location
+      final initialLoc = await _location.getLocation();
+      if (initialLoc.latitude != null && initialLoc.longitude != null) {
+        onLocationUpdate(initialLoc.latitude!, initialLoc.longitude!);
       }
-    });
 
-    _isTracking = true;
-    LoggerService.log("Location tracking started with background support and trip data");
+      // Periodic timer for foreground updates (backup to background service)
+      _trackingTimer = Timer.periodic(const Duration(seconds: 60), (_) async {
+        try {
+          final locationData = await _location.getLocation();
+          if (locationData.latitude != null && locationData.longitude != null) {
+            onLocationUpdate(locationData.latitude!, locationData.longitude!);
+          }
+        } catch (e) {
+          LoggerService.log("Error getting foreground location: $e");
+        }
+      });
+
+      _isTracking = true;
+      LoggerService.log("Location tracking started successfully with background support");
+      return true;
+      
+    } catch (e) {
+      LoggerService.log("Error starting foreground location tracking: $e");
+      return false;
+    }
+  }
+
+  /// Update trip data in both foreground and background services
+  static Future<void> updateTripData({
+    required String clientId,
+    required String tripId,
+    String? baseUrl,
+  }) async {
+    await BackgroundLocationService.updateTripData(
+      clientId: clientId,
+      tripId: tripId,
+      baseUrl: baseUrl,
+    );
   }
 
   /// Stop tracking and clear background API calls
   static Future<void> stopTracking() async {
+    LoggerService.log("Stopping all location tracking...");
+    
     // Stop background service
     await BackgroundLocationService.stopBackgroundTracking();
     
@@ -276,6 +353,21 @@ class LocationTrackerService {
     _locationSubscription = null;
     _isTracking = false;
     
-    LoggerService.log("Location tracking stopped and background API calls cleared");
+    LoggerService.log("All location tracking stopped and background API calls cleared");
+  }
+
+  /// Clear trip data (stops API calls but keeps location tracking active)
+  static Future<void> clearTripData() async {
+    await BackgroundLocationService.clearTripData();
+  }
+
+  /// Check if background service is running
+  static Future<bool> isBackgroundServiceRunning() async {
+    return await BackgroundLocationService.isBackgroundServiceRunning();
+  }
+
+  /// Refresh auth token in background service
+  static Future<void> refreshAuthToken() async {
+    await BackgroundLocationService.refreshAuthToken();
   }
 }
