@@ -33,12 +33,12 @@ class GatepassRepo {
   }
 
   //get leave request 
-    Future<GatepassRequestResponse?> getAllGatepassesReqeust({required String clientId}) async {
+    Future<GatepassRequestResponse?> getAllGatepassesReqeust({required String clientId,Map<String,dynamic>? data}) async {
     try {
       GatepassRequestResponse? gatepassRequestResponse;
 
       final response = await _service.getRequest(
-        "${EndPoint.getAllGatepassesUrl}$clientId/approvals",
+        "${EndPoint.getAllGatepassesUrl}$clientId/approvals",queryParameters: data
       );
       gatepassRequestResponse = GatepassRequestResponse.fromJson(response);
       return gatepassRequestResponse;
@@ -64,7 +64,7 @@ Future<bool> createGatepass(Map<String, dynamic> data) async {
 }
 Future<bool> approveRejectGatepass({Map<String,dynamic>? data, String? clientId, String? gatepassId}) async {
   try {
-    await _service.putRequest("${EndPoint.getAllGatepassesUrl}$clientId/approvals/$gatepassId", body: data);
+    await _service.putRequest("${EndPoint.getAllGatepassesUrl}$clientId/approval/$gatepassId", body: data);
     return true;
   } on DioException catch (e) {
     final errorMessage = e.response?.data['error'] ?? 'Something went wrong';
