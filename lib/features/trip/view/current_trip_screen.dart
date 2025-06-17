@@ -2,10 +2,10 @@
 
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:office_book_app/utils/date_conversion.dart';
 import 'package:office_book_app/utils/extension/sized_box_extension.dart';
 import '../../../utils/constants/app_colors.dart';
 import '../../../utils/constants/app_images.dart';
-import '../../../utils/networks/toast_services/toast_services.dart';
 import '../../../utils/themes/app_text_style.dart';
 import '../../../utils/widgets/backgourn_image_widget.dart';
 import '../../../utils/widgets/custom_drawer_widget.dart';
@@ -113,47 +113,80 @@ class _CurrentTripScreenState extends State<CurrentTripScreen>
   }
 
   Widget _buildHeader() {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-      children: [
-        Text(
-          "TRIPS",
-          style: AppTextStyle.mediumNormalText.copyWith(
-            color: AppColors.white,
-            fontSize: 12,
-            fontWeight: FontWeight.bold,
-          ),
-        ),
-        InkWell(
-          onTap: () => {
-            CustomDialogTypes.showTripEndDialog(
-              onConfirm: () {
-                print("Trip ended!");
-                tripController.endTrip();
-              },
-              onCancel: () {
-                print("Trip end cancelled");
-              },
-              tripDetails: "Total distance: 25 km\nDuration: 45 minutes",
-            ),
-          },
-          child: Container(
-            padding: const EdgeInsets.all(8),
-            decoration: BoxDecoration(
-              color: AppColors.bottomBarBackColor,
-              borderRadius: BorderRadius.circular(4),
-            ),
-            child: Text(
-              "End Trip",
-              style: AppTextStyle.mediumNormalText.copyWith(
-                color: AppColors.white,
-                fontSize: 12,
-                fontWeight: FontWeight.bold,
+    return GetBuilder<CurrentTripController>(
+      id: CurrentTripController.tripsSectionToggleKey,
+      builder: (controller) {
+        return Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Material(
+              color: Colors.transparent,
+              child: InkWell(
+                borderRadius: BorderRadius.circular(8),
+                onTap: () => controller.toggleTripsSection(),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        "TRIPS",
+                        style: AppTextStyle.mediumNormalText.copyWith(
+                          color: AppColors.white,
+                          fontSize: 12,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      AnimatedRotation(
+                        turns: controller.isTripsSectionExpanded ? 0.5 : 0,
+                        duration: const Duration(milliseconds: 300),
+                        child: Icon(
+                          Icons.keyboard_arrow_down,
+                          color: controller.isTripsSectionExpanded 
+                              ? AppColors.parentBgColor 
+                              : AppColors.white,
+                          size: 16,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
               ),
             ),
-          ),
-        ),
-      ],
+            InkWell(
+              onTap: () => {
+                CustomDialogTypes.showTripEndDialog(
+                  onConfirm: () {
+                    print("Trip ended!");
+                    tripController.endTrip();
+                  },
+                  onCancel: () {
+                    print("Trip end cancelled");
+                  },
+                  tripDetails: "",
+                ),
+              },
+              borderRadius: BorderRadius.circular(4),
+              child: Container(
+                padding: const EdgeInsets.all(10),
+                decoration: BoxDecoration(
+                  color: AppColors.bottomBarBackColor,
+                  borderRadius: BorderRadius.circular(4),
+                ),
+                child: Text(
+                  "End Trip",
+                  style: AppTextStyle.mediumNormalText.copyWith(
+                    color: AppColors.white,
+                    fontSize: 12,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ),
+            ),
+          ],
+        );
+      },
     );
   }
 
@@ -363,8 +396,6 @@ class _CurrentTripScreenState extends State<CurrentTripScreen>
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           16.height,
-          // Add your expanded content here (driver info, vehicle info, etc.)
-          // This is simplified for brevity
           _buildTripDetails(currentTrip),
         ],
       ),
@@ -450,16 +481,33 @@ class _CurrentTripScreenState extends State<CurrentTripScreen>
         padding: EdgeInsets.zero,
         physics: const AlwaysScrollableScrollPhysics(),
         children: [
-          _buildCurrentTripCard(),
-          // 20.height,
-          _buildStatisticsSection(),
-          20.height,
+          // Trips section with toggle functionality
+          GetBuilder<CurrentTripController>(
+            id: CurrentTripController.tripsSectionToggleKey,
+            builder: (controller) {
+              return AnimatedCrossFade(
+                duration: const Duration(milliseconds: 400),
+                crossFadeState: controller.isTripsSectionExpanded 
+                    ? CrossFadeState.showSecond 
+                    : CrossFadeState.showFirst,
+                firstChild: const SizedBox.shrink(),
+                secondChild: Column(
+                  children: [
+                    _buildCurrentTripCard(),
+                    _buildStatisticsSection(),
+                    const SizedBox(height: 20),
+                  ],
+                ),
+              );
+            },
+          ),
+          
           _buildNextStopSection(),
-          10.height,
+          const SizedBox(height: 10),
           const Divider(
             color: AppColors.textGreyColor,
           ),
-          20.height,
+          const SizedBox(height: 20),
           _buildParticipantsSection(),
         ],
       ),
@@ -665,179 +713,44 @@ class _CurrentTripScreenState extends State<CurrentTripScreen>
           itemBuilder: (context, index) {
             final participant = participants[index];
             final user = participant.user;
-
+            
+            // Check participant status
+            final participantStatus = participant.status.toString().toLowerCase();
+            final isAlreadyOnboarded = participantStatus == 'onboarded';
+            
             return Padding(
               padding: const EdgeInsets.only(bottom: 12),
               child: PassengerTileWidget(
-                name: "${user?.firstName ?? ''} ${user?.lastName ?? ''}",
-                location:
-                    "${participant.route?.boardingPoint ?? '-'} ➝ ${participant.route?.droppingPoint ?? '-'}",
-                imageUrl: '',
-                // isOnboarded: false,
-                isOnboarded:
-                    participant.status.toString().toLowerCase() == 'onboard',
-                onboardedTime: '',
-                onTap: () {
-                  participant.status.toString().toLowerCase() == 'onboard'
-                      ? CustomDialogTypes.showOnboardPassengerDialog(
-                          passengerName:
-                              "${user?.firstName ?? ''} ${user?.lastName ?? ''}",
-                          // droppingPoint: droppingPoint,
-                          onConfirm: () {
-                            final currentStopBordingPointId =
-                                controller.currentStop?.id;
-                            controller.onbaardParticipents(
-                              currentStopBordingPointId.toString(),
-                              participant.id.toString(),
-                              'onboarded',
-                            );
-                            print(
-                                "Passenger offboarded: ${"${user?.firstName ?? ''} ${user?.lastName ?? ''}"}");
-                          },
-                          onCancel: () {
-                            print("Offboarding cancelled");
-                          },
-                        )
-                      : null;
-
-                  // _onboardParticipantAtCurrentStop(participant.id.toString(),controller,);
+                name: "${user?.firstName ?? ''} ${user?.lastName ?? ''}".trim(),
+                location: "${participant.route?.boardingPoint ?? '-'} ➝ ${participant.route?.droppingPoint ?? '-'}",
+                imageUrl: user?.profileImage ?? '',
+                isOnboarded: isAlreadyOnboarded,
+                onboardedTime: isAlreadyOnboarded 
+                    ? DateTimeConversion.formatIsoTimeParticipents(participant.updatedAt.toString()) 
+                    : null,
+                onTap: isAlreadyOnboarded ? null : () {
+                  // Only allow onboarding if not already onboarded
+                  CustomDialogTypes.showOnboardPassengerDialog(
+                    passengerName: "${user?.firstName ?? ''} ${user?.lastName ?? ''}".trim(),
+                    onConfirm: () {
+                      final currentStopBordingPointId = controller.currentStop?.id;
+                      controller.onbaardParticipents(
+                        currentStopBordingPointId.toString(),
+                        participant.id.toString(),
+                        'onboarded',
+                      );
+                      print("Passenger onboarded: ${user?.firstName ?? ''} ${user?.lastName ?? ''}");
+                    },
+                    onCancel: () {
+                      print("Onboarding cancelled");
+                    },
+                  );
                 },
               ),
             );
           },
         );
       },
-    );
-  }
-
-  void _onboardParticipantAtCurrentStop(
-      String? participantId, CurrentTripController controller) {
-    // Validate participant ID
-    if (participantId!.isEmpty) {
-      ToastServices.error("Error", "Invalid participant ID");
-      return;
-    }
-
-    // Get current stop from the controller
-    final currentStop = controller.currentStop;
-
-    if (currentStop == null) {
-      ToastServices.error("Error", "No current stop available");
-      return;
-    }
-
-    // Get boarding point ID from current stop - safe extraction
-    String? boardingPointId;
-    try {
-      final boardingId = currentStop.boardingId;
-      final stopId = currentStop.id;
-      boardingPointId = boardingId?.toString() ?? stopId;
-    } catch (e) {
-      print("Error getting boarding point ID: $e");
-      ToastServices.error("Error", "Unable to get current stop information");
-      return;
-    }
-
-    if (boardingPointId == null || boardingPointId.isEmpty) {
-      ToastServices.error("Error", "Unable to get boarding point ID");
-      return;
-    }
-
-    // Show confirmation dialog
-    _showOnboardConfirmationDialog(
-      participantName: "Participant", // You can customize this if needed
-      boardingPoint: currentStop.boardingPoint ?? 'Current Stop',
-      onConfirm: () => _proceedWithOnboarding(
-          boardingPointId.toString(), participantId, controller),
-    );
-  }
-
-// Simplified method to proceed with onboarding
-  void _proceedWithOnboarding(
-    String boardingPointId,
-    String participantId,
-    CurrentTripController controller,
-  ) async {
-    try {
-      await controller.onbaardParticipents(
-        boardingPointId,
-        participantId,
-        'onboarded',
-      );
-
-      // Refresh data after successful onboarding
-      await controller.refreshAllData();
-    } catch (e) {
-      print("Error during onboarding process: $e");
-      ToastServices.error("Error", "Failed to complete onboarding process");
-    }
-  }
-
-// Simplified confirmation dialog for onboarding
-  void _showOnboardConfirmationDialog({
-    required String participantName,
-    required String boardingPoint,
-    required VoidCallback onConfirm,
-  }) {
-    Get.dialog(
-      AlertDialog(
-        backgroundColor: AppColors.backgroundColor,
-        title: Text(
-          "Confirm Onboarding",
-          style: AppTextStyle.mediumNormalText.copyWith(
-            color: AppColors.white,
-            fontWeight: FontWeight.bold,
-          ),
-        ),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              "Are you sure you want to onboard participant at:",
-              style: AppTextStyle.mediumNormalText.copyWith(
-                color: AppColors.white,
-                fontSize: 14,
-              ),
-            ),
-            8.height,
-            Text(
-              "Stop: $boardingPoint",
-              style: AppTextStyle.mediumNormalText.copyWith(
-                color: AppColors.parentBgColor,
-                fontSize: 14,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-          ],
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Get.back(),
-            child: Text(
-              "Cancel",
-              style: AppTextStyle.mediumNormalText.copyWith(
-                color: AppColors.textGreyColor,
-              ),
-            ),
-          ),
-          ElevatedButton(
-            style: ElevatedButton.styleFrom(
-              backgroundColor: AppColors.parentBgColor,
-            ),
-            onPressed: () {
-              Get.back();
-              onConfirm();
-            },
-            child: Text(
-              "Onboard",
-              style: AppTextStyle.mediumNormalText.copyWith(
-                color: AppColors.white,
-              ),
-            ),
-          ),
-        ],
-      ),
     );
   }
 

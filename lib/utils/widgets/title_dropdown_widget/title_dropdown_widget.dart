@@ -1,4 +1,3 @@
-
 // ignore_for_file: deprecated_member_use
 
 import 'package:flutter/material.dart';
@@ -105,7 +104,7 @@ class TitleDropdownWidget extends StatelessWidget {
                   item,
                   style: AppTextStyle.largeNormalText.copyWith(
                     fontWeight: FontWeight.w400,
-                    color: Colors.black, // Dropdown items will be black
+                    color: Colors.white, // Changed from black to white
                   ),
                   overflow: TextOverflow.ellipsis,
                 ),
@@ -199,7 +198,7 @@ class TitleDropdownWidget extends StatelessWidget {
               maxHeight: 200,
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(8),
-                color: AppColors.white,
+                color: AppColors.bottomBarBackColor,
                 boxShadow: [
                   BoxShadow(
                     color: Colors.black.withOpacity(0.1),
@@ -229,6 +228,7 @@ class TitleDropdownWidget extends StatelessWidget {
                         expands: true,
                         maxLines: null,
                         controller: _searchController,
+                        style: const TextStyle(color: Colors.white), // Added white text for search
                         decoration: const InputDecoration(
                           isDense: true,
                           contentPadding: EdgeInsets.symmetric(
@@ -236,7 +236,10 @@ class TitleDropdownWidget extends StatelessWidget {
                             vertical: 8,
                           ),
                           hintText: 'Search',
-                          hintStyle: TextStyle(fontSize: 12),
+                          hintStyle: TextStyle(
+                            fontSize: 12,
+                            color: AppColors.greyTextColor, // White hint text
+                          ),
                           border: UnderlineInputBorder(
                             borderSide:
                                 BorderSide(color: AppColors.parentBgColor),

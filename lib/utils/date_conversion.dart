@@ -50,6 +50,15 @@ class DateTimeConversion {
       return "--";
     }
   }
+    static String formatIsoTimeParticipents(String? isoTime) {
+    if (isoTime == null || isoTime.isEmpty) return "--";
+    try {
+      final dateTime = DateTime.parse(isoTime);
+      return DateFormat('h:mm a').format(dateTime);
+    } catch (_) {
+      return "--";
+    }
+  }
 
   /// Maps availability shift status to display string.
   static String mapShiftStatus(String shift) {
