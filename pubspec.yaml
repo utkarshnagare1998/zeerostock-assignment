@@ -48,6 +48,7 @@ dependencies:
   share_plus: ^11.0.0
   webview_flutter: ^4.10.0
   connectivity_plus: ^6.1.4
+  file_picker: ^10.2.0
 
 dev_dependencies:
   flutter_test:

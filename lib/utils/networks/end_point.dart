@@ -6,6 +6,13 @@ class EndPoint {
   static const  int appId = 3498234234232;
   static const String currentAppVersion = '2.0.1';
   static const String faveBaseUrl='13.127.215.111:8000';
+  //document base Url
+  static const String documentBaseUrl ="mzdj9zyo62.execute-api.ap-south-1.amazonaws.com";
+  // S3 bucket URL for file storage
+  static const String s3BucketUrl = 'https://baap-app-images.s3.ap-south-1.amazonaws.com';
+
+
+
   // static const String baseUrl = 'ssp-dev.simplifysandbox.net';
   static var appBaseUrl = EnvironmentConfiguration.baseUrlApi!;
   static var faceBaseUrl=EnvironmentConfiguration.faceUrlApi!;
@@ -72,6 +79,11 @@ class EndPoint {
   static const String getNextStopUrl='/auth/api/routes/client/';
   static const String getStaticsticsUrl='/auth/api/routes/client/';
   static const String onboardTripStatusParticipents='/auth/api/trips-participants/client/';
+
+  /// Documents 
+  static const String getDocumentsUrl = "/auth/api/documents/client/";
+  static const String getSignedUrlBase = "/doc-upload/signed-url";
+    
 
 }
 

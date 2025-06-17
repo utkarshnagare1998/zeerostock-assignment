@@ -34,10 +34,10 @@ class BottomNavBarController extends GetxController {
   bool isLoading = false;
   bool _hasNoPermissions = false;
   bool _hasApiError = false; // Add flag to track API errors
-  
+
   // Track navigation history for sequential back navigation
   List<int> _navigationHistory = [0]; // Start with dashboard (index 0)
-  
+
   // Navigation configuration with permission codes from API
   final List<NavigationItem> _navigationConfig = [
     NavigationItem(
@@ -88,15 +88,22 @@ class BottomNavBarController extends GetxController {
     //   route: AppRoutes.gatePassScreen,
     //   permissionCode: 'HM',
     // ),
-   NavigationItem(
+    NavigationItem(
       moduleName: 'Library',
-      iconIndex: 7, 
+      iconIndex: 7,
       route: AppRoutes.tripMainScreen,
       permissionCode: 'BK',
     ),
+    NavigationItem(
+      moduleName: 'documents',
+      iconIndex: 9,
+      route: AppRoutes.documentScreen,
+      permissionCode: 'D',
+    ),
+
     //    NavigationItem(
     //   moduleName: 'Library',
-    //   iconIndex: 8, 
+    //   iconIndex: 8,
     //   route: AppRoutes.recentTripScreen,
     //   permissionCode: 'BK',
     // ),
@@ -108,12 +115,13 @@ class BottomNavBarController extends GetxController {
     //   permissionCode: 'BK',
     // ),
   ];
-  
+
   // Getters
   int get getBottomNavIndex => _bottomNavIndex;
   List<String> get getBottomNavIconPaths => _bottomNavIconPaths;
   GetUserModelResponse? get getUserModelResponse => _getUserModelResponse;
-  UserPermissionResponseModel? get getUserPermissionModelResponse => _userPermissionResponseModel;
+  UserPermissionResponseModel? get getUserPermissionModelResponse =>
+      _userPermissionResponseModel;
   List<int> get navigationHistory => List.unmodifiable(_navigationHistory);
   bool get hasNoPermissions => _hasNoPermissions;
   bool get hasApiError => _hasApiError; // Expose API error status
@@ -130,20 +138,21 @@ class BottomNavBarController extends GetxController {
       }
 
       _bottomNavIndex = newIndex;
-      
+
       // Add null check for context
       try {
-        LocalStorageKeyStrings.appNavKey.currentContext?.go(_navigationRoutes[newIndex]);
+        LocalStorageKeyStrings.appNavKey.currentContext
+            ?.go(_navigationRoutes[newIndex]);
       } catch (e) {
         LoggerService.log("Navigation error: $e");
         // Fallback to basic navigation setup
         _setEmergencyNavigation();
       }
-      
+
       update([bottomBarWidgetKey]);
     }
   }
-  
+
   /// Handle back button press with unique reverse navigation
   /// Returns true if back navigation was handled, false if app should exit
   bool handleBackNavigation() {
@@ -175,7 +184,7 @@ class BottomNavBarController extends GetxController {
 
     return true;
   }
-  
+
   /// Reset navigation history (useful when navigating to dashboard from drawer)
   void resetNavigationHistory() {
     _navigationHistory.clear();
@@ -183,18 +192,18 @@ class BottomNavBarController extends GetxController {
     _bottomNavIndex = 0;
     update([bottomBarWidgetKey]);
   }
-  
+
   /// Clear navigation history for logout or similar actions
   void clearNavigationHistory() {
     _navigationHistory.clear();
     _bottomNavIndex = 0;
   }
-  
+
   /// Get current navigation path as string (for debugging)
   String getNavigationPath() {
     return _navigationHistory.join(' → ');
   }
-  
+
   /// Get unique navigation path (what user sees during reverse)
   String getUniqueNavigationPath() {
     return _navigationHistory.reversed.join(' → ');
@@ -206,10 +215,11 @@ class BottomNavBarController extends GetxController {
       _hasApiError = false; // Reset error flag
 
       // Fetch modules data with timeout and error handling
-      String? clientId = GetStorage().read(LocalStorageKeyStrings.clientId.toString());
+      String? clientId =
+          GetStorage().read(LocalStorageKeyStrings.clientId.toString());
       LoggerService.log("=== FETCHING DATA ===");
       LoggerService.log("Client ID: $clientId");
-      
+
       if (clientId == null || clientId.isEmpty) {
         LoggerService.log("Client ID is null or empty");
         _handleMissingClientId();
@@ -217,9 +227,11 @@ class BottomNavBarController extends GetxController {
       }
 
       try {
-        _getUserModelResponse = await _repo.getBottomModel(clienId: clientId)
-          .timeout(const Duration(seconds: 30));
-        LoggerService.log("User Model Response: ${_getUserModelResponse != null ? 'Success' : 'Null'}");
+        _getUserModelResponse = await _repo
+            .getBottomModel(clienId: clientId)
+            .timeout(const Duration(seconds: 30));
+        LoggerService.log(
+            "User Model Response: ${_getUserModelResponse != null ? 'Success' : 'Null'}");
       } catch (e) {
         LoggerService.log("Error fetching user model: $e");
         _getUserModelResponse = null;
@@ -227,9 +239,10 @@ class BottomNavBarController extends GetxController {
       }
 
       // Fetch permissions data with timeout and error handling
-      String? roleId = GetStorage().read(LocalStorageKeyStrings.roleId.toString());
+      String? roleId =
+          GetStorage().read(LocalStorageKeyStrings.roleId.toString());
       LoggerService.log("Role ID: $roleId");
-      
+
       if (roleId == null || roleId.isEmpty) {
         LoggerService.log("Role ID is null or empty");
         _handleMissingRoleId();
@@ -237,15 +250,17 @@ class BottomNavBarController extends GetxController {
       }
 
       try {
-        _userPermissionResponseModel = await _repo.getBottomeUserPermission(roleId: roleId)
-          .timeout(const Duration(seconds: 30));
-        LoggerService.log("Permission Response: ${_userPermissionResponseModel != null ? 'Success' : 'Null'}");
+        _userPermissionResponseModel = await _repo
+            .getBottomeUserPermission(roleId: roleId)
+            .timeout(const Duration(seconds: 30));
+        LoggerService.log(
+            "Permission Response: ${_userPermissionResponseModel != null ? 'Success' : 'Null'}");
       } catch (e) {
         LoggerService.log("Error fetching permissions: $e");
         _userPermissionResponseModel = null;
         _hasApiError = true;
       }
-      
+
       // Always setup navigation, even with API errors
       if (_hasApiError) {
         _handleApiErrorNavigation();
@@ -256,7 +271,7 @@ class BottomNavBarController extends GetxController {
       } else {
         _setupNavigation();
       }
-      
+
       _setLoading(false);
     } catch (e) {
       _setLoading(false);
@@ -270,7 +285,7 @@ class BottomNavBarController extends GetxController {
     LoggerService.log("Client ID missing - redirecting to login");
     _setLoading(false);
     _hasApiError = true;
-    
+
     WidgetsBinding.instance.addPostFrameCallback((_) {
       ToastServices.error("Session Error", "Please login again");
       try {
@@ -287,20 +302,19 @@ class BottomNavBarController extends GetxController {
     _setLoading(false);
     _hasApiError = true;
     _setEmergencyNavigation();
-    
-    ToastServices.warning("Limited Access", "Some features may not be available");
+
+    ToastServices.warning(
+        "Limited Access", "Some features may not be available");
   }
 
   // Handle API error by setting up basic navigation
   void _handleApiErrorNavigation() {
     LoggerService.log("API error detected - setting up basic navigation");
     _setEmergencyNavigation();
-    
+
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      ToastServices.warning(
-        "Connection Issue", 
-        "Some features may not be available. Please check your connection."
-      );
+      ToastServices.warning("Connection Issue",
+          "Some features may not be available. Please check your connection.");
     });
   }
 
@@ -308,18 +322,19 @@ class BottomNavBarController extends GetxController {
   bool _shouldNavigateToNoPermissionScreen() {
     // If we have API errors, don't navigate to no permission screen
     if (_hasApiError) return false;
-    
+
     // Check if user model response is null or empty
-    bool hasNoModules = _getUserModelResponse == null || 
-                       _getUserModelResponse?.modules == null ||
-                       _getUserModelResponse!.modules!.isEmpty;
-    
+    bool hasNoModules = _getUserModelResponse == null ||
+        _getUserModelResponse?.modules == null ||
+        _getUserModelResponse!.modules!.isEmpty;
+
     // Check if permission response is null, empty array, or count is 0
     bool hasNoPermissions = _userPermissionResponseModel == null ||
-                           _userPermissionResponseModel?.permissions == null ||
-                           _userPermissionResponseModel!.permissions!.isEmpty ||
-                           (_userPermissionResponseModel?.count != null && _userPermissionResponseModel?.count == 0);
-    
+        _userPermissionResponseModel?.permissions == null ||
+        _userPermissionResponseModel!.permissions!.isEmpty ||
+        (_userPermissionResponseModel?.count != null &&
+            _userPermissionResponseModel?.count == 0);
+
     // Additional check for API response structure
     if (_userPermissionResponseModel != null) {
       // Check if success is false
@@ -327,42 +342,51 @@ class BottomNavBarController extends GetxController {
         LoggerService.log("API returned success: false");
         return true;
       }
-      
+
       // Check if count explicitly shows 0 permissions
-      if (_userPermissionResponseModel?.count != null && _userPermissionResponseModel!.count! <= 0) {
+      if (_userPermissionResponseModel?.count != null &&
+          _userPermissionResponseModel!.count! <= 0) {
         LoggerService.log("Permission count is 0 or negative");
         return true;
       }
     }
-    
+
     // Check if user has only very basic access (no meaningful permissions)
     bool hasMinimalAccess = false;
-    if (_userPermissionResponseModel?.permissions != null && _userPermissionResponseModel!.permissions!.isNotEmpty) {
+    if (_userPermissionResponseModel?.permissions != null &&
+        _userPermissionResponseModel!.permissions!.isNotEmpty) {
       // Count meaningful permissions (exclude basic ones like 'Read' only)
       int meaningfulPermissions = _userPermissionResponseModel!.permissions!
-          .where((permission) => 
-              permission.actions != null && 
+          .where((permission) =>
+              permission.actions != null &&
               permission.actions!.isNotEmpty &&
               (permission.actions!.length > 1 || // More than just 'Read'
-               !permission.actions!.every((action) => action.toLowerCase().trim() == 'read')))
+                  !permission.actions!.every(
+                      (action) => action.toLowerCase().trim() == 'read')))
           .length;
-      
+
       hasMinimalAccess = meaningfulPermissions == 0;
     }
-    
+
     LoggerService.log("=== PERMISSION CHECK ===");
-    LoggerService.log("User Model Response: ${_getUserModelResponse != null ? 'Available' : 'Null'}");
-    LoggerService.log("Permission Response: ${_userPermissionResponseModel != null ? 'Available' : 'Null'}");
-    LoggerService.log("Permission Success: ${_userPermissionResponseModel?.success}");
-    LoggerService.log("Permission Count: ${_userPermissionResponseModel?.count}");
-    LoggerService.log("Permission Array Length: ${_userPermissionResponseModel?.permissions?.length}");
+    LoggerService.log(
+        "User Model Response: ${_getUserModelResponse != null ? 'Available' : 'Null'}");
+    LoggerService.log(
+        "Permission Response: ${_userPermissionResponseModel != null ? 'Available' : 'Null'}");
+    LoggerService.log(
+        "Permission Success: ${_userPermissionResponseModel?.success}");
+    LoggerService.log(
+        "Permission Count: ${_userPermissionResponseModel?.count}");
+    LoggerService.log(
+        "Permission Array Length: ${_userPermissionResponseModel?.permissions?.length}");
     LoggerService.log("Has no modules: $hasNoModules");
     LoggerService.log("Has no permissions: $hasNoPermissions");
     LoggerService.log("Has minimal access: $hasMinimalAccess");
     LoggerService.log("API Error: $_hasApiError");
-    LoggerService.log("Should navigate to no permission: ${hasNoModules || hasNoPermissions || hasMinimalAccess}");
+    LoggerService.log(
+        "Should navigate to no permission: ${hasNoModules || hasNoPermissions || hasMinimalAccess}");
     LoggerService.log("========================");
-    
+
     return hasNoModules || hasNoPermissions || hasMinimalAccess;
   }
 
@@ -370,18 +394,19 @@ class BottomNavBarController extends GetxController {
   void _navigateToNoPermissionScreen() {
     // Set emergency navigation state
     _setEmergencyNoPermissionNavigation();
-    
+
     // Show appropriate message
     String message = _getNoPermissionMessage();
-    
+
     ToastServices.warning("Access Restricted", message);
-    
+
     // Navigate to no permission screen after a short delay
     WidgetsBinding.instance.addPostFrameCallback((_) {
       Future.delayed(const Duration(milliseconds: 500), () {
         try {
           if (LocalStorageKeyStrings.appNavKey.currentContext != null) {
-            LocalStorageKeyStrings.appNavKey.currentContext!.go(AppRoutes.permissioinDeniedScreen);
+            LocalStorageKeyStrings.appNavKey.currentContext!
+                .go(AppRoutes.permissioinDeniedScreen);
           }
         } catch (e) {
           LoggerService.log("Error navigating to permission denied screen: $e");
@@ -397,29 +422,31 @@ class BottomNavBarController extends GetxController {
     if (_hasApiError) {
       return "Unable to connect to server. Please check your internet connection.";
     }
-    
+
     if (_getUserModelResponse == null) {
       return "Unable to load user modules. Please contact your administrator.";
     }
-    
-    if (_getUserModelResponse!.modules == null || _getUserModelResponse!.modules!.isEmpty) {
+
+    if (_getUserModelResponse!.modules == null ||
+        _getUserModelResponse!.modules!.isEmpty) {
       return "No modules assigned to your account. Please contact your administrator.";
     }
-    
+
     if (_userPermissionResponseModel == null) {
       return "Unable to load user permissions. Please contact your administrator.";
     }
-    
+
     if (_userPermissionResponseModel!.success == false) {
       return "Permission request failed. Please contact your administrator.";
     }
-    
-    if (_userPermissionResponseModel!.permissions == null || 
+
+    if (_userPermissionResponseModel!.permissions == null ||
         _userPermissionResponseModel!.permissions!.isEmpty ||
-        (_userPermissionResponseModel!.count != null && _userPermissionResponseModel!.count! <= 0)) {
+        (_userPermissionResponseModel!.count != null &&
+            _userPermissionResponseModel!.count! <= 0)) {
       return "No permissions assigned to your role. Please contact your administrator.";
     }
-    
+
     return "Your account has limited access. Please contact your administrator for additional permissions.";
   }
 
@@ -427,28 +454,33 @@ class BottomNavBarController extends GetxController {
   void _handleDataFetchError(dynamic error) {
     LoggerService.log("Error fetching bottom nav data: $error");
     _hasApiError = true;
-    
+
     // Determine error type and show appropriate message
     String errorMessage = "Something went wrong. Please try again later.";
-    
-    if (error.toString().contains('401') || error.toString().contains('Unauthorized')) {
+
+    if (error.toString().contains('401') ||
+        error.toString().contains('Unauthorized')) {
       errorMessage = "Your session has expired. Please login again.";
       _handleUnauthorizedError();
       return;
-    } else if (error.toString().contains('403') || error.toString().contains('Forbidden')) {
+    } else if (error.toString().contains('403') ||
+        error.toString().contains('Forbidden')) {
       errorMessage = "You don't have permission to access this data.";
       _setEmergencyNavigation();
-    } else if (error.toString().contains('404') || error.toString().contains('Not Found')) {
+    } else if (error.toString().contains('404') ||
+        error.toString().contains('Not Found')) {
       errorMessage = "User data not found. Please contact your administrator.";
       _setEmergencyNavigation();
-    } else if (error.toString().contains('timeout') || error.toString().contains('connection')) {
-      errorMessage = "Connection timeout. Please check your internet connection.";
+    } else if (error.toString().contains('timeout') ||
+        error.toString().contains('connection')) {
+      errorMessage =
+          "Connection timeout. Please check your internet connection.";
       _setEmergencyNavigation();
     } else {
       // For any other error, set up emergency navigation
       _setEmergencyNavigation();
     }
-    
+
     ToastServices.error("Error", errorMessage);
   }
 
@@ -456,7 +488,7 @@ class BottomNavBarController extends GetxController {
   void _handleUnauthorizedError() {
     // Clear user data
     GetStorage().erase();
-    
+
     // Navigate to login screen
     WidgetsBinding.instance.addPostFrameCallback((_) {
       try {
@@ -483,13 +515,14 @@ class BottomNavBarController extends GetxController {
 
     // Setup other navigation items based on modules and permissions
     int accessibleItems = 1; // Dashboard is always accessible
-    
+
     for (int i = 1; i < _navigationConfig.length; i++) {
       NavigationItem navItem = _navigationConfig[i];
       if (_shouldShowNavigationItem(navItem)) {
         // Ensure we don't exceed available icons
         if (navItem.iconIndex < AppImages.bottomNavIconPaths.length) {
-          _bottomNavIconPaths.add(AppImages.bottomNavIconPaths[navItem.iconIndex]);
+          _bottomNavIconPaths
+              .add(AppImages.bottomNavIconPaths[navItem.iconIndex]);
           _navigationRoutes.add(navItem.route);
           accessibleItems++;
         }
@@ -498,7 +531,7 @@ class BottomNavBarController extends GetxController {
 
     // Check if user has very limited access (only dashboard)
     _hasNoPermissions = accessibleItems <= 1;
-    
+
     LoggerService.log("=== NAVIGATION SETUP ===");
     LoggerService.log("Accessible items: $accessibleItems");
     LoggerService.log("Has no permissions: $_hasNoPermissions");
@@ -510,9 +543,10 @@ class BottomNavBarController extends GetxController {
   bool _shouldShowNavigationItem(NavigationItem navItem) {
     // If we have API errors, only show basic navigation
     if (_hasApiError) {
-      return navItem.permissionCode == null; // Only show items that don't require permissions
+      return navItem.permissionCode ==
+          null; // Only show items that don't require permissions
     }
-    
+
     // Check if module exists
     bool moduleExists = _moduleExists(navItem.moduleName);
     if (!moduleExists) {
@@ -522,21 +556,25 @@ class BottomNavBarController extends GetxController {
 
     // If no permission required, show the item
     if (navItem.permissionCode == null) {
-      LoggerService.log("No permission required for '${navItem.moduleName}' - showing");
+      LoggerService.log(
+          "No permission required for '${navItem.moduleName}' - showing");
       return true;
     }
-    
+
     // Check if user has the required permission
     bool hasPermission = _hasPermission(navItem.permissionCode!);
-    LoggerService.log("Permission '${navItem.permissionCode}' for '${navItem.moduleName}': $hasPermission");
+    LoggerService.log(
+        "Permission '${navItem.permissionCode}' for '${navItem.moduleName}': $hasPermission");
     return hasPermission;
   }
 
   bool _moduleExists(String moduleName) {
-    if (_hasApiError || _getUserModelResponse?.modules == null || _getUserModelResponse!.modules!.isEmpty) {
+    if (_hasApiError ||
+        _getUserModelResponse?.modules == null ||
+        _getUserModelResponse!.modules!.isEmpty) {
       return false;
     }
-    
+
     return _getUserModelResponse!.modules!.any((module) {
       String moduleNameFromApi = (module.name ?? '').trim();
       String configModuleName = moduleName.trim();
@@ -561,15 +599,16 @@ class BottomNavBarController extends GetxController {
   }
 
   bool _hasPermission(String permissionCode) {
-    if (_hasApiError || 
-        _userPermissionResponseModel?.permissions == null || 
+    if (_hasApiError ||
+        _userPermissionResponseModel?.permissions == null ||
         _userPermissionResponseModel!.permissions!.isEmpty) {
       return false;
     }
-    
+
     return _userPermissionResponseModel!.permissions!.any((permission) {
       String? code = permission.permission?.code;
-      return code != null && code.trim().toLowerCase() == permissionCode.trim().toLowerCase();
+      return code != null &&
+          code.trim().toLowerCase() == permissionCode.trim().toLowerCase();
     });
   }
 
@@ -581,7 +620,7 @@ class BottomNavBarController extends GetxController {
 
   void _setEmergencyNavigation() {
     _clearNavigationData();
-    
+
     // Ensure we have at least the dashboard icon
     if (AppImages.bottomNavIconPaths.isNotEmpty) {
       _bottomNavIconPaths = [AppImages.bottomNavIconPaths[0]];
@@ -591,11 +630,11 @@ class BottomNavBarController extends GetxController {
       _bottomNavIconPaths = ['default_icon'];
       _navigationRoutes = [AppRoutes.dashboardScreen];
     }
-    
+
     _hasNoPermissions = false;
     _bottomNavIndex = 0;
     _navigationHistory = [0];
-    
+
     LoggerService.log("=== EMERGENCY NAVIGATION SET ===");
     LoggerService.log("Routes: $_navigationRoutes");
     LoggerService.log("Icons: ${_bottomNavIconPaths.length}");
@@ -607,15 +646,16 @@ class BottomNavBarController extends GetxController {
     // Clear existing navigation
     _bottomNavIconPaths.clear();
     _navigationRoutes.clear();
-    
+
     // Add dashboard (always accessible)
     if (AppImages.bottomNavIconPaths.isNotEmpty) {
       _bottomNavIconPaths.add(AppImages.bottomNavIconPaths[0]);
       _navigationRoutes.add(AppRoutes.dashboardScreen);
-      
+
       // Add a "No Access" navigation item that leads to permission screen
       if (AppImages.bottomNavIconPaths.length > 1) {
-        _bottomNavIconPaths.add(AppImages.bottomNavIconPaths[1]); // Use any available icon
+        _bottomNavIconPaths
+            .add(AppImages.bottomNavIconPaths[1]); // Use any available icon
         _navigationRoutes.add(AppRoutes.permissioinDeniedScreen);
       }
     } else {
@@ -623,9 +663,9 @@ class BottomNavBarController extends GetxController {
       _bottomNavIconPaths.add('default_icon');
       _navigationRoutes.add(AppRoutes.dashboardScreen);
     }
-    
+
     _hasNoPermissions = true;
-    
+
     LoggerService.log("=== EMERGENCY NAVIGATION SET ===");
     LoggerService.log("Routes: $_navigationRoutes");
     LoggerService.log("Icons: ${_bottomNavIconPaths.length}");
@@ -635,7 +675,8 @@ class BottomNavBarController extends GetxController {
   /// Navigate to no permission screen
   void navigateToNoPermissionScreen() {
     try {
-      LocalStorageKeyStrings.appNavKey.currentContext?.go(AppRoutes.permissioinDeniedScreen);
+      LocalStorageKeyStrings.appNavKey.currentContext
+          ?.go(AppRoutes.permissioinDeniedScreen);
     } catch (e) {
       LoggerService.log("Error navigating to no permission screen: $e");
     }
@@ -643,8 +684,9 @@ class BottomNavBarController extends GetxController {
 
   /// Check if current user has sufficient permissions
   bool hasSufficientPermissions() {
-    if (_hasApiError || _userPermissionResponseModel?.permissions == null) return false;
-    
+    if (_hasApiError || _userPermissionResponseModel?.permissions == null)
+      return false;
+
     // User should have at least one meaningful permission beyond basic access
     return _userPermissionResponseModel!.permissions!.length > 1;
   }
@@ -654,76 +696,81 @@ class BottomNavBarController extends GetxController {
     if (_hasApiError) {
       return "Unable to verify permissions due to connection issues.";
     }
-    
+
     if (_hasNoPermissions) {
       return "You have limited access to the application. Please contact your administrator to request additional permissions.";
     }
-    
-    int permissionCount = _userPermissionResponseModel?.permissions?.length ?? 0;
+
+    int permissionCount =
+        _userPermissionResponseModel?.permissions?.length ?? 0;
     int moduleCount = _getUserModelResponse?.modules?.length ?? 0;
-    
+
     return "You have access to $moduleCount modules with $permissionCount permissions.";
   }
 
   /// Get list of denied features for user information
   List<String> getDeniedFeatures() {
     List<String> deniedFeatures = [];
-    
+
     for (var navItem in _navigationConfig) {
-      if (navItem.permissionCode != null && !_shouldShowNavigationItem(navItem)) {
+      if (navItem.permissionCode != null &&
+          !_shouldShowNavigationItem(navItem)) {
         deniedFeatures.add(navItem.moduleName);
       }
     }
-    
+
     return deniedFeatures;
   }
-  
+
   // Helper methods for UI elements
   bool hasSpecificPermission(String permissionCode) {
     return _hasPermission(permissionCode);
   }
-  
+
   bool hasPermissionAction(String permissionCode, String action) {
     if (_hasApiError ||
-        _userPermissionResponseModel?.permissions == null || 
+        _userPermissionResponseModel?.permissions == null ||
         _userPermissionResponseModel!.permissions!.isEmpty) {
       return false;
     }
-    
+
     try {
-      var permission = _userPermissionResponseModel!.permissions!.firstWhereOrNull(
-        (p) => p.permission?.code?.trim().toLowerCase() == permissionCode.trim().toLowerCase()
-      );
-      
-      if (permission == null || permission.actions == null || permission.actions!.isEmpty) {
+      var permission = _userPermissionResponseModel!.permissions!
+          .firstWhereOrNull((p) =>
+              p.permission?.code?.trim().toLowerCase() ==
+              permissionCode.trim().toLowerCase());
+
+      if (permission == null ||
+          permission.actions == null ||
+          permission.actions!.isEmpty) {
         return false;
       }
-      
-      return permission.actions!.any((a) => 
-        (a ?? '').toLowerCase().trim() == action.toLowerCase().trim()
-      );
+
+      return permission.actions!.any(
+          (a) => (a ?? '').toLowerCase().trim() == action.toLowerCase().trim());
     } catch (e) {
       LoggerService.log("Error checking permission action: $e");
       return false;
     }
   }
-  
+
   List<String> getAvailablePermissionCodes() {
-    if (_hasApiError || _userPermissionResponseModel?.permissions == null) return [];
-    
+    if (_hasApiError || _userPermissionResponseModel?.permissions == null)
+      return [];
+
     return _userPermissionResponseModel!.permissions!
-            .map((p) => p.permission?.code ?? '')
-            .where((code) => code.isNotEmpty)
-            .toList();
+        .map((p) => p.permission?.code ?? '')
+        .where((code) => code.isNotEmpty)
+        .toList();
   }
-  
+
   List<String> getAvailableModuleNames() {
     if (_hasApiError || _getUserModelResponse?.modules == null) return [];
-    
+
     return _getUserModelResponse!.modules!
-            .map((m) => m.name ?? '')
-            .where((name) => name.isNotEmpty)
-            .toList();
+        .map((m) => m.name ?? '')
+        .where((name) => name.isNotEmpty)
+        .toList();
   }
 
   // App version checking code remains the same...
@@ -759,7 +806,6 @@ class BottomNavBarController extends GetxController {
 
         if (_isVersionLess(currentVersion, minSupported)) {
           _showUpdateDialog(context, storeUrl, forceUpdate: true);
-          
         } else if (_isVersionLess(currentVersion, latest)) {
           if (dismissedVersion != latest) {
             _showUpdateDialog(context, storeUrl,
@@ -803,7 +849,8 @@ class BottomNavBarController extends GetxController {
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         title: Row(
           children: [
-            const Icon(Icons.warning_amber_rounded, color: AppColors.redColorDark),
+            const Icon(Icons.warning_amber_rounded,
+                color: AppColors.redColorDark),
             const SizedBox(width: 8),
             Text(
               "Update Available",
@@ -819,7 +866,8 @@ class BottomNavBarController extends GetxController {
           forceUpdate
               ? "A new version of the app is required to continue using it."
               : "A new version of the app is available. Would you like to update now?",
-          style: AppTextStyle.mediumNormalText.copyWith(fontSize: 16, color: Colors.white70),
+          style: AppTextStyle.mediumNormalText
+              .copyWith(fontSize: 16, color: Colors.white70),
         ),
         actionsPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
         actions: [
@@ -835,9 +883,15 @@ class BottomNavBarController extends GetxController {
               style: TextButton.styleFrom(
                 foregroundColor: AppColors.parentBgColor,
               ),
-              child: Text("Later",style: AppTextStyle.mediumNormalText.copyWith(fontSize: 16, color: AppColors.parentBgColor,fontWeight: FontWeight.bold),),
+              child: Text(
+                "Later",
+                style: AppTextStyle.mediumNormalText.copyWith(
+                    fontSize: 16,
+                    color: AppColors.parentBgColor,
+                    fontWeight: FontWeight.bold),
+              ),
             ),
-            20.width,
+          20.width,
           ElevatedButton(
             onPressed: () {
               launchWebUrl(url);
@@ -850,7 +904,13 @@ class BottomNavBarController extends GetxController {
                 borderRadius: BorderRadius.circular(8),
               ),
             ),
-            child: Text("Update",style: AppTextStyle.mediumNormalText.copyWith(fontSize: 16, color: Colors.white70,fontWeight: FontWeight.bold),),
+            child: Text(
+              "Update",
+              style: AppTextStyle.mediumNormalText.copyWith(
+                  fontSize: 16,
+                  color: Colors.white70,
+                  fontWeight: FontWeight.bold),
+            ),
           ),
         ],
       ),
