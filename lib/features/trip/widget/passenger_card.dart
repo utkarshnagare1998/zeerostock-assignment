@@ -48,12 +48,14 @@ class PassengerTileWidget extends StatelessWidget {
                 ),
                 Text(
                   location,
-                  style: AppTextStyle.mediumNormalText.copyWith(color: Colors.grey),
+                  style: AppTextStyle.mediumNormalText
+                      .copyWith(color: Colors.grey),
                 ),
                 if (isOnboarded && onboardedTime != null)
                   Text(
                     "Onboarded at $onboardedTime",
-                    style: AppTextStyle.mediumNormalText.copyWith(color: Colors.white70, fontSize: 12),
+                    style: AppTextStyle.mediumNormalText
+                        .copyWith(color: Colors.white70, fontSize: 12),
                   ),
               ],
             ),
@@ -65,12 +67,12 @@ class PassengerTileWidget extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
               decoration: BoxDecoration(
                 color: isOnboarded
-                    ? AppColors.parentBgColor
-                    : Colors.grey.shade700,
+                    ? Colors.grey.shade700
+                    : AppColors.parentBgColor,
                 borderRadius: BorderRadius.circular(20),
               ),
               child: Text(
-                isOnboarded ? "Onboarded" : "Onboard",
+                isOnboarded ? "Onboard" : "Onboarded",
                 style: const TextStyle(color: Colors.white),
               ),
             ),

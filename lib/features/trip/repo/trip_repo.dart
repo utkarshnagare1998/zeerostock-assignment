@@ -40,7 +40,7 @@ class TripRepo {
   Future<bool> onboard(
       {required Map<String, dynamic> data, required String clientId}) async {
     try {
-      await _service.putRequest("${EndPoint.onboardTripStatusParticipents}/$clientId",
+      await _service.postRequest("${EndPoint.onboardTripStatusParticipents}/$clientId",
           body: data);
       return true;
     } catch (e) {
@@ -50,11 +50,12 @@ class TripRepo {
 
 //get all active trip Participents
   Future<TripParticipantsResponseModel?> getTripParticipants(
-      {String? clientId, String? routeId}) async {
+      {String? clientId, String? routeId,Map<String,dynamic>? data}) async {
     try {
       TripParticipantsResponseModel? tripParticipantsResponseModel;
       final response = await _service.getRequest(
         "${EndPoint.getTripParticipantsUrl}/$clientId/route/$routeId",
+        queryParameters: data
         // queryParameters: data,
       );
       tripParticipantsResponseModel =

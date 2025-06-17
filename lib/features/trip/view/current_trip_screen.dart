@@ -673,27 +673,32 @@ class _CurrentTripScreenState extends State<CurrentTripScreen>
                 location:
                     "${participant.route?.boardingPoint ?? '-'} ➝ ${participant.route?.droppingPoint ?? '-'}",
                 imageUrl: '',
-                isOnboarded: false,
+                // isOnboarded: false,
+                isOnboarded:
+                    participant.status.toString().toLowerCase() == 'onboard',
                 onboardedTime: '',
                 onTap: () {
-                  CustomDialogTypes.showOnboardPassengerDialog(
-                    passengerName:
-                        "${user?.firstName ?? ''} ${user?.lastName ?? ''}",
-                    // droppingPoint: droppingPoint,
-                    onConfirm: () {
-                      final currentStopBordingPointId =
-                          controller.currentStop?.boardingId;
-                      controller.onbaardParticipents(
-                        currentStopBordingPointId.toString(),
-                        participant.id.toString(),
-                        'onboarded',
-                      );
-                      print("Passenger offboarded: ${"${user?.firstName ?? ''} ${user?.lastName ?? ''}"}");
-                    },
-                    onCancel: () {
-                      print("Offboarding cancelled");
-                    },
-                  );
+                  participant.status.toString().toLowerCase() == 'onboard'
+                      ? CustomDialogTypes.showOnboardPassengerDialog(
+                          passengerName:
+                              "${user?.firstName ?? ''} ${user?.lastName ?? ''}",
+                          // droppingPoint: droppingPoint,
+                          onConfirm: () {
+                            final currentStopBordingPointId =
+                                controller.currentStop?.id;
+                            controller.onbaardParticipents(
+                              currentStopBordingPointId.toString(),
+                              participant.id.toString(),
+                              'onboarded',
+                            );
+                            print(
+                                "Passenger offboarded: ${"${user?.firstName ?? ''} ${user?.lastName ?? ''}"}");
+                          },
+                          onCancel: () {
+                            print("Offboarding cancelled");
+                          },
+                        )
+                      : null;
 
                   // _onboardParticipantAtCurrentStop(participant.id.toString(),controller,);
                 },
