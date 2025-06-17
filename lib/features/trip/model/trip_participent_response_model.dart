@@ -39,7 +39,7 @@ class Datum {
     DateTime? startDate;
     DateTime? endDate;
     String? totalFees;
-    dynamic boardingPointId;
+    String? boardingPointId;
     bool? isDeleted;
     String? createdBy;
     String? updatedBy;
@@ -47,6 +47,8 @@ class Datum {
     DateTime? updatedAt;
     User? user;
     Route? route;
+    BoardingPoint? boardingPoint;
+    String? status;
 
     Datum({
         this.id,
@@ -64,6 +66,8 @@ class Datum {
         this.updatedAt,
         this.user,
         this.route,
+        this.boardingPoint,
+        this.status,
     });
 
     factory Datum.fromJson(Map<String, dynamic> json) => Datum(
@@ -82,6 +86,8 @@ class Datum {
         updatedAt: json["updated_at"] == null ? null : DateTime.parse(json["updated_at"]),
         user: json["user"] == null ? null : User.fromJson(json["user"]),
         route: json["route"] == null ? null : Route.fromJson(json["route"]),
+        boardingPoint: json["boarding_point"] == null ? null : BoardingPoint.fromJson(json["boarding_point"]),
+        status: json["status"],
     );
 
     Map<String, dynamic> toJson() => {
@@ -100,6 +106,56 @@ class Datum {
         "updated_at": updatedAt?.toIso8601String(),
         "user": user?.toJson(),
         "route": route?.toJson(),
+        "boarding_point": boardingPoint?.toJson(),
+        "status": status,
+    };
+}
+
+class BoardingPoint {
+    String? id;
+    int? boardingId;
+    String? boardingPoint;
+    Coordinates? coordinates;
+
+    BoardingPoint({
+        this.id,
+        this.boardingId,
+        this.boardingPoint,
+        this.coordinates,
+    });
+
+    factory BoardingPoint.fromJson(Map<String, dynamic> json) => BoardingPoint(
+        id: json["id"],
+        boardingId: json["boarding_id"],
+        boardingPoint: json["boarding_point"],
+        coordinates: json["coordinates"] == null ? null : Coordinates.fromJson(json["coordinates"]),
+    );
+
+    Map<String, dynamic> toJson() => {
+        "id": id,
+        "boarding_id": boardingId,
+        "boarding_point": boardingPoint,
+        "coordinates": coordinates?.toJson(),
+    };
+}
+
+class Coordinates {
+    double? lat;
+    double? lng;
+
+    Coordinates({
+        this.lat,
+        this.lng,
+    });
+
+    factory Coordinates.fromJson(Map<String, dynamic> json) => Coordinates(
+        lat: json["lat"]?.toDouble(),
+        lng: json["lng"]?.toDouble(),
+    );
+
+    Map<String, dynamic> toJson() => {
+        "lat": lat,
+        "lng": lng,
     };
 }
 
@@ -137,6 +193,7 @@ class User {
     String? firstName;
     String? lastName;
     String? phone;
+    String? profileImage;
 
     User({
         this.id,
@@ -144,6 +201,7 @@ class User {
         this.firstName,
         this.lastName,
         this.phone,
+        this.profileImage,
     });
 
     factory User.fromJson(Map<String, dynamic> json) => User(
@@ -152,6 +210,7 @@ class User {
         firstName: json["first_name"],
         lastName: json["last_name"],
         phone: json["phone"],
+        profileImage: json["profile_image"],
     );
 
     Map<String, dynamic> toJson() => {
@@ -160,5 +219,6 @@ class User {
         "first_name": firstName,
         "last_name": lastName,
         "phone": phone,
+        "profile_image": profileImage,
     };
 }

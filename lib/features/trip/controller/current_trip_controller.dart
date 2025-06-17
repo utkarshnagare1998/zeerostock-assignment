@@ -19,7 +19,8 @@ class CurrentTripController extends GetxController {
   static const String tripCardExpansionKey = 'trip_card_expansion';
   static const String getStatisticsWidgetKey = 'getStatisticsWidgetKey';
   static const String getNextStopWidgetKey = 'getNextStopWidgetKey';
-  static const String activeTripParticipantsWidgetKey = 'activeTripParticipantsWidgetKey';
+  static const String activeTripParticipantsWidgetKey =
+      'activeTripParticipantsWidgetKey';
 
   // Loading states
   bool _isMainLoading = false;
@@ -39,10 +40,13 @@ class CurrentTripController extends GetxController {
   bool get isMainLoading => _isMainLoading;
   bool get isRefreshing => _isRefreshing;
   bool get isCardExpanded => _isCardExpanded;
-  CurrentTripResponseModel? get currentTripResponseModel => _currentTripResponseModel;
-  GetTripStaticsticsModel? get getTripStatisticsModel => _getTripStatisticsModel;
+  CurrentTripResponseModel? get currentTripResponseModel =>
+      _currentTripResponseModel;
+  GetTripStaticsticsModel? get getTripStatisticsModel =>
+      _getTripStatisticsModel;
   GetNextStopModel? get getNextStopModel => _getNextStopModel;
-  TripParticipantsResponseModel? get tripParticipantsResponseModel => _tripParticipantsResponseModel;
+  TripParticipantsResponseModel? get tripParticipantsResponseModel =>
+      _tripParticipantsResponseModel;
   int get currentStopIndex => _currentStopIndex;
 
   // Route ID getter
@@ -68,7 +72,7 @@ class CurrentTripController extends GetxController {
 
     try {
       await _fetchCurrentTrip();
-      
+
       if (currentRouteId != null) {
         await _fetchAllRelatedData(currentRouteId!);
       }
@@ -83,17 +87,17 @@ class CurrentTripController extends GetxController {
   // Fetch current trip data
   Future<void> _fetchCurrentTrip() async {
     try {
-      final clientId = GetStorage().read(LocalStorageKeyStrings.clientId.toString());
-      final tripId = GetStorage().read(LocalStorageKeyStrings.tripsId.toString());
-      
+      final clientId =
+          GetStorage().read(LocalStorageKeyStrings.clientId.toString());
+      final tripId =
+          GetStorage().read(LocalStorageKeyStrings.tripsId.toString());
+
       if (clientId == null || tripId == null) {
         throw Exception("Missing client ID or trip ID");
       }
 
-      _currentTripResponseModel = await tripRepo.getCurrentTripData(
-        clientId: clientId, 
-        tripId: tripId
-      );
+      _currentTripResponseModel =
+          await tripRepo.getCurrentTripData(clientId: clientId, tripId: tripId);
     } catch (e) {
       rethrow;
     }
@@ -102,8 +106,9 @@ class CurrentTripController extends GetxController {
   // Fetch all related data for a route
   Future<void> _fetchAllRelatedData(String routeId) async {
     try {
-      final clientId = GetStorage().read(LocalStorageKeyStrings.clientId.toString());
-      
+      final clientId =
+          GetStorage().read(LocalStorageKeyStrings.clientId.toString());
+
       if (clientId == null) {
         throw Exception("Missing client ID");
       }
@@ -125,10 +130,8 @@ class CurrentTripController extends GetxController {
   // Individual fetch methods
   Future<void> _fetchStatistics(String clientId, String routeId) async {
     try {
-      _getTripStatisticsModel = await tripRepo.getStaticstics(
-        clientId: clientId, 
-        routeId: routeId
-      );
+      _getTripStatisticsModel =
+          await tripRepo.getStaticstics(clientId: clientId, routeId: routeId);
     } catch (e) {
       LoggerService.log("Error fetching statistics: $e");
       rethrow;
@@ -137,11 +140,9 @@ class CurrentTripController extends GetxController {
 
   Future<void> _fetchNextStop(String clientId, String routeId) async {
     try {
-      _getNextStopModel = await tripRepo.getNextStop(
-        clientId: clientId, 
-        routeId: routeId
-      );
-      _currentStopIndex = 0; 
+      _getNextStopModel =
+          await tripRepo.getNextStop(clientId: clientId, routeId: routeId);
+      _currentStopIndex = 0;
     } catch (e) {
       LoggerService.log("Error fetching next stop: $e");
       rethrow;
@@ -150,11 +151,16 @@ class CurrentTripController extends GetxController {
 
   Future<void> _fetchParticipants(String clientId, String routeId) async {
     try {
+      update([activeTripParticipantsWidgetKey]);
+      Map<String, dynamic> data = {
+        "trip_id": GetStorage().read(LocalStorageKeyStrings.tripsId).toString()
+      };
       _tripParticipantsResponseModel = await tripRepo.getTripParticipants(
-        clientId: clientId, 
-        routeId: routeId
-      );
+          clientId: clientId, routeId: routeId, data: data);
+      update([activeTripParticipantsWidgetKey]);
     } catch (e) {
+      update([activeTripParticipantsWidgetKey]);
+
       LoggerService.log("Error fetching participants: $e");
       rethrow;
     }
@@ -187,11 +193,11 @@ class CurrentTripController extends GetxController {
 
     try {
       await _fetchCurrentTrip();
-      
+
       if (currentRouteId != null) {
         await _fetchAllRelatedData(currentRouteId!);
       }
-      
+
       ToastServices.success("Trip Refreshed", "Current trip data updated");
     } catch (e) {
       _handleError("Failed to refresh current trip", e);
@@ -201,25 +207,27 @@ class CurrentTripController extends GetxController {
     }
   }
 
-    Future<void> onbaardParticipents(String boardingPointId,String routeParticipantId,String status) async {
+  Future<void> onbaardParticipents(
+      String boardingPointId, String routeParticipantId, String status) async {
     showLoadingDialog();
     update([getCurrentTripWidgetKey]);
 
     try {
-      String clientId=GetStorage().read(LocalStorageKeyStrings.clientId);
+      String clientId = GetStorage().read(LocalStorageKeyStrings.clientId);
       Map<String, dynamic> data = {
         "trips_id": GetStorage().read(LocalStorageKeyStrings.tripsId),
         "boarding_point_id": boardingPointId,
         "route_participant_id": routeParticipantId,
-        "status": status
+        "status": 'IN'
       };
       LoggerService.log('onbaor');
-      bool response =  await tripRepo.onboard(data: data, clientId: clientId);
-      if(response){
-      ToastServices.success("Success", "participents onbarded !");
+      bool response = await tripRepo.onboard(data: data, clientId: clientId);
+      if (response) {
+        ToastServices.success("Success", "participents onbarded !");
+        _fetchParticipants(clientId, currentRouteId.toString());
       }
     } catch (e) {
-            ToastServices.success("Success", "failed to onbard participents!");
+      ToastServices.success("Success", "failed to onbard participents!");
       _handleError("Failed to refresh current trip", e);
     } finally {
       _isRefreshing = false;
@@ -227,7 +235,6 @@ class CurrentTripController extends GetxController {
       update([getCurrentTripWidgetKey]);
     }
   }
-
 
   // Card expansion methods
   void toggleCardExpansion() {
@@ -262,7 +269,8 @@ class CurrentTripController extends GetxController {
   RouteDetail? get nextStop {
     if (_getNextStopModel?.route?.routeDetails != null &&
         _getNextStopModel!.route!.routeDetails!.isNotEmpty &&
-        (_currentStopIndex + 1) < _getNextStopModel!.route!.routeDetails!.length) {
+        (_currentStopIndex + 1) <
+            _getNextStopModel!.route!.routeDetails!.length) {
       return _getNextStopModel!.route!.routeDetails![_currentStopIndex + 1];
     }
     return null;
@@ -271,7 +279,8 @@ class CurrentTripController extends GetxController {
   bool get hasNextStop {
     if (_getNextStopModel?.route?.routeDetails != null &&
         _getNextStopModel!.route!.routeDetails!.isNotEmpty) {
-      return (_currentStopIndex + 1) < _getNextStopModel!.route!.routeDetails!.length;
+      return (_currentStopIndex + 1) <
+          _getNextStopModel!.route!.routeDetails!.length;
     }
     return false;
   }
@@ -279,7 +288,8 @@ class CurrentTripController extends GetxController {
   bool get isLastStop {
     if (_getNextStopModel?.route?.routeDetails != null &&
         _getNextStopModel!.route!.routeDetails!.isNotEmpty) {
-      return _currentStopIndex == (_getNextStopModel!.route!.routeDetails!.length - 1);
+      return _currentStopIndex ==
+          (_getNextStopModel!.route!.routeDetails!.length - 1);
     }
     return false;
   }
@@ -307,9 +317,11 @@ class CurrentTripController extends GetxController {
     if (hasNextStop) {
       _currentStopIndex++;
       update([getNextStopWidgetKey]);
-      ToastServices.success("Stop Updated", "Moved to ${currentStop?.boardingPoint ?? 'next stop'}");
+      ToastServices.success("Stop Updated",
+          "Moved to ${currentStop?.boardingPoint ?? 'next stop'}");
     } else {
-      ToastServices.warning("Journey Complete", "You have reached the final destination!");
+      ToastServices.warning(
+          "Journey Complete", "You have reached the final destination!");
     }
   }
 
@@ -331,7 +343,8 @@ class CurrentTripController extends GetxController {
 
   void _handleError(String message, dynamic error) {
     LoggerService.log("$message: $error");
-    ToastServices.error("Error", "Something went wrong! Please try after some time.");
+    ToastServices.error(
+        "Error", "Something went wrong! Please try after some time.");
   }
 
   void _clearAllData() {
