@@ -33,8 +33,9 @@ class GatepassRequestController extends GetxController {
 
       String clientId =
           GetStorage().read(LocalStorageKeyStrings.clientId).toString();
-      gatepassRequestResponse =
-          await _gatepassRepo.getAllGatepassesReqeust(clientId: clientId);
+      Map<String, dynamic> data = {"status": "pending"};
+      gatepassRequestResponse = await _gatepassRepo.getAllGatepassesReqeust(
+          clientId: clientId, data: data);
       isLoading = false;
       update([gatepassRequestWidgetKey]);
     } catch (e) {
@@ -52,7 +53,7 @@ class GatepassRequestController extends GetxController {
       showLoadingDialog();
       Map<String, dynamic> data = {"action": action};
       if (reason != null && reason.isNotEmpty) {
-        data["reason"] = reason;
+        data["rejected_reason"] = reason;
       }
       String clientId =
           GetStorage().read(LocalStorageKeyStrings.clientId).toString();

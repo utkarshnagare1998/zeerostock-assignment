@@ -41,7 +41,10 @@ class TripController extends GetxController {
       update([recentTripWidgetKey]);
       String? clientId =
           GetStorage().read(LocalStorageKeyStrings.clientId.toString());
-      Map<String, dynamic> data = {"status": "completed"};
+      String? userId =
+          GetStorage().read(LocalStorageKeyStrings.clientId.toString());
+
+      Map<String, dynamic> data = {"status": "completed", "user_id": userId};
       _recentTripResponseModel =
           await tripRepo.getRecentTrip(data: data, clientId: clientId);
       isLoading = false;

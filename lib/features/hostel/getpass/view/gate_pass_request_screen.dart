@@ -135,15 +135,15 @@ class GatePassRequestScreen extends StatelessWidget {
                                     isApproved: isApproved,
                                     isRejected: isRejected,
                                     onApprove: canApprove 
-                                        ? () => controller.approveGatepass(request.gatepassId, "approved")
-                                        : () {}, // Empty function if no permission
+                                        ? () => controller.approveGatepass(request.gatepassApprovalId.toString(), "approved")
+                                        : () {},
                                     onReject: canReject 
                                         ? () {
                                             AddReasonSheet.showCommentSheet(
                                               addCallBack: (value) async {
                                                 if (value != null && value.isNotEmpty) {
                                                   controller.approveGatepass(
-                                                      request.gatepassId, "rejected",
+                                                      request.gatepassApprovalId.toString(), "rejected",
                                                       reason: value);
                                                 }
                                               },
