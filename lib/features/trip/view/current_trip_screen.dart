@@ -164,12 +164,12 @@ class _CurrentTripScreenState extends State<CurrentTripScreen>
                   onCancel: () {
                     print("Trip end cancelled");
                   },
-                  tripDetails: "Total distance: 25 km\nDuration: 45 minutes",
+                  tripDetails: "",
                 ),
               },
               borderRadius: BorderRadius.circular(4),
               child: Container(
-                padding: const EdgeInsets.all(8),
+                padding: const EdgeInsets.all(10),
                 decoration: BoxDecoration(
                   color: AppColors.bottomBarBackColor,
                   borderRadius: BorderRadius.circular(4),
