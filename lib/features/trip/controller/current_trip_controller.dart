@@ -356,11 +356,43 @@ class CurrentTripController extends GetxController {
     _isMainLoading = false;
     _isRefreshing = false;
     _isCardExpanded = false;
-  }
+        _isTripsSectionExpanded = false; 
 
+  }
   // Public method to clear data (if needed externally)
   void clearCurrentTripData() {
     _clearAllData();
     _updateAllWidgets();
   }
+
+    static const String tripsSectionToggleKey = 'trips_section_toggle';
+
+  // Add new state variable
+  bool _isTripsSectionExpanded = false;
+
+  // Add getter
+  bool get isTripsSectionExpanded => _isTripsSectionExpanded;
+
+  // Add toggle method
+  void toggleTripsSection() {
+    _isTripsSectionExpanded = !_isTripsSectionExpanded;
+    update([tripsSectionToggleKey]);
+  }
+
+  // Add collapse method
+  void collapseTripsSection() {
+    if (_isTripsSectionExpanded) {
+      _isTripsSectionExpanded = false;
+      update([tripsSectionToggleKey]);
+    }
+  }
+
+  // Add expand method
+  void expandTripsSection() {
+    if (!_isTripsSectionExpanded) {
+      _isTripsSectionExpanded = true;
+      update([tripsSectionToggleKey]);
+    }
+  }
+
 }

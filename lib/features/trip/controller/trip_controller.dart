@@ -13,11 +13,6 @@ import '../repo/trip_repo.dart';
 import '../service/location_service.dart';
 
 class TripController extends GetxController {
-  @override
-  void onInit() {
-    super.onInit();
-    getAllRecentTrip();
-  }
 
   final TripRepo tripRepo = TripRepo();
 

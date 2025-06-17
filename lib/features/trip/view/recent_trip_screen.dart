@@ -52,6 +52,7 @@ class _RecentTripScreenStateState extends State<RecentTripScreenState>
     super.initState();
     // Fetch available routes when screen loads
     tripController.getAllAvalaibleRoute();
+    tripController.getAllRecentTrip();
   }
 
   @override
@@ -270,7 +271,6 @@ class _RecentTripScreenStateState extends State<RecentTripScreenState>
                                       ),
                                       const Divider(),
                                       10.height,
-
                                       GetBuilder<TripController>(
                                         id: tripController.recentTripWidgetKey,
                                         builder: (controller) {
@@ -289,6 +289,7 @@ class _RecentTripScreenStateState extends State<RecentTripScreenState>
                                                   .data!
                                                   .isEmpty) {
                                             return ListView.builder(
+                                              padding: EdgeInsets.zero,
                                               shrinkWrap: true,
                                               physics:
                                                   const NeverScrollableScrollPhysics(),
