@@ -20,6 +20,7 @@ import '../controller/trip_controller.dart';
 import '../model/route_response_model.dart';
 import '../widget/start_trip_dailoag_box_widget.dart';
 import '../widgets/trip_history_card.dart';
+import 'show_custom_dailog_box_widget.dart';
 
 class RecentTripScreen extends StatelessWidget with BackNavigationHandler {
   const RecentTripScreen({super.key});
@@ -488,27 +489,35 @@ class _RecentTripScreenStateState extends State<RecentTripScreenState>
 
   // Call start trip API with selected route data
 void _callStartTripAPI(String selectedPath) {
-  DateTime now = DateTime.now();
+  // Use CustomDialogTypes instead of CustomConfirmationDialog
+  CustomDialogTypes.showTripStartDialog(
+    onConfirm: () {
+      print("Trip started!");
+      DateTime now = DateTime.now();
 
-  // Format date as yyyy-MM-dd
-  String formattedDate = DateFormat('yyyy-MM-dd').format(now);
+      // Format date as yyyy-MM-dd
+      String formattedDate = DateFormat('yyyy-MM-dd').format(now);
 
-  // Format time as HH:mm:ss
-  String formattedTime = DateFormat('HH:mm:ss').format(now);
+      // Format time as HH:mm:ss
+      String formattedTime = DateFormat('HH:mm:ss').format(now);
 
-  Map<String, dynamic> data = {
-    "start_date": formattedDate,
-    // "end_date": formattedDate,
-    "start_time": formattedTime,
-    // "end_time": formattedTime,
-    "type": selectedPath,
-    "route_id": selectedRouteData!.route!.id!,
-    "driver_id": selectedRouteData!.driverId!,
-    "vehicle_id": selectedRouteData!.vehicleId!,
-    "caretaker_id": selectedRouteData!.caretakerId!,
-  };
+      Map<String, dynamic> data = {
+        "start_date": formattedDate,
+        "start_time": formattedTime,
+        "type": selectedPath,
+        "route_id": selectedRouteData!.route!.id!,
+        "driver_id": selectedRouteData!.driverId!,
+        "vehicle_id": selectedRouteData!.vehicleId!,
+        "caretaker_id": selectedRouteData!.caretakerId!,
+      };
 
-  tripController.startTrip(data: data);
+      tripController.startTrip(data: data);
+    },
+    onCancel: () {
+      print("Trip start cancelled");
+    },
+    tripDetails: "Route: ${selectedRouteData?.route?.routeNumber ?? 'N/A'}\nDriver: ${selectedRouteData?.driver?.firstName ?? ''} ${selectedRouteData?.driver?.lastName ?? ''}".trim(),
+  );
 }
 
   // Build selected route info widget

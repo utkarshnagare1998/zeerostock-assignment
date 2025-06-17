@@ -40,7 +40,7 @@ class TripRepo {
   Future<bool> onboard(
       {required Map<String, dynamic> data, required String clientId}) async {
     try {
-      await _service.putRequest("${EndPoint.leaveApproveRejectUrl}/$clientId",
+      await _service.putRequest("${EndPoint.onboardTripStatusParticipents}/$clientId",
           body: data);
       return true;
     } catch (e) {
