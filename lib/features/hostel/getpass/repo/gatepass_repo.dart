@@ -18,20 +18,31 @@ class GatepassRepo {
   final NetworkService _service = getIt<NetworkService>();
 
   /// get leave master data
-  Future<GatepassResponse?> getAllGatepasses({required String clientId}) async {
+  Future<GatepassResponse?> getAllGatepasses({
+    required String clientId,
+    int page = 1,
+    int limit = 10,
+  }) async {
     try {
       GatepassResponse? gatepassResponse;
 
+      final Map<String, dynamic> queryParams = {
+        'page': page.toString(),
+        'limit': limit.toString(),
+      };
+
       final response = await _service.getRequest(
         "${EndPoint.getAllGatepassesUrl}$clientId",
+        queryParameters: queryParams,
       );
+      
       gatepassResponse = GatepassResponse.fromJson(response);
       return gatepassResponse;
     } catch (e) {
+      LoggerService.error("Error fetching gatepasses: $e");
       return null;
     }
   }
-
   //get leave request 
     Future<GatepassRequestResponse?> getAllGatepassesReqeust({required String clientId,Map<String,dynamic>? data}) async {
     try {

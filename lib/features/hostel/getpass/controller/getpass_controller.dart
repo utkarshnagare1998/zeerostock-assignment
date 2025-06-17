@@ -20,6 +20,13 @@ class GatepassController extends GetxController {
   // Loading states
   bool isLoading = false;
   bool isCreating = false;
+  bool isPaginating = false;
+
+  // Pagination properties
+  int currentPage = 1;
+  int pageSize = 10;
+  int totalRecords = 0;
+  bool hasMoreData = true;
 
   // Form controllers
   final TextEditingController reasonController = TextEditingController();
@@ -30,7 +37,8 @@ class GatepassController extends GetxController {
   DateTime? selectedStartDate;
   DateTime? selectedReturnDate;
 
-  // Data
+  // Data - Changed to List to support pagination
+  List<Gatepass> gatepassList = [];
   GatepassResponse? gatepassResponse;
 
   @override
@@ -49,21 +57,67 @@ class GatepassController extends GetxController {
 
   final GatepassRepo _gatepassRepo = GatepassRepo();
 
-  // Get all gatepasses
+  // Get all gatepasses - initial load
   Future<void> getAllGatepasses() async {
     try {
       isLoading = true;
+      currentPage = 1;
+      gatepassList.clear();
       update([gatepassListKey]);
 
       String clientId = GetStorage().read(LocalStorageKeyStrings.clientId);
-      gatepassResponse =
-          await _gatepassRepo.getAllGatepasses(clientId: clientId);
+      
+      final response = await _gatepassRepo.getAllGatepasses(
+        clientId: clientId,
+        page: currentPage,
+        limit: pageSize,
+      );
+
+      if (response != null) {
+        gatepassResponse = response;
+        gatepassList = response.gatepass ?? [];
+        totalRecords = response.totalGatepass ?? 0;
+        hasMoreData = gatepassList.length < totalRecords;
+      }
+
       isLoading = false;
       update([gatepassListKey]);
     } catch (e) {
       isLoading = false;
       update([gatepassListKey]);
       Get.snackbar('Error', 'Failed to fetch gatepasses: $e');
+    }
+  }
+
+  // Fetch more data for pagination
+  Future<void> fetchMoreGatepasses(int page, int pageSize) async {
+    if (isPaginating || !hasMoreData) return;
+
+    try {
+      isPaginating = true;
+      
+      String clientId = GetStorage().read(LocalStorageKeyStrings.clientId);
+      
+      final response = await _gatepassRepo.getAllGatepasses(
+        clientId: clientId,
+        page: page,
+        limit: pageSize,
+      );
+
+      if (response != null && response.gatepass != null) {
+        // Append new data to existing list
+        gatepassList.addAll(response.gatepass!);
+        currentPage = page;
+        totalRecords = response.totalGatepass ?? 0;
+        hasMoreData = gatepassList.length < totalRecords;
+        
+        update([gatepassListKey]);
+      }
+
+      isPaginating = false;
+    } catch (e) {
+      isPaginating = false;
+      Get.snackbar('Error', 'Failed to load more gatepasses: $e');
     }
   }
 
@@ -75,7 +129,7 @@ class GatepassController extends GetxController {
   // Set start date
   void setStartDate(DateTime date) {
     selectedStartDate = date;
-    startDateController.text =DateTimeConversion.formatDateTime(date);
+    startDateController.text = DateTimeConversion.formatDateTime(date);
 
     // Clear return date if it's before start date
     if (selectedReturnDate != null && selectedReturnDate!.isBefore(date)) {
@@ -94,64 +148,65 @@ class GatepassController extends GetxController {
   }
 
   // Create gatepass
-Future<void> createGatepass(BuildContext context) async {
-  String clienId=GetStorage().read(LocalStorageKeyStrings.clientId).toString();
-  String userId=GetStorage().read(LocalStorageKeyStrings.loggedInUserId).toString();
-  try {
-    if (reasonController.text.trim().isEmpty) {
-      ToastServices.error('Error', 'Please enter reason');
-      return;
+  Future<void> createGatepass(BuildContext context) async {
+    String clientId = GetStorage().read(LocalStorageKeyStrings.clientId).toString();
+    String userId = GetStorage().read(LocalStorageKeyStrings.loggedInUserId).toString();
+    
+    try {
+      if (reasonController.text.trim().isEmpty) {
+        ToastServices.error('Error', 'Please enter reason');
+        return;
+      }
+
+      if (reasonController.text.trim().length < 3) {
+        ToastServices.error('Error', 'Reason must be at least 3 characters');
+        return;
+      }
+
+      if (selectedStartDate == null) {
+        ToastServices.error('Error', 'Please select start date');
+        return;
+      }
+
+      if (selectedReturnDate == null) {
+        ToastServices.error('Error', 'Please select return date');
+        return;
+      }
+
+      if (selectedReturnDate!.isBefore(selectedStartDate!)) {
+        ToastServices.error('Error', 'Return date cannot be before start date');
+        return;
+      }
+
+      showLoadingDialog();
+      isCreating = true;
+      update([applyButtonKey]);
+
+      final Map<String, dynamic> gatepassData = {
+        "client_id": clientId,
+        "gatepass_requester": userId,
+        "reason": reasonController.text.trim(),
+        "start_date": selectedStartDate!.toIso8601String(),
+        "return_date": selectedReturnDate!.toIso8601String(),
+      };
+
+      bool response = await _gatepassRepo.createGatepass(gatepassData);
+      if (response) {
+        ToastServices.success('Success', 'Gatepass created successfully');
+        clearForm();
+        LocalStorageKeyStrings.appNavKey.currentContext?.pop();
+        await getAllGatepasses();
+      } else {
+        ToastServices.error('Error', 'Failed to create gatepass');
+      }
+    } catch (e) {
+      ToastServices.error('Error', e.toString());
+    } finally {
+      hideLoadingDialog();
+      isCreating = false;
+      update([applyButtonKey]);
     }
-
-    if (reasonController.text.trim().length < 3) {
-      ToastServices.error('Error', 'Reason must be at least 3 characters');
-      return;
-    }
-
-    if (selectedStartDate == null) {
-      ToastServices.error('Error', 'Please select start date');
-      return;
-    }
-
-    if (selectedReturnDate == null) {
-      ToastServices.error('Error', 'Please select return date');
-      return;
-    }
-
-    if (selectedReturnDate!.isBefore(selectedStartDate!)) {
-      ToastServices.error('Error', 'Return date cannot be before start date');
-      return;
-    }
-
-    showLoadingDialog();
-    isCreating = true;
-    update([applyButtonKey]);
-
-    final Map<String, dynamic> gatepassData = {
-      "client_id": clienId,
-      "gatepass_requester": userId,
-      "reason": reasonController.text.trim(),
-      "start_date": selectedStartDate!.toIso8601String(),
-      "return_date": selectedReturnDate!.toIso8601String(),
-    };
-
-    bool response = await _gatepassRepo.createGatepass(gatepassData);
-    if (response) {
-      ToastServices.success('Success', 'Gatepass created successfully');
-      clearForm();
-      LocalStorageKeyStrings.appNavKey.currentContext?.pop();
-      await getAllGatepasses();
-    } else {
-      ToastServices.error('Error', 'Failed to create gatepass');
-    }
-  } catch (e) {
-    ToastServices.error('Error', e.toString());
-  } finally {
-    hideLoadingDialog();
-    isCreating = false;
-    update([applyButtonKey]);
   }
-}
 
   // Clear form
   void clearForm() {

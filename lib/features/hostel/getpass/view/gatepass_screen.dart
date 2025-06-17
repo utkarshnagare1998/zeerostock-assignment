@@ -9,6 +9,7 @@ import '../../../../utils/constants/app_images.dart';
 import '../../../../utils/constants/local_storage_key_strings.dart';
 import '../../../../utils/logger_service.dart';
 import '../../../../utils/navigation/app_routes.dart';
+import '../../../../utils/pagination/pagination_widget.dart';
 import '../../../../utils/widgets/backgourn_image_widget.dart';
 import '../../../../utils/widgets/buttons/primary_elevated_button.dart';
 import '../../../../utils/widgets/custom_drawer_widget.dart';
@@ -67,8 +68,7 @@ class GatepassScreen extends StatelessWidget with BackNavigationHandler {
                 ),
                 Expanded(
                   child: Padding(
-                    padding:
-                        const EdgeInsets.only(left: 20.0, right: 20.0, top: 5),
+                    padding: const EdgeInsets.only(left: 20.0, right: 20.0, top: 5),
                     child: Column(
                       children: [
                         Expanded(
@@ -88,43 +88,31 @@ class GatepassScreen extends StatelessWidget with BackNavigationHandler {
                                   );
                                 }
 
-                                final gatepasses =
-                                    controller.gatepassResponse?.gatepass;
-                                if (gatepasses == null || gatepasses.isEmpty) {
-                                  return ListView(
-                                    physics:
-                                        const AlwaysScrollableScrollPhysics(),
-                                    children: const [
-                                      Center(
-                                        child: DataNotFoundButtonWidget(
-                                          title: "No gatepasses found",
-                                          buttonActive: false,
-                                        ),
-                                      ),
-                                    ],
-                                  );
-                                }
-
-                                return ListView.builder(
-                                  physics: const BouncingScrollPhysics(),
-                                  padding: EdgeInsets.zero,
-                                  itemCount: gatepasses.length,
+                                return PaginationWidget(
+                                  totalRecords: controller.totalRecords,
+                                  itemCount: controller.gatepassList.length,
+                                  pageSize: controller.pageSize,
+                                  fetchData: controller.fetchMoreGatepasses,
+                                  noResultFound: const DataNotFoundButtonWidget(
+                                    title: "No gatepasses found",
+                                    buttonActive: false,
+                                  ),
+                                  shimmer: const Center(
+                                    child: CircularProgressIndicator(
+                                      color: AppColors.parentBgColor,
+                                    ),
+                                  ),
                                   itemBuilder: (context, index) {
-                                    final gatepass = gatepasses[index];
-                                    // final status =
-                                    //     gatepass.status?.toUpperCase() ?? 'N/A';
+                                    final gatepass = controller.gatepassList[index];
                                     return GatepassCardWidget(
                                       gatepassId: gatepass.gatepassId,
                                       reason: gatepass.reason,
                                       startDate: gatepass.startDate.toString(),
-                                      returnDate:
-                                          gatepass.returnDate.toString(),
-                                      returnedDate:
-                                          gatepass.returnedDate.toString(),
+                                      returnDate: gatepass.returnDate.toString(),
+                                      returnedDate: gatepass.returnedDate.toString(),
                                       status: gatepass.status,
                                       fineAmount: gatepass.fineAmount,
-                                      firstName:
-                                          gatepass.gatepassUser?.firstName,
+                                      firstName: gatepass.gatepassUser?.firstName,
                                       lastName: gatepass.gatepassUser?.lastName,
                                       createdAt: gatepass.createdAt.toString(),
                                       paidStatus: gatepass.paidStatus,
@@ -148,7 +136,7 @@ class GatepassScreen extends StatelessWidget with BackNavigationHandler {
               ],
             ),
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 20,vertical: 10),
+              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
