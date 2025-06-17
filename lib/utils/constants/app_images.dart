@@ -21,7 +21,9 @@ class AppImages {
     "assets/images/Icon_material_twotone_currency_rupee.svg",
     "assets/images/library_icon_image.svg",
     "assets/images/passanger_trip_icon.svg",
-    "assets/images/Icon core-bus-alt.svg"
+    "assets/images/Icon core-bus-alt.svg",
+    "assets/images/document_upload.svg"
+    
   ];
   // snackbar images,
   static const String unionCancleIcon = "assets/images/union_cancle_icon.svg";

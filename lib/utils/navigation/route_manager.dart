@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:go_router/go_router.dart';
+import 'package:office_book_app/features/document/controller/document_controller.dart';
+import 'package:office_book_app/features/document/view/document_screen.dart';
 
 import '../../features/bottom_nav_bar/bottom_nav_bar.dart';
 import '../../features/bottom_nav_bar/bottom_nav_bar_controller.dart';
@@ -75,7 +77,7 @@ class AppRouter {
     initialLocation: AppRoutes.defaultLocation,
     routes: [
       GoRoute(
-        path:AppRoutes.defaultLocation,
+        path: AppRoutes.defaultLocation,
         builder: (context, state) {
           ///If logged in and not onboarded
           bool isLogin =
@@ -104,7 +106,7 @@ class AppRouter {
         },
       ),
       GoRoute(
-        path:AppRoutes. bottomBar,
+        path: AppRoutes.bottomBar,
         pageBuilder: (context, state) {
           Get.put<BottomNavBarController>(BottomNavBarController(),
               permanent: true);
@@ -112,7 +114,7 @@ class AppRouter {
         },
       ),
       GoRoute(
-        path:AppRoutes. feesDetailsScreen,
+        path: AppRoutes.feesDetailsScreen,
         pageBuilder: (context, state) {
           Get.lazyPut<FeesDetailsController>(
             () => FeesDetailsController(),
@@ -132,9 +134,9 @@ class AppRouter {
       GoRoute(
         path: AppRoutes.certificateScreen,
         pageBuilder: (context, state) {
-        Get.lazyPut<ImageUploadController>(
-              () => ImageUploadController(),
-            );
+          Get.lazyPut<ImageUploadController>(
+            () => ImageUploadController(),
+          );
           Get.lazyPut<CertificatesController>(
             () => CertificatesController(),
           );
@@ -143,7 +145,7 @@ class AppRouter {
         },
       ),
       GoRoute(
-        path:AppRoutes. login,
+        path: AppRoutes.login,
         pageBuilder: (context, state) {
           Get.lazyPut<LoginController>(
             () => LoginController(),
@@ -152,7 +154,7 @@ class AppRouter {
         },
       ),
       GoRoute(
-        path:AppRoutes. loginFields,
+        path: AppRoutes.loginFields,
         pageBuilder: (context, state) {
           Get.lazyPut<LoginController>(
             () => LoginController(),
@@ -191,7 +193,7 @@ class AppRouter {
         },
       ),
       GoRoute(
-        path:AppRoutes.leave,
+        path: AppRoutes.leave,
         pageBuilder: (context, state) {
           Get.lazyPut<LeaveController>(
             () => LeaveController(),
@@ -224,9 +226,9 @@ class AppRouter {
       GoRoute(
         path: AppRoutes.libraryScreen,
         pageBuilder: (context, state) {
-                      Get.lazyPut<ImageUploadController>(
-              () => ImageUploadController(),
-            );
+          Get.lazyPut<ImageUploadController>(
+            () => ImageUploadController(),
+          );
           Get.lazyPut<LibraryController>(
             () => LibraryController(),
           );
@@ -240,7 +242,7 @@ class AppRouter {
         },
       ),
       GoRoute(
-        path:AppRoutes.profileScreen,
+        path: AppRoutes.profileScreen,
         pageBuilder: (context, state) {
           Get.lazyPut<ProfileController>(() => ProfileController());
           Get.lazyPut<ImageUploadController>(
@@ -296,7 +298,7 @@ class AppRouter {
         },
       ),
       GoRoute(
-        path:AppRoutes. taskScreen,
+        path: AppRoutes.taskScreen,
         pageBuilder: (context, state) {
           Get.lazyPut<TaskController>(
             () => TaskController(),
@@ -336,7 +338,7 @@ class AppRouter {
         },
       ),
       GoRoute(
-        path:AppRoutes. tripMainScreen,
+        path: AppRoutes.tripMainScreen,
         pageBuilder: (context, state) {
           Get.lazyPut<TripController>(
             () => TripController(),
@@ -365,7 +367,7 @@ class AppRouter {
         },
       ),
       GoRoute(
-        path:AppRoutes. scannerScreen,
+        path: AppRoutes.scannerScreen,
         pageBuilder: (context, state) {
           Get.lazyPut<ScannerController>(
             () => ScannerController(),
@@ -374,7 +376,7 @@ class AppRouter {
         },
       ),
       GoRoute(
-        path:AppRoutes. regularizationRequestScreen,
+        path: AppRoutes.regularizationRequestScreen,
         pageBuilder: (context, state) {
           Get.lazyPut<RegulationController>(() => RegulationController());
           return hcCustomTransitionPage(
@@ -383,7 +385,7 @@ class AppRouter {
         },
       ),
       GoRoute(
-        path:AppRoutes. visitorAddScreen,
+        path: AppRoutes.visitorAddScreen,
         pageBuilder: (context, state) {
           Get.lazyPut<NewVisitorController>(() => NewVisitorController());
           Get.lazyPut<ImageUploadController>(() => ImageUploadController());
@@ -401,7 +403,7 @@ class AppRouter {
             return hcCustomTransitionPage(const SplashScreen());
           }),
       GoRoute(
-        path:AppRoutes. firstScreen,
+        path: AppRoutes.firstScreen,
         pageBuilder: (context, state) =>
             hcCustomTransitionPage(const FirstScreen()),
       ),
@@ -441,8 +443,15 @@ class AppRouter {
                 () => GatepassRequestController());
             return hcCustomTransitionPage(const GatePassRequestScreen());
           }),
+            GoRoute(
+          path: AppRoutes.documentScreen,
+          pageBuilder: (context, state) {
+            Get.lazyPut<DocumentController>(
+                () => DocumentController());
+            return hcCustomTransitionPage(const DocumentScreen());
+          }),
       GoRoute(
-        path:AppRoutes. permissioinDeniedScreen,
+        path: AppRoutes.permissioinDeniedScreen,
         name: 'noPermissionScreen',
         builder: (context, state) => NoPermissionScreen(
           title: 'Access Restricted',
@@ -450,7 +459,7 @@ class AppRouter {
               'You have limited access to this application. Your current permissions only allow basic functionality.',
           featureName: 'Application Features',
           icon: Icons.security,
-          onBackPressed: () =>AppRoutes. defaultLocation,
+          onBackPressed: () => AppRoutes.defaultLocation,
         ),
       ),
     ],

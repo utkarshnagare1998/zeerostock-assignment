@@ -310,3 +310,103 @@ Future<bool> _fallbackDownload(String url, String filename, Map<String, dynamic>
     return false;
   }
 }
+
+
+// this is code for download the files and others things
+  // Future<void> downloadResumeFile(String s3Url, String fileName) async {
+  //   bool status = await getStoragePermission();
+  //   if (!status) {
+  //     return;
+  //   }
+  //   Directory? externalPath = Platform.isIOS
+  //       ? await getApplicationDocumentsDirectory() //FOR IOS
+  //       : await getExternalStorageDirectory(); //
+  //   String rootPath = '';
+  //   if (Platform.isIOS) {
+  //     //TODO: FOR IOS
+  //     await downloadFileWithDio(s3Url, fileName, externalPath!.path, context)
+  //         .then((_) {
+  //       SnackBarManager.showToastWithStatus(
+  //           status: true, message: "Resume downloaded successfully.");
+  //     });
+  //   } else {
+  //     List<String> externalPathList = externalPath!.path.split('/');
+  //     int posOfIOSDir = externalPathList.indexOf('Android');
+  //     rootPath = externalPathList.sublist(0, posOfIOSDir).join('/');
+  //     rootPath += "/";
+  //     final dir = Directory("${rootPath}Download/hireHQ Candidate");
+  //     if ((await dir.exists())) {
+  //       await downloadFileWithDio(s3Url, fileName, dir.path, context).then((_) {
+  //         if (AppConstants.navigatorKey.currentContext?.mounted ?? false) {
+  //           SnackBarManager.showToastWithStatus(
+  //               status: true, message: "Resume downloaded successfully.");
+  //         }
+  //       });
+  //     } else {
+  //       dir.create();
+  //       await downloadFileWithDio(s3Url, fileName, dir.path, context).then((_) {
+  //         SnackBarManager.showToastWithStatus(
+  //             status: true, message: "Resume downloaded successfully.");
+  //       });
+  //     }
+  //   }
+  //   isUpdating = false;
+  //   update();
+  //   ProfileController.to().update();
+  // }
+
+  // Future<bool> getStoragePermission() async {
+  //   try {
+  //     bool permissionGranted = false;
+  //     DeviceInfoPlugin deviceInfo = DeviceInfoPlugin();
+  //     AndroidDeviceInfo? androidInfo =
+  //         Platform.isAndroid ? await deviceInfo.androidInfo : null;
+  //     if (androidInfo != null && androidInfo.version.sdkInt >= 33) {
+  //       permissionGranted =
+  //           await Permission.manageExternalStorage.request().isGranted;
+  //     } else {
+  //       var permission = await Permission.storage.request();
+  //       permissionGranted = permission.isGranted;
+
+  //       if (permission.isGranted) {
+  //         permissionGranted = true;
+  //       } else if (permission.isPermanentlyDenied) {
+  //         LoggerService.log(
+  //             "Line579: You have permanently denied storage permission to this app. Do you want to enable storage access from mobile settings");
+  //       } else if (permission.isDenied) {
+  //         permissionGranted = false;
+  //       }
+  //     }
+
+  //     return permissionGranted;
+  //   } on Exception {
+  //     rethrow;
+  //   }
+  // }
+
+  // Future<void> downloadFileWithDio(
+  //     String url, String fileName, String dir, context) async {
+  //   String savePath = "$dir/$fileName";
+  //   String myUrl = '';
+  //   if (url.startsWith("https://")) {
+  //     myUrl = url;
+  //   } else {
+  //     myUrl = "https://$url";
+  //   }
+  //   try {
+  //     LoggerService.log("Line600: $savePath");
+  //     await Dio().download(myUrl, savePath,
+  //         onReceiveProgress: (received, total) async {
+  //       LoggerService.log("Line602: $received");
+  //       LoggerService.log("Line603: $total");
+  //       if (total != -1) {}
+  //     }).catchError((onError) async {
+  //       await downloadFileWithDio(
+  //           url,
+  //           "${fileName.split(".").first}(${math.Random().nextInt(10)}).${fileName.split(".").last}",
+  //           dir,
+  //           context);
+  //     });
+  //   } on DioError catch (e) {
+  //   } catch (error) {}
+  // }

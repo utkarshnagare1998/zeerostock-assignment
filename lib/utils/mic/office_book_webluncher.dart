@@ -17,13 +17,13 @@ Future<void> launchWebUrl(String url) async {
     if (await canLaunchUrl(uri)) {
       final bool launched = await launchUrl(
         uri,
-        mode: LaunchMode.inAppWebView,
+        mode: LaunchMode.externalApplication,
       );
       
       if (!launched) {
         await launchUrl(
           uri,
-          mode: LaunchMode.platformDefault,
+          mode: LaunchMode.externalApplication,
         );
       }
     } else {
