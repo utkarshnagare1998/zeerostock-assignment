@@ -133,7 +133,7 @@ class VisitorScreen extends StatelessWidget with BackNavigationHandler{
                                   },
                                   pageSize: controller.pageSize,
                                   noResultFound: const DataNotFoundButtonWidget(
-                                    title: "No visitors found",
+                                    title: "No visitors found ",
                                     buttonActive: false,
                                   ),
                                   shimmer: const VisitorShimmerLoader(),

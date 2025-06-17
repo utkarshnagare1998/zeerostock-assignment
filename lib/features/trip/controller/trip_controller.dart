@@ -9,6 +9,7 @@ import '../../../utils/widgets/loader/show_loading_dialog.dart';
 import '../model/recent_trip_model.dart';
 import '../model/route_response_model.dart';
 import '../repo/trip_repo.dart';
+// Import your new background location service
 import '../service/location_service.dart';
 
 class TripController extends GetxController {
@@ -31,7 +32,6 @@ class TripController extends GetxController {
   bool isLoading = true;
 
   RecentTripResponseModel? _recentTripResponseModel;
-
   RecentTripResponseModel? get recentTripResponseModel =>
       _recentTripResponseModel;
 
@@ -53,17 +53,21 @@ class TripController extends GetxController {
     }
   }
 
-  // start trip
+  // start trip with background location tracking
   Future startTrip({required Map<String, dynamic> data}) async {
     try {
       showLoadingDialog();
       String clientId =
           GetStorage().read(LocalStorageKeyStrings.clientId.toString());
-      await tripRepo.startTrip(data: data, clientId: clientId);
-      onTripStart();
-
-      ToastServices.success("Success", "Trip created successfully");
-      update([updateMainUiLayoutWidgetKey]);
+      final response = await tripRepo.startTrip(data: data, clientId: clientId);
+      if (response) {
+        onTripStart();
+        ToastServices.success("Success", "Trip created successfully");
+        update([updateMainUiLayoutWidgetKey]);
+      } else {
+        ToastServices.error(
+            "Error", "Somethings Went's Wrong Please Try After Some time !");
+      }
     } catch (e) {
       ToastServices.error(
           "Error", "Somethings Went's Wrong Please Try After Some time !");
@@ -88,10 +92,17 @@ class TripController extends GetxController {
         "end_time": formattedTime,
         "status": "completed"
       };
-      await tripRepo.endTrip(data: data, clientId: clientId, tripId: tripId);
-      onTripEnd();
-      update([updateMainUiLayoutWidgetKey]);
-      ToastServices.success("Success", "Trip ended successfully");
+      final response = await tripRepo.endTrip(
+          data: data, clientId: clientId, tripId: tripId);
+      if (response) {
+        onTripEnd();
+        update([updateMainUiLayoutWidgetKey]);
+        ToastServices.success("Success", "Trip ended successfully");
+      } else {
+        update([updateMainUiLayoutWidgetKey]);
+        ToastServices.error(
+            "Error", "Somethings Went's Wrong Please Try After Some time !");
+      }
     } catch (e) {
       ToastServices.error(
           "Error", "Somethings Went's Wrong Please Try After Some time !");
@@ -100,14 +111,50 @@ class TripController extends GetxController {
     }
   }
 
-  void onTripStart() {
-    LocationTrackerService.startTracking((lat, lon) {
-      LoggerService.log("Sending location: $lat, $lon");
-      sendLocationToServer(lat, lon);
-    });
+  Future<bool> onTripStart() async {
+    try {
+      // Get trip data from storage
+      String clientId =
+          GetStorage().read(LocalStorageKeyStrings.clientId.toString()) ?? '';
+      String tripId =
+          GetStorage().read(LocalStorageKeyStrings.tripsId.toString()) ?? '';
+
+      if (clientId.isEmpty || tripId.isEmpty) {
+        LoggerService.log(
+            "Error: Missing trip data - clientId=$clientId, tripId=$tripId");
+        return false;
+      }
+
+      // Start background location tracking with trip data for direct API calls
+      final success = await LocationTrackerService.startTrackingWithTripData(
+        onLocationUpdate: (lat, lon) {
+          LoggerService.log("Location update received: $lat, $lon");
+          sendLocationToServer(lat, lon);
+        },
+        clientId: clientId,
+        tripId: tripId,
+        baseUrl:
+            "https://dt1wp7hrm9.execute-api.ap-south-1.amazonaws.com", // Replace with your actual API base URL
+      );
+
+      if (success) {
+        LoggerService.log("Trip started successfully with background tracking");
+        return true;
+      } else {
+        LoggerService.log("Failed to start background tracking");
+        return false;
+      }
+    } catch (e) {
+      LoggerService.log("Error in onTripStart: $e");
+      return false;
+    }
   }
 
   void onTripEnd() {
+    // Clear trip data from background service
+    BackgroundLocationService.clearTripData();
+
+    // Stop background location tracking
     LocationTrackerService.stopTracking();
   }
 
@@ -120,14 +167,25 @@ class TripController extends GetxController {
         "coordinates": {"lat": lat, "lng": lon}
       };
       await tripRepo.updateActiveTripLocation(data: data, clientId: clientId);
+      LoggerService.log("Location sent to server successfully: $lat, $lon");
     } catch (e) {
+      LoggerService.log("Error sending location to server: $e");
       ToastServices.error(
-          "Error", "Somethings Went's Wrong Please Try After Some time !");
+          "Error", "Failed to update location. Will retry automatically.");
     }
   }
 
-  RouteResponseModel? _routeResponseModel;
+  // Check if trip is currently active
+  bool get isTripActive {
+    return LocationTrackerService.isTracking;
+  }
 
+  // Method to check background service status
+  Future<bool> checkBackgroundServiceStatus() async {
+    return await BackgroundLocationService.isBackgroundServiceRunning();
+  }
+
+  RouteResponseModel? _routeResponseModel;
   RouteResponseModel? get routeResponseModel => _routeResponseModel;
 
   Future<void> getAllAvalaibleRoute() async {
@@ -191,5 +249,12 @@ class TripController extends GetxController {
         .where((route) => route.route?.id != null)
         .map((route) => route.route!.id!)
         .toList();
+  }
+
+  @override
+  void onClose() {
+    // Ensure tracking is stopped when controller is disposed
+    LocationTrackerService.stopTracking();
+    super.onClose();
   }
 }

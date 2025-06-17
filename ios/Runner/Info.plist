@@ -1,151 +1,140 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
-	<dict>
-		<key>CADisableMinimumFrameDurationOnPhone</key>
-		<true/>
-		<key>CFBundleDevelopmentRegion</key>
-		<string>$(DEVELOPMENT_LANGUAGE)</string>
-		<key>CFBundleDisplayName</key>
-		<string>School Book</string>
-		<key>CFBundleExecutable</key>
-		<string>$(EXECUTABLE_NAME)</string>
-		<key>CFBundleIdentifier</key>
-		<string>$(PRODUCT_BUNDLE_IDENTIFIER)</string>
-		<key>CFBundleInfoDictionaryVersion</key>
-		<string>6.0</string>
-		<key>CFBundleName</key>
-		<string>office_book_app</string>
-		<key>CFBundlePackageType</key>
-		<string>APPL</string>
-		<key>CFBundleShortVersionString</key>
-		<string>$(FLUTTER_BUILD_NAME)</string>
-		<key>CFBundleSignature</key>
-		<string>????</string>
-		<key>CFBundleVersion</key>
-		<string>$(FLUTTER_BUILD_NUMBER)</string>
-		<key>CFBundleURLTypes</key>
-		<array>
-			<dict>
-				<key>CFBundleTypeRole</key>
-				<string>Editor</string>
-				<key>CFBundleURLName</key>
-				<string>com.office.book.app</string>
-				<key>CFBundleURLSchemes</key>
-				<array>
-					<string>baapcompany.com</string>
-				</array>
-			</dict>
-		</array>
-		<key>ITSAppUsesNonExemptEncryption</key>
-		<false/>
-
-		<key>ITSEncryptionExportComplianceCode</key>
-		<string>063c5b32-286b-4375-9200-e22805954e56</string>
-		
-		<!-- Document types supported for file downloads -->
-		<key>CFBundleDocumentTypes</key>
-		<array>
-			<dict>
-				<key>CFBundleTypeName</key>
-				<string>PDF Document</string>
-				<key>CFBundleTypeRole</key>
-				<string>Viewer</string>
-			    <key>LSHandlerRank</key>
-                <string>Alternate</string> <!-- You can also use 'Owner', 'Default', or 'None' depending on your intent -->
-				<key>LSItemContentTypes</key>
-				<array>
-					<string>com.adobe.pdf</string>
-				</array>
-			</dict>
-		</array>
-		<key>com.apple.developer.associated-domains</key>
-        <array>
-            <string>applinks:baapcompany.com</string>
-        </array>
-		<key>FirebaseAppDelegateProxyEnabled</key>
-		<false/>
-		
-		<!-- Enable file sharing for downloads -->
-		<key>LSSupportsOpeningDocumentsInPlace</key>
-		<true/>
-		
-		<key>LSRequiresIPhoneOS</key>
-		<true/>
-		<key>NSAppTransportSecurity</key>
+<dict>
+	<key>CADisableMinimumFrameDurationOnPhone</key>
+	<true/>
+	<key>CFBundleDevelopmentRegion</key>
+	<string>$(DEVELOPMENT_LANGUAGE)</string>
+	<key>CFBundleDisplayName</key>
+	<string>School Book</string>
+	<key>CFBundleDocumentTypes</key>
+	<array>
 		<dict>
-			<key>NSAllowsArbitraryLoads</key>
-			<true/>
+			<key>CFBundleTypeName</key>
+			<string>PDF Document</string>
+			<key>CFBundleTypeRole</key>
+			<string>Viewer</string>
+			<key>LSHandlerRank</key>
+			<string>Alternate</string>
+			<key>LSItemContentTypes</key>
+			<array>
+				<string>com.adobe.pdf</string>
+			</array>
 		</dict>
-		<key>NSCameraUsageDescription</key>
-		<string>This app needs access to your camera to capture a photo for your profile picture. For example, you can use the camera to take a photo to personalize your account and make your profile unique.</string>
-		<key>NSDocumentsFolderUsageDescription</key>
-		<string>This app needs access to your documents folder to save and retrieve important files such as attendance records, task-related reports, and exported data. For example, you can download detailed attendance reports and task updates to your device.</string>
-		<key>NSFaceIDUsageDescription</key>
-		<string>This app uses Face ID for secure authentication to ensure only you can log in to your account. For example, you can use Face ID to quickly and securely access your account instead of entering your password.</string>
-		<key>NSLocationAlwaysUsageDescription</key>
-		<string>We need continuous access to your location to ensure attendance accuracy and to track work-related activities, such as confirming your location for outdoor tasks.</string>
-		<key>NSLocationWhenInUseUsageDescription</key>
-		<string>This app uses your location to verify your attendance at the workplace by confirming your presence at a specific location. For example, your live location is checked to ensure you are at the office when marking your attendance.</string>
-		<key>NSPhotoLibraryUsageDescription</key>
-		<string>This app requires access to your photo library to upload a profile picture. For example, you can select a photo from your gallery to update your profile photo and personalize your account.</string>
-		<key>NSPushNotificationsUsageDescription</key>
-		<string>This app uses push notifications to keep you informed about important updates such as attendance confirmations, leave approvals, task reminders, and visitor updates. For example, you'll receive notifications when your attendance is successfully marked, a leave request is approved, or a task update is available.</string>
-		<key>UIApplicationSupportsIndirectInputEvents</key>
+	</array>
+	<key>CFBundleExecutable</key>
+	<string>$(EXECUTABLE_NAME)</string>
+	<key>CFBundleIdentifier</key>
+	<string>$(PRODUCT_BUNDLE_IDENTIFIER)</string>
+	<key>CFBundleInfoDictionaryVersion</key>
+	<string>6.0</string>
+	<key>CFBundleName</key>
+	<string>office_book_app</string>
+	<key>CFBundlePackageType</key>
+	<string>APPL</string>
+	<key>CFBundleShortVersionString</key>
+	<string>$(FLUTTER_BUILD_NAME)</string>
+	<key>CFBundleSignature</key>
+	<string>????</string>
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleTypeRole</key>
+			<string>Editor</string>
+			<key>CFBundleURLName</key>
+			<string>com.school.book.app</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>baapcompany.com</string>
+			</array>
+		</dict>
+	</array>
+	<key>CFBundleVersion</key>
+	<string>$(FLUTTER_BUILD_NUMBER)</string>
+	<key>FirebaseAppDelegateProxyEnabled</key>
+	<false/>
+	<key>LSRequiresIPhoneOS</key>
+	<true/>
+	<key>LSSupportsOpeningDocumentsInPlace</key>
+	<true/>
+	<key>NSAppTransportSecurity</key>
+	<dict>
+		<key>NSAllowsArbitraryLoads</key>
 		<true/>
-		<key>UIBackgroundModes</key>
-		<array>
-			<string>fetch</string>
-			<string>remote-notification</string>
-		</array>
-		
-		<!-- Enable file sharing in iTunes/Finder -->
-		<key>UIFileSharingEnabled</key>
-		<true/>
-		
-		<key>UILaunchStoryboardName</key>
-		<string>LaunchScreen</string>
-		<key>UIMainStoryboardFile</key>
-		<string>Main</string>
-		<key>UISupportedInterfaceOrientations</key>
-		<array>
-			<string>UIInterfaceOrientationPortrait</string>
-			<string>UIInterfaceOrientationLandscapeLeft</string>
-			<string>UIInterfaceOrientationLandscapeRight</string>
-		</array>
-		<key>UISupportedInterfaceOrientations~ipad</key>
-		<array>
-			<string>UIInterfaceOrientationPortrait</string>
-			<string>UIInterfaceOrientationPortraitUpsideDown</string>
-			<string>UIInterfaceOrientationLandscapeLeft</string>
-			<string>UIInterfaceOrientationLandscapeRight</string>
-		</array>
-		<key>UIStatusBarHidden</key>
-		<true/>
-		<key>UIViewControllerBasedStatusBarAppearance</key>
-		<false/>
-		
-		<!-- Document types export declaration -->
-		<key>UTExportedTypeDeclarations</key>
-		<array>
-			<dict>
-				<key>UTTypeIdentifier</key>
-				<string>com.schookbook.pdf</string>
-				<key>UTTypeConformsTo</key>
-				<array>
-					<string>public.data</string>
-				    <string>public.composite-content</string>
-				</array>
-				<key>UTTypeDescription</key>
-				<string>SchoolBook PDF Document</string>
-				<key>UTTypeTagSpecification</key>
-				<dict>
-					<key>public.filename-extension</key>
-					<array>
-						<string>pdf</string>
-					</array>
-				</dict>
-			</dict>
-		</array>
 	</dict>
+	<key>NSMicrophoneUsageDescription</key>
+    <string>This app may request access to the microphone for features like audio recording or voice-based attendance confirmation, even if not used actively.</string>
+	<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
+	<string>This app uses your location to mark attendance accurately when you enter or leave your workplace, even when the app is in the background. This ensures accurate work hour tracking and geo-fencing.</string>
+	<key>NSCameraUsageDescription</key>
+	<string>This app needs access to your camera to capture a photo for your profile picture. For example, you can use the camera to take a photo to personalize your account and make your profile unique.</string>
+	<key>NSDocumentsFolderUsageDescription</key>
+	<string>This app needs access to your documents folder to save and retrieve important files such as attendance records, task-related reports, and exported data. For example, you can download detailed attendance reports and task updates to your device.</string>
+	<key>NSFaceIDUsageDescription</key>
+	<string>This app uses Face ID for secure authentication to ensure only you can log in to your account. For example, you can use Face ID to quickly and securely access your account instead of entering your password.</string>
+	<key>NSLocationAlwaysUsageDescription</key>
+	<string>We need continuous access to your location to ensure attendance accuracy and to track work-related activities, such as confirming your location for outdoor tasks.</string>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>This app uses your location to verify your attendance at the workplace by confirming your presence at a specific location. For example, your live location is checked to ensure you are at the office when marking your attendance.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>This app requires access to your photo library to upload a profile picture. For example, you can select a photo from your gallery to update your profile photo and personalize your account.</string>
+	<key>UIBackgroundModes</key>
+	<array>
+		<string>fetch</string>
+		<string>remote-notification</string>
+	</array>
+	<key>NSPushNotificationsUsageDescription</key>
+	<string>This app uses push notifications to keep you informed about important updates such as attendance confirmations, leave approvals, task reminders, and visitor updates. For example, you&apos;ll receive notifications when your attendance is successfully marked, a leave request is approved, or a task update is available.</string>
+	<key>UISupportedInterfaceOrientations~ipad</key>
+	<array>
+		<string>UIInterfaceOrientationPortrait</string>
+		<string>UIInterfaceOrientationPortraitUpsideDown</string>
+		<string>UIInterfaceOrientationLandscapeLeft</string>
+		<string>UIInterfaceOrientationLandscapeRight</string>
+	</array>
+	<key>UIApplicationSupportsIndirectInputEvents</key>
+	<true/>
+	<key>UIFileSharingEnabled</key>
+	<true/>
+	<key>UILaunchStoryboardName</key>
+	<string>LaunchScreen</string>
+	<key>UIMainStoryboardFile</key>
+	<string>Main</string>
+	<key>UIStatusBarHidden</key>
+	<true/>
+	<key>UISupportedInterfaceOrientations</key>
+	<array>
+		<string>UIInterfaceOrientationPortrait</string>
+		<string>UIInterfaceOrientationLandscapeLeft</string>
+		<string>UIInterfaceOrientationLandscapeRight</string>
+	</array>
+	<key>UIViewControllerBasedStatusBarAppearance</key>
+	<false/>
+	<key>UTExportedTypeDeclarations</key>
+	<array>
+		<dict>
+			<key>UTTypeConformsTo</key>
+			<array>
+				<string>public.data</string>
+				<string>public.composite-content</string>
+			</array>
+			<key>UTTypeDescription</key>
+			<string>SchoolBook PDF Document</string>
+			<key>UTTypeIdentifier</key>
+			<string>com.schookbook.pdf</string>
+			<key>UTTypeTagSpecification</key>
+			<dict>
+				<key>public.filename-extension</key>
+				<array>
+					<string>pdf</string>
+				</array>
+			</dict>
+		</dict>
+	</array>
+	<key>com.apple.developer.associated-domains</key>
+	<array>
+		<string>applinks:baapcompany.com</string>
+	</array>
+</dict>
 </plist>

@@ -20,6 +20,7 @@ import '../controller/trip_controller.dart';
 import '../model/route_response_model.dart';
 import '../widget/start_trip_dailoag_box_widget.dart';
 import '../widgets/trip_history_card.dart';
+import 'show_custom_dailog_box_widget.dart';
 
 class RecentTripScreen extends StatelessWidget with BackNavigationHandler {
   const RecentTripScreen({super.key});
@@ -128,14 +129,14 @@ class _RecentTripScreenStateState extends State<RecentTripScreenState>
                                                   const SizedBox(
                                                     width: 20,
                                                     height: 20,
-
-                                                      child: CircularProgressIndicator(
-                                                    strokeWidth: 2,
-                                                    valueColor:
-                                                        AlwaysStoppedAnimation<
-                                                                Color>(
-                                                            AppColors.white),
-                                                  ),
+                                                    child:
+                                                        CircularProgressIndicator(
+                                                      strokeWidth: 2,
+                                                      valueColor:
+                                                          AlwaysStoppedAnimation<
+                                                                  Color>(
+                                                              AppColors.white),
+                                                    ),
                                                   ),
                                                   const SizedBox(width: 10),
                                                   Text(
@@ -303,8 +304,7 @@ class _RecentTripScreenStateState extends State<RecentTripScreenState>
                                                     dateOfTrip:
                                                         "10/10/201${index + 1}",
                                                     endTime: "01:1$index AM",
-                                                    startTime:
-                                                        "10:4$index PM",
+                                                    startTime: "10:4$index PM",
                                                     onBoardedCount:
                                                         "${10 + index}",
                                                   ),
@@ -367,7 +367,7 @@ class _RecentTripScreenStateState extends State<RecentTripScreenState>
 
             /// Header
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 20,vertical: 10),
+              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -403,10 +403,14 @@ class _RecentTripScreenStateState extends State<RecentTripScreenState>
       LoggerService.log("Vehicle ID: ${selectedRouteData!.vehicleId}");
       LoggerService.log("Driver ID: ${selectedRouteData!.driverId}");
       LoggerService.log("Caretaker ID: ${selectedRouteData!.caretakerId}");
-      LoggerService.log("Route Number: ${selectedRouteData!.route?.routeNumber}");
-      LoggerService.log("Boarding Point: ${selectedRouteData!.route?.boardingPoint}");
-      LoggerService.log("Dropping Point: ${selectedRouteData!.route?.droppingPoint}");
-      LoggerService.log("Vehicle Number: ${selectedRouteData!.vehicle?.vehicleNumber}");
+      LoggerService.log(
+          "Route Number: ${selectedRouteData!.route?.routeNumber}");
+      LoggerService.log(
+          "Boarding Point: ${selectedRouteData!.route?.boardingPoint}");
+      LoggerService.log(
+          "Dropping Point: ${selectedRouteData!.route?.droppingPoint}");
+      LoggerService.log(
+          "Vehicle Number: ${selectedRouteData!.vehicle?.vehicleNumber}");
       LoggerService.log(
           "Driver Name: ${selectedRouteData!.driver?.firstName} ${selectedRouteData!.driver?.lastName}");
       LoggerService.log(
@@ -484,31 +488,37 @@ class _RecentTripScreenStateState extends State<RecentTripScreenState>
   }
 
   // Call start trip API with selected route data
-  void _callStartTripAPI(String selectedPath) {
-    DateTime now = DateTime.now();
+void _callStartTripAPI(String selectedPath) {
+  // Use CustomDialogTypes instead of CustomConfirmationDialog
+  CustomDialogTypes.showTripStartDialog(
+    onConfirm: () {
+      print("Trip started!");
+      DateTime now = DateTime.now();
 
-    // Use your DateTimeConversion class for dd/MM/yyyy format
-    String currentDate = DateTimeConversion.formatDate(now);
+      // Format date as yyyy-MM-dd
+      String formattedDate = DateFormat('yyyy-MM-dd').format(now);
 
-    // Keep the time format as you had it
-    String currentTime =
-        "${now.hour.toString().padLeft(2, '0')}:${now.minute.toString().padLeft(2, '0')}:00";
-    final formattedTime = DateFormat('HH:mm:ss').format(now);
+      // Format time as HH:mm:ss
+      String formattedTime = DateFormat('HH:mm:ss').format(now);
 
-    Map<String, dynamic> data = {
-      "start_date": DateTimeConversion.formatDate(DateTime.now()),
-      "end_date": currentDate,
-      "start_time": currentTime,
-      "type": selectedPath,
-      "end_time": formattedTime,
-      "route_id": selectedRouteData!.route!.id!,
-      "driver_id": selectedRouteData!.driverId!,
-      "vehicle_id": selectedRouteData!.vehicleId!,
-      "caretaker_id": selectedRouteData!.caretakerId!,
-    };
+      Map<String, dynamic> data = {
+        "start_date": formattedDate,
+        "start_time": formattedTime,
+        "type": selectedPath,
+        "route_id": selectedRouteData!.route!.id!,
+        "driver_id": selectedRouteData!.driverId!,
+        "vehicle_id": selectedRouteData!.vehicleId!,
+        "caretaker_id": selectedRouteData!.caretakerId!,
+      };
 
-    tripController.startTrip(data: data);
-  }
+      tripController.startTrip(data: data);
+    },
+    onCancel: () {
+      print("Trip start cancelled");
+    },
+    tripDetails: "Route: ${selectedRouteData?.route?.routeNumber ?? 'N/A'}\nDriver: ${selectedRouteData?.driver?.firstName ?? ''} ${selectedRouteData?.driver?.lastName ?? ''}".trim(),
+  );
+}
 
   // Build selected route info widget
   Widget _buildSelectedRouteInfo() {

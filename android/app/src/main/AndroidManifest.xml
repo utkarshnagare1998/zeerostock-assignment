@@ -15,6 +15,11 @@
     
     <!-- Required for Android 13 and above -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
+    <uses-permission android:name="android.permission.ACCESS_BACKGROUND_LOCATION" />
+    
+    <!-- Foreground service permission -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_LOCATION" />
+    
 
     <application
        android:requestLegacyExternalStorage="true"
@@ -57,6 +62,13 @@
             <data android:scheme="https" android:host="www.baapcompany.com"/>
         </intent-filter>
     </activity>
+            <!-- Background Location Service -->
+        <service
+            android:name=".BackgroundLocationService"
+            android:enabled="true"
+            android:exported="false"
+            android:foregroundServiceType="location" />
+
     
     <!-- Don't delete the meta-data below.
          This is used by the Flutter tool to generate GeneratedPluginRegistrant.java -->

@@ -132,6 +132,9 @@ class AppRouter {
       GoRoute(
         path: AppRoutes.certificateScreen,
         pageBuilder: (context, state) {
+        Get.lazyPut<ImageUploadController>(
+              () => ImageUploadController(),
+            );
           Get.lazyPut<CertificatesController>(
             () => CertificatesController(),
           );
@@ -221,6 +224,9 @@ class AppRouter {
       GoRoute(
         path: AppRoutes.libraryScreen,
         pageBuilder: (context, state) {
+                      Get.lazyPut<ImageUploadController>(
+              () => ImageUploadController(),
+            );
           Get.lazyPut<LibraryController>(
             () => LibraryController(),
           );

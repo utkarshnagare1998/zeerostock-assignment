@@ -1,5 +1,6 @@
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
+import 'package:office_book_app/utils/widgets/loader/show_loading_dialog.dart';
 
 import '../../../utils/constants/local_storage_key_strings.dart';
 import '../../../utils/logger_service.dart';
@@ -140,7 +141,7 @@ class CurrentTripController extends GetxController {
         clientId: clientId, 
         routeId: routeId
       );
-      _currentStopIndex = 0; // Reset to first stop
+      _currentStopIndex = 0; 
     } catch (e) {
       LoggerService.log("Error fetching next stop: $e");
       rethrow;
@@ -199,6 +200,34 @@ class CurrentTripController extends GetxController {
       update([getCurrentTripWidgetKey]);
     }
   }
+
+    Future<void> onbaardParticipents(String boardingPointId,String routeParticipantId,String status) async {
+    showLoadingDialog();
+    update([getCurrentTripWidgetKey]);
+
+    try {
+      String clientId=GetStorage().read(LocalStorageKeyStrings.clientId);
+      Map<String, dynamic> data = {
+        "trips_id": GetStorage().read(LocalStorageKeyStrings.tripsId),
+        "boarding_point_id": boardingPointId,
+        "route_participant_id": routeParticipantId,
+        "status": status
+      };
+      LoggerService.log('onbaor');
+      bool response =  await tripRepo.onboard(data: data, clientId: clientId);
+      if(response){
+      ToastServices.success("Success", "participents onbarded !");
+      }
+    } catch (e) {
+            ToastServices.success("Success", "failed to onbard participents!");
+      _handleError("Failed to refresh current trip", e);
+    } finally {
+      _isRefreshing = false;
+      hideLoadingDialog();
+      update([getCurrentTripWidgetKey]);
+    }
+  }
+
 
   // Card expansion methods
   void toggleCardExpansion() {

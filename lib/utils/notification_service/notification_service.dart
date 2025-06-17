@@ -110,8 +110,11 @@ class NotificationService {
   //function to initialise flutter local notification plugin to show notifications for android when app is active
   void initLocalNotifications(
       BuildContext context, RemoteMessage message) async {
-    var androidInitializationSettings =
-        const AndroidInitializationSettings('@mipmap/launcher_icon');
+    // var androidInitializationSettings =
+    //     const AndroidInitializationSettings('@mipmap/launcher_icon');
+      var androidInitializationSettings =
+      const AndroidInitializationSettings('@mipmap/ic_launcher'); // Changed from launcher_icon
+
     var iosInitializationSettings = const DarwinInitializationSettings();
 
     var initializationSetting = InitializationSettings(
