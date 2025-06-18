@@ -9,6 +9,7 @@ import '../../../utils/constants/app_images.dart';
 import '../../../utils/themes/app_text_style.dart';
 import '../../../utils/widgets/backgourn_image_widget.dart';
 import '../../../utils/widgets/custom_drawer_widget.dart';
+import '../../../utils/widgets/data_not_found/data_not_found_button_widget.dart';
 import '../../../utils/widgets/footer_widget.dart';
 import '../../../utils/widgets/user_header_widget.dart';
 import '../../bottom_nav_bar/bottom_navigation_handler.dart';
@@ -89,7 +90,10 @@ class _CurrentTripScreenState extends State<CurrentTripScreen>
                         ),
                         const Padding(
                           padding: EdgeInsets.only(left: 20, bottom: 20),
-                          child: FooterWidget(getStart: false,isLast: true,),
+                          child: FooterWidget(
+                            getStart: false,
+                            isLast: true,
+                          ),
                         ),
                       ],
                     ),
@@ -125,7 +129,8 @@ class _CurrentTripScreenState extends State<CurrentTripScreen>
                 borderRadius: BorderRadius.circular(8),
                 onTap: () => controller.toggleTripsSection(),
                 child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
@@ -143,8 +148,8 @@ class _CurrentTripScreenState extends State<CurrentTripScreen>
                         duration: const Duration(milliseconds: 300),
                         child: Icon(
                           Icons.keyboard_arrow_down,
-                          color: controller.isTripsSectionExpanded 
-                              ? AppColors.parentBgColor 
+                          color: controller.isTripsSectionExpanded
+                              ? AppColors.parentBgColor
                               : AppColors.white,
                           size: 16,
                         ),
@@ -487,8 +492,8 @@ class _CurrentTripScreenState extends State<CurrentTripScreen>
             builder: (controller) {
               return AnimatedCrossFade(
                 duration: const Duration(milliseconds: 400),
-                crossFadeState: controller.isTripsSectionExpanded 
-                    ? CrossFadeState.showSecond 
+                crossFadeState: controller.isTripsSectionExpanded
+                    ? CrossFadeState.showSecond
                     : CrossFadeState.showFirst,
                 firstChild: const SizedBox.shrink(),
                 secondChild: Column(
@@ -501,7 +506,7 @@ class _CurrentTripScreenState extends State<CurrentTripScreen>
               );
             },
           ),
-          
+
           _buildNextStopSection(),
           const SizedBox(height: 10),
           const Divider(
@@ -686,100 +691,120 @@ class _CurrentTripScreenState extends State<CurrentTripScreen>
     );
   }
 
-Widget _buildParticipantsSection() {
-  return GetBuilder<CurrentTripController>(
-    id: CurrentTripController.activeTripParticipantsWidgetKey,
-    builder: (controller) {
-      final participants =
-          controller.tripParticipantsResponseModel?.data ?? [];
+  Widget _buildParticipantsSection() {
+    return GetBuilder<CurrentTripController>(
+      id: CurrentTripController.activeTripParticipantsWidgetKey,
+      builder: (controller) {
+        final participants =
+            controller.tripParticipantsResponseModel?.data ?? [];
 
-      if (participants.isEmpty) {
-        return const Center(
-          child: Padding(
-            padding: EdgeInsets.symmetric(vertical: 20),
-            child: Text(
-              "No active participants found.",
-              style: TextStyle(color: Colors.white),
-            ),
-          ),
-        );
-      }
-
-      return ListView.builder(
-        shrinkWrap: true,
-        padding: EdgeInsets.zero,
-        physics: const NeverScrollableScrollPhysics(),
-        itemCount: participants.length,
-        itemBuilder: (context, index) {
-          final participant = participants[index];
-          final user = participant.user;
-          
-          final status = participant.status?.toLowerCase() ?? '';
-          final isOnboarded = status == 'onboarded';
-          final isOffboarded = status == 'offboarded';
-          
-          return Padding(
-            padding: const EdgeInsets.only(bottom: 12),
-            child: PassengerTileWidget(
-              name: "${user?.firstName ?? ''} ${user?.lastName ?? ''}".trim(),
-              location: "${participant.route?.boardingPoint ?? '-'} ➝ ${participant.route?.droppingPoint ?? '-'}",
-              imageUrl: user?.profileImage ?? '',
-              isOnboarded: isOnboarded,
-              isOffboarded: isOffboarded, // Pass the offboarded status
-              onboardedTime: isOnboarded 
-                  ? DateTimeConversion.formatIsoTimeParticipents(participant.onboardedAt.toString()) 
-                  : null,
-              offboardedTime: isOffboarded 
-                  ? DateTimeConversion.formatIsoTimeParticipents(participant.offboardedAt.toString()) 
-                  : null,
-              onTap: isOffboarded ? null : () { // Disable onTap for offboarded passengers
-                final passengerName = "${user?.firstName ?? ''} ${user?.lastName ?? ''}".trim();
-                
-                if (isOnboarded) {
-                  // Show offboard dialog for already onboarded passengers
-                  CustomDialogTypes.showOffboardPassengerDialog(
-                    passengerName: passengerName,
-                    onConfirm: () {
-                      final currentStopDroppingPointId = controller.currentStop?.id;
-                      controller.offBaardParticipents(
-                        currentStopDroppingPointId.toString(),
-                        participant.tripMemberId.toString()
-                      );
-                      print("Passenger offboarded: $passengerName");
-                    },
-                    onCancel: () {
-                      print("Offboarding cancelled");
-                    },
-                  );
-                } else if (!isOffboarded) {
-                  // Show onboard dialog for passengers who are not onboarded or offboarded
-                  CustomDialogTypes.showOnboardPassengerDialog(
-                    passengerName: passengerName,
-                    onConfirm: () {
-                      final currentStopBordingPointId = controller.currentStop?.id;
-                      controller.onbaardParticipents(
-                        currentStopBordingPointId.toString(),
-                        participant.id.toString(),
-                        'onboarded',
-                      );
-                      print("Passenger onboarded: $passengerName");
-                    },
-                    onCancel: () {
-                      print("Onboarding cancelled");
-                    },
-                  );
-                }
-                // No action for offboarded passengers
-              },
+        if (participants.isEmpty) {
+          return const Center(
+            child: DataNotFoundButtonWidget(
+              title: "No active participants found .",
+              buttonActive: false,
             ),
           );
-        },
-      );
-    },
-  );
-}  
+        }
 
-Color _getStatusColor(String? status) {
+        return ListView.builder(
+          shrinkWrap: true,
+          padding: EdgeInsets.zero,
+          physics: const NeverScrollableScrollPhysics(),
+          itemCount: participants.length,
+          itemBuilder: (context, index) {
+            final participant = participants[index];
+            final user = participant.user;
+
+            final status = participant.status?.toLowerCase() ?? '';
+            final isOnboarded = status == 'onboarded';
+            final isOffboarded = status == 'offboarded';
+
+            return Padding(
+              padding: const EdgeInsets.only(bottom: 12),
+              child: PassengerTileWidget(
+                name: "${user?.firstName ?? ''} ${user?.lastName ?? ''}".trim(),
+                location:
+                    "${participant.route?.boardingPoint ?? '-'} ➝ ${participant.route?.droppingPoint ?? '-'}",
+                imageUrl: user?.profileImage ?? '',
+                isOnboarded: isOnboarded,
+                isOffboarded: isOffboarded, // Pass the offboarded status
+                onboardedTime: isOnboarded
+                    ? DateTimeConversion.formatIsoTimeParticipents(
+                        participant.onboardedAt.toString())
+                    : null,
+                offboardedTime: isOffboarded
+                    ? DateTimeConversion.formatIsoTimeParticipents(
+                        participant.offboardedAt.toString())
+                    : null,
+                onTap: isOffboarded
+                    ? null
+                    : () {
+                        // Disable onTap for offboarded passengers
+                        final passengerName =
+                            "${user?.firstName ?? ''} ${user?.lastName ?? ''}"
+                                .trim();
+
+                        if (isOnboarded) {
+                                                        final currentStopDroppingPointId =
+                                  controller.currentStop?.id;
+                              controller.offBaardParticipents(
+                                  currentStopDroppingPointId.toString(),
+                                  participant.tripMemberId.toString());
+
+                          // Show offboard dialog for already onboarded passengers
+                          // CustomDialogTypes.showOffboardPassengerDialog(
+                          //   passengerName: passengerName,
+                          //   onConfirm: () {
+                          //     final currentStopDroppingPointId =
+                          //         controller.currentStop?.id;
+                          //     controller.offBaardParticipents(
+                          //         currentStopDroppingPointId.toString(),
+                          //         participant.tripMemberId.toString());
+                          //     print("Passenger offboarded: $passengerName");
+                          //   },
+                          //   onCancel: () {
+                          //     print("Offboarding cancelled");
+                          //   },
+                          // );
+                        } else if (!isOffboarded) {
+                                                        final currentStopBordingPointId =
+                                  controller.currentStop?.id;
+                              controller.onbaardParticipents(
+                                currentStopBordingPointId.toString(),
+                                participant.id.toString(),
+                                'onboarded',
+                              );
+
+                          // Show onboard dialog for passengers who are not onboarded or offboarded
+                          // CustomDialogTypes.showOnboardPassengerDialog(
+                          //   passengerName: passengerName,
+                          //   onConfirm: () {
+                          //     final currentStopBordingPointId =
+                          //         controller.currentStop?.id;
+                          //     controller.onbaardParticipents(
+                          //       currentStopBordingPointId.toString(),
+                          //       participant.id.toString(),
+                          //       'onboarded',
+                          //     );
+                          //     print("Passenger onboarded: $passengerName");
+                          //   },
+                          //   onCancel: () {
+                          //     print("Onboarding cancelled");
+                          //   },
+                          // );
+                        }
+                        // No action for offboarded passengers
+                      },
+              ),
+            );
+          },
+        );
+      },
+    );
+  }
+
+  Color _getStatusColor(String? status) {
     switch (status?.toLowerCase()) {
       case 'active':
         return AppColors.parentBgColor;
