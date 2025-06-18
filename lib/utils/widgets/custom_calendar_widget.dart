@@ -20,8 +20,6 @@ class CustomCalendarWidget extends StatefulWidget {
     this.title = 'Select Date',
   });
 
-  
-
   @override
   State<CustomCalendarWidget> createState() => _CustomCalendarWidgetState();
 }
@@ -54,7 +52,7 @@ class _CustomCalendarWidgetState extends State<CustomCalendarWidget> {
   @override
   Widget build(BuildContext context) {
     return Container(
-      height: 500,
+      height: MediaQuery.of(context).size.height * 0.7, // Use 70% of screen height
       decoration: BoxDecoration(
         gradient: LinearGradient(
           begin: Alignment.topCenter,
@@ -70,7 +68,7 @@ class _CustomCalendarWidgetState extends State<CustomCalendarWidget> {
         children: [
           // Header
           Container(
-            padding: const EdgeInsets.all(20),
+            padding: const EdgeInsets.all(16), // Reduced padding
             decoration: BoxDecoration(
               gradient: LinearGradient(
                 colors: [
@@ -91,14 +89,14 @@ class _CustomCalendarWidgetState extends State<CustomCalendarWidget> {
                     borderRadius: BorderRadius.circular(2),
                   ),
                 ),
-                16.height,
+                12.height, // Reduced spacing
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     Text(
                       widget.title,
                       style: AppTextStyle.smallNormalText.copyWith(
-                        fontSize: 20,
+                        fontSize: 18, // Slightly smaller
                         fontWeight: FontWeight.bold,
                         color: AppColors.white,
                       ),
@@ -118,14 +116,14 @@ class _CustomCalendarWidgetState extends State<CustomCalendarWidget> {
 
           // Calendar Header with Navigation
           Container(
-            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12), // Reduced vertical padding
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 IconButton(
                   onPressed: () => _previousMonth(),
                   icon: Container(
-                    padding: const EdgeInsets.all(8),
+                    padding: const EdgeInsets.all(6), // Smaller padding
                     decoration: BoxDecoration(
                       color: AppColors.white.withOpacity(0.1),
                       borderRadius: BorderRadius.circular(8),
@@ -133,13 +131,14 @@ class _CustomCalendarWidgetState extends State<CustomCalendarWidget> {
                     child: const Icon(
                       Icons.chevron_left,
                       color: AppColors.white,
+                      size: 20, // Smaller icon
                     ),
                   ),
                 ),
                 Text(
                   _getMonthYearString(_currentDate),
                   style: AppTextStyle.smallNormalText.copyWith(
-                    fontSize: 18,
+                    fontSize: 16, // Slightly smaller
                     fontWeight: FontWeight.bold,
                     color: AppColors.white,
                   ),
@@ -147,7 +146,7 @@ class _CustomCalendarWidgetState extends State<CustomCalendarWidget> {
                 IconButton(
                   onPressed: () => _nextMonth(),
                   icon: Container(
-                    padding: const EdgeInsets.all(8),
+                    padding: const EdgeInsets.all(6), // Smaller padding
                     decoration: BoxDecoration(
                       color: AppColors.white.withOpacity(0.1),
                       borderRadius: BorderRadius.circular(8),
@@ -155,6 +154,7 @@ class _CustomCalendarWidgetState extends State<CustomCalendarWidget> {
                     child: const Icon(
                       Icons.chevron_right,
                       color: AppColors.white,
+                      size: 20, // Smaller icon
                     ),
                   ),
                 ),
@@ -164,7 +164,7 @@ class _CustomCalendarWidgetState extends State<CustomCalendarWidget> {
 
           // Weekday Headers
           Container(
-            padding: const EdgeInsets.symmetric(horizontal: 20),
+            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8), // Added vertical padding
             child: Row(
               children: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
                   .map((day) => Expanded(
@@ -183,33 +183,35 @@ class _CustomCalendarWidgetState extends State<CustomCalendarWidget> {
             ),
           ),
 
-          8.height,
-
-          // Calendar Grid
+          // Calendar Grid - Use Expanded with flex to take available space
           Expanded(
-            child: PageView.builder(
-              controller: _pageController,
-              onPageChanged: (index) {
-                setState(() {
-                  _currentDate = DateTime(
+            flex: 3, // Give more space to calendar
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 20),
+              child: PageView.builder(
+                controller: _pageController,
+                onPageChanged: (index) {
+                  setState(() {
+                    _currentDate = DateTime(
+                      DateTime.now().year,
+                      DateTime.now().month + index,
+                    );
+                  });
+                },
+                itemBuilder: (context, index) {
+                  final month = DateTime(
                     DateTime.now().year,
                     DateTime.now().month + index,
                   );
-                });
-              },
-              itemBuilder: (context, index) {
-                final month = DateTime(
-                  DateTime.now().year,
-                  DateTime.now().month + index,
-                );
-                return _buildCalendarGrid(month);
-              },
+                  return _buildCalendarGrid(month);
+                },
+              ),
             ),
           ),
 
           // Selected Date Display and Confirm Button
           Container(
-            padding: const EdgeInsets.all(20),
+            padding: const EdgeInsets.all(16), // Reduced padding
             decoration: BoxDecoration(
               color: AppColors.white.withOpacity(0.05),
               border: Border(
@@ -225,20 +227,20 @@ class _CustomCalendarWidgetState extends State<CustomCalendarWidget> {
                     const Icon(
                       Icons.event,
                       color: AppColors.parentBgColor,
-                      size: 20,
+                      size: 18, // Smaller icon
                     ),
-                    12.width,
+                    8.width, // Reduced spacing
                     Text(
                       'Selected: ${_formatDate(_selectedDate)}',
                       style: AppTextStyle.smallNormalText.copyWith(
-                        fontSize: 16,
+                        fontSize: 14, // Smaller text
                         fontWeight: FontWeight.w500,
                         color: AppColors.white,
                       ),
                     ),
                   ],
                 ),
-                16.height,
+                12.height, // Reduced spacing
                 SizedBox(
                   width: double.infinity,
                   child: ElevatedButton(
@@ -249,7 +251,7 @@ class _CustomCalendarWidgetState extends State<CustomCalendarWidget> {
                     style: ElevatedButton.styleFrom(
                       backgroundColor: AppColors.parentBgColor,
                       foregroundColor: Colors.white,
-                      padding: const EdgeInsets.symmetric(vertical: 16),
+                      padding: const EdgeInsets.symmetric(vertical: 14), // Reduced padding
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(12),
                       ),
@@ -258,7 +260,7 @@ class _CustomCalendarWidgetState extends State<CustomCalendarWidget> {
                     child: Text(
                       'Confirm Selection',
                       style: AppTextStyle.smallNormalText.copyWith(
-                        fontSize: 16,
+                        fontSize: 14, // Smaller text
                         fontWeight: FontWeight.bold,
                         color: Colors.white,
                       ),
@@ -279,68 +281,71 @@ class _CustomCalendarWidgetState extends State<CustomCalendarWidget> {
     final firstDayWeekday = firstDayOfMonth.weekday % 7;
     final daysInMonth = lastDayOfMonth.day;
 
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 20),
-      child: GridView.builder(
-        physics: const NeverScrollableScrollPhysics(),
-        gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-          crossAxisCount: 7,
-          childAspectRatio: 1,
-          crossAxisSpacing: 4,
-          mainAxisSpacing: 4,
-        ),
-        itemCount: 42, // 6 weeks * 7 days
-        itemBuilder: (context, index) {
-          final dayIndex = index - firstDayWeekday;
-          
-          if (dayIndex < 0 || dayIndex >= daysInMonth) {
-            return const SizedBox(); // Empty cells
-          }
+    // Calculate total cells needed (minimum 6 rows to show all dates properly)
+    final totalCells = ((daysInMonth + firstDayWeekday) / 7).ceil() * 7;
+    final actualRows = (totalCells / 7).ceil();
 
-          final day = dayIndex + 1;
-          final date = DateTime(month.year, month.month, day);
-          final isSelected = _isSameDay(date, _selectedDate);
-          final isToday = _isSameDay(date, DateTime.now());
-          final isDisabled = _isDateDisabled(date);
+    return GridView.builder(
+      physics: const NeverScrollableScrollPhysics(),
+      shrinkWrap: true,
+      gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+        crossAxisCount: 7,
+        childAspectRatio: 1.0,
+        crossAxisSpacing: 2,
+        mainAxisSpacing: 2,
+      ),
+      itemCount: actualRows * 7, // Ensure we have enough rows
+      itemBuilder: (context, index) {
+        final dayIndex = index - firstDayWeekday;
+        
+        if (dayIndex < 0 || dayIndex >= daysInMonth) {
+          return const SizedBox(); // Empty cells
+        }
 
-          return GestureDetector(
-            onTap: isDisabled ? null : () {
-              setState(() {
-                _selectedDate = date;
-              });
-            },
-            child: Container(
-              decoration: BoxDecoration(
-                color: isSelected
-                    ? AppColors.parentBgColor
-                    : isToday
-                        ? AppColors.parentBgColor.withOpacity(0.2)
-                        : Colors.transparent,
-                borderRadius: BorderRadius.circular(8),
-                border: isToday && !isSelected
-                    ? Border.all(color: AppColors.parentBgColor, width: 1)
-                    : null,
-              ),
-              child: Center(
-                child: Text(
-                  day.toString(),
-                  style: AppTextStyle.smallNormalText.copyWith(
-                    fontSize: 14,
-                    fontWeight: isSelected || isToday
-                        ? FontWeight.bold
-                        : FontWeight.w500,
-                    color: isDisabled
-                        ? AppColors.white.withOpacity(0.3)
-                        : isSelected
-                            ? Colors.white
-                            : AppColors.white,
-                  ),
+        final day = dayIndex + 1;
+        final date = DateTime(month.year, month.month, day);
+        final isSelected = _isSameDay(date, _selectedDate);
+        final isToday = _isSameDay(date, DateTime.now());
+        final isDisabled = _isDateDisabled(date);
+
+        return GestureDetector(
+          onTap: isDisabled ? null : () {
+            setState(() {
+              _selectedDate = date;
+            });
+          },
+          child: Container(
+            margin: const EdgeInsets.all(1),
+            decoration: BoxDecoration(
+              color: isSelected
+                  ? AppColors.parentBgColor
+                  : isToday
+                      ? AppColors.parentBgColor.withOpacity(0.2)
+                      : Colors.transparent,
+              borderRadius: BorderRadius.circular(8),
+              border: isToday && !isSelected
+                  ? Border.all(color: AppColors.parentBgColor, width: 1)
+                  : null,
+            ),
+            child: Center(
+              child: Text(
+                day.toString(),
+                style: AppTextStyle.smallNormalText.copyWith(
+                  fontSize: 14,
+                  fontWeight: isSelected || isToday
+                      ? FontWeight.bold
+                      : FontWeight.w500,
+                  color: isDisabled
+                      ? AppColors.white.withOpacity(0.3)
+                      : isSelected
+                          ? Colors.white
+                          : AppColors.white,
                 ),
               ),
             ),
-          );
-        },
-      ),
+          ),
+        );
+      },
     );
   }
 

@@ -40,6 +40,7 @@ class Datum {
     DateTime? endDate;
     String? totalFees;
     String? boardingPointId;
+    dynamic droppingPointId;
     bool? isDeleted;
     String? createdBy;
     String? updatedBy;
@@ -47,8 +48,12 @@ class Datum {
     DateTime? updatedAt;
     User? user;
     Route? route;
-    BoardingPoint? boardingPoint;
+    BoardingPointClass? boardingPoint;
+    dynamic droppingPoint;
+    String? tripMemberId;
     String? status;
+    DateTime? offboardedAt; 
+    DateTime? onboardedAt;
 
     Datum({
         this.id,
@@ -59,6 +64,7 @@ class Datum {
         this.endDate,
         this.totalFees,
         this.boardingPointId,
+        this.droppingPointId,
         this.isDeleted,
         this.createdBy,
         this.updatedBy,
@@ -67,7 +73,11 @@ class Datum {
         this.user,
         this.route,
         this.boardingPoint,
+        this.droppingPoint,
+        this.tripMemberId,
         this.status,
+        this.offboardedAt,
+        this.onboardedAt,
     });
 
     factory Datum.fromJson(Map<String, dynamic> json) => Datum(
@@ -79,6 +89,7 @@ class Datum {
         endDate: json["end_date"] == null ? null : DateTime.parse(json["end_date"]),
         totalFees: json["total_fees"],
         boardingPointId: json["boarding_point_id"],
+        droppingPointId: json["dropping_point_id"],
         isDeleted: json["is_deleted"],
         createdBy: json["created_by"],
         updatedBy: json["updated_by"],
@@ -86,8 +97,12 @@ class Datum {
         updatedAt: json["updated_at"] == null ? null : DateTime.parse(json["updated_at"]),
         user: json["user"] == null ? null : User.fromJson(json["user"]),
         route: json["route"] == null ? null : Route.fromJson(json["route"]),
-        boardingPoint: json["boarding_point"] == null ? null : BoardingPoint.fromJson(json["boarding_point"]),
-        status: json["status"],
+        boardingPoint: json["boarding_point"] == null ? null : BoardingPointClass.fromJson(json["boarding_point"]),
+        droppingPoint: json["dropping_point"],
+        tripMemberId: json["trip_member_id"],
+        status: json["status"], // Direct string assignment
+        offboardedAt: json["offboarded_at"] == null ? null : DateTime.parse(json["offboarded_at"]),
+        onboardedAt: json["onboarded_at"] == null ? null : DateTime.parse(json["onboarded_at"]),
     );
 
     Map<String, dynamic> toJson() => {
@@ -99,6 +114,7 @@ class Datum {
         "end_date": endDate?.toIso8601String(),
         "total_fees": totalFees,
         "boarding_point_id": boardingPointId,
+        "dropping_point_id": droppingPointId,
         "is_deleted": isDeleted,
         "created_by": createdBy,
         "updated_by": updatedBy,
@@ -107,27 +123,35 @@ class Datum {
         "user": user?.toJson(),
         "route": route?.toJson(),
         "boarding_point": boardingPoint?.toJson(),
+        "dropping_point": droppingPoint,
+        "trip_member_id": tripMemberId,
         "status": status,
+        if (offboardedAt != null) "offboarded_at": offboardedAt?.toIso8601String(),
+        if (onboardedAt != null) "onboarded_at": onboardedAt?.toIso8601String(),
     };
+
+    // Helper methods to check status
+    bool get isOnboarded => status?.toLowerCase() == "onboarded" || status?.toLowerCase() == "onboard";
+    bool get isOffboarded => status?.toLowerCase() == "offboarded";
 }
 
-class BoardingPoint {
+class BoardingPointClass {
     String? id;
     int? boardingId;
-    String? boardingPoint;
+    String? boardingPoint; // Changed to String for flexibility
     Coordinates? coordinates;
 
-    BoardingPoint({
+    BoardingPointClass({
         this.id,
         this.boardingId,
         this.boardingPoint,
         this.coordinates,
     });
 
-    factory BoardingPoint.fromJson(Map<String, dynamic> json) => BoardingPoint(
+    factory BoardingPointClass.fromJson(Map<String, dynamic> json) => BoardingPointClass(
         id: json["id"],
         boardingId: json["boarding_id"],
-        boardingPoint: json["boarding_point"],
+        boardingPoint: json["boarding_point"], // Direct string assignment
         coordinates: json["coordinates"] == null ? null : Coordinates.fromJson(json["coordinates"]),
     );
 
@@ -162,8 +186,8 @@ class Coordinates {
 class Route {
     String? id;
     int? routeNumber;
-    String? boardingPoint;
-    String? droppingPoint;
+    String? boardingPoint; // Changed to String for flexibility
+    String? droppingPoint; // Changed to String for flexibility
 
     Route({
         this.id,
@@ -175,8 +199,8 @@ class Route {
     factory Route.fromJson(Map<String, dynamic> json) => Route(
         id: json["id"],
         routeNumber: json["route_number"],
-        boardingPoint: json["boarding_point"],
-        droppingPoint: json["dropping_point"],
+        boardingPoint: json["boarding_point"], // Direct string assignment
+        droppingPoint: json["dropping_point"], // Direct string assignment
     );
 
     Map<String, dynamic> toJson() => {
@@ -189,11 +213,11 @@ class Route {
 
 class User {
     String? id;
-    String? title;
-    String? firstName;
-    String? lastName;
+    String? title; // Changed to String for flexibility
+    String? firstName; // Changed to String for flexibility
+    String? lastName; // Changed to String for flexibility
     String? phone;
-    String? profileImage;
+    dynamic profileImage;
 
     User({
         this.id,
@@ -206,9 +230,9 @@ class User {
 
     factory User.fromJson(Map<String, dynamic> json) => User(
         id: json["id"],
-        title: json["title"],
-        firstName: json["first_name"],
-        lastName: json["last_name"],
+        title: json["title"], // Direct string assignment
+        firstName: json["first_name"], // Direct string assignment
+        lastName: json["last_name"], // Direct string assignment
         phone: json["phone"],
         profileImage: json["profile_image"],
     );
@@ -221,4 +245,20 @@ class User {
         "phone": phone,
         "profile_image": profileImage,
     };
+
+    // Helper method to get full name
+    String get fullName => "${title ?? ''} ${firstName ?? ''} ${lastName ?? ''}".trim();
+}
+
+// Keep EnumValues class for future use if needed
+class EnumValues<T> {
+    Map<String, T> map;
+    late Map<T, String> reverseMap;
+
+    EnumValues(this.map);
+
+    Map<T, String> get reverse {
+        reverseMap = map.map((k, v) => MapEntry(v, k));
+        return reverseMap;
+    }
 }
