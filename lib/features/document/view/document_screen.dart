@@ -163,6 +163,7 @@ class DocumentScreen extends StatelessWidget with BackNavigationHandler {
                 const Padding(
                   padding: EdgeInsets.only(left: 20.0, bottom: 20),
                   child: FooterWidget(
+                    isLast: true,
                     getStart: false,
                   ),
                 ),

@@ -11,6 +11,7 @@ import '../../../utils/themes/app_text_style.dart';
 import '../../../utils/widgets/backgourn_image_widget.dart';
 import '../../../utils/widgets/buttons/primary_elevated_button.dart';
 import '../../../utils/widgets/custom_drawer_widget.dart';
+import '../../../utils/widgets/data_not_found/data_not_found_button_widget.dart';
 import '../../../utils/widgets/footer_widget.dart';
 import '../../../utils/widgets/title_dropdown_widget/title_dropdown_widget.dart';
 import '../../../utils/widgets/user_header_widget.dart';
@@ -288,29 +289,9 @@ class _RecentTripScreenStateState extends State<RecentTripScreenState>
                                                   .recentTripResponseModel!
                                                   .data!
                                                   .isEmpty) {
-                                            return ListView.builder(
-                                              padding: EdgeInsets.zero,
-                                              shrinkWrap: true,
-                                              physics:
-                                                  const NeverScrollableScrollPhysics(),
-                                              itemCount: 6,
-                                              itemBuilder: (context, index) {
-                                                return Padding(
-                                                  padding:
-                                                      const EdgeInsets.only(
-                                                          bottom: 12.0),
-                                                  child: TripHistoryCard(
-                                                    route:
-                                                        "Route ${index + 40} - Sangamner - Paregaon",
-                                                    dateOfTrip:
-                                                        "10/10/201${index + 1}",
-                                                    endTime: "01:1$index AM",
-                                                    startTime: "10:4$index PM",
-                                                    onBoardedCount:
-                                                        "${10 + index}",
-                                                  ),
-                                                );
-                                              },
+                                            return const DataNotFoundButtonWidget(
+                                              title: "No Trips found",
+                                              buttonActive: false,
                                             );
                                           }
 
@@ -358,7 +339,10 @@ class _RecentTripScreenStateState extends State<RecentTripScreenState>
                       ),
                       const Padding(
                         padding: EdgeInsets.only(left: 20, bottom: 20),
-                        child: FooterWidget(getStart: false),
+                        child: FooterWidget(
+                          getStart: false,
+                          isLast: true,
+                        ),
                       ),
                     ],
                   ),
@@ -489,37 +473,39 @@ class _RecentTripScreenStateState extends State<RecentTripScreenState>
   }
 
   // Call start trip API with selected route data
-void _callStartTripAPI(String selectedPath) {
-  // Use CustomDialogTypes instead of CustomConfirmationDialog
-  CustomDialogTypes.showTripStartDialog(
-    onConfirm: () {
-      print("Trip started!");
-      DateTime now = DateTime.now();
+  void _callStartTripAPI(String selectedPath) {
+    // Use CustomDialogTypes instead of CustomConfirmationDialog
+    CustomDialogTypes.showTripStartDialog(
+      onConfirm: () {
+        print("Trip started!");
+        DateTime now = DateTime.now();
 
-      // Format date as yyyy-MM-dd
-      String formattedDate = DateFormat('yyyy-MM-dd').format(now);
+        // Format date as yyyy-MM-dd
+        String formattedDate = DateFormat('yyyy-MM-dd').format(now);
 
-      // Format time as HH:mm:ss
-      String formattedTime = DateFormat('HH:mm:ss').format(now);
+        // Format time as HH:mm:ss
+        String formattedTime = DateFormat('HH:mm:ss').format(now);
 
-      Map<String, dynamic> data = {
-        "start_date": formattedDate,
-        "start_time": formattedTime,
-        "type": selectedPath,
-        "route_id": selectedRouteData!.route!.id!,
-        "driver_id": selectedRouteData!.driverId!,
-        "vehicle_id": selectedRouteData!.vehicleId!,
-        "caretaker_id": selectedRouteData!.caretakerId!,
-      };
+        Map<String, dynamic> data = {
+          "start_date": formattedDate,
+          "start_time": formattedTime,
+          "type": selectedPath,
+          "route_id": selectedRouteData!.route!.id!,
+          "driver_id": selectedRouteData!.driverId!,
+          "vehicle_id": selectedRouteData!.vehicleId!,
+          "caretaker_id": selectedRouteData!.caretakerId!,
+        };
 
-      tripController.startTrip(data: data);
-    },
-    onCancel: () {
-      print("Trip start cancelled");
-    },
-    tripDetails: "Route: ${selectedRouteData?.route?.routeNumber ?? 'N/A'}\nDriver: ${selectedRouteData?.driver?.firstName ?? ''} ${selectedRouteData?.driver?.lastName ?? ''}".trim(),
-  );
-}
+        tripController.startTrip(data: data);
+      },
+      onCancel: () {
+        print("Trip start cancelled");
+      },
+      tripDetails:
+          "Route: ${selectedRouteData?.route?.routeNumber ?? 'N/A'}\nDriver: ${selectedRouteData?.driver?.firstName ?? ''} ${selectedRouteData?.driver?.lastName ?? ''}"
+              .trim(),
+    );
+  }
 
   // Build selected route info widget
   Widget _buildSelectedRouteInfo() {

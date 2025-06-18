@@ -53,7 +53,7 @@ class DateTimeConversion {
     static String formatIsoTimeParticipents(String? isoTime) {
     if (isoTime == null || isoTime.isEmpty) return "--";
     try {
-      final dateTime = DateTime.parse(isoTime);
+      final dateTime = DateTime.parse(isoTime).toLocal();
       return DateFormat('h:mm a').format(dateTime);
     } catch (_) {
       return "--";

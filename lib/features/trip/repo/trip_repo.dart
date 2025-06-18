@@ -48,6 +48,17 @@ class TripRepo {
     }
   }
 
+  Future<bool> offBoardParticipents(
+      {required Map<String, dynamic> data, required String clientId,required String participentId}) async {
+    try {
+      await _service.putRequest("${EndPoint.onboardTripStatusParticipents}/$clientId/participants/$participentId",
+          body: data);
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+
 //get all active trip Participents
   Future<TripParticipantsResponseModel?> getTripParticipants(
       {String? clientId, String? routeId,Map<String,dynamic>? data}) async {

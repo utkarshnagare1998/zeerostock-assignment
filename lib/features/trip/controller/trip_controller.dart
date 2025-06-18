@@ -39,11 +39,11 @@ class TripController extends GetxController {
       String? userId =
           GetStorage().read(LocalStorageKeyStrings.clientId.toString());
 
-      Map<String, dynamic> data = {"status": "completed", "user_id": userId};
+      Map<String, dynamic> data = {"status": "completed",};
       _recentTripResponseModel =
           await tripRepo.getRecentTrip(data: data, clientId: clientId);
       isLoading = false;
-      update([recentTripWidgetKey]);
+    update([recentTripWidgetKey]);
     } catch (e) {
       ToastServices.error(
           "Error", "Somethings Went's Wrong Please Try After Some time !");

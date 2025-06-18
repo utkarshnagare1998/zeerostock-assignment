@@ -89,7 +89,7 @@ class _CurrentTripScreenState extends State<CurrentTripScreen>
                         ),
                         const Padding(
                           padding: EdgeInsets.only(left: 20, bottom: 20),
-                          child: FooterWidget(getStart: false),
+                          child: FooterWidget(getStart: false,isLast: true,),
                         ),
                       ],
                     ),
@@ -664,18 +664,18 @@ class _CurrentTripScreenState extends State<CurrentTripScreen>
                         fontSize: 12,
                       ),
                     ),
-                    const Spacer(),
-                    TextButton(
-                      onPressed: () => controller.resetToFirstStop(),
-                      child: Text(
-                        "Reset",
-                        style: AppTextStyle.mediumNormalText.copyWith(
-                          color: AppColors.greenColor,
-                          fontSize: 12,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                    ),
+                    // const Spacer(),
+                    // TextButton(
+                    //   onPressed: () => controller.resetToFirstStop(),
+                    //   child: Text(
+                    //     "Reset",
+                    //     style: AppTextStyle.mediumNormalText.copyWith(
+                    //       color: AppColors.greenColor,
+                    //       fontSize: 12,
+                    //       fontWeight: FontWeight.bold,
+                    //     ),
+                    //   ),
+                    // ),
                   ],
                 ),
               ),
@@ -686,7 +686,7 @@ class _CurrentTripScreenState extends State<CurrentTripScreen>
     );
   }
 
-  Widget _buildParticipantsSection() {
+Widget _buildParticipantsSection() {
     return GetBuilder<CurrentTripController>(
       id: CurrentTripController.activeTripParticipantsWidgetKey,
       builder: (controller) {
@@ -728,23 +728,43 @@ class _CurrentTripScreenState extends State<CurrentTripScreen>
                 onboardedTime: isAlreadyOnboarded 
                     ? DateTimeConversion.formatIsoTimeParticipents(participant.updatedAt.toString()) 
                     : null,
-                onTap: isAlreadyOnboarded ? null : () {
-                  // Only allow onboarding if not already onboarded
-                  CustomDialogTypes.showOnboardPassengerDialog(
-                    passengerName: "${user?.firstName ?? ''} ${user?.lastName ?? ''}".trim(),
-                    onConfirm: () {
-                      final currentStopBordingPointId = controller.currentStop?.id;
-                      controller.onbaardParticipents(
-                        currentStopBordingPointId.toString(),
-                        participant.id.toString(),
-                        'onboarded',
-                      );
-                      print("Passenger onboarded: ${user?.firstName ?? ''} ${user?.lastName ?? ''}");
-                    },
-                    onCancel: () {
-                      print("Onboarding cancelled");
-                    },
-                  );
+                onTap: () {
+                  final passengerName = "${user?.firstName ?? ''} ${user?.lastName ?? ''}".trim();
+                  
+                  if (isAlreadyOnboarded) {
+                    // Show offboard dialog for already onboarded passengers
+                    CustomDialogTypes.showOffboardPassengerDialog(
+                      passengerName: passengerName,
+                      onConfirm: () {
+                        final currentStopDroppingPointId = controller.currentStop?.id;
+                        controller.offBaardParticipents(
+                          currentStopDroppingPointId.toString(),
+                          participant.id.toString()
+                        );
+                        print("Passenger offboarded: $passengerName");
+                      },
+                      onCancel: () {
+                        print("Offboarding cancelled");
+                      },
+                    );
+                  } else {
+                    // Show onboard dialog for passengers not yet onboarded
+                    CustomDialogTypes.showOnboardPassengerDialog(
+                      passengerName: passengerName,
+                      onConfirm: () {
+                        final currentStopBordingPointId = controller.currentStop?.id;
+                        controller.onbaardParticipents(
+                          currentStopBordingPointId.toString(),
+                          participant.id.toString(),
+                          'onboarded',
+                        );
+                        print("Passenger onboarded: $passengerName");
+                      },
+                      onCancel: () {
+                        print("Onboarding cancelled");
+                      },
+                    );
+                  }
                 },
               ),
             );
@@ -753,7 +773,6 @@ class _CurrentTripScreenState extends State<CurrentTripScreen>
       },
     );
   }
-
   Color _getStatusColor(String? status) {
     switch (status?.toLowerCase()) {
       case 'active':
