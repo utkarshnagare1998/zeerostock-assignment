@@ -116,22 +116,19 @@ class TitleDropdownWidget extends StatelessWidget {
             onChanged: onChanged,
             validator: validator,
             autovalidateMode: autovalidateMode,
-            // Custom selected item builder to show selected value in white
             selectedItemBuilder: (BuildContext context) {
               return items.map<Widget>((String item) {
-                return Row(
-                  crossAxisAlignment: CrossAxisAlignment.center,
-                  children: [
-                    Text(
-                      item,
-                      style: AppTextStyle.largeNormalText.copyWith(
-                        fontWeight: FontWeight.w400,
-                        color: Colors.white,
-                        // Selected value will be white
-                      ),
-                      overflow: TextOverflow.ellipsis,
+                return Container(
+                  alignment: Alignment.centerLeft,
+                  child: Text(
+                    item,
+                    style: AppTextStyle.largeNormalText.copyWith(
+                      fontWeight: FontWeight.w400,
+                      color: Colors.white,
                     ),
-                  ],
+                    overflow: TextOverflow.ellipsis,
+                    maxLines: 1,
+                  ),
                 );
               }).toList();
             },
