@@ -7,7 +7,10 @@ import '../themes/app_text_style.dart';
 
 class FooterWidget extends StatelessWidget {
   final bool getStart;
-  const FooterWidget({super.key, required this.getStart});
+  final bool? isLast;
+
+
+  const FooterWidget({super.key, required this.getStart,this.isLast});
 
   @override
   Widget build(BuildContext context) {
@@ -20,7 +23,9 @@ class FooterWidget extends StatelessWidget {
                     .copyWith(color: AppColors.textGreyColor, fontSize: 15))
             : const SizedBox.shrink(),
         10.height,
-        const BottomNavBar(),
+          isLast != null
+            ? BottomNavBar(isLast: isLast!)
+            : const BottomNavBar(),
       ],
     );
   }

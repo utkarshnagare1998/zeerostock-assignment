@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get/get.dart';
@@ -7,7 +6,12 @@ import '../../utils/constants/app_colors.dart';
 import 'bottom_nav_bar_controller.dart';
 
 class BottomNavBar extends StatelessWidget {
-  const BottomNavBar({super.key});
+  final bool isLast;
+
+  const BottomNavBar({
+    super.key,
+    this.isLast = false,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -18,6 +22,7 @@ class BottomNavBar extends StatelessWidget {
     }
     final controller = Get.find<BottomNavBarController>();
     controller.fetchAppVersion(context);
+    
     return GetBuilder<BottomNavBarController>(
       id: controller.bottomBarWidgetKey,
       builder: (logic) {
@@ -39,9 +44,26 @@ class BottomNavBar extends StatelessWidget {
   }
 
   Widget _buildNavBar(BottomNavBarController logic) {
+    // Create a scroll controller
+    final ScrollController scrollController = ScrollController();
+
+    // If isLast is true, scroll to the end after the widget is built
+    if (isLast) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (scrollController.hasClients) {
+          scrollController.animateTo(
+            scrollController.position.maxScrollExtent,
+            duration: const Duration(milliseconds: 300),
+            curve: Curves.easeInOut,
+          );
+        }
+      });
+    }
+
     return Align(
       alignment: Alignment.centerLeft,
       child: SingleChildScrollView(
+        controller: scrollController,
         scrollDirection: Axis.horizontal,
         physics: const BouncingScrollPhysics(),
         child: Row(

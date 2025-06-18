@@ -235,6 +235,33 @@ class CurrentTripController extends GetxController {
       update([getCurrentTripWidgetKey]);
     }
   }
+    Future<void> offBaardParticipents(
+      String boardingPointId, String routeParticipantId) async {
+    showLoadingDialog();
+    update([getCurrentTripWidgetKey]);
+
+    try {
+      String clientId = GetStorage().read(LocalStorageKeyStrings.clientId);
+      Map<String, dynamic> data = {
+        "boarding_point_id": boardingPointId,
+        "status": 'OUT'
+      };
+      LoggerService.log('offboarded');
+      bool response = await tripRepo.offBoardParticipents(data: data, clientId: clientId, participentId: routeParticipantId);
+      if (response) {
+        ToastServices.success("Success", "participents offboarded !");
+        _fetchParticipants(clientId, currentRouteId.toString());
+      }
+    } catch (e) {
+      ToastServices.success("Success", "failed to offboarded participents!");
+      _handleError("Failed to refresh current trip", e);
+    } finally {
+      _isRefreshing = false;
+      hideLoadingDialog();
+      update([getCurrentTripWidgetKey]);
+    }
+  }
+
 
   // Card expansion methods
   void toggleCardExpansion() {

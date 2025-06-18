@@ -131,6 +131,7 @@ class GatepassScreen extends StatelessWidget with BackNavigationHandler {
                   padding: EdgeInsets.only(left: 20.0, bottom: 20),
                   child: FooterWidget(
                     getStart: false,
+                    isLast: true,
                   ),
                 ),
               ],
