@@ -687,93 +687,99 @@ class _CurrentTripScreenState extends State<CurrentTripScreen>
   }
 
 Widget _buildParticipantsSection() {
-    return GetBuilder<CurrentTripController>(
-      id: CurrentTripController.activeTripParticipantsWidgetKey,
-      builder: (controller) {
-        final participants =
-            controller.tripParticipantsResponseModel?.data ?? [];
+  return GetBuilder<CurrentTripController>(
+    id: CurrentTripController.activeTripParticipantsWidgetKey,
+    builder: (controller) {
+      final participants =
+          controller.tripParticipantsResponseModel?.data ?? [];
 
-        if (participants.isEmpty) {
-          return const Center(
-            child: Padding(
-              padding: EdgeInsets.symmetric(vertical: 20),
-              child: Text(
-                "No active participants found.",
-                style: TextStyle(color: Colors.white),
-              ),
+      if (participants.isEmpty) {
+        return const Center(
+          child: Padding(
+            padding: EdgeInsets.symmetric(vertical: 20),
+            child: Text(
+              "No active participants found.",
+              style: TextStyle(color: Colors.white),
+            ),
+          ),
+        );
+      }
+
+      return ListView.builder(
+        shrinkWrap: true,
+        padding: EdgeInsets.zero,
+        physics: const NeverScrollableScrollPhysics(),
+        itemCount: participants.length,
+        itemBuilder: (context, index) {
+          final participant = participants[index];
+          final user = participant.user;
+          
+          final status = participant.status?.toLowerCase() ?? '';
+          final isOnboarded = status == 'onboarded';
+          final isOffboarded = status == 'offboarded';
+          
+          return Padding(
+            padding: const EdgeInsets.only(bottom: 12),
+            child: PassengerTileWidget(
+              name: "${user?.firstName ?? ''} ${user?.lastName ?? ''}".trim(),
+              location: "${participant.route?.boardingPoint ?? '-'} ➝ ${participant.route?.droppingPoint ?? '-'}",
+              imageUrl: user?.profileImage ?? '',
+              isOnboarded: isOnboarded,
+              isOffboarded: isOffboarded, // Pass the offboarded status
+              onboardedTime: isOnboarded 
+                  ? DateTimeConversion.formatIsoTimeParticipents(participant.onboardedAt.toString()) 
+                  : null,
+              offboardedTime: isOffboarded 
+                  ? DateTimeConversion.formatIsoTimeParticipents(participant.offboardedAt.toString()) 
+                  : null,
+              onTap: isOffboarded ? null : () { // Disable onTap for offboarded passengers
+                final passengerName = "${user?.firstName ?? ''} ${user?.lastName ?? ''}".trim();
+                
+                if (isOnboarded) {
+                  // Show offboard dialog for already onboarded passengers
+                  CustomDialogTypes.showOffboardPassengerDialog(
+                    passengerName: passengerName,
+                    onConfirm: () {
+                      final currentStopDroppingPointId = controller.currentStop?.id;
+                      controller.offBaardParticipents(
+                        currentStopDroppingPointId.toString(),
+                        participant.tripMemberId.toString()
+                      );
+                      print("Passenger offboarded: $passengerName");
+                    },
+                    onCancel: () {
+                      print("Offboarding cancelled");
+                    },
+                  );
+                } else if (!isOffboarded) {
+                  // Show onboard dialog for passengers who are not onboarded or offboarded
+                  CustomDialogTypes.showOnboardPassengerDialog(
+                    passengerName: passengerName,
+                    onConfirm: () {
+                      final currentStopBordingPointId = controller.currentStop?.id;
+                      controller.onbaardParticipents(
+                        currentStopBordingPointId.toString(),
+                        participant.id.toString(),
+                        'onboarded',
+                      );
+                      print("Passenger onboarded: $passengerName");
+                    },
+                    onCancel: () {
+                      print("Onboarding cancelled");
+                    },
+                  );
+                }
+                // No action for offboarded passengers
+              },
             ),
           );
-        }
+        },
+      );
+    },
+  );
+}  
 
-        return ListView.builder(
-          shrinkWrap: true,
-          padding: EdgeInsets.zero,
-          physics: const NeverScrollableScrollPhysics(),
-          itemCount: participants.length,
-          itemBuilder: (context, index) {
-            final participant = participants[index];
-            final user = participant.user;
-            
-            // Check participant status
-            final participantStatus = participant.status.toString().toLowerCase();
-            final isAlreadyOnboarded = participantStatus == 'onboarded';
-            
-            return Padding(
-              padding: const EdgeInsets.only(bottom: 12),
-              child: PassengerTileWidget(
-                name: "${user?.firstName ?? ''} ${user?.lastName ?? ''}".trim(),
-                location: "${participant.route?.boardingPoint ?? '-'} ➝ ${participant.route?.droppingPoint ?? '-'}",
-                imageUrl: user?.profileImage ?? '',
-                isOnboarded: isAlreadyOnboarded,
-                onboardedTime: isAlreadyOnboarded 
-                    ? DateTimeConversion.formatIsoTimeParticipents(participant.updatedAt.toString()) 
-                    : null,
-                onTap: () {
-                  final passengerName = "${user?.firstName ?? ''} ${user?.lastName ?? ''}".trim();
-                  
-                  if (isAlreadyOnboarded) {
-                    // Show offboard dialog for already onboarded passengers
-                    CustomDialogTypes.showOffboardPassengerDialog(
-                      passengerName: passengerName,
-                      onConfirm: () {
-                        final currentStopDroppingPointId = controller.currentStop?.id;
-                        controller.offBaardParticipents(
-                          currentStopDroppingPointId.toString(),
-                          participant.id.toString()
-                        );
-                        print("Passenger offboarded: $passengerName");
-                      },
-                      onCancel: () {
-                        print("Offboarding cancelled");
-                      },
-                    );
-                  } else {
-                    // Show onboard dialog for passengers not yet onboarded
-                    CustomDialogTypes.showOnboardPassengerDialog(
-                      passengerName: passengerName,
-                      onConfirm: () {
-                        final currentStopBordingPointId = controller.currentStop?.id;
-                        controller.onbaardParticipents(
-                          currentStopBordingPointId.toString(),
-                          participant.id.toString(),
-                          'onboarded',
-                        );
-                        print("Passenger onboarded: $passengerName");
-                      },
-                      onCancel: () {
-                        print("Onboarding cancelled");
-                      },
-                    );
-                  }
-                },
-              ),
-            );
-          },
-        );
-      },
-    );
-  }
-  Color _getStatusColor(String? status) {
+Color _getStatusColor(String? status) {
     switch (status?.toLowerCase()) {
       case 'active':
         return AppColors.parentBgColor;

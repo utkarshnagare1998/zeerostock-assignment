@@ -243,7 +243,7 @@ class CurrentTripController extends GetxController {
     try {
       String clientId = GetStorage().read(LocalStorageKeyStrings.clientId);
       Map<String, dynamic> data = {
-        "boarding_point_id": boardingPointId,
+        "dropping_point_id": boardingPointId,
         "status": 'OUT'
       };
       LoggerService.log('offboarded');

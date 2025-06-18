@@ -10,7 +10,9 @@ class PassengerTileWidget extends StatelessWidget {
   final String location;
   final String imageUrl;
   final bool isOnboarded;
+  final bool isOffboarded; // New parameter for offboarded status
   final String? onboardedTime;
+  final String? offboardedTime; // New parameter for offboarded time
   final VoidCallback? onTap;
 
   const PassengerTileWidget({
@@ -19,7 +21,9 @@ class PassengerTileWidget extends StatelessWidget {
     required this.location,
     required this.imageUrl,
     this.isOnboarded = false,
+    this.isOffboarded = false, // Default to false
     this.onboardedTime,
+    this.offboardedTime, // Add offboarded time parameter
     this.onTap,
   });
 
@@ -60,7 +64,9 @@ class PassengerTileWidget extends StatelessWidget {
               border: Border.all(
                 color: isOnboarded 
                     ? AppColors.parentBgColor.withOpacity(0.5)
-                    : Colors.white.withOpacity(0.2),
+                    : isOffboarded
+                        ? Colors.grey.withOpacity(0.3)
+                        : Colors.white.withOpacity(0.2),
                 width: 2,
               ),
               boxShadow: [
@@ -79,6 +85,8 @@ class PassengerTileWidget extends StatelessWidget {
                       width: 60,
                       height: 60,
                       fit: BoxFit.cover,
+                      color: isOffboarded ? Colors.grey.withOpacity(0.5) : null,
+                      colorBlendMode: isOffboarded ? BlendMode.overlay : null,
                       placeholder: (context, url) => Container(
                         color: Colors.grey.shade300,
                         child: const Center(
@@ -122,7 +130,9 @@ class PassengerTileWidget extends StatelessWidget {
                       child: Text(
                         name,
                         style: AppTextStyle.mediumNormalText.copyWith(
-                          color: Colors.white,
+                          color: isOffboarded 
+                              ? Colors.grey.shade400 
+                              : Colors.white,
                           fontWeight: FontWeight.w600,
                           fontSize: 16,
                         ),
@@ -130,6 +140,27 @@ class PassengerTileWidget extends StatelessWidget {
                         overflow: TextOverflow.ellipsis,
                       ),
                     ),
+                    // Show status badge for offboarded passengers
+                    if (isOffboarded) ...[
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 2,
+                        ),
+                        decoration: BoxDecoration(
+                          color: Colors.grey.withOpacity(0.3),
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child: Text(
+                          "Offboarded",
+                          style: AppTextStyle.mediumNormalText.copyWith(
+                            color: Colors.grey.shade400,
+                            fontSize: 10,
+                            fontWeight: FontWeight.w500,
+                          ),
+                        ),
+                      ),
+                    ],
                   ],
                 ),
                6.height,
@@ -137,7 +168,9 @@ class PassengerTileWidget extends StatelessWidget {
                   children: [
                     Icon(
                       Icons.route,
-                      color: Colors.grey.shade400,
+                      color: isOffboarded 
+                          ? Colors.grey.shade500 
+                          : Colors.grey.shade400,
                       size: 14,
                     ),
                     const SizedBox(width: 4),
@@ -145,7 +178,9 @@ class PassengerTileWidget extends StatelessWidget {
                       child: Text(
                         location,
                         style: AppTextStyle.mediumNormalText.copyWith(
-                          color: Colors.grey.shade300,
+                          color: isOffboarded 
+                              ? Colors.grey.shade500 
+                              : Colors.grey.shade300,
                           fontSize: 13,
                         ),
                         maxLines: 1,
@@ -177,82 +212,107 @@ class PassengerTileWidget extends StatelessWidget {
                     ],
                   ),
                 ],
+                
+                // Show offboarded time when passenger is offboarded
+                if (isOffboarded && offboardedTime != null && offboardedTime!.isNotEmpty) ...[
+                  const SizedBox(height: 4),
+                  Row(
+                    children: [
+                      Icon(
+                        Icons.access_time,
+                        color: Colors.grey.shade500,
+                        size: 12,
+                      ),
+                      const SizedBox(width: 4),
+                      Text(
+                        "Offboarded at $offboardedTime",
+                        style: AppTextStyle.mediumNormalText.copyWith(
+                          color: Colors.grey.shade500,
+                          fontSize: 11,
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
               ],
             ),
           ),
           const SizedBox(width: 12),
           
-          // Action Button - Now always enabled with onTap callback
-          AnimatedContainer(
-            duration: const Duration(milliseconds: 200),
-            child: Material(
-              color: Colors.transparent,
-              child: InkWell(
-                onTap: onTap, // Always use the provided onTap callback
-                borderRadius: BorderRadius.circular(25),
-                child: Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 20,
-                    vertical: 10,
-                  ),
-                  decoration: BoxDecoration(
-                    gradient: isOnboarded
-                        ? LinearGradient(
-                            begin: Alignment.topLeft,
-                            end: Alignment.bottomRight,
-                            colors: [
-                              Colors.orange.shade600,
-                              Colors.orange.shade700,
-                            ],
-                          )
-                        : LinearGradient(
-                            begin: Alignment.topLeft,
-                            end: Alignment.bottomRight,
-                            colors: [
-                              AppColors.parentBgColor,
-                              AppColors.parentBgColor.withOpacity(0.8),
-                            ],
-                          ),
-                    borderRadius: BorderRadius.circular(25),
-                    border: Border.all(
-                      color: isOnboarded 
-                          ? Colors.orange.shade400.withOpacity(0.3)
-                          : AppColors.parentBgColor.withOpacity(0.3),
-                      width: 1,
+          // Conditional Action Button - Hide for offboarded passengers
+          if (!isOffboarded) ...[
+            AnimatedContainer(
+              duration: const Duration(milliseconds: 200),
+              child: Material(
+                color: Colors.transparent,
+                child: InkWell(
+                  onTap: onTap,
+                  borderRadius: BorderRadius.circular(25),
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 20,
+                      vertical: 10,
                     ),
-                    boxShadow: [
-                      BoxShadow(
+                    decoration: BoxDecoration(
+                      gradient: isOnboarded
+                          ? LinearGradient(
+                              begin: Alignment.topLeft,
+                              end: Alignment.bottomRight,
+                              colors: [
+                                Colors.orange.shade600,
+                                Colors.orange.shade700,
+                              ],
+                            )
+                          : LinearGradient(
+                              begin: Alignment.topLeft,
+                              end: Alignment.bottomRight,
+                              colors: [
+                                AppColors.parentBgColor,
+                                AppColors.parentBgColor.withOpacity(0.8),
+                              ],
+                            ),
+                      borderRadius: BorderRadius.circular(25),
+                      border: Border.all(
                         color: isOnboarded 
                             ? Colors.orange.shade400.withOpacity(0.3)
                             : AppColors.parentBgColor.withOpacity(0.3),
-                        blurRadius: 6,
-                        offset: const Offset(0, 2),
+                        width: 1,
                       ),
-                    ],
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Icon(
-                        isOnboarded ? Icons.person_remove : Icons.person_add,
-                        color: Colors.white,
-                        size: 16,
-                      ),
-                      const SizedBox(width: 6),
-                      Text(
-                        isOnboarded ? "Offboard" : "Onboard",
-                        style: AppTextStyle.mediumNormalText.copyWith(
-                          color: Colors.white,
-                          fontWeight: FontWeight.w600,
-                          fontSize: 13,
+                      boxShadow: [
+                        BoxShadow(
+                          color: isOnboarded 
+                              ? Colors.orange.shade400.withOpacity(0.3)
+                              : AppColors.parentBgColor.withOpacity(0.3),
+                          blurRadius: 6,
+                          offset: const Offset(0, 2),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(
+                          isOnboarded ? Icons.person_remove : Icons.person_add,
+                          color: Colors.white,
+                          size: 16,
+                        ),
+                        const SizedBox(width: 6),
+                        Text(
+                          isOnboarded ? "Offboard" : "Onboard",
+                          style: AppTextStyle.mediumNormalText.copyWith(
+                            color: Colors.white,
+                            fontWeight: FontWeight.w600,
+                            fontSize: 13,
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
               ),
             ),
-          ),
+          ],
         ],
       ),
     );
