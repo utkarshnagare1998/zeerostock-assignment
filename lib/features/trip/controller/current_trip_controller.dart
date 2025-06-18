@@ -21,11 +21,13 @@ class CurrentTripController extends GetxController {
   static const String getNextStopWidgetKey = 'getNextStopWidgetKey';
   static const String activeTripParticipantsWidgetKey =
       'activeTripParticipantsWidgetKey';
+  static const String tripsSectionToggleKey = 'trips_section_toggle';
 
   // Loading states
   bool _isMainLoading = false;
   bool _isRefreshing = false;
   bool _isCardExpanded = false;
+  bool _isTripsSectionExpanded = false;
 
   // Data models
   CurrentTripResponseModel? _currentTripResponseModel;
@@ -40,6 +42,7 @@ class CurrentTripController extends GetxController {
   bool get isMainLoading => _isMainLoading;
   bool get isRefreshing => _isRefreshing;
   bool get isCardExpanded => _isCardExpanded;
+  bool get isTripsSectionExpanded => _isTripsSectionExpanded;
   CurrentTripResponseModel? get currentTripResponseModel =>
       _currentTripResponseModel;
   GetTripStaticsticsModel? get getTripStatisticsModel =>
@@ -51,6 +54,16 @@ class CurrentTripController extends GetxController {
 
   // Route ID getter
   String? get currentRouteId => _currentTripResponseModel?.data?.routeId;
+
+  // Get current boarding point ID
+  String? get currentBoardingPointId {
+    if (_getNextStopModel?.route?.routeDetails != null &&
+        _getNextStopModel!.route!.routeDetails!.isNotEmpty &&
+        _currentStopIndex < _getNextStopModel!.route!.routeDetails!.length) {
+      return _getNextStopModel!.route!.routeDetails![_currentStopIndex].id;
+    }
+    return null;
+  }
 
   @override
   void onInit() {
@@ -113,10 +126,12 @@ class CurrentTripController extends GetxController {
         throw Exception("Missing client ID");
       }
 
-      // Execute all API calls concurrently
+      // First fetch next stop to get current boarding point ID
+      await _fetchNextStop(clientId, routeId);
+
+      // Then execute other API calls concurrently
       await Future.wait([
         _fetchStatistics(clientId, routeId),
-        _fetchNextStop(clientId, routeId),
         _fetchParticipants(clientId, routeId),
       ]);
 
@@ -152,15 +167,25 @@ class CurrentTripController extends GetxController {
   Future<void> _fetchParticipants(String clientId, String routeId) async {
     try {
       update([activeTripParticipantsWidgetKey]);
+
+      // Use current boarding point ID instead of hardcoded boardingPointId
+      final boardingPointId = currentBoardingPointId;
+
+      if (boardingPointId == null) {
+        LoggerService.log("No boarding point ID available");
+        return;
+      }
+
       Map<String, dynamic> data = {
-        "trip_id": GetStorage().read(LocalStorageKeyStrings.tripsId).toString()
+        "trip_id": GetStorage().read(LocalStorageKeyStrings.tripsId).toString(),
+        "boarding_point_id": boardingPointId
       };
+
       _tripParticipantsResponseModel = await tripRepo.getTripParticipants(
           clientId: clientId, routeId: routeId, data: data);
       update([activeTripParticipantsWidgetKey]);
     } catch (e) {
       update([activeTripParticipantsWidgetKey]);
-
       LoggerService.log("Error fetching participants: $e");
       rethrow;
     }
@@ -220,48 +245,51 @@ class CurrentTripController extends GetxController {
         "route_participant_id": routeParticipantId,
         "status": 'IN'
       };
-      LoggerService.log('onbaor');
+      LoggerService.log('onboard');
       bool response = await tripRepo.onboard(data: data, clientId: clientId);
       if (response) {
-        ToastServices.success("Success", "participents onbarded !");
-        _fetchParticipants(clientId, currentRouteId.toString());
+        ToastServices.success("Success", "Participants onboarded!");
+        // Refresh participants data for current stop
+        await _fetchParticipants(clientId, currentRouteId.toString());
       }
     } catch (e) {
-      ToastServices.success("Success", "failed to onbard participents!");
-      _handleError("Failed to refresh current trip", e);
+      ToastServices.error("Error", "Failed to onboard participants!");
+      _handleError("Failed to onboard participants", e);
     } finally {
       _isRefreshing = false;
       hideLoadingDialog();
       update([getCurrentTripWidgetKey]);
     }
   }
-    Future<void> offBaardParticipents(
-      String boardingPointId, String routeParticipantId) async {
+
+  Future<void> offBaardParticipents(
+      String droppingPointId, String routeParticipantId) async {
     showLoadingDialog();
     update([getCurrentTripWidgetKey]);
 
     try {
       String clientId = GetStorage().read(LocalStorageKeyStrings.clientId);
       Map<String, dynamic> data = {
-        "dropping_point_id": boardingPointId,
+        "dropping_point_id": droppingPointId,
         "status": 'OUT'
       };
       LoggerService.log('offboarded');
-      bool response = await tripRepo.offBoardParticipents(data: data, clientId: clientId, participentId: routeParticipantId);
+      bool response = await tripRepo.offBoardParticipents(
+          data: data, clientId: clientId, participentId: routeParticipantId);
       if (response) {
-        ToastServices.success("Success", "participents offboarded !");
-        _fetchParticipants(clientId, currentRouteId.toString());
+        ToastServices.success("Success", "Participants offboarded!");
+        // Refresh participants data for current stop
+        await _fetchParticipants(clientId, currentRouteId.toString());
       }
     } catch (e) {
-      ToastServices.success("Success", "failed to offboarded participents!");
-      _handleError("Failed to refresh current trip", e);
+      ToastServices.error("Error", "Failed to offboard participants!");
+      _handleError("Failed to offboard participants", e);
     } finally {
       _isRefreshing = false;
       hideLoadingDialog();
       update([getCurrentTripWidgetKey]);
     }
   }
-
 
   // Card expansion methods
   void toggleCardExpansion() {
@@ -280,6 +308,26 @@ class CurrentTripController extends GetxController {
     if (!_isCardExpanded) {
       _isCardExpanded = true;
       update([tripCardExpansionKey]);
+    }
+  }
+
+  // Trips section toggle methods
+  void toggleTripsSection() {
+    _isTripsSectionExpanded = !_isTripsSectionExpanded;
+    update([tripsSectionToggleKey]);
+  }
+
+  void collapseTripsSection() {
+    if (_isTripsSectionExpanded) {
+      _isTripsSectionExpanded = false;
+      update([tripsSectionToggleKey]);
+    }
+  }
+
+  void expandTripsSection() {
+    if (!_isTripsSectionExpanded) {
+      _isTripsSectionExpanded = true;
+      update([tripsSectionToggleKey]);
     }
   }
 
@@ -340,10 +388,26 @@ class CurrentTripController extends GetxController {
   int get totalStops => _getNextStopModel?.route?.routeDetails?.length ?? 0;
   int get currentStopNumber => _currentStopIndex + 1;
 
-  void moveToNextStop() {
+  // Updated moveToNextStop method to refresh participants
+  void moveToNextStop() async {
     if (hasNextStop) {
       _currentStopIndex++;
       update([getNextStopWidgetKey]);
+
+      // Refresh participants data for the new current stop
+      if (currentRouteId != null) {
+        try {
+          final clientId =
+              GetStorage().read(LocalStorageKeyStrings.clientId.toString());
+          if (clientId != null) {
+            await _fetchParticipants(clientId, currentRouteId!);
+          }
+        } catch (e) {
+          LoggerService.log(
+              "Error refreshing participants after moving to next stop: $e");
+        }
+      }
+
       ToastServices.success("Stop Updated",
           "Moved to ${currentStop?.boardingPoint ?? 'next stop'}");
     } else {
@@ -352,9 +416,23 @@ class CurrentTripController extends GetxController {
     }
   }
 
-  void resetToFirstStop() {
+  void resetToFirstStop() async {
     _currentStopIndex = 0;
     update([getNextStopWidgetKey]);
+
+    // Refresh participants data for the first stop
+    if (currentRouteId != null) {
+      try {
+        final clientId =
+            GetStorage().read(LocalStorageKeyStrings.clientId.toString());
+        if (clientId != null) {
+          await _fetchParticipants(clientId, currentRouteId!);
+        }
+      } catch (e) {
+        LoggerService.log("Error refreshing participants after reset: $e");
+      }
+    }
+
     ToastServices.warning("Reset", "Moved back to first stop");
   }
 
@@ -383,43 +461,12 @@ class CurrentTripController extends GetxController {
     _isMainLoading = false;
     _isRefreshing = false;
     _isCardExpanded = false;
-        _isTripsSectionExpanded = false; 
-
+    _isTripsSectionExpanded = false;
   }
+
   // Public method to clear data (if needed externally)
   void clearCurrentTripData() {
     _clearAllData();
     _updateAllWidgets();
   }
-
-    static const String tripsSectionToggleKey = 'trips_section_toggle';
-
-  // Add new state variable
-  bool _isTripsSectionExpanded = false;
-
-  // Add getter
-  bool get isTripsSectionExpanded => _isTripsSectionExpanded;
-
-  // Add toggle method
-  void toggleTripsSection() {
-    _isTripsSectionExpanded = !_isTripsSectionExpanded;
-    update([tripsSectionToggleKey]);
-  }
-
-  // Add collapse method
-  void collapseTripsSection() {
-    if (_isTripsSectionExpanded) {
-      _isTripsSectionExpanded = false;
-      update([tripsSectionToggleKey]);
-    }
-  }
-
-  // Add expand method
-  void expandTripsSection() {
-    if (!_isTripsSectionExpanded) {
-      _isTripsSectionExpanded = true;
-      update([tripsSectionToggleKey]);
-    }
-  }
-
 }
