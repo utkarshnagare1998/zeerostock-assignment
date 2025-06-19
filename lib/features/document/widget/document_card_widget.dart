@@ -1,12 +1,12 @@
-// document_card_widget.dart
-import 'package:flutter/material.dart';
-import 'package:office_book_app/utils/extension/sized_box_extension.dart';
-import 'package:office_book_app/utils/themes/app_text_style.dart';
+  // document_card_widget.dart
+  import 'package:flutter/material.dart';
+  import 'package:office_book_app/utils/extension/sized_box_extension.dart';
+  import 'package:office_book_app/utils/themes/app_text_style.dart';
 
-import '../../../../utils/constants/app_colors.dart';
-import '../../../../utils/date_conversion.dart';
-import '../../../../utils/widgets/buttons/primary_elevated_button.dart';
-import '../model/document_model.dart';
+  import '../../../../utils/constants/app_colors.dart';
+  import '../../../../utils/date_conversion.dart';
+  import '../../../../utils/widgets/buttons/primary_elevated_button.dart';
+  import '../model/document_model.dart';
 
 class DocumentCardWidget extends StatelessWidget {
   final DocumentRequirement requirement;
@@ -29,6 +29,9 @@ class DocumentCardWidget extends StatelessWidget {
     final isUploaded = requirement.uploadedDocument != null;
     final documentType = requirement.documentTypes;
     final uploadedDoc = requirement.uploadedDocument;
+    
+    // Check if document is approved
+    final isApproved = uploadedDoc?.approvalStatus?.toLowerCase() == 'approved';
 
     return Container(
       margin: const EdgeInsets.only(bottom: 16),
@@ -185,47 +188,45 @@ class DocumentCardWidget extends StatelessWidget {
               ),
             ),
           ] else ...[
-            // Multiple action buttons when uploaded - use Column for better space management
-            Column(
-              children: [
-                // First row: View and Re-upload
-                Row(
-                  children: [
-                    Expanded(
-                      child: PrimaryElevatedButton(
-                        label: "View",
-                        onPressed: onView,
-                        buttonColor: AppColors.parentBgColor,
-                        borderRadius: 8,
-                        height: 40,
-                      ),
-                    ),
-                    12.width,
-                    Expanded(
-                      child: PrimaryElevatedButton(
-                        label: "Re-upload",
-                        onPressed: isUploading ? null : onUpload,
-                        buttonColor: Colors.orange,
-                        borderRadius: 8,
-                        height: 40,
-                      ),
-                    ),
-                  ],
+            // Action buttons when uploaded - conditional based on approval status
+            if (isApproved) ...[
+              // Only show View button for approved documents
+              SizedBox(
+                width: double.infinity,
+                child: PrimaryElevatedButton(
+                  label: "View Document",
+                  onPressed: onView,
+                  buttonColor: AppColors.parentBgColor,
+                  borderRadius: 8,
+                  height: 40,
                 ),
-                // 8.height,
-                // // Second row: Delete button (full width)
-                // SizedBox(
-                //   width: double.infinity,
-                //   child: PrimaryElevatedButton(
-                //     label: "Delete Document",
-                //     onPressed: onDelete,
-                //     buttonColor: Colors.red,
-                //     borderRadius: 8,
-                //     height: 40,
-                //   ),
-                // ),
-              ],
-            ),
+              ),
+            ] else ...[
+              // Show both View and Re-upload buttons for non-approved documents
+              Row(
+                children: [
+                  Expanded(
+                    child: PrimaryElevatedButton(
+                      label: "View",
+                      onPressed: onView,
+                      buttonColor: AppColors.parentBgColor,
+                      borderRadius: 8,
+                      height: 40,
+                    ),
+                  ),
+                  12.width,
+                  Expanded(
+                    child: PrimaryElevatedButton(
+                      label: "Re-upload",
+                      onPressed: isUploading ? null : onUpload,
+                      buttonColor: Colors.orange,
+                      borderRadius: 8,
+                      height: 40,
+                    ),
+                  ),
+                ],
+              ),
+            ],
           ],
         ],
       ),
@@ -323,191 +324,190 @@ class DocumentCardWidget extends StatelessWidget {
     }
   }
 }
+  // document_stats_widget.dart
+  class DocumentStatsWidget extends StatefulWidget {
+    final Map<String, int> stats;
 
-// document_stats_widget.dart
-class DocumentStatsWidget extends StatefulWidget {
-  final Map<String, int> stats;
-
-  const DocumentStatsWidget({
-    super.key,
-    required this.stats,
-  });
-
-  @override
-  State<DocumentStatsWidget> createState() => _DocumentStatsWidgetState();
-}
-
-class _DocumentStatsWidgetState extends State<DocumentStatsWidget>
-    with SingleTickerProviderStateMixin {
-  bool _isExpanded = false;
-  late AnimationController _animationController;
-  late Animation<double> _animation;
-
-  @override
-  void initState() {
-    super.initState();
-    _animationController = AnimationController(
-      duration: const Duration(milliseconds: 300),
-      vsync: this,
-    );
-    _animation = CurvedAnimation(
-      parent: _animationController,
-      curve: Curves.easeInOut,
-    );
-  }
-
-  @override
-  void dispose() {
-    _animationController.dispose();
-    super.dispose();
-  }
-
-  void _toggleExpanded() {
-    setState(() {
-      _isExpanded = !_isExpanded;
-      if (_isExpanded) {
-        _animationController.forward();
-      } else {
-        _animationController.reverse();
-      }
+    const DocumentStatsWidget({
+      super.key,
+      required this.stats,
     });
+
+    @override
+    State<DocumentStatsWidget> createState() => _DocumentStatsWidgetState();
   }
 
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: AppColors.bottomBarBackColor,
-        borderRadius: BorderRadius.circular(12),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.05),
-            blurRadius: 8,
-            offset: const Offset(0, 2),
-          ),
-        ],
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          // Header with dropdown icon
-          InkWell(
-            onTap: _toggleExpanded,
-            borderRadius: BorderRadius.circular(8),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(vertical: 4),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+  class _DocumentStatsWidgetState extends State<DocumentStatsWidget>
+      with SingleTickerProviderStateMixin {
+    bool _isExpanded = false;
+    late AnimationController _animationController;
+    late Animation<double> _animation;
+
+    @override
+    void initState() {
+      super.initState();
+      _animationController = AnimationController(
+        duration: const Duration(milliseconds: 300),
+        vsync: this,
+      );
+      _animation = CurvedAnimation(
+        parent: _animationController,
+        curve: Curves.easeInOut,
+      );
+    }
+
+    @override
+    void dispose() {
+      _animationController.dispose();
+      super.dispose();
+    }
+
+    void _toggleExpanded() {
+      setState(() {
+        _isExpanded = !_isExpanded;
+        if (_isExpanded) {
+          _animationController.forward();
+        } else {
+          _animationController.reverse();
+        }
+      });
+    }
+
+    @override
+    Widget build(BuildContext context) {
+      return Container(
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          color: AppColors.bottomBarBackColor,
+          borderRadius: BorderRadius.circular(12),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withOpacity(0.05),
+              blurRadius: 8,
+              offset: const Offset(0, 2),
+            ),
+          ],
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            // Header with dropdown icon
+            InkWell(
+              onTap: _toggleExpanded,
+              borderRadius: BorderRadius.circular(8),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 4),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Text(
+                      'Document Status Overview',
+                      style: AppTextStyle.mediumNormalText.copyWith(
+                        fontSize: 16,
+                        fontWeight: FontWeight.bold,
+                        color: AppColors.textGreyColor,
+                      ),
+                    ),
+                    AnimatedRotation(
+                      turns: _isExpanded ? 0.5 : 0.0,
+                      duration: const Duration(milliseconds: 300),
+                      child: Icon(
+                        Icons.keyboard_arrow_down,
+                        color: AppColors.textGreyColor,
+                        size: 24,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            
+            // Expandable content
+            SizeTransition(
+              sizeFactor: _animation,
+              child: Column(
                 children: [
-                  Text(
-                    'Document Status Overview',
-                    style: AppTextStyle.mediumNormalText.copyWith(
-                      fontSize: 16,
-                      fontWeight: FontWeight.bold,
-                      color: AppColors.textGreyColor,
-                    ),
+                  16.height,
+                  Row(
+                    children: [
+                      Expanded(
+                        child: _buildStatItem(
+                          'Total',
+                          widget.stats['total'] ?? 0,
+                          Colors.blue,
+                          Icons.description,
+                        ),
+                      ),
+                      Expanded(
+                        child: _buildStatItem(
+                          'Uploaded',
+                          widget.stats['uploaded'] ?? 0,
+                          Colors.green,
+                          Icons.upload_file,
+                        ),
+                      ),
+                    ],
                   ),
-                  AnimatedRotation(
-                    turns: _isExpanded ? 0.5 : 0.0,
-                    duration: const Duration(milliseconds: 300),
-                    child: Icon(
-                      Icons.keyboard_arrow_down,
-                      color: AppColors.textGreyColor,
-                      size: 24,
-                    ),
+                  12.height,
+                  Row(
+                    children: [
+                      Expanded(
+                        child: _buildStatItem(
+                          'Pending',
+                          widget.stats['pending'] ?? 0,
+                          Colors.orange,
+                          Icons.pending,
+                        ),
+                      ),
+                      Expanded(
+                        child: _buildStatItem(
+                          'Approved',
+                          widget.stats['approved'] ?? 0,
+                          Colors.green,
+                          Icons.check_circle,
+                        ),
+                      ),
+                    ],
                   ),
                 ],
               ),
             ),
-          ),
-          
-          // Expandable content
-          SizeTransition(
-            sizeFactor: _animation,
-            child: Column(
-              children: [
-                16.height,
-                Row(
-                  children: [
-                    Expanded(
-                      child: _buildStatItem(
-                        'Total',
-                        widget.stats['total'] ?? 0,
-                        Colors.blue,
-                        Icons.description,
-                      ),
-                    ),
-                    Expanded(
-                      child: _buildStatItem(
-                        'Uploaded',
-                        widget.stats['uploaded'] ?? 0,
-                        Colors.green,
-                        Icons.upload_file,
-                      ),
-                    ),
-                  ],
-                ),
-                12.height,
-                Row(
-                  children: [
-                    Expanded(
-                      child: _buildStatItem(
-                        'Pending',
-                        widget.stats['pending'] ?? 0,
-                        Colors.orange,
-                        Icons.pending,
-                      ),
-                    ),
-                    Expanded(
-                      child: _buildStatItem(
-                        'Approved',
-                        widget.stats['approved'] ?? 0,
-                        Colors.green,
-                        Icons.check_circle,
-                      ),
-                    ),
-                  ],
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
+          ],
+        ),
+      );
+    }
 
-  Widget _buildStatItem(String label, int count, Color color, IconData icon) {
-    return Container(
-      margin: const EdgeInsets.symmetric(horizontal: 4),
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: color.withOpacity(0.1),
-        borderRadius: BorderRadius.circular(8),
-      ),
-      child: Column(
-        children: [
-          Icon(icon, color: color, size: 24),
-          8.height,
-          Text(
-            count.toString(),
-            style: AppTextStyle.mediumNormalText.copyWith(
-              fontSize: 20,
-              fontWeight: FontWeight.bold,
-              color: color,
+    Widget _buildStatItem(String label, int count, Color color, IconData icon) {
+      return Container(
+        margin: const EdgeInsets.symmetric(horizontal: 4),
+        padding: const EdgeInsets.all(12),
+        decoration: BoxDecoration(
+          color: color.withOpacity(0.1),
+          borderRadius: BorderRadius.circular(8),
+        ),
+        child: Column(
+          children: [
+            Icon(icon, color: color, size: 24),
+            8.height,
+            Text(
+              count.toString(),
+              style: AppTextStyle.mediumNormalText.copyWith(
+                fontSize: 20,
+                fontWeight: FontWeight.bold,
+                color: color,
+              ),
             ),
-          ),
-          4.height,
-          Text(
-            label,
-            style: AppTextStyle.mediumNormalText.copyWith(
-              fontSize: 12,
-              color: color,
-              fontWeight: FontWeight.w500,
+            4.height,
+            Text(
+              label,
+              style: AppTextStyle.mediumNormalText.copyWith(
+                fontSize: 12,
+                color: color,
+                fontWeight: FontWeight.w500,
+              ),
             ),
-          ),
-        ],
-      ),
-    );
+          ],
+        ),
+      );
+    }
   }
-}
