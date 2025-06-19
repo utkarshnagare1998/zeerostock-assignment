@@ -191,7 +191,8 @@ class ProfileScreen extends StatelessWidget {
                                             : '--',
                                     joiningDatevalue:
                                         DateTimeConversion.formatDateString(
-                                            profileData.createdAt.toString()),
+                                                profileData.createdAt
+                                                    .toString()),
                                     empIdvalue: "--",
                                     statusLabel: profileData.status ?? '--',
                                     name: profileData.userEmergencyContacts !=
@@ -199,9 +200,9 @@ class ProfileScreen extends StatelessWidget {
                                             profileData.userEmergencyContacts!
                                                 .isNotEmpty
                                         ? profileData
-                                            .userEmergencyContacts![0].name
-                                            .toString()
-                                            .toString()
+                                                .userEmergencyContacts![0].name
+                                                .toString()
+                                                .toString()
                                         : '--',
                                     relationship:
                                         profileData.userEmergencyContacts !=
@@ -210,10 +211,10 @@ class ProfileScreen extends StatelessWidget {
                                                     .userEmergencyContacts!
                                                     .isNotEmpty
                                             ? profileData
-                                                .userEmergencyContacts![0]
-                                                .relationship
-                                                .toString()
-                                                .toString()
+                                                    .userEmergencyContacts![0]
+                                                    .relationship
+                                                    .toString()
+                                                    .toString()
                                             : '--',
                                     phoneNo:
                                         profileData.userEmergencyContacts !=
@@ -222,10 +223,10 @@ class ProfileScreen extends StatelessWidget {
                                                     .userEmergencyContacts!
                                                     .isNotEmpty
                                             ? profileData
-                                                .userEmergencyContacts![0]
-                                                .phoneNumber
-                                                .toString()
-                                                .toString()
+                                                    .userEmergencyContacts![0]
+                                                    .phoneNumber
+                                                    .toString()
+                                                    .toString()
                                             : '--',
                                   ),
                                   10.height,

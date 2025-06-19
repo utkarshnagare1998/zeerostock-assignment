@@ -284,71 +284,42 @@ class InformationContainerWidget extends StatelessWidget {
           ),
         ),
         15.height,
-        GetBuilder<ProfileController>(
-          id: ProfileController.emergencyContactKey,
-          builder: (controller) {
-            final hasData =
-                name != '--' || relationship != '--' || phoneNo != '--';
+        _buildContainer(
+          title: "USER EMERGENCY",
+          child: Column(
+            children: [
+              LayoutBuilder(
+                builder: (context, constraints) {
+                  double availableWidth = constraints.maxWidth;
+                  double itemWidth = (availableWidth - 40) / 3;
 
-            return Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                _buildMenuItem(
-                  "User Emergency",
-                  () => controller.emergencyContact(),
-                  isExpanded: controller.isEmergencyContact,
-                ),
-                if (controller.isEmergencyContact && hasData)
-                  Container(
-                    padding: const EdgeInsets.all(12),
-                    decoration: BoxDecoration(
-                      color: AppColors.bottomBarBackColor,
-                      borderRadius: const BorderRadius.only(
-                        bottomLeft: Radius.circular(8),
-                        bottomRight: Radius.circular(8),
+                  return Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          _buildInfoRow("Name", name, maxWidth: itemWidth),
+                          10.height,
+                          _buildInfoRow("Relationship", relationship,
+                              maxWidth: itemWidth),
+                        ],
                       ),
-                      border: Border.all(color: AppColors.bottomBarBackColor),
-                    ),
-                    child: Column(
-                      children: [
-                        LayoutBuilder(
-                          builder: (context, constraints) {
-                            double availableWidth = constraints.maxWidth;
-                            double itemWidth = (availableWidth - 40) / 3;
-
-                            return Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    _buildInfoRow("Name", name,
-                                        maxWidth: itemWidth),
-                                    10.height,
-                                    _buildInfoRow("Relationship", relationship,
-                                        maxWidth: itemWidth),
-                                  ],
-                                ),
-                                Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    _buildInfoRow("Phone No.", phoneNo,
-                                        maxWidth: itemWidth),
-                                  ],
-                                ),
-                              ],
-                            );
-                          },
-                        ),
-                      ],
-                    ),
-                  ),
-              ],
-            );
-          },
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          _buildInfoRow("Phone No.", phoneNo,
+                              maxWidth: itemWidth),
+                        ],
+                      ),
+                    ],
+                  );
+                },
+              ),
+            ],
+          ),
         ),
-
         10.height,
         _buildMenuItem("Preferences", () {}),
         5.height,
@@ -370,44 +341,32 @@ class InformationContainerWidget extends StatelessWidget {
     );
   }
 
-  Widget _buildMenuItem(String title, Function() onTap,
-      {bool isExpanded = false}) {
-    return InkWell(
-      onTap: onTap,
-      child: Container(
-        padding: const EdgeInsets.all(15),
-        decoration: BoxDecoration(
-          color: AppColors.bottomBarBackColor,
-          borderRadius: isExpanded
-              ? const BorderRadius.only(
-                  topLeft: Radius.circular(10),
-                  topRight: Radius.circular(10),
-                )
-              : BorderRadius.circular(10),
-        ),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Expanded(
-              child: Text(
-                title,
-                style: AppTextStyle.veryLargeHeader
-                    .copyWith(color: AppColors.white, fontSize: 16),
-                overflow: TextOverflow.ellipsis,
-                maxLines: 1,
+  Widget _buildMenuItem(String title, Function() onTap) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 5),
+      child: InkWell(
+        onTap: onTap,
+        child: Container(
+          padding: const EdgeInsets.all(15),
+          decoration: BoxDecoration(
+            color: AppColors.bottomBarBackColor,
+            borderRadius: BorderRadius.circular(10),
+          ),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Expanded(
+                child: Text(
+                  title,
+                  style: AppTextStyle.veryLargeHeader
+                      .copyWith(color: AppColors.white, fontSize: 16),
+                  overflow: TextOverflow.ellipsis,
+                  maxLines: 1,
+                ),
               ),
-            ),
-            if (title == "User Emergency")
-              Icon(
-                isExpanded
-                    ? Icons.keyboard_arrow_up_outlined
-                    : Icons.keyboard_arrow_down_outlined,
-                color: AppColors.white,
-                size: 20,
-              )
-            else
               const Icon(Icons.arrow_forward, color: AppColors.white, size: 15),
-          ],
+            ],
+          ),
         ),
       ),
     );

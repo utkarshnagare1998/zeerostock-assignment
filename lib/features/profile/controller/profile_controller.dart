@@ -21,8 +21,6 @@ class ProfileController extends GetxController {
   static const String editProfileWidgetKey = 'editProfileWidgetKey';
   static const String checkApplyScreen = 'checkApplyScreen';
   static const String imageUploadWidgetKey = 'profileImage';
-  static const String emergencyContactKey = "emergencyContact";
-  ProfileController profileController = Get.put(ProfileController());
 
   final ProfileRepo _profileRepo = ProfileRepo();
   ProfileUserModel? _profileUserResponseData;
@@ -44,7 +42,6 @@ class ProfileController extends GetxController {
   var autoValidateMode = AutovalidateMode.disabled;
 
   bool isSaveButtonEnable = false;
-  bool isEmergencyContact = false;
   @override
   void onInit() {
     super.onInit();
@@ -70,11 +67,6 @@ class ProfileController extends GetxController {
     super.onClose();
   }
 
-  void emergencyContact() {
-    isEmergencyContact = !isEmergencyContact;
-    update([emergencyContactKey]);
-  }
-
   void validProfile() {
     bool isValid = firstNameController.text.trim().isNotEmpty &&
         lastNameController.text.trim().isNotEmpty &&
@@ -87,8 +79,6 @@ class ProfileController extends GetxController {
 
   Future<void> getAllProfileUserData() async {
     try {
-      isEmergencyContact = false;
-      update([emergencyContactKey]);
       isLoading = true;
       update([profileUserDataWidgetKey]);
       String? userId =
@@ -101,7 +91,6 @@ class ProfileController extends GetxController {
     } catch (e) {
       isLoading = false;
       update([profileUserDataWidgetKey]);
-
       ToastServices.error(
           "Error", "Something went wrong. Please try again later.");
     }
@@ -148,8 +137,7 @@ class ProfileController extends GetxController {
         final Map<String, dynamic> updateImageData = {
           "profile_image": profileImage,
           "id": uuid,
-          "client_id":
-              GetStorage().read(LocalStorageKeyStrings.clientId).toString()
+          "client_id":GetStorage().read(LocalStorageKeyStrings.clientId).toString()
         };
         await _profileRepo.updateProfileUserData(updateImageData, uuid);
       } else {
@@ -158,8 +146,7 @@ class ProfileController extends GetxController {
         final Map<String, dynamic> updateData = {
           "profile_image": imageUploadController.uploadedImageUrl,
           "id": uuid,
-          "client_id":
-              GetStorage().read(LocalStorageKeyStrings.clientId).toString(),
+          "client_id":GetStorage().read(LocalStorageKeyStrings.clientId).toString(),
           "first_name": firstNameController.text,
           "last_name": lastNameController.text,
           "phone": phoneController.text,
