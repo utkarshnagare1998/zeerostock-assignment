@@ -89,10 +89,10 @@ class BottomNavBarController extends GetxController {
       permissionCode: 'HM',
     ),
     NavigationItem(
-      moduleName: 'Library',
+      moduleName: 'transport_management',
       iconIndex: 8,
       route: AppRoutes.tripMainScreen,
-      permissionCode: 'BK',
+      permissionCode: 'TM',
     ),
     NavigationItem(
       moduleName: 'documents',
