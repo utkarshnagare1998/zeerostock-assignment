@@ -24,6 +24,7 @@ class LoginController extends GetxController {
   final String emailValidationKey = "emailValidation";
   final String passValidationKey = "passValidation";
   final String otpTimerKey = "otpTimer"; // Add this key for timer updates
+  bool hasUnfocusedAfterOtp = false;
 
   final TextEditingController phoneNumberEditingController =
       TextEditingController();
@@ -55,7 +56,7 @@ class LoginController extends GetxController {
   void onInit() {
     super.onInit();
     // Add listeners to detect changes in text fields
-    passwordTextEditingController.addListener(_checkOtpValidity);
+    passwordTextEditingController.addListener(checkOtpValidity);
 
     // Email/Password listeners
     emailController.addListener(_checkEmailPasswordValidity);
@@ -130,19 +131,27 @@ class LoginController extends GetxController {
     });
   }
 
-  void _checkOtpValidity() {
+        void checkOtpValidity() {
     if (isPhoneValid) {
-      // Check if OTP is 6 digits
       final String otp = passwordTextEditingController.text;
       final RegExp regExp = RegExp(r'^\d{6}$');
-
+ 
       isOtpValid = regExp.hasMatch(otp);
       showLoginButton = isOtpValid;
-
+ 
+      if (otp.length == 6 &&
+          !hasUnfocusedAfterOtp &&
+          passwordFocusNode.hasFocus) {
+        hasUnfocusedAfterOtp = true;
+        FocusScope.of(LocalStorageKeyStrings.appNavKey.currentContext!)
+            .unfocus();
+      } else if (otp.length < 6 && hasUnfocusedAfterOtp) {
+        hasUnfocusedAfterOtp = false;
+      }
+ 
       update([otpValidationKey, buttonVisibilityKey]);
     }
   }
-
   var isObscure = true;
 
   void togglePasswordVisibility() {
