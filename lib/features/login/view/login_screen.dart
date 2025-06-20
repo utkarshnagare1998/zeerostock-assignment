@@ -151,6 +151,10 @@ class LoginScreen extends StatelessWidget {
                                                       ? AutovalidateMode.always
                                                       : AutovalidateMode
                                                           .onUserInteraction,
+                                                           onChanged: (value) {
+                                                loginController
+                                                    .checkOtpValidity();
+                                               },
                                               validator: (value) {
                                                 String pattern = r'^\d{6}$';
                                                 RegExp regExp = RegExp(pattern);

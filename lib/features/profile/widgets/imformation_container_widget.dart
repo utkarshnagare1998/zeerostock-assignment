@@ -265,7 +265,7 @@ class InformationContainerWidget extends StatelessWidget {
                           _buildInfoRow("Joining Date", joiningDatevalue,
                               maxWidth: itemWidth),
                           10.height,
-                          _buildInfoRow("Dept", deptvalue, maxWidth: itemWidth),
+                          _buildInfoRow("Dpartment", deptvalue, maxWidth: itemWidth),
                         ],
                       ),
                       Column(

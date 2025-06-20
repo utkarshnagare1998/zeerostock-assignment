@@ -145,89 +145,80 @@ class ProfileScreen extends StatelessWidget {
                                   InformationContainerWidget(
                                     phonenumbervalue: profileData.phone ?? '--',
                                     datebirthvalue: DateTimeConversion
-                                        .formatDateStringProfile(profileData
-                                                .dateOfBirth
-                                                ?.toString() ??
-                                            '--'),
+                                            .formatDateStringProfile(
+                                          profileData.dateOfBirth?.toString() ??
+                                              '',
+                                        ) ??
+                                        '--',
                                     emailvalue: profileData.email ?? '--',
-                                    locationvalue: profileData.userMappings!
-                                            .firstWhere(
-                                              (e) =>
-                                                  e.clientId ==
-                                                  GetStorage().read(
-                                                      LocalStorageKeyStrings
-                                                          .clientId),
-                                              orElse: () => profileData
-                                                  .userMappings!.first,
-                                            )
-                                            .location
-                                            ?.name
-                                            .toString() ??
-                                        "--",
-                                    deptvalue:
-                                        profileData.officialInformation !=
-                                                    null &&
-                                                profileData.officialInformation!
-                                                    .isNotEmpty
-                                            ? profileData
-                                                    .officialInformation![0]
-                                                    .department
-                                                    ?.name
-                                                    .toString()
-                                                    .toString() ??
+                                    locationvalue:
+                                        profileData.userMappings?.isNotEmpty ==
+                                                true
+                                            ? profileData.userMappings!
+                                                    .firstWhere(
+                                                      (e) =>
+                                                          e.clientId ==
+                                                          GetStorage().read(
+                                                              LocalStorageKeyStrings
+                                                                  .clientId),
+                                                      orElse: () => profileData
+                                                          .userMappings!.first,
+                                                    )
+                                                    .location
+                                                    ?.name ??
                                                 '--'
                                             : '--',
-                                    managervalue:
-                                        profileData.officialInformation !=
-                                                    null &&
-                                                profileData.officialInformation!
-                                                    .isNotEmpty
-                                            ? profileData
-                                                    .officialInformation![0]
-                                                    .manager
-                                                    ?.name
-                                                    .toString() ??
-                                                '--'
-                                            : '--',
+                                    deptvalue: profileData.officialInformation
+                                                ?.isNotEmpty ==
+                                            true
+                                        ? profileData.officialInformation![0]
+                                                .department?.name ??
+                                            '--'
+                                        : '--',
+                                    managervalue: profileData
+                                                .officialInformation
+                                                ?.isNotEmpty ==
+                                            true
+                                        ? profileData.officialInformation![0]
+                                                .manager?.name ??
+                                            '--'
+                                        : '--',
                                     joiningDatevalue:
                                         DateTimeConversion.formatDateString(
-                                                profileData.createdAt
-                                                    .toString()),
-                                    empIdvalue: "--",
+                                            profileData.userMappings != null &&
+                                                    profileData.userMappings!
+                                                        .isNotEmpty
+                                                ? profileData.userMappings![0]
+                                                    .joiningDate
+                                                    .toString()
+                                                    .toString()
+                                                : '--'),
+ 
+                                    empIdvalue:
+                                        '--', // If static, no change needed
                                     statusLabel: profileData.status ?? '--',
-                                    name: profileData.userEmergencyContacts !=
-                                                null &&
-                                            profileData.userEmergencyContacts!
-                                                .isNotEmpty
-                                        ? profileData
-                                                .userEmergencyContacts![0].name
-                                                .toString()
-                                                .toString()
+                                    name: profileData.userEmergencyContacts
+                                                ?.isNotEmpty ==
+                                            true
+                                        ? profileData.userEmergencyContacts![0]
+                                                .name ??
+                                            '--'
                                         : '--',
-                                    relationship:
-                                        profileData.userEmergencyContacts !=
-                                                    null &&
-                                                profileData
-                                                    .userEmergencyContacts!
-                                                    .isNotEmpty
-                                            ? profileData
-                                                    .userEmergencyContacts![0]
-                                                    .relationship
-                                                    .toString()
-                                                    .toString()
-                                            : '--',
-                                    phoneNo:
-                                        profileData.userEmergencyContacts !=
-                                                    null &&
-                                                profileData
-                                                    .userEmergencyContacts!
-                                                    .isNotEmpty
-                                            ? profileData
-                                                    .userEmergencyContacts![0]
-                                                    .phoneNumber
-                                                    .toString()
-                                                    .toString()
-                                            : '--',
+                                    relationship: profileData
+                                                .userEmergencyContacts
+                                                ?.isNotEmpty ==
+                                            true
+                                        ? profileData.userEmergencyContacts![0]
+                                                .relationship ??
+                                            '--'
+                                        : '--',
+                                    phoneNo: profileData.userEmergencyContacts
+                                                ?.isNotEmpty ==
+                                            true
+                                        ? profileData.userEmergencyContacts![0]
+                                                .phoneNumber ??
+                                            '--'
+                                        : '--',
                                   ),
                                   10.height,
                                 ],
