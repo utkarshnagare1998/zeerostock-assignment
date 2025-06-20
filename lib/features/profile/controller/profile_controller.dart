@@ -21,11 +21,13 @@ class ProfileController extends GetxController {
   static const String editProfileWidgetKey = 'editProfileWidgetKey';
   static const String checkApplyScreen = 'checkApplyScreen';
   static const String imageUploadWidgetKey = 'profileImage';
+  static const String userEmergencyKey = "userEmergencyKey";
 
   final ProfileRepo _profileRepo = ProfileRepo();
   ProfileUserModel? _profileUserResponseData;
   bool isLoading = false;
   bool isEditing = false;
+  bool isEmergencyContact = false;
 
   final TextEditingController firstNameController = TextEditingController();
   final TextEditingController lastNameController = TextEditingController();
@@ -67,6 +69,11 @@ class ProfileController extends GetxController {
     super.onClose();
   }
 
+  void emergencyContact() {
+    isEmergencyContact = !isEmergencyContact;
+    update([userEmergencyKey]);
+  }
+
   void validProfile() {
     bool isValid = firstNameController.text.trim().isNotEmpty &&
         lastNameController.text.trim().isNotEmpty &&
@@ -79,6 +86,8 @@ class ProfileController extends GetxController {
 
   Future<void> getAllProfileUserData() async {
     try {
+      isEmergencyContact = false;
+      update([userEmergencyKey]);
       isLoading = true;
       update([profileUserDataWidgetKey]);
       String? userId =
@@ -137,7 +146,8 @@ class ProfileController extends GetxController {
         final Map<String, dynamic> updateImageData = {
           "profile_image": profileImage,
           "id": uuid,
-          "client_id":GetStorage().read(LocalStorageKeyStrings.clientId).toString()
+          "client_id":
+              GetStorage().read(LocalStorageKeyStrings.clientId).toString()
         };
         await _profileRepo.updateProfileUserData(updateImageData, uuid);
       } else {
@@ -146,7 +156,8 @@ class ProfileController extends GetxController {
         final Map<String, dynamic> updateData = {
           "profile_image": imageUploadController.uploadedImageUrl,
           "id": uuid,
-          "client_id":GetStorage().read(LocalStorageKeyStrings.clientId).toString(),
+          "client_id":
+              GetStorage().read(LocalStorageKeyStrings.clientId).toString(),
           "first_name": firstNameController.text,
           "last_name": lastNameController.text,
           "phone": phoneController.text,
