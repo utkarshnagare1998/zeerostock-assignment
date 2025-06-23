@@ -85,34 +85,36 @@ class IssuedBookCard extends StatelessWidget {
                       overflow: TextOverflow.ellipsis,
                     ),
                   ),
-                  Container(
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                    decoration: BoxDecoration(
-                      color: isReturned
-                          ? Colors.green.withOpacity(0.1)
-                          : isOverdue
-                              ? Colors.red.withOpacity(0.1)
-                              : Colors.blue.withOpacity(0.1),
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    child: Text(
-                      isReturned
-                          ? 'Returned'
-                          : isOverdue
-                              ? 'Overdue'
-                              : 'Issued',
-                      style: AppTextStyle.smallNormalText.copyWith(
-                        color: isReturned
-                            ? Colors.green
-                            : isOverdue
-                                ? Colors.red
-                                : Colors.blue,
-                        fontSize: 10,
-                        fontWeight: FontWeight.w500,
-                      ),
-                    ),
-                  ),
+
+                  // Container(
+                  //   padding:
+                  //       const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                  //   decoration: BoxDecoration(
+                  //     color: isReturned
+                  //         ? Colors.green.withOpacity(0.1)
+                  //         : isOverdue
+                  //             ? Colors.red.withOpacity(0.1)
+                  //             : Colors.blue.withOpacity(0.1),
+                  //     borderRadius: BorderRadius.circular(12),
+                  //   ),
+                  //   child: Text(
+                  //     isReturned
+                  //         ? 'fjhkd'
+                  //         : isOverdue
+                  //             ? 'Overdue'
+                  //             : 'Issued',
+                  //     style: AppTextStyle.smallNormalText.copyWith(
+                  //       color: isReturned
+                  //           ? Colors.green
+                  //           : isOverdue
+                  //               ? Colors.red
+                  //               : Colors.blue,
+                  //       fontSize: 10,
+                  //       fontWeight: FontWeight.w500,
+                  //     ),
+                  //   ),
+                  // ),
+
                 ],
               ),
               8.height,

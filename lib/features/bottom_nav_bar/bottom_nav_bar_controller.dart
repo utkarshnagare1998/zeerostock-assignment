@@ -101,6 +101,13 @@ class BottomNavBarController extends GetxController {
       permissionCode: 'D',
     ),
 
+    NavigationItem(
+      moduleName: 'My HRMS',
+      iconIndex: 10,
+      route: AppRoutes.hostelFess,
+      permissionCode: 'AT', // No specific permission required
+    ),
+
     //    NavigationItem(
     //   moduleName: 'Library',
     //   iconIndex: 8,
