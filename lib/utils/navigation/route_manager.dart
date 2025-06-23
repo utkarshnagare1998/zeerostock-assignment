@@ -23,6 +23,8 @@ import '../../features/fees/widgets/fees_components_screen.dart';
 import '../../features/first/view/first_screen.dart';
 import '../../features/group/controller/group_controller.dart';
 import '../../features/group/view/group_screen.dart';
+import '../../features/hostel/fees/controller/fees_controller.dart';
+import '../../features/hostel/fees/view/fees_screen.dart';
 import '../../features/hostel/getpass/controller/gatepass_request_controller.dart';
 import '../../features/hostel/getpass/controller/getpass_controller.dart';
 import '../../features/hostel/getpass/view/create_gatepass_screen.dart';
@@ -430,6 +432,7 @@ class AppRouter {
             Get.lazyPut<GatepassController>(() => GatepassController());
             return hcCustomTransitionPage(const GatepassScreen());
           }),
+
       GoRoute(
           path: AppRoutes.crateGatePassScreen,
           pageBuilder: (context, state) {
@@ -462,6 +465,16 @@ class AppRouter {
           onBackPressed: () => AppRoutes.defaultLocation,
         ),
       ),
+
+
+      // Hostel Fees Route
+
+        GoRoute(
+          path: AppRoutes.hostelFess,
+          pageBuilder: (context, state) {
+            Get.lazyPut<HostelFeesController>(() => HostelFeesController());
+            return hcCustomTransitionPage(const HostelFeesScreen());
+          }),
     ],
   );
 }
