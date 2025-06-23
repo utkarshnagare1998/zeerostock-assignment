@@ -129,4 +129,9 @@ class AppStrings {
   static const String createText = "Create";
   static const String cancleText = "Cancle";
   static const String editProfileText="Edit Profile ";
+
+  // Hostel Fess
+    static const String hostelFees="Hostel Fees";
+     static const String paymentHistoryText="Payment History";
+     static const String viewFeeComponentsText="View Fee Components";
 }
