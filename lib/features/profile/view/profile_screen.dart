@@ -37,13 +37,30 @@ class ProfileScreen extends StatelessWidget {
       id: ProfileController.profileUserDataWidgetKey,
       builder: (controller) {
         final profileData = controller.profileUserDataResponse;
-        String getRoleNameForClient(
-            String clientId, List<UserMapping> userMappings) {
+        
+        // Helper function to get role name from current client mapping
+        String getRoleNameForClient(String clientId, List<UserMapping> userMappings) {
+          if (userMappings.isEmpty) return 'Unknown';
+          
           final matchedMapping = userMappings.firstWhere(
-            (mapping) => mapping.client!.id == clientId,
-            orElse: () => UserMapping(),
+            (mapping) => mapping.clientId == clientId,
+            orElse: () => userMappings.first, // Fallback to first mapping
           );
           return matchedMapping.role?.name ?? 'Unknown';
+        }
+
+        // Helper function to get current user mapping for specific client
+        UserMapping? getCurrentUserMapping(String clientId, List<UserMapping> userMappings) {
+          if (userMappings.isEmpty) return null;
+          
+          try {
+            return userMappings.firstWhere(
+              (mapping) => mapping.clientId == clientId,
+            );
+          } catch (e) {
+            // If no match found, return first mapping as fallback
+            return userMappings.first;
+          }
         }
 
         return Scaffold(
@@ -80,7 +97,6 @@ class ProfileScreen extends StatelessWidget {
                           } else {
                             LoggerService.log(
                                 "Error: userId is null - profile data not loaded");
-                            // Optionally show a toast or loading indicator
                             ToastServices.error("Error",
                                 "Profile data is loading. Please try again.");
                           }
@@ -142,83 +158,51 @@ class ProfileScreen extends StatelessWidget {
                                       ],
                                     ),
                                   ),
-                                  InformationContainerWidget(
-                                    phonenumbervalue: profileData.phone ?? '--',
-                                    datebirthvalue: DateTimeConversion
-                                            .formatDateStringProfile(
-                                          profileData.dateOfBirth?.toString() ??
-                                              '',
-                                        ) ??
-                                        '--',
-                                    emailvalue: profileData.email ?? '--',
-                                    locationvalue:
-                                        profileData.userMappings?.isNotEmpty ==
-                                                true
-                                            ? profileData.userMappings!
-                                                    .firstWhere(
-                                                      (e) =>
-                                                          e.clientId ==
-                                                          GetStorage().read(
-                                                              LocalStorageKeyStrings
-                                                                  .clientId),
-                                                      orElse: () => profileData
-                                                          .userMappings!.first,
-                                                    )
-                                                    .location
-                                                    ?.name ??
-                                                '--'
+                                  Builder(
+                                    builder: (context) {
+                                      // Get current user mapping for the client
+                                      final currentMapping = getCurrentUserMapping(
+                                          clientId, profileData.userMappings ?? []);
+                                      
+                                      return InformationContainerWidget(
+                                        phonenumbervalue: profileData.phone ?? '--',
+                                        datebirthvalue: DateTimeConversion
+                                                .formatDateStringProfile(
+                                              profileData.dateOfBirth?.toString() ??
+                                                  '',
+                                            ) ??
+                                            '--',
+                                        emailvalue: profileData.email ?? '--',
+                                        
+                                        // Location from current user mapping
+                                        locationvalue: currentMapping?.location?.name ?? '--',
+                                        
+                                        // Department from current user mapping
+                                        deptvalue: currentMapping?.department?.name ?? '--',
+                                        
+                                        // Manager from current user mapping
+                                        managervalue: currentMapping?.managers != null
+                                            ? "${currentMapping!.managers!.firstName ?? ''} ${currentMapping.managers!.lastName ?? ''}".trim()
                                             : '--',
-                                    deptvalue: profileData.officialInformation
-                                                ?.isNotEmpty ==
-                                            true
-                                        ? profileData.officialInformation![0]
-                                                .department?.name ??
-                                            '--'
-                                        : '--',
-                                    managervalue: profileData
-                                                .officialInformation
-                                                ?.isNotEmpty ==
-                                            true
-                                        ? profileData.officialInformation![0]
-                                                .manager?.name ??
-                                            '--'
-                                        : '--',
-                                    joiningDatevalue:
-                                        DateTimeConversion.formatDateString(
-                                            profileData.userMappings != null &&
-                                                    profileData.userMappings!
-                                                        .isNotEmpty
-                                                ? profileData.userMappings![0]
-                                                    .joiningDate
-                                                    .toString()
-                                                    .toString()
-                                                : '--'),
- 
-                                    empIdvalue:
-                                        '--', // If static, no change needed
-                                    statusLabel: profileData.status ?? '--',
-                                    name: profileData.userEmergencyContacts
-                                                ?.isNotEmpty ==
-                                            true
-                                        ? profileData.userEmergencyContacts![0]
-                                                .name ??
-                                            '--'
-                                        : '--',
-                                    relationship: profileData
-                                                .userEmergencyContacts
-                                                ?.isNotEmpty ==
-                                            true
-                                        ? profileData.userEmergencyContacts![0]
-                                                .relationship ??
-                                            '--'
-                                        : '--',
-                                    phoneNo: profileData.userEmergencyContacts
-                                                ?.isNotEmpty ==
-                                            true
-                                        ? profileData.userEmergencyContacts![0]
-                                                .phoneNumber ??
-                                            '--'
-                                        : '--',
+                                        
+                                        joiningDatevalue: DateTimeConversion.formatDateString(
+                                            currentMapping?.joiningDate?.toString() ?? '--'),
+                                        
+                                        empIdvalue: currentMapping?.employeeId?.toString() ?? '--',
+                                        
+                                        statusLabel: profileData.status ?? '--',
+                                        
+                                        name: profileData.userEmergencyContacts?.isNotEmpty == true
+                                            ? profileData.userEmergencyContacts![0].name ?? '--'
+                                            : '--',
+                                        relationship: profileData.userEmergencyContacts?.isNotEmpty == true
+                                            ? profileData.userEmergencyContacts![0].relationship ?? '--'
+                                            : '--',
+                                        phoneNo: profileData.userEmergencyContacts?.isNotEmpty == true
+                                            ? profileData.userEmergencyContacts![0].phoneNumber ?? '--'
+                                            : '--',
+                                      );
+                                    }
                                   ),
                                   10.height,
                                 ],
