@@ -109,13 +109,13 @@ class GatepassScreen extends StatelessWidget with BackNavigationHandler {
                                       reason: gatepass.reason,
                                       startDate: gatepass.startDate.toString(),
                                       returnDate: gatepass.returnDate.toString(),
-                                      returnedDate: gatepass.returnedDate.toString(),
-                                      status: gatepass.status,
+                                      returnedDate:gatepass.returnedDate.toString(),
+                                      status: gatepass.status?.name.toString(),
                                       fineAmount: gatepass.fineAmount,
-                                      firstName: gatepass.gatepassUser?.firstName,
-                                      lastName: gatepass.gatepassUser?.lastName,
+                                      firstName: gatepass.gatepassUser?.firstName.toString() ??'',
+                                      lastName: gatepass.gatepassUser?.lastName.toString(),
                                       createdAt: gatepass.createdAt.toString(),
-                                      paidStatus: gatepass.paidStatus,
+                                      paidStatus: gatepass.paidStatus.toString(),
                                     );
                                   },
                                 );
@@ -153,18 +153,19 @@ class GatepassScreen extends StatelessWidget with BackNavigationHandler {
                         builder: (_) {
                           // Check if user has permission to create gatepass
                           // Using GR (Gatepass Requests) permission code with create action
-                          final bool canCreateGatepass = bottomNavController.hasPermissionAction('GR', 'create');
-                          
+                          final bool canCreateGatepass = bottomNavController
+                              .hasPermissionAction('AT', 'Clock In');
                           return PrimaryElevatedButton(
                             label: "Create Gatepass",
-                            onPressed: canCreateGatepass 
+                            onPressed: canCreateGatepass
                                 ? () => {
-                                    LocalStorageKeyStrings.appNavKey.currentContext
-                                        ?.push(AppRoutes.crateGatePassScreen)
-                                  }
+                                      LocalStorageKeyStrings
+                                          .appNavKey.currentContext
+                                          ?.push(AppRoutes.crateGatePassScreen)
+                                    }
                                 : null, // Disabled if no permission
-                            buttonColor: canCreateGatepass 
-                                ? AppColors.backgroundColor 
+                            buttonColor: canCreateGatepass
+                                ? AppColors.backgroundColor
                                 : AppColors.textGreyColor.withOpacity(0.5),
                             borderRadius: 10,
                           );

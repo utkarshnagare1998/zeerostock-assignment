@@ -15,13 +15,13 @@ import '../../../utils/widgets/data_not_found/data_not_found_button_widget.dart'
 import '../../../utils/widgets/footer_widget.dart';
 import '../../../utils/widgets/title_dropdown_widget/title_dropdown_widget.dart';
 import '../../../utils/widgets/user_header_widget.dart';
+import '../../bottom_nav_bar/bottom_nav_bar_controller.dart';
 import '../../bottom_nav_bar/bottom_navigation_handler.dart';
 import '../../leave/widget/table_calender_range_widget.dart';
 import '../controller/trip_controller.dart';
 import '../model/route_response_model.dart';
 import '../widget/start_trip_dailoag_box_widget.dart';
 import '../widgets/trip_history_card.dart';
-import 'show_custom_dailog_box_widget.dart';
 
 class RecentTripScreen extends StatelessWidget with BackNavigationHandler {
   const RecentTripScreen({super.key});
@@ -44,6 +44,8 @@ class _RecentTripScreenStateState extends State<RecentTripScreenState>
   final TripController tripController = Get.find<TripController>();
   final GlobalKey<ScaffoldState> scaffoldKey = GlobalKey<ScaffoldState>();
   final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
+  final BottomNavBarController bottomNavController =
+      Get.find<BottomNavBarController>();
 
   String? selectedRoute;
   RouteData? selectedRouteData;
@@ -104,15 +106,30 @@ class _RecentTripScreenStateState extends State<RecentTripScreenState>
                                     children: [
                                       _buildTitleWithTrailing(
                                         title: "MY TRIPS",
-                                        trailingWidget: PrimaryElevatedButton(
-                                          padding: const EdgeInsets.symmetric(
-                                              horizontal: 25, vertical: 5),
-                                          label: "Start",
-                                          textColor: AppColors.white,
-                                          buttonColor:
-                                              AppColors.white.withOpacity(0.09),
-                                          onPressed: _onStartTripPressed,
-                                        ),
+                                        trailingWidget: bottomNavController
+                                                .hasPermissionAction(
+                                                    'AT', 'Clock In')
+                                            ? PrimaryElevatedButton(
+                                                padding:
+                                                    const EdgeInsets.symmetric(
+                                                        horizontal: 25,
+                                                        vertical: 5),
+                                                label: "Start",
+                                                textColor: AppColors.white,
+                                                buttonColor: AppColors.white
+                                                    .withOpacity(0.09),
+                                                onPressed: _onStartTripPressed,
+                                              )
+                                            : const PrimaryElevatedButton(
+                                                padding: EdgeInsets.symmetric(
+                                                    horizontal: 25,
+                                                    vertical: 5),
+                                                label: "Start",
+                                                textColor: AppColors.white,
+                                                buttonColor:
+                                                    AppColors.textGreyColor,
+                                                onPressed: null,
+                                              ),
                                       ),
                                       const Divider(),
                                       10.height,
@@ -474,24 +491,24 @@ class _RecentTripScreenStateState extends State<RecentTripScreenState>
 
   // Call start trip API with selected route data
   void _callStartTripAPI(String selectedPath) {
-            DateTime now = DateTime.now();
+    DateTime now = DateTime.now();
 
-        // Format date as yyyy-MM-dd
-        String formattedDate = DateFormat('yyyy-MM-dd').format(now);
+    // Format date as yyyy-MM-dd
+    String formattedDate = DateFormat('yyyy-MM-dd').format(now);
 
-        // Format time as HH:mm:ss
-        String formattedTime = DateFormat('HH:mm:ss').format(now);
+    // Format time as HH:mm:ss
+    String formattedTime = DateFormat('HH:mm:ss').format(now);
 
-        Map<String, dynamic> data = {
-          "start_date": formattedDate,
-          "start_time": formattedTime,
-          "type": selectedPath,
-          "route_id": selectedRouteData!.route!.id!,
-          "driver_id": selectedRouteData!.driverId!,
-          "vehicle_id": selectedRouteData!.vehicleId!,
-          "caretaker_id": selectedRouteData!.caretakerId!,
-        };
-        tripController.startTrip(data: data);
+    Map<String, dynamic> data = {
+      "start_date": formattedDate,
+      "start_time": formattedTime,
+      "type": selectedPath,
+      "route_id": selectedRouteData!.route!.id!,
+      "driver_id": selectedRouteData!.driverId!,
+      "vehicle_id": selectedRouteData!.vehicleId!,
+      "caretaker_id": selectedRouteData!.caretakerId!,
+    };
+    tripController.startTrip(data: data);
 
     // Use CustomDialogTypes instead of CustomConfirmationDialog
     // CustomDialogTypes.showTripStartDialog(
