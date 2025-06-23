@@ -4,7 +4,6 @@ import 'package:office_book_app/utils/extension/sized_box_extension.dart';
 import '../../../../utils/constants/app_colors.dart';
 import '../../../../utils/themes/app_text_style.dart';
 
-
 class GatepassRequestContainerWidget extends StatelessWidget {
   final String firstname;
   final String lastname;
@@ -88,8 +87,8 @@ class GatepassRequestContainerWidget extends StatelessWidget {
           ),
           12.height,
           
-          // Reason
-          _buildInfoRow('Reason:', reason),
+          // Reason with expandable functionality
+          _buildExpandableReasonRow(context),
           8.height,
           
           // Dates
@@ -162,6 +161,240 @@ class GatepassRequestContainerWidget extends StatelessWidget {
           ],
         ],
       ),
+    );
+  }
+
+  Widget _buildExpandableReasonRow(BuildContext context) {
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        SizedBox(
+          width: 100,
+          child: Text(
+            'Reason:',
+            style: AppTextStyle.mediumNormalText.copyWith(
+              fontSize: 14,
+              color: AppColors.greyTextColor,
+              fontWeight: FontWeight.w500,
+            ),
+          ),
+        ),
+        Expanded(
+          child: GestureDetector(
+            onTap: () => _showReasonDialog(context),
+            child: Text(
+              reason,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: AppTextStyle.mediumNormalText.copyWith(
+                fontSize: 14,
+                color: AppColors.white,
+                fontWeight: FontWeight.w400,
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  void _showReasonDialog(BuildContext context) {
+    showDialog(
+      context: context,
+      builder: (BuildContext context) {
+        return Dialog(
+          backgroundColor: AppColors.bottomBarBackColor,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+          ),
+          child: Container(
+            constraints: BoxConstraints(
+              maxWidth: MediaQuery.of(context).size.width * 0.9,
+              maxHeight: MediaQuery.of(context).size.height * 0.7,
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                // Dialog Header
+                Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.all(20),
+                  decoration: BoxDecoration(
+                    color: AppColors.parentBgColor.withOpacity(0.1),
+                    borderRadius: const BorderRadius.only(
+                      topLeft: Radius.circular(16),
+                      topRight: Radius.circular(16),
+                    ),
+                  ),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'Gatepass Reason',
+                              style: AppTextStyle.mediumHeader.copyWith(
+                                fontSize: 18,
+                                color: AppColors.white,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                            4.height,
+                            Text(
+                              '$firstname $lastname',
+                              style: AppTextStyle.mediumNormalText.copyWith(
+                                fontSize: 14,
+                                color: AppColors.lightGrey,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      IconButton(
+                        onPressed: () => Navigator.of(context).pop(),
+                        icon: Icon(
+                          Icons.close,
+                          color: AppColors.white,
+                          size: 24,
+                        ),
+                        padding: EdgeInsets.zero,
+                        constraints: const BoxConstraints(),
+                      ),
+                    ],
+                  ),
+                ),
+                
+                // Dialog Content
+                Flexible(
+                  child: SingleChildScrollView(
+                    padding: const EdgeInsets.all(20),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Container(
+                          width: double.infinity,
+                          padding: const EdgeInsets.all(16),
+                          decoration: BoxDecoration(
+                            color: AppColors.backgroundColor.withOpacity(0.3),
+                            borderRadius: BorderRadius.circular(12),
+                            border: Border.all(
+                              color: AppColors.parentBgColor.withOpacity(0.3),
+                              width: 1,
+                            ),
+                          ),
+                          child: Text(
+                            reason,
+                            style: AppTextStyle.mediumNormalText.copyWith(
+                              fontSize: 16,
+                              color: AppColors.white,
+                              fontWeight: FontWeight.w400,
+                              height: 1.5,
+                            ),
+                          ),
+                        ),
+                        16.height,
+                        
+                        // Additional info section
+                        Container(
+                          width: double.infinity,
+                          padding: const EdgeInsets.all(16),
+                          decoration: BoxDecoration(
+                            color: AppColors.parentBgColor.withOpacity(0.1),
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                'Request Details',
+                                style: AppTextStyle.mediumHeader.copyWith(
+                                  fontSize: 16,
+                                  color: AppColors.white,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                              12.height,
+                              _buildDialogInfoRow('Start Date:', startDate),
+                              8.height,
+                              _buildDialogInfoRow('Return Date:', returnDate),
+                              8.height,
+                              _buildDialogInfoRow('Status:', status),
+                              if (returnedDate != null) ...[
+                                8.height,
+                                _buildDialogInfoRow('Returned Date:', returnedDate!),
+                              ],
+                              if (fineAmount > 0) ...[
+                                8.height,
+                                _buildDialogInfoRow('Fine Amount:', '₹$fineAmount'),
+                              ],
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+                
+                // Dialog Footer
+                Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.all(20),
+                  child: ElevatedButton(
+                    onPressed: () => Navigator.of(context).pop(),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: AppColors.parentBgColor,
+                      foregroundColor: Colors.white,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                      padding: const EdgeInsets.symmetric(vertical: 14),
+                    ),
+                    child: Text(
+                      'Close',
+                      style: AppTextStyle.mediumNormalText.copyWith(
+                        color: Colors.white,
+                        fontWeight: FontWeight.w600,
+                        fontSize: 16,
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _buildDialogInfoRow(String label, String value) {
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        SizedBox(
+          width: 100,
+          child: Text(
+            label,
+            style: AppTextStyle.mediumNormalText.copyWith(
+              fontSize: 14,
+              color: AppColors.greyTextColor,
+              fontWeight: FontWeight.w500,
+            ),
+          ),
+        ),
+        Expanded(
+          child: Text(
+            value,
+            style: AppTextStyle.mediumNormalText.copyWith(
+              fontSize: 14,
+              color: AppColors.white,
+              fontWeight: FontWeight.w400,
+            ),
+          ),
+        ),
+      ],
     );
   }
 

@@ -55,55 +55,7 @@ Future<ProfileUserModel?> getProfileUserData({String? clientId}) async {
       LoggerService.log("No valid name found in response");
     }
 
-    // Handle official information - FIXED MANAGER HANDLING
-    if (response.containsKey('official_information') &&
-        response['official_information'] is List &&
-        response['official_information'].isNotEmpty) {
-      var officialInfo = response['official_information'][0];
-      
-      // Store role name from official_information if available
-      if (officialInfo.containsKey('role') &&
-          officialInfo['role'] != null &&
-          officialInfo['role'] is Map &&
-          officialInfo['role'].containsKey('name')) {
-        String roleName = officialInfo['role']['name'].toString();
-        LoggerService.log("Found role name in official_information: $roleName");
-        GetStorage().write(LocalStorageKeyStrings.roleName, roleName);
-        LoggerService.log("Stored role name from official_information in local storage");
-      } else {
-        LoggerService.log("No role name found in official_information");
-      }
-      
-      // Handle manager from official_information - CORRECTED
-      if (officialInfo.containsKey('manager') &&
-          officialInfo['manager'] != null &&
-          officialInfo['manager'] is Map) {
-        
-        var managerInfo = officialInfo['manager'];
-        
-        // Store manager ID
-        if (managerInfo.containsKey('id') && managerInfo['id'] != null) {
-          String managerId = managerInfo['id'].toString();
-          LoggerService.log("Found manager_id: $managerId");
-          GetStorage().write(LocalStorageKeyStrings.searchManagerId, managerId);
-        }
-        
-        // Store manager name
-        if (managerInfo.containsKey('name') && managerInfo['name'] != null) {
-          String managerName = managerInfo['name'].toString();
-          LoggerService.log("Found manager name: $managerName");
-          GetStorage().write(LocalStorageKeyStrings.searchManagerName, managerName);
-        }
-        
-        LoggerService.log("Stored manager information from official_information");
-      } else {
-        LoggerService.log("No manager found in official_information");
-      }
-    } else {
-      LoggerService.log("No official_information found or it's empty");
-    }
-
-    // Handle user_mappings
+    // Handle user_mappings - NEW APPROACH: Store data for current client only
     if (response.containsKey('user_mappings') &&
         response['user_mappings'] is List &&
         response['user_mappings'].isNotEmpty) {
@@ -112,145 +64,95 @@ Future<ProfileUserModel?> getProfileUserData({String? clientId}) async {
       String storedClientId = GetStorage().read(LocalStorageKeyStrings.clientId).toString();
       LoggerService.log("Current stored client ID: $storedClientId");
       
-      // Find the matching user mapping
-      bool foundMatchingMapping = false;
+      // Find the matching user mapping for current client
+      Map<String, dynamic>? currentMapping;
+      
       for (var mapping in response['user_mappings']) {
         if (mapping.containsKey('client_id') && 
             mapping['client_id'] != null &&
             mapping['client_id'].toString() == storedClientId) {
-          
+          currentMapping = mapping;
           LoggerService.log("Found matching user mapping for client ID: $storedClientId");
-          foundMatchingMapping = true;
-          
-          // Store client ID
-          GetStorage().write(LocalStorageKeyStrings.clientId, mapping['client_id'].toString());
-          LoggerService.log("Stored client_id: ${mapping['client_id']}");
-          
-          // Store role ID if available
-          if (mapping.containsKey('role_id') && mapping['role_id'] != null) {
-            String roleId = mapping['role_id'].toString();
-            GetStorage().write(LocalStorageKeyStrings.roleId, roleId);
-            LoggerService.log("Stored role_id: $roleId");
-            
-            // Store role name if role object is available
-            if (mapping.containsKey('role') && 
-                mapping['role'] != null && 
-                mapping['role'] is Map &&
-                mapping['role'].containsKey('name')) {
-              String roleName = mapping['role']['name'].toString();
-              GetStorage().write(LocalStorageKeyStrings.roleName, roleName);
-              LoggerService.log("Stored role name from user_mappings: $roleName");
-            }
-          }
-          
-          // Store shift ID if available - FIXED
-          if (mapping.containsKey('shift_id') && 
-              mapping['shift_id'] != null && 
-              mapping['shift_id'].toString().isNotEmpty) {
-            String shiftId = mapping['shift_id'].toString();
-            GetStorage().write(LocalStorageKeyStrings.shiftId, shiftId);
-            LoggerService.log("Successfully stored shift ID from user_mappings: $shiftId");
-            
-            // Store shift name if shift object is available
-            if (mapping.containsKey('shift') && 
-                mapping['shift'] != null && 
-                mapping['shift'] is Map &&
-                mapping['shift'].containsKey('shift_type')) {
-              String shiftType = mapping['shift']['shift_type'].toString();
-              GetStorage().write(LocalStorageKeyStrings.shiftName, shiftType);
-              LoggerService.log("Successfully stored shift type: $shiftType");
-            }
-          } else {
-            LoggerService.log("No shift ID found in the matching user mapping");
-          }
-          break; // Exit loop after finding the matching mapping
+          break;
         }
       }
       
-      if (!foundMatchingMapping) {
-        LoggerService.log("No matching user mapping found for client ID: $storedClientId");
+      // If no matching mapping found, use first mapping as fallback
+      if (currentMapping == null && response['user_mappings'].isNotEmpty) {
+        currentMapping = response['user_mappings'][0];
+        LoggerService.log("No matching mapping found, using first mapping as fallback");
         
-        // If no matching mapping found, store data from the first mapping as fallback
-        var userMapping = response['user_mappings'][0];
-        
-        if (userMapping.containsKey('client_id') && userMapping['client_id'] != null) {
-          String clientId = userMapping['client_id'].toString();
-          GetStorage().write(LocalStorageKeyStrings.clientId, clientId);
-          LoggerService.log("Stored client_id from first mapping: $clientId");
+        // Update stored client ID to match the mapping
+        if (currentMapping!.containsKey('client_id') && currentMapping['client_id'] != null) {
+          GetStorage().write(LocalStorageKeyStrings.clientId, currentMapping['client_id'].toString());
+          LoggerService.log("Updated stored client ID to: ${currentMapping['client_id']}");
         }
-        
-        if (userMapping.containsKey('role_id') && userMapping['role_id'] != null) {
-          String roleId = userMapping['role_id'].toString();
+      }
+      
+      if (currentMapping != null) {
+        // Store role information
+        if (currentMapping.containsKey('role_id') && currentMapping['role_id'] != null) {
+          String roleId = currentMapping['role_id'].toString();
           GetStorage().write(LocalStorageKeyStrings.roleId, roleId);
-          LoggerService.log("Stored role_id from first mapping: $roleId");
+          LoggerService.log("Stored role_id: $roleId");
           
           // Store role name if role object is available
-          if (userMapping.containsKey('role') && 
-              userMapping['role'] != null && 
-              userMapping['role'] is Map &&
-              userMapping['role'].containsKey('name')) {
-            String roleName = userMapping['role']['name'].toString();
+          if (currentMapping.containsKey('role') && 
+              currentMapping['role'] != null && 
+              currentMapping['role'] is Map &&
+              currentMapping['role'].containsKey('name')) {
+            String roleName = currentMapping['role']['name'].toString();
             GetStorage().write(LocalStorageKeyStrings.roleName, roleName);
-            LoggerService.log("Stored role name from first mapping: $roleName");
+            LoggerService.log("Stored role name: $roleName");
           }
         }
         
-        // Store shift ID and type from first mapping - FIXED
-        if (userMapping.containsKey('shift_id') && 
-            userMapping['shift_id'] != null && 
-            userMapping['shift_id'].toString().isNotEmpty) {
-          String shiftId = userMapping['shift_id'].toString();
+        // Store shift information
+        if (currentMapping.containsKey('shift_id') && 
+            currentMapping['shift_id'] != null && 
+            currentMapping['shift_id'].toString().isNotEmpty) {
+          String shiftId = currentMapping['shift_id'].toString();
           GetStorage().write(LocalStorageKeyStrings.shiftId, shiftId);
-          LoggerService.log("Stored shift_id from first mapping: $shiftId");
+          LoggerService.log("Stored shift ID: $shiftId");
           
           // Store shift name if shift object is available
-          if (userMapping.containsKey('shift') && 
-              userMapping['shift'] != null && 
-              userMapping['shift'] is Map &&
-              userMapping['shift'].containsKey('shift_type')) {
-            String shiftType = userMapping['shift']['shift_type'].toString();
+          if (currentMapping.containsKey('shift') && 
+              currentMapping['shift'] != null && 
+              currentMapping['shift'] is Map &&
+              currentMapping['shift'].containsKey('shift_type')) {
+            String shiftType = currentMapping['shift']['shift_type'].toString();
             GetStorage().write(LocalStorageKeyStrings.shiftName, shiftType);
-            LoggerService.log("Stored shift type from first mapping: $shiftType");
+            LoggerService.log("Stored shift type: $shiftType");
+          }
+        }
+        
+        // Store manager information
+        if (currentMapping.containsKey('managers') &&
+            currentMapping['managers'] != null &&
+            currentMapping['managers'] is Map) {
+          
+          var managerInfo = currentMapping['managers'];
+          
+          // Store manager ID
+          if (managerInfo.containsKey('id') && managerInfo['id'] != null) {
+            String managerId = managerInfo['id'].toString();
+            GetStorage().write(LocalStorageKeyStrings.searchManagerId, managerId);
+            LoggerService.log("Stored manager_id: $managerId");
+          }
+          
+          // Store manager name
+          String managerFirstName = managerInfo['first_name']?.toString() ?? '';
+          String managerLastName = managerInfo['last_name']?.toString() ?? '';
+          String managerFullName = "$managerFirstName $managerLastName".trim();
+          
+          if (managerFullName.isNotEmpty) {
+            GetStorage().write(LocalStorageKeyStrings.searchManagerName, managerFullName);
+            LoggerService.log("Stored manager name: $managerFullName");
           }
         }
       }
     } else {
       LoggerService.log("No user_mappings found or it's empty");
-    }
-
-    // ADDITIONAL: Handle user_official_information for manager data as fallback
-    if (response.containsKey('user_official_information') &&
-        response['user_official_information'] is List &&
-        response['user_official_information'].isNotEmpty) {
-      
-      var userOfficialInfo = response['user_official_information'][0];
-      
-      // Check if manager info is available in user_official_information
-      if (userOfficialInfo.containsKey('managers') &&
-          userOfficialInfo['managers'] != null &&
-          userOfficialInfo['managers'] is Map) {
-        
-        var managerInfo = userOfficialInfo['managers'];
-        
-        // Store manager ID if not already stored
-        if (managerInfo.containsKey('id') && managerInfo['id'] != null) {
-          String managerId = managerInfo['id'].toString();
-          String managerFirstName = managerInfo['first_name']?.toString() ?? '';
-          String managerLastName = managerInfo['last_name']?.toString() ?? '';
-          String managerFullName = "$managerFirstName $managerLastName".trim();
-          
-          // Only store if not already stored from official_information
-          if (GetStorage().read(LocalStorageKeyStrings.searchManagerId) == null) {
-            GetStorage().write(LocalStorageKeyStrings.searchManagerId, managerId);
-            LoggerService.log("Stored manager_id from user_official_information: $managerId");
-          }
-          
-          if (GetStorage().read(LocalStorageKeyStrings.searchManagerName) == null && managerFullName.isNotEmpty) {
-            GetStorage().write(LocalStorageKeyStrings.searchManagerName, managerFullName);
-            LoggerService.log("Stored manager name from user_official_information: $managerFullName");
-          }
-        }
-      }
     }
 
     return ProfileUserModel.fromJson(response);
