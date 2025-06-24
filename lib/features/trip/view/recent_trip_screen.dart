@@ -200,6 +200,7 @@ class _RecentTripScreenStateState extends State<RecentTripScreenState>
                           _buildSelectedRouteInfo(),
                         10.height,
 
+
                         _buildTitleWithTrailing(
                           title: "RECENT TRIPS",
                           trailingWidget: GestureDetector(
