@@ -13,17 +13,40 @@ import '../controller/leave_controller.dart';
 import 'custom_datepicked_filed_widget.dart';
 import 'custom_dropdown_widget.dart';
 
-class ApplyLeaveWidget extends StatelessWidget {
+class ApplyLeaveWidget extends StatefulWidget {
   const ApplyLeaveWidget({super.key});
 
   @override
+  State<ApplyLeaveWidget> createState() => _ApplyLeaveWidgetState();
+}
+
+class _ApplyLeaveWidgetState extends State<ApplyLeaveWidget> {
+  final LeaveController controller = Get.find<LeaveController>();
+
+  @override
+  void initState() {
+    super.initState();
+
+    if (controller.leaveDataResponseCount == null ||
+        controller.leaveDataResponseCount!.leaveStatistics == null ||
+        controller.leaveDataResponseCount!.leaveStatistics!.isEmpty) {
+      controller.getAllLeaveCount();
+    }
+  }
+
+  @override
+  void dispose() {
+    controller.clearFormData();
+    controller.update(['reason']);
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
-    final LeaveController controller = Get.find<LeaveController>();
-    
     // Get manager name based on permission
     String? managerName = controller.getManagerName;
     String displayText = managerName ?? "Manager not Assigned..";
-    
+
     return Scaffold(
       resizeToAvoidBottomInset: false,
       backgroundColor: AppColors.backgroundColor,
@@ -56,12 +79,25 @@ class ApplyLeaveWidget extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         20.height,
-                        CustomDropdown(
-                          id: 'leaveType',
-                          hint: 'Leave Type',
-                          items: controller.leaveTypeNames,
-                          onChanged: controller.selectLeaveType,
-                          controller: controller,
+                        GetBuilder<LeaveController>(
+                          id: LeaveController.leaveCountWidgetKey,
+                          builder: (controller) {
+                            if (controller.isLoaddingCount) {
+                              return const Center(
+                                child: CircularProgressIndicator(
+                                  color: AppColors.parentBgColor,
+                                ),
+                              );
+                            }
+
+                            return CustomDropdown(
+                              id: 'leaveType',
+                              hint: 'Leave Type',
+                              items: controller.leaveTypeNames,
+                              onChanged: controller.selectLeaveType,
+                              controller: controller,
+                            );
+                          },
                         ),
                         20.height,
                         GetBuilder<LeaveController>(
@@ -89,44 +125,46 @@ class ApplyLeaveWidget extends StatelessWidget {
                         ),
                         10.height,
                         Text(
-                          controller.hasSelfLeaveApproverPermission 
-                              ? "Self Approval" 
-                              : "Manager Name",
-                          style: AppTextStyle.mediumNormalText.copyWith(
-                              color: AppColors.textGreyColor,
-                              fontSize: 15,
-                              fontWeight: FontWeight.bold)
-                        ),
+                            controller.hasSelfLeaveApproverPermission
+                                ? "Self Approval"
+                                : "Manager Name",
+                            style: AppTextStyle.mediumNormalText.copyWith(
+                                color: AppColors.textGreyColor,
+                                fontSize: 15,
+                                fontWeight: FontWeight.bold)),
                         5.height,
                         TextField(
                           controller: TextEditingController(text: displayText),
                           readOnly: true,
                           style: TextStyle(
-                              color: controller.hasSelfLeaveApproverPermission 
-                                  ? AppColors.parentBgColor 
+                              color: controller.hasSelfLeaveApproverPermission
+                                  ? AppColors.parentBgColor
                                   : AppColors.disabledBackgroundColor),
                           decoration: InputDecoration(
                             border: InputBorder.none,
                             enabledBorder: OutlineInputBorder(
                               borderSide: BorderSide(
-                                  color: controller.hasSelfLeaveApproverPermission 
-                                      ? AppColors.parentBgColor 
-                                      : AppColors.bottomBarBackColor,
+                                  color:
+                                      controller.hasSelfLeaveApproverPermission
+                                          ? AppColors.parentBgColor
+                                          : AppColors.bottomBarBackColor,
                                   width: 2),
                             ),
                             focusedBorder: OutlineInputBorder(
                               borderSide: BorderSide(
-                                  color: controller.hasSelfLeaveApproverPermission 
-                                      ? AppColors.parentBgColor 
-                                      : AppColors.bottomBarBackColor,
+                                  color:
+                                      controller.hasSelfLeaveApproverPermission
+                                          ? AppColors.parentBgColor
+                                          : AppColors.bottomBarBackColor,
                                   width: 2),
                             ),
                             contentPadding: const EdgeInsets.symmetric(
                                 horizontal: 12, vertical: 8),
-                            suffixIcon: controller.hasSelfLeaveApproverPermission 
-                                ? const Icon(Icons.verified_user, 
-                                       color: AppColors.parentBgColor)
-                                : null,
+                            suffixIcon:
+                                controller.hasSelfLeaveApproverPermission
+                                    ? const Icon(Icons.verified_user,
+                                        color: AppColors.parentBgColor)
+                                    : null,
                           ),
                         ),
                         if (controller.hasSelfLeaveApproverPermission)
@@ -135,26 +173,20 @@ class ApplyLeaveWidget extends StatelessWidget {
                             child: Text(
                               "You have self-approval permission",
                               style: AppTextStyle.smallNormalText.copyWith(
-                                  color: AppColors.parentBgColor,
-                                  fontSize: 12),
+                                  color: AppColors.parentBgColor, fontSize: 12),
                             ),
                           ),
                         70.height,
-                         Row(
+                        Row(
                           mainAxisAlignment: MainAxisAlignment.end,
                           children: [
                             GetBuilder<LeaveController>(
                               id: LeaveController.leaveRequestWidgetKey,
                               builder: (controller) => PrimaryElevatedButton(
-                                borderColor:
-                                     AppColors.parentBgColor,
-                                    
+                                borderColor: AppColors.parentBgColor,
                                 label: "Apply",
-                                onPressed:
-                                  controller.submitApplication,
-                                buttonColor:
-                                     AppColors.parentBgColor,
-                                   
+                                onPressed: controller.submitApplication,
+                                buttonColor: AppColors.parentBgColor,
                                 showIcon: true,
                                 iconPath: AppImages.coreArrowRight,
                               ),

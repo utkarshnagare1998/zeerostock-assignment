@@ -52,18 +52,18 @@ class BottomNavBarController extends GetxController {
       route: AppRoutes.leave,
       permissionCode: 'AT',
     ),
-    NavigationItem(
-      moduleName: 'Task Management',
-      iconIndex: 2,
-      route: AppRoutes.taskScreen,
-      permissionCode: 'MT',
-    ),
-    NavigationItem(
-      moduleName: 'VISITOR',
-      iconIndex: 3,
-      route: AppRoutes.visitorScreen,
-      permissionCode: null,
-    ),
+    // NavigationItem(
+    //   moduleName: 'Task Management',
+    //   iconIndex: 2,
+    //   route: AppRoutes.taskScreen,
+    //   permissionCode: 'MT',
+    // ),
+    // NavigationItem(
+    //   moduleName: 'VISITOR',
+    //   iconIndex: 3,
+    //   route: AppRoutes.visitorScreen,
+    //   permissionCode: null,
+    // ),
     NavigationItem(
       moduleName: 'Certificates',
       iconIndex: 4,
