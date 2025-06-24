@@ -7,6 +7,7 @@ import '../../../utils/constants/app_colors.dart';
 import '../../../utils/constants/app_images.dart';
 import '../../../utils/date_conversion.dart';
 import '../../../utils/logger_service.dart';
+import '../../../utils/pagination/pagination_widget.dart';
 import '../../../utils/themes/app_text_style.dart';
 import '../../../utils/widgets/backgourn_image_widget.dart';
 import '../../../utils/widgets/buttons/primary_elevated_button.dart';
@@ -90,6 +91,7 @@ class _RecentTripScreenStateState extends State<RecentTripScreenState>
                           color: AppColors.parentBgColor,
                           onRefresh: () async {
                             await tripController.getAllAvalaibleRoute();
+                            await tripController.refreshRecentTrips();
                           },
                           child: ListView(
                             padding: EdgeInsets.zero,
@@ -214,11 +216,6 @@ class _RecentTripScreenStateState extends State<RecentTripScreenState>
                                             textStyle: AppTextStyle.mediumHeader
                                                 .copyWith(
                                                     color: AppColors.white),
-                                            // Uncomment and set these properties for white dropdown
-                                            // backgroundColor: Colors.transparent,
-                                            // borderColor: AppColors.white.withOpacity(0.3),
-                                            // dropdownBackgroundColor: AppColors.white, // White dropdown background
-                                            // itemTextColor: AppColors.black, // Black text on white background for readability
                                             onChanged: (String? value) {
                                               setState(() {
                                                 selectedRoute = value;
@@ -289,57 +286,43 @@ class _RecentTripScreenStateState extends State<RecentTripScreenState>
                                       ),
                                       const Divider(),
                                       10.height,
+
+                                      // Recent Trips with Pagination
                                       GetBuilder<TripController>(
                                         id: tripController.recentTripWidgetKey,
                                         builder: (controller) {
                                           if (controller.isLoading) {
                                             return const Center(
-                                                child:
-                                                    CircularProgressIndicator(
-                                              color: AppColors.parentBgColor,
-                                            ));
-                                          }
-                                          if (controller.recentTripResponseModel
-                                                      ?.data ==
-                                                  null ||
-                                              controller
-                                                  .recentTripResponseModel!
-                                                  .data!
-                                                  .isEmpty) {
-                                            return const DataNotFoundButtonWidget(
-                                              title: "No Trips found",
-                                              buttonActive: false,
+                                              child: CircularProgressIndicator(
+                                                color: AppColors.parentBgColor,
+                                              ),
                                             );
                                           }
 
-                                          return ListView.builder(
-                                            padding: EdgeInsets.zero,
+                                          final recentTrips = controller.allRecentTrips;
+                                          final totalRecords = controller.totalRecords;
+
+                                          return PaginationWidget(
+                                            totalRecords: totalRecords,
+                                            itemCount: recentTrips.length,
+                                            pageSize: controller.pageSize,
+                                            fetchData: controller.fetchRecentTripsPaginated,
+                                            shimmer: const CircularProgressIndicator(color: AppColors.parentBgColor,),
+                                            noResultFound: const DataNotFoundButtonWidget(
+                                              title: "No Trips found",
+                                              buttonActive: false,
+                                            ),
                                             shrinkWrap: true,
-                                            physics:
-                                                const NeverScrollableScrollPhysics(),
-                                            itemCount: controller
-                                                .recentTripResponseModel!
-                                                .data!
-                                                .length,
                                             itemBuilder: (context, index) {
-                                              final trip = controller
-                                                  .recentTripResponseModel!
-                                                  .data![index];
+                                              final trip = recentTrips[index];
                                               return Padding(
-                                                padding: const EdgeInsets.only(
-                                                    bottom: 12.0),
+                                                padding: const EdgeInsets.only(bottom: 12.0),
                                                 child: TripHistoryCard(
-                                                  route:
-                                                      "${trip.route?.routeNumber ?? 'N/A'} - ${trip.route?.boardingPoint ?? 'N/A'} - ${trip.route?.droppingPoint ?? 'N/A'}",
-                                                  dateOfTrip: trip.startDate
-                                                          .toString() ??
-                                                      "N/A",
-                                                  endTime:
-                                                      trip.endTime ?? "N/A",
-                                                  startTime:
-                                                      trip.startTime ?? "N/A",
-                                                  onBoardedCount:
-                                                      "${trip.participantsCount ?? 0}",
+                                                  route: "${trip.route?.routeNumber ?? 'N/A'} - ${trip.route?.boardingPoint ?? 'N/A'} - ${trip.route?.droppingPoint ?? 'N/A'}",
+                                                  dateOfTrip: trip.startDate.toString() ?? "N/A",
+                                                  endTime: trip.endTime ?? "N/A",
+                                                  startTime: trip.startTime ?? "N/A",
+                                                  onBoardedCount: "${trip.participantsCount ?? 0}",
                                                 ),
                                               );
                                             },
@@ -509,38 +492,6 @@ class _RecentTripScreenStateState extends State<RecentTripScreenState>
       "caretaker_id": selectedRouteData!.caretakerId!,
     };
     tripController.startTrip(data: data);
-
-    // Use CustomDialogTypes instead of CustomConfirmationDialog
-    // CustomDialogTypes.showTripStartDialog(
-    //   onConfirm: () {
-    //     print("Trip started!");
-    //     DateTime now = DateTime.now();
-
-    //     // Format date as yyyy-MM-dd
-    //     String formattedDate = DateFormat('yyyy-MM-dd').format(now);
-
-    //     // Format time as HH:mm:ss
-    //     String formattedTime = DateFormat('HH:mm:ss').format(now);
-
-    //     Map<String, dynamic> data = {
-    //       "start_date": formattedDate,
-    //       "start_time": formattedTime,
-    //       "type": selectedPath,
-    //       "route_id": selectedRouteData!.route!.id!,
-    //       "driver_id": selectedRouteData!.driverId!,
-    //       "vehicle_id": selectedRouteData!.vehicleId!,
-    //       "caretaker_id": selectedRouteData!.caretakerId!,
-    //     };
-
-    //     tripController.startTrip(data: data);
-    //   },
-    //   onCancel: () {
-    //     print("Trip start cancelled");
-    //   },
-    //   tripDetails:
-    //       "Route: ${selectedRouteData?.route?.routeNumber ?? 'N/A'}\nDriver: ${selectedRouteData?.driver?.firstName ?? ''} ${selectedRouteData?.driver?.lastName ?? ''}"
-    //           .trim(),
-    // );
   }
 
   // Build selected route info widget
