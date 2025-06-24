@@ -330,7 +330,7 @@ class DocumentController extends GetxController {
   /// Get requirement status text
   String getRequirementStatusText(DocumentRequirement requirement) {
     if (!isDocumentUploaded(requirement)) return 'Not Uploaded';
-    return (requirement.uploadedDocument?.approvalStatus ?? 'unknown')
+    return (requirement.uploadedDocument?.approvalStatus?.name ?? 'unknown')
         .toUpperCase();
   }
 
