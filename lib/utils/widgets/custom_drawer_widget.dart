@@ -93,10 +93,10 @@ class CustomDrawer extends StatelessWidget {
                           _navigateAndPop(context, AppRoutes.visitorAddScreen);
                         },
                       ),
-                       if (_hasModule(logic, 'My HRMS'))
+                       if (_hasModule(logic, 'Hostel'))
                       DrawerPermissionItem(
-                        permissionCode: 'LM',
-                        requiredActions: const ['Apply Leave'],
+                        permissionCode: 'GRA',
+                        requiredActions: const ['read'],
                         title: "Gatepass Request",
                         onTap: () {
                           _navigateAndPop(context, AppRoutes.gatepassRequestScreen);
