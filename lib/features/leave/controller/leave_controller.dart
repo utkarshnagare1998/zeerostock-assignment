@@ -64,7 +64,7 @@ class LeaveController extends GetxController {
 
   Future<void> refreshData() async {
     getAllLeaveRequest();
-    getAllManagerResponse();
+    // getAllManagerResponse();
     getAllLeaveCount();
 
     super.onInit();
@@ -437,6 +437,8 @@ class LeaveController extends GetxController {
     startDateError = '';
     endDateError = '';
     managerError = '';
+    reasonController.clear();
+
 
     update(['leaveType', 'reason', 'startDate', 'endDate', managerDropdownKey]);
   }

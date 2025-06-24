@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:office_book_app/utils/constants/local_storage_key_strings.dart';
 import 'package:office_book_app/utils/extension/sized_box_extension.dart';
+import 'package:office_book_app/utils/navigation/app_routes.dart';
 import '../../../utils/constants/app_colors.dart';
 import '../../../utils/constants/app_strings.dart';
 import '../../../utils/constants/button_strings.dart';
@@ -10,6 +12,7 @@ import '../../../utils/widgets/buttons/primary_elevated_button.dart';
 import '../../../utils/widgets/text_form_fields/title_text_form_field.dart';
 import '../controller/attendance_regularization_controller.dart';
 import '../controller/calendar_controller.dart';
+import 'package:go_router/go_router.dart';
 
 class AttendanceRegularizationBottomSheet extends StatelessWidget {
   final AttendanceRegularizationController controller =
@@ -89,9 +92,14 @@ class AttendanceRegularizationBottomSheet extends StatelessWidget {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text(AppStrings.applyIeaveInsteadText,
-                      style: AppTextStyle.mediumHeader
-                          .copyWith(color: AppColors.textGreyColor)),
+                  InkWell(
+                    onTap: (){
+                      LocalStorageKeyStrings.appNavKey.currentContext?.push(AppRoutes.leaveApplyScreen);
+                    },
+                    child: Text(AppStrings.applyIeaveInsteadText,
+                        style: AppTextStyle.mediumHeader
+                            .copyWith(color: AppColors.textGreyColor)),
+                  ),
                   GetBuilder<AttendanceRegularizationController>(
                     id: controller.timePickerWidgetKey,
                     builder: (controller) => PrimaryElevatedButton(
