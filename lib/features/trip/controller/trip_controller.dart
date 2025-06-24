@@ -25,30 +25,116 @@ class TripController extends GetxController {
   final String updateMainUiLayoutWidgetKey = 'updateMainUiLayoutWidgetKey';
 
   bool isLoading = true;
+  bool isPaginationLoading = false;
+
+  // Pagination properties for recent trips
+  int currentPage = 1;
+  int pageSize = 10;
+  int totalRecords = 0;
+  bool hasMoreData = true;
 
   RecentTripResponseModel? _recentTripResponseModel;
   RecentTripResponseModel? get recentTripResponseModel =>
       _recentTripResponseModel;
 
+  // List to accumulate all recent trips across pages
+  List<Datum> allRecentTrips = [];
+
+  /// Fetch all recent trips (initial load)
   Future getAllRecentTrip() async {
     try {
       isLoading = true;
+      currentPage = 1;
+      allRecentTrips.clear();
+      hasMoreData = true;
       update([recentTripWidgetKey]);
-      String? clientId =
-          GetStorage().read(LocalStorageKeyStrings.clientId.toString());
-      String? userId =
-          GetStorage().read(LocalStorageKeyStrings.clientId.toString());
 
-      Map<String, dynamic> data = {"status": "completed",};
-      _recentTripResponseModel =
-          await tripRepo.getRecentTrip(data: data, clientId: clientId);
+      await _fetchRecentTrips(page: currentPage, pageSize: pageSize);
+      
       isLoading = false;
-    update([recentTripWidgetKey]);
+      update([recentTripWidgetKey]);
     } catch (e) {
+      isLoading = false;
+      update([recentTripWidgetKey]);
       ToastServices.error(
-          "Error", "Somethings Went's Wrong Please Try After Some time !");
+          "Error", "Something went wrong. Please try after some time!");
+      LoggerService.error("Error in getAllRecentTrip: $e");
+    }
+  }
+
+  /// Fetch recent trips for pagination
+  Future<void> fetchRecentTripsPaginated(int page, int limit) async {
+    if (isPaginationLoading || !hasMoreData) return;
+
+    try {
+      isPaginationLoading = true;
+      await _fetchRecentTrips(page: page, pageSize: limit);
+      isPaginationLoading = false;
+    } catch (e) {
+      isPaginationLoading = false;
+      ToastServices.error('Error', 'Failed to fetch more trips: $e');
+      LoggerService.error("Error in fetchRecentTripsPaginated: $e");
+    }
+  }
+
+  /// Private method to fetch recent trips from API
+  Future<void> _fetchRecentTrips({required int page, required int pageSize}) async {
+    String? clientId = GetStorage().read(LocalStorageKeyStrings.clientId.toString());
+    String? userId = GetStorage().read(LocalStorageKeyStrings.loggedInUserId.toString());
+
+    Map<String, dynamic> queryParams = {
+      "status": "completed",
+      "page": page.toString(),
+      "limit": pageSize.toString(),
+    };
+
+    // Add user_id if available
+    if (userId != null && userId.isNotEmpty) {
+      queryParams["user_id"] = userId;
+    }
+
+    LoggerService.log("📞 Fetching recent trips - Page: $page, Limit: $pageSize");
+
+    final response = await tripRepo.getRecentTrip(
+      data: queryParams,
+      clientId: clientId,
+    );
+
+    if (response != null) {
+      _recentTripResponseModel = response;
+      
+      // Update pagination info
+      totalRecords = response.pagination?.total ?? 0;
+      currentPage = response.pagination?.currentPage ?? page;
+      
+      // Add new items to the list
+      if (response.data != null) {
+        if (page == 1) {
+          // First page - replace all data
+          allRecentTrips = List<Datum>.from(response.data!);
+        } else {
+          // Subsequent pages - append data
+          allRecentTrips.addAll(response.data!);
+        }
+      }
+      
+      // Check if there's more data
+      hasMoreData = allRecentTrips.length < totalRecords;
+      
+      LoggerService.log("✅ Fetched ${response.data?.length ?? 0} trips. Total loaded: ${allRecentTrips.length}/$totalRecords");
+      
+      // Update the response object with all accumulated data
+      // _recentTripResponseModel = _recentTripResponseModel!.copyWith(
+      //   data: allRecentTrips,
+      // );
+      
       update([recentTripWidgetKey]);
     }
+  }
+
+  /// Refresh recent trips (for pull-to-refresh)
+  Future<void> refreshRecentTrips() async {
+    await getAllRecentTrip();
   }
 
   // start trip with background location tracking
@@ -62,13 +148,15 @@ class TripController extends GetxController {
         onTripStart();
         ToastServices.success("Success", "Trip created successfully");
         update([updateMainUiLayoutWidgetKey]);
+        // Refresh recent trips after starting a new trip
+        await refreshRecentTrips();
       } else {
         ToastServices.error(
-            "Error", "Somethings Went's Wrong Please Try After Some time !");
+            "Error", "Something went wrong. Please try after some time!");
       }
     } catch (e) {
       ToastServices.error(
-          "Error", "Somethings Went's Wrong Please Try After Some time !");
+          "Error", "Something went wrong. Please try after some time!");
     } finally {
       hideLoadingDialog();
     }
@@ -96,14 +184,16 @@ class TripController extends GetxController {
         onTripEnd();
         update([updateMainUiLayoutWidgetKey]);
         ToastServices.success("Success", "Trip ended successfully");
+        // Refresh recent trips after ending a trip
+        await refreshRecentTrips();
       } else {
         update([updateMainUiLayoutWidgetKey]);
         ToastServices.error(
-            "Error", "Somethings Went's Wrong Please Try After Some time !");
+            "Error", "Something went wrong. Please try after some time!");
       }
     } catch (e) {
       ToastServices.error(
-          "Error", "Somethings Went's Wrong Please Try After Some time !");
+          "Error", "Something went wrong. Please try after some time!");
     } finally {
       hideLoadingDialog();
     }
