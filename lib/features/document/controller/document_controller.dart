@@ -213,17 +213,17 @@ class DocumentController extends GetxController {
   }
 
   /// View document (implement as needed)
- Future<void> viewDocument(UploadedDocument document) async {
-  LoggerService.log("Opening document: ${document.filePath}");
-  try {
-    await launchWebUrl(document.filePath.toString());
-  } catch (e, stackTrace) {
-    LoggerService.log("Failed to open document: $e");
-    LoggerService.log(stackTrace.toString());
+  Future<void> viewDocument(UploadedDocument document) async {
+    LoggerService.log("Opening document: ${document.filePath}");
+    try {
+      await launchWebUrl(document.filePath.toString());
+    } catch (e, stackTrace) {
+      LoggerService.log("Failed to open document: $e");
+      LoggerService.log(stackTrace.toString());
+    }
   }
-}
 
-  void _setLoading(bool loading)   {
+  void _setLoading(bool loading) {
     isLoading = loading;
     update([documentsListKey]);
   }
@@ -303,6 +303,7 @@ class DocumentController extends GetxController {
       throw 'Failed to get upload URL - signed URL is null or empty';
     }
   }
+
   /// Get status color for approval status
   Color getStatusColor(String status) {
     switch (status.toLowerCase()) {
@@ -335,9 +336,10 @@ class DocumentController extends GetxController {
   }
 
   /// Get upload statistics
+  /// Get upload statistics - FIXED VERSION
   Map<String, int> getUploadStatistics() {
     final requirements = documentResponse?.data?.data?.documentRequirements;
-    if (requirements == null) {
+    if (requirements == null || requirements.isEmpty) {
       return {
         'total': 0,
         'uploaded': 0,
@@ -349,21 +351,72 @@ class DocumentController extends GetxController {
 
     final total = requirements.length;
     final uploaded = requirements.where(isDocumentUploaded).length;
+
+    // FIX: Check approval status using the enum, not string comparison
     final pending = requirements
         .where((req) =>
             isDocumentUploaded(req) &&
-            req.uploadedDocument!.approvalStatus == 'pending')
+            req.uploadedDocument!.approvalStatus == ApprovalStatus.PENDING)
         .length;
+
     final approved = requirements
         .where((req) =>
             isDocumentUploaded(req) &&
-            req.uploadedDocument!.approvalStatus == 'approved')
+            req.uploadedDocument!.approvalStatus == ApprovalStatus.APPROVED)
         .length;
+
+    // FIX: Add rejected status handling (if you have REJECTED enum value)
+    // Note: Your current model only has APPROVED and PENDING, so rejected will be 0
     final rejected = requirements
         .where((req) =>
             isDocumentUploaded(req) &&
-            req.uploadedDocument!.approvalStatus == 'rejected')
+            req.uploadedDocument!.approvalStatus?.name.toLowerCase() ==
+                'rejected')
         .length;
+
+    return {
+      'total': total,
+      'uploaded': uploaded,
+      'pending': pending,
+      'approved': approved,
+      'rejected': rejected,
+    };
+  }
+
+// ALTERNATIVE VERSION: If you want to handle string comparison properly
+  Map<String, int> getUploadStatisticsAlternative() {
+    final requirements = documentResponse?.data?.data?.documentRequirements;
+    if (requirements == null || requirements.isEmpty) {
+      return {
+        'total': 0,
+        'uploaded': 0,
+        'pending': 0,
+        'approved': 0,
+        'rejected': 0
+      };
+    }
+
+    final total = requirements.length;
+    final uploaded = requirements.where(isDocumentUploaded).length;
+
+    // Using string comparison with proper null safety
+    final pending = requirements.where((req) {
+      if (!isDocumentUploaded(req)) return false;
+      final status = req.uploadedDocument?.approvalStatus?.name?.toLowerCase();
+      return status == 'pending';
+    }).length;
+
+    final approved = requirements.where((req) {
+      if (!isDocumentUploaded(req)) return false;
+      final status = req.uploadedDocument?.approvalStatus?.name?.toLowerCase();
+      return status == 'approved';
+    }).length;
+
+    final rejected = requirements.where((req) {
+      if (!isDocumentUploaded(req)) return false;
+      final status = req.uploadedDocument?.approvalStatus?.name?.toLowerCase();
+      return status == 'rejected';
+    }).length;
 
     return {
       'total': total,
