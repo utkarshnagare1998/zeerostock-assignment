@@ -76,6 +76,7 @@ class FeesDetailsController extends GetxController {
   List<SessionData> academicSessions = <SessionData>[];
   SessionData? selectedAcademicSession;
   String? academicSessionIdValue;
+  String? get academicSessionIds => academicSessionIdValue;
 
   // Getters
   FeesDetailsModelResponse? get feesDetailsResponse => _feesDetailsModelResponse;

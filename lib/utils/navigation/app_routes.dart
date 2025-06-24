@@ -41,5 +41,6 @@ class AppRoutes {
   static const String tripMainScreen = '/trip-main-screen';
   static const String documentScreen='/document-screen';
   static const String hostelFess = '/hostel-fess-screen';
+  static const String hostelFeesDetailsScreen = '/hostel-fees-details-screen';
 
 }
