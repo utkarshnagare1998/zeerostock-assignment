@@ -70,6 +70,7 @@ class EndPoint {
   static const String getAppVersionCheckUrl='/auth/api/app/version';
   // hostel urls
   static const String getAllGatepassesUrl='/auth/api/hostel/gatepass/client/';
+  static const String getAllHostelFeesUrl='/auth/api/fees-installment/getalldetails';
 
   // trips Urls
   static const String getAllRecentTripsUrl='/auth/api/transport-trips/client/';

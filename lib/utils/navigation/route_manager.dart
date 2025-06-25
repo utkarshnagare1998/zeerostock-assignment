@@ -4,6 +4,8 @@ import 'package:get_storage/get_storage.dart';
 import 'package:go_router/go_router.dart';
 import 'package:office_book_app/features/document/controller/document_controller.dart';
 import 'package:office_book_app/features/document/view/document_screen.dart';
+import 'package:office_book_app/features/hostel/hoste_fees/controller/hostel_fee_controller.dart';
+import 'package:office_book_app/features/hostel/hoste_fees/view/hoste_fees_screen.dart';
 
 import '../../features/bottom_nav_bar/bottom_nav_bar.dart';
 import '../../features/bottom_nav_bar/bottom_nav_bar_controller.dart';
@@ -23,8 +25,7 @@ import '../../features/fees/widgets/fees_components_screen.dart';
 import '../../features/first/view/first_screen.dart';
 import '../../features/group/controller/group_controller.dart';
 import '../../features/group/view/group_screen.dart';
-import '../../features/hostel/fees/controller/fees_controller.dart';
-import '../../features/hostel/fees/view/fees_screen.dart';
+
 import '../../features/hostel/getpass/controller/gatepass_request_controller.dart';
 import '../../features/hostel/getpass/controller/getpass_controller.dart';
 import '../../features/hostel/getpass/view/create_gatepass_screen.dart';
@@ -278,6 +279,9 @@ class AppRouter {
 
           final String templateId = extra?['templateId'];
           final String? templateName = extra?['templateName'];
+           Get.lazyPut<FeesDetailsController>(
+            () => FeesDetailsController(),
+          );
 
           return hcCustomTransitionPage(
             FeeComponentsWidget(
@@ -475,8 +479,8 @@ class AppRouter {
         GoRoute(
           path: AppRoutes.hostelFess,
           pageBuilder: (context, state) {
-            Get.lazyPut<HostelFeesController>(() => HostelFeesController());
-            return hcCustomTransitionPage(const HostelFeesScreen());
+            Get.lazyPut<HostelFeeController>(() => HostelFeeController());
+            return hcCustomTransitionPage(const HostelFeeDetailScreen());
           }),
     ],
   );
