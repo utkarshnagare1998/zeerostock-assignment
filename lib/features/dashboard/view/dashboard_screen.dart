@@ -34,7 +34,11 @@ class DashboardScreen extends StatelessWidget with BackNavigationHandler {
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
       Future.delayed(const Duration(seconds: 1), () async {
-        bottomNavBarController.fetchBottomNavData();
+        await bottomNavBarController.fetchBottomNavData();
+        await calendarController.getAttendanceData();
+        calendarController.update([calendarController.calendarWidgetKey]);
+        Get.find<DashboardController>()
+            .update([DashboardController.punchInKey]);
       });
     });
 
