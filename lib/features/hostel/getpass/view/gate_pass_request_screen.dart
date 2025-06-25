@@ -89,14 +89,14 @@ class GatePassRequestScreen extends StatelessWidget {
                                 itemBuilder: (context, index) {
                                   final request = gatepassRequests[index];
                                   final startDate = request.startDate != null
-                                      ? DateTimeConversion.formatDateString(request.startDate.toString())
+                                      ? DateTimeConversion.dateformat(request.startDate.toString())
                                       : "N/A";
                                   final returnDate = request.returnDate != null
-                                      ? DateTimeConversion.formatDateString(request.returnDate.toString())
+                                      ? DateTimeConversion.dateformat(request.returnDate.toString())
                                       : "N/A";
                                   
                                   final returnedDate = request.returnedDate != null
-                                      ? DateTimeConversion.formatDateString(request.returnedDate.toString())
+                                      ? DateTimeConversion.dateformat(request.returnedDate.toString())
                                       : null;
 
                                   final bool isApproved =
