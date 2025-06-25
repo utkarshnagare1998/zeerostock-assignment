@@ -78,7 +78,9 @@ class IssuedBooksTabWidget extends StatelessWidget {
                 isReturned: allotment.isReturned ?? false,
                 fineAmount: fineAmount,
                 isOverdue: isOverdue,
-                paidStatus: allotment.paidStatus ?? false,
+                paidStatus: (allotment.paidStatus is bool)
+                    ? allotment.paidStatus as bool
+                    : false,
                 canReturn: !(allotment.isReturned ?? false) && canReturnBooks,
 
                 // Return book action with permission check
@@ -159,7 +161,7 @@ class IssuedBooksTabWidget extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'ISBN: ${allotment.books?.isbn ?? 'N/A'}',
+              'ISBN: ${allotment.books?.isbn ?? '---'}',
               style: AppTextStyle.mediumNormalText.copyWith(
                 color: AppColors.white,
               ),
@@ -210,31 +212,6 @@ class IssuedBooksTabWidget extends StatelessWidget {
                 style: AppTextStyle.mediumNormalText
                     .copyWith(color: AppColors.parentBgColor)),
           ),
-          if (allotment.isReturned != true && canReturnBooks)
-            ElevatedButton(
-              onPressed: () {
-                Navigator.pop(context);
-                final controller = Get.find<LibraryController>();
-                controller.returnBook(allotment.allotmentId.toString());
-              },
-              child: const Text('Return Book'),
-            )
-          else if (allotment.isReturned != true && !canReturnBooks)
-            ElevatedButton(
-              onPressed: () {
-                Get.snackbar(
-                  'Permission Denied',
-                  'You don\'t have permission to return books',
-                  backgroundColor: Colors.red.withOpacity(0.8),
-                  colorText: Colors.white,
-                  snackPosition: SnackPosition.BOTTOM,
-                );
-              },
-              style: ElevatedButton.styleFrom(
-                backgroundColor: Colors.grey,
-              ),
-              child: const Text('No Permission'),
-            ),
         ],
       ),
     );

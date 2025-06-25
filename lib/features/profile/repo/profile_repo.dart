@@ -106,6 +106,11 @@ Future<ProfileUserModel?> getProfileUserData({String? clientId}) async {
             LoggerService.log("Stored role name: $roleName");
           }
         }
+           if (currentMapping.containsKey('designation') && currentMapping['designation'] != null) {
+           String designationName = currentMapping['designation'].toString();
+           GetStorage().write(LocalStorageKeyStrings.designationName, designationName);
+           LoggerService.log("Stored designation name: $designationName");
+           }
         
         // Store shift information
         if (currentMapping.containsKey('shift_id') && 

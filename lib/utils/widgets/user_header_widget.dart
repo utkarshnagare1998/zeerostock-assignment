@@ -71,7 +71,7 @@ class UserHeaderWidget extends StatelessWidget {
           Row(
             children: [
               Text(
-                "${_getSafeRoleName()},",
+                "${_getdesignationName()},",
                 style: AppTextStyle.mediumNormalText.copyWith(
                   color: AppColors.black,
                   fontSize: 16,
@@ -122,6 +122,19 @@ class UserHeaderWidget extends StatelessWidget {
       }
     } catch (e) {
       LoggerService.log("Error reading role name: $e");
+    }
+    return "User";
+  }
+  String _getdesignationName() {
+    try {
+      final storage = GetStorage();
+      final designationName =
+          storage.read(LocalStorageKeyStrings.designationName.toString());
+      if (designationName != null && designationName.toString().isNotEmpty) {
+        return designationName.toString() ?? designationName.toString();
+      }
+    } catch (e) {
+      LoggerService.log("Error reading designationName name: $e");
     }
     return "User";
   }
