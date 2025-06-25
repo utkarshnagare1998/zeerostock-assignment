@@ -185,7 +185,7 @@ class ProfileScreen extends StatelessWidget {
                                             ? "${currentMapping!.managers!.firstName ?? ''} ${currentMapping.managers!.lastName ?? ''}".trim()
                                             : '--',
                                         
-                                        joiningDatevalue: DateTimeConversion.formatDateString(
+                                        joiningDatevalue: DateTimeConversion.dateformat(
                                             currentMapping?.joiningDate?.toString() ?? '--'),
                                         
                                         empIdvalue: currentMapping?.employeeId?.toString() ?? '--',

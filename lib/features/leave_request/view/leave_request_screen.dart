@@ -119,11 +119,11 @@ class _LeaveRequestState extends State<LeaveRequest> {
                                       controller.allLeaveRequests[index];
 
                                   final fromDate = request.dateFrom != null
-                                      ? DateTimeConversion.formatDateString(
+                                      ? DateTimeConversion.dateformat(
                                           request.dateFrom.toString())
                                       : "N/A";
                                   final toDate = request.dateTo != null
-                                      ? DateTimeConversion.formatDateString(
+                                      ? DateTimeConversion.dateformat(
                                           request.dateTo.toString())
                                       : "N/A";
 
