@@ -260,7 +260,7 @@ class LoginScreen extends StatelessWidget {
                                   ?.push(AppRoutes.loginFields);
                             },
                             child: Text(
-                              "Logging in via gmail and password",
+                              "Logging in via email and password",
                               style: AppTextStyle.mediumNormalText.copyWith(
                                 color: AppColors.white,
                                 fontSize: 16,

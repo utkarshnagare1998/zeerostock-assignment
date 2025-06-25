@@ -162,6 +162,7 @@ class _HostelFeesComponentState extends State<HostelFeesComponent> {
                 "Session: ${templates.academicSession?.session ?? 'N/A'}",
                 style: AppTextStyle.smallNormalText.copyWith(
                   color: AppColors.white.withOpacity(0.8),
+                  overflow: TextOverflow.ellipsis
                 ),
               ),
             ],

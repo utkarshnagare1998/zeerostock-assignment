@@ -86,7 +86,7 @@ class _HostelFeeDetailScreenState extends State<HostelFeeDetailScreen>
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        "Total Fees",
+                        AppStrings.hostelFees,
                         style: AppTextStyle.mediumHeader.copyWith(
                           fontSize: 16,
                           fontWeight: FontWeight.bold,

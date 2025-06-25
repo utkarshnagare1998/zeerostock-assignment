@@ -266,6 +266,9 @@ class AppRouter {
       GoRoute(
         path: AppRoutes.leaveApplyScreen,
         pageBuilder: (context, state) {
+          Get.lazyPut<LeaveController>(
+            () => LeaveController(),
+          );
           return hcCustomTransitionPage(const ApplyLeaveWidget());
         },
       ),
@@ -276,6 +279,9 @@ class AppRouter {
 
           final String templateId = extra?['templateId'];
           final String? templateName = extra?['templateName'];
+           Get.lazyPut<FeesDetailsController>(
+            () => FeesDetailsController(),
+          );
 
           return hcCustomTransitionPage(
             FeeComponentsWidget(

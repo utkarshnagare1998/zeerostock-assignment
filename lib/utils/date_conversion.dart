@@ -8,6 +8,7 @@ class DateTimeConversion {
   factory DateTimeConversion() => _instance;
 
   static const String _defaultDateFormat = 'yyyy-MM-dd';
+  static const String _dateFormat = 'yyyy-MM-dd';
 
   /// Formats [dateStr] to 'yyyy-MM-dd'. Returns 'Invalid Date' if parse fails.
   static String formatDateString(String? dateStr) {
@@ -15,6 +16,16 @@ class DateTimeConversion {
     try {
       final date = DateTime.parse(dateStr);
       return DateFormat(_defaultDateFormat).format(date);
+    } catch (_) {
+      return '--';
+    }
+  }
+
+  static String dateformat(String? dateStr) {
+    if (dateStr == null || dateStr.isEmpty) return '--';
+    try {
+      final date = DateTime.parse(dateStr);
+      return DateFormat(_dateFormat).format(date);
     } catch (_) {
       return '--';
     }
@@ -50,7 +61,8 @@ class DateTimeConversion {
       return "--";
     }
   }
-    static String formatIsoTimeParticipents(String? isoTime) {
+
+  static String formatIsoTimeParticipents(String? isoTime) {
     if (isoTime == null || isoTime.isEmpty) return "--";
     try {
       final dateTime = DateTime.parse(isoTime).toLocal();
