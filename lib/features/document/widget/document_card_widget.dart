@@ -31,7 +31,7 @@ class DocumentCardWidget extends StatelessWidget {
     final uploadedDoc = requirement.uploadedDocument;
     
     // Check if document is approved
-    final isApproved = uploadedDoc?.approvalStatus?.toLowerCase() == 'approved';
+    final isApproved = uploadedDoc?.approvalStatus?.name.toLowerCase() == 'approved';
 
     return Container(
       margin: const EdgeInsets.only(bottom: 16),
@@ -166,7 +166,7 @@ class DocumentCardWidget extends StatelessWidget {
                       DateTimeConversion.formatDateTime(uploadedDoc.createdAt!)),
                   4.height,
                   _buildDetailRow('Approval Status', 
-                    (uploadedDoc.approvalStatus ?? 'unknown').toUpperCase()),
+                    (uploadedDoc.approvalStatus?.name ?? 'unknown').toUpperCase()),
                 ],
               ),
             ),
@@ -235,7 +235,7 @@ class DocumentCardWidget extends StatelessWidget {
 
   String _getStatusText() {
     if (requirement.uploadedDocument == null) return 'Not Uploaded';
-    return (requirement.uploadedDocument?.approvalStatus ?? 'unknown').toUpperCase();
+    return (requirement.uploadedDocument?.approvalStatus?.name ?? 'unknown').toUpperCase();
   }
 
   String _getAllowedFormatsText() {

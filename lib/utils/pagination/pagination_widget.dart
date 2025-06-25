@@ -214,6 +214,7 @@ class _PaginationWidgetState extends State<PaginationWidget> {
         return false;
       },
       child: ListView.separated(
+        padding: EdgeInsets.zero,
         key: ValueKey('pagination_${widget.itemCount}_${widget.totalRecords}'),
         shrinkWrap: widget.shrinkWrap,
         cacheExtent: _cacheExtent,

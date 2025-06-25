@@ -13,9 +13,17 @@ class GatepassRequestController extends GetxController {
 
   // Loading state
   bool isLoading = false;
+  bool isPaginationLoading = false;
+
+  // Pagination properties
+  int currentPage = 1;
+  int pageSize = 10;
+  int totalRecords = 0;
+  bool hasMoreData = true;
 
   // Response data
   GatepassRequestResponse? gatepassRequestResponse;
+  List<Gatepass> allGatepassRequests = [];
 
   @override
   void onInit() {
@@ -25,23 +33,82 @@ class GatepassRequestController extends GetxController {
 
   final GatepassRepo _gatepassRepo = GatepassRepo();
 
-  /// Fetch all gatepass requests
+  /// Fetch all gatepass requests (initial load)
   Future<void> getAllGatepassRequest() async {
     try {
       isLoading = true;
+      currentPage = 1;
+      allGatepassRequests.clear();
+      hasMoreData = true;
       update([gatepassRequestWidgetKey]);
 
-      String clientId =
-          GetStorage().read(LocalStorageKeyStrings.clientId).toString();
-      Map<String, dynamic> data = {"status": "pending"};
-      gatepassRequestResponse = await _gatepassRepo.getAllGatepassesReqeust(
-          clientId: clientId, data: data);
+      await _fetchGatepassRequests(page: currentPage, pageSize: pageSize);
+      
       isLoading = false;
       update([gatepassRequestWidgetKey]);
     } catch (e) {
       isLoading = false;
       update([gatepassRequestWidgetKey]);
       ToastServices.error('Error', 'Failed to fetch gatepass requests: $e');
+    }
+  }
+
+  /// Fetch gatepass requests for pagination
+  Future<void> fetchGatepassRequestsPaginated(int page, int limit) async {
+    if (isPaginationLoading || !hasMoreData) return;
+
+    try {
+      isPaginationLoading = true;
+      await _fetchGatepassRequests(page: page, pageSize: limit);
+      isPaginationLoading = false;
+    } catch (e) {
+      isPaginationLoading = false;
+      ToastServices.error('Error', 'Failed to fetch more gatepass requests: $e');
+    }
+  }
+
+  /// Private method to fetch gatepass requests from API
+  Future<void> _fetchGatepassRequests({required int page, required int pageSize}) async {
+    String clientId = GetStorage().read(LocalStorageKeyStrings.clientId).toString();
+    
+    Map<String, dynamic> queryParams = {
+      "status": "pending",
+      "page": page.toString(),
+      "limit": pageSize.toString(),
+    };
+
+    final response = await _gatepassRepo.getAllGatepassesReqeust(
+      clientId: clientId, 
+      data: queryParams
+    );
+
+    if (response != null) {
+      gatepassRequestResponse = response;
+      
+      // Update pagination info
+      totalRecords = response.totalGatepass ?? 0;
+      currentPage = response.currentPage ?? page;
+      
+      // Add new items to the list
+      if (response.gatepass != null) {
+        if (page == 1) {
+          // First page - replace all data
+          allGatepassRequests = List<Gatepass>.from(response.gatepass!);
+        } else {
+          // Subsequent pages - append data
+          allGatepassRequests.addAll(response.gatepass!);
+        }
+      }
+      
+      // Check if there's more data
+      hasMoreData = allGatepassRequests.length < totalRecords;
+      
+      // Update the response object with all accumulated data
+      // gatepassRequestResponse = gatepassRequestResponse!.copyWith(
+      //   gatepass: allGatepassRequests,
+      // );
+      
+      update([gatepassRequestWidgetKey]);
     }
   }
 
@@ -69,5 +136,10 @@ class GatepassRequestController extends GetxController {
       hideLoadingDialog();
       ToastServices.error('Error', 'Failed to $action gatepass: $e');
     }
+  }
+
+  /// Refresh data (for pull-to-refresh)
+  Future<void> refreshGatepassRequests() async {
+    await getAllGatepassRequest();
   }
 }

@@ -66,7 +66,6 @@ class GatepassController extends GetxController {
       update([gatepassListKey]);
 
       String clientId = GetStorage().read(LocalStorageKeyStrings.clientId);
-      
       final response = await _gatepassRepo.getAllGatepasses(
         clientId: clientId,
         page: currentPage,
@@ -95,9 +94,7 @@ class GatepassController extends GetxController {
 
     try {
       isPaginating = true;
-      
       String clientId = GetStorage().read(LocalStorageKeyStrings.clientId);
-      
       final response = await _gatepassRepo.getAllGatepasses(
         clientId: clientId,
         page: page,
@@ -110,7 +107,6 @@ class GatepassController extends GetxController {
         currentPage = page;
         totalRecords = response.totalGatepass ?? 0;
         hasMoreData = gatepassList.length < totalRecords;
-        
         update([gatepassListKey]);
       }
 
@@ -149,9 +145,11 @@ class GatepassController extends GetxController {
 
   // Create gatepass
   Future<void> createGatepass(BuildContext context) async {
-    String clientId = GetStorage().read(LocalStorageKeyStrings.clientId).toString();
-    String userId = GetStorage().read(LocalStorageKeyStrings.loggedInUserId).toString();
-    
+    String clientId =
+        GetStorage().read(LocalStorageKeyStrings.clientId).toString();
+    String userId =
+        GetStorage().read(LocalStorageKeyStrings.loggedInUserId).toString();
+
     try {
       if (reasonController.text.trim().isEmpty) {
         ToastServices.error('Error', 'Please enter reason');

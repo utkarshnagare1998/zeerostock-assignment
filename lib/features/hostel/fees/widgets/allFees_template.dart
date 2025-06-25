@@ -1,8 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:office_book_app/features/hostel/fees/model/fee_model.dart';
 import 'package:office_book_app/features/hostel/fees/model/fees_model_int.dart';
 
 import 'package:office_book_app/utils/constants/app_colors.dart';
+import 'package:office_book_app/utils/constants/local_storage_key_strings.dart';
+import 'package:office_book_app/utils/navigation/app_routes.dart';
+import 'package:office_book_app/utils/networks/toast_services/toast_services.dart';
 import 'package:office_book_app/utils/themes/app_text_style.dart';
 import 'package:office_book_app/utils/extension/sized_box_extension.dart';
 
@@ -35,6 +39,7 @@ class FeeCardWidget extends StatefulWidget {
   final String paidAmount;
   final String remainingAmount;
   final Widget? expandedChild;
+  final String? templateId;
 
   const FeeCardWidget({
     super.key,
@@ -43,6 +48,7 @@ class FeeCardWidget extends StatefulWidget {
     required this.paidAmount,
     required this.remainingAmount,
     this.expandedChild,
+    this.templateId,
   });
 
   @override
@@ -109,10 +115,55 @@ class _FeeCardWidgetState extends State<FeeCardWidget> {
               const Icon(Icons.remove_red_eye,
                   color: AppColors.white, size: 18),
               6.width,
-              Text(
-                AppStrings.viewFeeComponentsText,
-                style: AppTextStyle.mediumNormalText
-                    .copyWith(color: AppColors.parentBgColor),
+
+              // Text(
+              //   AppStrings.viewFeeComponentsText,
+              //   style: AppTextStyle.mediumNormalText
+              //       .copyWith(color: AppColors.parentBgColor),
+              // ),
+
+              InkWell(
+                onTap: () {
+                  if (widget.templateId != null) {
+                    LocalStorageKeyStrings.appNavKey.currentContext?.push(
+                      AppRoutes.feesDetailsComponentsScreen,
+                      extra: {
+                        'templateId': widget.templateId,
+                        'templateName': widget.title,
+                      },
+                    );
+                  } else {
+                    ToastServices.error("Error", "Template ID is not found!");
+                  }
+                },
+                child: Container(
+                  width: double.infinity,
+                  alignment: Alignment.center,
+                  padding: const EdgeInsets.symmetric(vertical: 12),
+                  decoration: BoxDecoration(
+                    color: AppColors.bottomBarBackColor,
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      const Icon(
+                        Icons.list_alt,
+                        color: AppColors.parentBgColor,
+                        size: 16,
+                      ),
+                      const SizedBox(width: 8),
+                      Text(
+                        AppStrings.viewFeeComponentsText,
+                        style: AppTextStyle.mediumNormalText.copyWith(
+                          fontSize: 14,
+                          color: AppColors.parentBgColor,
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
               ),
             ],
           ),
@@ -245,30 +296,29 @@ class InstallmentList extends StatelessWidget {
                   ),
                 ),
 
-
-                // if (installment.status == "Paid" && installment.paymentDate.isNotEmpty)
-                //                   Padding(
-                //                     padding: const EdgeInsets.only(top: 12),
-                //                     child: Row(
-                //                       children: [
-                //                         Text(
-                //                           "Payment Date: ",
-                //                           style: AppTextStyle.largeNormalText.copyWith(
-                //                             fontSize: 14,
-                //                             color: AppColors.white.withOpacity(0.7),
-                //                           ),
-                //                         ),
-                //                         Text(
-                //                           installment.paymentDate,
-                //                           style: AppTextStyle.largeNormalText.copyWith(
-                //                             fontSize: 14,
-                //                             fontWeight: FontWeight.w500,
-                //                             color: AppColors.white,
-                //                           ),
-                //                         ),
-                //                       ],
-                //                     ),
-                //                   ),
+              // if (installment.status == "Paid" && installment.paymentDate.isNotEmpty)
+              //                   Padding(
+              //                     padding: const EdgeInsets.only(top: 12),
+              //                     child: Row(
+              //                       children: [
+              //                         Text(
+              //                           "Payment Date: ",
+              //                           style: AppTextStyle.largeNormalText.copyWith(
+              //                             fontSize: 14,
+              //                             color: AppColors.white.withOpacity(0.7),
+              //                           ),
+              //                         ),
+              //                         Text(
+              //                           installment.paymentDate,
+              //                           style: AppTextStyle.largeNormalText.copyWith(
+              //                             fontSize: 14,
+              //                             fontWeight: FontWeight.w500,
+              //                             color: AppColors.white,
+              //                           ),
+              //                         ),
+              //                       ],
+              //                     ),
+              //                   ),
             ],
           );
         }).toList(),

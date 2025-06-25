@@ -79,15 +79,21 @@ class FeesDetailsController extends GetxController {
   String? get academicSessionIds => academicSessionIdValue;
 
   // Getters
-  FeesDetailsModelResponse? get feesDetailsResponse => _feesDetailsModelResponse;
-  FeesDetailsModelResponseComponents? get feesDetailsModelResponseComponents => _feesDetailsModelResponseComponents;
+  FeesDetailsModelResponse? get feesDetailsResponse =>
+      _feesDetailsModelResponse;
+  FeesDetailsModelResponseComponents? get feesDetailsModelResponseComponents =>
+      _feesDetailsModelResponseComponents;
 
   @override
   void onInit() {
     super.onInit();
-    fetchFeesDetails();
-    fetchAcademicSessions();
+    _initApis();
   }
+
+  Future<void> _initApis() async {
+    await fetchAcademicSessions(); 
+    fetchFeesDetails();
+      }
 
   void refreshData() {
     // Add slight delay to ensure external process is complete
@@ -157,23 +163,30 @@ class FeesDetailsController extends GetxController {
   // Get fees details from API
   Future getFeesDetailsFromApi() async {
     try {
-      String? clientId = GetStorage().read(LocalStorageKeyStrings.clientId.toString());
-      String? admissionId = GetStorage().read(LocalStorageKeyStrings.admissionId.toString());
+      String? clientId =
+          GetStorage().read(LocalStorageKeyStrings.clientId.toString());
+      String? admissionId =
+          GetStorage().read(LocalStorageKeyStrings.admissionId.toString());
 
       // Validate required values
-      if (clientId == null || clientId.isEmpty || admissionId == null || admissionId.isEmpty) {
+      if (clientId == null ||
+          clientId.isEmpty ||
+          admissionId == null ||
+          admissionId.isEmpty) {
         return null;
       }
 
       Map<String, dynamic> data = {
         "client_id": clientId,
-        "addmission_id": admissionId
+        "addmission_id": admissionId,
+        "academic_session": academicSessionIdValue ?? "",
       };
 
       _feesDetailsModelResponse = await feesRepo.getFeesDetails(data: data);
       return _feesDetailsModelResponse;
     } catch (e) {
-      ToastServices.error("Error", "Something went wrong. Please try again later!");
+      ToastServices.error(
+          "Error", "Something went wrong. Please try again later!");
       rethrow;
     }
   }
@@ -246,8 +259,18 @@ class FeesDetailsController extends GetxController {
   // Helper method to get month name
   String _getMonthName(int month) {
     const months = [
-      "Jan", "Feb", "Mar", "Apr", "May", "Jun",
-      "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"
+      "Jan",
+      "Feb",
+      "Mar",
+      "Apr",
+      "May",
+      "Jun",
+      "Jul",
+      "Aug",
+      "Sep",
+      "Oct",
+      "Nov",
+      "Dec"
     ];
     return months[month - 1];
   }
@@ -274,16 +297,15 @@ class FeesDetailsController extends GetxController {
       isLoading = true;
       update([feesDetailsComponentsId]);
 
-      String? clientId = GetStorage().read(LocalStorageKeyStrings.clientId.toString()) ?? "";
+      String? clientId =
+          GetStorage().read(LocalStorageKeyStrings.clientId.toString()) ?? "";
 
       Map<String, dynamic> data = {
         "client_id": clientId,
       };
 
-      _feesDetailsModelResponseComponents = await feesRepo.getFeesDetailsComponnents(
-        templeteId: templeteId, 
-        data: data
-      );
+      _feesDetailsModelResponseComponents = await feesRepo
+          .getFeesDetailsComponnents(templeteId: templeteId, data: data);
 
       // Process fee templates data if needed
       if (_feesDetailsModelResponseComponents != null) {
@@ -298,7 +320,8 @@ class FeesDetailsController extends GetxController {
     } catch (e) {
       isLoading = false;
       update([feesDetailsComponentsId]);
-      ToastServices.error("Error", "Something went wrong while loading fee templates. Please try again later!");
+      ToastServices.error("Error",
+          "Something went wrong while loading fee templates. Please try again later!");
       LoggerService.log("Error loading fee templates: $e");
       throw e;
     }
@@ -310,7 +333,8 @@ class FeesDetailsController extends GetxController {
       isLoadingAcademicSessions = true;
       update([academicSessionId]);
 
-      String? clientId = GetStorage().read(LocalStorageKeyStrings.clientId.toString());
+      String? clientId =
+          GetStorage().read(LocalStorageKeyStrings.clientId.toString());
       if (clientId == null) {
         ToastServices.error("Error", "Client ID not found");
         isLoadingAcademicSessions = false;
@@ -362,7 +386,8 @@ class FeesDetailsController extends GetxController {
     } catch (e) {
       log("Error in fetchAcademicSessions: $e");
       isLoadingAcademicSessions = false;
-      ToastServices.error("Error", "Failed to load academic sessions: ${e.toString()}");
+      ToastServices.error(
+          "Error", "Failed to load academic sessions: ${e.toString()}");
       update([academicSessionId]);
     }
   }

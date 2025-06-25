@@ -1,9 +1,3 @@
-// where Installment is defined
-
-
-
-
-
 import 'package:office_book_app/features/hostel/fees/model/fees_model_int.dart';
 
 class FeeModel {
@@ -12,6 +6,7 @@ class FeeModel {
   final String paid;
   final String remaining;
   final List<Installment> installments;
+  final String? templateId; // Add this
 
   FeeModel({
     required this.title,
@@ -19,5 +14,6 @@ class FeeModel {
     required this.paid,
     required this.remaining,
     required this.installments,
+    this.templateId, // Add this
   });
 }

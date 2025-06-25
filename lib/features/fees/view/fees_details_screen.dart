@@ -516,7 +516,7 @@ class _FeesDetailsScreenState extends State<FeesDetailsScreen>
                       ),
                       16.height,
 
-                      
+                      /////////////////////////  ||||||   \\\\\\\\\\\\\\\\\\\\\\\\\\
                       InkWell(
                         onTap: () {
                           if (template.id != null) {
@@ -560,6 +560,8 @@ class _FeesDetailsScreenState extends State<FeesDetailsScreen>
                           ),
                         ),
                       ),
+
+ /////////////////////////  ||||||   \\\\\\\\\\\\\\\\\\\\\\\\\\
 
                     ],
                   ),

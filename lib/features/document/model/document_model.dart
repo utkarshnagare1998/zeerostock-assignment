@@ -195,9 +195,9 @@ class UploadedDocument {
     String? documentId;
     String? documentTypeId;
     String? originalFilename;
-    String? approvalStatus;
+    ApprovalStatus? approvalStatus;
     String? filePath;
-    String? mimeType;
+    MimeType? mimeType;
     dynamic issueDate;
     dynamic expiryDate;
     DateTime? createdAt;
@@ -224,9 +224,9 @@ class UploadedDocument {
         documentId: json["document_id"],
         documentTypeId: json["document_type_id"],
         originalFilename: json["original_filename"],
-        approvalStatus: json["approval_status"],
+        approvalStatus: approvalStatusValues.map[json["approval_status"]]!,
         filePath: json["file_path"],
-        mimeType: json["mime_type"],
+        mimeType: mimeTypeValues.map[json["mime_type"]]!,
         issueDate: json["issue_date"],
         expiryDate: json["expiry_date"],
         createdAt: json["created_at"] == null ? null : DateTime.parse(json["created_at"]),
@@ -239,9 +239,9 @@ class UploadedDocument {
         "document_id": documentId,
         "document_type_id": documentTypeId,
         "original_filename": originalFilename,
-        "approval_status": approvalStatus,
+        "approval_status": approvalStatusValues.reverse[approvalStatus],
         "file_path": filePath,
-        "mime_type": mimeType,
+        "mime_type": mimeTypeValues.reverse[mimeType],
         "issue_date": issueDate,
         "expiry_date": expiryDate,
         "created_at": createdAt?.toIso8601String(),
@@ -249,6 +249,26 @@ class UploadedDocument {
         "role_document_requirements": roleDocumentRequirements?.toJson(),
     };
 }
+
+enum ApprovalStatus {
+    APPROVED,
+    PENDING
+}
+
+final approvalStatusValues = EnumValues({
+    "approved": ApprovalStatus.APPROVED,
+    "pending": ApprovalStatus.PENDING
+});
+
+enum MimeType {
+    APPLICATION_PDF,
+    IMAGE_JPEG
+}
+
+final mimeTypeValues = EnumValues({
+    "application/pdf": MimeType.APPLICATION_PDF,
+    "image/jpeg": MimeType.IMAGE_JPEG
+});
 
 class RoleDocumentRequirements {
     String? roleDocumentRequirementId;
@@ -305,41 +325,41 @@ class Pagination {
 class UserInfo {
     String? userId;
     String? clientId;
-    String? role;
-    Roles? roles;
+    String? roleId;
+    Role? role;
 
     UserInfo({
         this.userId,
         this.clientId,
+        this.roleId,
         this.role,
-        this.roles,
     });
 
     factory UserInfo.fromJson(Map<String, dynamic> json) => UserInfo(
         userId: json["user_id"],
         clientId: json["client_id"],
-        role: json["role"],
-        roles: json["roles"] == null ? null : Roles.fromJson(json["roles"]),
+        roleId: json["role_id"],
+        role: json["role"] == null ? null : Role.fromJson(json["role"]),
     );
 
     Map<String, dynamic> toJson() => {
         "user_id": userId,
         "client_id": clientId,
-        "role": role,
-        "roles": roles?.toJson(),
+        "role_id": roleId,
+        "role": role?.toJson(),
     };
 }
 
-class Roles {
+class Role {
     String? id;
     String? name;
 
-    Roles({
+    Role({
         this.id,
         this.name,
     });
 
-    factory Roles.fromJson(Map<String, dynamic> json) => Roles(
+    factory Role.fromJson(Map<String, dynamic> json) => Role(
         id: json["id"],
         name: json["name"],
     );
@@ -361,7 +381,6 @@ class EnumValues<T> {
             return reverseMap;
     }
 }
-
 
 
 // signed_url_response_model.dart

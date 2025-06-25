@@ -26,8 +26,16 @@ class HostelFeesScreen extends StatelessWidget with BackNavigationHandler {
   Widget build(BuildContext context) {
     final GlobalKey<ScaffoldState> scaffoldKey = GlobalKey<ScaffoldState>();
     final controller = Get.find<HostelFeesController>();
-      final FeesDetailsController controller1 = Get.put(FeesDetailsController());
+    final FeesDetailsController controller1 = Get.put(FeesDetailsController());
 
+    Future<void> _fetchApisSequentially() async {
+      await controller1.fetchAcademicSessions(); // First API
+      controller.fetchHostelFees(); // Second API after first
+    }
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _fetchApisSequentially();
+    });
 
     return PopScope(
       canPop: false,
@@ -67,10 +75,10 @@ class HostelFeesScreen extends StatelessWidget with BackNavigationHandler {
 
                       if (data == null) {
                         return const Center(
-                                  child: DataNotFoundButtonWidget(
-                                title: "No fees information available",
-                                buttonActive: false,
-                              ));
+                            child: DataNotFoundButtonWidget(
+                          title: "No fees information available",
+                          buttonActive: false,
+                        ));
                       }
 
                       return Column(
@@ -166,7 +174,6 @@ class HostelFeesScreen extends StatelessWidget with BackNavigationHandler {
                     isLast: true,
                   ),
                 ),
-                
               ],
             ),
             Padding(
@@ -178,10 +185,10 @@ class HostelFeesScreen extends StatelessWidget with BackNavigationHandler {
                     scaffoldKey: scaffoldKey,
                   ),
 
-                //                   Text("Hiiiiiiiiii", style: AppTextStyle.largeHeader.copyWith(
-                //   fontSize: 24,
-                //   color: AppColors.white,
-                // )),
+                  //                   Text("Hiiiiiiiiii", style: AppTextStyle.largeHeader.copyWith(
+                  //   fontSize: 24,
+                  //   color: AppColors.white,
+                  // )),
 
                   30.height,
                   GetBuilder<FeesDetailsController>(
@@ -232,7 +239,8 @@ class HostelFeesScreen extends StatelessWidget with BackNavigationHandler {
                                 color: AppColors.bottomBarBackColor,
                                 borderRadius: BorderRadius.circular(8),
                               ),
-                              padding: const EdgeInsets.symmetric(horizontal: 12),
+                              padding:
+                                  const EdgeInsets.symmetric(horizontal: 12),
                               child: DropdownButton<SessionData>(
                                 value: controller1.selectedAcademicSession,
                                 dropdownColor: AppColors.bottomBarBackColor,
@@ -259,9 +267,11 @@ class HostelFeesScreen extends StatelessWidget with BackNavigationHandler {
                                             ? Container(
                                                 width: 8,
                                                 height: 8,
-                                                margin: const EdgeInsets.only(right: 6),
+                                                margin: const EdgeInsets.only(
+                                                    right: 6),
                                                 decoration: const BoxDecoration(
-                                                  color: AppColors.parentBgColor,
+                                                  color:
+                                                      AppColors.parentBgColor,
                                                   shape: BoxShape.circle,
                                                 ),
                                               )
@@ -272,7 +282,9 @@ class HostelFeesScreen extends StatelessWidget with BackNavigationHandler {
                                             fontSize: 14,
                                             color: AppColors.white,
                                             fontWeight: session.id ==
-                                                    controller1.selectedAcademicSession?.id
+                                                    controller1
+                                                        .selectedAcademicSession
+                                                        ?.id
                                                 ? FontWeight.bold
                                                 : FontWeight.normal,
                                           ),
@@ -288,7 +300,6 @@ class HostelFeesScreen extends StatelessWidget with BackNavigationHandler {
                       );
                     },
                   ),
-
                 ],
               ),
             ),
