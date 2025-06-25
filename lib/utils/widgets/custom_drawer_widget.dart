@@ -744,7 +744,7 @@ class CustomDrawer extends StatelessWidget {
                     ),
                     4.height,
                     Text(
-                      _getSafeRoleName(),
+                      _getdesignationName(),
                       style: AppTextStyle.smallNormalText.copyWith(
                         color: Colors.white.withOpacity(0.7),
                         fontSize: 12,
@@ -971,19 +971,19 @@ class CustomDrawer extends StatelessWidget {
     );
   }
 
-  String _getSafeRoleName() {
+  String _getdesignationName() {
     try {
       final storage = GetStorage();
-      final roleName = storage.read(LocalStorageKeyStrings.roleName.toString());
-      if (roleName != null && roleName.toString().isNotEmpty) {
-        return roleName.toString();
+      final designationName =
+          storage.read(LocalStorageKeyStrings.designationName.toString());
+      if (designationName != null && designationName.toString().isNotEmpty) {
+        return designationName.toString() ?? designationName.toString();
       }
     } catch (e) {
-      LoggerService.log("Error reading role name: $e");
+      LoggerService.log("Error reading designationName name: $e");
     }
     return "User";
   }
-
   /// Safe method to get user name with fallback
   String _getSafeUserName() {
     try {
