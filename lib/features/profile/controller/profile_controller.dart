@@ -49,9 +49,9 @@ class ProfileController extends GetxController {
     super.onInit();
     firstNameController.addListener(validProfile);
     lastNameController.addListener(validProfile);
-    phoneController.addListener(validProfile);
-    emailController.addListener(validProfile);
-    addressController.addListener(validProfile);
+    // phoneController.addListener(validProfile);
+    // emailController.addListener(validProfile);
+    // addressController.addListener(validProfile);
     validProfile();
   }
 
@@ -76,10 +76,10 @@ class ProfileController extends GetxController {
 
   void validProfile() {
     bool isValid = firstNameController.text.trim().isNotEmpty &&
-        lastNameController.text.trim().isNotEmpty &&
-        phoneController.text.trim().isNotEmpty &&
-        emailController.text.trim().isNotEmpty &&
-        addressController.text.trim().isNotEmpty;
+        lastNameController.text.trim().isNotEmpty;
+        // phoneController.text.trim().isNotEmpty &&
+        // emailController.text.trim().isNotEmpty &&
+        // addressController.text.trim().isNotEmpty;
     isSaveButtonEnable = isValid;
     update([editProfileWidgetKey]);
   }
@@ -160,9 +160,9 @@ class ProfileController extends GetxController {
               GetStorage().read(LocalStorageKeyStrings.clientId).toString(),
           "first_name": firstNameController.text,
           "last_name": lastNameController.text,
-          "phone": phoneController.text,
-          "email": emailController.text,
-          "address": addressController.text,
+          // "phone": phoneController.text,
+          // "email": emailController.text,
+          // "address": addressController.text,
         };
         await _profileRepo.updateProfileUserData(updateData, uuid);
         addressController.clear();

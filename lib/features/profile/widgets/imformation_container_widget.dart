@@ -306,7 +306,7 @@ class InformationContainerWidget extends StatelessWidget {
                         ),
                       ),
                       child: Padding(
-                        padding: const EdgeInsets.all(8.0),
+                        padding: const EdgeInsets.all(10),
                         child: LayoutBuilder(
                           builder: (context, constraints) {
                             double availableWidth = constraints.maxWidth;
@@ -345,7 +345,7 @@ class InformationContainerWidget extends StatelessWidget {
         5.height,
         _buildMenuItem("Preferences", () {}),
         5.height,
-        _buildMenuItem("Delete User Permanently", () {
+        _buildMenuItem("Delete Account Permanently", () {
           LocalStorageKeyStrings.appNavKey.currentContext
               ?.push(AppRoutes.accountDeleteScreen);
           // Navigator.push(
@@ -368,7 +368,7 @@ class InformationContainerWidget extends StatelessWidget {
     return InkWell(
       onTap: onTap,
       child: Container(
-        padding: const EdgeInsets.all(15),
+        padding: const EdgeInsets.all(10),
         decoration: BoxDecoration(
           color: AppColors.bottomBarBackColor,
           borderRadius: isExpanded

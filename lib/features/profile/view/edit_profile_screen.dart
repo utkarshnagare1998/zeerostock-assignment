@@ -191,57 +191,59 @@ class EditProfileScreen extends StatelessWidget {
                                   CustomTextField(
                                     hintText: 'Phone Number',
                                     controller: controller.phoneController,
-                                    onChanged: (value) =>
-                                        controller.validProfile(),
-                                    keyboardType: TextInputType.phone,
-                                    inputFormatters: [
-                                      LengthLimitingTextInputFormatter(10),
-                                      FilteringTextInputFormatter.digitsOnly,
-                                    ],
-                                    validator: (value) {
-                                      if (value == null || value.isEmpty) {
-                                        return ValidatorErrorMsg
-                                            .phoneNumberRequired;
-                                      }
-                                      return null;
-                                    },
+                                     readOnly: true,
+                                    // onChanged: (value) =>
+                                    //     controller.validProfile(),
+                                    // keyboardType: TextInputType.phone,
+                                    // inputFormatters: [
+                                    //   LengthLimitingTextInputFormatter(10),
+                                    //   FilteringTextInputFormatter.digitsOnly,
+                                    // ],
+                                    // validator: (value) {
+                                    //   if (value == null || value.isEmpty) {
+                                    //     return ValidatorErrorMsg
+                                    //         .phoneNumberRequired;
+                                    //   }
+                                    //   return null;
+                                    // },
                                   ),
 
                                   10.height,
                                   CustomTextField(
                                     hintText: 'Email',
                                     controller: controller.emailController,
-                                    onChanged: (value) =>
-                                        controller.validProfile(),
-                                    keyboardType: TextInputType.emailAddress,
-                                    validator: (value) {
-                                      if (value == null || value.isEmpty) {
-                                        return ValidatorErrorMsg.emailRequired;
-                                      } else if (!RegexStrings.emailRegEx
-                                          .hasMatch(value)) {
-                                        return ValidatorErrorMsg.invalidEmail;
-                                      } else if (!value.contains('@') ||
-                                          !value.contains('.')) {
-                                        return 'Email must contain @ and .';
-                                      }
-                                      return null;
-                                    },
-                                    inputFormatters: [
-                                      FilteringTextInputFormatter.allow(
-                                          RegExp(r'[a-zA-Z0-9@.]')),
-                                      TextInputFormatter.withFunction(
-                                        (oldValue, newValue) {
-                                          if (newValue.text.contains('.com') &&
-                                              newValue.selection.baseOffset >
-                                                  newValue.text
-                                                          .indexOf('.com') +
-                                                      4) {
-                                            return oldValue;
-                                          }
-                                          return newValue;
-                                        },
-                                      ),
-                                    ],
+                                    readOnly: true,
+                                    // onChanged: (value) =>
+                                    //     controller.validProfile(),
+                                    // keyboardType: TextInputType.emailAddress,
+                                    // validator: (value) {
+                                    //   if (value == null || value.isEmpty) {
+                                    //     return ValidatorErrorMsg.emailRequired;
+                                    //   } else if (!RegexStrings.emailRegEx
+                                    //       .hasMatch(value)) {
+                                    //     return ValidatorErrorMsg.invalidEmail;
+                                    //   } else if (!value.contains('@') ||
+                                    //       !value.contains('.')) {
+                                    //     return 'Email must contain @ and .';
+                                    //   }
+                                    //   return null;
+                                    // },
+                                    // inputFormatters: [
+                                    //   FilteringTextInputFormatter.allow(
+                                    //       RegExp(r'[a-zA-Z0-9@.]')),
+                                    //   TextInputFormatter.withFunction(
+                                    //     (oldValue, newValue) {
+                                    //       if (newValue.text.contains('.com') &&
+                                    //           newValue.selection.baseOffset >
+                                    //               newValue.text
+                                    //                       .indexOf('.com') +
+                                    //                   4) {
+                                    //         return oldValue;
+                                    //       }
+                                    //       return newValue;
+                                    //     },
+                                    //   ),
+                                    // ],
                                   ),
                                   // 30.height,
                                   // Text(
@@ -271,30 +273,30 @@ class EditProfileScreen extends StatelessWidget {
                                   //   hintText: 'Manager',
                                   //   controller: controller.managerController,
                                   // ),
-                                  40.height,
-                                  Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    children: [
-                                      Text(
-                                        'Address',
-                                        style: AppTextStyle.smallHeader
-                                            .copyWith(
-                                                color: AppColors.textGreyColor,
-                                                fontSize: 20),
-                                      ),
-                                      5.height,
-                                      CustomTextField(
-                                        hintText: 'Enter your address',
-                                        maxLines: 3,
-                                        onChanged: (value) =>
-                                            controller.validProfile(),
-                                        controller:
-                                            controller.addressController,
-                                      ),
-                                    ],
-                                  ),
-                                  40.height,
+                                  // 40.height,
+                                  // Column(
+                                  //   crossAxisAlignment:
+                                  //       CrossAxisAlignment.start,
+                                  //   children: [
+                                  //     Text(
+                                  //       'Address',
+                                  //       style: AppTextStyle.smallHeader
+                                  //           .copyWith(
+                                  //               color: AppColors.textGreyColor,
+                                  //               fontSize: 20),
+                                  //     ),
+                                  //     5.height,
+                                  //     CustomTextField(
+                                  //       hintText: 'Enter your address',
+                                  //       maxLines: 3,
+                                  //       onChanged: (value) =>
+                                  //           controller.validProfile(),
+                                  //       controller:
+                                  //           controller.addressController,
+                                  //     ),
+                                  //   ],
+                                  // ),
+                                  100.height,
                                   Row(
                                     children: [
                                       Expanded(
