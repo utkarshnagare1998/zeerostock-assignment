@@ -3,6 +3,7 @@ import 'package:office_book_app/features/hostel/hoste_fees/model/hostel_fee_resp
 
 
 import 'package:office_book_app/utils/constants/app_colors.dart';
+import 'package:office_book_app/utils/extension/sized_box_extension.dart';
 import 'package:office_book_app/utils/themes/app_text_style.dart';
 
 
@@ -74,7 +75,7 @@ class HostelTemplateCard extends StatelessWidget {
                       overflow: TextOverflow.ellipsis,
                     ),
                   ),
-                  const SizedBox(width: 8),
+                  8.width,
                   if (template.templateType?.templateType != null)
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
@@ -187,7 +188,7 @@ class HostelTemplateCard extends StatelessWidget {
           size: 16,
           color: isEnabled ? Colors.green : Colors.red.withOpacity(0.7),
         ),
-        const SizedBox(width: 4),
+       4.width,
         Text(
           label,
           style: AppTextStyle.smallNormalText.copyWith(

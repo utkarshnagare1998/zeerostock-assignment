@@ -8,6 +8,7 @@ import 'package:office_book_app/features/hostel/hoste_fees/model/hostel_fee_paym
 import 'package:office_book_app/utils/constants/app_colors.dart';
 import 'package:office_book_app/utils/constants/app_images.dart';
 import 'package:office_book_app/utils/constants/local_storage_key_strings.dart';
+import 'package:office_book_app/utils/extension/sized_box_extension.dart';
 import 'package:office_book_app/utils/themes/app_text_style.dart';
 import 'package:office_book_app/utils/widgets/backgourn_image_widget.dart';
 import 'package:office_book_app/utils/widgets/custom_drawer_widget.dart';
@@ -66,8 +67,7 @@ class HostelFeePaymentScreen extends StatelessWidget {
                         ),
                       ],
                     ),
-                    const SizedBox(height: 10),
-                    // _buildFilterSection(controller),
+                    10.height, // _buildFilterSection(controller),
                   ],
                 ),
               ),
@@ -134,7 +134,7 @@ class HostelFeePaymentScreen extends StatelessWidget {
                   color: AppColors.white.withOpacity(0.7),
                 ),
               ),
-              const SizedBox(height: 12),
+              12.height,
               ListView.builder(
                 padding: EdgeInsets.zero,
                 shrinkWrap: true,
@@ -145,7 +145,7 @@ class HostelFeePaymentScreen extends StatelessWidget {
                   return _buildPaymentItem(controller, payment);
                 },
               ),
-              const SizedBox(height: 30),
+              30.height
             ],
           ),
         );
@@ -192,16 +192,15 @@ class HostelFeePaymentScreen extends StatelessWidget {
                   ),
                   child: Text(
                     payment.status?.toUpperCase() ?? "PENDING",
-                    style: TextStyle(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w500,
+                    style: AppTextStyle.smallNormalText.copyWith(
                       color: controller.getStatusColor(payment.status),
+                      fontWeight: FontWeight.w500,
                     ),
                   ),
                 ),
               ],
             ),
-            const SizedBox(height: 12),
+            12.height,
             Row(
               children: [
                 Expanded(
@@ -214,7 +213,7 @@ class HostelFeePaymentScreen extends StatelessWidget {
                           color: AppColors.white.withOpacity(0.7),
                         ),
                       ),
-                      const SizedBox(height: 4),
+                      4.height,
                       Text(
                         controller.formatCurrency(payment.otherAmount),
                         style: AppTextStyle.mediumNormalText.copyWith(
@@ -237,7 +236,7 @@ class HostelFeePaymentScreen extends StatelessWidget {
                           color: AppColors.white.withOpacity(0.7),
                         ),
                       ),
-                      const SizedBox(height: 4),
+                      4.height,
                       Text(
                         controller
                             .getPaymentModeFormatted(payment.modeOfPayment),
@@ -259,7 +258,7 @@ class HostelFeePaymentScreen extends StatelessWidget {
                           color: AppColors.white.withOpacity(0.7),
                         ),
                       ),
-                      const SizedBox(height: 4),
+                      4.height,
                       Text(
                         payment.received ?? "-",
                         style: AppTextStyle.mediumNormalText.copyWith(
@@ -278,14 +277,14 @@ class HostelFeePaymentScreen extends StatelessWidget {
               Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const SizedBox(height: 12),
+                  12.height,
                   Text(
                     "Remarks",
                     style: AppTextStyle.smallNormalText.copyWith(
                       color: AppColors.white.withOpacity(0.7),
                     ),
                   ),
-                  const SizedBox(height: 4),
+                  4.height,
                   Text(
                     payment.remarks!,
                     style: AppTextStyle.mediumNormalText.copyWith(
@@ -300,25 +299,35 @@ class HostelFeePaymentScreen extends StatelessWidget {
             if (isPaid && payment.id != null)
               Padding(
                 padding: const EdgeInsets.only(top: 16),
-                child: Obx(() => InkWell(
-                      onTap: controller.isPaymentDownloading(payment.id!)
+                child: GetBuilder<HostelPaymentHistoryController>(
+                  id: payment.id!, // Only this card will rebuild
+                  builder: (controller) {
+                    final isDownloading =
+                        controller.isPaymentDownloading(payment.id!);
+                    return InkWell(
+                      onTap: isDownloading
                           ? null
-                          : () => controller.downloadReceipt(
-                                admissionId: GetStorage()
-                                    .read(LocalStorageKeyStrings.admissionId),
+                          : () {
+                              final admissionId = GetStorage()
+                                  .read(LocalStorageKeyStrings.admissionId);
+                              controller.downloadReceipt(
+                                admissionId: admissionId,
                                 clientId: payment.clientId.toString(),
                                 paymentId: payment.id!,
-                              ),
+                              );
+                            },
                       child: Container(
                         padding: const EdgeInsets.symmetric(
-                            vertical: 8, horizontal: 12),
+                          vertical: 8,
+                          horizontal: 12,
+                        ),
                         decoration: BoxDecoration(
                           gradient: LinearGradient(
                             colors: [
-                              controller.isPaymentDownloading(payment.id!)
+                              isDownloading
                                   ? AppColors.parentBgColor.withOpacity(0.7)
                                   : AppColors.parentBgColor,
-                              controller.isPaymentDownloading(payment.id!)
+                              isDownloading
                                   ? AppColors.parentBgColor.withOpacity(0.7)
                                   : AppColors.parentBgColor,
                             ],
@@ -328,7 +337,7 @@ class HostelFeePaymentScreen extends StatelessWidget {
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            controller.isPaymentDownloading(payment.id!)
+                            isDownloading
                                 ? const SizedBox(
                                     width: 16,
                                     height: 16,
@@ -344,7 +353,7 @@ class HostelFeePaymentScreen extends StatelessWidget {
                                   ),
                             const SizedBox(width: 6),
                             Text(
-                              controller.isPaymentDownloading(payment.id!)
+                              isDownloading
                                   ? "Downloading..."
                                   : "Download Receipt",
                               style: AppTextStyle.mediumNormalText.copyWith(
@@ -356,8 +365,68 @@ class HostelFeePaymentScreen extends StatelessWidget {
                           ],
                         ),
                       ),
-                    )),
-              ),
+                    );
+                  },
+                ),
+              )
+
+            //Obx(() => InkWell(
+            //       onTap: controller.isPaymentDownloading(payment.id!)
+            //           ? null
+            //           : () => controller.downloadReceipt(
+            //                 admissionId: GetStorage()
+            //                     .read(LocalStorageKeyStrings.admissionId),
+            //                 clientId: payment.clientId.toString(),
+            //                 paymentId: payment.id!,
+            //               ),
+            //       child: Container(
+            //         padding: const EdgeInsets.symmetric(
+            //             vertical: 8, horizontal: 12),
+            //         decoration: BoxDecoration(
+            //           gradient: LinearGradient(
+            //             colors: [
+            //               controller.isPaymentDownloading(payment.id!)
+            //                   ? AppColors.parentBgColor.withOpacity(0.7)
+            //                   : AppColors.parentBgColor,
+            //               controller.isPaymentDownloading(payment.id!)
+            //                   ? AppColors.parentBgColor.withOpacity(0.7)
+            //                   : AppColors.parentBgColor,
+            //             ],
+            //           ),
+            //           borderRadius: BorderRadius.circular(6),
+            //         ),
+            //         child: Row(
+            //           mainAxisSize: MainAxisSize.min,
+            //           children: [
+            //             controller.isPaymentDownloading(payment.id!)
+            //                 ? const SizedBox(
+            //                     width: 16,
+            //                     height: 16,
+            //                     child: CircularProgressIndicator(
+            //                       color: AppColors.white,
+            //                       strokeWidth: 2,
+            //                     ),
+            //                   )
+            //                 : const Icon(
+            //                     Icons.download,
+            //                     color: AppColors.white,
+            //                     size: 16,
+            //                   ),
+            //             6.width,
+            //             Text(
+            //               controller.isPaymentDownloading(payment.id!)
+            //                   ? "Downloading..."
+            //                   : "Download Receipt",
+            //               style: AppTextStyle.mediumNormalText.copyWith(
+            //                 fontSize: 14,
+            //                 fontWeight: FontWeight.w500,
+            //                 color: AppColors.white,
+            //               ),
+            //             ),
+            //           ],
+            //         ),
+            //       ),
+            //     )),
           ],
         ),
       ),

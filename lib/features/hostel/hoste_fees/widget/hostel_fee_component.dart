@@ -5,6 +5,7 @@ import 'package:office_book_app/features/hostel/hoste_fees/controller/hostel_fee
 import 'package:office_book_app/features/hostel/hoste_fees/model/hostel_fee_response.dart';
 import 'package:office_book_app/utils/constants/app_colors.dart';
 import 'package:office_book_app/utils/constants/app_images.dart';
+import 'package:office_book_app/utils/extension/sized_box_extension.dart';
 import 'package:office_book_app/utils/themes/app_text_style.dart';
 import 'package:office_book_app/utils/widgets/backgourn_image_widget.dart';
 
@@ -19,7 +20,8 @@ class HostelFeeComponentScreen extends StatefulWidget {
   });
 
   @override
-  State<HostelFeeComponentScreen> createState() => _HostelFeeComponentScreenState();
+  State<HostelFeeComponentScreen> createState() =>
+      _HostelFeeComponentScreenState();
 }
 
 class _HostelFeeComponentScreenState extends State<HostelFeeComponentScreen> {
@@ -63,7 +65,8 @@ class _HostelFeeComponentScreenState extends State<HostelFeeComponentScreen> {
           GetBuilder<HostelFeeController>(
             builder: (controller) {
               // Find the template by ID
-              final template = controller.feesDetailsModelResponseComponents?.data;
+              final template =
+                  controller.feesDetailsModelResponseComponents?.data;
 
               if (template == null) {
                 return Center(
@@ -140,8 +143,7 @@ class _HostelFeeComponentScreenState extends State<HostelFeeComponentScreen> {
                 ],
               ),
             ),
-            const SizedBox(height: 16),
-
+            16.height,
             // Features
             Container(
               padding: const EdgeInsets.all(16),
@@ -166,8 +168,7 @@ class _HostelFeeComponentScreenState extends State<HostelFeeComponentScreen> {
                 ],
               ),
             ),
-            const SizedBox(height: 16),
-
+            16.height,
             // Components list
             Text(
               "Fee Components",
@@ -177,8 +178,7 @@ class _HostelFeeComponentScreenState extends State<HostelFeeComponentScreen> {
                 fontWeight: FontWeight.w600,
               ),
             ),
-            const SizedBox(height: 8),
-            
+            8.height,
             if (template.components == null || template.components!.isEmpty)
               Container(
                 padding: const EdgeInsets.all(24),
@@ -205,7 +205,8 @@ class _HostelFeeComponentScreenState extends State<HostelFeeComponentScreen> {
                   children: [
                     // Header
                     Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 16, vertical: 12),
                       decoration: const BoxDecoration(
                         color: AppColors.bottomBarBackColor,
                         borderRadius: BorderRadius.only(
@@ -274,7 +275,8 @@ class _HostelFeeComponentScreenState extends State<HostelFeeComponentScreen> {
                       itemBuilder: (context, index) {
                         final component = template.components![index];
                         return Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 16, vertical: 12),
                           child: Row(
                             children: [
                               Expanded(
@@ -299,7 +301,9 @@ class _HostelFeeComponentScreenState extends State<HostelFeeComponentScreen> {
                               Expanded(
                                 flex: 1,
                                 child: Text(
-                                  component.taxable == 1 ? "${component.tax}%" : "-",
+                                  component.taxable == 1
+                                      ? "${component.tax}%"
+                                      : "-",
                                   style: AppTextStyle.mediumNormalText.copyWith(
                                     color: component.taxable == 1
                                         ? AppColors.parentBgColor
@@ -327,7 +331,8 @@ class _HostelFeeComponentScreenState extends State<HostelFeeComponentScreen> {
 
                     // Total row
                     Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 16, vertical: 12),
                       decoration: const BoxDecoration(
                         color: AppColors.bottomBarBackColor,
                         borderRadius: BorderRadius.only(
@@ -386,7 +391,7 @@ class _HostelFeeComponentScreenState extends State<HostelFeeComponentScreen> {
             color: AppColors.white.withOpacity(0.7),
           ),
         ),
-        const SizedBox(height: 4),
+        4.height,
         Text(
           value,
           style: AppTextStyle.mediumNormalText.copyWith(
@@ -406,7 +411,7 @@ class _HostelFeeComponentScreenState extends State<HostelFeeComponentScreen> {
           size: 20,
           color: isEnabled ? Colors.green : Colors.red.withOpacity(0.7),
         ),
-        const SizedBox(width: 8),
+        8.width,
         Text(
           label,
           style: AppTextStyle.mediumNormalText.copyWith(

@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:get/get_core/src/get_main.dart';
@@ -9,6 +8,7 @@ import 'package:office_book_app/features/hostel/hoste_fees/widget/hostel_templat
 import 'package:office_book_app/utils/constants/app_colors.dart';
 import 'package:office_book_app/utils/constants/app_images.dart';
 import 'package:office_book_app/utils/constants/local_storage_key_strings.dart';
+import 'package:office_book_app/utils/extension/sized_box_extension.dart';
 import 'package:office_book_app/utils/navigation/app_routes.dart';
 import 'package:office_book_app/utils/themes/app_text_style.dart';
 import 'package:office_book_app/utils/widgets/backgourn_image_widget.dart';
@@ -77,7 +77,8 @@ class _HostelFeesComponentState extends State<HostelFeesComponent> {
                 );
               }
 
-              final templates = controller.feesDetailsModelResponseComponents?.data;
+              final templates =
+                  controller.feesDetailsModelResponseComponents?.data;
               if (templates == null) {
                 return Center(
                   child: Column(
@@ -88,17 +89,19 @@ class _HostelFeesComponentState extends State<HostelFeesComponent> {
                         color: Colors.orange,
                         size: 48,
                       ),
-                      const SizedBox(height: 16),
+                      16.height,
                       Text(
                         "No fee templates found",
                         style: AppTextStyle.mediumNormalText.copyWith(
                           color: AppColors.white,
                         ),
                       ),
-                      const SizedBox(height: 8),
+                      8.height,
+
                       ElevatedButton(
                         onPressed: () {
-                          controller.getFeesDetailsComponents(widget.templateId);
+                          controller
+                              .getFeesDetailsComponents(widget.templateId);
                         },
                         style: ElevatedButton.styleFrom(
                           backgroundColor: AppColors.parentBgColor,
@@ -161,9 +164,8 @@ class _HostelFeesComponentState extends State<HostelFeesComponent> {
               Text(
                 "Session: ${templates.academicSession?.session ?? 'N/A'}",
                 style: AppTextStyle.smallNormalText.copyWith(
-                  color: AppColors.white.withOpacity(0.8),
-                  overflow: TextOverflow.ellipsis
-                ),
+                    color: AppColors.white.withOpacity(0.8),
+                    overflow: TextOverflow.ellipsis),
               ),
             ],
           ),
