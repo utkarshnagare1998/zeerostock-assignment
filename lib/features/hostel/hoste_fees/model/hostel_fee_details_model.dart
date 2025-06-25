@@ -1,14 +1,5 @@
-// To parse this JSON data, do
-//
-//     final hostelFeeModel = hostelFeeModelFromJson(jsonString);
 
-import 'dart:convert';
-
-HostelFeeModel hostelFeeModelFromJson(String str) => HostelFeeModel.fromJson(json.decode(str));
-
-String hostelFeeModelToJson(HostelFeeModel data) => json.encode(data.toJson());
-
-class HostelFeeModel {
+class FeesDetailsModelResponse {
     bool? success;
     String? message;
     List<FeesDetail>? feesDetails;
@@ -19,7 +10,7 @@ class HostelFeeModel {
     int? totalRemainingAmount;
     Pagination? pagination;
 
-    HostelFeeModel({
+    FeesDetailsModelResponse({
         this.success,
         this.message,
         this.feesDetails,
@@ -31,7 +22,7 @@ class HostelFeeModel {
         this.pagination,
     });
 
-    factory HostelFeeModel.fromJson(Map<String, dynamic> json) => HostelFeeModel(
+    factory FeesDetailsModelResponse.fromJson(Map<String, dynamic> json) => FeesDetailsModelResponse(
         success: json["success"],
         message: json["message"],
         feesDetails: json["fees_details"] == null ? [] : List<FeesDetail>.from(json["fees_details"]!.map((x) => FeesDetail.fromJson(x))),
@@ -151,8 +142,6 @@ class Installment {
     String? createdBy;
     DateTime? createdAt;
     DateTime? updatedAt;
-    dynamic updatedBy;
-    int? components;
 
     Installment({
         this.id,
@@ -165,8 +154,6 @@ class Installment {
         this.createdBy,
         this.createdAt,
         this.updatedAt,
-        this.updatedBy,
-        this.components,
     });
 
     factory Installment.fromJson(Map<String, dynamic> json) => Installment(
@@ -180,8 +167,6 @@ class Installment {
         createdBy: json["created_by"],
         createdAt: json["created_at"] == null ? null : DateTime.parse(json["created_at"]),
         updatedAt: json["updated_at"] == null ? null : DateTime.parse(json["updated_at"]),
-        updatedBy: json["updated_by"],
-        components: json["components"],
     );
 
     Map<String, dynamic> toJson() => {
@@ -195,8 +180,6 @@ class Installment {
         "created_by": createdBy,
         "created_at": createdAt?.toIso8601String(),
         "updated_at": updatedAt?.toIso8601String(),
-        "updated_by": updatedBy,
-        "components": components,
     };
 }
 
