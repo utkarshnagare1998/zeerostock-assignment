@@ -251,7 +251,7 @@ class PassengerTileWidget extends StatelessWidget {
                   borderRadius: BorderRadius.circular(25),
                   child: Container(
                     padding: const EdgeInsets.symmetric(
-                      horizontal: 20,
+                      horizontal: 6,
                       vertical: 10,
                     ),
                     decoration: BoxDecoration(
