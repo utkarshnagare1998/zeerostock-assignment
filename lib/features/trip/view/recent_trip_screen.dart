@@ -228,7 +228,7 @@ class _RecentTripScreenStateState extends State<RecentTripScreenState>
                         const Divider(),
                         10.height,
 
-                        /// ✅ This is the only scrollable section now
+                       
                         Expanded(
                           child: GetBuilder<TripController>(
                             id: tripController.recentTripWidgetKey,
