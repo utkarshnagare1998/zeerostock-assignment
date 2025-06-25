@@ -18,10 +18,9 @@ class AllBooksTabWidget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final BottomNavBarController bottomNavController = Get.find<BottomNavBarController>();
-    
     // Check permissions for book actions
     final bool canReserveBooks = bottomNavController.hasPermissionAction('RB', 'reserve') ||
-                                bottomNavController.hasPermissionAction('BK', 'create');
+           bottomNavController.hasPermissionAction('BK', 'create');
 
     return RefreshIndicator.adaptive(
       color: AppColors.parentBgColor,
@@ -59,15 +58,13 @@ class AllBooksTabWidget extends StatelessWidget {
                 author: book.author,
                 bookImageUrl: book.bookImg,
                 isbn: book.isbn,
-                availableCount: book.availableCount ?? 0,
-                totalCopies: book.totalCopies ?? 0,
                 isReserved: book.isReserved == true,
                 isAvailable: (book.availableCount ?? 0) > 0,
                 publisherName: book.publisher?.publisherName.toString(),
                 shelfName: book.bookShelf?.shelfName,
                 rackName: book.racks?.rackName.toString(),
                 // Only enable reserve function if user has permission
-                onReserve: canReserveBooks 
+                onReserve: canReserveBooks
                     ? () => controller.reserveBook(book)
                     : () {
                         // Show permission denied message
@@ -98,16 +95,13 @@ class AllBooksTabWidget extends StatelessWidget {
           bookImageUrl: book.bookImg,
           isbn: book.isbn,
           description: book.description?.toString(),
-          availableCount: book.availableCount ?? 0,
-          totalCopies: book.totalCopies ?? 0,
           isReserved: book.isReserved == true,
           isAvailable: (book.availableCount ?? 0) > 0,
           publisherName: book.publisher?.publisherName.toString(),
           shelfName: book.bookShelf?.shelfName,
           rackName: book.racks?.rackName?.toString(),
           createdAt: book.createdAt,
-          updatedAt: book.updatedAt,
-          onReserveAction: canReserveBooks 
+          onReserveAction: canReserveBooks
               ? () {
                   final controller = Get.find<LibraryController>();
                   if (book.isReserved == true) {
@@ -127,12 +121,10 @@ class AllBooksTabWidget extends StatelessWidget {
                     snackPosition: SnackPosition.BOTTOM,
                   );
                 },
-          customButtonText: !canReserveBooks 
+          customButtonText: !canReserveBooks
               ? 'No Permission'
               : (book.isReserved == true ? 'Cancel Reservation' : 'Reserve Now'),
-          customButtonColor: !canReserveBooks 
-              ? Colors.grey 
-              : null,
+          customButtonColor: !canReserveBooks ? Colors.grey : null,
         ),
       ),
     );

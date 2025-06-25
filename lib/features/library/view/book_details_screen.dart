@@ -15,23 +15,18 @@ class BookDetailsScreen extends StatelessWidget {
   final String? bookImageUrl;
   final String? isbn;
   final String? description;
-  final int? availableCount;
-  final int? totalCopies;
   final bool isReserved;
   final bool isAvailable;
   final String? publisherName;
   final String? shelfName;
   final String? rackName;
   final DateTime? createdAt;
-  final DateTime? updatedAt;
   final VoidCallback? onReserveAction;
   final String? customButtonText;
   final Color? customButtonColor;
 
   const BookDetailsScreen({
     super.key,
-    this.availableCount,
-    this.totalCopies,
     this.bookTitle,
     this.author,
     this.bookImageUrl,
@@ -41,7 +36,6 @@ class BookDetailsScreen extends StatelessWidget {
     this.shelfName,
     this.rackName,
     this.createdAt,
-    this.updatedAt,
     this.isReserved = false,
     this.isAvailable = true,
     this.onReserveAction,
@@ -61,15 +55,12 @@ class BookDetailsScreen extends StatelessWidget {
       bookImageUrl: book.bookImg,
       isbn: book.isbn,
       description: book.description?.toString(),
-      availableCount: book.availableCount ?? 0,
-      totalCopies: book.totalCopies ?? 0,
       isReserved: book.isReserved == true,
       isAvailable: (book.availableCount ?? 0) > 0,
       publisherName: book.publisher?.publisherName,
       shelfName: book.bookShelf?.shelfName,
       rackName: book.racks?.rackName?.name,
       createdAt: book.createdAt,
-      updatedAt: book.updatedAt,
       onReserveAction: onReserveAction,
       customButtonText: customButtonText,
       customButtonColor: customButtonColor,
@@ -79,7 +70,6 @@ class BookDetailsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final BottomNavBarController bottomNavController = Get.find<BottomNavBarController>();
-    
     // Check permissions for book actions
     final bool canReserveBooks = bottomNavController.hasPermissionAction('RB', 'reserve') ||
                                 bottomNavController.hasPermissionAction('BK', 'create');
@@ -134,8 +124,6 @@ class BookDetailsScreen extends StatelessWidget {
                   8.height,
                   _buildAuthor(),
                   16.height,
-                  _buildAvailabilityBadge(),
-                  12.height,
                   if (isReserved) _buildReservedBadge(),
                 ],
               ),
@@ -202,32 +190,6 @@ class BookDetailsScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildAvailabilityBadge() {
-    return Row(
-      children: [
-        Container(
-          padding: const EdgeInsets.symmetric(
-            horizontal: 12,
-            vertical: 6,
-          ),
-          decoration: BoxDecoration(
-            color: isAvailable
-                ? Colors.green.withOpacity(0.1)
-                : Colors.red.withOpacity(0.1),
-            borderRadius: BorderRadius.circular(20),
-          ),
-          child: Text(
-            '$availableCount/$totalCopies Available',
-            style: AppTextStyle.mediumNormalText.copyWith(
-              fontSize: 14,
-              fontWeight: FontWeight.w600,
-              color: isAvailable ? Colors.green[700] : Colors.red[700],
-            ),
-          ),
-        ),
-      ],
-    );
-  }
 
   Widget _buildReservedBadge() {
     return Container(
@@ -271,14 +233,11 @@ class BookDetailsScreen extends StatelessWidget {
               ),
             ),
             16.height,
-            _buildDetailRow('ISBN', isbn ?? 'N/A'),
-            _buildDetailRow('Publisher', publisherName ?? 'N/A'),
-            _buildDetailRow('Total Copies', totalCopies.toString()),
-            _buildDetailRow('Available Copies', availableCount.toString()),
-            _buildDetailRow('Shelf', shelfName ?? 'N/A'),
-            _buildDetailRow('Rack', rackName ?? 'N/A'),
+            _buildDetailRow('ISBN', isbn ?? '---'),
+            _buildDetailRow('Publisher', publisherName ?? '---'),
+            _buildDetailRow('Shelf', shelfName ?? '---'),
+            _buildDetailRow('Rack', rackName ?? '---'),
             _buildDetailRow('Added On', DateTimeConversion.libraryformatDate(createdAt!)),
-            _buildDetailRow('Last Updated', DateTimeConversion.libraryformatDate(updatedAt!)),
           ],
         ),
       ),
@@ -340,18 +299,15 @@ class BookDetailsScreen extends StatelessWidget {
       };
     } else {
       // Use custom values if provided, otherwise determine based on state
-      buttonColor = customButtonColor ?? 
-          (isReserved 
-              ? Colors.red 
+      buttonColor = customButtonColor ??
+          (isReserved
+              ? Colors.red
               : (isAvailable ? AppColors.parentBgColor : Colors.grey));
-      
-      buttonText = customButtonText ?? 
-          (isReserved 
-              ? 'Unreserve Book' 
-              : (isAvailable ? 'Reserve Book' : 'Not Available'));
-              
-      buttonAction = isAvailable || isReserved 
-          ? (onReserveAction ?? _defaultReserveAction) 
+      buttonText = customButtonText ??
+          (isReserved
+              ? 'Unreserve Book'
+              : (isAvailable ? 'Reserve Book' : 'Not Available'));     buttonAction = isAvailable || isReserved
+          ? (onReserveAction ?? _defaultReserveAction)
           : null;
     }
 
