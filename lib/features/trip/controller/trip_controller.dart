@@ -4,6 +4,7 @@ import 'package:intl/intl.dart';
 
 import '../../../utils/constants/local_storage_key_strings.dart';
 import '../../../utils/logger_service.dart';
+import '../../../utils/networks/end_point.dart';
 import '../../../utils/networks/toast_services/toast_services.dart';
 import '../../../utils/widgets/loader/show_loading_dialog.dart';
 import '../model/recent_trip_model.dart';
@@ -222,7 +223,7 @@ class TripController extends GetxController {
         clientId: clientId,
         tripId: tripId,
         baseUrl:
-            "https://dt1wp7hrm9.execute-api.ap-south-1.amazonaws.com", // Replace with your actual API base URL
+            "https://${EndPoint.appBaseUrl}", // Replace with your actual API base URL
       );
 
       if (success) {
