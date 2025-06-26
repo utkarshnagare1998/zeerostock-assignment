@@ -51,9 +51,6 @@ class LeaveDashboardWidget extends StatelessWidget {
           child: GetBuilder<LeaveController>(
             id: LeaveController.leaveCountWidgetKey,
             builder: (controller) {
-              if (controller.isLoaddingCount) {
-                return const Center(child: CircularProgressIndicator(color: AppColors.parentBgColor,));
-              }
               final leaveStatistics = controller.leaveDataResponseCount?.leaveStatistics;
               if (leaveStatistics == null || leaveStatistics.isEmpty) {
                 return Column(
