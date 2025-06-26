@@ -157,6 +157,7 @@ class GatepassScreen extends StatelessWidget with BackNavigationHandler {
                               .hasPermissionAction('AT', 'Clock In');
                           return PrimaryElevatedButton(
                             label: "Create Gatepass",
+                            textColor: AppColors.parentBgColor,
                             onPressed: canCreateGatepass
                                 ? () => {
                                       LocalStorageKeyStrings
@@ -167,7 +168,9 @@ class GatepassScreen extends StatelessWidget with BackNavigationHandler {
                             buttonColor: canCreateGatepass
                                 ? AppColors.backgroundColor
                                 : AppColors.textGreyColor.withOpacity(0.5),
-                            borderRadius: 10,
+                            borderRadius: 20,
+                           
+
                           );
                         },
                       ),
