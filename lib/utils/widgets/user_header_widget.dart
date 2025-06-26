@@ -47,6 +47,8 @@ class UserHeaderWidget extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.start,
             children: [
+              SvgPicture.asset(AppImages.appUserHeaderImageIcon,color: AppColors.black,),
+              4.width,
               Expanded(
                 child: Text(
                   _getSafeUserName(),
@@ -104,7 +106,7 @@ class UserHeaderWidget extends StatelessWidget {
       final storage = GetStorage();
       final userName = storage.read(LocalStorageKeyStrings.userName.toString());
       if (userName != null && userName.toString().isNotEmpty) {
-        return userName.toString() ?? userName.toString();
+        return userName.toString().toString().capitalizeEachWord() ?? userName.toString();
       }
     } catch (e) {
       LoggerService.log("Error reading user name: $e");

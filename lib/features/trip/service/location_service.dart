@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:location/location.dart';
 import 'package:office_book_app/utils/constants/local_storage_key_strings.dart';
+import 'package:office_book_app/utils/networks/end_point.dart';
 import '../../../utils/logger_service.dart';
 
 class BackgroundLocationService {
@@ -79,9 +80,11 @@ class BackgroundLocationService {
     required Function(double lat, double lon) onLocationUpdate,
     required String clientId,
     required String tripId,
-    String baseUrl = "https://dt1wp7hrm9.execute-api.ap-south-1.amazonaws.com",
+    String? baseUrl
   }) async {
-    
+      // Handle default baseUrl inside the method
+  baseUrl ??= "https://${EndPoint.appBaseUrl}";
+
     if (_isTracking) {
       LoggerService.log("Background tracking already active");
       return true;
@@ -158,7 +161,7 @@ class BackgroundLocationService {
       await _methodChannel.invokeMethod('updateTripData', {
         'clientId': clientId,
         'tripId': tripId,
-        'baseUrl': baseUrl ?? "https://dt1wp7hrm9.execute-api.ap-south-1.amazonaws.com",
+        'baseUrl': baseUrl ?? "https://${EndPoint.appBaseUrl}",
         'authToken': token?.toString(),
       });
       LoggerService.log("Trip data updated in background service with fresh token");
@@ -264,8 +267,9 @@ class LocationTrackerService {
     required Function(double lat, double lon) onLocationUpdate,
     required String clientId,
     required String tripId,
-    String baseUrl = "https://dt1wp7hrm9.execute-api.ap-south-1.amazonaws.com",
+    String? baseUrl,
   }) async {
+      baseUrl ??= "https://${EndPoint.appBaseUrl}";
     
     if (_isTracking) {
       LoggerService.log("Location tracking already active");
