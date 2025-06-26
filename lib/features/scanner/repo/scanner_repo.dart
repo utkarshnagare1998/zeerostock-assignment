@@ -76,7 +76,7 @@ Future<Map<String, dynamic>> puntchInOut({
 }) async {
   try {
     final url = Uri.parse(
-      "https://dt1wp7hrm9.execute-api.ap-south-1.amazonaws.com/auth/api/attendance/user?client_id=$clientId&user_id=$userId",
+      "https://${EndPoint.appBaseUrl}/auth/api/attendance/user?client_id=$clientId&user_id=$userId",
     );
 
     final response = await http.post(
