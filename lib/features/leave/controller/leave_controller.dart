@@ -109,14 +109,16 @@ class LeaveController extends GetxController {
   LeaveRequestResponseModel? _leaveRequestResponse;
 
   LeaveRequestResponseModel? get leaveRequestResponse => _leaveRequestResponse;
-
+////////////////
   Future getAllLeaveRequest() async {
+    
     try {
       isLoading = true;
       update([leaveRequestWidgetKey]);
       String? clientId =
           GetStorage().read(LocalStorageKeyStrings.clientId.toString());
-      Map<String, dynamic> data = {"client_id": clientId};
+      Map<String, dynamic> data = {"client_id": clientId, "page": "1",
+      "limit": "100",};
       _leaveRequestResponse = await leaveRepo.getLeaveRequest(data: data);
       isLoading = false;
       update([leaveRequestWidgetKey]);
