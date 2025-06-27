@@ -102,10 +102,10 @@ class BottomNavBarController extends GetxController {
     ),
 
     NavigationItem(
-      moduleName: 'My HRMS',
+      moduleName: 'hostel_fees_template',
       iconIndex: 10,
       route: AppRoutes.hostelFess,
-      permissionCode: 'AT', // No specific permission required
+      permissionCode: 'HFT',
     ),
 
     //    NavigationItem(
