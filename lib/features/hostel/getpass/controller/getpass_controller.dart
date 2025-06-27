@@ -74,8 +74,8 @@ class GatepassController extends GetxController {
 
       if (response != null) {
         gatepassResponse = response;
-        gatepassList = response.gatepass ?? [];
-        totalRecords = response.totalGatepass ?? 0;
+        gatepassList = response.gatepasses ?? [];
+        totalRecords = response.totalGatepasses ?? 0;
         hasMoreData = gatepassList.length < totalRecords;
       }
 
@@ -101,11 +101,11 @@ class GatepassController extends GetxController {
         limit: pageSize,
       );
 
-      if (response != null && response.gatepass != null) {
+      if (response != null && response.gatepasses != null) {
         // Append new data to existing list
-        gatepassList.addAll(response.gatepass!);
+        gatepassList.addAll(response.gatepasses!);
         currentPage = page;
-        totalRecords = response.totalGatepass ?? 0;
+        totalRecords = response.totalGatepasses ?? 0;
         hasMoreData = gatepassList.length < totalRecords;
         update([gatepassListKey]);
       }

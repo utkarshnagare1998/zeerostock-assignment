@@ -116,7 +116,7 @@ class GatepassScreen extends StatelessWidget with BackNavigationHandler {
                                           gatepass.returnDate.toString(),
                                       returnedDate:
                                           gatepass.returnedDate.toString(),
-                                      status: gatepass.status?.name.toString(),
+                                      status: gatepass.status.toString(),
                                       fineAmount: gatepass.fineAmount,
                                       firstName: gatepass
                                               .gatepassUser?.firstName
