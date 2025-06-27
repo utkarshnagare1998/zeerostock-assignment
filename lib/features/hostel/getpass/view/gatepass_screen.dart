@@ -30,7 +30,8 @@ class GatepassScreen extends StatelessWidget with BackNavigationHandler {
   Widget build(BuildContext context) {
     final GlobalKey<ScaffoldState> scaffoldKey = GlobalKey<ScaffoldState>();
     final GatepassController controller = Get.find<GatepassController>();
-    final BottomNavBarController bottomNavController = Get.find<BottomNavBarController>();
+    final BottomNavBarController bottomNavController =
+        Get.find<BottomNavBarController>();
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
       controller.getAllGatepasses();
@@ -47,7 +48,8 @@ class GatepassScreen extends StatelessWidget with BackNavigationHandler {
         }
 
         bool shouldExit = await handleBackPress(context);
-        LoggerService.log("=== GATEPASS SCREEN: handleBackPress returned: $shouldExit ===");
+        LoggerService.log(
+            "=== GATEPASS SCREEN: handleBackPress returned: $shouldExit ===");
 
         if (shouldExit && context.mounted) {
           Navigator.of(context).pop();
@@ -68,7 +70,8 @@ class GatepassScreen extends StatelessWidget with BackNavigationHandler {
                 ),
                 Expanded(
                   child: Padding(
-                    padding: const EdgeInsets.only(left: 20.0, right: 20.0, top: 5),
+                    padding:
+                        const EdgeInsets.only(left: 20.0, right: 20.0, top: 5),
                     child: Column(
                       children: [
                         Expanded(
@@ -103,19 +106,27 @@ class GatepassScreen extends StatelessWidget with BackNavigationHandler {
                                     ),
                                   ),
                                   itemBuilder: (context, index) {
-                                    final gatepass = controller.gatepassList[index];
+                                    final gatepass =
+                                        controller.gatepassList[index];
                                     return GatepassCardWidget(
                                       gatepassId: gatepass.gatepassId,
                                       reason: gatepass.reason,
                                       startDate: gatepass.startDate.toString(),
-                                      returnDate: gatepass.returnDate.toString(),
-                                      returnedDate:gatepass.returnedDate.toString(),
+                                      returnDate:
+                                          gatepass.returnDate.toString(),
+                                      returnedDate:
+                                          gatepass.returnedDate.toString(),
                                       status: gatepass.status?.name.toString(),
                                       fineAmount: gatepass.fineAmount,
-                                      firstName: gatepass.gatepassUser?.firstName.toString() ??'',
-                                      lastName: gatepass.gatepassUser?.lastName.toString(),
+                                      firstName: gatepass
+                                              .gatepassUser?.firstName
+                                              .toString() ??
+                                          '',
+                                      lastName: gatepass.gatepassUser?.lastName
+                                          .toString(),
                                       createdAt: gatepass.createdAt.toString(),
-                                      paidStatus: gatepass.paidStatus.toString(),
+                                      paidStatus:
+                                          gatepass.paidStatus.toString(),
                                     );
                                   },
                                 );
@@ -167,7 +178,7 @@ class GatepassScreen extends StatelessWidget with BackNavigationHandler {
                             buttonColor: canCreateGatepass
                                 ? AppColors.backgroundColor
                                 : AppColors.textGreyColor.withOpacity(0.5),
-                            borderRadius: 10,
+                            borderRadius: 20,
                           );
                         },
                       ),

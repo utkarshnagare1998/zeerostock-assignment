@@ -40,7 +40,7 @@ class GroupScreen extends StatelessWidget {
               ),
               Expanded(
                 child: Padding(
-                  padding: const EdgeInsets.only(left: 16,right: 16,bottom: 16),
+                  padding: const EdgeInsets.only(left: 16,right: 16,bottom: 16, top:8.0),
                   child: Column(
                     children: [
                       // Search Filter Widget

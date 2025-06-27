@@ -265,7 +265,8 @@ class InformationContainerWidget extends StatelessWidget {
                           _buildInfoRow("Joining Date", joiningDatevalue,
                               maxWidth: itemWidth),
                           10.height,
-                          _buildInfoRow("Dpartment", deptvalue, maxWidth: itemWidth),
+                          _buildInfoRow("Dpartment", deptvalue,
+                              maxWidth: itemWidth),
                         ],
                       ),
                       Column(
@@ -357,7 +358,75 @@ class InformationContainerWidget extends StatelessWidget {
         }),
         5.height,
         _buildMenuItem("Log Out", () async {
-          _exitAppDialog(context);
+          if (GetStorage().read(LocalStorageKeyStrings.tripsId) == null) {
+            _exitAppDialog(context);
+          } else {
+            showDialog(
+              context: context,
+              builder: (BuildContext context) {
+                return AlertDialog(
+                  backgroundColor: AppColors.backgroundColor,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(15),
+                  ),
+                  title: Container(
+                    padding: EdgeInsets.symmetric(vertical: 8, horizontal: 12),
+                    decoration: BoxDecoration(
+                      color: AppColors.parentBgColor,
+                      borderRadius: BorderRadius.circular(8),
+                      
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const Icon(
+                          Icons.directions_car,
+                          color: Colors.white,
+                          size: 20,
+                        ),
+                        8.width,
+                        Text(
+                          "Trip in Progress",
+                          style: AppTextStyle.largeHeader.copyWith(
+                            color: Colors.white,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  content: Text(
+                    "Your trip is not ended. Please end the trip then logout.",
+                    style: AppTextStyle.mediumNormalText.copyWith(
+                      fontSize: 16,
+                      color: AppColors.white,
+                    ),
+                  ),
+                  actions: [
+                    TextButton(
+                      onPressed: () {
+                        Navigator.of(context).pop();
+                      },
+                      style: TextButton.styleFrom(
+                        backgroundColor: AppColors.parentBgColor,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                      ),
+                      child: Text(
+                        "OK",
+                        style: AppTextStyle.mediumNormalText.copyWith(
+                          fontSize: 16,
+                          color: Colors.white,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ),
+                  ],
+                );
+              },
+            );
+          }
         }),
       ],
     );
