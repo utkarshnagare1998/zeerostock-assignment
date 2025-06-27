@@ -31,7 +31,7 @@ class GatepassRepo {
       };
 
       final response = await _service.getRequest(
-        "${EndPoint.getAllGatepassesUrl}$clientId",
+        "${EndPoint.getAllGatepassesUrl}$clientId/myown",
         queryParameters: queryParams,
       );
       
