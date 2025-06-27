@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:office_book_app/utils/extension/sized_box_extension.dart';
 
 import '../../../../utils/constants/app_colors.dart';
 import '../../../../utils/mic/dailog_box_helper.dart';
@@ -149,68 +150,161 @@ class IssuedBooksTabWidget extends StatelessWidget {
       BuildContext context, Allotment allotment, bool canReturnBooks) {
     showDialog(
       context: context,
-      builder: (context) => AlertDialog(
-        backgroundColor: AppColors.cardBackgroundColor,
-        title: Text(
-          allotment.books?.bookName ?? 'Issued Book Details',
-          style: AppTextStyle.largeHeader
-              .copyWith(color: AppColors.white, fontSize: 25),
-        ),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              'ISBN: ${allotment.books?.isbn ?? '---'}',
-              style: AppTextStyle.mediumNormalText.copyWith(
-                color: AppColors.white,
+      builder: (context) => Dialog(
+        backgroundColor: Colors.transparent,
+        child: Container(
+          constraints: const BoxConstraints(maxWidth: 500),
+          padding: const EdgeInsets.all(20),
+          decoration: BoxDecoration(
+            color: AppColors.bottomBarBackColor,
+            borderRadius: BorderRadius.circular(20),
+            boxShadow: [
+              BoxShadow(
+                color: AppColors.black.withOpacity(0.2),
+                blurRadius: 10,
+                offset: const Offset(0, 5),
               ),
-            ),
-            Text(
-              'User: ${allotment.user?.firstName ?? ''} ${allotment.user?.lastName ?? ''}',
-              style: AppTextStyle.mediumNormalText.copyWith(
-                color: AppColors.white,
-              ),
-            ),
-            Text(
-              'Issued Date: ${_formatDate(allotment.issuedDate)}',
-              style: AppTextStyle.mediumNormalText.copyWith(
-                color: AppColors.white,
-              ),
-            ),
-            Text(
-              'Return Date: ${_formatDate(allotment.returnDate)}',
-              style: AppTextStyle.mediumNormalText.copyWith(
-                color: AppColors.white,
-              ),
-            ),
-            if (allotment.returnedDate != null)
-              Text(
-                'Returned Date: ${_formatDate(allotment.returnedDate)}',
-                style: AppTextStyle.mediumNormalText.copyWith(
-                  color: AppColors.white,
+            ],
+          ),
+          child: SingleChildScrollView(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Container(
+                  decoration: BoxDecoration(
+                    color: AppColors.parentBgColor.withOpacity(0.3),
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(
+                      color: AppColors.parentBgColor,
+                      width: 1,
+                    ),
+                  ),
+                  padding:
+                      const EdgeInsets.symmetric(vertical: 10, horizontal: 10),
+                  child: Row(
+                    children: [
+                      const Icon(Icons.book,
+                          color: AppColors.parentBgColor, size: 28),
+                      15.width,
+                      Expanded(
+                        child: Text(
+                          overflow: TextOverflow.ellipsis,
+                          allotment.books?.bookName ?? 'Issued Book Details',
+                          style: AppTextStyle.mediumNormalText.copyWith(
+                            fontSize: 20,
+                            fontWeight: FontWeight.bold,
+                            color: AppColors.white,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
-              ),
-            Text(
-              'Status: ${allotment.isReturned == true ? 'Returned' : 'Issued'}',
+                20.height,
+                Container(
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(
+                        color: AppColors.parentBgColor,
+                        width: 1,
+                      ),
+                    ),
+                    child: Padding(
+                      padding: const EdgeInsets.all(10),
+                      child: Column(
+                        children: [
+                          _buildDetailRow(
+                              'ISBN', allotment.books?.isbn ?? '---'),
+                          _buildDetailRow(
+                            'User',
+                            '${allotment.user?.firstName ?? ''} ${allotment.user?.lastName ?? ''}',
+                          ),
+                          _buildDetailRow(
+                              'Issued Date', _formatDate(allotment.issuedDate)),
+                          _buildDetailRow(
+                              'Return Date', _formatDate(allotment.returnDate)),
+                          if (allotment.returnedDate != null)
+                            _buildDetailRow('Returned Date',
+                                _formatDate(allotment.returnedDate)),
+                          _buildDetailRow(
+                            'Status',
+                            allotment.isReturned == true
+                                ? 'Returned'
+                                : 'Issued',
+                            valueColor: allotment.isReturned == true
+                                ? Colors.greenAccent
+                                : Colors.orangeAccent,
+                          ),
+                          if ((allotment.fineAmount ?? 0) > 0)
+                            _buildDetailRow(
+                              'Fine',
+                              '₹${allotment.fineAmount}',
+                              valueColor: Colors.redAccent,
+                            ),
+                        ],
+                      ),
+                    )),
+                20.height,
+                Align(
+                  alignment: Alignment.centerRight,
+                  child: ElevatedButton(
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: AppColors.bottomBarBackColor,
+                      side: BorderSide(
+                        color: AppColors.whiteLight,
+                        width: 1,
+                      ),
+                      padding: const EdgeInsets.all(10),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                    ),
+                    onPressed: () => Navigator.pop(context),
+                    child: Text(
+                      'Close',
+                      style: AppTextStyle.mediumNormalText.copyWith(
+                        fontSize: 16,
+                        color: AppColors.white,
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildDetailRow(String label, String value, {Color? valueColor}) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          SizedBox(
+            width: 100,
+            child: Text(
+              '$label:',
               style: AppTextStyle.mediumNormalText.copyWith(
-                color: AppColors.white,
+                fontSize: 15,
+                fontWeight: FontWeight.w600,
+                color: AppColors.textGreyColor,
               ),
             ),
-            if ((allotment.fineAmount ?? 0) > 0)
-              Text(
-                'Fine: ₹${allotment.fineAmount}',
-                style:
-                    AppTextStyle.mediumNormalText.copyWith(color: Colors.red),
+          ),
+          Expanded(
+            child: Text(
+              overflow: TextOverflow.ellipsis,
+              value,
+              
+              maxLines: 2,
+              style: AppTextStyle.mediumNormalText.copyWith(
+                fontSize: 13,
+                color: valueColor ?? AppColors.white,
               ),
-          ],
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: Text('Close',
-                style: AppTextStyle.mediumNormalText
-                    .copyWith(color: AppColors.parentBgColor)),
+            ),
           ),
         ],
       ),

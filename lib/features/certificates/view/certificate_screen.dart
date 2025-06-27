@@ -21,7 +21,7 @@ import '../../bottom_nav_bar/bottom_navigation_handler.dart';
 import '../controller/certificate_controller.dart';
 import '../widget/bottomsheet_widget.dart';
 
-class CertificateScreen extends StatelessWidget with BackNavigationHandler{
+class CertificateScreen extends StatelessWidget with BackNavigationHandler {
   const CertificateScreen({super.key});
 
   @override
@@ -30,7 +30,6 @@ class CertificateScreen extends StatelessWidget with BackNavigationHandler{
     final CertificatesController controller =
         Get.find<CertificatesController>();
     final BottomNavBarController bottomNavController = Get.find<BottomNavBarController>();
-    
     WidgetsBinding.instance.addPostFrameCallback((_) {
       controller.getAllCertificates();
     });
@@ -38,15 +37,12 @@ class CertificateScreen extends StatelessWidget with BackNavigationHandler{
       canPop: false, // Prevent default pop behavior
       onPopInvoked: (bool didPop) async {
         LoggerService.log("=== CERTIFICATE SCREEN: PopScope onPopInvoked triggered, didPop: $didPop ===");
-        
         if (didPop) {
           return; // Already popped, don't do anything
         }
-        
         // Handle the back navigation
         bool shouldExit = await handleBackPress(context);
         LoggerService.log("=== CERTIFICATE SCREEN: handleBackPress returned: $shouldExit ===");
-        
         if (shouldExit && context.mounted) {
           // If we should exit, pop the current route
           Navigator.of(context).pop();
@@ -86,9 +82,8 @@ class CertificateScreen extends StatelessWidget with BackNavigationHandler{
                                     ),
                                   );
                                 }
-      
-                                final certificates =
-                                    controller.certificateResponse?.certificates;
+                                final certificates = controller
+                                    .certificateResponse?.certificates;
                                 if (certificates == null ||
                                     certificates.isEmpty) {
                                   return ListView(
@@ -111,7 +106,6 @@ class CertificateScreen extends StatelessWidget with BackNavigationHandler{
                                     final status =
                                         certificate.status?.toUpperCase() ??
                                             'N/A';
-      
                                     return Card(
                                       color: AppColors.bottomBarBackColor,
                                       elevation: 0,
@@ -127,24 +121,19 @@ class CertificateScreen extends StatelessWidget with BackNavigationHandler{
                                           children: [
                                             Row(
                                               mainAxisAlignment:
-                                                  MainAxisAlignment.spaceBetween,
+                                                  MainAxisAlignment
+                                                      .spaceBetween,
                                               children: [
                                                 Text(
-                                                  certificate.certificate?.name.toString()??'Certificate Request',
+                                                  certificate.certificate?.name
+                                                          .toString() ??
+                                                      'Certificate Request',
                                                   style: AppTextStyle
                                                       .smallNormalText
                                                       .copyWith(
                                                     fontWeight: FontWeight.bold,
                                                     color: AppColors.white,
                                                     fontSize: 16,
-                                                  ),
-                                                ),
-                                                Text(
-                                                  'ID: ${certificate.id?.substring(0, 5) ?? 'N/A'}',
-                                                  style: AppTextStyle
-                                                      .smallNormalText
-                                                      .copyWith(
-                                                    color: AppColors.white,
                                                   ),
                                                 ),
                                               ],
@@ -163,8 +152,9 @@ class CertificateScreen extends StatelessWidget with BackNavigationHandler{
                                                 ),
                                                 Expanded(
                                                   child: Text(
-                                                    DateTimeConversion.formatDate(
-                                                        certificate.requestedOn),
+                                                    DateTimeConversion
+                                                        .formatDate(certificate
+                                                            .requestedOn),
                                                     style: AppTextStyle
                                                         .smallNormalText
                                                         .copyWith(
@@ -195,9 +185,10 @@ class CertificateScreen extends StatelessWidget with BackNavigationHandler{
                                                     style: AppTextStyle
                                                         .smallNormalText
                                                         .copyWith(
-                                                      color:
-                                                          getStatusColor(status),
-                                                      fontWeight: FontWeight.bold,
+                                                      color: getStatusColor(
+                                                          status),
+                                                      fontWeight:
+                                                          FontWeight.bold,
                                                     ),
                                                     overflow:
                                                         TextOverflow.ellipsis,
@@ -206,7 +197,15 @@ class CertificateScreen extends StatelessWidget with BackNavigationHandler{
                                               ],
                                             ),
                                             // Show approved by info if available
-                                            if (certificate.actionTakenBy != null)
+                                            if (certificate.actionTakenBy !=
+                                                    null &&
+                                                certificate
+                                                        .actionTakenBy?.username !=
+                                                    null &&
+                                                certificate.actionTakenBy!.username
+                                                    .toString()
+                                                    .trim()
+                                                    .isNotEmpty)
                                               Padding(
                                                 padding: const EdgeInsets.only(
                                                     top: 4.0),
@@ -223,25 +222,31 @@ class CertificateScreen extends StatelessWidget with BackNavigationHandler{
                                                     ),
                                                     Expanded(
                                                       child: Text(
-                                                        (certificate.actionTakenBy
-                                                                ?.role.toString() ??
-                                                            ''),
+                                                        certificate
+                                                            .actionTakenBy!
+                                                            .username
+                                                            .toString(),
                                                         style: AppTextStyle
                                                             .smallNormalText
                                                             .copyWith(
-                                                          color: AppColors.white,
+                                                          color:
+                                                              AppColors.white,
                                                         ),
-                                                        overflow:
-                                                            TextOverflow.ellipsis,
+                                                        overflow: TextOverflow
+                                                            .ellipsis,
                                                       ),
                                                     ),
                                                   ],
                                                 ),
                                               ),
+
                                             12.height,
                                             // Download button with permission check
-                                            if (certificate.status == "approved" &&
-                                                bottomNavController.hasPermissionAction('C', 'Download Certificate'))
+                                            if (certificate.status ==
+                                                    "approved" &&
+                                                bottomNavController
+                                                    .hasPermissionAction('C',
+                                                        'Download Certificate'))
                                               Row(
                                                 mainAxisAlignment:
                                                     MainAxisAlignment
@@ -249,10 +254,11 @@ class CertificateScreen extends StatelessWidget with BackNavigationHandler{
                                                 children: [
                                                   TextButton.icon(
                                                     onPressed: () => {
-                                                      controller.downloadCertificate(
-                                                          certificate
-                                                                  .certificateId ??
-                                                              '')
+                                                      controller
+                                                          .downloadCertificate(
+                                                              certificate
+                                                                      .certificateId ??
+                                                                  '')
                                                     },
                                                     icon: const Icon(
                                                         Icons.download,
@@ -280,10 +286,11 @@ class CertificateScreen extends StatelessWidget with BackNavigationHandler{
                                                         .spaceBetween,
                                                 children: [
                                                   TextButton.icon(
-                                                    onPressed: null, 
+                                                    onPressed: null,
                                                     icon: const Icon(
                                                         Icons.download,
-                                                        color: AppColors.textGreyColor,
+                                                        color: AppColors
+                                                            .textGreyColor,
                                                         size: 18),
                                                     label: Text(
                                                       'Download',
@@ -291,7 +298,8 @@ class CertificateScreen extends StatelessWidget with BackNavigationHandler{
                                                           .smallNormalText
                                                           .copyWith(
                                                         fontSize: 16,
-                                                        color: AppColors.textGreyColor,
+                                                        color: AppColors
+                                                            .textGreyColor,
                                                       ),
                                                     ),
                                                   ),
@@ -320,7 +328,7 @@ class CertificateScreen extends StatelessWidget with BackNavigationHandler{
               ],
             ),
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 20,vertical: 10),
+              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -334,14 +342,16 @@ class CertificateScreen extends StatelessWidget with BackNavigationHandler{
                       GetBuilder<CertificatesController>(
                         id: controller.requestButtonKey,
                         builder: (_) {
-                          if (bottomNavController.hasPermissionAction('C', 'Request Certificate')) {
+                          if (bottomNavController.hasPermissionAction(
+                              'C', 'Request Certificate')) {
                             return PrimaryElevatedButton(
                               label: "Request",
                               onPressed: () => {
                                 CommonBottomSheet.show(
                                   body: const BottomsheetWidget(),
                                   constraints: BoxConstraints(
-                                      maxWidth: MediaQuery.of(context).size.width,
+                                      maxWidth:
+                                          MediaQuery.of(context).size.width,
                                       maxHeight:
                                           MediaQuery.of(context).size.height),
                                 ),
@@ -352,7 +362,7 @@ class CertificateScreen extends StatelessWidget with BackNavigationHandler{
                           } else {
                             return const PrimaryElevatedButton(
                               label: "Request",
-                              onPressed: null, 
+                              onPressed: null,
                               buttonColor: AppColors.textGreyColor,
                               borderRadius: 10,
                             );
