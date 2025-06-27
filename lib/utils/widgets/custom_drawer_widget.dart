@@ -499,13 +499,13 @@ class CustomDrawer extends StatelessWidget {
       width: MediaQuery.of(context).size.width * 0.75,
       shape: const RoundedRectangleBorder(),
       child: Container(
-        decoration: BoxDecoration(
+        decoration: const BoxDecoration(
           gradient: LinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
             colors: [
-              AppColors.backgroundColor,
-              AppColors.backgroundColor.withOpacity(0.9),
+              AppColors.bottomBarBackColor,
+              AppColors.bottomBarBackColor,
             ],
           ),
         ),
@@ -671,15 +671,15 @@ class CustomDrawer extends StatelessWidget {
   Widget _buildEnhancedHeader(BuildContext context) {
     return Container(
       padding: EdgeInsets.only(
-        top: MediaQuery.of(context).padding.top + 16,
+        top: MediaQuery.of(context).padding.top,
         left: 20,
         right: 20,
         bottom: 20,
       ),
       decoration: BoxDecoration(
-        gradient: LinearGradient(
+        gradient: const LinearGradient(
           colors: [
-            AppColors.parentBgColor.withOpacity(0.1),
+            AppColors.bottomBarBackColor ,
             Colors.transparent,
           ],
           begin: Alignment.topCenter,
@@ -1035,7 +1035,7 @@ class CustomDrawer extends StatelessWidget {
           onTap: onTap,
           borderRadius: BorderRadius.circular(12),
           child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
             child: Row(
               children: [
                 Container(
@@ -1252,7 +1252,7 @@ class EnhancedDrawerItem extends StatelessWidget {
           onTap: onTap,
           borderRadius: BorderRadius.circular(12),
           child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
             child: Row(
               children: [
                 Container(
