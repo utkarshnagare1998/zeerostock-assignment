@@ -293,7 +293,7 @@ class _RecentTripScreenStateState extends State<RecentTripScreenState>
                                   ),
                                 ),
                               ),
-                              // Recent Trips with Pagination
+                              //   Recent Trips with Pagination
                               Expanded(
                                 child: Padding(
                                   padding: const EdgeInsets.symmetric(
