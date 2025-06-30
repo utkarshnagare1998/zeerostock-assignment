@@ -211,7 +211,7 @@ class _CustomCalendarWidgetState extends State<CustomCalendarWidget> {
 
           // Selected Date Display and Confirm Button
           Container(
-            padding: const EdgeInsets.all(16), // Reduced padding
+            padding: const EdgeInsets.all(10), // Reduced padding
             decoration: BoxDecoration(
               color: AppColors.white.withOpacity(0.05),
               border: Border(
@@ -229,7 +229,7 @@ class _CustomCalendarWidgetState extends State<CustomCalendarWidget> {
                       color: AppColors.parentBgColor,
                       size: 18, // Smaller icon
                     ),
-                    8.width, // Reduced spacing
+                    1.width, // Reduced spacing
                     Text(
                       'Selected: ${_formatDate(_selectedDate)}',
                       style: AppTextStyle.smallNormalText.copyWith(
@@ -242,6 +242,7 @@ class _CustomCalendarWidgetState extends State<CustomCalendarWidget> {
                 ),
                 12.height, // Reduced spacing
                 SizedBox(
+                  height: 40,
                   width: double.infinity,
                   child: ElevatedButton(
                     onPressed: () {
@@ -251,7 +252,8 @@ class _CustomCalendarWidgetState extends State<CustomCalendarWidget> {
                     style: ElevatedButton.styleFrom(
                       backgroundColor: AppColors.parentBgColor,
                       foregroundColor: Colors.white,
-                      padding: const EdgeInsets.symmetric(vertical: 14), // Reduced padding
+                      padding: const EdgeInsets.symmetric(
+                          vertical: 12), // Reduced padding
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(12),
                       ),
@@ -260,7 +262,7 @@ class _CustomCalendarWidgetState extends State<CustomCalendarWidget> {
                     child: Text(
                       'Confirm Selection',
                       style: AppTextStyle.smallNormalText.copyWith(
-                        fontSize: 14, // Smaller text
+                        fontSize: 12, // Smaller text
                         fontWeight: FontWeight.bold,
                         color: Colors.white,
                       ),
@@ -297,7 +299,6 @@ class _CustomCalendarWidgetState extends State<CustomCalendarWidget> {
       itemCount: actualRows * 7, // Ensure we have enough rows
       itemBuilder: (context, index) {
         final dayIndex = index - firstDayWeekday;
-        
         if (dayIndex < 0 || dayIndex >= daysInMonth) {
           return const SizedBox(); // Empty cells
         }
@@ -311,7 +312,7 @@ class _CustomCalendarWidgetState extends State<CustomCalendarWidget> {
         return GestureDetector(
           onTap: isDisabled ? null : () {
             setState(() {
-              _selectedDate = date;
+             _selectedDate = date;
             });
           },
           child: Container(
@@ -332,9 +333,8 @@ class _CustomCalendarWidgetState extends State<CustomCalendarWidget> {
                 day.toString(),
                 style: AppTextStyle.smallNormalText.copyWith(
                   fontSize: 14,
-                  fontWeight: isSelected || isToday
-                      ? FontWeight.bold
-                      : FontWeight.w500,
+                  fontWeight:
+                      isSelected || isToday ? FontWeight.bold : FontWeight.w500,
                   color: isDisabled
                       ? AppColors.white.withOpacity(0.3)
                       : isSelected
@@ -367,16 +367,36 @@ class _CustomCalendarWidgetState extends State<CustomCalendarWidget> {
 
   String _getMonthYearString(DateTime date) {
     const months = [
-      'January', 'February', 'March', 'April', 'May', 'June',
-      'July', 'August', 'September', 'October', 'November', 'December'
+      'January',
+      'February',
+      'March',
+      'April',
+      'May',
+      'June',
+      'July',
+      'August',
+      'September',
+      'October',
+      'November',
+      'December'
     ];
     return '${months[date.month - 1]} ${date.year}';
   }
 
   String _formatDate(DateTime date) {
     const months = [
-      'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
-      'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'
+      'Jan',
+      'Feb',
+      'Mar',
+      'Apr',
+      'May',
+      'Jun',
+      'Jul',
+      'Aug',
+      'Sep',
+      'Oct',
+      'Nov',
+      'Dec'
     ];
     return '${date.day} ${months[date.month - 1]}, ${date.year}';
   }

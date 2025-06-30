@@ -22,7 +22,6 @@ class ReserveBookCard extends StatelessWidget {
   final VoidCallback? onAllocate;
   final Color? customButtonColor;
   final String? customButtonText;
-  
   const ReserveBookCard({
     super.key,
     required this.reservationId,
@@ -229,12 +228,10 @@ class ReserveBookCard extends StatelessWidget {
     return Column(
       children: [
         _buildInfoRow(Icons.qr_code, 'ISBN', isbn),
-        const SizedBox(height: 4),
+        4.height,
         _buildInfoRow(Icons.calendar_today, 'Reserved On',DateTimeConversion.libraryformatDate(createdAt)),
-        const SizedBox(height: 4),
+        4.height,
         _buildInfoRow(Icons.update, 'Last Updated', DateTimeConversion.libraryformatDate(updatedAt)),
-        const SizedBox(height: 4),
-        _buildInfoRow(Icons.confirmation_number, 'Reservation ID', DateTimeConversion.librarytruncateId(reservationId)),
       ],
     );
   }
@@ -243,28 +240,28 @@ class ReserveBookCard extends StatelessWidget {
     return Row(
       children: [
         // if (!isAllocated && onAllocate != null)
-          // Expanded(
-          //   child: ElevatedButton(
-          //     onPressed: onAllocate,
-          //     style: ElevatedButton.styleFrom(
-          //       backgroundColor: Colors.green,
-          //       foregroundColor: Colors.white,
-          //       padding: const EdgeInsets.symmetric(vertical: 12),
-          //       shape: RoundedRectangleBorder(
-          //         borderRadius: BorderRadius.circular(8),
-          //       ),
-          //     ),
-          //     child: Text(
-          //       'Allocate Book',
-          //       style: AppTextStyle.mediumNormalText.copyWith(
-          //         fontSize: 14,
-          //         fontWeight: FontWeight.w600,
-          //       ),
-          //     ),
-          //   ),
-          // ),
+        // Expanded(
+        //   child: ElevatedButton(
+        //     onPressed: onAllocate,
+        //     style: ElevatedButton.styleFrom(
+        //       backgroundColor: Colors.green,
+        //       foregroundColor: Colors.white,
+        //       padding: const EdgeInsets.symmetric(vertical: 12),
+        //       shape: RoundedRectangleBorder(
+        //         borderRadius: BorderRadius.circular(8),
+        //       ),
+        //     ),
+        //     child: Text(
+        //       'Allocate Book',
+        //       style: AppTextStyle.mediumNormalText.copyWith(
+        //         fontSize: 14,
+        //         fontWeight: FontWeight.w600,
+        //       ),
+        //     ),
+        //   ),
+        // ),
         if (!isAllocated && onAllocate != null && onUnreserve != null)
-          12.width,
+         12.width,
         if (onUnreserve != null)
           Expanded(
             child: ElevatedButton(
@@ -321,5 +318,4 @@ class ReserveBookCard extends StatelessWidget {
       ],
     );
   }
-
 }
