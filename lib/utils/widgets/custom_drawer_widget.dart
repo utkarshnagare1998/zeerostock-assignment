@@ -499,13 +499,13 @@ class CustomDrawer extends StatelessWidget {
       width: MediaQuery.of(context).size.width * 0.75,
       shape: const RoundedRectangleBorder(),
       child: Container(
-        decoration: BoxDecoration(
+        decoration: const BoxDecoration(
           gradient: LinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
             colors: [
-              AppColors.backgroundColor,
-              AppColors.backgroundColor.withOpacity(0.9),
+              AppColors.bottomBarBackColor,
+              AppColors.bottomBarBackColor,
             ],
           ),
         ),
@@ -643,11 +643,86 @@ class CustomDrawer extends StatelessWidget {
                           },
                         ),
                         
-                        _buildDrawerItem(
+                      _buildDrawerItem(
                           title: "Logout",
                           icon: Icons.logout_outlined,
                           onTap: () {
-                            _showLogoutDialog(context);
+                            if (GetStorage()
+                                    .read(LocalStorageKeyStrings.tripsId) ==
+                                null) {
+                              _showLogoutDialog(context);
+                            } else {
+                              showDialog(
+                                context: context,
+                                builder: (BuildContext context) {
+                                  return AlertDialog(
+                                    backgroundColor: AppColors.backgroundColor,
+                                    shape: RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.circular(15),
+                                    ),
+                                    title: Container(
+                                      padding: const EdgeInsets.symmetric(
+                                          vertical: 8, horizontal: 12),
+                                      decoration: BoxDecoration(
+                                        color: AppColors.parentBgColor,
+                                        borderRadius: BorderRadius.circular(8),
+                                      ),
+                                      child: Row(
+                                        mainAxisSize: MainAxisSize.min,
+                                        children: [
+                                          const Icon(
+                                            Icons.directions_car,
+                                            color: Colors.white,
+                                            size: 20,
+                                          ),
+                                          8.width,
+                                          Text(
+                                            "Trip in Progress",
+                                            style: AppTextStyle.largeHeader
+                                                .copyWith(
+                                              color: Colors.white,
+                                              fontWeight: FontWeight.bold,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                    content: Text(
+                                      "Your trip is not ended. Please end the trip then logout.",
+                                      style: AppTextStyle.mediumNormalText
+                                          .copyWith(
+                                        fontSize: 16,
+                                        color: AppColors.white,
+                                      ),
+                                    ),
+                                    actions: [
+                                      TextButton(
+                                        onPressed: () {
+                                          Navigator.of(context).pop();
+                                        },
+                                        style: TextButton.styleFrom(
+                                          backgroundColor:
+                                              AppColors.parentBgColor,
+                                          shape: RoundedRectangleBorder(
+                                            borderRadius:
+                                                BorderRadius.circular(8),
+                                          ),
+                                        ),
+                                        child: Text(
+                                          "OK",
+                                          style: AppTextStyle.mediumNormalText
+                                              .copyWith(
+                                            fontSize: 16,
+                                            color: Colors.white,
+                                            fontWeight: FontWeight.bold,
+                                          ),
+                                        ),
+                                      ),
+                                    ],
+                                  );
+                                },
+                              );
+                            }
                           },
                           isDestructive: true,
                         ),
@@ -671,15 +746,15 @@ class CustomDrawer extends StatelessWidget {
   Widget _buildEnhancedHeader(BuildContext context) {
     return Container(
       padding: EdgeInsets.only(
-        top: MediaQuery.of(context).padding.top + 16,
+        top: MediaQuery.of(context).padding.top,
         left: 20,
         right: 20,
         bottom: 20,
       ),
       decoration: BoxDecoration(
-        gradient: LinearGradient(
+        gradient: const LinearGradient(
           colors: [
-            AppColors.parentBgColor.withOpacity(0.1),
+            AppColors.bottomBarBackColor ,
             Colors.transparent,
           ],
           begin: Alignment.topCenter,
@@ -1035,7 +1110,7 @@ class CustomDrawer extends StatelessWidget {
           onTap: onTap,
           borderRadius: BorderRadius.circular(12),
           child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
             child: Row(
               children: [
                 Container(
@@ -1252,7 +1327,7 @@ class EnhancedDrawerItem extends StatelessWidget {
           onTap: onTap,
           borderRadius: BorderRadius.circular(12),
           child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
             child: Row(
               children: [
                 Container(
