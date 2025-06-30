@@ -6,7 +6,6 @@ import '../../../../utils/date_conversion.dart';
 import '../../../../utils/themes/app_text_style.dart';
 
 class GatepassCardWidget extends StatelessWidget {
-  final String? gatepassId;
   final String? reason;
   final String? startDate;
   final String? returnDate;
@@ -20,7 +19,6 @@ class GatepassCardWidget extends StatelessWidget {
 
   const GatepassCardWidget({
     super.key,
-    this.gatepassId,
     this.reason,
     this.startDate,
     this.returnDate,
@@ -127,25 +125,6 @@ class GatepassCardWidget extends StatelessWidget {
                                     maxLines: 2,
                                     overflow: TextOverflow.ellipsis,
                                   ),
-                                ),
-                                6.height,
-                                Row(
-                                  children: [
-                                    Icon(
-                                      Icons.badge_outlined,
-                                      size: 14,
-                                      color: AppColors.white.withOpacity(0.7),
-                                    ),
-                                    6.width,
-                                    Text(
-                                      'ID: ${gatepassId?.substring(0, 8) ?? 'N/A'}',
-                                      style:
-                                          AppTextStyle.smallNormalText.copyWith(
-                                        color: AppColors.white.withOpacity(0.8),
-                                        fontSize: 12,
-                                      ),
-                                    ),
-                                  ],
                                 ),
                               ],
                             ),
