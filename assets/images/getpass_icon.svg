@@ -1,0 +1,12 @@
+<svg id="Layer_2" data-name="Layer 2" xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 22 22">
+  <g id="invisible_box" data-name="invisible box">
+    <rect id="Rectangle_99" data-name="Rectangle 99" width="22" height="22" fill="none"/>
+  </g>
+  <g id="Q3_icons" data-name="Q3 icons" transform="translate(2.818 1.402)">
+    <g id="Group_6" data-name="Group 6">
+      <path id="Path_77" data-name="Path 77" d="M20.984,3.274a.892.892,0,0,0-1.315,0L16.664,6.279h2.63l1.033-1.033,7.937,7.984v7.608H20.655l-1.879-1.879H16.1l3.757,3.757H29.2a.939.939,0,0,0,.939-.939V12.431Z" transform="translate(-11.357 -2.985)" fill="#bfbebe"/>
+      <circle id="Ellipse_4" data-name="Ellipse 4" cx="2" cy="2" r="2" transform="translate(11.182 11.598)" fill="#bfbebe"/>
+      <path id="Path_78" data-name="Path 78" d="M14.453,21.393V16.7a.939.939,0,0,0-.939-.939h-.47v-.939a2.818,2.818,0,1,0-5.636,0v.939h-.47A.939.939,0,0,0,6,16.7v4.7a.939.939,0,0,0,.939.939h6.575A.939.939,0,0,0,14.453,21.393ZM9.287,14.818a.939.939,0,0,1,1.879,0v.939H9.287Zm3.287,5.636h-4.7V17.636h4.7Z" transform="translate(-6 -7.766)" fill="#bfbebe"/>
+    </g>
+  </g>
+</svg>

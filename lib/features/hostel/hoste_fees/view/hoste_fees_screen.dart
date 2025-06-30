@@ -205,6 +205,7 @@ class _HostelFeeDetailScreenState extends State<HostelFeeDetailScreen>
                   padding: EdgeInsets.only(left: 20.0, bottom: 20),
                   child: FooterWidget(
                     getStart: false,
+                    isLast: true,
                   ),
                 ),
               ],

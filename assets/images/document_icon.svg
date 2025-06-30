@@ -1,0 +1,15 @@
+<svg id="Layer_2" data-name="Layer 2" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 20 20">
+  <g id="invisible_box" data-name="invisible box">
+    <rect id="Rectangle_97" data-name="Rectangle 97" width="20" height="20" fill="none"/>
+  </g>
+  <g id="icons_Q2" data-name="icons Q2" transform="translate(1.232 0.82)">
+    <g id="Group_5" data-name="Group 5">
+      <path id="Path_71" data-name="Path 71" d="M10.821,35.642h1.642a.821.821,0,1,0,0-1.642H10.821a.821.821,0,1,0,0,1.642Z" transform="translate(-7.126 -20.863)" fill="#bfbebe"/>
+      <path id="Path_72" data-name="Path 72" d="M10.821,29.642h4.926a.821.821,0,0,0,0-1.642H10.821a.821.821,0,1,0,0,1.642Z" transform="translate(-7.126 -17.326)" fill="#bfbebe"/>
+      <path id="Path_73" data-name="Path 73" d="M10.821,23.642h4.926a.821.821,0,0,0,0-1.642H10.821a.821.821,0,1,0,0,1.642Z" transform="translate(-7.126 -13.789)" fill="#bfbebe"/>
+      <path id="Path_74" data-name="Path 74" d="M20.084,8H9.821a.821.821,0,0,0,0,1.642h9.852V20.314a.821.821,0,0,0,1.642,0V9.23A1.19,1.19,0,0,0,20.084,8Z" transform="translate(-6.537 -5.535)" fill="#bfbebe"/>
+      <path id="Path_75" data-name="Path 75" d="M26.084,2H15.821a.821.821,0,0,0,0,1.642h9.852V14.314a.821.821,0,0,0,1.642,0V3.23A1.191,1.191,0,0,0,26.084,2Z" transform="translate(-10.074 -1.998)" fill="#bfbebe"/>
+      <path id="Path_76" data-name="Path 76" d="M14.494,14H3.821A.821.821,0,0,0,3,14.821V26.316a.821.821,0,0,0,.821.821H14.494a.821.821,0,0,0,.821-.821V14.821A.821.821,0,0,0,14.494,14Zm-.821,11.494H4.642V15.642h9.031Z" transform="translate(-3 -9.073)" fill="#bfbebe"/>
+    </g>
+  </g>
+</svg>
