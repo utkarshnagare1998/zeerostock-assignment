@@ -19,11 +19,12 @@ class AppImages {
     "assets/images/Icon akar-person-check.svg",
     "assets/images/Icon_feather_award.svg",
     "assets/images/Icon_material_twotone_currency_rupee.svg",
-    "assets/images/library_icon_image.svg",
-    "assets/images/passanger_trip_icon.svg",
+    "assets/images/library_icon.svg",
+    "assets/images/getpass_icon.svg",
     "assets/images/Icon core-bus-alt.svg",
-    "assets/images/document_upload.svg",
-    "assets/images/Icon_material_twotone_currency_rupee.svg",
+    "assets/images/document_icon.svg",
+    "assets/images/hostel_fees_icon.svg",
+    "assets/images/assignment_icon.svg",
 
 
     

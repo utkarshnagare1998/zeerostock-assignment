@@ -109,7 +109,6 @@ class GatepassScreen extends StatelessWidget with BackNavigationHandler {
                                     final gatepass =
                                         controller.gatepassList[index];
                                     return GatepassCardWidget(
-                                      gatepassId: gatepass.gatepassId,
                                       reason: gatepass.reason,
                                       startDate: gatepass.startDate.toString(),
                                       returnDate:

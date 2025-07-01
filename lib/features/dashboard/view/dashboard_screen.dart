@@ -96,20 +96,18 @@ class DashboardScreen extends StatelessWidget with BackNavigationHandler {
                 ),
               ],
             ),
-          Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 20,vertical: 10),
-              child: Builder(
-                builder: (context) {
-                  return Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      UserHeaderWidget(
-                        scaffoldKey: scaffoldKey,
-                      ),
-                    ],
-                  );
-                }
-              ),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+              child: Builder(builder: (context) {
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    UserHeaderWidget(
+                      scaffoldKey: scaffoldKey,
+                    ),
+                  ],
+                );
+              }),
             ),
           ],
         ),
@@ -171,15 +169,22 @@ class DashboardScreen extends StatelessWidget with BackNavigationHandler {
     }
 
     // For absent/holiday status
-    if (attendance.status == "absent" || attendance.status == "holiday") {
+    if (attendance.status == "absent" ||
+        attendance.status == "holiday" ||
+        attendance.status == "present" ||
+        attendance.status == "leave") {
       return [
         HistoryLogModel(
           buttonText: attendance.status!.capitalizeFirst ?? attendance.status!,
           location: "Office",
           time: "All Day",
-          buttonColor: attendance.status == "holiday"
-              ? Colors.blue.withOpacity(0.7)
-              : Colors.red.withOpacity(0.7),
+          buttonColor: attendance.status == "present"
+              ? AppColors.parentBgColor
+              : attendance.status == "leave"
+                  ? AppColors.yellowColor
+                  : attendance.status == "holiday"
+                      ? Colors.blue.withOpacity(0.7)
+                      : Colors.red.withOpacity(0.7),
           onTap: () {},
           status: attendance.status ?? "",
         )
