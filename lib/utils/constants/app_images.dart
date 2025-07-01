@@ -89,5 +89,5 @@ class AppImages {
   static const String calendarIcon = "assets/images/calender.svg";
   static const String searchIcon = "assets/images/search_icon.svg";
 
-  static const String appUserHeaderImageIcon='assets/images/drawar_icon_header.svg';
+  static const String appUserHeaderImageIcon='assets/images/appUserHeader.svg';
 }
