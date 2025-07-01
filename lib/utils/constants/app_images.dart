@@ -24,10 +24,7 @@ class AppImages {
     "assets/images/Icon core-bus-alt.svg",
     "assets/images/document_icon.svg",
     "assets/images/hostel_fees_icon.svg",
-    "assets/images/assignment_icon.svg",
-
-
-    
+    "assets/images/assignment_icon.svg",  
   ];
   // snackbar images,
   static const String unionCancleIcon = "assets/images/union_cancle_icon.svg";
@@ -92,5 +89,5 @@ class AppImages {
   static const String calendarIcon = "assets/images/calender.svg";
   static const String searchIcon = "assets/images/search_icon.svg";
 
-  static const String appUserHeaderImageIcon='assets/images/drawar_icon_header.svg';
+  static const String appUserHeaderImageIcon='assets/images/appUserHeader.svg';
 }

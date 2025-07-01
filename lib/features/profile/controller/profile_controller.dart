@@ -26,8 +26,10 @@ class ProfileController extends GetxController {
   final ProfileRepo _profileRepo = ProfileRepo();
   ProfileUserModel? _profileUserResponseData;
   bool isLoading = false;
-  bool isEditing = false;
+    bool isEditing = false;
   bool isEmergencyContact = false;
+  bool isButtonLoading = false;
+
 
   final TextEditingController firstNameController = TextEditingController();
   final TextEditingController lastNameController = TextEditingController();
@@ -139,7 +141,7 @@ class ProfileController extends GetxController {
   Future<void> updateProfileData(
       String uuid, String? profileImage, bool imageTrue) async {
     try {
-      isEditing = true;
+      isButtonLoading = true;
       update([editProfileWidgetKey]);
 
       if (profileImage != null && imageTrue == false) {
@@ -176,11 +178,11 @@ class ProfileController extends GetxController {
       update([editProfileWidgetKey, profileUserDataWidgetKey]);
       ToastServices.success("Success", "Profile updated successfully!");
     } catch (e) {
-      isEditing = false;
-      update([editProfileWidgetKey]);
-      ToastServices.error(
-          "Error", "Failed to update profile. Please try again.");
-    }
+    ToastServices.error("Error", "Failed to update profile. Please try again.");
+  } finally {
+    isButtonLoading = false;
+    update([editProfileWidgetKey]);
+  }
   }
 
   void showImagePickerDialog(BuildContext context) {

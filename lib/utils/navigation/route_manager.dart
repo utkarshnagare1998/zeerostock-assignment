@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:go_router/go_router.dart';
+import 'package:office_book_app/features/assignment/controller/assignment_controller.dart';
+import 'package:office_book_app/features/assignment/view/assignment_screen.dart';
 import 'package:office_book_app/features/document/controller/document_controller.dart';
 import 'package:office_book_app/features/document/view/document_screen.dart';
 import 'package:office_book_app/features/hostel/hoste_fees/controller/hostel_fee_controller.dart';
@@ -475,12 +477,18 @@ class AppRouter {
 
 
       // Hostel Fees Route
-
         GoRoute(
           path: AppRoutes.hostelFess,
           pageBuilder: (context, state) {
             Get.lazyPut<HostelFeeController>(() => HostelFeeController());
             return hcCustomTransitionPage(const HostelFeeDetailScreen());
+          }),
+            // aissgment screen
+        GoRoute(
+          path: AppRoutes.assigmentScreen,
+          pageBuilder: (context, state) {
+            Get.lazyPut<AssignmentController>(() => AssignmentController());
+            return hcCustomTransitionPage(const AssignmentScreen());
           }),
     ],
   );

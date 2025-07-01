@@ -38,7 +38,7 @@ class UserHeaderWidget extends StatelessWidget {
           } catch (e2) {
             LoggerService.log("Fallback drawer open failed: $e2");
           }
-        }
+        } 
       },
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -47,7 +47,7 @@ class UserHeaderWidget extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.start,
             children: [
-              SvgPicture.asset(AppImages.appUserHeaderImageIcon,color: AppColors.black,),
+              SvgPicture.asset(AppImages.appUserHeaderImageIcon),
               4.width,
               Expanded(
                 child: Text(
@@ -72,6 +72,7 @@ class UserHeaderWidget extends StatelessWidget {
           ),
           Row(
             children: [
+              50.width,
               Text(
                 "${_getdesignationName()},",
                 style: AppTextStyle.mediumNormalText.copyWith(
