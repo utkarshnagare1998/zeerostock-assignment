@@ -2,6 +2,7 @@
 import 'dart:io';
 import 'package:dio/dio.dart';
 import 'package:intl/intl.dart';
+import 'package:office_book_app/utils/networks/end_point.dart';
 import '../model/assignment_model.dart';
 import '../../../utils/dependency_locator.dart';
 import '../../../utils/networks/network_service.dart';
@@ -33,8 +34,8 @@ class AssignmentRepo {
   final NetworkService _service = getIt<NetworkService>();
   final Dio _uploadDio = Dio();
   
-  static const String _documentUploadBaseUrl = 'mzdj9zyo62.execute-api.ap-south-1.amazonaws.com';
-  static const String _assignmentBaseUrl = 'dt1wp7hrm9.execute-api.ap-south-1.amazonaws.com';
+  // static const String _documentUploadBaseUrl = 'mzdj9zyo62.execute-api.ap-south-1.amazonaws.com';
+  // static const String _assignmentBaseUrl = 'dt1wp7hrm9.execute-api.ap-south-1.amazonaws.com';
 
   Future<AssignmentResponseModel?> getAssignmentData({
     required String clientId,
@@ -60,7 +61,6 @@ class AssignmentRepo {
 
       final response = await _service.getRequest(
         "/auth/api/assignments/client/$clientId/myown",
-        baseUrl: _assignmentBaseUrl,
         queryParameters: queryParams.isNotEmpty ? queryParams : null,
       );
       
@@ -74,7 +74,7 @@ class AssignmentRepo {
     try {
       final response = await _service.getRequest(
         '/doc-upload/signed-url',
-        baseUrl: _documentUploadBaseUrl,
+        baseUrl: EndPoint.documentBaseUrl,
         queryParameters: {
           'fileName': fileName,
           'public': 'true',
@@ -129,7 +129,6 @@ class AssignmentRepo {
     try {
       final response = await _service.postRequest(
         '/auth/api/assignment/submissions/client/$clientId',
-        baseUrl: _assignmentBaseUrl,
         body: submissionData,
       );
       return response != null;

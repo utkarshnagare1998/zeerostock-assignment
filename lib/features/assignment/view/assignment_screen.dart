@@ -69,7 +69,7 @@ class AssignmentScreen extends StatelessWidget with BackNavigationHandler {
                 ),
                 const Padding(
                   padding: EdgeInsets.only(left: 20, bottom: 20),
-                  child: FooterWidget(getStart: false),
+                  child: FooterWidget(getStart: false,isLast: true,),
                 ),
               ],
             ),

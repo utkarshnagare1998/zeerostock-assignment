@@ -109,7 +109,7 @@ class BottomNavBarController extends GetxController {
     ),
       NavigationItem(
       moduleName: 'hostel_fees_template',
-      iconIndex: 10,
+      iconIndex: 11,
       route: AppRoutes.assigmentScreen,
       permissionCode: 'HFT',
     ),
