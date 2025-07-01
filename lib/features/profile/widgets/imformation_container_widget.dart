@@ -43,6 +43,7 @@ class InformationContainerWidget extends StatelessWidget {
 
   Widget _buildInfoRow(String label, String value, {double? maxWidth}) {
     final controller = Get.find<ProfileController>();
+    final key = GlobalKey();
 
     return GetBuilder<ProfileController>(
       id: controller.topTooltip,
@@ -51,7 +52,7 @@ class InformationContainerWidget extends StatelessWidget {
           behavior: HitTestBehavior.translucent,
           onTap: () {
             if (controller.activeTooltipValue != null) {
-              controller.hideTooltip();
+              controller.hidetooltip();
             }
           },
           // ignore: sized_box_for_whitespace
@@ -79,11 +80,11 @@ class InformationContainerWidget extends StatelessWidget {
                     maxLines: 1,
                     textDirection: TextDirection.ltr,
                   );
-
+    
                   textPainter.layout(maxWidth: constraints.maxWidth);
-
+    
                   final isOverflowing = textPainter.didExceedMaxLines;
-
+    
                   return Stack(
                     clipBehavior: Clip.none,
                     children: [
@@ -91,10 +92,24 @@ class InformationContainerWidget extends StatelessWidget {
                         behavior: HitTestBehavior.translucent,
                         onTap: () {
                           if (isOverflowing) {
-                            controller.toggleTooltip(value);
+                            final RenderBox box = key.currentContext!
+                                .findRenderObject() as RenderBox;
+                            final Offset position =
+                                box.localToGlobal(Offset.zero);
+    
+                            controller.toggleTooltip(
+                              context: context,
+                              value: value,
+                              globalOffset: Offset(
+                                position.dx,
+                                position.dy + box.size.height,
+                              ),
+                              maxWidth: constraints.maxWidth,
+                            );
                           }
                         },
                         child: Container(
+                          key: key,
                           width: maxWidth,
                           alignment: Alignment.centerLeft,
                           child: Text(
@@ -119,7 +134,8 @@ class InformationContainerWidget extends StatelessWidget {
                           child: ConstrainedBox(
                             constraints: BoxConstraints(
                               maxWidth: maxWidth ??
-                                  MediaQuery.of(Get.context!).size.width * 0.8,
+                                  MediaQuery.of(Get.context!).size.width *
+                                      0.8,
                             ),
                             child: Material(
                               color: AppColors.textGreyColor.withOpacity(0.7),
@@ -131,7 +147,8 @@ class InformationContainerWidget extends StatelessWidget {
                                 ),
                                 child: Text(
                                   value,
-                                  style: AppTextStyle.veryLargeHeader.copyWith(
+                                  style:
+                                      AppTextStyle.veryLargeHeader.copyWith(
                                     color: AppColors.white,
                                     fontSize: 13,
                                   ),
@@ -192,244 +209,259 @@ class InformationContainerWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Column(
+    return Stack(
       children: [
-        _buildContainer(
-          title: "PERSONAL DETAILS",
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              LayoutBuilder(
-                builder: (context, constraints) {
-                  double availableWidth = constraints.maxWidth;
-                  double itemWidth = (availableWidth - 20) / 2;
-
-                  return Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      _buildInfoRow("Phone No", phonenumbervalue,
-                          maxWidth: itemWidth),
-                      _buildInfoRow("Email", emailvalue, maxWidth: itemWidth),
-                    ],
-                  );
-                },
-              ),
-              10.height,
-              _buildInfoRow("Date of Birth", datebirthvalue),
-            ],
-          ),
+        Positioned(
+          bottom: 0,
+          left: 0,
+          right: 0,
+          child: _buildUserEmergencySection(),
         ),
-        5.height,
-        _buildContainer(
-          title: "OFFICIAL INFORMATION",
-          trailing: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-            decoration: BoxDecoration(
-              color: AppColors.parentBgColor,
-              borderRadius: BorderRadius.circular(5),
-            ),
-            child: Text(
-              '${statusLabel[0].toUpperCase()}${statusLabel.substring(1)}',
-              style: AppTextStyle.veryLargeHeader.copyWith(
-                color: AppColors.white,
-                fontSize: 14,
-              ),
-              overflow: TextOverflow.ellipsis,
-              maxLines: 1,
-            ),
-          ),
+        SingleChildScrollView(
           child: Column(
             children: [
-              LayoutBuilder(
-                builder: (context, constraints) {
-                  double availableWidth = constraints.maxWidth;
-                  double itemWidth = (availableWidth - 40) / 3;
+              _buildContainer(
+                title: "Personal Details",
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    LayoutBuilder(
+                      builder: (context, constraints) {
+                        double availableWidth = constraints.maxWidth;
+                        double itemWidth = (availableWidth - 20) / 2;
 
-                  return Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          _buildInfoRow("Employee ID", empIdvalue,
-                              maxWidth: itemWidth),
-                          10.height,
-                          _buildInfoRow("Manager", managervalue,
-                              maxWidth: itemWidth),
-                        ],
-                      ),
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          _buildInfoRow("Joining Date", joiningDatevalue,
-                              maxWidth: itemWidth),
-                          10.height,
-                          _buildInfoRow("Dpartment", deptvalue,
-                              maxWidth: itemWidth),
-                        ],
-                      ),
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          50.height,
-                          _buildInfoRow("Location", locationvalue,
-                              maxWidth: itemWidth),
-                        ],
-                      ),
-                    ],
-                  );
-                },
+                        return Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            _buildInfoRow("Phone No", phonenumbervalue,
+                                maxWidth: itemWidth),
+                            _buildInfoRow("Email", emailvalue,
+                                maxWidth: itemWidth),
+                          ],
+                        );
+                      },
+                    ),
+                    10.height,
+                    _buildInfoRow("Date of Birth", datebirthvalue),
+                  ],
+                ),
               ),
-            ],
-          ),
-        ),
-        5.height,
-        GetBuilder<ProfileController>(
-            id: ProfileController.userEmergencyKey,
-            builder: (controller) {
-              final data =
-                  name != '--' || relationship != '--' || phoneNo != '--';
-              return Column(
-                children: [
-                  _buildMenuItem(
-                    "User Emergency",
-                    () => controller.emergencyContact(),
-                    isExpanded: controller.isEmergencyContact,
+              5.height,
+              _buildContainer(
+                title: "Official Information",
+                trailing: Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                  decoration: BoxDecoration(
+                    color: AppColors.parentBgColor,
+                    borderRadius: BorderRadius.circular(5),
                   ),
-                  if (controller.isEmergencyContact && data)
-                    Container(
-                      decoration: const BoxDecoration(
-                        color: AppColors.bottomBarBackColor,
-                        borderRadius: BorderRadius.only(
-                          bottomLeft: Radius.circular(8),
-                          bottomRight: Radius.circular(8),
-                        ),
-                      ),
-                      child: Padding(
-                        padding: const EdgeInsets.all(10),
-                        child: LayoutBuilder(
-                          builder: (context, constraints) {
-                            double availableWidth = constraints.maxWidth;
-                            double itemWidth = (availableWidth - 40) / 3;
+                  child: Text(
+                    '${statusLabel[0].toUpperCase()}${statusLabel.substring(1)}',
+                    style: AppTextStyle.veryLargeHeader.copyWith(
+                      color: AppColors.white,
+                      fontSize: 14,
+                    ),
+                    overflow: TextOverflow.ellipsis,
+                    maxLines: 1,
+                  ),
+                ),
+                child: Column(
+                  children: [
+                    LayoutBuilder(
+                      builder: (context, constraints) {
+                        double availableWidth = constraints.maxWidth;
+                        double itemWidth = (availableWidth - 40) / 3;
 
-                            return Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        return Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    _buildInfoRow("Name", name,
-                                        maxWidth: itemWidth),
-                                    10.height,
-                                    _buildInfoRow("Relationship", relationship,
-                                        maxWidth: itemWidth),
-                                  ],
-                                ),
-                                Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    _buildInfoRow("Phone No.", phoneNo,
-                                        maxWidth: itemWidth),
-                                  ],
-                                ),
+                                _buildInfoRow("Employee ID", empIdvalue,
+                                    maxWidth: itemWidth),
+                                10.height,
+                                _buildInfoRow("Manager", managervalue,
+                                    maxWidth: itemWidth),
                               ],
-                            );
-                          },
-                        ),
-                      ),
-                    ),
-                ],
-              );
-            }),
-        5.height,
-        _buildMenuItem("Preferences", () {}),
-        5.height,
-        _buildMenuItem("Delete Account Permanently", () {
-          LocalStorageKeyStrings.appNavKey.currentContext
-              ?.push(AppRoutes.accountDeleteScreen);
-          // Navigator.push(
-          //   context,
-          //   MaterialPageRoute(
-          //     builder: (context) => const DeleteAccountScreen(),
-          //   ),
-          // );
-        }),
-        5.height,
-        _buildMenuItem("Log Out", () async {
-          if (GetStorage().read(LocalStorageKeyStrings.tripsId) == null) {
-            _exitAppDialog(context);
-          } else {
-            showDialog(
-              context: context,
-              builder: (BuildContext context) {
-                return AlertDialog(
-                  backgroundColor: AppColors.backgroundColor,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(15),
-                  ),
-                  title: Container(
-                    padding: EdgeInsets.symmetric(vertical: 8, horizontal: 12),
-                    decoration: BoxDecoration(
-                      color: AppColors.parentBgColor,
-                      borderRadius: BorderRadius.circular(8),
-                      
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        const Icon(
-                          Icons.directions_car,
-                          color: Colors.white,
-                          size: 20,
-                        ),
-                        8.width,
-                        Text(
-                          "Trip in Progress",
-                          style: AppTextStyle.largeHeader.copyWith(
-                            color: Colors.white,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  content: Text(
-                    "Your trip is not ended. Please end the trip then logout.",
-                    style: AppTextStyle.mediumNormalText.copyWith(
-                      fontSize: 16,
-                      color: AppColors.white,
-                    ),
-                  ),
-                  actions: [
-                    TextButton(
-                      onPressed: () {
-                        Navigator.of(context).pop();
+                            ),
+                            Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                _buildInfoRow("Joining Date", joiningDatevalue,
+                                    maxWidth: itemWidth),
+                                10.height,
+                                _buildInfoRow("Department", deptvalue,
+                                    maxWidth: itemWidth),
+                              ],
+                            ),
+                            Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                50.height,
+                                _buildInfoRow("Location", locationvalue,
+                                    maxWidth: itemWidth),
+                              ],
+                            ),
+                          ],
+                        );
                       },
-                      style: TextButton.styleFrom(
-                        backgroundColor: AppColors.parentBgColor,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                      ),
-                      child: Text(
-                        "OK",
-                        style: AppTextStyle.mediumNormalText.copyWith(
-                          fontSize: 16,
-                          color: Colors.white,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
                     ),
                   ],
-                );
-              },
-            );
-          }
-        }),
+                ),
+              ),
+              5.height,
+              _buildMenuItem("Preferences", () {}),
+              5.height,
+              _buildMenuItem("Delete Account Permanently", () {
+                LocalStorageKeyStrings.appNavKey.currentContext
+                    ?.push(AppRoutes.accountDeleteScreen);
+                // Navigator.push(
+                //   context,
+                //   MaterialPageRoute(
+                //     builder: (context) => const DeleteAccountScreen(),
+                //   ),
+                // );
+              }),
+              5.height,
+              _buildMenuItem("Log Out", () async {
+                if (GetStorage().read(LocalStorageKeyStrings.tripsId) == null) {
+                  _exitAppDialog(context);
+                } else {
+                  showDialog(
+                    context: context,
+                    builder: (BuildContext context) {
+                      return AlertDialog(
+                        backgroundColor: AppColors.backgroundColor,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(15),
+                        ),
+                        title: Container(
+                          padding: const EdgeInsets.symmetric(
+                              vertical: 8, horizontal: 12),
+                          decoration: BoxDecoration(
+                            color: AppColors.parentBgColor,
+                            borderRadius: BorderRadius.circular(8),
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              const Icon(
+                                Icons.directions_car,
+                                color: Colors.white,
+                                size: 20,
+                              ),
+                              8.width,
+                              Text(
+                                "Trip in Progress",
+                                style: AppTextStyle.largeHeader.copyWith(
+                                  color: Colors.white,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        content: Text(
+                          "Your trip is not ended. Please end the trip then logout.",
+                          style: AppTextStyle.mediumNormalText.copyWith(
+                            fontSize: 16,
+                            color: AppColors.white,
+                          ),
+                        ),
+                        actions: [
+                          TextButton(
+                            onPressed: () {
+                              Navigator.of(context).pop();
+                            },
+                            style: TextButton.styleFrom(
+                              backgroundColor: AppColors.parentBgColor,
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(8),
+                              ),
+                            ),
+                            child: Text(
+                              "OK",
+                              style: AppTextStyle.mediumNormalText.copyWith(
+                                fontSize: 16,
+                                color: Colors.white,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                          ),
+                        ],
+                      );
+                    },
+                  );
+                }
+              }),
+            ],
+          ),
+        ),
       ],
     );
+  }
+
+  Widget _buildUserEmergencySection() {
+    return GetBuilder<ProfileController>(
+        id: ProfileController.userEmergencyKey,
+        builder: (controller) {
+          final data = name != '--' || relationship != '--' || phoneNo != '--';
+          return Column(
+            children: [
+              _buildMenuItem(
+                "User Emergency",
+                () => controller.emergencyContact(),
+                isExpanded: controller.isEmergencyContact,
+              ),
+              if (controller.isEmergencyContact && data)
+                Container(
+                  decoration: const BoxDecoration(
+                    color: AppColors.bottomBarBackColor,
+                    borderRadius: BorderRadius.only(
+                      bottomLeft: Radius.circular(8),
+                      bottomRight: Radius.circular(8),
+                    ),
+                  ),
+                  child: Padding(
+                    padding: const EdgeInsets.all(10),
+                    child: LayoutBuilder(
+                      builder: (context, constraints) {
+                        double availableWidth = constraints.maxWidth;
+                        double itemWidth = (availableWidth - 40) / 3;
+
+                        return Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                _buildInfoRow("Name", name,
+                                    maxWidth: itemWidth),
+                                10.height,
+                                _buildInfoRow("Relationship", relationship,
+                                    maxWidth: itemWidth),
+                              ],
+                            ),
+                            Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                _buildInfoRow("Phone No.", phoneNo,
+                                    maxWidth: itemWidth),
+                              ],
+                            ),
+                          ],
+                        );
+                      },
+                    ),
+                  ),
+                ),
+            ],
+          );
+        });
   }
 
   Widget _buildMenuItem(String title, Function() onTap,
