@@ -104,5 +104,4 @@ class CalendarWidget extends StatelessWidget {
       ),
     );
   }
-
 }

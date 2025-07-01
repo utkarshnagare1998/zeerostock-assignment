@@ -164,7 +164,7 @@ class GatepassScreen extends StatelessWidget with BackNavigationHandler {
                           // Check if user has permission to create gatepass
                           // Using GR (Gatepass Requests) permission code with create action
                           final bool canCreateGatepass = bottomNavController
-                              .hasPermissionAction('AT', 'Clock In');
+                              .hasPermissionAction('HM', 'create');
                           return PrimaryElevatedButton(
                             label: "Create Gatepass",
                             onPressed: canCreateGatepass
