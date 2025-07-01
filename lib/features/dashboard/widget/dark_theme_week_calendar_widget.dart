@@ -131,100 +131,91 @@ class DarkThemeWeekCalendarWidget extends StatelessWidget {
 
   Widget _buildDatesRow() {
     return GetBuilder<CalendarController>(
-        id: controller.calendarWidgetKey,
-        builder: (controller) {
-          return Padding(
-            padding: const EdgeInsets.only(bottom: 8.0),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-              children: List.generate(7, (index) {
-                final date = controller.visibleDates[index];
-                final dayNumber = date.day.toString();
-                final isSelected = controller.isSelected(date);
-                final isToday = controller.isToday(date);
+      id: controller.calendarWidgetKey,
+      builder: (controller) {
+        return SizedBox(
+          height: 50,
+          child: ListView.builder(
+            scrollDirection: Axis.horizontal,
+            itemCount: controller.visibleDates.length,
+            itemBuilder: (context, index) {
+              final date = controller.visibleDates[index];
+              final dayNumber = date.day.toString();
+              final isSelected = controller.isSelected(date);
+              final isToday = controller.isToday(date);
 
-                // Use the formatted date string to match with API data
-                // final formattedDate = DateFormat('yyyy-MM-dd').format(date);
-                final attendanceStatus = controller.getShiftStatus(date);
+              final attendanceStatus = controller.getShiftStatus(date);
 
-                // Debug print to check what status we're getting
+              Color textColor;
+              if (isSelected) {
+                textColor = Colors.white;
+              } else {
+                final status = attendanceStatus.toLowerCase();
 
-                // Determine color based on attendance status
-                Color textColor;
-                if (isSelected) {
-                  textColor = Colors.white;
+                if (status.contains("absent")) {
+                  textColor = AppColors.redColorDark.withOpacity(0.7);
+                } else if (status.contains("late-mark")) {
+                  textColor = const Color(0xff6610f2);
+                } else if (status.contains("Present")) {
+                  textColor = Colors.indigo.shade600;
+                } else if (status.contains("pending")) {
+                  textColor = AppColors.pendingColor;
+                } else if (status.contains("half_day")) {
+                  textColor = Colors.amber.shade700;
+                } else if (status.contains("present")) {
+                  textColor = AppColors.parentBgColor;
+                } else if (status.contains("leave")) {
+                  textColor = AppColors.yellowColor;
+                } else if (status.contains("holiday")) {
+                  textColor = AppColors.blueColor;
                 } else {
-                  final status = attendanceStatus.toLowerCase();
-
-                  if (status.contains("absent")) {
-                    textColor = AppColors.redColorDark.withOpacity(0.7); // Red
-                  } else if (status.contains("late-mark")) {
-                    textColor = const Color(0xff6610f2);
-                  } else if (status.contains("Present")) {
-                    textColor = Colors.indigo.shade600;
-                  } else if (status.contains("pending")) {
-                    textColor = AppColors.pendingColor;
-                  } else if (status.contains("half_day")) {
-                    textColor = Colors.amber.shade700;
-                  } else if (status.contains("present")) {
-                    textColor = AppColors.parentBgColor;
-                  } else if (status.contains("leave")) {
-                    textColor = AppColors.yellowColor;
-                  } else if (status.contains("holiday")) {
-                    textColor = AppColors.blueColor;
-                  } else {
-                    textColor = Colors.white;
-                  } 
+                  textColor = Colors.white;
                 }
+              }
 
-                return Expanded(
-                  child: GestureDetector(
-                    onTap: () {
-                      final now = DateTime.now();
-                      final today = DateTime(now.year, now.month, now.day);
-                      final selected =
-                          DateTime(date.year, date.month, date.day);
-                      final status = controller.getShiftStatus(date);
+              return GestureDetector(
+                onTap: () {
+                  final now = DateTime.now();
+                  final today = DateTime(now.year, now.month, now.day);
+                  final selected = DateTime(date.year, date.month, date.day);
+                  final status = controller.getShiftStatus(date);
 
-                      // Only allow if selected date is today or before
-                      if (selected.isBefore(today) ||
-                          selected.isAtSameMomentAs(today) ||
-                          status.contains('leave') ||
-                          status.contains('holiday')) {
-                        calendarController.toggleAttendanceView();
-                        controller.selectDate(date);
-                      }
-                    },
-                    child: Container(
-                      height: 40,
-                      margin: const EdgeInsets.symmetric(horizontal: 4),
-                      decoration: BoxDecoration(
-                        color: isSelected
-                            ? AppColors.parentBgColor
-                            : AppColors.backgroundColor,
-                        borderRadius: BorderRadius.circular(12),
-                        // Add a border for today's date if you want
-                        border: isToday
-                            ? Border.all(
-                                color: AppColors.parentBgColor, width: 2)
-                            : null,
-                      ),
-                      child: Center(
-                        child: Text(
-                          dayNumber,
-                          style: AppTextStyle.mediumNormalText.copyWith(
-                            fontSize: 18,
-                            fontWeight: FontWeight.w500,
-                            color: textColor,
-                          ),
-                        ),
+                  if (selected.isBefore(today) ||
+                      selected.isAtSameMomentAs(today) ||
+                      status.contains('leave') ||
+                      status.contains('holiday')) {
+                    calendarController.toggleAttendanceView();
+                    controller.selectDate(date);
+                  }
+                },
+                child: Container(
+                  width: 45,
+                  margin: const EdgeInsets.symmetric(horizontal: 4),
+                  decoration: BoxDecoration(
+                    color: isSelected
+                        ? AppColors.parentBgColor
+                        : AppColors.backgroundColor,
+                    borderRadius: BorderRadius.circular(12),
+                    border: isToday
+                        ? Border.all(color: AppColors.parentBgColor, width: 2)
+                        : null,
+                  ),
+                  child: Center(
+                    child: Text(
+                      dayNumber,
+                      style: AppTextStyle.mediumNormalText.copyWith(
+                        fontSize: 18,
+                        fontWeight: FontWeight.w500,
+                        color: textColor,
                       ),
                     ),
                   ),
-                );
-              }),
-            ),
-          );
-        });
+                ),
+              );
+            },
+          ),
+        );
+      },
+    );
   }
 }

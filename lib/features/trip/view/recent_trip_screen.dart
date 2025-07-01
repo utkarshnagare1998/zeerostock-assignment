@@ -108,7 +108,7 @@ class _RecentTripScreenStateState extends State<RecentTripScreenState>
                                           title: "MY TRIPS",
                                           trailingWidget: bottomNavController
                                                   .hasPermissionAction(
-                                                      'AT', 'Clock In')
+                                                      'TP', 'create')
                                               ? PrimaryElevatedButton(
                                                   padding: const EdgeInsets
                                                       .symmetric(
@@ -175,11 +175,10 @@ class _RecentTripScreenStateState extends State<RecentTripScreenState>
                                               );
                                             }
 
-                                            if (controller.routeResponseModel
-                                                        ?.data ==
-                                                    null ||
-                                                controller.routeResponseModel!
-                                                    .data!.isEmpty) {
+                                            final routes = controller
+                                                .routeResponseModel?.data;
+                                            if (routes == null ||
+                                                routes.isEmpty) {
                                               return Container(
                                                 padding:
                                                     const EdgeInsets.symmetric(
@@ -197,20 +196,68 @@ class _RecentTripScreenStateState extends State<RecentTripScreenState>
                                               );
                                             }
 
-                                            // Create dropdown items from API response
-                                            List<String> routeItems = controller
-                                                .routeResponseModel!.data!
+                                            // Format dropdown items
+                                            List<String> routeItems = routes
                                                 .map((routeData) =>
                                                     _formatRouteDisplay(
                                                         routeData))
                                                 .toList();
 
+                                           
+                                            if (routeItems.length == 1 &&
+                                                selectedRoute == null) {
+                                              selectedRoute = routeItems.first;
+                                              selectedRouteData = routes.first;
+                                              _printSelectedRouteDetails(); 
+                                            }
+
+                                            
+                                            if (routeItems.length == 1) {
+                                              return Column(
+                                                crossAxisAlignment:
+                                                    CrossAxisAlignment.start,
+                                                children: [
+                                                  Text(
+                                                    "Selected Route",
+                                                    style: AppTextStyle
+                                                        .mediumHeader
+                                                        .copyWith(
+                                                      color: AppColors.white,
+                                                      fontSize: 14,
+                                                    ),
+                                                  ),
+                                                  const SizedBox(height: 8),
+                                                  Container(
+                                                    padding: const EdgeInsets
+                                                        .symmetric(
+                                                        vertical: 10,
+                                                        horizontal: 12),
+                                                    decoration: BoxDecoration(
+                                                      border: Border.all(
+                                                          color:
+                                                              Colors.white54),
+                                                      borderRadius:
+                                                          BorderRadius.circular(
+                                                              6),
+                                                    ),
+                                                    child: Text(
+                                                      selectedRoute ?? '',
+                                                      style: AppTextStyle
+                                                          .mediumHeader
+                                                          .copyWith(
+                                                        color: AppColors.white,
+                                                        fontSize: 14,
+                                                      ),
+                                                    ),
+                                                  ),
+                                                ],
+                                              );
+                                            }
                                             return TitleDropdownWidget(
                                               title: "Select Route",
                                               isTitleRequired: true,
                                               items: routeItems,
-                                              selectedValue:
-                                                  selectedRoute.toString(),
+                                              selectedValue: selectedRoute,
                                               hintText: "Choose a route",
                                               hintTextColor: AppColors.white
                                                   .withOpacity(0.7),
@@ -221,15 +268,11 @@ class _RecentTripScreenStateState extends State<RecentTripScreenState>
                                               onChanged: (String? value) {
                                                 setState(() {
                                                   selectedRoute = value;
-                                                  // Find the corresponding route data
                                                   if (value != null) {
                                                     int index = routeItems
                                                         .indexOf(value);
                                                     if (index != -1) {
-                                                      selectedRouteData =
-                                                          controller
-                                                              .routeResponseModel!
-                                                              .data![index];
+                                                      selectedRouteData =routes[index];
                                                       _printSelectedRouteDetails();
                                                     }
                                                   } else {
