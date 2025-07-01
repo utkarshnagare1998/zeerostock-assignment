@@ -91,13 +91,15 @@ class _StartTripConfirmationDialogState extends State<StartTripConfirmationDialo
                     ),
                   ],
                 ),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    _buildHeader(),
-                    _buildContent(),
-                    _buildActions(),
-                  ],
+                child: SingleChildScrollView(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      _buildHeader(),
+                      _buildContent(),
+                      _buildActions(),
+                    ],
+                  ),
                 ),
               ),
             ),

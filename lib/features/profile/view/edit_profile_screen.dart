@@ -191,7 +191,7 @@ class EditProfileScreen extends StatelessWidget {
                                   CustomTextField(
                                     hintText: 'Phone Number',
                                     controller: controller.phoneController,
-                                     readOnly: true,
+                                    readOnly: true,
                                     // onChanged: (value) =>
                                     //     controller.validProfile(),
                                     // keyboardType: TextInputType.phone,
@@ -303,43 +303,93 @@ class EditProfileScreen extends StatelessWidget {
                                         child: GetBuilder<ProfileController>(
                                           id: ProfileController
                                               .editProfileWidgetKey,
-                                          builder: (controller) =>
-                                              PrimaryElevatedButton(
-                                            width: double.infinity,
-                                            borderColor:
-                                                controller.isSaveButtonEnable
-                                                    ? AppColors.parentBgColor
-                                                    : AppColors.textGreyColor
-                                                        .withOpacity(0.7),
-                                            buttonColor: controller
-                                                    .isSaveButtonEnable
-                                                ? AppColors.parentBgColor
-                                                : AppColors.bottomBarBackColor,
-                                            onPressed:
-                                                controller.isSaveButtonEnable
-                                                    ? () async {
-                                                        controller
-                                                                .autoValidateMode =
-                                                            AutovalidateMode
-                                                                .onUserInteraction;
-                                                        if (controller.formKey
-                                                            .currentState!
-                                                            .validate()) {
-                                                          await controller
-                                                              .updateProfileData(
-                                                            uuid,
-                                                            imageUploadController
-                                                                .uploadedImageUrl,
-                                                            true,
-                                                          );
-                                                        } else {
-                                                          ToastServices.error(
-                                                              "Error",
-                                                              "Please fill all the fields.");
+                                          builder: (controller) => Row(
+                                            children: [
+                                              Expanded(
+                                                child: ElevatedButton(
+                                                  style:
+                                                      ElevatedButton.styleFrom(
+                                                    backgroundColor: controller
+                                                            .isSaveButtonEnable
+                                                        ? AppColors
+                                                            .parentBgColor
+                                                        : AppColors
+                                                            .bottomBarBackColor,
+                                                    foregroundColor:
+                                                        Colors.white,
+                                                    disabledBackgroundColor:
+                                                        AppColors.textGreyColor
+                                                            .withOpacity(0.7),
+                                                    padding: const EdgeInsets
+                                                        .symmetric(
+                                                        vertical: 14),
+                                                  ),
+                                                  onPressed: controller
+                                                              .isSaveButtonEnable &&
+                                                          !controller
+                                                              .isButtonLoading
+                                                      ? () async {
+                                                          controller
+                                                                  .autoValidateMode =
+                                                              AutovalidateMode
+                                                                  .onUserInteraction;
+
+                                                          if (controller.formKey
+                                                              .currentState!
+                                                              .validate()) {
+                                                            controller
+                                                                    .isButtonLoading =
+                                                                true;
+                                                            controller.update([
+                                                              ProfileController
+                                                                  .editProfileWidgetKey
+                                                            ]);
+
+                                                            await controller
+                                                                .updateProfileData(
+                                                              uuid,
+                                                              imageUploadController
+                                                                  .uploadedImageUrl,
+                                                              true,
+                                                            );
+
+                                                            controller
+                                                                    .isButtonLoading =
+                                                                false;
+                                                            controller.update([
+                                                              ProfileController
+                                                                  .editProfileWidgetKey
+                                                            ]);
+                                                          } else {
+                                                            ToastServices.error(
+                                                                "Error",
+                                                                "Please fill all the fields.");
+                                                          }
                                                         }
-                                                      }
-                                                    : null,
-                                            label: 'Save Changes',
+                                                      : null,
+                                                  child:
+                                                      controller.isButtonLoading
+                                                          ? const SizedBox(
+                                                              height: 20,
+                                                              width: 20,
+                                                              child:
+                                                                  CircularProgressIndicator(
+                                                                strokeWidth: 2,
+                                                                valueColor:
+                                                                    AlwaysStoppedAnimation<
+                                                                            Color>(
+                                                                        Colors
+                                                                            .white),
+                                                              ),
+                                                            )
+                                                          : const Text(
+                                                              'Save Changes',
+                                                              style: TextStyle(
+                                                                  fontSize: 16),
+                                                            ),
+                                                ),
+                                              ),
+                                            ],
                                           ),
                                         ),
                                       ),
