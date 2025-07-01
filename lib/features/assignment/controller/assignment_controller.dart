@@ -9,6 +9,7 @@ import 'package:office_book_app/features/assignment/model/assignment_model.dart'
 import '../../../utils/constants/local_storage_key_strings.dart';
 import '../../../utils/networks/toast_services/toast_services.dart';
 import '../repo/assignment_repo.dart';
+import 'package:go_router/go_router.dart';
 
 // assignment_controller.dart (With Date Filter)
 
@@ -259,7 +260,7 @@ String _formatDate(DateTime date) {
       
       if (success) {
         ToastServices.success("Success", "Assignment submitted successfully");
-        Get.back();
+        LocalStorageKeyStrings.appNavKey.currentContext?.pop();
         getAllAssignments(page: 1);
       } else {
         throw Exception("Submission failed");
