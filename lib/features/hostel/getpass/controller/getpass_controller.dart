@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
+import 'package:intl/intl.dart';
 
 import '../../../../utils/constants/local_storage_key_strings.dart';
 import '../../../../utils/date_conversion.dart';
@@ -21,6 +22,7 @@ class GatepassController extends GetxController {
   bool isLoading = false;
   bool isCreating = false;
   bool isPaginating = false;
+  bool formSubmitted = false;
 
   // Pagination properties
   int currentPage = 1;
@@ -122,10 +124,14 @@ class GatepassController extends GetxController {
     await getAllGatepasses();
   }
 
+  String formatDate(DateTime date) {
+    return DateFormat('dd-MM-yyyy').format(date);
+  }
+
   // Set start date
   void setStartDate(DateTime date) {
     selectedStartDate = date;
-    startDateController.text = DateTimeConversion.formatDateTime(date);
+    startDateController.text = formatDate(date);
 
     // Clear return date if it's before start date
     if (selectedReturnDate != null && selectedReturnDate!.isBefore(date)) {
@@ -139,7 +145,7 @@ class GatepassController extends GetxController {
   // Set return date
   void setReturnDate(DateTime date) {
     selectedReturnDate = date;
-    returnDateController.text = DateTimeConversion.formatDateTime(date);
+    returnDateController.text = formatDate(date);
     update([createFormKey]);
   }
 
@@ -213,6 +219,8 @@ class GatepassController extends GetxController {
     returnDateController.clear();
     selectedStartDate = null;
     selectedReturnDate = null;
+    formSubmitted = false;
+
     update([createFormKey]);
   }
 }
