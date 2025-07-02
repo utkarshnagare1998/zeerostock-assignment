@@ -37,11 +37,12 @@ class ProfileScreen extends StatelessWidget {
       id: ProfileController.profileUserDataWidgetKey,
       builder: (controller) {
         final profileData = controller.profileUserDataResponse;
-        
+
         // Helper function to get role name from current client mapping
-        String getRoleNameForClient(String clientId, List<UserMapping> userMappings) {
+        String getRoleNameForClient(
+            String clientId, List<UserMapping> userMappings) {
           if (userMappings.isEmpty) return 'Unknown';
-          
+
           final matchedMapping = userMappings.firstWhere(
             (mapping) => mapping.clientId == clientId,
             orElse: () => userMappings.first, // Fallback to first mapping
@@ -50,9 +51,10 @@ class ProfileScreen extends StatelessWidget {
         }
 
         // Helper function to get current user mapping for specific client
-        UserMapping? getCurrentUserMapping(String clientId, List<UserMapping> userMappings) {
+        UserMapping? getCurrentUserMapping(
+            String clientId, List<UserMapping> userMappings) {
           if (userMappings.isEmpty) return null;
-          
+
           try {
             return userMappings.firstWhere(
               (mapping) => mapping.clientId == clientId,
@@ -131,7 +133,6 @@ class ProfileScreen extends StatelessWidget {
                         children: [
                           Expanded(
                             child: SingleChildScrollView(
-                              physics: const BouncingScrollPhysics(),
                               child: Column(
                                 children: [
                                   Center(
@@ -158,52 +159,80 @@ class ProfileScreen extends StatelessWidget {
                                       ],
                                     ),
                                   ),
-                                  Builder(
-                                    builder: (context) {
-                                      // Get current user mapping for the client
-                                      final currentMapping = getCurrentUserMapping(
-                                          clientId, profileData.userMappings ?? []);
-                                      
-                                      return InformationContainerWidget(
-                                        phonenumbervalue: profileData.phone ?? '--',
-                                        datebirthvalue: DateTimeConversion
-                                                .formatDateStringProfile(
-                                              profileData.dateOfBirth?.toString() ??
-                                                  '',
-                                            ) ??
-                                            '--',
-                                        emailvalue: profileData.email ?? '--',
-                                        
-                                        // Location from current user mapping
-                                        locationvalue: currentMapping?.location?.name ?? '--',
-                                        
-                                        // Department from current user mapping
-                                        deptvalue: currentMapping?.department?.name ?? '--',
-                                        
-                                        // Manager from current user mapping
-                                        managervalue: currentMapping?.managers != null
-                                            ? "${currentMapping!.managers!.firstName ?? ''} ${currentMapping.managers!.lastName ?? ''}".trim()
-                                            : '--',
-                                        
-                                        joiningDatevalue: DateTimeConversion.dateformat(
-                                            currentMapping?.joiningDate?.toString() ?? '--'),
-                                        
-                                        empIdvalue: currentMapping?.employeeId?.toString() ?? '--',
-                                        
-                                        statusLabel: profileData.status ?? '--',
-                                        
-                                        name: profileData.userEmergencyContacts?.isNotEmpty == true
-                                            ? profileData.userEmergencyContacts![0].name ?? '--'
-                                            : '--',
-                                        relationship: profileData.userEmergencyContacts?.isNotEmpty == true
-                                            ? profileData.userEmergencyContacts![0].relationship ?? '--'
-                                            : '--',
-                                        phoneNo: profileData.userEmergencyContacts?.isNotEmpty == true
-                                            ? profileData.userEmergencyContacts![0].phoneNumber ?? '--'
-                                            : '--',
-                                      );
-                                    }
-                                  ),
+                                  Builder(builder: (context) {
+                                    // Get current user mapping for the client
+                                    final currentMapping =
+                                        getCurrentUserMapping(clientId,
+                                            profileData.userMappings ?? []);
+
+                                    return InformationContainerWidget(
+                                      phonenumbervalue:
+                                          profileData.phone ?? '--',
+                                      datebirthvalue: DateTimeConversion
+                                              .formatDateStringProfile(
+                                            profileData.dateOfBirth
+                                                    ?.toString() ??
+                                                '',
+                                          ) ??
+                                          '--',
+                                      emailvalue: profileData.email ?? '--',
+
+                                      // Location from current user mapping
+                                      locationvalue:
+                                          currentMapping?.location?.name ??
+                                              '--',
+
+                                      // Department from current user mapping
+                                      deptvalue:
+                                          currentMapping?.department?.name ??
+                                              '--',
+
+                                      // Manager from current user mapping
+                                      managervalue: currentMapping?.managers !=
+                                              null
+                                          ? "${currentMapping!.managers!.firstName ?? ''} ${currentMapping.managers!.lastName ?? ''}"
+                                              .trim()
+                                          : '--',
+
+                                      joiningDatevalue:
+                                          DateTimeConversion.dateformat(
+                                              currentMapping?.joiningDate
+                                                      ?.toString() ??
+                                                  '--'),
+
+                                      empIdvalue: currentMapping?.employeeId
+                                              ?.toString() ??
+                                          '--',
+
+                                      statusLabel: profileData.status ?? '--',
+
+                                      name: profileData.userEmergencyContacts
+                                                  ?.isNotEmpty ==
+                                              true
+                                          ? profileData
+                                                  .userEmergencyContacts![0]
+                                                  .name ??
+                                              '--'
+                                          : '--',
+                                      relationship: profileData
+                                                  .userEmergencyContacts
+                                                  ?.isNotEmpty ==
+                                              true
+                                          ? profileData
+                                                  .userEmergencyContacts![0]
+                                                  .relationship ??
+                                              '--'
+                                          : '--',
+                                      phoneNo: profileData.userEmergencyContacts
+                                                  ?.isNotEmpty ==
+                                              true
+                                          ? profileData
+                                                  .userEmergencyContacts![0]
+                                                  .phoneNumber ??
+                                              '--'
+                                          : '--',
+                                    );
+                                  }),
                                   10.height,
                                 ],
                               ),

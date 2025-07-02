@@ -23,6 +23,8 @@ class ProfileController extends GetxController {
   static const String imageUploadWidgetKey = 'profileImage';
   static const String userEmergencyKey = "userEmergencyKey";
 
+  final ScrollController scrollController = ScrollController();
+
   final ProfileRepo _profileRepo = ProfileRepo();
   ProfileUserModel? _profileUserResponseData;
   bool isLoading = false;
@@ -55,6 +57,11 @@ class ProfileController extends GetxController {
     // emailController.addListener(validProfile);
     // addressController.addListener(validProfile);
     validProfile();
+    scrollController.addListener(() {
+      if (activeTooltipValue != null) {
+        hidetooltip();
+      }
+    });
   }
 
   @override
@@ -79,9 +86,9 @@ class ProfileController extends GetxController {
   void validProfile() {
     bool isValid = firstNameController.text.trim().isNotEmpty &&
         lastNameController.text.trim().isNotEmpty;
-        // phoneController.text.trim().isNotEmpty &&
-        // emailController.text.trim().isNotEmpty &&
-        // addressController.text.trim().isNotEmpty;
+    // phoneController.text.trim().isNotEmpty &&
+    // emailController.text.trim().isNotEmpty &&
+    // addressController.text.trim().isNotEmpty;
     isSaveButtonEnable = isValid;
     update([editProfileWidgetKey]);
   }
@@ -271,18 +278,66 @@ class ProfileController extends GetxController {
 
   String? activeTooltipValue;
   String topTooltip = 'topTooltip';
+  OverlayEntry? _tooltipOverlay;
 
-  void toggleTooltip(String value) {
-    if (activeTooltipValue == value) {
-      activeTooltipValue = null;
-    } else {
-      activeTooltipValue = value;
-    }
-    update([topTooltip]);
+  void _showOverlayTooltip(
+      BuildContext context, String value, Offset offset, double maxWidth) {
+    hidetooltip();
+
+    _tooltipOverlay = OverlayEntry(
+      builder: (_) => Stack(
+        children: [
+          Positioned.fill(
+            child: GestureDetector(
+              onTap: hidetooltip,
+              behavior: HitTestBehavior.translucent,
+              child: Container(),
+            ),
+          ),
+          Positioned(
+            top: offset.dy + 1,
+            left: offset.dx,
+            child: Material(
+              color: Colors.transparent,
+              child: Container(
+                constraints: BoxConstraints(maxWidth: maxWidth),
+                padding: const EdgeInsets.all(8),
+                decoration: BoxDecoration(
+                  color: AppColors.backgroundColor,
+                  borderRadius: BorderRadius.circular(4),
+                ),
+                child: Text(
+                  value,
+                  style: AppTextStyle.mediumHeader
+                      .copyWith(color: AppColors.white, fontSize: 13),
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+
+    Overlay.of(context).insert(_tooltipOverlay!);
   }
 
-  void hideTooltip() {
+  void toggleTooltip({
+    required BuildContext context,
+    required String value,
+    required Offset globalOffset,
+    required double maxWidth,
+  }) {
+    if (activeTooltipValue == value) {
+      hidetooltip();
+    } else {
+      activeTooltipValue = value;
+      _showOverlayTooltip(context, value, globalOffset, maxWidth);
+    }
+  }
+
+  void hidetooltip() {
+    _tooltipOverlay?.remove();
+    _tooltipOverlay = null;
     activeTooltipValue = null;
-    update([topTooltip]);
   }
 }
