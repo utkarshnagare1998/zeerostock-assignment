@@ -34,12 +34,47 @@ class TripController extends GetxController {
   int totalRecords = 0;
   bool hasMoreData = true;
 
+  // Date filtering properties
+  DateTime? selectedStartDate;
+  DateTime? selectedEndDate;
+  String get dateRangeText {
+    if (selectedStartDate != null && selectedEndDate != null) {
+      final formatter = DateFormat('dd MMM yyyy');
+      return '${formatter.format(selectedStartDate!)} - ${formatter.format(selectedEndDate!)}';
+    }
+    return 'Select Date Range';
+  }
+
   RecentTripResponseModel? _recentTripResponseModel;
   RecentTripResponseModel? get recentTripResponseModel =>
       _recentTripResponseModel;
 
   // List to accumulate all recent trips across pages
   List<Datum> allRecentTrips = [];
+
+  /// Set date range for filtering
+  void setDateRange(DateTime? startDate, DateTime? endDate) {
+    selectedStartDate = startDate;
+    selectedEndDate = endDate;
+    
+    // Log the selected dates
+    if (startDate != null && endDate != null) {
+      LoggerService.log("Date range selected: ${DateFormat('yyyy-MM-dd').format(startDate)} to ${DateFormat('yyyy-MM-dd').format(endDate)}");
+    } else {
+      LoggerService.log("Date range cleared");
+    }
+    
+    // Refresh trips with new date filter
+    getAllRecentTrip();
+  }
+
+  /// Clear date filter
+  void clearDateFilter() {
+    selectedStartDate = null;
+    selectedEndDate = null;
+    LoggerService.log("Date filter cleared");
+    getAllRecentTrip();
+  }
 
   /// Fetch all recent trips (initial load)
   Future getAllRecentTrip() async {
@@ -94,7 +129,16 @@ class TripController extends GetxController {
       queryParams["user_id"] = userId;
     }
 
+    // Add date filters if selected
+    if (selectedStartDate != null && selectedEndDate != null) {
+      queryParams["start_date"] = DateFormat('yyyy-MM-dd').format(selectedStartDate!);
+      queryParams["end_date"] = DateFormat('yyyy-MM-dd').format(selectedEndDate!);
+      
+      LoggerService.log("📅 Filtering trips from ${queryParams["start_date"]} to ${queryParams["end_date"]}");
+    }
+
     LoggerService.log("📞 Fetching recent trips - Page: $page, Limit: $pageSize");
+    LoggerService.log("Query Params: $queryParams");
 
     final response = await tripRepo.getRecentTrip(
       data: queryParams,
@@ -123,11 +167,6 @@ class TripController extends GetxController {
       hasMoreData = allRecentTrips.length < totalRecords;
       
       LoggerService.log("✅ Fetched ${response.data?.length ?? 0} trips. Total loaded: ${allRecentTrips.length}/$totalRecords");
-      
-      // Update the response object with all accumulated data
-      // _recentTripResponseModel = _recentTripResponseModel!.copyWith(
-      //   data: allRecentTrips,
-      // );
       
       update([recentTripWidgetKey]);
     }

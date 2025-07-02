@@ -28,10 +28,12 @@ class ProfileController extends GetxController {
   final ProfileRepo _profileRepo = ProfileRepo();
   ProfileUserModel? _profileUserResponseData;
   bool isLoading = false;
-    bool isEditing = false;
+  bool isEditing = false;
   bool isEmergencyContact = false;
-  bool isButtonLoading = false;
-
+  
+  // Separate loading states for different operations
+  bool isSaveButtonLoading = false;  // Only for Save Changes button
+  bool isImageUploading = false;     // Only for image upload operations
 
   final TextEditingController firstNameController = TextEditingController();
   final TextEditingController lastNameController = TextEditingController();
@@ -48,6 +50,7 @@ class ProfileController extends GetxController {
   var autoValidateMode = AutovalidateMode.disabled;
 
   bool isSaveButtonEnable = false;
+  
   @override
   void onInit() {
     super.onInit();
@@ -146,27 +149,34 @@ class ProfileController extends GetxController {
   }
 
   Future<void> updateProfileData(
-      String uuid, String? profileImage, bool imageTrue) async {
+      String uuid, String? profileImage, bool isFromSaveButton) async {
     try {
-      isButtonLoading = true;
-      update([editProfileWidgetKey]);
+      // Set appropriate loading state based on operation type
+      if (isFromSaveButton) {
+        isSaveButtonLoading = true;
+        update([editProfileWidgetKey]);
+      } else {
+        isImageUploading = true;
+        // Only update the image widget, not the entire edit profile screen
+        update([imageUploadWidgetKey]);
+      }
 
-      if (profileImage != null && imageTrue == false) {
+      if (profileImage != null && !isFromSaveButton) {
+        // Image-only update
         final Map<String, dynamic> updateImageData = {
           "profile_image": profileImage,
           "id": uuid,
-          "client_id":
-              GetStorage().read(LocalStorageKeyStrings.clientId).toString()
+          "client_id": GetStorage().read(LocalStorageKeyStrings.clientId).toString()
         };
         await _profileRepo.updateProfileUserData(updateImageData, uuid);
       } else {
+        // Full profile update (from Save Changes button)
         final ImageUploadController imageUploadController =
             Get.find<ImageUploadController>();
         final Map<String, dynamic> updateData = {
           "profile_image": imageUploadController.uploadedImageUrl,
           "id": uuid,
-          "client_id":
-              GetStorage().read(LocalStorageKeyStrings.clientId).toString(),
+          "client_id": GetStorage().read(LocalStorageKeyStrings.clientId).toString(),
           "first_name": firstNameController.text,
           "last_name": lastNameController.text,
           // "phone": phoneController.text,
@@ -178,18 +188,27 @@ class ProfileController extends GetxController {
       }
 
       await getAllProfileUserData();
-      if (imageTrue) {
+      
+      if (isFromSaveButton) {
         LocalStorageKeyStrings.appNavKey.currentContext?.pop();
       }
+      
       isEditing = false;
       update([editProfileWidgetKey, profileUserDataWidgetKey]);
       ToastServices.success("Success", "Profile updated successfully!");
+      
     } catch (e) {
-    ToastServices.error("Error", "Failed to update profile. Please try again.");
-  } finally {
-    isButtonLoading = false;
-    update([editProfileWidgetKey]);
-  }
+      ToastServices.error("Error", "Failed to update profile. Please try again.");
+    } finally {
+      // Reset appropriate loading state
+      if (isFromSaveButton) {
+        isSaveButtonLoading = false;
+        update([editProfileWidgetKey]);
+      } else {
+        isImageUploading = false;
+        update([imageUploadWidgetKey]);
+      }
+    }
   }
 
   void showImagePickerDialog(BuildContext context) {
@@ -247,7 +266,9 @@ class ProfileController extends GetxController {
   Future<void> _pickAndUpdateImage(ImageSource source, String uuid,
       ImageUploadController imageUploadController) async {
     try {
-      showLoadingDialog();
+      // Don't show full screen loader, just set image uploading state
+      isImageUploading = true;
+      update([imageUploadWidgetKey]); // Only update image widget
 
       // Pick image using the updated method signature
       final XFile? pickedFile = await imageUploadController.pickImage(source);
@@ -257,7 +278,7 @@ class ProfileController extends GetxController {
         String? uploadedUrl = imageUploadController.uploadedImageUrl;
 
         if (uploadedUrl.isNotEmpty) {
-          // Update profile with the network URL (not local file path)
+          // Pass false to indicate this is NOT from Save Changes button
           await updateProfileData(uuid, uploadedUrl, false);
 
           // Update the profile data to reflect the new image
@@ -272,7 +293,8 @@ class ProfileController extends GetxController {
       ToastServices.error(
           "Error", "Failed to update profile image. Please try again.");
     } finally {
-      hideLoadingDialog();
+      isImageUploading = false;
+      update([imageUploadWidgetKey]); // Only update image widget
     }
   }
 

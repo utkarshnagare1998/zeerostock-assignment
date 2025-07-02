@@ -20,6 +20,7 @@ import '../controller/profile_controller.dart';
 class EditProfileScreen extends StatelessWidget {
   String uuid;
   EditProfileScreen({super.key, required this.uuid});
+  
   @override
   Widget build(BuildContext context) {
     final ImageUploadController imageUploadController =
@@ -327,7 +328,7 @@ class EditProfileScreen extends StatelessWidget {
                                                   onPressed: controller
                                                               .isSaveButtonEnable &&
                                                           !controller
-                                                              .isButtonLoading
+                                                              .isSaveButtonLoading  // Changed from isButtonLoading
                                                       ? () async {
                                                           controller
                                                                   .autoValidateMode =
@@ -337,29 +338,14 @@ class EditProfileScreen extends StatelessWidget {
                                                           if (controller.formKey
                                                               .currentState!
                                                               .validate()) {
-                                                            controller
-                                                                    .isButtonLoading =
-                                                                true;
-                                                            controller.update([
-                                                              ProfileController
-                                                                  .editProfileWidgetKey
-                                                            ]);
-
+                                                            // Pass true to indicate this is from Save Changes button
                                                             await controller
                                                                 .updateProfileData(
                                                               uuid,
                                                               imageUploadController
                                                                   .uploadedImageUrl,
-                                                              true,
+                                                              true,  // This indicates it's from Save Changes button
                                                             );
-
-                                                            controller
-                                                                    .isButtonLoading =
-                                                                false;
-                                                            controller.update([
-                                                              ProfileController
-                                                                  .editProfileWidgetKey
-                                                            ]);
                                                           } else {
                                                             ToastServices.error(
                                                                 "Error",
@@ -368,7 +354,7 @@ class EditProfileScreen extends StatelessWidget {
                                                         }
                                                       : null,
                                                   child:
-                                                      controller.isButtonLoading
+                                                      controller.isSaveButtonLoading  // Changed from isButtonLoading
                                                           ? const SizedBox(
                                                               height: 20,
                                                               width: 20,
