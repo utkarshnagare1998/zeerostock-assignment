@@ -22,8 +22,8 @@ class AttendaceDashboardWidget extends StatelessWidget {
     Get.find<DashboardController>();
     final CalendarController calendarController =
         Get.find<CalendarController>();
-    final BottomNavBarController bottomNavController = Get.find<BottomNavBarController>();
-    
+    final BottomNavBarController bottomNavController =
+        Get.find<BottomNavBarController>();
     // Ensure attendance data is loaded
     calendarController.getAttendanceData();
     return Column(
@@ -60,12 +60,14 @@ class AttendaceDashboardWidget extends StatelessWidget {
                   children: [
                     CustomTimeTrackerWidget(
                       title: AppStrings.lnTimeText,
-                      time:DateTimeConversion.formatIsoTime(attendance?.inTime.toString()),
+                      time: DateTimeConversion.formatIsoTime(
+                          attendance?.inTime.toString()),
                     ),
                     10.width,
                     CustomTimeTrackerWidget(
                       title: AppStrings.outTimeText,
-                      time: DateTimeConversion.formatIsoTime(attendance?.outTime.toString()),
+                      time: DateTimeConversion.formatIsoTime(
+                          attendance?.outTime.toString()),
                     ),
                     10.width,
                     CustomTimeTrackerWidget(
@@ -86,34 +88,29 @@ class AttendaceDashboardWidget extends StatelessWidget {
           id: DashboardController.punchInKey,
           builder: (controller) {
             final attendance = calendarController.selectedDateAttendance;
-            
             // Check if there's an active session by analyzing work periods
             bool isActiveSession = false;
             bool isOnBreak = false;
-            
             if (attendance != null) {
               // Check if there are any open work periods (not punched out)
-              if (attendance.workPeriods != null && attendance.workPeriods!.isNotEmpty) {
-                isActiveSession = attendance.workPeriods!.any((period) => 
-                  period.punchOutTime == null && (period.isOpen ?? false));
+              if (attendance.workPeriods != null &&
+                  attendance.workPeriods!.isNotEmpty) {
+                isActiveSession = attendance.workPeriods!.any((period) =>
+                    period.punchOutTime == null && (period.isOpen ?? false));
               }
-              
               // Determine if user is on break
               if (attendance.breaks != null && attendance.breaks!.isNotEmpty) {
                 final lastBreak = attendance.breaks!.last;
                 isOnBreak = lastBreak.resumeTime == null;
               }
-              
               // Sync controller state with actual state from response
               if (isActiveSession != controller.isPunchIn) {
                 controller.setPunchInState(isActiveSession);
               }
-              
               if (isOnBreak != controller.isOnBreak) {
                 controller.setBreakState(isOnBreak);
               }
             }
-            
             // Determine status label based on current state
             String statusLabel;
             if (!controller.isPunchIn) {
@@ -121,7 +118,6 @@ class AttendaceDashboardWidget extends StatelessWidget {
             } else {
               statusLabel = controller.isOnBreak ? "On Break" : "In Office";
             }
-            
             return SingleChildScrollView(
               scrollDirection: Axis.horizontal,
               child: Row(
@@ -133,21 +129,20 @@ class AttendaceDashboardWidget extends StatelessWidget {
                     onPressed: () {},
                   ),
                   20.width,
-                  
                   // PUNCH IN button - show only when not punched in and has permission
-                  if (!controller.isPunchIn && 
+                  if (!controller.isPunchIn &&
                       bottomNavController.hasPermissionAction('AT', 'Clock In'))
                     PrimaryElevatedButton(
                       buttonColor: const Color(0xff767676),
                       label: ButtonStrings.punchInText,
                       onPressed: () async {
                         await controller
-                          .puntchInOut("in_time", "punch_in")
-                          .then((success) {
-                            if (success) {
-                              controller.punchIn();
-                            }
-                          });
+                            .puntchInOut("in_time", "punch_in")
+                            .then((success) {
+                          if (success) {
+                            controller.punchIn();
+                          }
+                        });
                       },
                     )
                   else if (!controller.isPunchIn)
@@ -157,21 +152,21 @@ class AttendaceDashboardWidget extends StatelessWidget {
                       label: ButtonStrings.punchInText,
                       onPressed: null, // Disabled
                     ),
-                  
                   // BREAK button - show only when punched in and has Break permission
-                  if (controller.isPunchIn && !controller.isOnBreak &&
+                  if (controller.isPunchIn &&
+                      !controller.isOnBreak &&
                       bottomNavController.hasPermissionAction('AT', 'Break'))
                     PrimaryElevatedButton(
                       buttonColor: const Color(0xff767676),
                       label: "Break",
                       onPressed: () async {
                         await controller
-                          .puntchInOut("break_time", "break")
-                          .then((success) {
-                            if (success) {
-                              controller.toggleBreak();
-                            }
-                          });
+                            .puntchInOut("break_time", "break")
+                            .then((success) {
+                          if (success) {
+                            controller.toggleBreak();
+                          }
+                        });
                       },
                     )
                   else if (controller.isPunchIn && !controller.isOnBreak)
@@ -181,21 +176,21 @@ class AttendaceDashboardWidget extends StatelessWidget {
                       label: "Break",
                       onPressed: null, // Disabled
                     ),
-                    
                   // RESUME button - show only when on break and has Resume permission
-                  if (controller.isPunchIn && controller.isOnBreak &&
+                  if (controller.isPunchIn &&
+                      controller.isOnBreak &&
                       bottomNavController.hasPermissionAction('AT', 'Resume'))
                     PrimaryElevatedButton(
                       buttonColor: const Color(0xff767676),
                       label: "Resume",
                       onPressed: () async {
                         await controller
-                          .puntchInOut("resume_time", "resumed")
-                          .then((success) {
-                            if (success) {
-                              controller.toggleBreak();
-                            }
-                          });
+                            .puntchInOut("resume_time", "resumed")
+                            .then((success) {
+                          if (success) {
+                            controller.toggleBreak();
+                          }
+                        });
                       },
                     )
                   else if (controller.isPunchIn && controller.isOnBreak)
@@ -205,23 +200,22 @@ class AttendaceDashboardWidget extends StatelessWidget {
                       label: "Resume",
                       onPressed: null, // Disabled
                     ),
-                    
                   // Add spacing between buttons when both Break/Resume and Punch Out are shown
                   if (controller.isPunchIn) 20.width,
-                  
                   // PUNCH OUT button - show only when punched in and has permission
-                  if (controller.isPunchIn && 
-                      bottomNavController.hasPermissionAction('AT', 'Clock Out'))
+                  if (controller.isPunchIn &&
+                      bottomNavController.hasPermissionAction(
+                          'AT', 'Clock Out'))
                     PrimaryElevatedButton(
                       label: ButtonStrings.punchOutText,
                       onPressed: () async {
                         await controller
-                          .puntchInOut("out_time", "punch_out")
-                          .then((success) {
-                            if (success) {
-                              controller.punchOut();
-                            }
-                          });
+                            .puntchInOut("out_time", "punch_out")
+                            .then((success) {
+                          if (success) {
+                            controller.punchOut();
+                          }
+                        });
                       },
                       buttonColor: const Color(0xff767676),
                     )

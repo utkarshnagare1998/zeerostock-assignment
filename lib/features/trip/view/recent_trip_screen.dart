@@ -165,6 +165,56 @@ class _RecentTripScreenStateState extends State<RecentTripScreenState>
                                                 .map((routeData) => _formatRouteDisplay(routeData))
                                                 .toList();
 
+                                           
+                                            if (routeItems.length == 1 &&
+                                                selectedRoute == null) {
+                                              selectedRoute = routeItems.first;
+                                              selectedRouteData = routes.first;
+                                              _printSelectedRouteDetails(); 
+                                            }
+
+                                            
+                                            if (routeItems.length == 1) {
+                                              return Column(
+                                                crossAxisAlignment:
+                                                    CrossAxisAlignment.start,
+                                                children: [
+                                                  Text(
+                                                    "Selected Route",
+                                                    style: AppTextStyle
+                                                        .mediumHeader
+                                                        .copyWith(
+                                                      color: AppColors.white,
+                                                      fontSize: 14,
+                                                    ),
+                                                  ),
+                                                  const SizedBox(height: 8),
+                                                  Container(
+                                                    padding: const EdgeInsets
+                                                        .symmetric(
+                                                        vertical: 10,
+                                                        horizontal: 12),
+                                                    decoration: BoxDecoration(
+                                                      border: Border.all(
+                                                          color:
+                                                              Colors.white54),
+                                                      borderRadius:
+                                                          BorderRadius.circular(
+                                                              6),
+                                                    ),
+                                                    child: Text(
+                                                      selectedRoute ?? '',
+                                                      style: AppTextStyle
+                                                          .mediumHeader
+                                                          .copyWith(
+                                                        color: AppColors.white,
+                                                        fontSize: 14,
+                                                      ),
+                                                    ),
+                                                  ),
+                                                ],
+                                              );
+                                            }
                                             return TitleDropdownWidget(
                                               title: "Select Route",
                                               isTitleRequired: true,
