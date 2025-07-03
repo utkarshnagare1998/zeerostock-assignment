@@ -44,8 +44,7 @@ class _RecentTripScreenStateState extends State<RecentTripScreenState>
   final TripController tripController = Get.find<TripController>();
   final GlobalKey<ScaffoldState> scaffoldKey = GlobalKey<ScaffoldState>();
   final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
-  final BottomNavBarController bottomNavController =
-      Get.find<BottomNavBarController>();
+  final BottomNavBarController bottomNavController = Get.find<BottomNavBarController>();
 
   String? selectedRoute;
   RouteData? selectedRouteData;
@@ -53,7 +52,6 @@ class _RecentTripScreenStateState extends State<RecentTripScreenState>
   @override
   void initState() {
     super.initState();
-    // Fetch available routes when screen loads
     tripController.getAllAvalaibleRoute();
     tripController.getAllRecentTrip();
   }
@@ -98,74 +96,49 @@ class _RecentTripScreenStateState extends State<RecentTripScreenState>
                                 child: Form(
                                   key: _formKey,
                                   child: Padding(
-                                    padding: const EdgeInsets.symmetric(
-                                        horizontal: 20),
+                                    padding: const EdgeInsets.symmetric(horizontal: 20),
                                     child: Column(
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.start,
+                                      crossAxisAlignment: CrossAxisAlignment.start,
                                       children: [
                                         _buildTitleWithTrailing(
                                           title: "MY TRIPS",
-                                          trailingWidget: bottomNavController
-                                                  .hasPermissionAction(
-                                                      'TP', 'create')
+                                          trailingWidget: bottomNavController.hasPermissionAction('AT', 'Clock In')
                                               ? PrimaryElevatedButton(
-                                                  padding: const EdgeInsets
-                                                      .symmetric(
-                                                      horizontal: 25,
-                                                      vertical: 5),
+                                                  padding: const EdgeInsets.symmetric(horizontal: 25, vertical: 5),
                                                   label: "Start",
                                                   textColor: AppColors.white,
-                                                  buttonColor: AppColors.white
-                                                      .withOpacity(0.09),
-                                                  onPressed:
-                                                      _onStartTripPressed,
+                                                  buttonColor: AppColors.white.withOpacity(0.09),
+                                                  onPressed: _onStartTripPressed,
                                                 )
                                               : const PrimaryElevatedButton(
-                                                  padding: EdgeInsets.symmetric(
-                                                      horizontal: 25,
-                                                      vertical: 5),
+                                                  padding: EdgeInsets.symmetric(horizontal: 25, vertical: 5),
                                                   label: "Start",
                                                   textColor: AppColors.white,
-                                                  buttonColor:
-                                                      AppColors.textGreyColor,
+                                                  buttonColor: AppColors.textGreyColor,
                                                   onPressed: null,
                                                 ),
                                         ),
                                         const Divider(),
                                         10.height,
-
-                                        // Route Dropdown Integration
                                         GetBuilder<TripController>(
-                                          id: tripController
-                                              .getAllRouteWidgetKey,
+                                          id: tripController.getAllRouteWidgetKey,
                                           builder: (controller) {
                                             if (controller.isLoading) {
-                                              return Container(
-                                                padding:
-                                                    const EdgeInsets.symmetric(
-                                                        vertical: 15),
+                                              return Padding(
+                                                padding: const EdgeInsets.symmetric(vertical: 15),
                                                 child: Row(
                                                   children: [
                                                     const SizedBox(
                                                       width: 20,
                                                       height: 20,
-                                                      child:
-                                                          CircularProgressIndicator(
+                                                      child: CircularProgressIndicator(
                                                         strokeWidth: 2,
-                                                        valueColor:
-                                                            AlwaysStoppedAnimation<
-                                                                    Color>(
-                                                                AppColors
-                                                                    .white),
+                                                        valueColor: AlwaysStoppedAnimation<Color>(AppColors.white),
                                                       ),
                                                     ),
                                                     const SizedBox(width: 10),
-                                                    Text(
-                                                      "Loading routes...",
-                                                      style: AppTextStyle
-                                                          .mediumHeader
-                                                          .copyWith(
+                                                    Text("Loading routes...",
+                                                      style: AppTextStyle.mediumHeader.copyWith(
                                                         color: AppColors.white,
                                                         fontSize: 14,
                                                       ),
@@ -175,32 +148,21 @@ class _RecentTripScreenStateState extends State<RecentTripScreenState>
                                               );
                                             }
 
-                                            final routes = controller
-                                                .routeResponseModel?.data;
-                                            if (routes == null ||
-                                                routes.isEmpty) {
-                                              return Container(
-                                                padding:
-                                                    const EdgeInsets.symmetric(
-                                                        vertical: 15),
-                                                child: Text(
-                                                  "No routes available",
-                                                  style: AppTextStyle
-                                                      .mediumHeader
-                                                      .copyWith(
-                                                    color: AppColors.white
-                                                        .withOpacity(0.7),
+                                            if (controller.routeResponseModel?.data == null ||
+                                                controller.routeResponseModel!.data!.isEmpty) {
+                                              return Padding(
+                                                padding: const EdgeInsets.symmetric(vertical: 15),
+                                                child: Text("No routes available",
+                                                  style: AppTextStyle.mediumHeader.copyWith(
+                                                    color: AppColors.white.withOpacity(0.7),
                                                     fontSize: 14,
                                                   ),
                                                 ),
                                               );
                                             }
 
-                                            // Format dropdown items
-                                            List<String> routeItems = routes
-                                                .map((routeData) =>
-                                                    _formatRouteDisplay(
-                                                        routeData))
+                                            List<String> routeItems = controller.routeResponseModel!.data!
+                                                .map((routeData) => _formatRouteDisplay(routeData))
                                                 .toList();
 
                                            
@@ -257,22 +219,17 @@ class _RecentTripScreenStateState extends State<RecentTripScreenState>
                                               title: "Select Route",
                                               isTitleRequired: true,
                                               items: routeItems,
-                                              selectedValue: selectedRoute,
+                                              selectedValue: selectedRoute.toString(),
                                               hintText: "Choose a route",
-                                              hintTextColor: AppColors.white
-                                                  .withOpacity(0.7),
-                                              textStyle: AppTextStyle
-                                                  .mediumHeader
-                                                  .copyWith(
-                                                      color: AppColors.white),
+                                              hintTextColor: AppColors.white.withOpacity(0.7),
+                                              textStyle: AppTextStyle.mediumHeader.copyWith(color: AppColors.white),
                                               onChanged: (String? value) {
                                                 setState(() {
                                                   selectedRoute = value;
                                                   if (value != null) {
-                                                    int index = routeItems
-                                                        .indexOf(value);
+                                                    int index = routeItems.indexOf(value);
                                                     if (index != -1) {
-                                                      selectedRouteData =routes[index];
+                                                      selectedRouteData = controller.routeResponseModel!.data![index];
                                                       _printSelectedRouteDetails();
                                                     }
                                                   } else {
@@ -281,95 +238,155 @@ class _RecentTripScreenStateState extends State<RecentTripScreenState>
                                                 });
                                               },
                                               validator: (value) {
-                                                if (value == null ||
-                                                    value.isEmpty) {
+                                                if (value == null || value.isEmpty) {
                                                   return "Please select a route to start the trip";
                                                 }
                                                 return null;
                                               },
-                                              autovalidateMode: AutovalidateMode
-                                                  .onUserInteraction,
+                                              autovalidateMode: AutovalidateMode.onUserInteraction,
                                             );
                                           },
                                         ),
-
                                         10.height,
-
-                                        // Display selected route details (optional)
-                                        if (selectedRouteData != null)
-                                          _buildSelectedRouteInfo(),
-
+                                        if (selectedRouteData != null) _buildSelectedRouteInfo(),
                                         10.height,
-
                                         _buildTitleWithTrailing(
                                           title: "RECENT TRIPS",
-                                          trailingWidget: GestureDetector(
-                                            onTap: () {
-                                              ShowCalenderRageSheet
-                                                  .showCalenderRangeBottomSheet(
-                                                startDate: null,
-                                                endDate: null,
-                                                onDateRangeSelected:
-                                                    (startDate, endDate) {
-                                                  LoggerService.log(
-                                                      'Selected date range: ${startDate.toString()} to ${endDate.toString()}');
+                                          trailingWidget: Row(
+                                            mainAxisSize: MainAxisSize.min,
+                                            children: [
+                                              GetBuilder<TripController>(
+                                                id: tripController.recentTripWidgetKey,
+                                                builder: (controller) {
+                                                  if (controller.selectedStartDate != null &&
+                                                      controller.selectedEndDate != null) {
+                                                    return Container(
+                                                      margin: const EdgeInsets.only(right: 8),
+                                                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                                                      decoration: BoxDecoration(
+                                                        color: AppColors.white.withOpacity(0.1),
+                                                        borderRadius: BorderRadius.circular(4),
+                                                        border: Border.all(color: AppColors.white.withOpacity(0.3)),
+                                                      ),
+                                                      child: Row(
+                                                        mainAxisSize: MainAxisSize.min,
+                                                        children: [
+                                                          Text(controller.dateRangeText,
+                                                            style: AppTextStyle.mediumHeader.copyWith(
+                                                              color: AppColors.white,
+                                                              fontSize: 10,
+                                                            ),
+                                                          ),
+                                                          const SizedBox(width: 4),
+                                                          GestureDetector(
+                                                            onTap: () => controller.clearDateFilter(),
+                                                            child: Icon(Icons.close,
+                                                              size: 14,
+                                                              color: AppColors.white.withOpacity(0.8),
+                                                            ),
+                                                          ),
+                                                        ],
+                                                      ),
+                                                    );
+                                                  }
+                                                  return const SizedBox.shrink();
                                                 },
-                                              );
-                                            },
-                                            child: Container(
-                                              padding: const EdgeInsets.all(5),
-                                              decoration: BoxDecoration(
-                                                color: AppColors.white
-                                                    .withOpacity(0.05),
-                                                borderRadius:
-                                                    BorderRadius.circular(5),
                                               ),
-                                              child: SvgPicture.asset(
-                                                  AppImages.calendarIcon),
-                                            ),
+                                              GestureDetector(
+                                                onTap: () {
+                                                  ShowCalenderRageSheet.showCalenderRangeBottomSheet(
+                                                    startDate: tripController.selectedStartDate,
+                                                    endDate: tripController.selectedEndDate,
+                                                    onDateRangeSelected: (start, end) {
+                                                      tripController.setDateRange(start, end);
+                                                    },
+                                                  );
+                                                },
+                                                child: Container(
+                                                  padding: const EdgeInsets.all(5),
+                                                  decoration: BoxDecoration(
+                                                    color: AppColors.white.withOpacity(0.05),
+                                                    borderRadius: BorderRadius.circular(5),
+                                                  ),
+                                                  child: SvgPicture.asset(AppImages.calendarIcon),
+                                                ),
+                                              ),
+                                            ],
                                           ),
                                         ),
                                         const Divider(),
                                         10.height,
+                                        GetBuilder<TripController>(
+                                          id: tripController.recentTripWidgetKey,
+                                          builder: (controller) {
+                                            if (controller.selectedStartDate != null &&
+                                                controller.selectedEndDate != null) {
+                                              return Container(
+                                                padding: const EdgeInsets.all(12),
+                                                margin: const EdgeInsets.only(bottom: 10),
+                                                decoration: BoxDecoration(
+                                                  color: AppColors.white.withOpacity(0.05),
+                                                  borderRadius: BorderRadius.circular(8),
+                                                  border: Border.all(color: AppColors.white.withOpacity(0.2)),
+                                                ),
+                                                child: Row(
+                                                  children: [
+                                                    Icon(Icons.filter_list,
+                                                        color: AppColors.white.withOpacity(0.8), size: 16),
+                                                    const SizedBox(width: 8),
+                                                    Text("Filtered by: ${controller.dateRangeText}",
+                                                      style: AppTextStyle.mediumHeader.copyWith(
+                                                        color: AppColors.white.withOpacity(0.9),
+                                                        fontSize: 12,
+                                                      ),
+                                                    ),
+                                                    const Spacer(),
+                                                    GestureDetector(
+                                                      onTap: () => controller.clearDateFilter(),
+                                                      child: Text("Clear Filter",
+                                                        style: AppTextStyle.mediumHeader.copyWith(
+                                                          color: AppColors.white,
+                                                          fontSize: 12,
+                                                          decoration: TextDecoration.underline,
+                                                        ),
+                                                      ),
+                                                    ),
+                                                  ],
+                                                ),
+                                              );
+                                            }
+                                            return const SizedBox.shrink();
+                                          },
+                                        ),
                                       ],
                                     ),
                                   ),
                                 ),
                               ),
-                              //   Recent Trips with Pagination
                               Expanded(
                                 child: Padding(
-                                  padding: const EdgeInsets.symmetric(
-                                      horizontal: 20),
+                                  padding: const EdgeInsets.symmetric(horizontal: 20),
                                   child: GetBuilder<TripController>(
                                     id: tripController.recentTripWidgetKey,
                                     builder: (controller) {
                                       if (controller.isLoading) {
                                         return const Center(
-                                          child: CircularProgressIndicator(
-                                            color: AppColors.parentBgColor,
-                                          ),
+                                          child: CircularProgressIndicator(color: AppColors.parentBgColor),
                                         );
                                       }
 
-                                      final recentTrips =
-                                          controller.allRecentTrips;
-                                      final totalRecords =
-                                          controller.totalRecords;
+                                      final recentTrips = controller.allRecentTrips;
+                                      final totalRecords = controller.totalRecords;
 
                                       return PaginationWidget(
                                         totalRecords: totalRecords,
                                         itemCount: recentTrips.length,
                                         pageSize: controller.pageSize,
-                                        fetchData: controller
-                                            .fetchRecentTripsPaginated,
+                                        fetchData: controller.fetchRecentTripsPaginated,
                                         shimmer: const Center(
-                                          child: CircularProgressIndicator(
-                                            color: AppColors.parentBgColor,
-                                          ),
+                                          child: CircularProgressIndicator(color: AppColors.parentBgColor),
                                         ),
-                                        noResultFound:
-                                            const DataNotFoundButtonWidget(
+                                        noResultFound: const DataNotFoundButtonWidget(
                                           title: "No Trips found",
                                           buttonActive: false,
                                         ),
@@ -377,19 +394,15 @@ class _RecentTripScreenStateState extends State<RecentTripScreenState>
                                         itemBuilder: (context, index) {
                                           final trip = recentTrips[index];
                                           return Padding(
-                                            padding: const EdgeInsets.only(
-                                                bottom: 12.0),
+                                            padding: const EdgeInsets.only(bottom: 12.0),
                                             child: TripHistoryCard(
-                                              route:
-                                                  "${trip.route?.routeNumber ?? 'N/A'} - ${trip.route?.boardingPoint ?? 'N/A'} - ${trip.route?.droppingPoint ?? 'N/A'}",
-                                              dateOfTrip:
-                                                  trip.startDate.toString() ??
-                                                      "N/A",
+                                              route: "${trip.route?.routeNumber ?? 'N/A'} - "
+                                                  "${trip.route?.boardingPoint ?? 'N/A'} - "
+                                                  "${trip.route?.droppingPoint ?? 'N/A'}",
+                                              dateOfTrip: trip.startDate?.toString() ?? "N/A",
                                               endTime: trip.endTime ?? "N/A",
-                                              startTime:
-                                                  trip.startTime ?? "N/A",
-                                              onBoardedCount:
-                                                  "${trip.participantsCount ?? 0}",
+                                              startTime: trip.startTime ?? "N/A",
+                                              onBoardedCount: "${trip.participantsCount ?? 0}",
                                             ),
                                           );
                                         },
@@ -404,25 +417,18 @@ class _RecentTripScreenStateState extends State<RecentTripScreenState>
                       ),
                       const Padding(
                         padding: EdgeInsets.only(left: 20, bottom: 20),
-                        child: FooterWidget(
-                          getStart: false,
-                          isLast: true,
-                        ),
+                        child: FooterWidget(getStart: false, isLast: true),
                       ),
                     ],
                   ),
                 ),
               ],
             ),
-
-            /// Header
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  UserHeaderWidget(scaffoldKey: scaffoldKey),
-                ],
+                children: [UserHeaderWidget(scaffoldKey: scaffoldKey)],
               ),
             ),
           ],
@@ -431,13 +437,10 @@ class _RecentTripScreenStateState extends State<RecentTripScreenState>
     );
   }
 
-  // Format route display string
   String _formatRouteDisplay(RouteData routeData) {
     String display = "Route ${routeData.route?.routeNumber ?? 'N/A'}";
-    if (routeData.route?.boardingPoint != null &&
-        routeData.route?.droppingPoint != null) {
-      display +=
-          " - ${routeData.route!.boardingPoint!} to ${routeData.route!.droppingPoint!}";
+    if (routeData.route?.boardingPoint != null && routeData.route?.droppingPoint != null) {
+      display += " - ${routeData.route!.boardingPoint!} to ${routeData.route!.droppingPoint!}";
     }
     if (routeData.vehicle?.vehicleNumber != null) {
       display += " (${routeData.vehicle!.vehicleNumber!})";
@@ -445,7 +448,6 @@ class _RecentTripScreenStateState extends State<RecentTripScreenState>
     return display;
   }
 
-  // Print selected route details
   void _printSelectedRouteDetails() {
     if (selectedRouteData != null) {
       LoggerService.log("=== SELECTED ROUTE DETAILS ===");
@@ -453,29 +455,19 @@ class _RecentTripScreenStateState extends State<RecentTripScreenState>
       LoggerService.log("Vehicle ID: ${selectedRouteData!.vehicleId}");
       LoggerService.log("Driver ID: ${selectedRouteData!.driverId}");
       LoggerService.log("Caretaker ID: ${selectedRouteData!.caretakerId}");
-      LoggerService.log(
-          "Route Number: ${selectedRouteData!.route?.routeNumber}");
-      LoggerService.log(
-          "Boarding Point: ${selectedRouteData!.route?.boardingPoint}");
-      LoggerService.log(
-          "Dropping Point: ${selectedRouteData!.route?.droppingPoint}");
-      LoggerService.log(
-          "Vehicle Number: ${selectedRouteData!.vehicle?.vehicleNumber}");
-      LoggerService.log(
-          "Driver Name: ${selectedRouteData!.driver?.firstName} ${selectedRouteData!.driver?.lastName}");
-      LoggerService.log(
-          "Caretaker Name: ${selectedRouteData!.caretaker?.firstName} ${selectedRouteData!.caretaker?.lastName}");
+      LoggerService.log("Route Number: ${selectedRouteData!.route?.routeNumber}");
+      LoggerService.log("Boarding Point: ${selectedRouteData!.route?.boardingPoint}");
+      LoggerService.log("Dropping Point: ${selectedRouteData!.route?.droppingPoint}");
+      LoggerService.log("Vehicle Number: ${selectedRouteData!.vehicle?.vehicleNumber}");
+      LoggerService.log("Driver Name: ${selectedRouteData!.driver?.firstName} ${selectedRouteData!.driver?.lastName}");
+      LoggerService.log("Caretaker Name: ${selectedRouteData!.caretaker?.firstName} ${selectedRouteData!.caretaker?.lastName}");
       LoggerService.log("===============================");
     }
   }
 
-  // Handle start trip button press
   void _onStartTripPressed() {
-    // Validate form
     if (!_formKey.currentState!.validate()) {
-      Get.snackbar(
-        "Validation Error",
-        "Please select a route to start the trip",
+      Get.snackbar("Validation Error", "Please select a route to start the trip",
         backgroundColor: Colors.red.withOpacity(0.8),
         colorText: Colors.white,
         snackPosition: SnackPosition.TOP,
@@ -483,26 +475,12 @@ class _RecentTripScreenStateState extends State<RecentTripScreenState>
       return;
     }
 
-    // Check if route is selected
-    if (selectedRouteData == null) {
-      Get.snackbar(
-        "Route Required",
-        "Please select a route to start the trip",
-        backgroundColor: Colors.orange.withOpacity(0.8),
-        colorText: Colors.white,
-        snackPosition: SnackPosition.TOP,
-      );
-      return;
-    }
-
-    // Validate required IDs
-    if (selectedRouteData!.vehicleId == null ||
+    if (selectedRouteData == null ||
+        selectedRouteData!.vehicleId == null ||
         selectedRouteData!.driverId == null ||
         selectedRouteData!.caretakerId == null ||
         selectedRouteData!.route?.id == null) {
-      Get.snackbar(
-        "Incomplete Route Data",
-        "Selected route is missing required information",
+      Get.snackbar("Incomplete Route Data", "Selected route is missing required information",
         backgroundColor: Colors.red.withOpacity(0.8),
         colorText: Colors.white,
         snackPosition: SnackPosition.TOP,
@@ -510,15 +488,6 @@ class _RecentTripScreenStateState extends State<RecentTripScreenState>
       return;
     }
 
-    // Print the required IDs
-    LoggerService.log("=== STARTING TRIP ===");
-    LoggerService.log("Vehicle ID: ${selectedRouteData!.vehicleId}");
-    LoggerService.log("Driver ID: ${selectedRouteData!.driverId}");
-    LoggerService.log("Caretaker ID: ${selectedRouteData!.caretakerId}");
-    LoggerService.log("Route ID: ${selectedRouteData!.route!.id}");
-    LoggerService.log("====================");
-
-    // Show confirmation dialog
     _showStartTripConfirmation();
   }
 
@@ -528,23 +497,16 @@ class _RecentTripScreenStateState extends State<RecentTripScreenState>
       boardingPoint: selectedRouteData!.route?.boardingPoint ?? 'N/A',
       droppingPoint: selectedRouteData!.route?.droppingPoint ?? 'N/A',
       vehicleNumber: selectedRouteData!.vehicle?.vehicleNumber ?? 'N/A',
-      driverName:
-          "${selectedRouteData!.driver?.firstName ?? ''} ${selectedRouteData!.driver?.lastName ?? ''}"
-              .trim(),
+      driverName: "${selectedRouteData!.driver?.firstName ?? ''} ${selectedRouteData!.driver?.lastName ?? ''}".trim(),
       onConfirm: (selectedPath) {
         _callStartTripAPI(selectedPath);
       },
     );
   }
 
-  // Call start trip API with selected route data
   void _callStartTripAPI(String selectedPath) {
     DateTime now = DateTime.now();
-
-    // Format date as yyyy-MM-dd
     String formattedDate = DateFormat('yyyy-MM-dd').format(now);
-
-    // Format time as HH:mm:ss
     String formattedTime = DateFormat('HH:mm:ss').format(now);
 
     Map<String, dynamic> data = {
@@ -559,7 +521,6 @@ class _RecentTripScreenStateState extends State<RecentTripScreenState>
     tripController.startTrip(data: data);
   }
 
-  // Build selected route info widget
   Widget _buildSelectedRouteInfo() {
     return Container(
       padding: const EdgeInsets.all(12),
@@ -571,26 +532,14 @@ class _RecentTripScreenStateState extends State<RecentTripScreenState>
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            "Selected Route Details",
-            style: AppTextStyle.mediumHeader.copyWith(
-              color: AppColors.white,
-              fontSize: 14,
-              fontWeight: FontWeight.w600,
-            ),
-          ),
+          Text("Selected Route Details", style: AppTextStyle.mediumHeader.copyWith(
+            color: AppColors.white, fontSize: 14, fontWeight: FontWeight.w600)),
           const SizedBox(height: 8),
-          _buildInfoRow(
-              "Route", "Route ${selectedRouteData!.route?.routeNumber}"),
-          _buildInfoRow(
-              "From", selectedRouteData!.route?.boardingPoint ?? "N/A"),
+          _buildInfoRow("Route", "Route ${selectedRouteData!.route?.routeNumber}"),
+          _buildInfoRow("From", selectedRouteData!.route?.boardingPoint ?? "N/A"),
           _buildInfoRow("To", selectedRouteData!.route?.droppingPoint ?? "N/A"),
-          _buildInfoRow(
-              "Vehicle", selectedRouteData!.vehicle?.vehicleNumber ?? "N/A"),
-          _buildInfoRow(
-              "Driver",
-              "${selectedRouteData!.driver?.firstName ?? ''} ${selectedRouteData!.driver?.lastName ?? ''}"
-                  .trim()),
+          _buildInfoRow("Vehicle", selectedRouteData!.vehicle?.vehicleNumber ?? "N/A"),
+          _buildInfoRow("Driver", "${selectedRouteData!.driver?.firstName ?? ''} ${selectedRouteData!.driver?.lastName ?? ''}".trim()),
         ],
       ),
     );
@@ -601,20 +550,10 @@ class _RecentTripScreenStateState extends State<RecentTripScreenState>
       padding: const EdgeInsets.only(bottom: 4),
       child: Row(
         children: [
-          Text(
-            "$label: ",
-            style: AppTextStyle.mediumHeader.copyWith(
-              color: AppColors.white.withOpacity(0.7),
-              fontSize: 12,
-            ),
-          ),
-          Text(
-            value,
-            style: AppTextStyle.mediumHeader.copyWith(
-              color: AppColors.white,
-              fontSize: 12,
-            ),
-          ),
+          Text("$label: ", style: AppTextStyle.mediumHeader.copyWith(
+            color: AppColors.white.withOpacity(0.7), fontSize: 12)),
+          Text(value, style: AppTextStyle.mediumHeader.copyWith(
+            color: AppColors.white, fontSize: 12)),
         ],
       ),
     );
@@ -626,14 +565,8 @@ class _RecentTripScreenStateState extends State<RecentTripScreenState>
   }) {
     return Row(
       children: [
-        Text(
-          title,
-          style: AppTextStyle.mediumHeader.copyWith(
-            color: AppColors.white,
-            fontSize: 15,
-            height: 1,
-          ),
-        ),
+        Text(title, style: AppTextStyle.mediumHeader.copyWith(
+          color: AppColors.white, fontSize: 15, height: 1)),
         const Spacer(),
         trailingWidget,
       ],

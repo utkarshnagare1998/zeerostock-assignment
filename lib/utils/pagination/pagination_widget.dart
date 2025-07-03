@@ -104,6 +104,8 @@ class _PaginationWidgetState extends State<PaginationWidget> {
   bool _isLoading = false;
   bool _hasListeners = false;
   late PreCacheExtentHeight _cacheExtent;
+  
+  static const Key _listViewKey = PageStorageKey('pagination_listview');
 
   @override
   void initState() {
@@ -117,7 +119,6 @@ class _PaginationWidgetState extends State<PaginationWidget> {
     super.didChangeDependencies();
     _cacheExtent = widget.cacheExtent ?? MediaQuery.sizeOf(context).height * 0.75;
     
-    // Setup scroll listener after the frame is built
     if (!_hasListeners) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         _setupScrollListener();
@@ -134,19 +135,16 @@ class _PaginationWidgetState extends State<PaginationWidget> {
   }
 
   void _handleScroll() {
-    // Use post frame callback to avoid layout conflicts
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted || !_scrollController.hasClients) return;
-      
-      final position = _scrollController.position;
-      final isNearBottom = position.extentAfter < widget.maxExtent;
-      final hasMoreData = widget.itemCount < widget.totalRecords;
-      
-      if (isNearBottom && hasMoreData && !_isLoading) {
-        LoggerService.log("📄 Triggering pagination - extentAfter: ${position.extentAfter}, maxExtent: ${widget.maxExtent}");
-        _fetchNextPage();
-      }
-    });
+    if (!mounted || !_scrollController.hasClients) return;
+    
+    final position = _scrollController.position;
+    final isNearBottom = position.extentAfter < widget.maxExtent;
+    final hasMoreData = widget.itemCount < widget.totalRecords;
+    
+    if (isNearBottom && hasMoreData && !_isLoading) {
+      LoggerService.log("📄 Triggering pagination - extentAfter: ${position.extentAfter}, maxExtent: ${widget.maxExtent}");
+      _fetchNextPage();
+    }
   }
 
   Future<void> _fetchNextPage() async {
@@ -157,13 +155,9 @@ class _PaginationWidgetState extends State<PaginationWidget> {
     
     LoggerService.log("📞 Starting pagination fetch");
     
-    // Use post frame callback to safely update state
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) {
-        setState(() {
-          _isLoading = true;
-        });
-      }
+    // ✅ IMPROVED: Direct setState without post frame callback
+    setState(() {
+      _isLoading = true;
     });
     
     try {
@@ -173,14 +167,12 @@ class _PaginationWidgetState extends State<PaginationWidget> {
     } catch (e) {
       LoggerService.log("❌ Error fetching next page: $e");
     } finally {
-      // Use post frame callback to safely update state
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) {
-          setState(() {
-            _isLoading = false;
-          });
-        }
-      });
+      // ✅ IMPROVED: Direct setState without post frame callback
+      if (mounted) {
+        setState(() {
+          _isLoading = false;
+        });
+      }
     }
   }
 
@@ -215,7 +207,8 @@ class _PaginationWidgetState extends State<PaginationWidget> {
       },
       child: ListView.separated(
         padding: EdgeInsets.zero,
-        key: ValueKey('pagination_${widget.itemCount}_${widget.totalRecords}'),
+        // ✅ FIXED: Use static key that doesn't change with data updates
+        key: _listViewKey,
         shrinkWrap: widget.shrinkWrap,
         cacheExtent: _cacheExtent,
         addAutomaticKeepAlives: widget.addAutomaticKeepAlives,
@@ -232,6 +225,8 @@ class _PaginationWidgetState extends State<PaginationWidget> {
             LoggerService.log("⏳ Showing loading shimmer at index $index");
             return Padding(
               padding: const EdgeInsets.symmetric(vertical: 10),
+              // ✅ ADD: Key for loading indicator to prevent rebuilds
+              key: const ValueKey('pagination_loading_indicator'),
               child: widget.shimmer,
             );
           }
@@ -242,6 +237,8 @@ class _PaginationWidgetState extends State<PaginationWidget> {
             return const SizedBox.shrink();
           }
           
+          // ✅ IMPROVED: No need to wrap individual items with keys here
+          // Keys should be handled in the parent widget (GatepassCardWidget)
           return widget.itemBuilder(context, index);
         },
       ),

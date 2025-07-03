@@ -91,6 +91,7 @@ class GatepassScreen extends StatelessWidget with BackNavigationHandler {
                                   );
                                 }
 
+                                // ✅ IMPROVED: Better pagination handling
                                 return PaginationWidget(
                                   totalRecords: controller.totalRecords,
                                   itemCount: controller.gatepassList.length,
@@ -100,32 +101,30 @@ class GatepassScreen extends StatelessWidget with BackNavigationHandler {
                                     title: "No gatepasses found",
                                     buttonActive: false,
                                   ),
-                                  shimmer: const Center(
-                                    child: CircularProgressIndicator(
+                                  shimmer: Container(
+                                    padding: const EdgeInsets.all(16),
+                                    child: const CircularProgressIndicator(
                                       color: AppColors.parentBgColor,
                                     ),
                                   ),
                                   itemBuilder: (context, index) {
-                                    final gatepass =
-                                        controller.gatepassList[index];
-                                    return GatepassCardWidget(
-                                      reason: gatepass.reason,
-                                      startDate: gatepass.startDate.toString(),
-                                      returnDate:
-                                          gatepass.returnDate.toString(),
-                                      returnedDate:
-                                          gatepass.returnedDate.toString(),
-                                      status: gatepass.status.toString(),
-                                      fineAmount: gatepass.fineAmount,
-                                      firstName: gatepass
-                                              .gatepassUser?.firstName
-                                              .toString() ??
-                                          '',
-                                      lastName: gatepass.gatepassUser?.lastName
-                                          .toString(),
-                                      createdAt: gatepass.createdAt.toString(),
-                                      paidStatus:
-                                          gatepass.paidStatus.toString(),
+                                    final gatepass = controller.gatepassList[index];
+                                    
+                                    // ✅ Add unique key to prevent widget rebuilding issues
+                                    return Container(
+                                      key: ValueKey('gatepass_${gatepass.gatepassId}_$index'),
+                                      child: GatepassCardWidget(
+                                        reason: gatepass.reason,
+                                        startDate: gatepass.startDate.toString(),
+                                        returnDate: gatepass.returnDate.toString(),
+                                        returnedDate: gatepass.returnedDate.toString(),
+                                        status: gatepass.status.toString(),
+                                        fineAmount: gatepass.fineAmount,
+                                        firstName: gatepass.gatepassUser?.firstName.toString() ?? '',
+                                        lastName: gatepass.gatepassUser?.lastName.toString(),
+                                        createdAt: gatepass.createdAt.toString(),
+                                        paidStatus: gatepass.paidStatus.toString(),
+                                      ),
                                     );
                                   },
                                 );

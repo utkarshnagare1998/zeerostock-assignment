@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
+import 'package:intl/intl.dart';
 
 import '../../../../utils/constants/local_storage_key_strings.dart';
 import '../../../../utils/date_conversion.dart';
@@ -21,6 +22,8 @@ class GatepassController extends GetxController {
   bool isLoading = false;
   bool isCreating = false;
   bool isPaginating = false;
+  bool formSubmitted = false;
+  bool initialLoaded = false; 
 
   // Pagination properties
   int currentPage = 1;
@@ -63,6 +66,7 @@ class GatepassController extends GetxController {
       isLoading = true;
       currentPage = 1;
       gatepassList.clear();
+      hasMoreData = true; // Reset pagination state
       update([gatepassListKey]);
 
       String clientId = GetStorage().read(LocalStorageKeyStrings.clientId);
@@ -80,6 +84,7 @@ class GatepassController extends GetxController {
       }
 
       isLoading = false;
+      initialLoaded = true;
       update([gatepassListKey]);
     } catch (e) {
       isLoading = false;
@@ -88,31 +93,49 @@ class GatepassController extends GetxController {
     }
   }
 
-  // Fetch more data for pagination
+  // ✅ FIXED: Improved pagination to prevent scroll jumping
   Future<void> fetchMoreGatepasses(int page, int pageSize) async {
     if (isPaginating || !hasMoreData) return;
 
     try {
       isPaginating = true;
-      String clientId = GetStorage().read(LocalStorageKeyStrings.clientId);
+      // ✅ DON'T update UI here - this prevents rebuilding during fetch
+      // update([gatepassListKey]); // Remove this line
+
+      final clientId = GetStorage().read(LocalStorageKeyStrings.clientId);
+      final nextPage = currentPage + 1;
+
       final response = await _gatepassRepo.getAllGatepasses(
         clientId: clientId,
-        page: page,
+        page: nextPage,
         limit: pageSize,
       );
 
-      if (response != null && response.gatepasses != null) {
-        // Append new data to existing list
-        gatepassList.addAll(response.gatepasses!);
-        currentPage = page;
-        totalRecords = response.totalGatepasses ?? 0;
-        hasMoreData = gatepassList.length < totalRecords;
-        update([gatepassListKey]);
+      if (response != null && response.gatepasses != null && response.gatepasses!.isNotEmpty) {
+        // ✅ Add new items without duplicates
+        final newItems = response.gatepasses!.where((newItem) =>
+            !gatepassList.any((existing) => existing.gatepassId == newItem.gatepassId)
+        ).toList();
+        
+        if (newItems.isNotEmpty) {
+          gatepassList.addAll(newItems);
+          currentPage = nextPage;
+          totalRecords = response.totalGatepasses ?? totalRecords;
+          hasMoreData = gatepassList.length < totalRecords;
+        } else {
+          hasMoreData = false;
+        }
+      } else {
+        hasMoreData = false;
       }
 
       isPaginating = false;
+      // ✅ Only update UI after all data processing is complete
+      update([gatepassListKey]);
+      
     } catch (e) {
       isPaginating = false;
+      update([gatepassListKey]);
       Get.snackbar('Error', 'Failed to load more gatepasses: $e');
     }
   }
@@ -122,10 +145,14 @@ class GatepassController extends GetxController {
     await getAllGatepasses();
   }
 
+  String formatDate(DateTime date) {
+    return DateFormat('dd-MM-yyyy').format(date);
+  }
+
   // Set start date
   void setStartDate(DateTime date) {
     selectedStartDate = date;
-    startDateController.text = DateTimeConversion.formatDateTime(date);
+    startDateController.text = formatDate(date);
 
     // Clear return date if it's before start date
     if (selectedReturnDate != null && selectedReturnDate!.isBefore(date)) {
@@ -139,7 +166,7 @@ class GatepassController extends GetxController {
   // Set return date
   void setReturnDate(DateTime date) {
     selectedReturnDate = date;
-    returnDateController.text = DateTimeConversion.formatDateTime(date);
+    returnDateController.text = formatDate(date);
     update([createFormKey]);
   }
 
@@ -213,6 +240,8 @@ class GatepassController extends GetxController {
     returnDateController.clear();
     selectedStartDate = null;
     selectedReturnDate = null;
+    formSubmitted = false;
+
     update([createFormKey]);
   }
 }
