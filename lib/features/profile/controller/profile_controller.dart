@@ -23,15 +23,12 @@ class ProfileController extends GetxController {
   static const String imageUploadWidgetKey = 'profileImage';
   static const String userEmergencyKey = "userEmergencyKey";
 
-  final ScrollController scrollController = ScrollController();
-
   final ProfileRepo _profileRepo = ProfileRepo();
   ProfileUserModel? _profileUserResponseData;
   bool isLoading = false;
-    bool isEditing = false;
+  bool isEditing = false;
   bool isEmergencyContact = false;
   bool isButtonLoading = false;
-
 
   final TextEditingController firstNameController = TextEditingController();
   final TextEditingController lastNameController = TextEditingController();
@@ -57,11 +54,6 @@ class ProfileController extends GetxController {
     // emailController.addListener(validProfile);
     // addressController.addListener(validProfile);
     validProfile();
-    scrollController.addListener(() {
-      if (activeTooltipValue != null) {
-        hidetooltip();
-      }
-    });
   }
 
   @override
@@ -185,11 +177,12 @@ class ProfileController extends GetxController {
       update([editProfileWidgetKey, profileUserDataWidgetKey]);
       ToastServices.success("Success", "Profile updated successfully!");
     } catch (e) {
-    ToastServices.error("Error", "Failed to update profile. Please try again.");
-  } finally {
-    isButtonLoading = false;
-    update([editProfileWidgetKey]);
-  }
+      ToastServices.error(
+          "Error", "Failed to update profile. Please try again.");
+    } finally {
+      isButtonLoading = false;
+      update([editProfileWidgetKey]);
+    }
   }
 
   void showImagePickerDialog(BuildContext context) {
@@ -280,8 +273,8 @@ class ProfileController extends GetxController {
   String topTooltip = 'topTooltip';
   OverlayEntry? _tooltipOverlay;
 
-  void _showOverlayTooltip(
-      BuildContext context, String value, Offset offset, double maxWidth) {
+  void _showOverlayTooltip(BuildContext context, String value, double maxWidth,
+      LayerLink layerLink) {
     hidetooltip();
 
     _tooltipOverlay = OverlayEntry(
@@ -294,14 +287,15 @@ class ProfileController extends GetxController {
               child: Container(),
             ),
           ),
-          Positioned(
-            top: offset.dy + 1,
-            left: offset.dx,
+          CompositedTransformFollower(
+            link: layerLink,
+            showWhenUnlinked: false,
+            offset: const Offset(0, 24),
             child: Material(
-              color: Colors.transparent,
+              color: AppColors.transparent,
               child: Container(
                 constraints: BoxConstraints(maxWidth: maxWidth),
-                padding: const EdgeInsets.all(8),
+                padding: const EdgeInsets.all(6),
                 decoration: BoxDecoration(
                   color: AppColors.backgroundColor,
                   borderRadius: BorderRadius.circular(4),
@@ -317,21 +311,20 @@ class ProfileController extends GetxController {
         ],
       ),
     );
-
     Overlay.of(context).insert(_tooltipOverlay!);
   }
 
   void toggleTooltip({
     required BuildContext context,
     required String value,
-    required Offset globalOffset,
     required double maxWidth,
+    required LayerLink layerLink,
   }) {
     if (activeTooltipValue == value) {
       hidetooltip();
     } else {
       activeTooltipValue = value;
-      _showOverlayTooltip(context, value, globalOffset, maxWidth);
+      _showOverlayTooltip(context, value, maxWidth, layerLink);
     }
   }
 
