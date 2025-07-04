@@ -3,7 +3,6 @@
 import 'dart:developer';
 
 import 'package:get/get.dart';
-import 'package:get/state_manager.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:office_book_app/features/hostel/hoste_fees/model/hostel_fee_admission.dart';
 import 'package:office_book_app/features/hostel/hoste_fees/model/hostel_fee_details_model.dart' show FeesDetailsModelResponse;

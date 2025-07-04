@@ -1,3 +1,5 @@
+  // ignore_for_file: unrelated_type_equality_checks
+
   import 'package:flutter/material.dart';
 
 import '../../../utils/constants/app_colors.dart';

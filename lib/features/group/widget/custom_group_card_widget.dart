@@ -94,7 +94,7 @@ Widget _buildImage() {
           ),
           width: 28,
           height: 28,
-          placeholderBuilder: (BuildContext context) => Container(
+          placeholderBuilder: (BuildContext context) => SizedBox(
             width: 28,
             height: 28,
             child: CircularProgressIndicator(
@@ -113,7 +113,7 @@ Widget _buildImage() {
           height: 40,
           fit: BoxFit.contain,
           colorBlendMode: BlendMode.srcIn,
-          placeholder: (context, url) => Container(
+          placeholder: (context, url) => SizedBox(
             width: 40,
             height: 40,
             child: CircularProgressIndicator(

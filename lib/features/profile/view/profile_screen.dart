@@ -67,7 +67,7 @@ class ProfileScreen extends StatelessWidget {
 
         return Scaffold(
           body: BackgroundProfileWidget(
-            backgroundImageUrl: profileData?.profileImage,
+            backgroundImageUrl: profileData?.user?.profileImage,
             headerWidget: Padding(
               padding: const EdgeInsets.all(20.0),
               child: Row(
@@ -91,7 +91,7 @@ class ProfileScreen extends StatelessWidget {
                       15.width,
                       GestureDetector(
                         onTap: () {
-                          final userId = controller.profileUserDataResponse?.id;
+                          final userId = controller.profileUserDataResponse?.user?.id;
                           LoggerService.log("user id $userId");
 
                           if (userId != null) {
@@ -139,7 +139,7 @@ class ProfileScreen extends StatelessWidget {
                                     child: Column(
                                       children: [
                                         Text(
-                                          "${profileData.firstName ?? ''} ${profileData.lastName ?? ''}",
+                                          "${profileData.user?.firstName ?? ''} ${profileData.user?.lastName ?? ''}",
                                           style: AppTextStyle.veryLargeHeader
                                               .copyWith(
                                             color: AppColors.white,
@@ -149,7 +149,7 @@ class ProfileScreen extends StatelessWidget {
                                         ),
                                         Text(
                                           getRoleNameForClient(clientId,
-                                              profileData.userMappings ?? []),
+                                              profileData.user?.userMappings ?? []),
                                           style: AppTextStyle.mediumHeader
                                               .copyWith(
                                             color: AppColors.white,
@@ -163,19 +163,18 @@ class ProfileScreen extends StatelessWidget {
                                     // Get current user mapping for the client
                                     final currentMapping =
                                         getCurrentUserMapping(clientId,
-                                            profileData.userMappings ?? []);
+                                            profileData.user?.userMappings ?? []);
 
                                     return InformationContainerWidget(
                                       phonenumbervalue:
-                                          profileData.phone ?? '--',
+                                          profileData.user?.phone ?? '--',
                                       datebirthvalue: DateTimeConversion
                                               .formatDateStringProfile(
-                                            profileData.dateOfBirth
+                                            profileData.user?.dateOfBirth
                                                     ?.toString() ??
                                                 '',
-                                          ) ??
-                                          '--',
-                                      emailvalue: profileData.email ?? '--',
+                                          ),
+                                      emailvalue: profileData.user?.email ?? '--',
 
                                       // Location from current user mapping
                                       locationvalue:
@@ -204,29 +203,29 @@ class ProfileScreen extends StatelessWidget {
                                               ?.toString() ??
                                           '--',
 
-                                      statusLabel: profileData.status ?? '--',
+                                      statusLabel: profileData.user?.status ?? '--',
 
-                                      name: profileData.userEmergencyContacts
+                                      name: profileData.user?.userEmergencyContacts
                                                   ?.isNotEmpty ==
                                               true
-                                          ? profileData
+                                          ? profileData.user!
                                                   .userEmergencyContacts![0]
                                                   .name ??
                                               '--'
                                           : '--',
-                                      relationship: profileData
+                                      relationship: profileData.user!
                                                   .userEmergencyContacts
                                                   ?.isNotEmpty ==
                                               true
-                                          ? profileData
+                                          ? profileData.user!
                                                   .userEmergencyContacts![0]
                                                   .relationship ??
                                               '--'
                                           : '--',
-                                      phoneNo: profileData.userEmergencyContacts
+                                      phoneNo: profileData.user!.userEmergencyContacts
                                                   ?.isNotEmpty ==
                                               true
-                                          ? profileData
+                                          ? profileData.user!
                                                   .userEmergencyContacts![0]
                                                   .phoneNumber ??
                                               '--'

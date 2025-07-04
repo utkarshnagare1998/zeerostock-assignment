@@ -6,6 +6,7 @@ import 'package:office_book_app/utils/date_conversion.dart';
 import 'package:office_book_app/utils/extension/sized_box_extension.dart';
 import '../../../utils/constants/app_colors.dart';
 import '../../../utils/constants/app_images.dart';
+import '../../../utils/logger_service.dart';
 import '../../../utils/themes/app_text_style.dart';
 import '../../../utils/widgets/backgourn_image_widget.dart';
 import '../../../utils/widgets/custom_drawer_widget.dart';
@@ -163,11 +164,11 @@ class _CurrentTripScreenState extends State<CurrentTripScreen>
               onTap: () => {
                 CustomDialogTypes.showTripEndDialog(
                   onConfirm: () {
-                    print("Trip ended!");
+                    LoggerService.log("Trip ended!");
                     tripController.endTrip();
                   },
                   onCancel: () {
-                    print("Trip end cancelled");
+                    LoggerService.log("Trip end cancelled");
                   },
                   tripDetails: "",
                 ),
@@ -761,10 +762,10 @@ class _CurrentTripScreenState extends State<CurrentTripScreen>
                           //     controller.offBaardParticipents(
                           //         currentStopDroppingPointId.toString(),
                           //         participant.tripMemberId.toString());
-                          //     print("Passenger offboarded: $passengerName");
+                          //     LoggerService.log("Passenger offboarded: $passengerName");
                           //   },
                           //   onCancel: () {
-                          //     print("Offboarding cancelled");
+                          //     LoggerService.log("Offboarding cancelled");
                           //   },
                           // );
                         } else if (!isOffboarded) {
@@ -787,10 +788,10 @@ class _CurrentTripScreenState extends State<CurrentTripScreen>
                           //       participant.id.toString(),
                           //       'onboarded',
                           //     );
-                          //     print("Passenger onboarded: $passengerName");
+                          //     LoggerService.log("Passenger onboarded: $passengerName");
                           //   },
                           //   onCancel: () {
-                          //     print("Onboarding cancelled");
+                          //     LoggerService.log("Onboarding cancelled");
                           //   },
                           // );
                         }

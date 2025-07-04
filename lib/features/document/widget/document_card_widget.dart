@@ -411,7 +411,7 @@ class DocumentCardWidget extends StatelessWidget {
                     AnimatedRotation(
                       turns: _isExpanded ? 0.5 : 0.0,
                       duration: const Duration(milliseconds: 300),
-                      child: Icon(
+                      child: const Icon(
                         Icons.keyboard_arrow_down,
                         color: AppColors.textGreyColor,
                         size: 24,

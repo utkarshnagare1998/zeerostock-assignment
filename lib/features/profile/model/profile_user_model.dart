@@ -1,5 +1,25 @@
 
 class ProfileUserModel {
+    String? message;
+    User? user;
+
+    ProfileUserModel({
+        this.message,
+        this.user,
+    });
+
+    factory ProfileUserModel.fromJson(Map<String, dynamic> json) => ProfileUserModel(
+        message: json["message"],
+        user: json["user"] == null ? null : User.fromJson(json["user"]),
+    );
+
+    Map<String, dynamic> toJson() => {
+        "message": message,
+        "user": user?.toJson(),
+    };
+}
+
+class User {
     String? id;
     String? title;
     String? firstName;
@@ -8,35 +28,33 @@ class ProfileUserModel {
     String? email;
     String? phone;
     String? status;
-    dynamic gender;
-    dynamic dateOfBirth;
+    String? gender;
+    DateTime? dateOfBirth;
     int? loginAttempts;
     dynamic lockedUntil;
-    dynamic otp;
-    dynamic otpExpiresAt;
+    String? otp;
+    DateTime? otpExpiresAt;
     bool? otpVerified;
     DateTime? lastLoginAt;
-    dynamic profileImage;
+    String? profileImage;
     dynamic personalDetails;
     dynamic familyInformation;
     List<EmergencyContact>? emergencyContact;
     List<SecuritySetting>? securitySettings;
-    CustomFields? customFields;
-    dynamic notificationSettings;
+    dynamic customFields;
+    List<NotificationSetting>? notificationSettings;
     bool? isDeleted;
     dynamic createdBy;
-    dynamic updatedBy;
-    DateTime? profileUserModelCreatedAt;
-    DateTime? profileUserModelUpdatedAt;
+    String? updatedBy;
     DateTime? createdAt;
     DateTime? updatedAt;
     List<UserMapping>? userMappings;
-    List<UserEmergencyContact>? userEmergencyContacts;
+    List<dynamic>? userEmergencyContacts;
     List<dynamic>? userPreferences;
     List<dynamic>? userFamilyInfo;
     List<dynamic>? userAddress;
 
-    ProfileUserModel({
+    User({
         this.id,
         this.title,
         this.firstName,
@@ -63,8 +81,6 @@ class ProfileUserModel {
         this.isDeleted,
         this.createdBy,
         this.updatedBy,
-        this.profileUserModelCreatedAt,
-        this.profileUserModelUpdatedAt,
         this.createdAt,
         this.updatedAt,
         this.userMappings,
@@ -74,7 +90,7 @@ class ProfileUserModel {
         this.userAddress,
     });
 
-    factory ProfileUserModel.fromJson(Map<String, dynamic> json) => ProfileUserModel(
+    factory User.fromJson(Map<String, dynamic> json) => User(
         id: json["id"],
         title: json["title"],
         firstName: json["first_name"],
@@ -84,11 +100,11 @@ class ProfileUserModel {
         phone: json["phone"],
         status: json["status"],
         gender: json["gender"],
-        dateOfBirth: json["date_of_birth"],
+        dateOfBirth: json["date_of_birth"] == null ? null : DateTime.parse(json["date_of_birth"]),
         loginAttempts: json["login_attempts"],
         lockedUntil: json["locked_until"],
         otp: json["otp"],
-        otpExpiresAt: json["otp_expires_at"],
+        otpExpiresAt: json["otp_expires_at"] == null ? null : DateTime.parse(json["otp_expires_at"]),
         otpVerified: json["otp_verified"],
         lastLoginAt: json["last_login_at"] == null ? null : DateTime.parse(json["last_login_at"]),
         profileImage: json["profile_image"],
@@ -96,17 +112,15 @@ class ProfileUserModel {
         familyInformation: json["family_information"],
         emergencyContact: json["emergency_contact"] == null ? [] : List<EmergencyContact>.from(json["emergency_contact"]!.map((x) => EmergencyContact.fromJson(x))),
         securitySettings: json["security_settings"] == null ? [] : List<SecuritySetting>.from(json["security_settings"]!.map((x) => SecuritySetting.fromJson(x))),
-        customFields: json["custom_fields"] == null ? null : CustomFields.fromJson(json["custom_fields"]),
-        notificationSettings: json["notification_settings"],
+        customFields: json["custom_fields"],
+        notificationSettings: json["notification_settings"] == null ? [] : List<NotificationSetting>.from(json["notification_settings"]!.map((x) => NotificationSetting.fromJson(x))),
         isDeleted: json["is_deleted"],
         createdBy: json["created_by"],
         updatedBy: json["updated_by"],
-        profileUserModelCreatedAt: json["created_at"] == null ? null : DateTime.parse(json["created_at"]),
-        profileUserModelUpdatedAt: json["updated_at"] == null ? null : DateTime.parse(json["updated_at"]),
-        createdAt: json["createdAt"] == null ? null : DateTime.parse(json["createdAt"]),
-        updatedAt: json["updatedAt"] == null ? null : DateTime.parse(json["updatedAt"]),
+        createdAt: json["created_at"] == null ? null : DateTime.parse(json["created_at"]),
+        updatedAt: json["updated_at"] == null ? null : DateTime.parse(json["updated_at"]),
         userMappings: json["user_mappings"] == null ? [] : List<UserMapping>.from(json["user_mappings"]!.map((x) => UserMapping.fromJson(x))),
-        userEmergencyContacts: json["user_emergency_contacts"] == null ? [] : List<UserEmergencyContact>.from(json["user_emergency_contacts"]!.map((x) => UserEmergencyContact.fromJson(x))),
+        userEmergencyContacts: json["user_emergency_contacts"] == null ? [] : List<dynamic>.from(json["user_emergency_contacts"]!.map((x) => x)),
         userPreferences: json["user_preferences"] == null ? [] : List<dynamic>.from(json["user_preferences"]!.map((x) => x)),
         userFamilyInfo: json["user_family_info"] == null ? [] : List<dynamic>.from(json["user_family_info"]!.map((x) => x)),
         userAddress: json["user_address"] == null ? [] : List<dynamic>.from(json["user_address"]!.map((x) => x)),
@@ -122,11 +136,11 @@ class ProfileUserModel {
         "phone": phone,
         "status": status,
         "gender": gender,
-        "date_of_birth": dateOfBirth,
+        "date_of_birth": dateOfBirth?.toIso8601String(),
         "login_attempts": loginAttempts,
         "locked_until": lockedUntil,
         "otp": otp,
-        "otp_expires_at": otpExpiresAt,
+        "otp_expires_at": otpExpiresAt?.toIso8601String(),
         "otp_verified": otpVerified,
         "last_login_at": lastLoginAt?.toIso8601String(),
         "profile_image": profileImage,
@@ -134,30 +148,18 @@ class ProfileUserModel {
         "family_information": familyInformation,
         "emergency_contact": emergencyContact == null ? [] : List<dynamic>.from(emergencyContact!.map((x) => x.toJson())),
         "security_settings": securitySettings == null ? [] : List<dynamic>.from(securitySettings!.map((x) => x.toJson())),
-        "custom_fields": customFields?.toJson(),
-        "notification_settings": notificationSettings,
+        "custom_fields": customFields,
+        "notification_settings": notificationSettings == null ? [] : List<dynamic>.from(notificationSettings!.map((x) => x.toJson())),
         "is_deleted": isDeleted,
         "created_by": createdBy,
         "updated_by": updatedBy,
-        "created_at": profileUserModelCreatedAt?.toIso8601String(),
-        "updated_at": profileUserModelUpdatedAt?.toIso8601String(),
-        "createdAt": createdAt?.toIso8601String(),
-        "updatedAt": updatedAt?.toIso8601String(),
+        "created_at": createdAt?.toIso8601String(),
+        "updated_at": updatedAt?.toIso8601String(),
         "user_mappings": userMappings == null ? [] : List<dynamic>.from(userMappings!.map((x) => x.toJson())),
-        "user_emergency_contacts": userEmergencyContacts == null ? [] : List<dynamic>.from(userEmergencyContacts!.map((x) => x.toJson())),
+        "user_emergency_contacts": userEmergencyContacts == null ? [] : List<dynamic>.from(userEmergencyContacts!.map((x) => x)),
         "user_preferences": userPreferences == null ? [] : List<dynamic>.from(userPreferences!.map((x) => x)),
         "user_family_info": userFamilyInfo == null ? [] : List<dynamic>.from(userFamilyInfo!.map((x) => x)),
         "user_address": userAddress == null ? [] : List<dynamic>.from(userAddress!.map((x) => x)),
-    };
-}
-
-class CustomFields {
-    CustomFields();
-
-    factory CustomFields.fromJson(Map<String, dynamic> json) => CustomFields(
-    );
-
-    Map<String, dynamic> toJson() => {
     };
 }
 
@@ -185,8 +187,52 @@ class EmergencyContact {
     };
 }
 
+class NotificationSetting {
+    String? name;
+    String? phoneNo;
+    String? emailId;
+    String? realation;
+    bool? email;
+    bool? sms;
+    bool? whatsapp;
+    bool? push;
+
+    NotificationSetting({
+        this.name,
+        this.phoneNo,
+        this.emailId,
+        this.realation,
+        this.email,
+        this.sms,
+        this.whatsapp,
+        this.push,
+    });
+
+    factory NotificationSetting.fromJson(Map<String, dynamic> json) => NotificationSetting(
+        name: json["name"],
+        phoneNo: json["phone_no"],
+        emailId: json["email_id"],
+        realation: json["realation"],
+        email: json["email"],
+        sms: json["sms"],
+        whatsapp: json["whatsapp"],
+        push: json["push"],
+    );
+
+    Map<String, dynamic> toJson() => {
+        "name": name,
+        "phone_no": phoneNo,
+        "email_id": emailId,
+        "realation": realation,
+        "email": email,
+        "sms": sms,
+        "whatsapp": whatsapp,
+        "push": push,
+    };
+}
+
 class SecuritySetting {
-    String? rfidDetails;
+    dynamic rfidDetails;
 
     SecuritySetting({
         this.rfidDetails,
@@ -201,38 +247,6 @@ class SecuritySetting {
     };
 }
 
-class UserEmergencyContact {
-    String? id;
-    String? userId;
-    String? name;
-    String? relationship;
-    String? phoneNumber;
-
-    UserEmergencyContact({
-        this.id,
-        this.userId,
-        this.name,
-        this.relationship,
-        this.phoneNumber,
-    });
-
-    factory UserEmergencyContact.fromJson(Map<String, dynamic> json) => UserEmergencyContact(
-        id: json["id"],
-        userId: json["user_id"],
-        name: json["name"],
-        relationship: json["relationship"],
-        phoneNumber: json["phone_number"],
-    );
-
-    Map<String, dynamic> toJson() => {
-        "id": id,
-        "user_id": userId,
-        "name": name,
-        "relationship": relationship,
-        "phone_number": phoneNumber,
-    };
-}
-
 class UserMapping {
     String? id;
     String? userId;
@@ -241,16 +255,16 @@ class UserMapping {
     String? departmentId;
     String? shiftId;
     String? status;
-    dynamic employeeId;
-    dynamic position;
-    dynamic joiningDate;
-    dynamic lastActiveAt;
+    String? employeeId;
+    String? position;
+    DateTime? joiningDate;
+    DateTime? lastActiveAt;
     String? locationId;
     dynamic officialEmail;
     String? manager;
     bool? isGeofencing;
     bool? isRemote;
-    String? designation;
+    dynamic designation;
     dynamic createdBy;
     dynamic updatedBy;
     DateTime? createdAt;
@@ -304,8 +318,8 @@ class UserMapping {
         status: json["status"],
         employeeId: json["employee_id"],
         position: json["position"],
-        joiningDate: json["joining_date"],
-        lastActiveAt: json["last_active_at"],
+        joiningDate: json["joining_date"] == null ? null : DateTime.parse(json["joining_date"]),
+        lastActiveAt: json["last_active_at"] == null ? null : DateTime.parse(json["last_active_at"]),
         locationId: json["location_id"],
         officialEmail: json["official_email"],
         manager: json["manager"],
@@ -335,8 +349,8 @@ class UserMapping {
         "status": status,
         "employee_id": employeeId,
         "position": position,
-        "joining_date": joiningDate,
-        "last_active_at": lastActiveAt,
+        "joining_date": joiningDate?.toIso8601String(),
+        "last_active_at": lastActiveAt?.toIso8601String(),
         "location_id": locationId,
         "official_email": officialEmail,
         "manager": manager,
@@ -505,23 +519,27 @@ class PrimaryContact {
     String? name;
     String? phoneNumber;
     String? email;
+    String? website;
 
     PrimaryContact({
         this.name,
         this.phoneNumber,
         this.email,
+        this.website,
     });
 
     factory PrimaryContact.fromJson(Map<String, dynamic> json) => PrimaryContact(
         name: json["name"],
         phoneNumber: json["phone_number"],
         email: json["email"],
+        website: json["website"],
     );
 
     Map<String, dynamic> toJson() => {
         "name": name,
         "phone_number": phoneNumber,
         "email": email,
+        "website": website,
     };
 }
 
