@@ -170,7 +170,7 @@ class _RecentTripScreenStateState extends State<RecentTripScreenState>
                                                 selectedRoute == null) {
                                               selectedRoute = routeItems.first;
                                               selectedRouteData = routes.first;
-                                              _printSelectedRouteDetails(); 
+                                              _printSelectedRouteDetails();
                                             }
 
                                             
