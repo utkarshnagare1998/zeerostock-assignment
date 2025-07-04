@@ -268,7 +268,7 @@ Future<void> submitCertificateRequest() async {
       hideLoadingDialog();
 
       if (success) {
-        getAllRequestCertificates();
+       getAllCertificates();
         ToastServices.success(
             "Success", "Certificate request submitted successfully");
         resetSelection();

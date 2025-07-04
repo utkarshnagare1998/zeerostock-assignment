@@ -60,7 +60,6 @@ class _RecentTripScreenStateState extends State<RecentTripScreenState>
   Widget build(BuildContext context) {
     return PopScope(
       canPop: false,
-      // ignore: deprecated_member_use
       onPopInvoked: (bool didPop) async {
         if (didPop) return;
         bool shouldExit = await handleBackPress(context);
@@ -170,8 +169,8 @@ class _RecentTripScreenStateState extends State<RecentTripScreenState>
                                             if (routeItems.length == 1 &&
                                                 selectedRoute == null) {
                                               selectedRoute = routeItems.first;
-                                              selectedRouteData = controller.routeResponseModel?.data?.first;
-                                              _printSelectedRouteDetails(); 
+                                             selectedRouteData = controller.routeResponseModel?.data?.first;
+                                              _printSelectedRouteDetails();
                                             }
 
                                             

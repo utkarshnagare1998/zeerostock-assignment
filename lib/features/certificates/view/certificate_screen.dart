@@ -197,10 +197,9 @@ class CertificateScreen extends StatelessWidget with BackNavigationHandler {
                                               ],
                                             ),
                                             // Show approved by info if available
-                                            if (certificate.actionTakenBy !=
-                                                    null &&
-                                                certificate
-                                                        .actionTakenBy?.username !=
+                                            if (certificate.actionTakenBy !=null &&
+                                                certificate.actionTakenBy
+                                                        ?.username !=
                                                     null &&
                                                 certificate.actionTakenBy!.username
                                                     .toString()
@@ -278,7 +277,8 @@ class CertificateScreen extends StatelessWidget with BackNavigationHandler {
                                                   ),
                                                 ],
                                               )
-                                            else if (certificate.status == "approved")
+                                            else if (certificate.status ==
+                                                "approved")
                                               // Show disabled download button if no permission
                                               Row(
                                                 mainAxisAlignment:
@@ -347,6 +347,7 @@ class CertificateScreen extends StatelessWidget with BackNavigationHandler {
                             return PrimaryElevatedButton(
                               label: "Request",
                               onPressed: () => {
+                                controller.getAllRequestCertificates(),
                                 CommonBottomSheet.show(
                                   body: const BottomsheetWidget(),
                                   constraints: BoxConstraints(
