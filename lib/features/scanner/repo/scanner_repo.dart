@@ -1,13 +1,13 @@
+// ignore_for_file: depend_on_referenced_packages
+
 import 'dart:convert';
 import 'dart:developer';
 import 'dart:io';
 import 'package:get_storage/get_storage.dart';
 import 'package:mime/mime.dart';
 import 'package:office_book_app/utils/constants/local_storage_key_strings.dart';
-import '../../../utils/dependency_locator.dart';
 import '../../../utils/logger_service.dart';
 import '../../../utils/networks/end_point.dart';
-import '../../../utils/networks/network_service.dart';
 import 'package:http_parser/http_parser.dart';
 import 'package:http/http.dart' as http;
 
@@ -19,7 +19,7 @@ class ScannerRepo {
     return _instance;
   }
 
-  final NetworkService _service = getIt<NetworkService>();
+  // final NetworkService _service = getIt<NetworkService>();
 
   Future<Map<String, dynamic>> searchEmployee(File? image) async {
   if (image == null) return {'success': false, 'message': 'No image provided'};

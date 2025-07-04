@@ -169,7 +169,7 @@ class _RecentTripScreenStateState extends State<RecentTripScreenState>
                                             if (routeItems.length == 1 &&
                                                 selectedRoute == null) {
                                               selectedRoute = routeItems.first;
-                                              selectedRouteData = routes.first;
+                                             selectedRouteData = controller.routeResponseModel?.data?.first;
                                               _printSelectedRouteDetails();
                                             }
 

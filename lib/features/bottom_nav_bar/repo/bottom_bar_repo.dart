@@ -31,11 +31,11 @@ class BottomBarRepo {
   }
 
   Future<UserPermissionResponseModel?> getBottomeUserPermission(
-      {required String? roleId}) async {
+      {required String? clienId,required String? roleId}) async {
     try {
       UserPermissionResponseModel? userPermissionResponseModel;
       final response = await _service.getRequest(
-        "${EndPoint.getUserRolePermission}/$roleId",
+        "${EndPoint.getUserRolePermission}$clienId/role/$roleId",
       );
       LoggerService.log("sucessed");
       userPermissionResponseModel =

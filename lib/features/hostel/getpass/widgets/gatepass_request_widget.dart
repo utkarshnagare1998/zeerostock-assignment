@@ -254,7 +254,7 @@ class GatepassRequestContainerWidget extends StatelessWidget {
                       ),
                       IconButton(
                         onPressed: () => Navigator.of(context).pop(),
-                        icon: Icon(
+                        icon: const Icon(
                           Icons.close,
                           color: AppColors.white,
                           size: 24,

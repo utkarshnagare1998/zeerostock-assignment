@@ -10,7 +10,6 @@ import '../../../utils/navigation/app_routes.dart';
 import '../../../utils/networks/toast_services/toast_services.dart';
 import '../../../utils/themes/app_text_style.dart';
 import '../../../utils/widgets/bottomSheet/common_bottom_sheet.dart';
-import '../../../utils/widgets/loader/show_loading_dialog.dart';
 import '../../visitor/controller/image_upload_controller.dart';
 import '../model/profile_user_model.dart';
 import '../repo/profile_repo.dart';
@@ -121,10 +120,10 @@ class ProfileController extends GetxController {
 
   void _initializeEditControllers() {
     if (_profileUserResponseData != null) {
-      firstNameController.text = _profileUserResponseData!.firstName ?? '';
-      lastNameController.text = _profileUserResponseData!.lastName ?? '';
-      phoneController.text = _profileUserResponseData!.phone ?? '';
-      emailController.text = _profileUserResponseData!.email ?? '';
+      firstNameController.text = _profileUserResponseData?.user!.firstName ?? '';
+      lastNameController.text = _profileUserResponseData?.user!.lastName ?? '';
+      phoneController.text = _profileUserResponseData?.user!.phone ?? '';
+      emailController.text = _profileUserResponseData?.user!.email ?? '';
       addressController.clear();
       // if (_profileUserResponseData!.officialInformation != null &&
       //     _profileUserResponseData!.officialInformation!.isNotEmpty) {
@@ -136,7 +135,7 @@ class ProfileController extends GetxController {
       final ImageUploadController imageUploadController =
           Get.find<ImageUploadController>();
       imageUploadController.uploadedImageUrl =
-          _profileUserResponseData?.profileImage ?? "";
+          _profileUserResponseData?.user?.profileImage ?? "";
     }
     update([editProfileWidgetKey]);
   }
@@ -205,7 +204,7 @@ class ProfileController extends GetxController {
   }
 
   void showImagePickerDialog(BuildContext context) {
-    final String? uuid = _profileUserResponseData?.id?.toString();
+    final String? uuid = _profileUserResponseData?.user?.id?.toString();
 
     if (uuid == null) {
       ToastServices.error("Error", "User ID not found");
@@ -275,7 +274,7 @@ class ProfileController extends GetxController {
           await updateProfileData(uuid, uploadedUrl, false);
 
           // Update the profile data to reflect the new image
-          _profileUserResponseData?.profileImage = uploadedUrl;
+          _profileUserResponseData?.user?.profileImage = uploadedUrl;
           update([profileUserDataWidgetKey]);
         } else {
           ToastServices.error(

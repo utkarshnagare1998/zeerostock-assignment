@@ -195,7 +195,7 @@ class AssignmentScreen extends StatelessWidget with BackNavigationHandler {
       ),
       child: Row(
         children: [
-          Icon(
+          const Icon(
             Icons.date_range,
             color: AppColors.parentBgColor,
             size: 16,

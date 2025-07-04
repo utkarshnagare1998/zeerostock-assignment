@@ -402,19 +402,19 @@ class DocumentController extends GetxController {
     // Using string comparison with proper null safety
     final pending = requirements.where((req) {
       if (!isDocumentUploaded(req)) return false;
-      final status = req.uploadedDocument?.approvalStatus?.name?.toLowerCase();
+      final status = req.uploadedDocument?.approvalStatus?.name.toLowerCase();
       return status == 'pending';
     }).length;
 
     final approved = requirements.where((req) {
       if (!isDocumentUploaded(req)) return false;
-      final status = req.uploadedDocument?.approvalStatus?.name?.toLowerCase();
+      final status = req.uploadedDocument?.approvalStatus?.name.toLowerCase();
       return status == 'approved';
     }).length;
 
     final rejected = requirements.where((req) {
       if (!isDocumentUploaded(req)) return false;
-      final status = req.uploadedDocument?.approvalStatus?.name?.toLowerCase();
+      final status = req.uploadedDocument?.approvalStatus?.name.toLowerCase();
       return status == 'rejected';
     }).length;
 

@@ -104,7 +104,7 @@ class CustomLeaveHistoryCardWidget extends StatelessWidget {
                 AnimatedSize(
                   duration: const Duration(milliseconds: 300),
                   curve: Curves.easeInOut,
-                  child: Container(
+                  child: SizedBox(
                     height: isExpanded ? null : 0,
                     child: isExpanded
                         ? Column(

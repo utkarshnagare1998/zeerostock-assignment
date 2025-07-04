@@ -107,7 +107,7 @@ class UserHeaderWidget extends StatelessWidget {
       final storage = GetStorage();
       final userName = storage.read(LocalStorageKeyStrings.userName.toString());
       if (userName != null && userName.toString().isNotEmpty) {
-        return userName.toString().toString().capitalizeEachWord() ?? userName.toString();
+        return userName.toString().toString().capitalizeEachWord();
       }
     } catch (e) {
       LoggerService.log("Error reading user name: $e");
@@ -116,25 +116,25 @@ class UserHeaderWidget extends StatelessWidget {
   }
 
   /// Safe method to get role name with fallback
-  String _getSafeRoleName() {
-    try {
-      final storage = GetStorage();
-      final roleName = storage.read(LocalStorageKeyStrings.roleName.toString());
-      if (roleName != null && roleName.toString().isNotEmpty) {
-        return roleName.toString() ?? roleName.toString();
-      }
-    } catch (e) {
-      LoggerService.log("Error reading role name: $e");
-    }
-    return "User";
-  }
+  // String _getSafeRoleName() {
+  //   try {
+  //     final storage = GetStorage();
+  //     final roleName = storage.read(LocalStorageKeyStrings.roleName.toString());
+  //     if (roleName != null && roleName.toString().isNotEmpty) {
+  //       return roleName.toString() ?? roleName.toString();
+  //     }
+  //   } catch (e) {
+  //     LoggerService.log("Error reading role name: $e");
+  //   }
+  //   return "User";
+  // }
   String _getdesignationName() {
     try {
       final storage = GetStorage();
       final designationName =
           storage.read(LocalStorageKeyStrings.designationName.toString());
       if (designationName != null && designationName.toString().isNotEmpty) {
-        return designationName.toString() ?? designationName.toString();
+        return designationName.toString();
       }
     } catch (e) {
       LoggerService.log("Error reading designationName name: $e");
@@ -149,7 +149,7 @@ class UserHeaderWidget extends StatelessWidget {
       final clientName =
           storage.read(LocalStorageKeyStrings.clientName.toString());
       if (clientName != null && clientName.toString().isNotEmpty) {
-        return clientName.toString() ?? clientName.toString();
+        return clientName.toString();
       }
     } catch (e) {
       LoggerService.log("Error reading client name: $e");

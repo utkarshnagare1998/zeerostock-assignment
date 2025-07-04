@@ -250,7 +250,7 @@ class IssuedBooksTabWidget extends StatelessWidget {
                   child: ElevatedButton(
                     style: ElevatedButton.styleFrom(
                       backgroundColor: AppColors.bottomBarBackColor,
-                      side: BorderSide(
+                      side: const BorderSide(
                         color: AppColors.whiteLight,
                         width: 1,
                       ),
