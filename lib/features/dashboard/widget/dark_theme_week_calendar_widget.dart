@@ -83,6 +83,7 @@ class DarkThemeWeekCalendarWidget extends StatelessWidget {
       child: PageView.builder(
         controller: controller.pageController,
         onPageChanged: controller.onPageChanged,
+        physics: const NeverScrollableScrollPhysics(),
         itemBuilder: (context, pageIndex) {
           return GetBuilder<CalendarController>(
               id: controller.calendarWidgetKey,

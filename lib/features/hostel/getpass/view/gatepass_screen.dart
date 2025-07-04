@@ -101,29 +101,43 @@ class GatepassScreen extends StatelessWidget with BackNavigationHandler {
                                     title: "No gatepasses found",
                                     buttonActive: false,
                                   ),
-                                  shimmer: Container(
-                                    padding: const EdgeInsets.all(16),
-                                    child: const CircularProgressIndicator(
-                                      color: AppColors.parentBgColor,
+                                  shimmer: Center(
+                                    child: Container(
+                                      padding: const EdgeInsets.all(16),
+                                      child: const CircularProgressIndicator(
+                                        color: AppColors.parentBgColor,
+                                      ),
                                     ),
                                   ),
                                   itemBuilder: (context, index) {
-                                    final gatepass = controller.gatepassList[index];
-                                    
+                                    final gatepass =
+                                        controller.gatepassList[index];
+
                                     // ✅ Add unique key to prevent widget rebuilding issues
                                     return Container(
-                                      key: ValueKey('gatepass_${gatepass.gatepassId}_$index'),
+                                      key: ValueKey(
+                                          'gatepass_${gatepass.gatepassId}_$index'),
                                       child: GatepassCardWidget(
                                         reason: gatepass.reason,
-                                        startDate: gatepass.startDate.toString(),
-                                        returnDate: gatepass.returnDate.toString(),
-                                        returnedDate: gatepass.returnedDate.toString(),
+                                        startDate:
+                                            gatepass.startDate.toString(),
+                                        returnDate:
+                                            gatepass.returnDate.toString(),
+                                        returnedDate:
+                                            gatepass.returnedDate.toString(),
                                         status: gatepass.status.toString(),
                                         fineAmount: gatepass.fineAmount,
-                                        firstName: gatepass.gatepassUser?.firstName.toString() ?? '',
-                                        lastName: gatepass.gatepassUser?.lastName.toString(),
-                                        createdAt: gatepass.createdAt.toString(),
-                                        paidStatus: gatepass.paidStatus.toString(),
+                                        firstName: gatepass
+                                                .gatepassUser?.firstName
+                                                .toString() ??
+                                            '',
+                                        lastName: gatepass
+                                            .gatepassUser?.lastName
+                                            .toString(),
+                                        createdAt:
+                                            gatepass.createdAt.toString(),
+                                        paidStatus:
+                                            gatepass.paidStatus.toString(),
                                       ),
                                     );
                                   },
