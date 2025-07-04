@@ -264,7 +264,7 @@ class BottomNavBarController extends GetxController {
 
       try {
         _userPermissionResponseModel = await _repo
-            .getBottomeUserPermission(roleId: roleId)
+            .getBottomeUserPermission(clienId: GetStorage().read(LocalStorageKeyStrings.clientId),roleId: roleId)
             .timeout(const Duration(seconds: 30));
         LoggerService.log(
             "Permission Response: ${_userPermissionResponseModel != null ? 'Success' : 'Null'}");

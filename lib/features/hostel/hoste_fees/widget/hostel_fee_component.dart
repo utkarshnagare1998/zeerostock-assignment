@@ -1,6 +1,7 @@
+// ignore_for_file: unrelated_type_equality_checks
+
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:get/get_core/src/get_main.dart';
 import 'package:office_book_app/features/hostel/hoste_fees/controller/hostel_fee_controller.dart';
 import 'package:office_book_app/features/hostel/hoste_fees/model/hostel_fee_response.dart';
 import 'package:office_book_app/utils/constants/app_colors.dart';

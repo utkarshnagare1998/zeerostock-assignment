@@ -249,7 +249,6 @@ class _FileInfoCard extends StatelessWidget {
   final int delay;
 
   const _FileInfoCard({
-    super.key,
     required this.icon,
     required this.title,
     required this.value,
@@ -350,7 +349,6 @@ class _ActionButton extends StatelessWidget {
   final bool isSecondary;
 
   const _ActionButton({
-    super.key,
     required this.label,
     required this.onPressed,
     required this.isSecondary,

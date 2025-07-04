@@ -20,7 +20,7 @@ class CustomConfirmationDialog extends StatelessWidget {
   final bool showIcon;
 
   const CustomConfirmationDialog({
-    Key? key,
+    super.key,
     required this.title,
     required this.subtitle,
     this.description,
@@ -33,7 +33,7 @@ class CustomConfirmationDialog extends StatelessWidget {
     this.icon,
     this.iconColor,
     this.showIcon = true,
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context) {

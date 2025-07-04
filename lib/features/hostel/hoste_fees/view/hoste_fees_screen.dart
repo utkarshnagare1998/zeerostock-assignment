@@ -1,8 +1,8 @@
-import 'dart:developer' as LoggerService;
+// ignore_for_file: deprecated_member_use
+
 
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:get/get_core/src/get_main.dart';
 import 'package:go_router/go_router.dart';
 import 'package:office_book_app/features/bottom_nav_bar/bottom_navigation_handler.dart';
 import 'package:office_book_app/features/hostel/hoste_fees/controller/hostel_fee_controller.dart';
@@ -21,6 +21,8 @@ import 'package:office_book_app/utils/widgets/custom_drawer_widget.dart';
 import 'package:office_book_app/utils/widgets/data_not_found/data_not_found_button_widget.dart';
 import 'package:office_book_app/utils/widgets/footer_widget.dart';
 import 'package:office_book_app/utils/widgets/user_header_widget.dart';
+
+import '../../../../utils/logger_service.dart';
 
 class HostelFeeDetailScreen extends StatefulWidget {
   const HostelFeeDetailScreen({super.key});
@@ -586,7 +588,7 @@ class _HostelFeeDetailScreenState extends State<HostelFeeDetailScreen>
                     const Divider(color: Colors.white24, height: 1),
                     Padding(
                       padding:
-                          EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                        const  EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                       child: Row(
                         children: [
                           Text(

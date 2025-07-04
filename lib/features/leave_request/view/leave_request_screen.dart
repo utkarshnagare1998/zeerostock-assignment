@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:office_book_app/utils/extension/sized_box_extension.dart';
+import 'package:office_book_app/utils/logger_service.dart';
 
 import '../../../utils/constants/app_colors.dart';
 import '../../../utils/constants/app_images.dart';
@@ -66,7 +67,7 @@ class _LeaveRequestState extends State<LeaveRequest> {
                   child: RefreshIndicator.adaptive(
                     color: AppColors.parentBgColor,
                     onRefresh: () async {
-                      print("🔄 RefreshIndicator triggered");
+                      LoggerService.log("🔄 RefreshIndicator triggered");
                       await leaveRequestController.refreshLeaveRequests();
                     },
                     child: Column(
@@ -172,7 +173,7 @@ class _LeaveRequestState extends State<LeaveRequest> {
                                               addCallBack: (value) async {
                                                 if (value != null &&
                                                     value.isNotEmpty) {
-                                                  print(
+                                                  LoggerService.log(
                                                       "📝 Reject reason provided: $value");
                                                   controller.approveLeave(
                                                       request.id, "rejected",

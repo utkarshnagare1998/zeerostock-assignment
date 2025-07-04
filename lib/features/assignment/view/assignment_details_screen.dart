@@ -247,7 +247,7 @@ class AssignmentDetailScreen extends StatelessWidget {
         LinearProgressIndicator(
           value: controller.uploadProgress,
           backgroundColor: AppColors.textGreyColor,
-          valueColor: AlwaysStoppedAnimation<Color>(AppColors.parentBgColor),
+          valueColor:const  AlwaysStoppedAnimation<Color>(AppColors.parentBgColor),
         ),
         5.height,
         Text(
