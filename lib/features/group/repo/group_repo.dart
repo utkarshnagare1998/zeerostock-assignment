@@ -1,6 +1,7 @@
 
 import '../../../utils/dependency_locator.dart';
 import '../../../utils/logger_service.dart';
+import '../../../utils/mic/device_helper.dart';
 import '../../../utils/networks/end_point.dart';
 import '../../../utils/networks/network_service.dart';
 import '../model/group_reponse_model.dart';
@@ -16,9 +17,13 @@ class GroupRepo {
 
   Future<GroupResponseModel?> getGroupData({required String? userId,String? orgnName}) async {
     try {
+    String? deviceId = await DeviceHelper().getDeviceId();
+
       GroupResponseModel? groupReponseData;
         // Add query parameters
-      Map<String, dynamic> queryParams = {};
+      Map<String, dynamic> queryParams = {
+        "device_id": deviceId ?? "", // fallback to empty string if null
+      };
       if (userId != null && userId.isNotEmpty) {
         queryParams['user_id'] = userId;
       }
