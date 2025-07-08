@@ -204,11 +204,13 @@ Future<void> sendOtp() async {
   }
 }  // Verify OTP API Call
   Future<void> verifyOtp() async {
+    String? deviceId = await DeviceHelper().getDeviceId();
     showLoadingDialog();
     try {
       Map<String, dynamic> data = {
         "phone": phoneNumberEditingController.text,
         "otp": passwordTextEditingController.text,
+        "device_id":deviceId ?? ""
       };
       await _loginRepo.verifyOtp(data: data);
       ToastServices.success("Success", "Login successful.");
