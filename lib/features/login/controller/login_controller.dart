@@ -6,6 +6,7 @@ import 'package:get/get.dart';
 import '../../../utils/constants/local_storage_key_strings.dart';
 import '../../../utils/constants/regex_strings.dart';
 import '../../../utils/logger_service.dart';
+import '../../../utils/mic/device_helper.dart';
 import '../../../utils/navigation/app_routes.dart';
 import 'package:go_router/go_router.dart';
 
@@ -203,11 +204,13 @@ Future<void> sendOtp() async {
   }
 }  // Verify OTP API Call
   Future<void> verifyOtp() async {
+    String? deviceId = await DeviceHelper().getDeviceId();
     showLoadingDialog();
     try {
       Map<String, dynamic> data = {
         "phone": phoneNumberEditingController.text,
         "otp": passwordTextEditingController.text,
+        "device_id":deviceId ?? ""
       };
       await _loginRepo.verifyOtp(data: data);
       ToastServices.success("Success", "Login successful.");
@@ -264,11 +267,14 @@ Future<void> sendOtp() async {
   }
 
   void verifyEmailPassword() async {
+    String? deviceId = await DeviceHelper().getDeviceId();
+
     showLoadingDialog();
     try {
       Map<String, dynamic> data = {
         "email": emailController.text,
         "password": passTextEditingController.text,
+        "device_id":deviceId ??""
       };
       final response = await _loginRepo.verifyEmailPassword(data: data);
       if (response) {
