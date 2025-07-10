@@ -69,9 +69,8 @@ class CertificatesController extends GetxController {
 
       String? clientId =
           GetStorage().read(LocalStorageKeyStrings.clientId.toString());
-      Map<String, dynamic> data = {"client_id": clientId};
       _certificateResponse =
-          await certificateRepo.getApproveCertificate(data: data);
+          await certificateRepo.getApproveCertificate(clientId:clientId.toString() );
 
       isLoading = false;
       update([certificatesListKey]);
@@ -260,11 +259,10 @@ Future<void> submitCertificateRequest() async {
       Map<String, dynamic> requestData = {
         "certificate": selectedCertificate!.id,
         "requested_by": userId,
-        "client_id": clientId
       };
 
       showLoadingDialog();
-      success = await certificateRepo.requestCertificate(data: requestData);
+      success = await certificateRepo.requestCertificate(data: requestData,clientId: clientId.toString());
       hideLoadingDialog();
 
       if (success) {

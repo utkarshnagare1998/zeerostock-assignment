@@ -83,7 +83,7 @@ class CertificateScreen extends StatelessWidget with BackNavigationHandler {
                                   );
                                 }
                                 final certificates = controller
-                                    .certificateResponse?.certificates;
+                                    .certificateResponse?.requests;
                                 if (certificates == null ||
                                     certificates.isEmpty) {
                                   return ListView(
@@ -125,7 +125,7 @@ class CertificateScreen extends StatelessWidget with BackNavigationHandler {
                                                       .spaceBetween,
                                               children: [
                                                 Text(
-                                                  certificate.certificate?.name
+                                                  certificate.certificate?.certificateName
                                                           .toString() ??
                                                       'Certificate Request',
                                                   style: AppTextStyle
@@ -199,9 +199,9 @@ class CertificateScreen extends StatelessWidget with BackNavigationHandler {
                                             // Show approved by info if available
                                             if (certificate.actionTakenBy !=null &&
                                                 certificate.actionTakenBy
-                                                        ?.username !=
+                                                        !=
                                                     null &&
-                                                certificate.actionTakenBy!.username
+                                                certificate.actionTakenBy
                                                     .toString()
                                                     .trim()
                                                     .isNotEmpty)
@@ -223,7 +223,7 @@ class CertificateScreen extends StatelessWidget with BackNavigationHandler {
                                                       child: Text(
                                                         certificate
                                                             .actionTakenBy!
-                                                            .username
+                                                           
                                                             .toString(),
                                                         style: AppTextStyle
                                                             .smallNormalText
@@ -256,7 +256,7 @@ class CertificateScreen extends StatelessWidget with BackNavigationHandler {
                                                       controller
                                                           .downloadCertificate(
                                                               certificate
-                                                                      .certificateId ??
+                                                                      .id ??
                                                                   '')
                                                     },
                                                     icon: const Icon(
