@@ -113,7 +113,7 @@ class LeaveController extends GetxController {
    bool isoading = true;
   bool isFetchingMore = false;
   int currentPage = 1;
-  final int pageSize = 2;
+  final int pageSize = 20; // Number of items per page
   int totalItems = 0;
   List<LeaveRequest> paginatedLeaveRequests = [];
 
