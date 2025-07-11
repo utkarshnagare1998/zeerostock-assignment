@@ -1,4 +1,3 @@
-
 import '../../../utils/dependency_locator.dart';
 import '../../../utils/logger_service.dart';
 import '../../../utils/mic/device_helper.dart';
@@ -15,12 +14,12 @@ class GroupRepo {
 
   final NetworkService _service = getIt<NetworkService>();
 
-  Future<GroupResponseModel?> getGroupData({required String? userId,String? orgnName}) async {
+  Future<GroupResponseModel?> getGroupData({required String? userId, String? orgnName}) async {
     try {
     String? deviceId = await DeviceHelper().getDeviceId();
 
       GroupResponseModel? groupReponseData;
-        // Add query parameters
+      // Add query parameters
       Map<String, dynamic> queryParams = {
         "device_id": deviceId ?? "", // fallback to empty string if null
       };
@@ -30,16 +29,13 @@ class GroupRepo {
       if (orgnName != null && orgnName.isNotEmpty) {
         queryParams['orgn_name'] = orgnName;
       }
-      final response = await _service.getRequest(
-        EndPoint.groupUrl,queryParameters: queryParams
-      );
+      final response = await _service.getRequest(EndPoint.groupUrl,queryParameters: queryParams);
       groupReponseData = GroupResponseModel.fromJson(response);
       return groupReponseData;
     } catch (e) {
       return null;
     }
   }
-
 
   Future<bool> saveFirebaseToken(Map<String, dynamic> data) async {
     try {
@@ -49,6 +45,25 @@ class GroupRepo {
       return true;
     } catch (e) {
       return false;
+    }
+  }
+
+  Future<dynamic> getDeviceData({String? clientId}) async {
+    try {
+      String? deviceId = await DeviceHelper().getDeviceId();
+
+      Map<String, dynamic> queryParams = {
+        "device_id": deviceId ?? "",
+      };
+
+      final response = await _service.getRequest(
+        "${EndPoint.getDeviceUrl}$clientId",
+        queryParameters: queryParams,
+      );
+
+      return response;
+    } catch (e) {
+      rethrow;
     }
   }
 }

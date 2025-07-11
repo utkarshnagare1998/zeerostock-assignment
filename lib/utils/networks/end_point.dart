@@ -18,6 +18,7 @@ class EndPoint {
   static var faceBaseUrl=EnvironmentConfiguration.faceUrlApi!;
   static const String loginUrl = '/auth/api/auth/login';
   static const String groupUrl='/auth/api/clients';
+  static const String getDeviceUrl = '/auth/api/clients/';
   static const String attendanceInOut='/auth/api/attendance/';
   static const String getUserRolePermission='/auth/api/permissions/client/';
   static const String leaveUrl='/auth/api/leave-management/';

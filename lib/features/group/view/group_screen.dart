@@ -25,7 +25,8 @@ class GroupScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final ProfileRepo profileRepo = ProfileRepo();
     final NotificationService notificationService = NotificationService();
-    final BottomNavBarController bottomNavBarController = BottomNavBarController();
+    final BottomNavBarController bottomNavBarController =
+        BottomNavBarController();
 
     return Scaffold(
       backgroundColor: AppColors.backgroundColor,
@@ -40,7 +41,8 @@ class GroupScreen extends StatelessWidget {
               ),
               Expanded(
                 child: Padding(
-                  padding: const EdgeInsets.only(left: 16,right: 16,bottom: 16, top:8.0),
+                  padding: const EdgeInsets.only(
+                      left: 16, right: 16, bottom: 16, top: 8.0),
                   child: Column(
                     children: [
                       // Search Filter Widget
@@ -54,13 +56,15 @@ class GroupScreen extends StatelessWidget {
                               borderRadius: BorderRadius.circular(10),
                             ),
                             child: TextField(
-                              style: AppTextStyle.mediumNormalText.copyWith(color: AppColors.white,fontSize: 18),
+                              style: AppTextStyle.mediumNormalText.copyWith(
+                                  color: AppColors.white, fontSize: 18),
                               cursorColor: AppColors.parentBgColor,
                               controller: controller.searchController,
                               onChanged: controller.onSearchChanged,
                               decoration: InputDecoration(
                                 hintText: 'Search organizations...',
-                                hintStyle: AppTextStyle.mediumNormalText.copyWith(
+                                hintStyle:
+                                    AppTextStyle.mediumNormalText.copyWith(
                                   color: AppColors.white,
                                   fontSize: 14,
                                 ),
@@ -107,7 +111,8 @@ class GroupScreen extends StatelessWidget {
                               );
                             }
 
-                            final clients = controller.groupDataResponse?.clients;
+                            final clients =
+                                controller.groupDataResponse?.clients;
 
                             if (clients == null || clients.isEmpty) {
                               return Center(
@@ -134,9 +139,9 @@ class GroupScreen extends StatelessWidget {
                                       20.height,
                                       PrimaryElevatedButton(
                                         onPressed: controller.clearSearch,
-                                         label:  "Clear Search",
-                                         borderRadius: 16,
-                                         buttonColor: AppColors.parentBgColor,
+                                        label: "Clear Search",
+                                        borderRadius: 16,
+                                        buttonColor: AppColors.parentBgColor,
                                       ),
                                     ],
                                   ],
@@ -193,24 +198,27 @@ class GroupScreen extends StatelessWidget {
                                 return Padding(
                                   padding: const EdgeInsets.only(bottom: 8.0),
                                   child: GroupCustomWidget(
-                                    title: orgnDetails.orgnName ?? "",
-                                    subtitle: orgnDetails.address ?? "",
-                                    path: orgnDetails.logo,
-                                    isNetworkImage: true,
-                                    onTap: () async {
-                                      final clientId = group.id;
-                                      final userId = GetStorage()
-                                          .read(LocalStorageKeyStrings.loggedInUserId)
-                                          .toString();
-                                      final response = await profileRepo
-                                          .getProfileUserData(clientId: clientId);
-                                      await profileRepo.getAdmissionUserData(
-                                          clientId: clientId, userId: userId);
-                                      String? token = await "";
-                                      await controller
-                                          .saveFirebaseToken(token.toString());
-                                      if (response != null) {
-                                        if (clientId != null) {
+                                      title: orgnDetails.orgnName ?? "",
+                                      subtitle: orgnDetails.address ?? "",
+                                      path: orgnDetails.logo,
+                                      isNetworkImage: true,
+                                      onTap: () async {
+                                        final String? clientId = group.id;
+                                        await controller.getCheckDeviceData(
+                                            clientId: clientId);
+                                        final userId = GetStorage()
+                                            .read(LocalStorageKeyStrings
+                                                .loggedInUserId)
+                                            .toString();
+                                        final response = await profileRepo
+                                            .getProfileUserData(
+                                                clientId: clientId);
+                                        await profileRepo.getAdmissionUserData(
+                                            clientId: clientId, userId: userId);
+                                        String? token = "";
+                                        await controller.saveFirebaseToken(
+                                            token.toString());
+                                        if (response != null) {
                                           await bottomNavBarController
                                               .fetchBottomNavData();
                                           GetStorage().write(
@@ -220,17 +228,14 @@ class GroupScreen extends StatelessWidget {
                                               LocalStorageKeyStrings.clientName,
                                               orgnDetails.orgnName);
                                           GetStorage().write(
-                                              LocalStorageKeyStrings.isLogin, true);
-                                          LocalStorageKeyStrings
-                                              .appNavKey.currentContext
-                                              ?.go(AppRoutes.dashboardScreen);
+                                              LocalStorageKeyStrings.isLogin,
+                                              true);
+                                        
+                                        } else {
+                                          ToastServices.error("Error",
+                                              "Something went wrong, please try again later!");
                                         }
-                                      } else {
-                                        ToastServices.error("Error",
-                                            "Something Went Wrong, Please Try Again Later!");
-                                      }
-                                    },
-                                  ),
+                                      }),
                                 );
                               },
                             );
