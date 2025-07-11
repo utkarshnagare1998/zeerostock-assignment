@@ -204,8 +204,8 @@ class GroupScreen extends StatelessWidget {
                                       isNetworkImage: true,
                                       onTap: () async {
                                         final String? clientId = group.id;
-                                        await controller.getCheckDeviceData(
-                                            clientId: clientId);
+                                        // await controller.getCheckDeviceData(
+                                        //     clientId: clientId);
                                         final userId = GetStorage()
                                             .read(LocalStorageKeyStrings
                                                 .loggedInUserId)
@@ -218,6 +218,8 @@ class GroupScreen extends StatelessWidget {
                                         String? token = "";
                                         await controller.saveFirebaseToken(
                                             token.toString());
+                                        LocalStorageKeyStrings.appNavKey.currentContext
+                                         ?.go(AppRoutes.dashboardScreen);
                                         if (response != null) {
                                           await bottomNavBarController
                                               .fetchBottomNavData();
