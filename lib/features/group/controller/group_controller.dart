@@ -1,8 +1,11 @@
 import 'dart:async';
 
+import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:get/state_manager.dart';
 import 'package:get_storage/get_storage.dart';
+import 'package:go_router/go_router.dart';
+import 'package:office_book_app/utils/navigation/app_routes.dart';
 
 import '../../../utils/constants/local_storage_key_strings.dart';
 import '../../../utils/logger_service.dart';
@@ -15,6 +18,7 @@ class GroupController extends GetxController {
   /// Widget Id
   static const String groupDataWidgetKey = 'groupDataWidgetKey';
   static const String checkApplyScreen = 'checkApplyScreen';
+  static const String checkDeviceScreenkey = 'checkDeviceScreenkey';
 
   /// Network Service
   final GroupRepo groupRepo = GroupRepo();
@@ -49,18 +53,12 @@ class GroupController extends GetxController {
       update([groupDataWidgetKey]);
       String? userId =
           GetStorage().read(LocalStorageKeyStrings.loggedInUserId.toString());
-      
       // Call API with optional orgn_name filter
-      _groupResopnsedata = await groupRepo.getGroupData(
-        userId: userId, 
-        orgnName: orgnName
-      );
-      
+      _groupResopnsedata = await groupRepo.getGroupData(userId: userId, orgnName: orgnName);
       // Store original data only when no filter is applied
       if (orgnName == null || orgnName.isEmpty) {
         _originalGroupData = _groupResopnsedata;
       }
-      
       isLoading = false;
       update([groupDataWidgetKey]);
     } catch (e) {
@@ -68,6 +66,26 @@ class GroupController extends GetxController {
       update([groupDataWidgetKey]);
       ToastServices.error(
           "Error ", "Somethings Went's Wrong Please Try Aftersome Time !");
+    }
+  }
+
+  Future<void> getCheckDeviceData({String? clientId}) async {
+    try {
+      update([checkDeviceScreenkey]);
+
+      await groupRepo.getDeviceData(clientId: clientId);
+      LocalStorageKeyStrings.appNavKey.currentContext
+          ?.go(AppRoutes.dashboardScreen);
+      update([groupDataWidgetKey]);
+    } catch (e) {
+      isLoading = false;
+      update([checkDeviceScreenkey]);
+      String errorMessage = "Something went wrong. Please try again later!";
+      if (e is DioError && e.response?.data['message'] != null) {
+        errorMessage = e.response?.data['message'].toString() ?? errorMessage;
+      }
+      ToastServices.error("Error", errorMessage);
+      LocalStorageKeyStrings.appNavKey.currentContext?.go(AppRoutes.splash);
     }
   }
 
@@ -81,7 +99,6 @@ class GroupController extends GetxController {
     } else {
       // Filter data locally first for immediate response
       filterGroupsLocally(query);
-      
       // Then call API for server-side filtering (debounced)
       _debounceApiCall(query);
     }
