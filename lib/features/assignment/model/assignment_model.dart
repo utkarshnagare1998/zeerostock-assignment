@@ -1,4 +1,6 @@
 // assignment_response_model.dart
+import 'package:office_book_app/features/assignment/model/assignment_submission_model.dart';
+
 class AssignmentResponseModel {
   bool? success;
   String? message;
@@ -63,8 +65,7 @@ class AssignmentModel {
   String? status;
   List<AssignmentTarget>? assignmentTargets;
   List<AssignmentLink>? assignmentLinks;
-  List<dynamic>? assignmentSubmissions;
-
+  List<AssignmentSubmission>? assignmentSubmissions;
   AssignmentModel({
     this.assignmentId,
     this.clientId,
@@ -99,8 +100,10 @@ class AssignmentModel {
       });
     }
     if (json['assignment_submissions'] != null) {
-      assignmentSubmissions = [];
-      // Handle submissions if needed
+      assignmentSubmissions = <AssignmentSubmission>[];
+      json['assignment_submissions'].forEach((v) {
+        assignmentSubmissions!.add(AssignmentSubmission.fromJson(v));
+      });
     }
   }
 
@@ -121,9 +124,11 @@ class AssignmentModel {
       data['assignment_links'] =
           assignmentLinks!.map((v) => v.toJson()).toList();
     }
-    if (assignmentSubmissions != null) {
-      data['assignment_submissions'] = assignmentSubmissions;
-    }
+   if (assignmentSubmissions != null) {
+  data['assignment_submissions'] =
+      assignmentSubmissions!.map((v) => v.toJson()).toList();
+}
+
     return data;
   }
 }

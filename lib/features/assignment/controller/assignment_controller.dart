@@ -58,8 +58,14 @@ class AssignmentController extends GetxController {
   bool isSubmitting = false;
   double uploadProgress = 0.0;
 
-  AssignmentResponseModel? get assignmentDataResponse => _assignmentResponseData;
-  bool get canSubmit => notesController.text.trim().isNotEmpty && !isUploading && !isSubmitting;
+  AssignmentResponseModel? get assignmentDataResponse =>
+      _assignmentResponseData;
+  // bool get canSubmit => notesController.text.trim().isNotEmpty && !isUploading && !isSubmitting;
+  bool get canSubmit =>
+      !isAlreadySubmitted &&
+      notesController.text.trim().isNotEmpty &&
+      !isUploading &&
+      !isSubmitting;
 
   // Get formatted date range text for UI
   String get dateRangeText {
@@ -75,9 +81,9 @@ class AssignmentController extends GetxController {
   }
 
   // Helper method to format date for display
-String _formatDate(DateTime date) {
-  return '${date.day.toString().padLeft(2, '0')}/${date.month.toString().padLeft(2, '0')}/${date.year}';
-}
+  String _formatDate(DateTime date) {
+    return '${date.day.toString().padLeft(2, '0')}/${date.month.toString().padLeft(2, '0')}/${date.year}';
+  }
 
   @override
   void onInit() {
@@ -106,7 +112,7 @@ String _formatDate(DateTime date) {
     selectedStartDate = startDate;
     selectedEndDate = endDate;
     hasDateFilter = startDate != null || endDate != null;
-    
+
     // Reset pagination and reload data
     currentPage = 1;
     getAllAssignments(page: 1);
@@ -118,7 +124,7 @@ String _formatDate(DateTime date) {
     selectedStartDate = null;
     selectedEndDate = null;
     hasDateFilter = false;
-    
+
     // Reset pagination and reload data
     currentPage = 1;
     getAllAssignments(page: 1);
@@ -126,7 +132,7 @@ String _formatDate(DateTime date) {
   }
 
   Future<void> getAllAssignments({
-    int page = 1, 
+    int page = 1,
     int? pageSize,
     DateTime? startDate,
     DateTime? endDate,
@@ -134,10 +140,11 @@ String _formatDate(DateTime date) {
     try {
       isLoading = true;
       update([assignmentUiChangeKey]);
-      
-      final clientId = GetStorage().read(LocalStorageKeyStrings.clientId.toString());
+
+      final clientId =
+          GetStorage().read(LocalStorageKeyStrings.clientId.toString());
       if (clientId == null) throw Exception("Client ID not found");
-      
+
       _assignmentResponseData = await _repo.getAssignmentData(
         clientId: clientId,
         page: page,
@@ -145,17 +152,19 @@ String _formatDate(DateTime date) {
         startDate: startDate ?? selectedStartDate,
         endDate: endDate ?? selectedEndDate,
       );
-      
+
       currentPage = page;
       this.pageSize = pageSize ?? this.pageSize;
-      
+
       if (_assignmentResponseData?.data?.assignments != null) {
         if (page == 1) assignments.clear();
         assignments.addAll(_assignmentResponseData!.data!.assignments!);
-        totalAssignments = _assignmentResponseData?.data?.pagination?.totalItems ?? 0;
+        totalAssignments =
+            _assignmentResponseData?.data?.pagination?.totalItems ?? 0;
       }
     } catch (e) {
-      ToastServices.error("Error", "Something went wrong! Please try again later.");
+      ToastServices.error(
+          "Error", "Something went wrong! Please try again later.");
     } finally {
       isLoading = false;
       update([assignmentUiChangeKey]);
@@ -171,7 +180,7 @@ String _formatDate(DateTime date) {
 
       if (result?.files.single.path != null) {
         final file = result!.files.single;
-        
+
         if (file.size > 10 * 1024 * 1024) {
           ToastServices.error("Error", "File size should not exceed 10MB");
           return;
@@ -241,6 +250,13 @@ String _formatDate(DateTime date) {
     update([assignmentDetailUiChangeKey]);
   }
 
+  bool get isAlreadySubmitted {
+    final submissions = currentAssignment?.assignmentSubmissions;
+    return submissions != null &&
+        submissions.isNotEmpty &&
+        submissions.first.status == 'S';
+  }
+
   Future<void> submitAssignment() async {
     if (!canSubmit || currentAssignment == null) return;
 
@@ -248,9 +264,11 @@ String _formatDate(DateTime date) {
       isSubmitting = true;
       update([assignmentDetailUiChangeKey]);
 
-      final clientId = GetStorage().read(LocalStorageKeyStrings.clientId.toString());
-      final userId = GetStorage().read(LocalStorageKeyStrings.loggedInUserId.toString());
-      
+      final clientId =
+          GetStorage().read(LocalStorageKeyStrings.clientId.toString());
+      final userId =
+          GetStorage().read(LocalStorageKeyStrings.loggedInUserId.toString());
+
       if (clientId == null || userId == null) {
         throw Exception("Client ID or User ID not found");
       }
@@ -263,7 +281,7 @@ String _formatDate(DateTime date) {
       };
 
       final success = await _repo.submitAssignment(clientId, submissionData);
-      
+
       if (success) {
         ToastServices.success("Success", "Assignment submitted successfully");
         LocalStorageKeyStrings.appNavKey.currentContext?.pop();
@@ -291,21 +309,31 @@ String _formatDate(DateTime date) {
 
   Color getStatusColor(String? status) {
     switch (status?.toUpperCase()) {
-      case 'A': return Colors.green;
-      case 'P': return Colors.orange;
-      case 'C': return Colors.blue;
-      case 'I': return Colors.red;
-      default: return Colors.grey;
+      case 'A':
+        return Colors.green;
+      case 'P':
+        return Colors.orange;
+      case 'C':
+        return Colors.blue;
+      case 'I':
+        return Colors.red;
+      default:
+        return Colors.grey;
     }
   }
 
   String getStatusText(String? status) {
     switch (status?.toUpperCase()) {
-      case 'A': return 'Active';
-      case 'P': return 'Pending';
-      case 'C': return 'Completed';
-      case 'I': return 'Inactive';
-      default: return 'Unknown';
+      case 'A':
+        return 'Active';
+      case 'P':
+        return 'Pending';
+      case 'C':
+        return 'Completed';
+      case 'I':
+        return 'Inactive';
+      default:
+        return 'Unknown';
     }
   }
 }
