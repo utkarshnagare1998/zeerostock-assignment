@@ -1,7 +1,8 @@
 import 'dart:io';
 import 'package:dio/dio.dart';
-// import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:get_storage/get_storage.dart';
+import 'package:http_parser/http_parser.dart' as http_parser;
+import 'package:office_book_app/utils/extension/sized_box_extension.dart';
 import '../constants/local_storage_key_strings.dart';
 import '../dependency_locator.dart';
 import 'app_interceptor.dart';
@@ -15,12 +16,9 @@ class NetworkService {
   }
   AppInterceptor appInterceptor = getIt();
   late Dio _dio;
-  // final String _platform = kIsWeb ? "web" : (Platform.isAndroid ? 'Android' : 'IOS');
-  final String _baseUrl =  EndPoint.appBaseUrl;
-
+  final String _baseUrl = EndPoint.appBaseUrl;
 
   void updateAuthToken(String token) {
-    // Update authorization header with new token
     _dio.options.headers[HttpHeaders.authorizationHeader] = 'Bearer $token';
   }
   
@@ -32,13 +30,9 @@ class NetworkService {
       );
 
   Map<String, String?> _getHeaders() {
-    // String? apiKey = '';
-
     Map<String, String?> headers = {
       HttpHeaders.contentTypeHeader: 'application/json',
       HttpHeaders.userAgentHeader: 'dio',
-      // 'api-key': apiKey,
-      // 'platform': _platform,
     };
 
     String accessToken = GetStorage().read(LocalStorageKeyStrings.accessToken) ?? '';
@@ -61,7 +55,6 @@ class NetworkService {
     Uri endpoint = Uri.https(baseUrl ?? _baseUrl, url, queryParameters);
     Uri.decodeQueryComponent(endpoint.toString());
     Response response = await _dio.getUri(endpoint);
-    // Logging(_dio);
     return response.data;
   }
 
@@ -94,34 +87,79 @@ class NetworkService {
     Function(double progress)? onProgress,
     Map<String, dynamic>? extraBody,
   }) async {
-    _dio.interceptors.addAll(
-      {Logging(_dio), appInterceptor},
-    );
-    final file = File(filePath);
-    if (!file.existsSync()) {
-      throw Exception("File does not exist");
-    }
-    final formData = FormData.fromMap({
-      'file': await MultipartFile.fromFile(filePath, filename: file.uri.pathSegments.last),
-    });
-    if (extraBody != null) {
-      formData.fields.addAll(
-        extraBody.entries.map((entry) => MapEntry(entry.key, entry.value.toString())),
+    try {
+      // Create a separate Dio instance for file uploads to avoid interceptor conflicts
+      final uploadDio = Dio(BaseOptions(
+        connectTimeout: const Duration(seconds: 60),
+        receiveTimeout: const Duration(seconds: 60),
+        sendTimeout: const Duration(seconds: 60),
+      ));
+      
+      final file = File(filePath);
+      if (!file.existsSync()) {
+        throw Exception("File does not exist");
+      }
+
+      // Get access token
+      String accessToken = GetStorage().read(LocalStorageKeyStrings.accessToken) ?? '';
+      if (accessToken.isEmpty) {
+        throw Exception("Access token not found");
+      }
+
+      // Get proper filename and content type
+      final fileName = file.path.split('/').last;
+      final contentType = fileName.getContentType();
+      
+      final formData = FormData.fromMap({
+        'file': await MultipartFile.fromFile(
+          filePath, 
+          filename: fileName,
+          contentType: http_parser.MediaType.parse(contentType),
+        ),
+      });
+      
+      if (extraBody != null) {
+        formData.fields.addAll(
+          extraBody.entries.map((entry) => MapEntry(entry.key, entry.value.toString())),
+        );
+      }
+
+      // Build the full URL as string
+      final fullUrl = 'https://${baseUrl ?? _baseUrl}$url';
+
+      Response response = await uploadDio.post(
+        fullUrl,
+        data: formData,
+        options: Options(
+          headers: {
+            'Authorization': 'Bearer $accessToken',
+            'Accept': '*/*',
+            'Accept-Language': 'en-US,en;q=0.9',
+          },
+          validateStatus: (status) => status != null && status < 500,
+        ),
+        onSendProgress: onProgress != null 
+          ? (sent, total) {
+              if (total > 0) {
+                onProgress(sent / total);
+              }
+            }
+          : null,
       );
+
+
+      if (response.data?.isNotEmpty ?? false) {
+        return response.data;
+      }
+
+      return null;
+    } catch (e) {
+      if (e is DioException) {
+      }
+      rethrow;
     }
-    Uri endpoint = Uri.https(
-      baseUrl ?? _baseUrl,
-      url,
-    );
-
-    Response response = await _dio.postUri(endpoint, data: formData);
-
-    if (response.data?.isNotEmpty ?? false) {
-      return response.data;
-    }
-
-    return null;
   }
+
 
   Future<dynamic> putRequest(
     String url, {

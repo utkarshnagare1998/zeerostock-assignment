@@ -1,4 +1,3 @@
-// assignment_controller.dart (Simplified)
 import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -11,26 +10,26 @@ import '../../../utils/networks/toast_services/toast_services.dart';
 import '../repo/assignment_repo.dart';
 import 'package:go_router/go_router.dart';
 
-// assignment_controller.dart (With Date Filter)
-
 class UploadedFile {
   final String name;
   final String type;
   final int size;
-  final String s3Url;
+  final String url;
+  final String key;
 
   UploadedFile({
     required this.name,
     required this.type,
     required this.size,
-    required this.s3Url,
+    required this.url,
+    required this.key,
   });
 
   Map<String, dynamic> toJson() => {
     'name': name,
     'type': type,
     'size': size,
-    's3_url': s3Url,
+    'key': key, 
   };
 }
 
@@ -74,6 +73,7 @@ class AssignmentController extends GetxController {
     }
     return '';
   }
+
   // Helper method to format date for display
 String _formatDate(DateTime date) {
   return '${date.day.toString().padLeft(2, '0')}/${date.month.toString().padLeft(2, '0')}/${date.year}';
@@ -177,52 +177,58 @@ String _formatDate(DateTime date) {
           return;
         }
 
-        await _uploadFileToS3(File(file.path!), file.name, file.size);
+        await _uploadFile(File(file.path!), file.name, file.size);
       }
     } catch (e) {
       ToastServices.error("Error", "Failed to pick file");
     }
   }
 
-  Future<void> _uploadFileToS3(File file, String fileName, int fileSize) async {
+  Future<void> _uploadFile(File file, String fileName, int fileSize) async {
     try {
       isUploading = true;
       uploadProgress = 0.0;
       update([assignmentDetailUiChangeKey]);
 
-      final signedUrlResponse = await _repo.getSignedUrl(fileName);
-      if (signedUrlResponse?.effectiveUploadUrl == null) {
-        throw Exception("Failed to get upload URL");
+      final clientId = GetStorage().read(LocalStorageKeyStrings.clientId.toString());
+      if (clientId == null || currentAssignment == null) {
+        throw Exception("Client ID or Assignment not found");
       }
 
-      final s3Url = await _repo.uploadFileToS3(
-        file,
-        signedUrlResponse!,
+      // For now, using assignment ID as submission ID
+      final submissionId = currentAssignment!.assignmentId!;
+
+      final uploadResponse = await _repo.uploadFile(
+        clientId: clientId,
+        submissionId: submissionId,
+        file: file,
         onProgress: (progress) {
           uploadProgress = progress;
           update([assignmentDetailUiChangeKey]);
         },
       );
 
-      if (s3Url == null) throw Exception("Upload failed");
+      if (uploadResponse == null) throw Exception("Upload failed");
 
       final extension = fileName.split('.').last.toLowerCase();
       final typeMap = {
         'jpg': 'image/jpeg', 'jpeg': 'image/jpeg', 'png': 'image/png',
         'pdf': 'application/pdf', 'doc': 'application/msword',
+        'docx': 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
         'mp4': 'video/mp4', 'txt': 'text/plain',
       };
 
       uploadedFiles.add(UploadedFile(
-        name: fileName,
-        type: typeMap[extension] ?? 'application/octet-stream',
+        name: uploadResponse.filename ?? fileName,
+        type: uploadResponse.mimetype ?? typeMap[extension] ?? 'application/octet-stream',
         size: fileSize,
-        s3Url: s3Url,
+        url: uploadResponse.url ?? '',
+        key: uploadResponse.key ?? '',
       ));
 
       ToastServices.success("Success", "File uploaded successfully");
     } catch (e) {
-      ToastServices.error("Upload Error", "Failed to upload file");
+      ToastServices.error("Upload Error", "Failed to upload file: ${e.toString()}");
     } finally {
       isUploading = false;
       uploadProgress = 0.0;
@@ -266,7 +272,7 @@ String _formatDate(DateTime date) {
         throw Exception("Submission failed");
       }
     } catch (e) {
-      ToastServices.error("Error", "Failed to submit assignment");
+      ToastServices.error("Error", "Failed to submit assignment: ${e.toString()}");
     } finally {
       isSubmitting = false;
       update([assignmentDetailUiChangeKey]);
@@ -303,4 +309,3 @@ String _formatDate(DateTime date) {
     }
   }
 }
- 
