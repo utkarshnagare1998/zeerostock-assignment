@@ -17,12 +17,11 @@ class CertificateRepo {
 
   /// get leave master data
   Future<GetApproveCertificateResponse?> getApproveCertificate(
-      {required Map<String, dynamic> data}) async {
+      {required String clientId}) async {
     try {
       GetApproveCertificateResponse? getApproveCertificateResponse;
       final response = await _service.getRequest(
-        EndPoint.getApprovedCertificateUrl,
-        queryParameters: data,
+        "${EndPoint.createrequestCertificateUrl}/$clientId",
       );
       getApproveCertificateResponse =
           GetApproveCertificateResponse.fromJson(response);
@@ -65,10 +64,10 @@ class CertificateRepo {
   }
 
     // Verify OTP API
-  Future<bool> requestCertificate({required Map<String, dynamic> data}) async {
+  Future<bool> requestCertificate({required Map<String, dynamic> data, required String clientId}) async {
     try {
     await _service
-          .postRequest(EndPoint.createrequestCertificateUrl, body: data);
+          .postRequest("${EndPoint.createrequestCertificateUrl}/$clientId", body: data);
       return true;
     } catch (e) {
       return false;
