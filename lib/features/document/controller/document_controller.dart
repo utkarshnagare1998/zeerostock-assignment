@@ -12,7 +12,6 @@ import '../../../../utils/constants/local_storage_key_strings.dart';
 import '../../../../utils/networks/toast_services/toast_services.dart';
 import '../../../../utils/widgets/loader/show_loading_dialog.dart';
 import '../../../../utils/logger_service.dart';
-import '../../../../utils/networks/end_point.dart';
 import '../model/document_model.dart';
 import '../repo/document_repo.dart';
 import '../widget/upload_dailog_comfirmation_widget.dart';
@@ -21,10 +20,12 @@ class DocumentController extends GetxController {
   // GetBuilder keys
   final String documentsListKey = 'documentsListKey';
   final String buttonStatesKey = 'buttonStatesKey';
+  final String uploadProgressKey = 'uploadProgressKey';
 
   // Loading states
   bool isLoading = false;
   final Map<String, bool> uploadingStates = <String, bool>{};
+  final Map<String, double> uploadProgress = <String, double>{};
 
   // Data
   DocumentResponse? documentResponse;
@@ -119,38 +120,44 @@ class DocumentController extends GetxController {
     }
   }
 
-  /// Main upload process
+  /// Main upload process - Updated to use direct upload
   Future<void> _uploadFile(File file, DocumentRequirement requirement) async {
+    final requirementId = requirement.roleDocumentRequirementId ?? '';
+    
     try {
       showLoadingDialog();
+      _setUploadProgress(requirementId, 0.0);
 
       final fileName = path.basename(file.path);
       final mimeType = lookupMimeType(file.path) ?? 'application/octet-stream';
+      final clientId = _getClientId();
 
-      LoggerService.log("Starting upload: $fileName ($mimeType)");
+      LoggerService.log("Starting direct upload: $fileName ($mimeType)");
 
-      // Step 1: Get signed URL
-      final signedUrlResponse = await _documentRepo.getSignedUrl(
-        fileName: fileName,
-        public: true,
-        action: 'write',
+      // Get the document ID from requirement (you might need to adjust this based on your model)
+      final documentId = requirement.roleDocumentRequirementId ?? '';
+
+      // Step 1: Upload file directly to server
+      final uploadResponse = await _documentRepo.uploadDocumentWithFile(
+        clientId: clientId,
+        documentId: documentId,
+        filePath: file.path,
+        onProgress: (progress) {
+          _setUploadProgress(requirementId, progress);
+        },
       );
 
-      _validateSignedUrlResponse(signedUrlResponse);
-
-      // Step 2: Upload to S3
-      final uploadSuccess = await _documentRepo.uploadFileToS3(
-        signedUrl: signedUrlResponse!.signedUrl!,
-        file: file,
-        mimeType: mimeType,
-      );
-
-      if (!uploadSuccess) {
-        throw 'Failed to upload file to storage';
+      if (uploadResponse?.success != true || uploadResponse?.data == null) {
+        throw 'Failed to upload file to server';
       }
 
-      // Step 3: Save metadata
-      await _uploadDocumentMetadata(file, requirement, mimeType);
+      // Step 2: Save metadata using the returned file key
+      await _uploadDocumentMetadata(
+        file, 
+        requirement, 
+        mimeType, 
+        uploadResponse!.data!.key
+      );
 
       // Success
       ToastServices.success('Success', 'Document uploaded successfully');
@@ -160,24 +167,27 @@ class DocumentController extends GetxController {
       ToastServices.error('Error', e.toString());
     } finally {
       hideLoadingDialog();
-      _setUploadingState(requirement.roleDocumentRequirementId ?? '', false);
+      _setUploadingState(requirementId, false);
+      _setUploadProgress(requirementId, 0.0);
     }
   }
 
-  /// Upload document metadata to backend
+  /// Upload document metadata to backend - Updated to use file key
   Future<void> _uploadDocumentMetadata(
-      File file, DocumentRequirement requirement, String mimeType) async {
+    File file, 
+    DocumentRequirement requirement, 
+    String mimeType,
+    String fileKey, // New parameter for S3 key
+  ) async {
     final fileName = path.basename(file.path);
     final clientId = _getClientId();
-    final s3FilePath =
-        "${EndPoint.s3BucketUrl}/${Uri.encodeComponent(fileName)}";
 
-    final success = await _documentRepo.uploadDocument(
+    final success = await _documentRepo.uploadDocumentMetadata(
       clientId: clientId,
       roleDocumentRequirementId: requirement.roleDocumentRequirementId ?? '',
       documentTypeId: requirement.documentTypeId ?? '',
       originalFilename: fileName,
-      filePath: s3FilePath,
+      fileKey: fileKey, // Use the S3 key from upload response
       mimeType: mimeType,
     );
 
@@ -189,9 +199,6 @@ class DocumentController extends GetxController {
   /// Delete document with confirmation
   Future<void> deleteDocument(UploadedDocument document) async {
     try {
-      // final shouldDelete = await _showDeleteConfirmationDialog(document);
-      // if (!shouldDelete) return;
-
       showLoadingDialog();
 
       final clientId = _getClientId();
@@ -212,17 +219,25 @@ class DocumentController extends GetxController {
     }
   }
 
-  /// View document (implement as needed)
-  Future<void> viewDocument(UploadedDocument document) async {
-    LoggerService.log("Opening document: ${document.filePath}");
-    try {
-      await launchWebUrl(document.filePath.toString());
-    } catch (e, stackTrace) {
-      LoggerService.log("Failed to open document: $e");
-      LoggerService.log(stackTrace.toString());
-    }
-  }
+  /// View document
+Future viewDocument(UploadedDocument document) async {
+  LoggerService.log("Opening document: ${document.filePath}");
+  try {
+    final presignedUrl = await _documentRepo.getPresignedUrl(documentKey: document.filePath.toString());
 
+    if (presignedUrl != null && presignedUrl is String && presignedUrl.isNotEmpty) {
+      LoggerService.log("Presigned URL to launch: $presignedUrl");
+      await launchWebUrl(presignedUrl);
+    } else {
+      LoggerService.log("Invalid or empty presigned URL");
+    }
+  } catch (e, stackTrace) {
+    LoggerService.log("Failed to open document: $e");
+    LoggerService.log(stackTrace.toString());
+  }
+}
+
+  // Helper methods
   void _setLoading(bool loading) {
     isLoading = loading;
     update([documentsListKey]);
@@ -231,6 +246,11 @@ class DocumentController extends GetxController {
   void _setUploadingState(String requirementId, bool uploading) {
     uploadingStates[requirementId] = uploading;
     update([buttonStatesKey]);
+  }
+
+  void _setUploadProgress(String requirementId, double progress) {
+    uploadProgress[requirementId] = progress;
+    update([uploadProgressKey]);
   }
 
   String _getClientId() {
@@ -294,16 +314,6 @@ class DocumentController extends GetxController {
     return true;
   }
 
-  void _validateSignedUrlResponse(SignedUrlResponse? response) {
-    if (response == null) {
-      throw 'Failed to get upload URL - response is null';
-    }
-
-    if (response.signedUrl == null || response.signedUrl!.isEmpty) {
-      throw 'Failed to get upload URL - signed URL is null or empty';
-    }
-  }
-
   /// Get status color for approval status
   Color getStatusColor(String status) {
     switch (status.toLowerCase()) {
@@ -323,6 +333,11 @@ class DocumentController extends GetxController {
     return uploadingStates[requirementId ?? ''] ?? false;
   }
 
+  /// Get upload progress for a requirement
+  double getUploadProgress(String? requirementId) {
+    return uploadProgress[requirementId ?? ''] ?? 0.0;
+  }
+
   /// Check if document is uploaded
   bool isDocumentUploaded(DocumentRequirement requirement) {
     return requirement.uploadedDocument != null;
@@ -336,7 +351,6 @@ class DocumentController extends GetxController {
   }
 
   /// Get upload statistics
-  /// Get upload statistics - FIXED VERSION
   Map<String, int> getUploadStatistics() {
     final requirements = documentResponse?.data?.data?.documentRequirements;
     if (requirements == null || requirements.isEmpty) {
@@ -352,54 +366,6 @@ class DocumentController extends GetxController {
     final total = requirements.length;
     final uploaded = requirements.where(isDocumentUploaded).length;
 
-    // FIX: Check approval status using the enum, not string comparison
-    final pending = requirements
-        .where((req) =>
-            isDocumentUploaded(req) &&
-            req.uploadedDocument!.approvalStatus == ApprovalStatus.PENDING)
-        .length;
-
-    final approved = requirements
-        .where((req) =>
-            isDocumentUploaded(req) &&
-            req.uploadedDocument!.approvalStatus == ApprovalStatus.APPROVED)
-        .length;
-
-    // FIX: Add rejected status handling (if you have REJECTED enum value)
-    // Note: Your current model only has APPROVED and PENDING, so rejected will be 0
-    final rejected = requirements
-        .where((req) =>
-            isDocumentUploaded(req) &&
-            req.uploadedDocument!.approvalStatus?.name.toLowerCase() ==
-                'rejected')
-        .length;
-
-    return {
-      'total': total,
-      'uploaded': uploaded,
-      'pending': pending,
-      'approved': approved,
-      'rejected': rejected,
-    };
-  }
-
-// ALTERNATIVE VERSION: If you want to handle string comparison properly
-  Map<String, int> getUploadStatisticsAlternative() {
-    final requirements = documentResponse?.data?.data?.documentRequirements;
-    if (requirements == null || requirements.isEmpty) {
-      return {
-        'total': 0,
-        'uploaded': 0,
-        'pending': 0,
-        'approved': 0,
-        'rejected': 0
-      };
-    }
-
-    final total = requirements.length;
-    final uploaded = requirements.where(isDocumentUploaded).length;
-
-    // Using string comparison with proper null safety
     final pending = requirements.where((req) {
       if (!isDocumentUploaded(req)) return false;
       final status = req.uploadedDocument?.approvalStatus?.name.toLowerCase();

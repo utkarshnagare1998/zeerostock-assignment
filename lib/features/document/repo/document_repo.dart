@@ -39,107 +39,41 @@ class DocumentRepo {
     }
   }
 
-  /// Get signed URL for file upload using NetworkService
-  Future<SignedUrlResponse?> getSignedUrl({
-    required String fileName,
-    bool public = true,
-    String action = 'write',
+  /// Upload document directly to server with file
+  Future<DocumentUploadResponse?> uploadDocumentWithFile({
+    required String clientId,
+    required String documentId,
+    required String filePath,
+    Function(double progress)? onProgress,
   }) async {
     try {
-      final encodedFileName = Uri.encodeComponent(fileName);
+      LoggerService.log("Uploading document file for client: $clientId, document: $documentId");
       
-      LoggerService.log("Requesting signed URL for file: $fileName");
-      Map<String,dynamic> data = {
-          'fileName': encodedFileName,
-          'public': public.toString(),
-          'action': action,
-        };
-      
-      // Use NetworkService with external base URL for AWS API Gateway
-      final response = await _service.getRequest(
-        EndPoint.getSignedUrlBase, 
-        baseUrl: EndPoint.documentBaseUrl, 
-        queryParameters: data 
+      final response = await _service.postFileRequest(
+        "/auth/api/documents/client/$clientId/document/$documentId/upload",
+        filePath: filePath,
+        onProgress: onProgress,
       );
 
-      LoggerService.log("Signed URL response received: $response");
+      if (response != null) {
+        LoggerService.log("Document uploaded successfully: $response");
+        return DocumentUploadResponse.fromJson(response);
+      }
       
-      final signedUrlResponse = SignedUrlResponse.fromJson(response);
-      LoggerService.log("Parsed signed URL: ${signedUrlResponse.signedUrl}");
-      
-      return signedUrlResponse;
+      return null;
     } catch (e) {
-      LoggerService.error("Failed to get signed URL: $e");
+      LoggerService.error("Failed to upload document: $e");
       return null;
     }
   }
 
-  /// Upload file to S3 using signed URL with Dio
-  Future<bool> uploadFileToS3({
-    required String signedUrl,
-    required File file,
-    required String mimeType,
-  }) async {
-    try {
-      LoggerService.log("Uploading file to S3: $signedUrl");
-
-      // Validate signed URL
-      if (signedUrl.isEmpty) {
-        LoggerService.error("Signed URL is empty");
-        return false;
-      }
-
-      // Parse the signed URL to extract components
-      final uri = Uri.parse(signedUrl);
-      if (uri.host.isEmpty) {
-        LoggerService.error("Invalid signed URL - no host: $signedUrl");
-        return false;
-      }
-
-      final bytes = await file.readAsBytes();
-      LoggerService.log("File size: ${bytes.length} bytes, MIME: $mimeType");
-
-      // Create a separate Dio instance for S3 upload (no auth headers needed)
-      final s3Dio = Dio(BaseOptions(
-        connectTimeout: const Duration(minutes: 5),
-        receiveTimeout: const Duration(minutes: 5),
-        sendTimeout: const Duration(minutes: 5),
-      ));
-
-      final response = await s3Dio.putUri(
-        uri,
-        data: bytes,
-        options: Options(
-          headers: {
-            'Content-Type': mimeType,
-            'Content-Length': bytes.length,
-          },
-          responseType: ResponseType.plain,
-        ),
-      );
-
-      LoggerService.log("S3 upload status: ${response.statusCode}");
-
-      if (response.statusCode == 200) {
-        LoggerService.log("File uploaded successfully to S3");
-        return true;
-      } else {
-        LoggerService.error("S3 upload failed: ${response.statusCode} - ${response.statusMessage}");
-        return false;
-      }
-    } catch (e) {
-      LoggerService.error("Failed to upload file to S3: $e");
-      return false;
-    }
-  }
-
   /// Upload document metadata to backend
-  Future<bool> uploadDocument({
+  Future<bool> uploadDocumentMetadata({
     required String clientId,
     required String roleDocumentRequirementId,
     required String documentTypeId,
     required String originalFilename,
-    required String filePath,
+    required String fileKey, 
     required String mimeType,
     String? documentNumber,
     String approvalStatus = 'pending',
@@ -152,7 +86,7 @@ class DocumentRepo {
         "role_document_requirement_id": roleDocumentRequirementId,
         "document_type_id": documentTypeId,
         "original_filename": originalFilename,
-        "file_path": filePath,
+        "file_path": fileKey, 
         "mime_type": mimeType,
         "document_number": documentNumber ?? _generateDocumentNumber(),
         "approval_status": approvalStatus,
@@ -178,6 +112,33 @@ class DocumentRepo {
       throw 'Failed to upload document metadata';
     }
   }
+
+    Future<String?> getPresignedUrl({
+    required String documentKey,
+  }) async {
+    try {
+      LoggerService.log("Requesting presigned URL for document: $documentKey");
+      
+      final response = await _service.postRequest(
+        "/auth/api/documents/presigned-url",
+        body: {
+          "key": documentKey,
+        },
+      );
+
+      if (response != null && response['data'] != null) {
+        LoggerService.log("Presigned URL received: ${response['data']}");
+        return response['data'];
+      }
+      
+      LoggerService.error("Failed to get presigned URL - no data in response");
+      return null;
+    } catch (e) {
+      LoggerService.error("Failed to get presigned URL: $e");
+      return null;
+    }
+  }
+
 
   /// Delete document
   Future<bool> deleteDocument({
@@ -219,5 +180,49 @@ class DocumentRepo {
   /// Generate unique document number
   String _generateDocumentNumber() {
     return "DOC-${DateTime.now().millisecondsSinceEpoch}";
+  }
+}
+
+/// Response model for document upload
+class DocumentUploadResponse {
+  final bool success;
+  final String message;
+  final DocumentUploadData? data;
+
+  DocumentUploadResponse({
+    required this.success,
+    required this.message,
+    this.data,
+  });
+
+  factory DocumentUploadResponse.fromJson(Map<String, dynamic> json) {
+    return DocumentUploadResponse(
+      success: json['success'] ?? false,
+      message: json['message'] ?? '',
+      data: json['data'] != null ? DocumentUploadData.fromJson(json['data']) : null,
+    );
+  }
+}
+
+class DocumentUploadData {
+  final String url;
+  final String key;
+  final String filename;
+  final String mimetype;
+
+  DocumentUploadData({
+    required this.url,
+    required this.key,
+    required this.filename,
+    required this.mimetype,
+  });
+
+  factory DocumentUploadData.fromJson(Map<String, dynamic> json) {
+    return DocumentUploadData(
+      url: json['url'] ?? '',
+      key: json['key'] ?? '',
+      filename: json['filename'] ?? '',
+      mimetype: json['mimetype'] ?? '',
+    );
   }
 }
