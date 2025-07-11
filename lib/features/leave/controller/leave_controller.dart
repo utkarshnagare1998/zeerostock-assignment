@@ -110,21 +110,58 @@ class LeaveController extends GetxController {
 
   LeaveRequestResponseModel? get leaveRequestResponse => _leaveRequestResponse;
 ////////////////
-  Future getAllLeaveRequest() async {
-    
+   bool isoading = true;
+  bool isFetchingMore = false;
+  int currentPage = 1;
+  final int pageSize = 20; // Number of items per page
+  int totalItems = 0;
+  List<LeaveRequest> paginatedLeaveRequests = [];
+
+  Future<void> getAllLeaveRequest({bool isInitial = true}) async {
     try {
-      isLoading = true;
+      if (isInitial) {
+        currentPage = 1;
+        paginatedLeaveRequests.clear();
+        isoading = true;
+      } else {
+        isFetchingMore = true;
+      }
       update([leaveRequestWidgetKey]);
+
       String? clientId =
           GetStorage().read(LocalStorageKeyStrings.clientId.toString());
-      Map<String, dynamic> data = {"client_id": clientId, "page": "1",
-      "limit": "100",};
-      _leaveRequestResponse = await leaveRepo.getLeaveRequest(data: data);
-      isLoading = false;
+
+      Map<String, dynamic> data = {
+        "client_id": clientId,
+        "page": currentPage.toString(),
+        "limit": pageSize.toString(),
+      };
+
+      final response = await _leaveRepo.getLeaveRequest(data: data);
+      if (response != null && response.leaveRequests != null) {
+        if (isInitial) {
+          paginatedLeaveRequests = response.leaveRequests!;
+        } else {
+          paginatedLeaveRequests.addAll(response.leaveRequests!);
+        }
+        totalItems = response.totalLeaveRequests ?? paginatedLeaveRequests.length;
+      }
+
+      isoading = false;
+      isFetchingMore = false;
       update([leaveRequestWidgetKey]);
     } catch (e) {
-      ToastServices.error(
-          "Error", "Somethings Went's Wrong Please Try After Some time !");
+      isoading = false;
+      isFetchingMore = false;
+      update([leaveRequestWidgetKey]);
+      ToastServices.error("Error", "Failed to load leave data");
+    }
+  }
+
+  Future<void> loadMoreLeaveRequests() async {
+    if (!isFetchingMore && paginatedLeaveRequests.length < totalItems) {
+      currentPage++;
+      await getAllLeaveRequest(isInitial: false);
     }
   }
 
