@@ -49,7 +49,7 @@ class AssignmentRepo {
       
       // Add pagination parameters
       if (page != null) queryParams["page"] = page.toString();
-      if (pageSize != null) queryParams["pageSize"] = pageSize.toString();
+      if (pageSize != null) queryParams["limit"] = pageSize.toString();
       
       // Add date filter parameters
       if (startDate != null) {
