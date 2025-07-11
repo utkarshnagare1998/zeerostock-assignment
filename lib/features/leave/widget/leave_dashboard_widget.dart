@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:go_router/go_router.dart';
 import 'package:office_book_app/utils/extension/sized_box_extension.dart';
+import 'package:office_book_app/utils/pagination/pagination_widget.dart';
 import '../../../utils/constants/app_colors.dart';
 import '../../../utils/constants/app_images.dart';
 import '../../../utils/constants/app_strings.dart';
@@ -21,8 +22,9 @@ class LeaveDashboardWidget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     // Get the controller for permission checking
-    final BottomNavBarController bottomNavController = Get.find<BottomNavBarController>();
-    
+    final BottomNavBarController bottomNavController =
+        Get.find<BottomNavBarController>();
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -51,7 +53,8 @@ class LeaveDashboardWidget extends StatelessWidget {
           child: GetBuilder<LeaveController>(
             id: LeaveController.leaveCountWidgetKey,
             builder: (controller) {
-              final leaveStatistics = controller.leaveDataResponseCount?.leaveStatistics;
+              final leaveStatistics =
+                  controller.leaveDataResponseCount?.leaveStatistics;
               if (leaveStatistics == null || leaveStatistics.isEmpty) {
                 return Column(
                     mainAxisAlignment: MainAxisAlignment.center,
@@ -72,7 +75,7 @@ class LeaveDashboardWidget extends StatelessWidget {
                 itemCount: leaveStatistics.length,
                 itemBuilder: (context, index) {
                   final group = leaveStatistics[index];
-
+    
                   if (group.leaveType == null || group.remaining == null) {
                     return const SizedBox();
                   }
@@ -122,42 +125,58 @@ class LeaveDashboardWidget extends StatelessWidget {
         const SizedBox(height: 10),
         const Divider(color: AppColors.textGreyColor),
         const SizedBox(height: 10),
-        GetBuilder<LeaveController>(
+    
+        SizedBox(
+          height: MediaQuery.of(context).size.height * 0.3, 
+          child: GetBuilder<LeaveController>(
             id: LeaveController.leaveRequestWidgetKey,
+            
             builder: (controller) {
-              if (controller.isLoading) {
-                return const Center(child: CircularProgressIndicator(color: AppColors.parentBgColor,));
-              }
-              final leaveRequest =
-                  controller.leaveRequestResponse?.leaveRequests;
-              if (leaveRequest == null || leaveRequest.isEmpty) {
-                return const DataNotFoundButtonWidget(buttonActive: false,);
-              }
-              return ListView.builder(
-                shrinkWrap: true,
-                padding: EdgeInsets.zero,
-                physics: const BouncingScrollPhysics(),
-                itemCount: leaveRequest.length,
-                itemBuilder: (context, index) {
-                  String formattedDateFrom = leaveRequest[index].dateFrom !=
-                          null
-                      ? "${leaveRequest[index].dateFrom!.year}-${leaveRequest[index].dateFrom!.month.toString().padLeft(2, '0')}-${leaveRequest[index].dateFrom!.day.toString().padLeft(2, '0')}"
-                      : "";
-                  String formattedDateTo = leaveRequest[index].dateTo != null
-                      ? "${leaveRequest[index].dateTo!.year}-${leaveRequest[index].dateTo!.month.toString().padLeft(2, '0')}-${leaveRequest[index].dateTo!.day.toString().padLeft(2, '0')}"
-                      : "";
-
-                  return CustomLeaveHistoryCardWidget(
-                      title: leaveRequest[index].leaveType.toString(),
-                      days: leaveRequest[index].noOfDays.toString(),
-                      dateRange: "$formattedDateFrom, $formattedDateTo",
-                      status: leaveRequest[index].status.toString(),
-                      reason: leaveRequest[index].leaveReason.toString(), 
-                      index: index, 
-);
+              return PaginationWidget(
+                totalRecords: controller.totalItems,
+                itemCount: controller.paginatedLeaveRequests.length,
+                pageSize: controller.pageSize,
+                fetchData: (page, limit) async {
+                  controller.currentPage = page;
+                  await controller.getAllLeaveRequest(isInitial: false);
                 },
+                itemBuilder: (context, index) {
+                  final leave = controller.paginatedLeaveRequests[index];
+              
+                  final formattedDateFrom = leave.dateFrom != null
+                      ? "${leave.dateFrom!.year}-${leave.dateFrom!.month.toString().padLeft(2, '0')}-${leave.dateFrom!.day.toString().padLeft(2, '0')}"
+                      : "";
+                  final formattedDateTo = leave.dateTo != null
+                      ? "${leave.dateTo!.year}-${leave.dateTo!.month.toString().padLeft(2, '0')}-${leave.dateTo!.day.toString().padLeft(2, '0')}"
+                      : "";
+              
+                  return CustomLeaveHistoryCardWidget(
+                    title: leave.leaveType ?? '',
+                    days: leave.noOfDays?.toString() ?? '',
+                    dateRange: "$formattedDateFrom, $formattedDateTo",
+                    status: leave.status ?? '',
+                    reason: leave.leaveReason ?? '',
+                    index: index,
+                  );
+                },
+                shimmer: const Padding(
+                  padding: EdgeInsets.symmetric(horizontal: 16),
+                  child: SizedBox(
+                    height: 90,
+                    child: Center(
+                      child: CircularProgressIndicator(
+                          color: AppColors.parentBgColor),
+                    ),
+                  ),
+                ),
+                noResultFound:
+                    const DataNotFoundButtonWidget(buttonActive: false),
+                shrinkWrap: true,
+                
               );
-            }),
+            },
+          ),
+        ),
       ],
     );
   }
