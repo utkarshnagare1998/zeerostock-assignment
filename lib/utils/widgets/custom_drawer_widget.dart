@@ -582,16 +582,6 @@ class CustomDrawer extends StatelessWidget {
                             },
                           ),
 
-                        // Visitor
-                        if (_hasModule(logic, 'VISITOR'))
-                          _buildDrawerItem(
-                            title: "Visitor",
-                            icon: Icons.people_outline,
-                            onTap: () {
-                              _navigateAndPop(context, AppRoutes.visitorAddScreen);
-                            },
-                          ),
-
                         // Gatepass Request
                         if (_hasModule(logic, 'Hostel'))
                           EnhancedDrawerItem(
@@ -614,8 +604,8 @@ class CustomDrawer extends StatelessWidget {
                           title: "Notifications",
                           icon: Icons.notifications_outlined,
                           onTap: () {
-                            // Add notification navigation
-                            context.pop();
+                          LocalStorageKeyStrings.appNavKey.currentContext
+                              ?.push(AppRoutes.notificationScreen);
                           },
                           badge: "3", // Example badge
                         ),

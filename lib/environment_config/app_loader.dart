@@ -7,9 +7,7 @@ import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get_storage/get_storage.dart';
-import 'package:just_audio/just_audio.dart';
 import 'package:office_book_app/firebase_options.dart';
-import 'package:vibration/vibration.dart';
 
 import '../utils/constants/app_colors.dart';
 import '../utils/deep_links/deep_link_handler.dart';
@@ -29,7 +27,7 @@ Future<void> _firebaseBackgroundHandler(RemoteMessage message) async {
 
   // Play custom sound
   if (message.notification?.title == "Visitor") {
-    playCustomSoundForVisitor();
+    // playCustomSoundForVisitor();
   }
 
   // Print message details for debugging
@@ -152,59 +150,3 @@ class _MyAppState extends State<MyApp> {
     _notificationService.messaging.subscribeToTopic('Admin');
   }
 }
-
-  // Property to track if custom sound is playing
-  bool isCustomSoundPlaying = false;
-  Timer? _soundTimer;
-  final AudioPlayer _audioPlayer = AudioPlayer();
-
-  // Play custom sound for visitor notification
-  Future<void> playCustomSoundForVisitor() async {
-    if (isCustomSoundPlaying) {
-      return;
-    }
-
-    isCustomSoundPlaying = true;
-
-    try {
-      // Start vibration
-      if (await Vibration.hasVibrator() ?? false) {
-        Vibration.vibrate(
-            pattern: [500, 1000], repeat: 0); // Continuous vibration pattern
-      }
-      // Play custom sound
-      await _audioPlayer.setAsset('assets/sounds/visitor_sound.mp3');
-      await _audioPlayer.setLoopMode(LoopMode.all); // Loop the sound
-      await _audioPlayer.play();
-
-      // Set timer to stop sound after 30 seconds
-      // ignore: prefer_const_constructors
-      _soundTimer = Timer(Duration(seconds: 30), () {
-        stopCustomSound();
-      });
-
-      LoggerService.log("Playing custom visitor sound for 30 seconds");
-    } catch (e) {
-      LoggerService.log("Error playing custom sound: $e");
-      isCustomSoundPlaying = false;
-      Vibration.cancel(); // Cancel vibration in case of error
-    }
-  }
-
-
-// Stop the custom sound
-  void stopCustomSound() {
-    if (isCustomSoundPlaying) {
-      _audioPlayer.stop();
-      Vibration.cancel();
-      _soundTimer?.cancel();
-      _soundTimer = null;
-      isCustomSoundPlaying = false;
-      LoggerService.log("Custom sound stopped");
-    }
-  }
-  // Call this method when app is closed or visitor is handled
-  void dispose() {
-    stopCustomSound();
-    _audioPlayer.dispose();
-  }

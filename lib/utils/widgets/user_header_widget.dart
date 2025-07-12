@@ -75,7 +75,7 @@ class UserHeaderWidget extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.all(8),
         decoration: BoxDecoration(
-          color: Colors.white.withOpacity(0.9),
+          color: Colors.white.withOpacity(0.3),
           borderRadius: BorderRadius.circular(12),
           boxShadow: [
             BoxShadow(
@@ -181,7 +181,7 @@ class UserHeaderWidget extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.all(8),
         decoration: BoxDecoration(
-          color: Colors.white.withOpacity(0.9),
+          color: Colors.white.withOpacity(0.3),
           borderRadius: BorderRadius.circular(12),
           boxShadow: [
             BoxShadow(

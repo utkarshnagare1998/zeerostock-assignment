@@ -9,21 +9,15 @@ class AppRoutes {
   static const String group = '/group-screen';
   static const String dashboardScreen = '/dashboard-screen';
   static const String leave = '/leave-screen';
-  static const String taskScreen = '/task-screen';
-  static const String visitorScreen = '/visitor-screen';
   static const String scannerScreen = '/scanner-screen';
   static const String scnnerDataShowScreen = '/scanner-data-show';
   static const String leaveApplyScreen = '/leave-apply-screen';
   static const String regularizationRequestScreen =
       '/regularization-request-screen';
-  static const String visitorAddScreen = '/visitor-add-screen';
   static const String leaveRequest = '/leave-request';
   static const String profileScreen = '/profile-screen';
-  static const String visiterApprovelScreen = "/visitor-approvel-screen";
-  static const String viewTaskScreen = "/view-task-screen";
   static const String feesDetailsScreen = "/fees-details-screen";
   static const String notificationScreen = "/notification-screen";
-  static const String taskCreateScreen = "/task-create-screen";
   static const String editProfileScreen = '/edit-profile';
   static const String feesDetailsComponentsScreen =
       '/fees-details-components-screen';

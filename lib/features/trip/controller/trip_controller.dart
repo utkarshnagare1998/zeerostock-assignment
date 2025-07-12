@@ -341,11 +341,8 @@ class TripController extends GetxController {
           await tripRepo.getDriverRoutes(data: data, clientId: clientId);
 
       if (_routeResponseModel == null) {
-        ToastServices.error(
-            "Error", "Failed to fetch routes. Please try again.");
       } else if (_routeResponseModel!.data == null ||
           _routeResponseModel!.data!.isEmpty) {
-        ToastServices.warning("Info", "No routes available at the moment.");
       }
 
       isLoading = false;
@@ -353,8 +350,6 @@ class TripController extends GetxController {
     } catch (e) {
       isLoading = false;
       LoggerService.log("Error in getAllAvalaibleRoute: $e");
-      ToastServices.error(
-          "Error", "Something went wrong. Please try after some time!");
       update([getAllRouteWidgetKey]);
     }
   }
