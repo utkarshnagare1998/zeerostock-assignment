@@ -204,8 +204,11 @@ class GroupScreen extends StatelessWidget {
                                       isNetworkImage: true,
                                       onTap: () async {
                                         final String? clientId = group.id;
-                                        // await controller.getCheckDeviceData(
-                                        //     clientId: clientId);
+                                        final bool isDeviceCheckSuccess =
+                                            await controller.getCheckDeviceData(
+                                                clientId: clientId);
+                                        if (!isDeviceCheckSuccess) return;
+
                                         final userId = GetStorage()
                                             .read(LocalStorageKeyStrings
                                                 .loggedInUserId)
@@ -218,8 +221,8 @@ class GroupScreen extends StatelessWidget {
                                         String? token = "";
                                         await controller.saveFirebaseToken(
                                             token.toString());
-                                        LocalStorageKeyStrings.appNavKey.currentContext
-                                         ?.go(AppRoutes.dashboardScreen);
+                                        // LocalStorageKeyStrings.appNavKey.currentContext
+                                        //  ?.go(AppRoutes.dashboardScreen);
                                         if (response != null) {
                                           await bottomNavBarController
                                               .fetchBottomNavData();
@@ -232,7 +235,9 @@ class GroupScreen extends StatelessWidget {
                                           GetStorage().write(
                                               LocalStorageKeyStrings.isLogin,
                                               true);
-                                        
+                                          LocalStorageKeyStrings
+                                              .appNavKey.currentContext
+                                              ?.go(AppRoutes.dashboardScreen);
                                         } else {
                                           ToastServices.error("Error",
                                               "Something went wrong, please try again later!");
@@ -251,7 +256,8 @@ class GroupScreen extends StatelessWidget {
             ],
           ),
           const Padding(
-            padding: EdgeInsets.only(left: 20.0, bottom: 20.0, right: 20, top: 40),
+            padding:
+                EdgeInsets.only(left: 20.0, bottom: 20.0, right: 20, top: 40),
             child: HeaderWidget(),
           ),
         ],

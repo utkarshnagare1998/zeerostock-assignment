@@ -26,7 +26,6 @@ class GroupController extends GetxController {
   /// Search functionality
   final TextEditingController searchController = TextEditingController();
   String _searchQuery = '';
-
   @override
   void onInit() {
     getAllGroupData();
@@ -69,23 +68,29 @@ class GroupController extends GetxController {
     }
   }
 
-  Future<void> getCheckDeviceData({String? clientId}) async {
+  Future<bool> getCheckDeviceData({String? clientId}) async {
     try {
       update([checkDeviceScreenkey]);
 
       await groupRepo.getDeviceData(clientId: clientId);
-      LocalStorageKeyStrings.appNavKey.currentContext
-          ?.go(AppRoutes.dashboardScreen);
       update([groupDataWidgetKey]);
+
+      return true;
     } catch (e) {
       isLoading = false;
       update([checkDeviceScreenkey]);
+
       String errorMessage = "Something went wrong. Please try again later!";
-      if (e is DioError && e.response?.data['message'] != null) {
-        errorMessage = e.response?.data['message'].toString() ?? errorMessage;
-      }
+         if (e is DioError && e.response?.data['message'] != null) {
+           errorMessage = (e.response?.data['message'] ?? "Unknown error"
+                )
+            .toString();
+         }
+
       ToastServices.error("Error", errorMessage);
       LocalStorageKeyStrings.appNavKey.currentContext?.go(AppRoutes.splash);
+
+      return false;
     }
   }
 
