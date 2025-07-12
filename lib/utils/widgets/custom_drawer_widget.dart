@@ -496,7 +496,7 @@ class CustomDrawer extends StatelessWidget {
         Get.find<BottomNavBarController>();
 
     return Drawer(
-      width: MediaQuery.of(context).size.width * 0.75,
+      // width: MediaQuery.of(context).size.width * 0.75,
       shape: const RoundedRectangleBorder(),
       child: Container(
         decoration: const BoxDecoration(
