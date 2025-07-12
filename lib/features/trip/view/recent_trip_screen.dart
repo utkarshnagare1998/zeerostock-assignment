@@ -615,7 +615,6 @@ class _RecentTripScreenStateState extends State<RecentTripScreenState>
     if (selectedRouteData == null ||
         selectedRouteData!.vehicleId == null ||
         selectedRouteData!.driverId == null ||
-        selectedRouteData!.caretakerId == null ||
         selectedRouteData!.route?.id == null) {
       Get.snackbar(
         "Incomplete Route Data",

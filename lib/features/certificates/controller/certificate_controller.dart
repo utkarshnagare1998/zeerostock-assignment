@@ -157,9 +157,7 @@ class CertificatesController extends GetxController {
     final filename = 'certificate_$formattedDate.pdf';
     final url =
         'https://${EndPoint.appBaseUrl}/auth/api/certificate-master/$id/download';
-
-    ToastServices.success('Download Started', 'Downloading certificate...');
-    await downloadFileWithFallback(
+    await DownloadUtility.downloadFile(
       url: url,
       filename: filename,
     );
