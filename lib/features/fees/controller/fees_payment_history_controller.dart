@@ -187,7 +187,7 @@ class FeesPaymentHistoryController extends GetxController {
     };
 
     ToastServices.success('Download Started', 'Downloading receipt...');
-    return await downloadFileWithFallback(
+    return await DownloadUtility.downloadFile(
       url: url,
       filename: filename,
       queryParams: queryParams,
