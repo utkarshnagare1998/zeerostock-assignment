@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:office_book_app/utils/extension/sized_box_extension.dart';
-
 import '../../../utils/constants/app_colors.dart';
 import '../../../utils/constants/app_images.dart';
 import '../../../utils/constants/app_strings.dart';
@@ -82,10 +81,22 @@ class LoginScreen extends StatelessWidget {
                                   LengthLimitingTextInputFormatter(10),
                                   FilteringTextInputFormatter.digitsOnly
                                 ],
-                                onChanged: (p0) {
+                                onChanged: (value) {
                                   controller.showLoginButton = false;
                                   controller
                                       .update([controller.buttonVisibilityKey]);
+
+                                  if (value.length == 10 &&
+                                      !controller.hasUnfocusedAfterPhone &&
+                                      controller.phoneFocusNode.hasFocus) {
+                                    controller.hasUnfocusedAfterPhone = true;
+                                    FocusScope.of(LocalStorageKeyStrings
+                                            .appNavKey.currentContext!)
+                                        .unfocus();
+                                  } else if (value.length < 10 &&
+                                      controller.hasUnfocusedAfterPhone) {
+                                    controller.hasUnfocusedAfterPhone = false;
+                                  }
                                 },
                                 autovalidateMode: controller.autovalidateMode
                                     ? AutovalidateMode.always
@@ -103,8 +114,11 @@ class LoginScreen extends StatelessWidget {
 
                                   return null;
                                 },
-                                ontap: () {
+                                ontap: ()  {
                                   if (formKey.currentState!.validate()) {
+                                    FocusScope.of(context)
+                                        .requestFocus(FocusNode());
+                                   
                                     controller.validatePhoneNumber();
                                   }
                                 },
@@ -151,10 +165,10 @@ class LoginScreen extends StatelessWidget {
                                                       ? AutovalidateMode.always
                                                       : AutovalidateMode
                                                           .onUserInteraction,
-                                                           onChanged: (value) {
+                                              onChanged: (value) {
                                                 loginController
                                                     .checkOtpValidity();
-                                               },
+                                              },
                                               validator: (value) {
                                                 String pattern = r'^\d{6}$';
                                                 RegExp regExp = RegExp(pattern);
@@ -258,6 +272,7 @@ class LoginScreen extends StatelessWidget {
                             onTap: () {
                               LocalStorageKeyStrings.appNavKey.currentContext
                                   ?.push(AppRoutes.loginFields);
+                              loginController.resetPhoneOtp();
                             },
                             child: Text(
                               "Logging in via email and password",

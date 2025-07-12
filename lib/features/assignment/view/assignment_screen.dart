@@ -102,9 +102,11 @@ class AssignmentScreen extends StatelessWidget with BackNavigationHandler {
           const Divider(color: AppColors.textGreyColor),
           controller.assignments.isEmpty
               ? const Expanded(
-                  child: DataNotFoundButtonWidget(
-                    title: "No assignments found",
-                    buttonActive: false,
+                  child: SingleChildScrollView(
+                    child: DataNotFoundButtonWidget(
+                      title: "No assignments found",
+                      buttonActive: false,
+                    ),
                   ),
                 )
               : Expanded(

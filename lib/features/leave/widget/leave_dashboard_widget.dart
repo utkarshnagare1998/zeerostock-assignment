@@ -75,7 +75,7 @@ class LeaveDashboardWidget extends StatelessWidget {
                 itemCount: leaveStatistics.length,
                 itemBuilder: (context, index) {
                   final group = leaveStatistics[index];
-    
+
                   if (group.leaveType == null || group.remaining == null) {
                     return const SizedBox();
                   }
@@ -125,12 +125,10 @@ class LeaveDashboardWidget extends StatelessWidget {
         const SizedBox(height: 10),
         const Divider(color: AppColors.textGreyColor),
         const SizedBox(height: 10),
-    
         SizedBox(
-          height: MediaQuery.of(context).size.height * 0.3, 
+          height: MediaQuery.of(context).size.height * 0.3,
           child: GetBuilder<LeaveController>(
             id: LeaveController.leaveRequestWidgetKey,
-            
             builder: (controller) {
               return PaginationWidget(
                 totalRecords: controller.totalItems,
@@ -142,14 +140,14 @@ class LeaveDashboardWidget extends StatelessWidget {
                 },
                 itemBuilder: (context, index) {
                   final leave = controller.paginatedLeaveRequests[index];
-              
+
                   final formattedDateFrom = leave.dateFrom != null
                       ? "${leave.dateFrom!.year}-${leave.dateFrom!.month.toString().padLeft(2, '0')}-${leave.dateFrom!.day.toString().padLeft(2, '0')}"
                       : "";
                   final formattedDateTo = leave.dateTo != null
                       ? "${leave.dateTo!.year}-${leave.dateTo!.month.toString().padLeft(2, '0')}-${leave.dateTo!.day.toString().padLeft(2, '0')}"
                       : "";
-              
+
                   return CustomLeaveHistoryCardWidget(
                     title: leave.leaveType ?? '',
                     days: leave.noOfDays?.toString() ?? '',
@@ -169,10 +167,9 @@ class LeaveDashboardWidget extends StatelessWidget {
                     ),
                   ),
                 ),
-                noResultFound:
-                    const DataNotFoundButtonWidget(buttonActive: false),
+                noResultFound: const SingleChildScrollView(
+                    child: DataNotFoundButtonWidget(buttonActive: false)),
                 shrinkWrap: true,
-                
               );
             },
           ),

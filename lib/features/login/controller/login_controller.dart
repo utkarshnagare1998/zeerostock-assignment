@@ -26,6 +26,7 @@ class LoginController extends GetxController {
   final String passValidationKey = "passValidation";
   final String otpTimerKey = "otpTimer"; // Add this key for timer updates
   bool hasUnfocusedAfterOtp = false;
+  bool hasUnfocusedAfterPhone = false;
 
   final TextEditingController phoneNumberEditingController =
       TextEditingController();
@@ -74,6 +75,20 @@ class LoginController extends GetxController {
     super.onClose();
   }
 
+  void resetPhoneOtp() {
+    phoneNumberEditingController.clear();
+    passTextEditingController.clear();
+    isPhoneValid = false;
+    isOtpValid = false;
+  }
+
+  void resetEmailPassword() {
+    emailController.clear();
+    passTextEditingController.clear();
+    isEmailValid = false;
+    isPassValid = false;
+  }
+
   // OTP Timer methods
   void startOtpTimer() {
     // Reset values
@@ -117,9 +132,6 @@ class LoginController extends GetxController {
     sendOtp();
     // Request focus on the password field after a short delay
     // to ensure the widget is built
-    Future.delayed(const Duration(milliseconds: 100), () {
-      passwordFocusNode.requestFocus();
-    });
   }
 
   void checkOtpValidity() {
@@ -140,6 +152,7 @@ class LoginController extends GetxController {
       update([otpValidationKey, buttonVisibilityKey]);
     }
   }
+
   var isObscure = true;
 
   void togglePasswordVisibility() {
@@ -262,12 +275,13 @@ class LoginController extends GetxController {
       Map<String, dynamic> data = {
         "email": emailController.text,
         "password": passTextEditingController.text,
-        "device_id":deviceId ??""
+        "device_id": deviceId ?? ""
       };
       final response = await _loginRepo.verifyEmailPassword(data: data);
       if (response) {
         ToastServices.success("Success", "Login successful.");
         LocalStorageKeyStrings.appNavKey.currentContext?.go(AppRoutes.group);
+        resetEmailPassword();
       } else {
         ToastServices.error(
             "Error", "Invalid email or password. Please try again.");

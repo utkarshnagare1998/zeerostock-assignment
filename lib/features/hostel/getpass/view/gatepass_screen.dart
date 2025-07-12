@@ -97,9 +97,11 @@ class GatepassScreen extends StatelessWidget with BackNavigationHandler {
                                   itemCount: controller.gatepassList.length,
                                   pageSize: controller.pageSize,
                                   fetchData: controller.fetchMoreGatepasses,
-                                  noResultFound: const DataNotFoundButtonWidget(
-                                    title: "No gatepasses found",
-                                    buttonActive: false,
+                                  noResultFound: const SingleChildScrollView(
+                                    child: DataNotFoundButtonWidget(
+                                      title: "No gatepasses found",
+                                      buttonActive: false,
+                                    ),
                                   ),
                                   shimmer: Center(
                                     child: Container(
