@@ -199,7 +199,7 @@ Future<void> downloadReceipt({
 
   ToastServices.success('Download Started', 'Downloading receipt...');
 
-  await downloadFileWithFallback(
+  await DownloadUtility.downloadFile(
     url: url,
     filename: filename,
     queryParams: queryParams,

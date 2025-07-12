@@ -1,13 +1,12 @@
 import 'dart:developer';
 import 'dart:io';
-import 'dart:typed_data';
-import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:image_picker/image_picker.dart';
-import 'package:mime/mime.dart';
 import 'package:office_book_app/utils/constants/local_storage_key_strings.dart';
+import 'package:office_book_app/utils/dependency_locator.dart';
+import 'package:office_book_app/utils/networks/network_service.dart';
 import '../../../utils/constants/app_colors.dart';
 import '../../../utils/networks/toast_services/toast_services.dart';
 import '../../../utils/themes/app_text_style.dart';
@@ -17,8 +16,10 @@ class ImageUploadController extends GetxController {
   File? imageFile;
   bool isLoading = false;
   String uploadedImageUrl = "";
+  
+  // Add your service instance here - replace with your actual service
+  final NetworkService _service = getIt<NetworkService>();
 
-  // Method to clear the uploaded image
   void clearImage() {
     imageFile = null;
     uploadedImageUrl = "";
@@ -27,13 +28,12 @@ class ImageUploadController extends GetxController {
     log('Image data cleared');
   }
 
-@override
-void onInit() {
-  super.onInit();
-  uploadedImageUrl = GetStorage().read(LocalStorageKeyStrings.profileImage)?? "";
-}
+  @override
+  void onInit() {
+    super.onInit();
+    uploadedImageUrl = GetStorage().read(LocalStorageKeyStrings.profileImage) ?? "";
+  }
 
-  // Method to show the dialog to choose the image source
   Future<ImageSource?> _showImageSourceDialog(BuildContext context) async {
     return await showDialog<ImageSource>(
       context: context,
@@ -59,7 +59,6 @@ void onInit() {
     );
   }
 
-  // Updated method to match the signature used in ProfileController
   Future<XFile?> pickImage(ImageSource source) async {
     try {
       isLoading = true;
@@ -72,10 +71,9 @@ void onInit() {
 
       if (pickedFile != null) {
         imageFile = File(pickedFile.path);
-        update(['profileImage']); // Update UI
+        update(['profileImage']); 
 
-        // Process the image for upload and wait for completion
-        await _processImage(pickedFile);
+        await _uploadImageFile(pickedFile.path);
 
         return pickedFile;
       } else {
@@ -107,8 +105,8 @@ void onInit() {
 
       if (pickedFile != null) {
         imageFile = File(pickedFile.path);
-        update(['profileImage']); // Update UI
-        _processImage(pickedFile, index: index); // Process the image for upload
+        update(['profileImage']);
+        await _uploadImageFile(pickedFile.path); 
       } else {
         _showToast('Info', 'No image selected');
       }
@@ -117,108 +115,68 @@ void onInit() {
     }
   }
 
-  // Method to process the selected image
-  Future<void> _processImage(XFile pickedFile, {int index = 0}) async {
+  // Method to upload image using the new API
+  Future<void> _uploadImageFile(String filePath) async {
     try {
       isLoading = true;
       update(['profileImage']);
 
-      final filePath = pickedFile.path;
-      final bytes = await pickedFile.readAsBytes();
-      final mimeType = lookupMimeType(filePath) ?? 'image/jpeg';
+      String userId = GetStorage().read(LocalStorageKeyStrings.loggedInUserId) ?? '';
+      if (userId.isEmpty) {
+        _handleError("User ID not found");
+        return;
+      }
 
-      await getImageUrl(
-        imageName: filePath.split('/').last,
-        imageType: mimeType,
-        bytes: bytes,
-        index: index,
+      final response = await _uploadUserProfileImage(
+        userId: userId,
+        filePath: filePath,
+        onProgress: (progress) {
+          log('Upload progress: ${(progress * 100).toStringAsFixed(1)}%');
+        },
       );
-    } catch (e) {
-      _handleError(e.toString());
-    }
-  }
 
-  // Method to request a signed URL for the image upload
-  Future<void> getImageUrl({
-    required String imageName,
-    required String imageType,
-    required Uint8List bytes,
-    required int index,
-  }) async {
-    try {
-      isLoading = true;
-      update(['profileImage']);
-
-      Dio dio = Dio();
-      final String url =
-          "doc-upload/signed-url?fileName=$imageName&fileType=$imageType&public=true&action=write";
-      final response = await dio.get('https://api.baap.company/$url');
-
-      log('API Response: ${response.data}');
-
-      if (response.data != null) {
-        final uploadUrl = response.data['url'];
-        if (uploadUrl != null && uploadUrl.isNotEmpty) {
-          await _uploadImage(
-            uploadUrl,
-            imageType,
-            bytes,
-            imageName,
-            index,
-          );
+      if (response != null && response['success'] == true) {
+        final data = response['data'];
+        if (data != null && data['key'] != null) {
+          uploadedImageUrl = data['key'];
+          
+          await GetStorage().write(LocalStorageKeyStrings.profileImage, uploadedImageUrl);
+          
+          log("Image uploaded successfully: $uploadedImageUrl");
+          ToastServices.success("Success", "Image uploaded successfully");
         } else {
-          _handleError("No signed URL returned from API.");
+          _handleError("Invalid response format");
         }
       } else {
-        _handleError("Failed to get signed URL for image upload.");
+        _handleError("Failed to upload image");
       }
     } catch (e) {
       _handleError(e.toString());
-    }
-  }
-
-  // Method to upload the image to the server
-  Future<void> _uploadImage(
-    String uploadUrl,
-    String fileType,
-    Uint8List fileDataBinary,
-    String? imageName,
-    int index,
-  ) async {
-    try {
-      final Uri url = Uri.parse(uploadUrl);
-
-      Dio dioClient = Dio();
-      final response = await dioClient.put(
-        url.toString(),
-        data: fileDataBinary,
-        options: Options(
-          contentType: fileType,
-          headers: {
-            'Accept': "*/*",
-            'Content-Length': fileDataBinary.length.toString(),
-            'Connection': 'keep-alive',
-          },
-        ),
-      );
-
-      if (response.statusCode == 200) {
-        log("File uploaded successfully");
-        // Get the image URL without query parameters
-        uploadedImageUrl = url.toString().split('?')[0];
-        isLoading = false;
-        update(['profileImage']);
-        ToastServices.success("Success", "Image uploaded successfully");
-      } else {
-        _showToast(
-            "Error", "Image upload failed, status: ${response.statusCode}");
-      }
-    } catch (e) {
-      log("Error uploading image: $e");
-      _showToast("Error", "Image upload failed");
     } finally {
       isLoading = false;
       update(['profileImage']);
+    }
+  }
+
+  Future<dynamic> _uploadUserProfileImage({
+    required String userId,
+    required String filePath,
+    Function(double progress)? onProgress,
+  }) async {
+    try {
+      log("Uploading profile image for user: $userId");
+      
+      final response = await _service.postFileRequest(
+        "/auth/api/users/user/$userId/upload",
+        filePath: filePath,
+        onProgress: onProgress,
+      );
+      
+      return response;
+      
+    } catch (e) {
+      log("Failed to upload profile image: $e");
+      rethrow;
     }
   }
 

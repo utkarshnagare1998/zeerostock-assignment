@@ -26,6 +26,8 @@ class CustomTextField extends StatelessWidget {
   final bool? readOnly;
   final double? suffixIconHeight;
   final String? errorText;
+  final bool? enabled; // NEW LINE
+
 
   const CustomTextField({
     super.key,
@@ -49,6 +51,7 @@ class CustomTextField extends StatelessWidget {
     this.readOnly,
     this.suffixIconHeight,
     this.errorText,
+    this.enabled
   });
 
   @override
@@ -66,6 +69,7 @@ class CustomTextField extends StatelessWidget {
           obscureText: isPassword ? obscureText : false,
           cursorColor: cursorColor,
           keyboardType: keyboardType,
+           enabled: enabled ?? true,
           style: AppTextStyle.mediumNormalText.copyWith(
             color: AppColors.white,
             fontWeight: FontWeight.bold,

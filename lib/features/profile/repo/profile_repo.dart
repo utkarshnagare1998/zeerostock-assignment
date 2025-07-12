@@ -364,12 +364,12 @@ Future<ProfileUserModel?> getAdmissionUserData({String? clientId, String? userId
     return null;
   }
 }  Future<void> updateProfileUserData(
-      Map<String, dynamic> data, String uuid) async {
+      Map<String, dynamic> data, String uuid, String clientId) async {
     try {
       final response = await _service
-          .putRequest("${EndPoint.profileUserUrl}/$uuid", body: data);
+          .putRequest("${EndPoint.profileUserUrl}client/$clientId/users/$uuid", body: data);
       LoggerService.log(
-          "Profile update response: ${response.toString().substring(0, 100)}..."); // Truncate for readability
+          "Profile update response: ${response.toString().substring(0, 100)}...");
     } catch (e) {
       LoggerService.log("Error updating profile data: $e");
     }

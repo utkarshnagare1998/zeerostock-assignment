@@ -155,16 +155,19 @@ class ProfileController extends GetxController {
 
       if (profileImage != null && !isFromSaveButton) {
         // Image-only update
+        String clientId=GetStorage().read(LocalStorageKeyStrings.clientId).toString();
         final Map<String, dynamic> updateImageData = {
           "profile_image": profileImage,
           "id": uuid,
           "client_id": GetStorage().read(LocalStorageKeyStrings.clientId).toString()
         };
-        await _profileRepo.updateProfileUserData(updateImageData, uuid);
+        await _profileRepo.updateProfileUserData(updateImageData, uuid, clientId);
       } else {
         // Full profile update (from Save Changes button)
         final ImageUploadController imageUploadController =
             Get.find<ImageUploadController>();
+                    String clientId=GetStorage().read(LocalStorageKeyStrings.clientId).toString();
+
         final Map<String, dynamic> updateData = {
           "profile_image": imageUploadController.uploadedImageUrl,
           "id": uuid,
@@ -175,7 +178,7 @@ class ProfileController extends GetxController {
           // "email": emailController.text,
           // "address": addressController.text,
         };
-        await _profileRepo.updateProfileUserData(updateData, uuid);
+        await _profileRepo.updateProfileUserData(updateData, uuid,clientId);
         addressController.clear();
       }
 
