@@ -56,22 +56,12 @@ import '../../features/scanner/view/scanner_data_show_screen.dart';
 import '../../features/scanner/view/scanner_screen.dart';
 import '../../features/splash/controllers/splash_controller.dart';
 import '../../features/splash/view/splash_screen.dart';
-import '../../features/task/controller/task_controller.dart';
-import '../../features/task/controller/task_create_controller.dart';
-import '../../features/task/view/task_create_screen.dart';
-import '../../features/task/view/task_screen.dart';
-import '../../features/task/widget/view_task_widget.dart';
 import '../../features/trip/controller/current_trip_controller.dart';
 import '../../features/trip/controller/trip_controller.dart';
 import '../../features/trip/view/current_trip_screen.dart';
 import '../../features/trip/view/main_trip_screen.dart';
 import '../../features/trip/view/recent_trip_screen.dart';
 import '../../features/visitor/controller/image_upload_controller.dart';
-import '../../features/visitor/controller/new_visitor_controller.dart';
-import '../../features/visitor/controller/visitor_controller.dart';
-import '../../features/visitor/view/new_visitor_screen.dart';
-import '../../features/visitor/view/visitor_approval_screen.dart';
-import '../../features/visitor/view/visitor_screen.dart';
 import '../constants/local_storage_key_strings.dart';
 import 'app_routes.dart';
 
@@ -257,15 +247,6 @@ class AppRouter {
         },
       ),
       GoRoute(
-        path: "${AppRoutes.visiterApprovelScreen}/:id",
-        pageBuilder: (context, state) {
-          Get.lazyPut<VisitorController>(() => VisitorController());
-          return hcCustomTransitionPage(VisitorApprovalScreen(
-            visitorId: state.pathParameters['id']!,
-          ));
-        },
-      ),
-      GoRoute(
         path: AppRoutes.leaveApplyScreen,
         pageBuilder: (context, state) {
           Get.lazyPut<LeaveController>(
@@ -309,31 +290,12 @@ class AppRouter {
         },
       ),
       GoRoute(
-        path: AppRoutes.taskScreen,
-        pageBuilder: (context, state) {
-          Get.lazyPut<TaskController>(
-            () => TaskController(),
-          );
-          return hcCustomTransitionPage(const TaskScreen());
-        },
-      ),
-      GoRoute(
         path: AppRoutes.recentTripScreen,
         pageBuilder: (context, state) {
           Get.lazyPut<TripController>(
             () => TripController(),
           );
           return hcCustomTransitionPage(const RecentTripScreen());
-        },
-      ),
-      GoRoute(
-        path: AppRoutes.taskCreateScreen,
-        pageBuilder: (context, state) {
-          Get.lazyPut<TaskCreateController>(
-            () => TaskCreateController(),
-          );
-          Get.lazyPut<CalendarController>(() => CalendarController());
-          return hcCustomTransitionPage(const TaskCreateScreen());
         },
       ),
       GoRoute(
@@ -355,15 +317,6 @@ class AppRouter {
             () => TripController(),
           );
           return hcCustomTransitionPage(const TripMainScreen());
-        },
-      ),
-      GoRoute(
-        path: AppRoutes.visitorScreen,
-        pageBuilder: (context, state) {
-          Get.lazyPut<VisitorController>(
-            () => VisitorController(),
-          );
-          return hcCustomTransitionPage(const VisitorScreen());
         },
       ),
       GoRoute(
@@ -396,16 +349,6 @@ class AppRouter {
         },
       ),
       GoRoute(
-        path: AppRoutes.visitorAddScreen,
-        pageBuilder: (context, state) {
-          Get.lazyPut<NewVisitorController>(() => NewVisitorController());
-          Get.lazyPut<ImageUploadController>(() => ImageUploadController());
-          return hcCustomTransitionPage(
-            const NewVisitorScreen(),
-          );
-        },
-      ),
-      GoRoute(
           path: AppRoutes.splash,
           pageBuilder: (context, state) {
             Get.lazyPut<SplashController>(
@@ -417,11 +360,6 @@ class AppRouter {
         path: AppRoutes.firstScreen,
         pageBuilder: (context, state) =>
             hcCustomTransitionPage(const FirstScreen()),
-      ),
-      GoRoute(
-        path: AppRoutes.viewTaskScreen,
-        pageBuilder: (context, state) =>
-            hcCustomTransitionPage(const ViewTaskWidget()),
       ),
       GoRoute(
         path: AppRoutes.notificationScreen,

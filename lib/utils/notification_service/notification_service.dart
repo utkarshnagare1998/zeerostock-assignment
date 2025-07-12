@@ -140,7 +140,7 @@ class NotificationService {
       }
       // Play custom sound
       if (message.notification?.title == "Visitor") {
-        playCustomSoundForVisitor();
+        // playCustomSoundForVisitor();
       }
       if (Platform.isIOS) {
         forgroundMessage();
@@ -288,7 +288,7 @@ class NotificationService {
   BuildContext context,
   RemoteMessage message,
 ) async {
-  stopCustomSound();
+  // stopCustomSound();
   LoggerService.log(
       "Navigating to appointments screen. Hit here to handle the message. Message data: ${message.data}");
   
@@ -306,15 +306,15 @@ class NotificationService {
               ?.push(AppRoutes.splash);
           break;
         case 'Visitor':
-          if (visitorId != null && visitorId.isNotEmpty) {
-            LoggerService.log("Navigating to visitor approval with ID: $visitorId"); 
-            LocalStorageKeyStrings.appNavKey.currentContext
-                ?.push("${AppRoutes.visiterApprovelScreen}/$visitorId");
-          } else {
-            if (kDebugMode) {
-              LoggerService.log("Visitor ID is null or invalid.");
-            }
-          }
+          // if (visitorId != null && visitorId.isNotEmpty) {
+          //   LoggerService.log("Navigating to visitor approval with ID: $visitorId"); 
+          //   LocalStorageKeyStrings.appNavKey.currentContext
+          //       ?.push("${AppRoutes.visiterApprovelScreen}/$visitorId");
+          // } else {
+          //   if (kDebugMode) {
+          //     LoggerService.log("Visitor ID is null or invalid.");
+          //   }
+          // }
           break;
         default:
           LocalStorageKeyStrings.appNavKey.currentContext
