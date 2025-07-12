@@ -31,8 +31,7 @@ class LoginController extends GetxController {
       TextEditingController();
   final TextEditingController passwordTextEditingController =
       TextEditingController();
-  final TextEditingController emailController =
-      TextEditingController();
+  final TextEditingController emailController = TextEditingController();
   final TextEditingController passTextEditingController =
       TextEditingController();
 
@@ -47,7 +46,6 @@ class LoginController extends GetxController {
   var autovalidateModeOtp = false;
   var isEmailValid = false;
   var isPassValid = false;
-  
   // For OTP timer
   Timer? _otpTimer;
   int remainingSeconds = 30;
@@ -81,21 +79,16 @@ class LoginController extends GetxController {
     // Reset values
     remainingSeconds = 30;
     canResendOtp = false;
-    
     // Cancel any existing timer
     _otpTimer?.cancel();
-    
     // Force UI update to show initial timer state
     update([otpTimerKey]);
-    
     // Start a new timer
     _otpTimer = Timer.periodic(const Duration(seconds: 1), (timer) {
       // Decrease the counter
       remainingSeconds--;
-      
       // Force update UI with each second
       update([otpTimerKey]);
-      
       // Check if timer completed
       if (remainingSeconds <= 0) {
         // Timer complete, enable resend button
@@ -112,13 +105,10 @@ class LoginController extends GetxController {
     // Reset timer values
     canResendOtp = false;
     remainingSeconds = 30;
-    
     // Update UI to show initial timer state
     update([otpTimerKey]);
-    
     // Send OTP again
     sendOtp();
-    
     // Note: sendOtp() will call startOtpTimer() internally
   }
 
@@ -132,14 +122,12 @@ class LoginController extends GetxController {
     });
   }
 
-        void checkOtpValidity() {
+  void checkOtpValidity() {
     if (isPhoneValid) {
       final String otp = passwordTextEditingController.text;
       final RegExp regExp = RegExp(r'^\d{6}$');
- 
       isOtpValid = regExp.hasMatch(otp);
       showLoginButton = isOtpValid;
- 
       if (otp.length == 6 &&
           !hasUnfocusedAfterOtp &&
           passwordFocusNode.hasFocus) {
@@ -149,7 +137,6 @@ class LoginController extends GetxController {
       } else if (otp.length < 6 && hasUnfocusedAfterOtp) {
         hasUnfocusedAfterOtp = false;
       }
- 
       update([otpValidationKey, buttonVisibilityKey]);
     }
   }
@@ -181,28 +168,26 @@ class LoginController extends GetxController {
   }
 
   // Send OTP API Call - Modified to start timer
-Future<void> sendOtp() async {
-  showLoadingDialog();
-  try {
-    Map<String, dynamic> data = {"phone": phoneNumberEditingController.text};
-    await _loginRepo.sendOtp(data: data);
-    
-    passwordTextEditingController.clear();
-    isPhoneValid = true;
-    update([phoneValidationKey]);
-    isOtpValid = false;
-    showLoginButton = false;
-    update([otpValidationKey, buttonVisibilityKey]);
-    
-    startOtpTimer();
-    ToastServices.success("Success", "OTP sent successfully.");
-  } catch (e) {
-    String errorMessage = e.toString().replaceFirst('Exception: ', '');
-    ToastServices.error("Error", errorMessage);
-  } finally {
-    hideLoadingDialog();
-  }
-}  // Verify OTP API Call
+  Future<void> sendOtp() async {
+    showLoadingDialog();
+    try {
+      Map<String, dynamic> data = {"phone": phoneNumberEditingController.text};
+      await _loginRepo.sendOtp(data: data);
+      passwordTextEditingController.clear();
+      isPhoneValid = true;
+      update([phoneValidationKey]);
+      isOtpValid = false;
+      showLoginButton = false;
+      update([otpValidationKey, buttonVisibilityKey]);
+      startOtpTimer();
+      ToastServices.success("Success", "OTP sent successfully.");
+    } catch (e) {
+      String errorMessage = e.toString().replaceFirst('Exception: ', '');
+      ToastServices.error("Error", errorMessage);
+    } finally {
+      hideLoadingDialog();
+    }
+  } 
   Future<void> verifyOtp() async {
     String? deviceId = await DeviceHelper().getDeviceId();
     showLoadingDialog();
@@ -210,7 +195,7 @@ Future<void> sendOtp() async {
       Map<String, dynamic> data = {
         "phone": phoneNumberEditingController.text,
         "otp": passwordTextEditingController.text,
-        "device_id":deviceId ?? ""
+        "device_id": deviceId ?? ""
       };
       await _loginRepo.verifyOtp(data: data);
       ToastServices.success("Success", "Login successful.");
@@ -220,6 +205,9 @@ Future<void> sendOtp() async {
       ToastServices.error("Error", "Invalid OTP. Please try again.");
     } finally {
       hideLoadingDialog();
+      phoneNumberEditingController.clear();
+      passwordTextEditingController.clear();
+      deviceId = null;
     }
   }
 
@@ -290,6 +278,9 @@ Future<void> sendOtp() async {
           "Error", "Invalid email or password. Please try again.");
     } finally {
       hideLoadingDialog();
+      emailController.clear();
+      passTextEditingController.clear();
+      deviceId = null;
     }
   }
 
