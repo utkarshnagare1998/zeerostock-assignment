@@ -14,6 +14,8 @@ class CustomToastWidget extends StatelessWidget {
   final Color textColor;
   final String? trailingIcon;
   final Color bubbleColor;
+  final Widget? customContent;
+
 
   const CustomToastWidget({
     super.key,
@@ -24,6 +26,7 @@ class CustomToastWidget extends StatelessWidget {
     required this.textColor,
     this.trailingIcon,
     required this.bubbleColor,
+    this.customContent,
   });
 
   @override
@@ -56,27 +59,31 @@ class CustomToastWidget extends StatelessWidget {
                   ),
                 const SizedBox(width: 12),
                 Expanded(
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        title,
-                        style: AppTextStyle.largeHeader.copyWith(
-                            color: textColor,
-                            fontSize: 18,
-                            fontWeight: FontWeight.w600),
-                      ),
-                      Text(
-                        message,
-                        style: AppTextStyle.mediumHeader.copyWith(
-                            color: textColor,
-                            fontSize: 14,
-                            fontWeight: FontWeight.w400),
-                      ),
-                    ],
+                    child: customContent ??
+                        Column(
+                          mainAxisSize: MainAxisSize.min,
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              title,
+                              style: AppTextStyle.largeHeader.copyWith(
+                                color: textColor,
+                                fontSize: 18,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                            Text(
+                              message,
+                              style: AppTextStyle.mediumHeader.copyWith(
+                                color: textColor,
+                                fontSize: 14,
+                                fontWeight: FontWeight.w400,
+                              ),
+                            ),
+                          ],
+                        ),
                   ),
-                ),
+
               ],
             ),
           ),
