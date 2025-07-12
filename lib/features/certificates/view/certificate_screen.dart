@@ -29,20 +29,23 @@ class CertificateScreen extends StatelessWidget with BackNavigationHandler {
     final GlobalKey<ScaffoldState> scaffoldKey = GlobalKey<ScaffoldState>();
     final CertificatesController controller =
         Get.find<CertificatesController>();
-    final BottomNavBarController bottomNavController = Get.find<BottomNavBarController>();
+    final BottomNavBarController bottomNavController =
+        Get.find<BottomNavBarController>();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       controller.getAllCertificates();
     });
     return PopScope(
       canPop: false, // Prevent default pop behavior
       onPopInvoked: (bool didPop) async {
-        LoggerService.log("=== CERTIFICATE SCREEN: PopScope onPopInvoked triggered, didPop: $didPop ===");
+        LoggerService.log(
+            "=== CERTIFICATE SCREEN: PopScope onPopInvoked triggered, didPop: $didPop ===");
         if (didPop) {
           return; // Already popped, don't do anything
         }
         // Handle the back navigation
         bool shouldExit = await handleBackPress(context);
-        LoggerService.log("=== CERTIFICATE SCREEN: handleBackPress returned: $shouldExit ===");
+        LoggerService.log(
+            "=== CERTIFICATE SCREEN: handleBackPress returned: $shouldExit ===");
         if (shouldExit && context.mounted) {
           // If we should exit, pop the current route
           Navigator.of(context).pop();
@@ -82,8 +85,8 @@ class CertificateScreen extends StatelessWidget with BackNavigationHandler {
                                     ),
                                   );
                                 }
-                                final certificates = controller
-                                    .certificateResponse?.requests;
+                                final certificates =
+                                    controller.certificateResponse?.requests;
                                 if (certificates == null ||
                                     certificates.isEmpty) {
                                   return ListView(
@@ -91,9 +94,12 @@ class CertificateScreen extends StatelessWidget with BackNavigationHandler {
                                         const AlwaysScrollableScrollPhysics(),
                                     children: const [
                                       Center(
+                                        child: SingleChildScrollView(
                                           child: DataNotFoundButtonWidget(
                                               title: "No certificates found",
-                                              buttonActive: false)),
+                                              buttonActive: false),
+                                        ),
+                                      ),
                                     ],
                                   );
                                 }
@@ -125,7 +131,8 @@ class CertificateScreen extends StatelessWidget with BackNavigationHandler {
                                                       .spaceBetween,
                                               children: [
                                                 Text(
-                                                  certificate.certificate?.certificateName
+                                                  certificate.certificate
+                                                          ?.certificateName
                                                           .toString() ??
                                                       'Certificate Request',
                                                   style: AppTextStyle
@@ -197,9 +204,8 @@ class CertificateScreen extends StatelessWidget with BackNavigationHandler {
                                               ],
                                             ),
                                             // Show approved by info if available
-                                            if (certificate.actionTakenBy !=null &&
-                                                certificate.actionTakenBy
-                                                        !=
+                                            if (certificate.actionTakenBy != null &&
+                                                certificate.actionTakenBy !=
                                                     null &&
                                                 certificate.actionTakenBy
                                                     .toString()
@@ -223,7 +229,6 @@ class CertificateScreen extends StatelessWidget with BackNavigationHandler {
                                                       child: Text(
                                                         certificate
                                                             .actionTakenBy!
-                                                           
                                                             .toString(),
                                                         style: AppTextStyle
                                                             .smallNormalText
@@ -255,8 +260,7 @@ class CertificateScreen extends StatelessWidget with BackNavigationHandler {
                                                     onPressed: () => {
                                                       controller
                                                           .downloadCertificate(
-                                                              certificate
-                                                                      .id ??
+                                                              certificate.id ??
                                                                   '')
                                                     },
                                                     icon: const Icon(
