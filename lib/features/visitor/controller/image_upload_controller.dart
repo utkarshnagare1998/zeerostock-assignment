@@ -144,6 +144,8 @@ class ImageUploadController extends GetxController {
           
           log("Image uploaded successfully: $uploadedImageUrl");
           ToastServices.success("Success", "Image uploaded successfully");
+          update(['profileImage']);
+          update();
         } else {
           _handleError("Invalid response format");
         }
@@ -183,6 +185,7 @@ class ImageUploadController extends GetxController {
   // Helper method to handle error
   void _handleError(String errorMessage) {
     isLoading = false;
+    imageFile = null; 
     update(['profileImage']);
     _showToast("Error", errorMessage);
   }
@@ -197,4 +200,5 @@ class ImageUploadController extends GetxController {
 
   // Get the current image URL or empty string
   String get currentImageUrl => uploadedImageUrl;
+  File? get currentImageFile => imageFile;
 }

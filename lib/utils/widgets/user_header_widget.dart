@@ -229,38 +229,6 @@ class UserHeaderWidget extends StatelessWidget {
     return _buildSafeProfileImage();
   }
 
-  Widget _buildSafeProfileImage() {
-    ImageUploadController? controller;
-
-    try {
-      controller = Get.find<ImageUploadController>();
-    } catch (e) {
-      LoggerService.log("ImageUploadController not found: $e");
-      try {
-        controller = Get.put(ImageUploadController());
-      } catch (e2) {
-        LoggerService.log("Failed to create ImageUploadController: $e2");
-        return _buildDefaultProfileLogo();
-      }
-    }
-
-    if (controller != null) {
-      return GetBuilder<ImageUploadController>(
-        init: controller,
-        id: "profileImage",
-        builder: (ctrl) {
-          try {
-            return _buildProfileImageContent(ctrl.uploadedImageUrl);
-          } catch (e) {
-            LoggerService.log("Error building profile image content: $e");
-            return _buildDefaultProfileLogo();
-          }
-        },
-      );
-    } else {
-      return _buildDefaultProfileLogo();
-    }
-  }
 
   Widget _buildProfileImageContent(String? profileImageUrl) {
     return InkWell(
@@ -304,8 +272,29 @@ class UserHeaderWidget extends StatelessWidget {
     );
   }
 
-  Widget _buildImageWidget(String? profileImageUrl) {
+Widget _buildImageWidget(String? profileImageUrl) {
     try {
+      // Get the controller to check for file image
+      ImageUploadController? controller;
+      try {
+        controller = Get.find<ImageUploadController>();
+      } catch (e) {
+        LoggerService.log("Controller not found in _buildImageWidget: $e");
+      }
+
+      // Priority 1: Show file image if available (for instant preview)
+      if (controller?.currentImageFile != null) {
+        return Image.file(
+          controller!.currentImageFile!,
+          fit: BoxFit.cover,
+          errorBuilder: (context, error, stackTrace) {
+            LoggerService.log("File image error: $error");
+            return _buildDefaultProfileContent();
+          },
+        );
+      }
+
+      // Priority 2: Show network image if available
       if (profileImageUrl != null && profileImageUrl.isNotEmpty) {
         if (profileImageUrl.startsWith('http')) {
           return Image.network(
@@ -345,7 +334,65 @@ class UserHeaderWidget extends StatelessWidget {
       LoggerService.log("Error building image widget: $e");
     }
 
+    // Priority 3: Show default profile content
     return _buildDefaultProfileContent();
+  }
+
+  Widget _buildSafeProfileImage() {
+    ImageUploadController? controller;
+
+    try {
+      controller = Get.find<ImageUploadController>();
+    } catch (e) {
+      LoggerService.log("ImageUploadController not found: $e");
+      try {
+        controller = Get.put(ImageUploadController());
+      } catch (e2) {
+        LoggerService.log("Failed to create ImageUploadController: $e2");
+        return _buildDefaultProfileLogo();
+      }
+    }
+
+    if (controller != null) {
+      return GetBuilder<ImageUploadController>(
+        init: controller,
+        id: "profileImage",
+        builder: (ctrl) {
+          try {
+            // Show loading indicator if uploading
+            if (ctrl.isLoading) {
+              return Container(
+                height: 40,
+                width: 40,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: Colors.grey.withOpacity(0.3),
+                  border: Border.all(
+                    color: Colors.white,
+                    width: 2.5,
+                  ),
+                ),
+                child: const Center(
+                  child: CircularProgressIndicator(
+                    strokeWidth: 2,
+                    valueColor: AlwaysStoppedAnimation<Color>(
+                      AppColors.parentBgColor,
+                    ),
+                  ),
+                ),
+              );
+            }
+            
+            return _buildProfileImageContent(ctrl.uploadedImageUrl);
+          } catch (e) {
+            LoggerService.log("Error building profile image content: $e");
+            return _buildDefaultProfileLogo();
+          }
+        },
+      );
+    } else {
+      return _buildDefaultProfileLogo();
+    }
   }
 
   Widget _buildDefaultProfileLogo() {

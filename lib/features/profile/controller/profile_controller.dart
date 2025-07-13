@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:office_book_app/utils/widgets/loader/show_loading_dialog.dart';
 
 import '../../../utils/constants/app_colors.dart';
 import '../../../utils/constants/local_storage_key_strings.dart';
@@ -144,6 +145,7 @@ class ProfileController extends GetxController {
       String uuid, String? profileImage, bool isFromSaveButton) async {
     try {
       // Set appropriate loading state based on operation type
+      showLoadingDialog();
       if (isFromSaveButton) {
         isSaveButtonLoading = true;
         update([editProfileWidgetKey]);
@@ -195,6 +197,7 @@ class ProfileController extends GetxController {
     } catch (e) {
       ToastServices.error("Error", "Failed to update profile. Please try again.");
     } finally {
+      hideLoadingDialog();
       // Reset appropriate loading state
       if (isFromSaveButton) {
         isSaveButtonLoading = false;

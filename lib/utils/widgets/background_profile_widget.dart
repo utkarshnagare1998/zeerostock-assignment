@@ -166,7 +166,7 @@ class BackgroundProfileWidget extends StatelessWidget {
   Widget _buildLoadingIndicator() {
     return const Center(
       child: CircularProgressIndicator(
-        color: AppColors.parentBgColor,
+        color: AppColors.transparent,
         strokeWidth: 3,
       ),
     );
