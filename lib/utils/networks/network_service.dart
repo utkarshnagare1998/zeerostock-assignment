@@ -93,6 +93,7 @@ class NetworkService {
     try {
       // Create a separate Dio instance for file uploads
       final uploadDio = Dio(BaseOptions(
+        baseUrl: 'https://${baseUrl ?? _baseUrl}',
         connectTimeout: const Duration(seconds: 60),
         receiveTimeout: const Duration(seconds: 60),
         sendTimeout: const Duration(seconds: 60),
@@ -102,7 +103,26 @@ class NetworkService {
       if (!unauthorizedFallback) {
         uploadDio.interceptors.add(appInterceptor);
       }
-      uploadDio.interceptors.add(Logging(uploadDio));
+      
+      // Create a custom logging interceptor that handles FormData
+      uploadDio.interceptors.add(
+        InterceptorsWrapper(
+          onRequest: (options, handler) {
+            // Don't log FormData content as it contains binary data
+            if (options.data is FormData) {
+            } else {
+            }
+            
+            handler.next(options);
+          },
+          onResponse: (response, handler) {
+            handler.next(response);
+          },
+          onError: (error, handler) {
+            handler.next(error);
+          },
+        ),
+      );
       
       final file = File(filePath);
       if (!file.existsSync()) {
@@ -127,23 +147,22 @@ class NetworkService {
         ),
       });
       
+      // Add extra body fields if provided
       if (extraBody != null) {
         formData.fields.addAll(
           extraBody.entries.map((entry) => MapEntry(entry.key, entry.value.toString())),
         );
       }
 
-      // Build the full URL as string
-      final fullUrl = 'https://${baseUrl ?? _baseUrl}$url';
-
       Response response = await uploadDio.post(
-        fullUrl,
+        url, // Use relative URL since baseUrl is set
         data: formData,
         options: Options(
           headers: {
             'Authorization': 'Bearer $accessToken',
             'Accept': '*/*',
             'Accept-Language': 'en-US,en;q=0.9',
+            // Don't set content-type manually - let Dio handle it
           },
           validateStatus: (status) => status != null && status < 500,
         ),
@@ -172,7 +191,6 @@ class NetworkService {
       rethrow;
     }
   }
-
   Future<dynamic> putRequest(
     String url, {
     Map<String, dynamic>? body,
