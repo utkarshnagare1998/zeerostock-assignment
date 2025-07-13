@@ -585,7 +585,7 @@ class CustomDrawer extends StatelessWidget {
                         // Gatepass Request
                         if (_hasModule(logic, 'Hostel'))
                           EnhancedDrawerItem(
-                            permissionCode: 'GRA',
+                            permissionCode: 'HGA',
                             requiredActions: const ['read'],
                             title: "Gatepass Request",
                             icon: Icons.door_front_door_outlined,

@@ -110,11 +110,11 @@ class GatePassRequestScreen extends StatelessWidget {
                                   
                                   // Check permissions for gatepass approval actions
                                   // Using GRA (Gatepass Request Approvals) permission code
-                                  final bool canApprove = bottomNavController.hasPermissionAction('GRA', 'create') ||
-                                                         bottomNavController.hasPermissionAction('GRA', 'read');
+                                  final bool canApprove = bottomNavController.hasPermissionAction('HGA', 'create') ||
+                                                         bottomNavController.hasPermissionAction('HGA', 'read');
                                   
-                                  final bool canReject = bottomNavController.hasPermissionAction('GRA', 'create') ||
-                                                        bottomNavController.hasPermissionAction('GRA', 'read');
+                                  final bool canReject = bottomNavController.hasPermissionAction('HGA', 'create') ||
+                                                        bottomNavController.hasPermissionAction('HGA', 'read');
 
                                   return GatepassRequestContainerWidget(
                                     firstname: request.gatepassUser?.firstName ?? "Unknown User",

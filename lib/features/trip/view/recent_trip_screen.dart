@@ -656,8 +656,12 @@ class _RecentTripScreenStateState extends State<RecentTripScreenState>
       "route_id": selectedRouteData!.route!.id!,
       "driver_id": selectedRouteData!.driverId!,
       "vehicle_id": selectedRouteData!.vehicleId!,
-      "caretaker_id": selectedRouteData!.caretakerId!,
     };
+      // caretaker_id जर null नसेल तरच add कर
+    if (selectedRouteData!.caretakerId != null) {
+      data["caretaker_id"] = selectedRouteData!.caretakerId;
+    }
+
     tripController.startTrip(data: data);
   }
 
