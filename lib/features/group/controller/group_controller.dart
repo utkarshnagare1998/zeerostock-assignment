@@ -88,8 +88,6 @@ class GroupController extends GetxController {
          }
 
       ToastServices.error("Error", errorMessage);
-      LocalStorageKeyStrings.appNavKey.currentContext?.go(AppRoutes.splash);
-
       return false;
     }
   }

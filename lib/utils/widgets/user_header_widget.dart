@@ -317,7 +317,7 @@ class UserHeaderWidget extends StatelessWidget {
             },
             loadingBuilder: (context, child, loadingProgress) {
               if (loadingProgress == null) return child;
-              return Center(
+              return const Center(
                 child: CircularProgressIndicator(
                   strokeWidth: 2,
                   valueColor: AlwaysStoppedAnimation<Color>(
@@ -447,33 +447,33 @@ class UserHeaderWidget extends StatelessWidget {
     return "Welcome User";
   }
 
-  String _getdesignationName() {
-    try {
-      final storage = GetStorage();
-      final designationName =
-          storage.read(LocalStorageKeyStrings.designationName.toString());
-      if (designationName != null && designationName.toString().isNotEmpty) {
-        return designationName.toString();
-      }
-    } catch (e) {
-      LoggerService.log("Error reading designationName name: $e");
-    }
-    return "User";
-  }
+  // String _getdesignationName() {
+  //   try {
+  //     final storage = GetStorage();
+  //     final designationName =
+  //         storage.read(LocalStorageKeyStrings.designationName.toString());
+  //     if (designationName != null && designationName.toString().isNotEmpty) {
+  //       return designationName.toString();
+  //     }
+  //   } catch (e) {
+  //     LoggerService.log("Error reading designationName name: $e");
+  //   }
+  //   return "User";
+  // }
 
-  String _getSafeClientName() {
-    try {
-      final storage = GetStorage();
-      final clientName =
-          storage.read(LocalStorageKeyStrings.clientName.toString());
-      if (clientName != null && clientName.toString().isNotEmpty) {
-        return clientName.toString();
-      }
-    } catch (e) {
-      LoggerService.log("Error reading client name: $e");
-    }
-    return "Office Book App";
-  }
+  // String _getSafeClientName() {
+  //   try {
+  //     final storage = GetStorage();
+  //     final clientName =
+  //         storage.read(LocalStorageKeyStrings.clientName.toString());
+  //     if (clientName != null && clientName.toString().isNotEmpty) {
+  //       return clientName.toString();
+  //     }
+  //   } catch (e) {
+  //     LoggerService.log("Error reading client name: $e");
+  //   }
+  //   return "Office Book App";
+  // }
 
   String _getUserInitials() {
     try {

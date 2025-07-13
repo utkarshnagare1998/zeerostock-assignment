@@ -20,7 +20,7 @@ class LoginRepo {
   // Send OTP API
 Future<void> sendOtp({required Map<String, dynamic> data}) async {
   try {
-    final response = await _service.postRequest(EndPoint.sendOtpUrl, body: data);
+    final response = await _service.postRequest(EndPoint.sendOtpUrl, body: data,);
     log("Send OTP Response: $response");
   } on DioException catch (dioError) {
     String errorMessage = "Failed to send OTP.";
@@ -49,7 +49,7 @@ Future<void> sendOtp({required Map<String, dynamic> data}) async {
   Future<void> verifyOtp({required Map<String, dynamic> data}) async {
     try {
       final response =
-          await _service.postRequest(EndPoint.verifyOtpUrl, body: data);
+          await _service.postRequest(EndPoint.verifyOtpUrl, body: data, unauthorizedFallback: true,);
       log("Verify OTP Response: $response");
       if (response != null && response.containsKey('user')) {
         GetStorage().write(
@@ -75,7 +75,7 @@ Future<void> sendOtp({required Map<String, dynamic> data}) async {
   Future<bool> verifyEmailPassword({required Map<String, dynamic> data}) async {
     try {
       final response =
-          await _service.postRequest(EndPoint.loginUrl, body: data);
+          await _service.postRequest(EndPoint.loginUrl, body: data,unauthorizedFallback: true);
       if (response != null && response.containsKey('user')) {
         GetStorage().write(
             LocalStorageKeyStrings.loggedInUserId, response['user']['id']);

@@ -9,30 +9,28 @@ import 'api_logger.dart';
 import 'end_point.dart';
 import 'package:get/get.dart' as get_x;
 
-
 enum RefreshTokenStatus { active, expired, fail, pending }
 
 enum ErrorCheckResults { end, retry, next, renewSession }
 
 class AppInterceptor extends Interceptor {
   AppInterceptor(
-    this._baseUrl,
-  );
+    this._baseUrl, {
+    this.skipUnauthorizedHandler = false,
+  });
 
   final String _baseUrl;
-
-  /*final Dio _retryDio = Dio();
-  Dio? _dioWithCookies;
-  bool _isRefreshAccessTokenPending = false; */
+  final bool skipUnauthorizedHandler;
 
   @override
   Future<void> onRequest(
     RequestOptions options,
     RequestInterceptorHandler handler,
   ) async {
-    // options.headers[HttpHeaders.authorizationHeader] = authorization;
+    // You can add the skipUnauthorizedHandler flag to request options
+    // so it can be accessed in other interceptor methods
+    options.extra['skipUnauthorizedHandler'] = skipUnauthorizedHandler;
     handler.next(options);
-    // log()
   }
 
   @override
@@ -40,24 +38,33 @@ class AppInterceptor extends Interceptor {
     Response response,
     ResponseInterceptorHandler handler,
   ) async {
-    // _updateLocalRefreshToken(response: response);
     return handler.next(response);
   }
 
   @override
   void onError(DioException err, ErrorInterceptorHandler handler) async {
     Response? response = err.response;
+    
+    // Check if we should skip unauthorized handling
+    final skipHandler = err.requestOptions.extra['skipUnauthorizedHandler'] as bool? ?? false;
+    
     if (err.response?.statusCode == 401) {
+      // If skipUnauthorizedHandler is true, don't perform logout
+      if (skipHandler) {
+        handler.next(err);
+        return;
+      }
+
       String? newAccessToken;
 
       // Fetch login response from storage
-     // Map<String, dynamic> loginResp = GetStorage().read(LocalStorageKeyStrings.loginResp)??{};
+      // Map<String, dynamic> loginResp = GetStorage().read(LocalStorageKeyStrings.loginResp)??{};
       // if (loginResp.isEmpty) {
       //   logout();
       //   return;
       // }
 
-//      final loginResponse = LoginResponse.fromJson(loginResp);
+      // final loginResponse = LoginResponse.fromJson(loginResp);
       // final loginTime = DateTime.parse(loginResponse.response?.loginTime ?? '${DateTime.now()}');
       // final refreshExpiresIn = loginResponse.response?.refreshExpiresIn ?? 0;
 
@@ -67,7 +74,7 @@ class AppInterceptor extends Interceptor {
       //   return;
       // }
 
-      //newAccessToken = await onRequireRefreshAccessToken(response, loginResponse.response?.refreshToken ?? '');
+      // newAccessToken = await onRequireRefreshAccessToken(response, loginResponse.response?.refreshToken ?? '');
 
       try {
         // Prepare refreshed request
@@ -94,12 +101,11 @@ class AppInterceptor extends Interceptor {
         return handler.resolve(response);
       } on DioException catch (e) {
         if (e.response?.statusCode == 401) {
-        //  logout();
+          logout();
         }
       }
     }
 
-    // if(err.type)
     handler.next(err);
   }
 
@@ -121,8 +127,9 @@ class AppInterceptor extends Interceptor {
 }
 
 logout() async {
+  log("logout unauthorize");
   await GetStorage().erase();
-  get_x.Get.delete<BottomNavBarController>(force: true);
+  get_x.Get.delete<BottomNavBarController>(force: true);  
   LocalStorageKeyStrings.appNavKey.currentContext!.go('/');
 }
 

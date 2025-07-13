@@ -43,7 +43,7 @@ class AssignmentCard extends StatelessWidget {
   final Map<String, String>? statusLabels;
 
   const AssignmentCard({
-    Key? key,
+    super.key,
     // Core data
     this.title,
     this.assignmentType,
@@ -75,7 +75,7 @@ class AssignmentCard extends StatelessWidget {
     this.dueDateLabel = 'Due Date',
     this.statusColors,
     this.statusLabels,
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -85,7 +85,7 @@ class AssignmentCard extends StatelessWidget {
         margin: cardMargin,
         padding: cardPadding,
         decoration: BoxDecoration(
-          color: cardBackgroundColor ?? AppColors.cardBackgroundColor ?? const Color(0xFF2C3E50),
+          color: cardBackgroundColor ?? AppColors.cardBackgroundColor,
           borderRadius: BorderRadius.circular(borderRadius!),
           boxShadow: [
             BoxShadow(
