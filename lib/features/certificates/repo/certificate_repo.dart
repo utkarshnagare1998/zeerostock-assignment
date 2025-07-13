@@ -21,7 +21,7 @@ class CertificateRepo {
     try {
       GetApproveCertificateResponse? getApproveCertificateResponse;
       final response = await _service.getRequest(
-        "${EndPoint.createrequestCertificateUrl}/$clientId",
+        "${EndPoint.createrequestCertificateUrl}$clientId/myown",
       );
       getApproveCertificateResponse =
           GetApproveCertificateResponse.fromJson(response);
