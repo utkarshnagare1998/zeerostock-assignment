@@ -48,13 +48,14 @@ class NetworkService {
     String url, {
     String? baseUrl,
     Map<String, dynamic>? queryParameters,
+    bool unauthorizedFallback = false,
   }) async {
-    _dio.interceptors.addAll(
-      {Logging(_dio), appInterceptor},
-    );
+    // Create a new Dio instance with or without the interceptor based on unauthorizedFallback
+    final dioInstance = _createDioInstance(unauthorizedFallback);
+    
     Uri endpoint = Uri.https(baseUrl ?? _baseUrl, url, queryParameters);
     Uri.decodeQueryComponent(endpoint.toString());
-    Response response = await _dio.getUri(endpoint);
+    Response response = await dioInstance.getUri(endpoint);
     return response.data;
   }
 
@@ -62,16 +63,17 @@ class NetworkService {
     String url, {
     Map<String, dynamic>? body,
     String? baseUrl,
+    bool unauthorizedFallback = false,
   }) async {
-    _dio.interceptors.addAll(
-      {Logging(_dio), appInterceptor},
-    );
+    // Create a new Dio instance with or without the interceptor based on unauthorizedFallback
+    final dioInstance = _createDioInstance(unauthorizedFallback);
+    
     Uri endpoint = Uri.https(
       baseUrl ?? _baseUrl,
       url,
     );
 
-    Response response = await _dio.postUri(endpoint, data: body ?? {});
+    Response response = await dioInstance.postUri(endpoint, data: body ?? {});
 
     if (response.data?.isNotEmpty ?? false) {
       return response.data;
@@ -86,14 +88,21 @@ class NetworkService {
     required String filePath,
     Function(double progress)? onProgress,
     Map<String, dynamic>? extraBody,
+    bool unauthorizedFallback = false,
   }) async {
     try {
-      // Create a separate Dio instance for file uploads to avoid interceptor conflicts
+      // Create a separate Dio instance for file uploads
       final uploadDio = Dio(BaseOptions(
         connectTimeout: const Duration(seconds: 60),
         receiveTimeout: const Duration(seconds: 60),
         sendTimeout: const Duration(seconds: 60),
       ));
+      
+      // Add interceptors based on unauthorizedFallback
+      if (!unauthorizedFallback) {
+        uploadDio.interceptors.add(appInterceptor);
+      }
+      uploadDio.interceptors.add(Logging(uploadDio));
       
       final file = File(filePath);
       if (!file.existsSync()) {
@@ -147,7 +156,6 @@ class NetworkService {
           : null,
       );
 
-
       if (response.data?.isNotEmpty ?? false) {
         return response.data;
       }
@@ -155,31 +163,54 @@ class NetworkService {
       return null;
     } catch (e) {
       if (e is DioException) {
+        // Handle error based on unauthorizedFallback
+        if (e.response?.statusCode == 401 && unauthorizedFallback) {
+          // Don't logout, just rethrow the exception
+          rethrow;
+        }
       }
       rethrow;
     }
   }
 
-
   Future<dynamic> putRequest(
     String url, {
     Map<String, dynamic>? body,
+    bool unauthorizedFallback = false,
   }) async {
-    _dio.interceptors.addAll(
-      {Logging(_dio), appInterceptor},
-    );
+    // Create a new Dio instance with or without the interceptor based on unauthorizedFallback
+    final dioInstance = _createDioInstance(unauthorizedFallback);
+    
     Uri endpoint = Uri.https(_baseUrl, url);
-    Response response = await _dio.putUri(endpoint, data: body ?? {});
+    Response response = await dioInstance.putUri(endpoint, data: body ?? {});
 
     return response.data;
   }
 
-  Future<dynamic> deleteRequest(String url) async {
-    _dio.interceptors.addAll(
-      {Logging(_dio), appInterceptor},
-    );
+  Future<dynamic> deleteRequest(
+    String url, {
+    bool unauthorizedFallback = false,
+  }) async {
+    // Create a new Dio instance with or without the interceptor based on unauthorizedFallback
+    final dioInstance = _createDioInstance(unauthorizedFallback);
+    
     Uri endpoint = Uri.https(_baseUrl, url);
-    Response response = await _dio.deleteUri(endpoint);
+    Response response = await dioInstance.deleteUri(endpoint);
     return response.data;
+  }
+
+  // Helper method to create Dio instance with appropriate interceptors
+  Dio _createDioInstance(bool unauthorizedFallback) {
+    final dioInstance = Dio(_getOptions());
+    
+    // Always add logging interceptor
+    dioInstance.interceptors.add(Logging(dioInstance));
+    
+    // Add app interceptor only if unauthorizedFallback is false
+    if (!unauthorizedFallback) {
+      dioInstance.interceptors.add(appInterceptor);
+    }
+    
+    return dioInstance;
   }
 }

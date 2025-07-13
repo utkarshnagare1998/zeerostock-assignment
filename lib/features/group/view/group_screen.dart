@@ -204,10 +204,8 @@ class GroupScreen extends StatelessWidget {
                                       isNetworkImage: true,
                                       onTap: () async {
                                         final String? clientId = group.id;
-                                        final bool isDeviceCheckSuccess =
                                             await controller.getCheckDeviceData(
                                                 clientId: clientId);
-                                        if (!isDeviceCheckSuccess) return;
 
                                         final userId = GetStorage()
                                             .read(LocalStorageKeyStrings
@@ -218,11 +216,7 @@ class GroupScreen extends StatelessWidget {
                                                 clientId: clientId);
                                         await profileRepo.getAdmissionUserData(
                                             clientId: clientId, userId: userId);
-                                        String? token = "";
-                                        await controller.saveFirebaseToken(
-                                            token.toString());
-                                        // LocalStorageKeyStrings.appNavKey.currentContext
-                                        //  ?.go(AppRoutes.dashboardScreen);
+                                        String? token = await notificationService.getDeviceToken();
                                         if (response != null) {
                                           await bottomNavBarController
                                               .fetchBottomNavData();
@@ -232,6 +226,8 @@ class GroupScreen extends StatelessWidget {
                                           GetStorage().write(
                                               LocalStorageKeyStrings.clientName,
                                               orgnDetails.orgnName);
+                                         await controller.saveFirebaseToken(
+                                            token.toString());
                                           GetStorage().write(
                                               LocalStorageKeyStrings.isLogin,
                                               true);
