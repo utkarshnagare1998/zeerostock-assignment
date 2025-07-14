@@ -1,10 +1,11 @@
+
 import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:office_book_app/utils/widgets/loader/show_loading_dialog.dart';
-
+ 
 import '../../../utils/constants/app_colors.dart';
 import '../../../utils/constants/local_storage_key_strings.dart';
 import '../../../utils/navigation/app_routes.dart';
@@ -15,24 +16,24 @@ import '../../visitor/controller/image_upload_controller.dart';
 import '../model/profile_user_model.dart';
 import '../repo/profile_repo.dart';
 import 'package:go_router/go_router.dart';
-
+ 
 class ProfileController extends GetxController {
   static const String profileUserDataWidgetKey = 'profileUserDataWidgetKey';
   static const String editProfileWidgetKey = 'editProfileWidgetKey';
   static const String checkApplyScreen = 'checkApplyScreen';
   static const String imageUploadWidgetKey = 'profileImage';
   static const String userEmergencyKey = "userEmergencyKey";
-
+ 
   final ProfileRepo _profileRepo = ProfileRepo();
   ProfileUserModel? _profileUserResponseData;
   bool isLoading = false;
   bool isEditing = false;
   bool isEmergencyContact = false;
-  
+ 
   // Separate loading states for different operations
   bool isSaveButtonLoading = false;  // Only for Save Changes button
   bool isImageUploading = false;     // Only for image upload operations
-
+ 
   final TextEditingController firstNameController = TextEditingController();
   final TextEditingController lastNameController = TextEditingController();
   final TextEditingController phoneController = TextEditingController();
@@ -42,13 +43,13 @@ class ProfileController extends GetxController {
   final TextEditingController roleController = TextEditingController();
   final TextEditingController managerController = TextEditingController();
   final TextEditingController addressController = TextEditingController();
-
+ 
   ProfileUserModel? get profileUserDataResponse => _profileUserResponseData;
   final formKey = GlobalKey<FormState>();
   var autoValidateMode = AutovalidateMode.disabled;
-
+ 
   bool isSaveButtonEnable = false;
-  
+ 
   @override
   void onInit() {
     super.onInit();
@@ -59,7 +60,7 @@ class ProfileController extends GetxController {
     // addressController.addListener(validProfile);
     validProfile();
   }
-
+ 
   @override
   void onClose() {
     firstNameController.dispose();
@@ -73,12 +74,12 @@ class ProfileController extends GetxController {
     addressController.dispose();
     super.onClose();
   }
-
+ 
   void emergencyContact() {
     isEmergencyContact = !isEmergencyContact;
     update([userEmergencyKey]);
   }
-
+ 
   void validProfile() {
     bool isValid = firstNameController.text.trim().isNotEmpty &&
         lastNameController.text.trim().isNotEmpty;
@@ -88,7 +89,7 @@ class ProfileController extends GetxController {
     isSaveButtonEnable = isValid;
     update([editProfileWidgetKey]);
   }
-
+ 
   Future<void> getAllProfileUserData() async {
     try {
       isEmergencyContact = false;
@@ -109,16 +110,16 @@ class ProfileController extends GetxController {
           "Error", "Something went wrong. Please try again later.");
     }
   }
-
+ 
   var profileImage = Rx<File?>(null);
   final ImagePicker _picker = ImagePicker();
-
+ 
   void navigateToEditProfile(String uuid) {
     _initializeEditControllers();
     LocalStorageKeyStrings.appNavKey.currentContext
         ?.push("${AppRoutes.editProfileScreen}/$uuid");
   }
-
+ 
   void _initializeEditControllers() {
     if (_profileUserResponseData != null) {
       firstNameController.text = _profileUserResponseData?.user!.firstName ?? '';
@@ -140,7 +141,7 @@ class ProfileController extends GetxController {
     }
     update([editProfileWidgetKey]);
   }
-
+ 
   Future<void> updateProfileData(
       String uuid, String? profileImage, bool isFromSaveButton) async {
     try {
@@ -154,7 +155,7 @@ class ProfileController extends GetxController {
         // Only update the image widget, not the entire edit profile screen
         update([imageUploadWidgetKey]);
       }
-
+ 
       if (profileImage != null && !isFromSaveButton) {
         // Image-only update
         String clientId=GetStorage().read(LocalStorageKeyStrings.clientId).toString();
@@ -169,9 +170,9 @@ class ProfileController extends GetxController {
         final ImageUploadController imageUploadController =
             Get.find<ImageUploadController>();
                     String clientId=GetStorage().read(LocalStorageKeyStrings.clientId).toString();
-
+ 
         final Map<String, dynamic> updateData = {
-          "profile_image": imageUploadController.uploadedImageUrl,
+          // "profile_image": imageUploadController.uploadedImageUrl,
           "id": uuid,
           "client_id": GetStorage().read(LocalStorageKeyStrings.clientId).toString(),
           "first_name": firstNameController.text,
@@ -183,17 +184,17 @@ class ProfileController extends GetxController {
         await _profileRepo.updateProfileUserData(updateData, uuid,clientId);
         addressController.clear();
       }
-
+ 
       await getAllProfileUserData();
-      
+     
       if (isFromSaveButton) {
         LocalStorageKeyStrings.appNavKey.currentContext?.pop();
       }
-      
+     
       isEditing = false;
       update([editProfileWidgetKey, profileUserDataWidgetKey]);
       ToastServices.success("Success", "Profile updated successfully!");
-      
+     
     } catch (e) {
       ToastServices.error("Error", "Failed to update profile. Please try again.");
     } finally {
@@ -208,18 +209,18 @@ class ProfileController extends GetxController {
       }
     }
   }
-
+ 
   void showImagePickerDialog(BuildContext context) {
     final String? uuid = _profileUserResponseData?.user?.id?.toString();
-
+ 
     if (uuid == null) {
       ToastServices.error("Error", "User ID not found");
       return;
     }
-
+ 
     final ImageUploadController imageUploadController =
         Get.find<ImageUploadController>();
-
+ 
     CommonBottomSheet.show(
       body: Wrap(
         children: [
@@ -260,25 +261,25 @@ class ProfileController extends GetxController {
           maxHeight: MediaQuery.of(context).size.height),
     );
   }
-
+ 
   Future<void> _pickAndUpdateImage(ImageSource source, String uuid,
       ImageUploadController imageUploadController) async {
     try {
       // Don't show full screen loader, just set image uploading state
       isImageUploading = true;
       update([imageUploadWidgetKey]); // Only update image widget
-
+ 
       // Pick image using the updated method signature
       final XFile? pickedFile = await imageUploadController.pickImage(source);
-
+ 
       if (pickedFile != null) {
         // Wait for the image to be uploaded and get the network URL
         String? uploadedUrl = imageUploadController.uploadedImageUrl;
-
+ 
         if (uploadedUrl.isNotEmpty) {
           // Pass false to indicate this is NOT from Save Changes button
           await updateProfileData(uuid, uploadedUrl, false);
-
+ 
           // Update the profile data to reflect the new image
           _profileUserResponseData?.user?.profileImage = uploadedUrl;
           update([profileUserDataWidgetKey]);
@@ -295,15 +296,15 @@ class ProfileController extends GetxController {
       update([imageUploadWidgetKey]); // Only update image widget
     }
   }
-
+ 
   String? activeTooltipValue;
   String topTooltip = 'topTooltip';
   OverlayEntry? _tooltipOverlay;
-
+ 
   void _showOverlayTooltip(BuildContext context, String value, double maxWidth,
       LayerLink layerLink) {
     hidetooltip();
-
+ 
     _tooltipOverlay = OverlayEntry(
       builder: (_) => Stack(
         children: [
@@ -340,7 +341,7 @@ class ProfileController extends GetxController {
     );
     Overlay.of(context).insert(_tooltipOverlay!);
   }
-
+ 
   void toggleTooltip({
     required BuildContext context,
     required String value,
@@ -354,10 +355,11 @@ class ProfileController extends GetxController {
       _showOverlayTooltip(context, value, maxWidth, layerLink);
     }
   }
-
+ 
   void hidetooltip() {
     _tooltipOverlay?.remove();
     _tooltipOverlay = null;
     activeTooltipValue = null;
   }
 }
+ 

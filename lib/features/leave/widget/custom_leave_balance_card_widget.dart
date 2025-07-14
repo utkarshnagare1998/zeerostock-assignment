@@ -16,7 +16,7 @@ class CustomLeaveBalanceCardWidget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      margin:const EdgeInsets.only(right: 10),
+      margin: const EdgeInsets.only(right: 10),
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
         color: AppColors.bottomBarBackColor,
@@ -48,7 +48,7 @@ class CustomLeaveBalanceCardWidget extends StatelessWidget {
               Text(
                 "$used / ",
                 style: AppTextStyle.mediumNormalText.copyWith(
-                  color: AppColors.parentBgColor,
+                  color: used > total ? AppColors.redColor : AppColors.greenColor,
                   fontSize: 16,
                   fontWeight: FontWeight.w700,
                 ),
