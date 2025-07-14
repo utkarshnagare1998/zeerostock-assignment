@@ -15,16 +15,16 @@ import '../controller/leave_controller.dart';
 import '../../../features/bottom_nav_bar/bottom_nav_bar_controller.dart'; // Add this import
 import 'custom_leave_balance_card_widget.dart';
 import 'custom_leave_history_card_widget.dart';
-
+ 
 class LeaveDashboardWidget extends StatelessWidget {
   const LeaveDashboardWidget({super.key});
-
+ 
   @override
   Widget build(BuildContext context) {
     // Get the controller for permission checking
     final BottomNavBarController bottomNavController =
         Get.find<BottomNavBarController>();
-
+ 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -75,14 +75,14 @@ class LeaveDashboardWidget extends StatelessWidget {
                 itemCount: leaveStatistics.length,
                 itemBuilder: (context, index) {
                   final group = leaveStatistics[index];
-
+ 
                   if (group.leaveType == null || group.remaining == null) {
                     return const SizedBox();
                   }
                   return CustomLeaveBalanceCardWidget(
                     title: group.leaveType ?? "Unknown Leave",
                     used: group.taken ?? 0,
-                    total: group.remaining ?? 0,
+                    total: group.total ?? 0,
                   );
                 },
               );
@@ -140,14 +140,14 @@ class LeaveDashboardWidget extends StatelessWidget {
                 },
                 itemBuilder: (context, index) {
                   final leave = controller.paginatedLeaveRequests[index];
-
+ 
                   final formattedDateFrom = leave.dateFrom != null
                       ? "${leave.dateFrom!.year}-${leave.dateFrom!.month.toString().padLeft(2, '0')}-${leave.dateFrom!.day.toString().padLeft(2, '0')}"
                       : "";
                   final formattedDateTo = leave.dateTo != null
                       ? "${leave.dateTo!.year}-${leave.dateTo!.month.toString().padLeft(2, '0')}-${leave.dateTo!.day.toString().padLeft(2, '0')}"
                       : "";
-
+ 
                   return CustomLeaveHistoryCardWidget(
                     title: leave.leaveType ?? '',
                     days: leave.noOfDays?.toString() ?? '',
@@ -178,3 +178,4 @@ class LeaveDashboardWidget extends StatelessWidget {
     );
   }
 }
+ 
