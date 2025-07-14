@@ -200,7 +200,8 @@ class LoginController extends GetxController {
     } finally {
       hideLoadingDialog();
     }
-  } 
+  }
+
   Future<void> verifyOtp() async {
     String? deviceId = await DeviceHelper().getDeviceId();
     showLoadingDialog();
@@ -213,14 +214,14 @@ class LoginController extends GetxController {
       await _loginRepo.verifyOtp(data: data);
       ToastServices.success("Success", "Login successful.");
       LocalStorageKeyStrings.appNavKey.currentContext?.go(AppRoutes.group);
+      phoneNumberEditingController.clear();
+      passwordTextEditingController.clear();
+      deviceId = null;
     } catch (e) {
       log("Error verifying OTP: $e");
       ToastServices.error("Error", "Invalid OTP. Please try again.");
     } finally {
       hideLoadingDialog();
-      phoneNumberEditingController.clear();
-      passwordTextEditingController.clear();
-      deviceId = null;
     }
   }
 
@@ -280,7 +281,11 @@ class LoginController extends GetxController {
       final response = await _loginRepo.verifyEmailPassword(data: data);
       if (response) {
         ToastServices.success("Success", "Login successful.");
+
         LocalStorageKeyStrings.appNavKey.currentContext?.go(AppRoutes.group);
+        emailController.clear();
+        passTextEditingController.clear();
+        deviceId = null;
         resetEmailPassword();
       } else {
         ToastServices.error(
@@ -292,9 +297,6 @@ class LoginController extends GetxController {
           "Error", "Invalid email or password. Please try again.");
     } finally {
       hideLoadingDialog();
-      emailController.clear();
-      passTextEditingController.clear();
-      deviceId = null;
     }
   }
 

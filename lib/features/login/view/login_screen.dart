@@ -114,11 +114,11 @@ class LoginScreen extends StatelessWidget {
 
                                   return null;
                                 },
-                                ontap: ()  {
+                                ontap: () {
                                   if (formKey.currentState!.validate()) {
                                     FocusScope.of(context)
                                         .requestFocus(FocusNode());
-                                   
+
                                     controller.validatePhoneNumber();
                                   }
                                 },
@@ -258,6 +258,8 @@ class LoginScreen extends StatelessWidget {
                                           onPressed: () {
                                             if (formKey.currentState!
                                                 .validate()) {
+                                              FocusScope.of(context)
+                                                  .requestFocus(FocusNode());
                                               controller.submitForm();
                                             }
                                           },

@@ -29,7 +29,7 @@ class UserHeaderWidget extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-       if (!kIsWeb) 30.height,
+        if (!kIsWeb) 30.height,
         // Main header row
         Row(
           children: [
@@ -229,7 +229,6 @@ class UserHeaderWidget extends StatelessWidget {
     return _buildSafeProfileImage();
   }
 
-
   Widget _buildProfileImageContent(String? profileImageUrl) {
     return InkWell(
       onTap: () {
@@ -272,7 +271,7 @@ class UserHeaderWidget extends StatelessWidget {
     );
   }
 
-Widget _buildImageWidget(String? profileImageUrl) {
+  Widget _buildImageWidget(String? profileImageUrl) {
     try {
       // Get the controller to check for file image
       ImageUploadController? controller;
@@ -382,7 +381,7 @@ Widget _buildImageWidget(String? profileImageUrl) {
                 ),
               );
             }
-            
+
             return _buildProfileImageContent(ctrl.uploadedImageUrl);
           } catch (e) {
             LoggerService.log("Error building profile image content: $e");
@@ -531,7 +530,7 @@ Widget _buildImageWidget(String? profileImageUrl) {
 
       final words = userName.trim().split(' ');
       if (words.length >= 2) {
-        return (words[0][0] + words[1][0]).toUpperCase();
+        return (words[1][0] + words[2][0]).toUpperCase();
       } else if (words.isNotEmpty && words[0].isNotEmpty) {
         return words[0].substring(0, 1).toUpperCase();
       }

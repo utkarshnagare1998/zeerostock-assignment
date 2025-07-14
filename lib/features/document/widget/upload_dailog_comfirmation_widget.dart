@@ -125,7 +125,7 @@ class UploadConfirmationDialog extends StatelessWidget {
 
   Widget _buildContent(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.all(24),
+      padding: const EdgeInsets.symmetric(vertical: 24,horizontal: 20),
       child: Column(
         children: [
           // File info cards
@@ -403,7 +403,7 @@ class _ActionButton extends StatelessWidget {
                         size: 18,
                         color: AppColors.white,
                       ),
-                      8.width,
+                      6.width,
                       Text(
                         label,
                         style: AppTextStyle.mediumNormalText.copyWith(
