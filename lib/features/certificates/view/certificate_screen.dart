@@ -228,8 +228,8 @@ class CertificateScreen extends StatelessWidget with BackNavigationHandler {
                                                     Expanded(
                                                       child: Text(
                                                         certificate
-                                                            .actionTakenBy!
-                                                            .toString(),
+                                                            .actionTakenBy?.username?.toString()
+                                                            .toString() ?? "",
                                                         style: AppTextStyle
                                                             .smallNormalText
                                                             .copyWith(

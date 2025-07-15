@@ -6,6 +6,7 @@ import 'package:file_picker/file_picker.dart';
 import 'package:office_book_app/utils/mic/office_book_webluncher.dart';
 import 'package:office_book_app/features/assignment/model/assignment_model.dart';
 import '../../../utils/constants/local_storage_key_strings.dart';
+import '../../../utils/logger_service.dart';
 import '../../../utils/networks/toast_services/toast_services.dart';
 import '../repo/assignment_repo.dart';
 import 'package:go_router/go_router.dart';
@@ -245,22 +246,21 @@ class AssignmentController extends GetxController {
     }
   }
 
-//   Future viewAssignement(UploadedDocument document) async {
-//   LoggerService.log("Opening document: ${document.filePath}");
-//   try {
-//     final presignedUrl = await _documentRepo.getPresignedUrl(documentKey: document.filePath.toString());
-
-//     if (presignedUrl != null && presignedUrl is String && presignedUrl.isNotEmpty) {
-//       LoggerService.log("Presigned URL to launch: $presignedUrl");
-//       await launchWebUrl(presignedUrl);
-//     } else {
-//       LoggerService.log("Invalid or empty presigned URL");
-//     }
-//   } catch (e, stackTrace) {
-//     LoggerService.log("Failed to open document: $e");
-//     LoggerService.log(stackTrace.toString());
-//   }
-// }
+  Future viewAssignement(String assignmentUrl) async {
+  LoggerService.log("Opening document: ${assignmentUrl}");
+  try {
+    final presignedUrl = await _repo.getPresignedUrl(assignmentUrl: assignmentUrl);
+    if (presignedUrl != null && presignedUrl is String && presignedUrl.isNotEmpty) {
+      LoggerService.log("Presigned URL to launch: $presignedUrl");
+      await launchWebUrl(presignedUrl);
+    } else {
+      LoggerService.log("Invalid or empty presigned URL");
+    }
+  } catch (e, stackTrace) {
+    LoggerService.log("Failed to open document: $e");
+    LoggerService.log(stackTrace.toString());
+  }
+}
 
   void removeUploadedFile(UploadedFile file) {
     uploadedFiles.remove(file);
@@ -317,7 +317,7 @@ class AssignmentController extends GetxController {
   Future<void> openLink(String? url) async {
     if (url?.isNotEmpty == true) {
       try {
-        launchWebUrl(url.toString());
+        viewAssignement(url.toString());
       } catch (e) {
         ToastServices.error("Error", "Cannot open link");
       }
