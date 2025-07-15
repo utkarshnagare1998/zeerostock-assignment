@@ -27,7 +27,7 @@ class GroupRepo {
         queryParams['user_id'] = userId;
       }
       if (orgnName != null && orgnName.isNotEmpty) {
-        queryParams['orgn_name'] = orgnName;
+        queryParams['k'] = orgnName;
       }
       final response = await _service.getRequest(EndPoint.groupUrl,queryParameters: queryParams);
       groupReponseData = GroupResponseModel.fromJson(response);

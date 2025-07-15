@@ -228,11 +228,12 @@ class AssignmentCard extends StatelessWidget {
                     Icon(
                       Icons.attachment,
                       color: subtitleColor ?? AppColors.textGreyColor,
+                      
                       size: 16,
                     ),
                     4.width,
                     Text(
-                      '${attachmentLinks!.length} attachment(s)',
+                      '${attachmentLinks!.length} attachments',
                       style: AppTextStyle.mediumNormalText.copyWith(
                         color: subtitleColor ?? AppColors.textGreyColor,
                         fontSize: 12,
