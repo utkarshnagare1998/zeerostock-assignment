@@ -21,6 +21,9 @@ class IssuedBookCard extends StatelessWidget {
   final VoidCallback onReturn;
   final VoidCallback onTap;
   final VoidCallback? onPayFine;
+  final bool isPayButtonDisabled;
+  final String? payButtonText;
+  final Color? payButtonColor;
 
   const IssuedBookCard({
     super.key,
@@ -41,6 +44,9 @@ class IssuedBookCard extends StatelessWidget {
     required this.onReturn,
     required this.onTap,
     this.onPayFine,
+    this.isPayButtonDisabled = false,
+    this.payButtonText,
+    this.payButtonColor,
   });
 
   @override
@@ -68,204 +74,175 @@ class IssuedBookCard extends StatelessWidget {
         borderRadius: BorderRadius.circular(12),
         child: Padding(
           padding: const EdgeInsets.all(16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      bookName,
-                      style: AppTextStyle.mediumNormalText.copyWith(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w600,
-                        color: AppColors.white,
-                      ),
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
+          child:
+              Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    bookName,
+                    style: AppTextStyle.mediumNormalText.copyWith(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w600,
+                      color: AppColors.white,
                     ),
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
                   ),
-
-                  // Container(
-                  //   padding:
-                  //       const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                  //   decoration: BoxDecoration(
-                  //     color: isReturned
-                  //         ? Colors.green.withOpacity(0.1)
-                  //         : isOverdue
-                  //             ? Colors.red.withOpacity(0.1)
-                  //             : Colors.blue.withOpacity(0.1),
-                  //     borderRadius: BorderRadius.circular(12),
-                  //   ),
-                  //   child: Text(
-                  //     isReturned
-                  //         ? 'fjhkd'
-                  //         : isOverdue
-                  //             ? 'Overdue'
-                  //             : 'Issued',
-                  //     style: AppTextStyle.smallNormalText.copyWith(
-                  //       color: isReturned
-                  //           ? Colors.green
-                  //           : isOverdue
-                  //               ? Colors.red
-                  //               : Colors.blue,
-                  //       fontSize: 10,
-                  //       fontWeight: FontWeight.w500,
-                  //     ),
-                  //   ),
-                  // ),
-
-                ],
-              ),
-              8.height,
-              Text(
-                'ISBN: $isbn',
-                style: AppTextStyle.smallNormalText.copyWith(
-                  color: Colors.grey[600],
-                  fontSize: 12,
                 ),
+              ],
+            ),
+            8.height,
+            Text(
+              'ISBN: $isbn',
+              style: AppTextStyle.smallNormalText.copyWith(
+                color: Colors.grey[600],
+                fontSize: 12,
               ),
-              4.height,
-              Text(
-                'Issued to: ${userName.trim()}',
-                style: AppTextStyle.smallNormalText.copyWith(
-                  color: Colors.grey[700],
-                  fontSize: 13,
-                  fontWeight: FontWeight.w500,
-                ),
+            ),
+            4.height,
+            Text(
+              'Issued to: ${userName.trim()}',
+              style: AppTextStyle.smallNormalText.copyWith(
+                color: Colors.grey[700],
+                fontSize: 13,
+                fontWeight: FontWeight.w500,
               ),
-              4.height,
-              Row(
-                children: [
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          'Issued: ${issuedDate?.toString().split(' ')[0] ?? 'N/A'}',
-                          style: AppTextStyle.smallNormalText.copyWith(
-                            color: Colors.grey[600],
-                            fontSize: 12,
-                          ),
-                        ),
-                        Text(
-                          'Due: ${returnDate?.toString().split(' ')[0] ?? 'N/A'}',
-                          style: AppTextStyle.smallNormalText.copyWith(
-                            color: isOverdue ? Colors.red : Colors.grey[600],
-                            fontSize: 12,
-                            fontWeight:
-                                isOverdue ? FontWeight.w500 : FontWeight.normal,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  if (returnedDate != null)
-                    Expanded(
-                      child: Text(
-                        'Returned: ${returnedDate?.toString().split(' ')[0]}',
-                        style: AppTextStyle.smallNormalText.copyWith(
-                          color: Colors.green,
-                          fontSize: 12,
-                          fontWeight: FontWeight.w500,
-                        ),
-                        textAlign: TextAlign.end,
-                      ),
-                    ),
-                ],
-              ),
-              if (fineAmount > 0) ...[
-                8.height,
-                Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                  decoration: BoxDecoration(
-                    color: paidStatus
-                        ? Colors.green.withOpacity(0.1)
-                        : Colors.red.withOpacity(0.1),
-                    borderRadius: BorderRadius.circular(8),
-                    border: Border.all(
-                        color: paidStatus
-                            ? Colors.green.withOpacity(0.3)
-                            : Colors.red.withOpacity(0.3)),
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
+            ),
+            4.height,
+            Row(
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Icon(
-                        paidStatus
-                            ? Icons.check_circle_rounded
-                            : Icons.warning_amber_rounded,
-                        size: 16,
-                        color: paidStatus ? Colors.green : Colors.red,
-                      ),
-                      4.width,
                       Text(
-                        'Fine: ₹$fineAmount',
+                        'Issued: ${issuedDate?.toString().split(' ')[0] ?? 'N/A'}',
                         style: AppTextStyle.smallNormalText.copyWith(
-                          color: paidStatus ? Colors.green : Colors.red,
+                          color: Colors.grey[600],
                           fontSize: 12,
-                          fontWeight: FontWeight.w600,
                         ),
                       ),
-                      8.width,
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 6, vertical: 2),
-                        decoration: BoxDecoration(
-                          color: paidStatus
-                              ? Colors.green.withOpacity(0.2)
-                              : Colors.orange.withOpacity(0.2),
-                          borderRadius: BorderRadius.circular(4),
-                        ),
-                        child: Text(
-                          paidStatus ? 'Paid' : 'Unpaid',
-                          style: AppTextStyle.smallNormalText.copyWith(
-                            color: paidStatus ? Colors.green : Colors.orange,
-                            fontSize: 10,
-                            fontWeight: FontWeight.w500,
-                          ),
+                      Text(
+                        'Due: ${returnDate?.toString().split(' ')[0] ?? 'N/A'}',
+                        style: AppTextStyle.smallNormalText.copyWith(
+                          color: isOverdue ? Colors.red : Colors.grey[600],
+                          fontSize: 12,
+                          fontWeight:
+                              isOverdue ? FontWeight.w500 : FontWeight.normal,
                         ),
                       ),
                     ],
                   ),
                 ),
-              ],
-              12.height,
-              SizedBox(
-                width: double.infinity,
-                child: ElevatedButton(
-                  onPressed: shouldShowPayFineButton
-                      ? onPayFine
-                      : (canReturn ? onReturn : null),
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: shouldShowPayFineButton
-                        ? Colors.orange
-                        : (canReturn
-                            ? (isOverdue ? Colors.red : AppColors.parentBgColor)
-                            : Colors.grey),
-                    foregroundColor: Colors.white,
-                    padding: const EdgeInsets.symmetric(vertical: 12),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(8),
+                if (returnedDate != null)
+                  Expanded(
+                    child: Text(
+                      'Returned: ${returnedDate?.toString().split(' ')[0]}',
+                      style: AppTextStyle.smallNormalText.copyWith(
+                        color: Colors.green,
+                        fontSize: 12,
+                        fontWeight: FontWeight.w500,
+                      ),
+                      textAlign: TextAlign.end,
                     ),
                   ),
-                  child: Text(
-                    shouldShowPayFineButton
-                        ? 'Pay Fine (₹$fineAmount)'
-                        : (canReturn
-                            ? (isOverdue ? 'Return (Overdue)' : 'Return Book')
-                            : 'Already Returned'),
-                    style: AppTextStyle.mediumNormalText.copyWith(
-                      fontSize: 14,
+              ],
+            ),
+            8.height,
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+              decoration: BoxDecoration(
+                color: paidStatus
+                    ? Colors.green.withOpacity(0.1)
+                    : Colors.red.withOpacity(0.1),
+                borderRadius: BorderRadius.circular(8),
+                border: Border.all(
+                  color: paidStatus
+                      ? Colors.green.withOpacity(0.3)
+                      : Colors.red.withOpacity(0.3),
+                ),
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(
+                    paidStatus
+                        ? Icons.check_circle_rounded
+                        : Icons.warning_amber_rounded,
+                    size: 16,
+                    color: paidStatus ? Colors.green : Colors.red,
+                  ),
+                  4.width,
+                  Text(
+                    'Fine: ₹$fineAmount',
+                    style: AppTextStyle.smallNormalText.copyWith(
+                      color: paidStatus ? Colors.green : Colors.red,
+                      fontSize: 12,
                       fontWeight: FontWeight.w600,
-                      color: Colors.white,
                     ),
+                  ),
+                  8.width,
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                    decoration: BoxDecoration(
+                      color: paidStatus
+                          ? Colors.green.withOpacity(0.2)
+                          : Colors.orange.withOpacity(0.2),
+                      borderRadius: BorderRadius.circular(4),
+                    ),
+                    child: Text(
+                      paidStatus ? 'Paid' : 'Unpaid',
+                      style: AppTextStyle.smallNormalText.copyWith(
+                        color: paidStatus ? Colors.green : Colors.orange,
+                        fontSize: 10,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            12.height,
+            SizedBox(
+              width: double.infinity,
+              child: ElevatedButton(
+                onPressed: isPayButtonDisabled
+                    ? null
+                    : (shouldShowPayFineButton
+                        ? onPayFine
+                        : (canReturn ? onReturn : null)),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: payButtonColor ??
+                      (shouldShowPayFineButton
+                          ? Colors.orange
+                          : (canReturn
+                              ? (isOverdue
+                                  ? Colors.red
+                                  : AppColors.parentBgColor)
+                              : Colors.grey)),
+                  foregroundColor: Colors.white,
+                  padding: const EdgeInsets.symmetric(vertical: 12),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                ),
+                child: Text(
+                  payButtonText ??
+                      (shouldShowPayFineButton
+                          ? 'Pay Fine (₹$fineAmount)'
+                          : (canReturn
+                              ? (isOverdue ? 'Return (Overdue)' : 'Return Book')
+                              : 'Already Returned')),
+                  style: AppTextStyle.mediumNormalText.copyWith(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600,
+                    color: Colors.white,
                   ),
                 ),
               ),
-            ],
-          ),
+            ),
+          ]),
         ),
       ),
     );

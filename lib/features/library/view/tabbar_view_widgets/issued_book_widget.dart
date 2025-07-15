@@ -64,6 +64,7 @@ class IssuedBooksTabWidget extends StatelessWidget {
               final allotment = controller.issuedBooks[index];
               final isOverdue = controller.isBookOverdue(allotment);
               final fineAmount = controller.calculateFine(allotment);
+              final isPaid = allotment.paidStatus == 'paid';
 
               return IssuedBookCard(
                 allotmentId: allotment.allotmentId ?? '',
@@ -79,12 +80,13 @@ class IssuedBooksTabWidget extends StatelessWidget {
                 isReturned: allotment.isReturned ?? false,
                 fineAmount: fineAmount,
                 isOverdue: isOverdue,
-                paidStatus: (allotment.paidStatus is bool)
-                    ? allotment.paidStatus as bool
-                    : false,
+                paidStatus: isPaid, 
                 canReturn: !(allotment.isReturned ?? false) && canReturnBooks,
+                payButtonText: isPaid ? 'Paid' : 'Pay Fine',
+                isPayButtonDisabled: isPaid,
+                payButtonColor: isPaid ? Colors.grey : AppColors.redColorDark,
 
-                // Return book action with permission check
+
                 onReturn: canReturnBooks
                     ? () {
                         controller.returnBook(allotment.allotmentId.toString());
@@ -104,39 +106,11 @@ class IssuedBooksTabWidget extends StatelessWidget {
                       context, allotment, canReturnBooks);
                 },
 
-                // Fine payment action with permission check
-                onPayFine: canProcessPayments
-                    ? () async {
-                        _showPaymentNotAvailableDialog(context);
-                        // Payment logic is commented out in original code
-                        // if (!Get.isRegistered<FeesRepo>()) {
-                        //   Get.put(FeesRepo());
-                        // }
-                        // Get.put(
-                        //     PaymentProviderSelectorController(feesRepo: FeesRepo()));
-                        // final PaymentProviderResult? result =
-                        //     await PaymentProviderUtils.selectProvider(
-                        //   context: context,
-                        //   title: "Choose Payment Method",
-                        //   buttonText: "Continue Payment",
-                        //   hintText: "Select your preferred payment provider",
-                        // );
-                        // if (result != null) {
-                        //   controller.payFine(
-                        //     allotment.allotmentId.toString(),
-                        //     result.providerId,
-                        //     result.providerName,
-                        //   );
-                        // }
-                      }
+                
+                onPayFine: isPaid
+                    ? null
                     : () {
-                        Get.snackbar(
-                          'Permission Denied',
-                          'You don\'t have permission to process payments',
-                          backgroundColor: Colors.red.withOpacity(0.8),
-                          colorText: Colors.white,
-                          snackPosition: SnackPosition.BOTTOM,
-                        );
+                        _showPaymentNotAvailableDialog(context);
                       },
               );
             },
@@ -298,7 +272,6 @@ class IssuedBooksTabWidget extends StatelessWidget {
             child: Text(
               overflow: TextOverflow.ellipsis,
               value,
-              
               maxLines: 2,
               style: AppTextStyle.mediumNormalText.copyWith(
                 fontSize: 13,

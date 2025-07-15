@@ -16,13 +16,12 @@ class ReservedBooksTabWidget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final BottomNavBarController bottomNavController = Get.find<BottomNavBarController>();
-    
     // Check permissions for book actions
     final bool canUnreserveBooks = bottomNavController.hasPermissionAction('RB', 'reserve') ||
-                                  bottomNavController.hasPermissionAction('BK', 'update') ||
-                                  bottomNavController.hasPermissionAction('BK', 'delete');
+            bottomNavController.hasPermissionAction('BK', 'update') ||
+            bottomNavController.hasPermissionAction('BK', 'delete');
     final bool canAllocateBooks = bottomNavController.hasPermissionAction('IB', 'issue_book') ||
-                                 bottomNavController.hasPermissionAction('BK', 'issue_book');
+            bottomNavController.hasPermissionAction('BK', 'issue_book');
 
     return RefreshIndicator.adaptive(
       color: AppColors.parentBgColor,
@@ -68,10 +67,10 @@ class ReservedBooksTabWidget extends StatelessWidget {
                 bookName: reservationData.books?.bookName ?? 'Unknown Book',
                 isbn: reservationData.books?.isbn ?? 'N/A',
                 userName: reservationData.users?.name.toString() ?? 'Unknown User',
+                ispaidStatus: reservationData.paymentStatus.toString(),
                 bookImageUrl: null,
-                
                 // Unreserve action with permission check
-                onUnreserve: canUnreserveBooks 
+                onUnreserve: canUnreserveBooks
                     ? () {
                         controller.unreserveBook(
                             reservationData.reservationId.toString());
@@ -85,32 +84,30 @@ class ReservedBooksTabWidget extends StatelessWidget {
                           snackPosition: SnackPosition.BOTTOM,
                         );
                       },
-                      
                 onTap: () {
                   // Handle tap action if needed
                 },
-                
                 // Allocate action with permission check
                 onAllocate: (reservationData.isAllocated == false && canAllocateBooks)
-                    ? () {
-                        // Show confirmation dialog before allocation
-                        _showAllocationDialog(
-                          context, 
-                          reservationData.reservationId.toString(),
-                          reservationData.books?.bookName ?? 'Unknown Book',
-                        );
-                      }
-                    : (reservationData.isAllocated == false && !canAllocateBooks)
                         ? () {
-                            Get.snackbar(
-                              'Permission Denied',
-                              'You don\'t have permission to allocate books',
-                              backgroundColor: Colors.red.withOpacity(0.8),
-                              colorText: Colors.white,
-                              snackPosition: SnackPosition.BOTTOM,
+                            // Show confirmation dialog before allocation
+                            _showAllocationDialog(
+                              context,
+                              reservationData.reservationId.toString(),
+                              reservationData.books?.bookName ?? 'Unknown Book',
                             );
                           }
-                        : null,
+                        : (reservationData.isAllocated == false && !canAllocateBooks)
+                            ? () {
+                                Get.snackbar(
+                                  'Permission Denied',
+                                  'You don\'t have permission to allocate books',
+                                  backgroundColor: Colors.red.withOpacity(0.8),
+                                  colorText: Colors.white,
+                                  snackPosition: SnackPosition.BOTTOM,
+                                );
+                              }
+                            : null,
               );
             },
           );

@@ -22,6 +22,7 @@ class ReserveBookCard extends StatelessWidget {
   final VoidCallback? onAllocate;
   final Color? customButtonColor;
   final String? customButtonText;
+  final dynamic? ispaidStatus;
   const ReserveBookCard({
     super.key,
     required this.reservationId,
@@ -41,6 +42,7 @@ class ReserveBookCard extends StatelessWidget {
     this.onAllocate,
     this.customButtonColor,
     this.customButtonText,
+    required this.ispaidStatus,
   });
 
   factory ReserveBookCard.fromApiResponse({
@@ -64,6 +66,7 @@ class ReserveBookCard extends StatelessWidget {
       bookName: reservationData['books']?['book_name'] ?? 'Unknown Book',
       isbn: reservationData['books']?['ISBN'] ?? 'N/A',
       userName: reservationData['users']?['name'] ?? 'Unknown User',
+      ispaidStatus: reservationData['paid_status'] ?? false,
       bookImageUrl: bookImageUrl,
       onUnreserve: onUnreserve,
       onTap: onTap,
@@ -237,37 +240,16 @@ class ReserveBookCard extends StatelessWidget {
   }
 
   Widget _buildActionButtons() {
+    final bool isPaid = ispaidStatus?.toString().toLowerCase() == 'paid';
     return Row(
       children: [
-        // if (!isAllocated && onAllocate != null)
-        // Expanded(
-        //   child: ElevatedButton(
-        //     onPressed: onAllocate,
-        //     style: ElevatedButton.styleFrom(
-        //       backgroundColor: Colors.green,
-        //       foregroundColor: Colors.white,
-        //       padding: const EdgeInsets.symmetric(vertical: 12),
-        //       shape: RoundedRectangleBorder(
-        //         borderRadius: BorderRadius.circular(8),
-        //       ),
-        //     ),
-        //     child: Text(
-        //       'Allocate Book',
-        //       style: AppTextStyle.mediumNormalText.copyWith(
-        //         fontSize: 14,
-        //         fontWeight: FontWeight.w600,
-        //       ),
-        //     ),
-        //   ),
-        // ),
-        if (!isAllocated && onAllocate != null && onUnreserve != null)
-         12.width,
+        if (!isAllocated && onAllocate != null && onUnreserve != null) 12.width,
         if (onUnreserve != null)
           Expanded(
             child: ElevatedButton(
-              onPressed: onUnreserve,
+              onPressed: isPaid ? null : onUnreserve,
               style: ElevatedButton.styleFrom(
-                backgroundColor: customButtonColor ?? Colors.red,
+                backgroundColor:isPaid ? Colors.green : (customButtonColor ?? Colors.red),
                 foregroundColor: Colors.white,
                 padding: const EdgeInsets.symmetric(vertical: 12),
                 shape: RoundedRectangleBorder(
@@ -275,10 +257,11 @@ class ReserveBookCard extends StatelessWidget {
                 ),
               ),
               child: Text(
-                customButtonText ?? (isAllocated ? 'Return Book' : 'Cancel Reservation'),
+                isPaid ? 'Paid':(customButtonText ?? (isAllocated ? 'Return Book' : 'Cancel Reservation')),
                 style: AppTextStyle.mediumNormalText.copyWith(
                   fontSize: 14,
                   fontWeight: FontWeight.w600,
+                  color: AppColors.white, 
                 ),
               ),
             ),
