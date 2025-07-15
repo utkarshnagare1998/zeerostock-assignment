@@ -69,9 +69,10 @@ class GatepassRepo {
     }
   }
 
-  Future<bool> createGatepass(Map<String, dynamic> data) async {
+  Future<bool> createGatepass(Map<String, dynamic> data, clientId) async {
     try {
-      await _service.postRequest(EndPoint.getAllGatepassesUrl, body: data);
+      await _service.postRequest("${EndPoint.getAllGatepassesUrl}$clientId", body: data);
+      
       return true;
     } on DioException catch (e) {
       final errorMessage = e.response?.data['error'] ?? 'Something went wrong';

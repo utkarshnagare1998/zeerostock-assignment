@@ -214,7 +214,7 @@ class GatepassController extends GetxController {
         "return_date": selectedReturnDate!.toIso8601String(),
       };
 
-      bool response = await _gatepassRepo.createGatepass(gatepassData);
+      bool response = await _gatepassRepo.createGatepass(gatepassData,clientId);
       if (response) {
         ToastServices.success('Success', 'Gatepass created successfully');
         clearForm();
