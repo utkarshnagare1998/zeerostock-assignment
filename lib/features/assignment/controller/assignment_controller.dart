@@ -245,6 +245,23 @@ class AssignmentController extends GetxController {
     }
   }
 
+//   Future viewAssignement(UploadedDocument document) async {
+//   LoggerService.log("Opening document: ${document.filePath}");
+//   try {
+//     final presignedUrl = await _documentRepo.getPresignedUrl(documentKey: document.filePath.toString());
+
+//     if (presignedUrl != null && presignedUrl is String && presignedUrl.isNotEmpty) {
+//       LoggerService.log("Presigned URL to launch: $presignedUrl");
+//       await launchWebUrl(presignedUrl);
+//     } else {
+//       LoggerService.log("Invalid or empty presigned URL");
+//     }
+//   } catch (e, stackTrace) {
+//     LoggerService.log("Failed to open document: $e");
+//     LoggerService.log(stackTrace.toString());
+//   }
+// }
+
   void removeUploadedFile(UploadedFile file) {
     uploadedFiles.remove(file);
     update([assignmentDetailUiChangeKey]);

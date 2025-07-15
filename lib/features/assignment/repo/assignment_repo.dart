@@ -1,5 +1,6 @@
 import 'dart:io';
 import 'package:intl/intl.dart';
+import '../../../utils/logger_service.dart';
 import '../model/assignment_model.dart';
 import '../../../utils/dependency_locator.dart';
 import '../../../utils/networks/network_service.dart';
@@ -99,4 +100,30 @@ class AssignmentRepo {
       return false;
     }
   }
+      Future<String?> getPresignedUrl({
+    required String assignmentId,
+  }) async {
+    try {
+      LoggerService.log("Requesting presigned URL for document: $assignmentId");
+      
+      final response = await _service.postRequest(
+        "/auth/api/assignments/presigned-url",
+        body: {
+          "key": assignmentId,
+        },
+      );
+
+      if (response != null && response['data'] != null) {
+        LoggerService.log("Presigned URL received: ${response['data']}");
+        return response['data'];
+      }
+      
+      LoggerService.error("Failed to get presigned URL - no data in response");
+      return null;
+    } catch (e) {
+      LoggerService.error("Failed to get presigned URL: $e");
+      return null;
+    }
+  }
+
 }

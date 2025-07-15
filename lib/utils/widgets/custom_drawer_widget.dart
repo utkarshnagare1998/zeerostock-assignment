@@ -607,7 +607,7 @@ class CustomDrawer extends StatelessWidget {
                           LocalStorageKeyStrings.appNavKey.currentContext
                               ?.push(AppRoutes.notificationScreen);
                           },
-                          badge: "3", // Example badge
+                          // badge: "0", // Exa ple badge
                         ),
                         
                         _buildDrawerItem(

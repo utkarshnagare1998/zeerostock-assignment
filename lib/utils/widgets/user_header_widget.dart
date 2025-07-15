@@ -203,22 +203,22 @@ class UserHeaderWidget extends StatelessWidget {
               ),
             ),
             // Notification badge
-            Positioned(
-              right: 0,
-              top: 0,
-              child: Container(
-                height: 8,
-                width: 8,
-                decoration: BoxDecoration(
-                  color: Colors.red,
-                  shape: BoxShape.circle,
-                  border: Border.all(
-                    color: Colors.white,
-                    width: 1.5,
-                  ),
-                ),
-              ),
-            ),
+            // Positioned(
+            //   right: 0,
+            //   top: 0,
+            //   child: Container(
+            //     height: 8,
+            //     width: 8,
+            //     decoration: BoxDecoration(
+            //       color: Colors.red,
+            //       shape: BoxShape.circle,
+            //       border: Border.all(
+            //         color: Colors.white,
+            //         width: 1.5,
+            //       ),
+            //     ),
+            //   ),
+            // ),
           ],
         ),
       ),
