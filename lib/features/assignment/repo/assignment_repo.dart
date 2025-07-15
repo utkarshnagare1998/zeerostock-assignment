@@ -101,15 +101,15 @@ class AssignmentRepo {
     }
   }
       Future<String?> getPresignedUrl({
-    required String assignmentId,
+    required String assignmentUrl,
   }) async {
     try {
-      LoggerService.log("Requesting presigned URL for document: $assignmentId");
+      LoggerService.log("Requesting presigned URL for document: $assignmentUrl");
       
       final response = await _service.postRequest(
         "/auth/api/assignments/presigned-url",
         body: {
-          "key": assignmentId,
+          "key": assignmentUrl,
         },
       );
 
