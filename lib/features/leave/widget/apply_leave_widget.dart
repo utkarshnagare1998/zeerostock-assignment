@@ -185,7 +185,11 @@ class _ApplyLeaveWidgetState extends State<ApplyLeaveWidget> {
                               builder: (controller) => PrimaryElevatedButton(
                                 borderColor: AppColors.parentBgColor,
                                 label: "Apply",
-                                onPressed: controller.submitApplication,
+                                onPressed: () {
+                                  controller.submitApplication();
+                                  FocusScope.of(context)
+                                      .requestFocus(FocusNode());
+                                },
                                 buttonColor: AppColors.parentBgColor,
                                 showIcon: true,
                                 iconPath: AppImages.coreArrowRight,

@@ -15,8 +15,11 @@ class BottomsheetWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final CertificatesController controller = Get.find<CertificatesController>();
+    final CertificatesController controller =
+        Get.find<CertificatesController>();
     WidgetsBinding.instance.addPostFrameCallback((_) {
+      controller.resetSelection();
+
       if (controller.getRequestCertificateResponse == null) {
         controller.getAllRequestCertificates();
         // COMMENTED: Payment providers loading
@@ -63,23 +66,28 @@ class BottomsheetWidget extends StatelessWidget {
               }
 
               if (controller.getRequestCertificateResponse == null ||
-                  controller.getRequestCertificateResponse!.certificates == null ||
-                  controller.getRequestCertificateResponse!.certificates!.isEmpty) {
+                  controller.getRequestCertificateResponse!.certificates ==
+                      null ||
+                  controller
+                      .getRequestCertificateResponse!.certificates!.isEmpty) {
                 return Center(
                   child: Text(
                     'No certificates available',
-                    style: AppTextStyle.smallNormalText.copyWith(color: AppColors.white),
+                    style: AppTextStyle.smallNormalText
+                        .copyWith(color: AppColors.white),
                   ),
                 );
               }
-              
+
               return ListView.builder(
                 padding: EdgeInsets.zero,
                 shrinkWrap: true,
                 physics: const NeverScrollableScrollPhysics(),
-                itemCount: controller.getRequestCertificateResponse!.certificates!.length,
+                itemCount: controller
+                    .getRequestCertificateResponse!.certificates!.length,
                 itemBuilder: (context, index) {
-                  final certificate = controller.getRequestCertificateResponse!.certificates![index];
+                  final certificate = controller
+                      .getRequestCertificateResponse!.certificates![index];
                   final certId = certificate.id ?? '';
                   final isSelected = controller.isCertificateSelected(certId);
                   final bool isPaid = certificate.isPaid ?? false;
@@ -120,7 +128,8 @@ class BottomsheetWidget extends StatelessWidget {
                                   children: [
                                     Text(
                                       '₹${amount.toStringAsFixed(2)}',
-                                      style: AppTextStyle.smallNormalText.copyWith(
+                                      style:
+                                          AppTextStyle.smallNormalText.copyWith(
                                         color: AppColors.white,
                                         fontSize: 14,
                                         fontWeight: FontWeight.bold,
@@ -128,15 +137,18 @@ class BottomsheetWidget extends StatelessWidget {
                                     ),
                                     5.width,
                                     Container(
-                                      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                                      padding: const EdgeInsets.symmetric(
+                                          horizontal: 6, vertical: 2),
                                       decoration: BoxDecoration(
                                         color: Colors.orange.withOpacity(0.2),
                                         borderRadius: BorderRadius.circular(8),
-                                        border: Border.all(color: Colors.orange),
+                                        border:
+                                            Border.all(color: Colors.orange),
                                       ),
                                       child: Text(
                                         'PAID',
-                                        style: AppTextStyle.smallNormalText.copyWith(
+                                        style: AppTextStyle.smallNormalText
+                                            .copyWith(
                                           color: Colors.orange,
                                           fontSize: 10,
                                           fontWeight: FontWeight.bold,
@@ -166,13 +178,15 @@ class BottomsheetWidget extends StatelessWidget {
                       // Show additional info if the certificate is paid and selected
                       if (isPaid && isSelected)
                         Padding(
-                          padding: const EdgeInsets.only(left: 32.0, bottom: 8.0),
+                          padding:
+                              const EdgeInsets.only(left: 32.0, bottom: 8.0),
                           child: Container(
                             padding: const EdgeInsets.all(8),
                             decoration: BoxDecoration(
                               color: Colors.orange.withOpacity(0.1),
                               borderRadius: BorderRadius.circular(8),
-                              border: Border.all(color: Colors.orange.withOpacity(0.3)),
+                              border: Border.all(
+                                  color: Colors.orange.withOpacity(0.3)),
                             ),
                             child: Row(
                               children: [
@@ -185,7 +199,8 @@ class BottomsheetWidget extends StatelessWidget {
                                 Expanded(
                                   child: Text(
                                     'Payment required: ₹${amount.toStringAsFixed(2)} - Payment feature is under development',
-                                    style: AppTextStyle.smallNormalText.copyWith(
+                                    style:
+                                        AppTextStyle.smallNormalText.copyWith(
                                       color: Colors.orange,
                                       fontSize: 12,
                                       fontStyle: FontStyle.italic,
@@ -204,7 +219,7 @@ class BottomsheetWidget extends StatelessWidget {
             },
           ),
           20.height,
-          
+
           // COMMENTED: Payment provider section
           /* 
           GetBuilder<CertificatesController>(
@@ -295,11 +310,14 @@ class BottomsheetWidget extends StatelessWidget {
 
                     return PrimaryElevatedButton(
                       buttonColor: AppColors.parentBgColor,
-                      label: controller.isLoading ? 'Processing...' : 'Submit Request',
+                      label: controller.isLoading
+                          ? 'Processing...'
+                          : 'Submit Request',
                       onPressed: enableButton
                           ? () async {
                               // Show development dialog for paid certificates
-                              if (controller.selectedCertificate?.isPaid == true) {
+                              if (controller.selectedCertificate?.isPaid ==
+                                  true) {
                                 showPaymentUnderDevelopmentDialog(context);
                               } else {
                                 // Process free certificates normally
@@ -324,11 +342,13 @@ class BottomsheetWidget extends StatelessWidget {
     DialogHelper.showCustomDialog(
       context: context,
       title: 'Payment Under Development',
-      subtitle: 'The payment feature for paid certificates is currently under development.',
+      subtitle:
+          'The payment feature for paid certificates is currently under development.',
       icon: Icons.construction,
       iconColor: AppColors.parentBgColor,
       buttonText: 'OK',
       showInfoBox: true,
       infoText: 'Please try again later or contact support for assistance.',
     );
-  }}
+  }
+}
