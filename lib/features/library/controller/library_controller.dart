@@ -551,7 +551,7 @@ Future<void> unreserveBook(String reservationId) async {
   String get searchPlaceholder {
     switch (tabController?.index) {
       case 0:
-        return 'Search books by title, author, ISBN...';
+        return 'Search books by title, ISBN...';
       case 1:
         return 'Search reserved books...';
       case 2:

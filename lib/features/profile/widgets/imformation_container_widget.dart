@@ -241,23 +241,23 @@ class InformationContainerWidget extends StatelessWidget {
               5.height,
               _buildContainer(
                 title: "Official Information",
-                trailing: Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                  decoration: BoxDecoration(
-                    color: AppColors.parentBgColor,
-                    borderRadius: BorderRadius.circular(5),
-                  ),
-                  child: Text(
-                    '${statusLabel[0].toUpperCase()}${statusLabel.substring(1)}',
-                    style: AppTextStyle.veryLargeHeader.copyWith(
-                      color: AppColors.white,
-                      fontSize: 14,
-                    ),
-                    overflow: TextOverflow.ellipsis,
-                    maxLines: 1,
-                  ),
-                ),
+                // trailing: Container(
+                //   padding:
+                //       const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                //   decoration: BoxDecoration(
+                //     color: AppColors.parentBgColor,
+                //     borderRadius: BorderRadius.circular(5),
+                //   ),
+                //   child: Text(
+                //     '${statusLabel[0].toUpperCase()}${statusLabel.substring(1)}',
+                //     style: AppTextStyle.veryLargeHeader.copyWith(
+                //       color: AppColors.white,
+                //       fontSize: 14,
+                //     ),
+                //     overflow: TextOverflow.ellipsis,
+                //     maxLines: 1,
+                //   ),
+                // ),
                 child: Column(
                   children: [
                     LayoutBuilder(
@@ -272,9 +272,9 @@ class InformationContainerWidget extends StatelessWidget {
                             Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                _buildInfoRow("Employee ID", empIdvalue,
-                                    maxWidth: itemWidth),
-                                10.height,
+                                // _buildInfoRow("Employee ID", empIdvalue,
+                                //     maxWidth: itemWidth),
+                                // 10.height,
                                 _buildInfoRow("Manager", managervalue,
                                     maxWidth: itemWidth),
                               ],
@@ -282,9 +282,9 @@ class InformationContainerWidget extends StatelessWidget {
                             Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                _buildInfoRow("Joining Date", joiningDatevalue,
-                                    maxWidth: itemWidth),
-                                10.height,
+                                // _buildInfoRow("Joining Date", joiningDatevalue,
+                                //     maxWidth: itemWidth),
+                                // 10.height,
                                 _buildInfoRow("Department", deptvalue,
                                     maxWidth: itemWidth),
                               ],
@@ -292,7 +292,7 @@ class InformationContainerWidget extends StatelessWidget {
                             Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                50.height,
+                                // 50.height,
                                 _buildInfoRow("Location", locationvalue,
                                     maxWidth: itemWidth),
                               ],

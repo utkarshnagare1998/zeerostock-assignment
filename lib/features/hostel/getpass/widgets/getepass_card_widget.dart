@@ -118,9 +118,9 @@ class GatepassCardWidget extends StatelessWidget {
                                       fontWeight: FontWeight.bold,
                                       color: AppColors.white,
                                       fontSize: 18,
-                                      decoration: isOverflowing
-                                          ? TextDecoration.underline
-                                          : TextDecoration.none,
+                                      // decoration: isOverflowing
+                                      //     ? TextDecoration.underline
+                                      //     : TextDecoration.none,
                                     ),
                                     maxLines: 2,
                                     overflow: TextOverflow.ellipsis,

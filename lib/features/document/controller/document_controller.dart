@@ -123,7 +123,6 @@ class DocumentController extends GetxController {
   /// Main upload process - Updated to use direct upload
   Future<void> _uploadFile(File file, DocumentRequirement requirement) async {
     final requirementId = requirement.roleDocumentRequirementId ?? '';
-    
     try {
       showLoadingDialog();
       _setUploadProgress(requirementId, 0.0);
@@ -153,11 +152,7 @@ class DocumentController extends GetxController {
 
       // Step 2: Save metadata using the returned file key
       await _uploadDocumentMetadata(
-        file, 
-        requirement, 
-        mimeType, 
-        uploadResponse!.data!.key
-      );
+          file, requirement, mimeType, uploadResponse!.data!.key);
 
       // Success
       ToastServices.success('Success', 'Document uploaded successfully');
@@ -174,8 +169,8 @@ class DocumentController extends GetxController {
 
   /// Upload document metadata to backend - Updated to use file key
   Future<void> _uploadDocumentMetadata(
-    File file, 
-    DocumentRequirement requirement, 
+    File file,
+    DocumentRequirement requirement,
     String mimeType,
     String fileKey, // New parameter for S3 key
   ) async {
@@ -220,22 +215,25 @@ class DocumentController extends GetxController {
   }
 
   /// View document
-Future viewDocument(UploadedDocument document) async {
-  LoggerService.log("Opening document: ${document.filePath}");
-  try {
-    final presignedUrl = await _documentRepo.getPresignedUrl(documentKey: document.filePath.toString());
+  Future viewDocument(UploadedDocument document) async {
+    LoggerService.log("Opening document: ${document.filePath}");
+    try {
+      final presignedUrl = await _documentRepo.getPresignedUrl(
+          documentKey: document.filePath.toString());
 
-    if (presignedUrl != null && presignedUrl is String && presignedUrl.isNotEmpty) {
-      LoggerService.log("Presigned URL to launch: $presignedUrl");
-      await launchWebUrl(presignedUrl);
-    } else {
-      LoggerService.log("Invalid or empty presigned URL");
+      if (presignedUrl != null &&
+          presignedUrl is String &&
+          presignedUrl.isNotEmpty) {
+        LoggerService.log("Presigned URL to launch: $presignedUrl");
+        await launchWebUrl(presignedUrl);
+      } else {
+        LoggerService.log("Invalid or empty presigned URL");
+      }
+    } catch (e, stackTrace) {
+      LoggerService.log("Failed to open document: $e");
+      LoggerService.log(stackTrace.toString());
     }
-  } catch (e, stackTrace) {
-    LoggerService.log("Failed to open document: $e");
-    LoggerService.log(stackTrace.toString());
   }
-}
 
   // Helper methods
   void _setLoading(bool loading) {
@@ -346,7 +344,7 @@ Future viewDocument(UploadedDocument document) async {
   /// Get requirement status text
   String getRequirementStatusText(DocumentRequirement requirement) {
     if (!isDocumentUploaded(requirement)) return 'Not Uploaded';
-    return (requirement.uploadedDocument?.approvalStatus?.name ?? 'unknown')
+    return (requirement.uploadedDocument?.approvalStatus ?? 'unknown')
         .toUpperCase();
   }
 
@@ -368,19 +366,19 @@ Future viewDocument(UploadedDocument document) async {
 
     final pending = requirements.where((req) {
       if (!isDocumentUploaded(req)) return false;
-      final status = req.uploadedDocument?.approvalStatus?.name.toLowerCase();
+      final status = req.uploadedDocument?.approvalStatus?.toLowerCase();
       return status == 'pending';
     }).length;
 
     final approved = requirements.where((req) {
       if (!isDocumentUploaded(req)) return false;
-      final status = req.uploadedDocument?.approvalStatus?.name.toLowerCase();
+      final status = req.uploadedDocument?.approvalStatus?.toLowerCase();
       return status == 'approved';
     }).length;
 
     final rejected = requirements.where((req) {
       if (!isDocumentUploaded(req)) return false;
-      final status = req.uploadedDocument?.approvalStatus?.name.toLowerCase();
+      final status = req.uploadedDocument?.approvalStatus?.toLowerCase();
       return status == 'rejected';
     }).length;
 
