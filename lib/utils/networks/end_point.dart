@@ -23,7 +23,7 @@ class EndPoint {
   static const String getAllShiftUrl = '/teai/worker/shifts';
   static const String shiftLog = '/teai/shift-log';
   static const String getUserInfo = '/auth/v1/api/user';
-  static const String refreshTokenUrl = '/auth/v1/api/user/refresh-token';
+  static const String refreshTokenUrl = '/auth/api/auth/refresh-token';
   static const String applyShift = 'teai/shift';
   static const String acceptRejectShift = 'teai/shift';
   static const String leaveMasterUrl = '/auth/api/leave-config';
