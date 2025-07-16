@@ -155,13 +155,13 @@ class _FeeComponentsScreenState extends State<FeeComponentsScreen> {
                   Expanded(
                     child: _buildFeatureItem(
                       "Installments",
-                      template.allowInstallments == 1,
+                      template.allowInstallments == true,
                     ),
                   ),
                   Expanded(
                     child: _buildFeatureItem(
                       "Discounts",
-                      template.allowDiscount == 1,
+                      template.allowDiscount == true,
                     ),
                   ),
                 ],
