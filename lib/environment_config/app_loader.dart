@@ -54,6 +54,11 @@ Future<void> _preInit() async {
         systemNavigationBarDividerColor: AppColors.transparent,
       ),
     );
+    await SystemChrome.setPreferredOrientations([
+    DeviceOrientation.portraitUp,
+    DeviceOrientation.portraitDown,
+    ]);
+
     await Firebase.initializeApp(
         options: DefaultFirebaseOptions.currentPlatform);
     FirebaseMessaging.onBackgroundMessage(_firebaseBackgroundHandler);
