@@ -106,13 +106,13 @@ class TemplateCard extends StatelessWidget {
                       _buildFeatureItem(
                         Icons.payments, 
                         "Installments", 
-                        template.allowInstallments == 1,
+                        template.allowInstallments == true,
                       ),
                       const SizedBox(width: 24),
                       _buildFeatureItem(
                         Icons.discount, 
                         "Discounts", 
-                        template.allowDiscount == 1,
+                        template.allowDiscount == true,
                       ),
                     ],
                   ),

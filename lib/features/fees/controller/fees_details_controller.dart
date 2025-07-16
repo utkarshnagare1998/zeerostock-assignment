@@ -286,6 +286,8 @@ class FeesDetailsController extends GetxController {
         return "Pending";
       case "overdue":
         return "Overdue";
+      case "partially_paid":
+        return "Partially Paid";
       default:
         return "Pending";
     }
