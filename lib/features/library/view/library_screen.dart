@@ -19,25 +19,29 @@ import 'tabbar_view_widgets/all_book_widget.dart';
 import 'tabbar_view_widgets/issued_book_widget.dart';
 import 'tabbar_view_widgets/reserve_book_tab_widget.dart';
 
-class LibraryScreen extends StatelessWidget with BackNavigationHandler{
+class LibraryScreen extends StatelessWidget with BackNavigationHandler {
   const LibraryScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
     final GlobalKey<ScaffoldState> scaffoldKey = GlobalKey<ScaffoldState>();
     final controller = Get.find<LibraryController>();
-    final BottomNavBarController bottomNavController = Get.find<BottomNavBarController>();
+    final BottomNavBarController bottomNavController =
+        Get.find<BottomNavBarController>();
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
       controller.refreshData();
     });
 
     // Check permissions for different tabs
-    final bool canViewAllBooks = bottomNavController.hasPermissionAction('BK', 'read');
-    final bool canViewReservedBooks = bottomNavController.hasPermissionAction('RB', 'read') ||
-                                     bottomNavController.hasPermissionAction('BK', 'read');
-    final bool canViewIssuedBooks = bottomNavController.hasPermissionAction('IB', 'read') ||
-                                   bottomNavController.hasPermissionAction('BK', 'read');
+    final bool canViewAllBooks =
+        bottomNavController.hasPermissionAction('BK', 'read');
+    final bool canViewReservedBooks =
+        bottomNavController.hasPermissionAction('RB', 'read') ||
+            bottomNavController.hasPermissionAction('BK', 'read');
+    final bool canViewIssuedBooks =
+        bottomNavController.hasPermissionAction('IB', 'read') ||
+            bottomNavController.hasPermissionAction('BK', 'read');
 
     // Create list of available tabs based on permissions
     List<Widget> availableTabs = [];
@@ -94,7 +98,7 @@ class LibraryScreen extends StatelessWidget with BackNavigationHandler{
         canPop: false,
         onPopInvoked: (bool didPop) async {
           if (didPop) return;
-          
+
           bool shouldExit = await handleBackPress(context);
           if (shouldExit && context.mounted) {
             Navigator.of(context).pop();
@@ -150,7 +154,9 @@ class LibraryScreen extends StatelessWidget with BackNavigationHandler{
                 ],
               ),
               Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 20,),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 20,
+                ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -170,7 +176,7 @@ class LibraryScreen extends StatelessWidget with BackNavigationHandler{
       canPop: false,
       onPopInvoked: (bool didPop) async {
         if (didPop) return;
-        
+
         bool shouldExit = await handleBackPress(context);
         if (shouldExit && context.mounted) {
           Navigator.of(context).pop();
@@ -223,7 +229,7 @@ class LibraryScreen extends StatelessWidget with BackNavigationHandler{
                               tabs: availableTabs,
                             ),
                           ),
-                        
+
                         // Show single tab title if only one tab available
                         if (availableTabs.length == 1)
                           Container(
@@ -256,7 +262,8 @@ class LibraryScreen extends StatelessWidget with BackNavigationHandler{
                 ],
               ),
               Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 20,vertical: 10),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -265,7 +272,9 @@ class LibraryScreen extends StatelessWidget with BackNavigationHandler{
                     ),
                     30.height,
                     // Only show search if user has read permissions
-                    if (canViewAllBooks || canViewReservedBooks || canViewIssuedBooks)
+                    if (canViewAllBooks ||
+                        canViewReservedBooks ||
+                        canViewIssuedBooks)
                       const SearchBoxWidget(),
                   ],
                 ),
