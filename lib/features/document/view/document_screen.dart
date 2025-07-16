@@ -18,10 +18,10 @@ import '../widget/document_card_widget.dart';
 class DocumentScreen extends StatelessWidget with BackNavigationHandler {
   const DocumentScreen({super.key});
 
-  @override
   Widget build(BuildContext context) {
     final GlobalKey<ScaffoldState> scaffoldKey = GlobalKey<ScaffoldState>();
     final DocumentController controller = Get.find<DocumentController>();
+    controller.getAllDocuments();
 
     return PopScope(
       canPop: false,
@@ -35,7 +35,8 @@ class DocumentScreen extends StatelessWidget with BackNavigationHandler {
         }
 
         bool shouldExit = await handleBackPress(context);
-        LoggerService.log("=== DOCUMENT SCREEN: handleBackPress returned: $shouldExit ===");
+        LoggerService.log(
+            "=== DOCUMENT SCREEN: handleBackPress returned: $shouldExit ===");
 
         if (shouldExit && context.mounted) {
           Navigator.of(context).pop();
@@ -56,7 +57,8 @@ class DocumentScreen extends StatelessWidget with BackNavigationHandler {
                 ),
                 Expanded(
                   child: Padding(
-                    padding: const EdgeInsets.only(left: 20.0, right: 20.0, top: 5),
+                    padding:
+                        const EdgeInsets.only(left: 20.0, right: 20.0, top: 5),
                     child: Column(
                       children: [
                         // Document Statistics
@@ -68,7 +70,7 @@ class DocumentScreen extends StatelessWidget with BackNavigationHandler {
                           },
                         ),
                         20.height,
-                        
+
                         // Document List
                         Expanded(
                           child: RefreshIndicator.adaptive(
@@ -79,7 +81,8 @@ class DocumentScreen extends StatelessWidget with BackNavigationHandler {
                             child: GetBuilder<DocumentController>(
                               id: controller.documentsListKey,
                               builder: (_) {
-                                if (controller.isLoading && controller.currentPage == 1) {
+                                if (controller.isLoading &&
+                                    controller.currentPage == 1) {
                                   return const Center(
                                     child: CircularProgressIndicator(
                                       color: AppColors.parentBgColor,
@@ -87,12 +90,14 @@ class DocumentScreen extends StatelessWidget with BackNavigationHandler {
                                   );
                                 }
 
-                                final requirements = controller
-                                    .documentResponse?.data?.data?.documentRequirements;
-                                
-                                if (requirements == null || requirements.isEmpty) {
+                                final requirements = controller.documentResponse
+                                    ?.data?.data?.documentRequirements;
+
+                                if (requirements == null ||
+                                    requirements.isEmpty) {
                                   return ListView(
-                                    physics: const AlwaysScrollableScrollPhysics(),
+                                    physics:
+                                        const AlwaysScrollableScrollPhysics(),
                                     children: const [
                                       Center(
                                         child: DataNotFoundButtonWidget(
@@ -105,11 +110,13 @@ class DocumentScreen extends StatelessWidget with BackNavigationHandler {
                                 }
 
                                 return NotificationListener<ScrollNotification>(
-                                  onNotification: (ScrollNotification scrollInfo) {
+                                  onNotification:
+                                      (ScrollNotification scrollInfo) {
                                     if (!controller.isLoading &&
                                         controller.hasMoreData &&
                                         scrollInfo.metrics.pixels ==
-                                            scrollInfo.metrics.maxScrollExtent) {
+                                            scrollInfo
+                                                .metrics.maxScrollExtent) {
                                       controller.loadMoreDocuments();
                                     }
                                     return false;
@@ -117,7 +124,7 @@ class DocumentScreen extends StatelessWidget with BackNavigationHandler {
                                   child: ListView.builder(
                                     physics: const BouncingScrollPhysics(),
                                     padding: EdgeInsets.zero,
-                                    itemCount: requirements.length + 
+                                    itemCount: requirements.length +
                                         (controller.hasMoreData ? 1 : 0),
                                     itemBuilder: (context, index) {
                                       if (index == requirements.length) {
@@ -133,19 +140,30 @@ class DocumentScreen extends StatelessWidget with BackNavigationHandler {
                                       }
 
                                       final requirement = requirements[index];
-                                                                              return GetBuilder<DocumentController>(
+                                      return GetBuilder<DocumentController>(
                                         id: controller.buttonStatesKey,
                                         builder: (_) {
                                           return DocumentCardWidget(
                                             requirement: requirement,
-                                            onUpload: () => controller.pickAndUploadFile(requirement),
-                                            onView: requirement.uploadedDocument != null 
-                                                ? () => controller.viewDocument(requirement.uploadedDocument!)
+                                            onUpload: () => controller
+                                                .pickAndUploadFile(requirement),
+                                            onView: requirement
+                                                        .uploadedDocument !=
+                                                    null
+                                                ? () => controller.viewDocument(
+                                                    requirement
+                                                        .uploadedDocument!)
                                                 : null,
-                                            onDelete: requirement.uploadedDocument != null
-                                                ? () => controller.deleteDocument(requirement.uploadedDocument!)
+                                            onDelete: requirement
+                                                        .uploadedDocument !=
+                                                    null
+                                                ? () => controller
+                                                    .deleteDocument(requirement
+                                                        .uploadedDocument!)
                                                 : null,
-                                            isUploading: controller.isDocumentUploading(requirement.roleDocumentRequirementId),
+                                            isUploading: controller
+                                                .isDocumentUploading(requirement
+                                                    .roleDocumentRequirementId),
                                           );
                                         },
                                       );
