@@ -5,8 +5,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../features/bottom_nav_bar/bottom_nav_bar_controller.dart';
 import '../../features/login/model/login_response.dart';
-import '../auth_storage_helper.dart';
-import '../constants/local_storage_key_strings.dart';
+  import '../constants/local_storage_key_strings.dart';
 import 'api_logger.dart';
 import 'end_point.dart';
 import 'package:get/get.dart' as get_x;
@@ -111,22 +110,36 @@ class AppInterceptor extends Interceptor {
     handler.next(err);
   }
 
-  Future<String?> onRequireRefreshAccessToken(Response? response, String refreshToken) async {
-    try {
-      String? accessToken;
-      const refreshTokenUrl = EndPoint.refreshTokenUrl;
-      Uri uri = Uri.https(_baseUrl, refreshTokenUrl);
-      final resp = await Dio().postUri(uri, data: {'refresh_token': refreshToken});
-      final LoginResponse loginResponse = LoginResponse.fromJson(resp.data);
-      AuthStorageHelper.saveTokenPreferences(loginResponse);
-      accessToken = loginResponse.accessToken;
-      return accessToken;
-    } catch (e) {
-      log('$e');
-    }
-    return '';
+Future<String?> onRequireRefreshAccessToken(Response? response, String refreshToken) async {
+  try {
+    const refreshTokenUrl = EndPoint.refreshTokenUrl;
+
+    // Remove old refresh token from storage
+    GetStorage().remove(LocalStorageKeyStrings.refreshToken);
+
+    // Call the API to get a new token
+    Uri uri = Uri.https(_baseUrl, refreshTokenUrl);
+    final resp = await Dio().postUri(uri, data: {
+      'refresh_token': refreshToken,
+    });
+
+    // Store new refresh token
+    final newRefreshToken = resp.data['refresh_token'];
+    GetStorage().write(LocalStorageKeyStrings.refreshToken, newRefreshToken);
+
+    // (Optional) If the access token is also returned in response, parse and return it
+    // final accessToken = resp.data['access_token'];
+    // if (accessToken != null) {
+    //   GetStorage().write(LocalStorageKeyStrings.accessToken, "Bearer $accessToken");
+    // }
+
+    return newRefreshToken;
+  } catch (e, stack) {
+    log('Error while refreshing token: $e\n$stack');
+    return null;
   }
-}
+}}
+
 
 logout() async {
   log("logout unauthorize");
