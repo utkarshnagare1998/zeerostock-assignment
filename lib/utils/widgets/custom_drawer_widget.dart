@@ -640,14 +640,15 @@ class CustomDrawer extends StatelessWidget {
               child: _buildSectionHeader("Settings"),
             ),
 
-                        // _buildDrawerItem(
-                        //   title: "Settings",
-                        //   icon: Icons.settings_outlined,
-                        //   onTap: () {
-                        //     // Add settings navigation
-                        //     context.pop();
-                        //   },
-                        // ),
+                        _buildDrawerItem(
+                          title: "Switch Group",
+                          icon: Icons.group,
+                          onTap: () {
+                            // Add settings navigation
+                            LocalStorageKeyStrings.appNavKey.currentContext?.go(AppRoutes.group);
+                           
+                          },
+                        ),
 
                         _buildDrawerItem(
                           title: "Logout",
