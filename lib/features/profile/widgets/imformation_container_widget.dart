@@ -306,6 +306,49 @@ class InformationContainerWidget extends StatelessWidget {
               ),
               5.height,
               GetBuilder<ProfileController>(
+                id: ProfileController.userGroupKey,
+                builder: (controller) {
+                  final groupName = GetStorage()
+                      .read(LocalStorageKeyStrings.clientName)
+                      .toString();
+                  final roleName = GetStorage()
+                      .read(LocalStorageKeyStrings.roleName)
+                      .toString();
+
+                  return Column(
+                    children: [
+                      _buildMenuItem(
+                        "Group Information",
+                        () => controller.groupContact(),
+                        isExpanded: controller.isGroupContact,
+                      ),
+                      if (controller.isGroupContact)
+                        Container(
+                          decoration: const BoxDecoration(
+                            color: AppColors.bottomBarBackColor,
+                            borderRadius: BorderRadius.only(
+                              bottomLeft: Radius.circular(10),
+                              bottomRight: Radius.circular(10),
+                            ),
+                          ),
+                          child: Padding(
+                            padding: const EdgeInsets.all(10),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                _buildInfoRow("Group Name", groupName),
+                                5.height,
+                                _buildInfoRow("Role Name", roleName),
+                              ],
+                            ),
+                          ),
+                        ),
+                    ],
+                  );
+                },
+              ),
+              5.height,
+              GetBuilder<ProfileController>(
                   id: ProfileController.userEmergencyKey,
                   builder: (controller) {
                     final data =

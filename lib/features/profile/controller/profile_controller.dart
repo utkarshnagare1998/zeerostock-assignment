@@ -23,12 +23,14 @@ class ProfileController extends GetxController {
   static const String checkApplyScreen = 'checkApplyScreen';
   static const String imageUploadWidgetKey = 'profileImage';
   static const String userEmergencyKey = "userEmergencyKey";
+  static const String userGroupKey = "userGroupKey";
  
   final ProfileRepo _profileRepo = ProfileRepo();
   ProfileUserModel? _profileUserResponseData;
   bool isLoading = false;
   bool isEditing = false;
-  bool isEmergencyContact = false;
+  bool isEmergencyContact = false;  
+  bool isGroupContact = false;
  
   // Separate loading states for different operations
   bool isSaveButtonLoading = false;  // Only for Save Changes button
@@ -78,6 +80,11 @@ class ProfileController extends GetxController {
   void emergencyContact() {
     isEmergencyContact = !isEmergencyContact;
     update([userEmergencyKey]);
+  }
+
+  void groupContact() {
+    isGroupContact = !isGroupContact;
+    update([userGroupKey]);
   }
  
   void validProfile() {
