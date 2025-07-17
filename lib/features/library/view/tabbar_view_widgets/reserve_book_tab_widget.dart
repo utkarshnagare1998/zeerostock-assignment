@@ -15,12 +15,15 @@ class ReservedBooksTabWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final BottomNavBarController bottomNavController = Get.find<BottomNavBarController>();
+    final BottomNavBarController bottomNavController =
+        Get.find<BottomNavBarController>();
     // Check permissions for book actions
-    final bool canUnreserveBooks = bottomNavController.hasPermissionAction('RB', 'reserve') ||
+    final bool canUnreserveBooks =
+        bottomNavController.hasPermissionAction('RB', 'reserve') ||
             bottomNavController.hasPermissionAction('BK', 'update') ||
             bottomNavController.hasPermissionAction('BK', 'delete');
-    final bool canAllocateBooks = bottomNavController.hasPermissionAction('IB', 'issue_book') ||
+    final bool canAllocateBooks =
+        bottomNavController.hasPermissionAction('IB', 'issue_book') ||
             bottomNavController.hasPermissionAction('BK', 'issue_book');
 
     return RefreshIndicator.adaptive(
@@ -56,18 +59,20 @@ class ReservedBooksTabWidget extends StatelessWidget {
               final reservationData = controller.reservedBooks[index];
 
               return ReserveBookCard(
+                auther: reservationData.books?.author ?? 'Unknown Author',
                 reservationId: reservationData.reservationId ?? '',
                 bookId: reservationData.bookId ?? '',
                 userId: reservationData.userId ?? '',
                 isAllocated: reservationData.isAllocated ?? false,
                 isDeleted: reservationData.isDeleted ?? false,
                 clientId: reservationData.clientId ?? '',
-                createdAt: reservationData.createdAt ?? DateTime.now(),
-                updatedAt: reservationData.updatedAt ?? DateTime.now(),
+                createdAt:
+                    reservationData.createdAt?.toLocal() ?? DateTime.now(),
+                updatedAt:
+                    reservationData.updatedAt?.toLocal() ?? DateTime.now(),
+
                 bookName: reservationData.books?.bookName ?? 'Unknown Book',
                 isbn: reservationData.books?.isbn ?? 'N/A',
-                userName: reservationData.users?.name.toString() ?? 'Unknown User',
-                ispaidStatus: reservationData.paymentStatus.toString(),
                 bookImageUrl: null,
                 // Unreserve action with permission check
                 onUnreserve: canUnreserveBooks

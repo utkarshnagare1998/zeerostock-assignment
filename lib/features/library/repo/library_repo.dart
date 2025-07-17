@@ -66,6 +66,22 @@ class LibraryRepo {
     }
   }
 
+  Future<IssuedBookModelResponse?> getAllIshuBooks(
+      {required Map<String, dynamic> mydata, String? clientId}) async {
+    try {
+      IssuedBookModelResponse? ishuedBookModel;
+
+      final response = await _service.getRequest(
+        "${EndPoint.libraryGetAllReserveBookUrl}/$clientId/myown",
+        queryParameters: mydata,
+      );
+      ishuedBookModel = IssuedBookModelResponse.fromJson(response);
+      return ishuedBookModel;
+    } catch (e) {
+      return null;
+    }
+  }
+
   /// Search reserved books
   Future<ReserveBookModel?> searchReservedBooks(
       {required Map<String, dynamic> data, String? clientId}) async {
@@ -84,21 +100,21 @@ class LibraryRepo {
   }
 
   /// Get issued books data
-  Future<IssuedBookModelResponse?> getIssuedBooks(
-      {required Map<String, dynamic> data, String? clientId}) async {
-    try {
-      IssuedBookModelResponse? issuedBookModelResponse;
+  // Future<IssuedBookModelResponse?> getIssuedBooks(
+  //     {required Map<String, dynamic> data, String? clientId}) async {
+  //   try {
+  //     IssuedBookModelResponse? issuedBookModelResponse;
 
-      final response = await _service.getRequest(
-        "${EndPoint.libraryGetAllIssuedBookUrl}/$clientId",
-        queryParameters: data,
-      );
-      issuedBookModelResponse = IssuedBookModelResponse.fromJson(response);
-      return issuedBookModelResponse;
-    } catch (e) {
-      return null;
-    }
-  }
+  //     final response = await _service.getRequest(
+  //       "${EndPoint.libraryGetAllIssuedBookUrl}/$clientId",
+  //       queryParameters: data,
+  //     );
+  //     issuedBookModelResponse = IssuedBookModelResponse.fromJson(response);
+  //     return issuedBookModelResponse;
+  //   } catch (e) {
+  //     return null;
+  //   }
+  // }
 
   /// Search issued books
   Future<IssuedBookModelResponse?> searchIssuedBooks(
