@@ -63,7 +63,7 @@ class EndPoint {
   static const String markAttendanceByFace = '/auth/api/attendance/user';
   static const String initicalPaymentUrl =
       '/auth/api/fees-payment/upi/initiate';
-  static const String getFeesPaymentHistoryUrl = 'auth/api/fees-payment/client';
+  static const String   getFeesPaymentHistoryUrl = 'auth/api/fees-payment/client/';
   static const String admissionDetailsUrl =
       '/auth/api/fees-installment/getaddmissionbyuserid';
   static const String academicSectionUrl = '/auth/api/academic-session';

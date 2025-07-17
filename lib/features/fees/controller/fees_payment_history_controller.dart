@@ -45,19 +45,10 @@ class FeesPaymentHistoryController extends GetxController {
       String? userId =
           GetStorage().read(LocalStorageKeyStrings.loggedInUserId.toString());
           
-      Map<String, dynamic> data = {"client_id": clientId, "user_id": userId};
-
-      // Apply filters if selected
-      if (selectedStatusFilter.value != "All") {
-        data["status"] = selectedStatusFilter.value.toLowerCase();
-      }
-
-      if (selectedPaymentModeFilter.value != "All") {
-        data["mode_of_payment"] = selectedPaymentModeFilter.value.toLowerCase();
-      }
+      Map<String, dynamic> data = {"type": "addmission"};
 
       _paymentHistoryResponse =
-          await feesRepo.getFeesPaymentHistory(data: data);
+          await feesRepo.getFeesPaymentHistory( data: data,clientId: clientId.toString());
 
       // Process payment history data
       if (_paymentHistoryResponse != null &&
@@ -186,7 +177,7 @@ class FeesPaymentHistoryController extends GetxController {
       'payment_id': paymentId,
     };
 
-    ToastServices.success('Download Started', 'Downloading receipt...');
+    // ToastServices.success('Download Started', 'Downloading receipt...');
     return await DownloadUtility.downloadFile(
       url: url,
       filename: filename,
