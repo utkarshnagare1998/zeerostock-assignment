@@ -155,7 +155,7 @@ class FeesDetailsController extends GetxController {
       update([feeDetailsId]);
     } catch (e) {
       isLoading = false;
-      Get.snackbar('Error', 'Failed to load fees details: ${e.toString()}');
+      // Get.snackbar('Error', 'Failed to load fees details: ${e.toString()}');
       update([feeDetailsId]);
     }
   }
@@ -185,8 +185,8 @@ class FeesDetailsController extends GetxController {
       _feesDetailsModelResponse = await feesRepo.getFeesDetails(data: data);
       return _feesDetailsModelResponse;
     } catch (e) {
-      ToastServices.error(
-          "Error", "Something went wrong. Please try again later!");
+      // ToastServices.error(
+      //     "Error", "Something went wrong. Please try again later!");
       rethrow;
     }
   }

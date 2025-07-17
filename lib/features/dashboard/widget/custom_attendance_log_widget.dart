@@ -65,6 +65,7 @@ class CustomAttendanceLogWidget extends StatelessWidget {
                   'half_day',
                   'absent',
                   'holiday',
+                  'working'
                 ];
                 final showRegularize = attendance != null &&
                     validStatuses.contains(attendance.status?.toLowerCase());
@@ -139,7 +140,7 @@ class CustomAttendanceLogWidget extends StatelessWidget {
                     10.width,
                     CustomTimeTrackerWidget(
                       title: AppStrings.totalTimeText,
-                     time: (totalTime.isEmpty || totalTime == 'N/A')
+                      time: (totalTime.isEmpty || totalTime == 'N/A')
                           ? '--'
                           : totalTime,
                     ),

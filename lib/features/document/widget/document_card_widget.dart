@@ -1,12 +1,12 @@
-  // document_card_widget.dart
-  import 'package:flutter/material.dart';
-  import 'package:office_book_app/utils/extension/sized_box_extension.dart';
-  import 'package:office_book_app/utils/themes/app_text_style.dart';
+// document_card_widget.dart
+import 'package:flutter/material.dart';
+import 'package:office_book_app/utils/extension/sized_box_extension.dart';
+import 'package:office_book_app/utils/themes/app_text_style.dart';
 
-  import '../../../../utils/constants/app_colors.dart';
-  import '../../../../utils/date_conversion.dart';
-  import '../../../../utils/widgets/buttons/primary_elevated_button.dart';
-  import '../model/document_model.dart';
+import '../../../../utils/constants/app_colors.dart';
+import '../../../../utils/date_conversion.dart';
+import '../../../../utils/widgets/buttons/primary_elevated_button.dart';
+import '../model/document_model.dart';
 
 class DocumentCardWidget extends StatelessWidget {
   final DocumentRequirement requirement;
@@ -29,9 +29,8 @@ class DocumentCardWidget extends StatelessWidget {
     final isUploaded = requirement.uploadedDocument != null;
     final documentType = requirement.documentTypes;
     final uploadedDoc = requirement.uploadedDocument;
-    
     // Check if document is approved
-    final isApproved = uploadedDoc?.approvalStatus?.name.toLowerCase() == 'approved';
+    final isApproved = uploadedDoc?.approvalStatus?.toLowerCase() == 'approved';
 
     return Container(
       margin: const EdgeInsets.only(bottom: 16),
@@ -100,9 +99,7 @@ class DocumentCardWidget extends StatelessWidget {
               ),
             ],
           ),
-          
           12.height,
-          
           // Document details
           Container(
             padding: const EdgeInsets.all(12),
@@ -148,7 +145,7 @@ class DocumentCardWidget extends StatelessWidget {
                     children: [
                       const Icon(Icons.check_circle, color: Colors.green, size: 16),
                       8.width,
-                       Text(
+                      Text(
                         'Uploaded Document',
                         style: AppTextStyle.mediumNormalText.copyWith(
                           fontWeight: FontWeight.w600,
@@ -166,7 +163,7 @@ class DocumentCardWidget extends StatelessWidget {
                       DateTimeConversion.formatDateTime(uploadedDoc.createdAt!)),
                   4.height,
                   _buildDetailRow('Approval Status', 
-                    (uploadedDoc.approvalStatus?.name ?? 'unknown').toUpperCase()),
+                    (uploadedDoc.approvalStatus ?? 'unknown').toUpperCase()),
                 ],
               ),
             ),
@@ -235,13 +232,13 @@ class DocumentCardWidget extends StatelessWidget {
 
   String _getStatusText() {
     if (requirement.uploadedDocument == null) return 'Not Uploaded';
-    return (requirement.uploadedDocument?.approvalStatus?.name ?? 'unknown').toUpperCase();
+    return (requirement.uploadedDocument?.approvalStatus ?? 'unknown').toUpperCase();
   }
 
   String _getAllowedFormatsText() {
     if (requirement.documentTypes?.allowedFormats == null) return 'Unknown';
     return requirement.documentTypes!.allowedFormats!.map((format) {
-      return format == AllowedFormat.JPG ? 'JPG' : 'PDF';
+      return format ;
     }).join(', ');
   }
 
@@ -324,190 +321,190 @@ class DocumentCardWidget extends StatelessWidget {
     }
   }
 }
-  // document_stats_widget.dart
-  class DocumentStatsWidget extends StatefulWidget {
-    final Map<String, int> stats;
+// document_stats_widget.dart
+class DocumentStatsWidget extends StatefulWidget {
+  final Map<String, int> stats;
 
-    const DocumentStatsWidget({
-      super.key,
-      required this.stats,
-    });
+  const DocumentStatsWidget({
+    super.key,
+    required this.stats,
+  });
 
-    @override
-    State<DocumentStatsWidget> createState() => _DocumentStatsWidgetState();
+  @override
+  State<DocumentStatsWidget> createState() => _DocumentStatsWidgetState();
+}
+
+class _DocumentStatsWidgetState extends State<DocumentStatsWidget>
+    with SingleTickerProviderStateMixin {
+  bool _isExpanded = false;
+  late AnimationController _animationController;
+  late Animation<double> _animation;
+
+  @override
+  void initState() {
+    super.initState();
+    _animationController = AnimationController(
+      duration: const Duration(milliseconds: 300),
+      vsync: this,
+    );
+    _animation = CurvedAnimation(
+      parent: _animationController,
+      curve: Curves.easeInOut,
+    );
   }
 
-  class _DocumentStatsWidgetState extends State<DocumentStatsWidget>
-      with SingleTickerProviderStateMixin {
-    bool _isExpanded = false;
-    late AnimationController _animationController;
-    late Animation<double> _animation;
+  @override
+  void dispose() {
+    _animationController.dispose();
+    super.dispose();
+  }
 
-    @override
-    void initState() {
-      super.initState();
-      _animationController = AnimationController(
-        duration: const Duration(milliseconds: 300),
-        vsync: this,
-      );
-      _animation = CurvedAnimation(
-        parent: _animationController,
-        curve: Curves.easeInOut,
-      );
-    }
+  void _toggleExpanded() {
+    setState(() {
+      _isExpanded = !_isExpanded;
+      if (_isExpanded) {
+        _animationController.forward();
+      } else {
+        _animationController.reverse();
+      }
+    });
+  }
 
-    @override
-    void dispose() {
-      _animationController.dispose();
-      super.dispose();
-    }
-
-    void _toggleExpanded() {
-      setState(() {
-        _isExpanded = !_isExpanded;
-        if (_isExpanded) {
-          _animationController.forward();
-        } else {
-          _animationController.reverse();
-        }
-      });
-    }
-
-    @override
-    Widget build(BuildContext context) {
-      return Container(
-        padding: const EdgeInsets.all(16),
-        decoration: BoxDecoration(
-          color: AppColors.bottomBarBackColor,
-          borderRadius: BorderRadius.circular(12),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withOpacity(0.05),
-              blurRadius: 8,
-              offset: const Offset(0, 2),
-            ),
-          ],
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // Header with dropdown icon
-            InkWell(
-              onTap: _toggleExpanded,
-              borderRadius: BorderRadius.circular(8),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(vertical: 4),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Text(
-                      'Document Status Overview',
-                      style: AppTextStyle.mediumNormalText.copyWith(
-                        fontSize: 16,
-                        fontWeight: FontWeight.bold,
-                        color: AppColors.textGreyColor,
-                      ),
-                    ),
-                    AnimatedRotation(
-                      turns: _isExpanded ? 0.5 : 0.0,
-                      duration: const Duration(milliseconds: 300),
-                      child: const Icon(
-                        Icons.keyboard_arrow_down,
-                        color: AppColors.textGreyColor,
-                        size: 24,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-            
-            // Expandable content
-            SizeTransition(
-              sizeFactor: _animation,
-              child: Column(
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: AppColors.bottomBarBackColor,
+        borderRadius: BorderRadius.circular(12),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.05),
+            blurRadius: 8,
+            offset: const Offset(0, 2),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // Header with dropdown icon
+          InkWell(
+            onTap: _toggleExpanded,
+            borderRadius: BorderRadius.circular(8),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 4),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  16.height,
-                  Row(
-                    children: [
-                      Expanded(
-                        child: _buildStatItem(
-                          'Total',
-                          widget.stats['total'] ?? 0,
-                          Colors.blue,
-                          Icons.description,
-                        ),
-                      ),
-                      Expanded(
-                        child: _buildStatItem(
-                          'Uploaded',
-                          widget.stats['uploaded'] ?? 0,
-                          Colors.green,
-                          Icons.upload_file,
-                        ),
-                      ),
-                    ],
+                  Text(
+                    'Document Status Overview',
+                    style: AppTextStyle.mediumNormalText.copyWith(
+                      fontSize: 16,
+                      fontWeight: FontWeight.bold,
+                      color: AppColors.textGreyColor,
+                    ),
                   ),
-                  12.height,
-                  Row(
-                    children: [
-                      Expanded(
-                        child: _buildStatItem(
-                          'Pending',
-                          widget.stats['pending'] ?? 0,
-                          Colors.orange,
-                          Icons.pending,
-                        ),
-                      ),
-                      Expanded(
-                        child: _buildStatItem(
-                          'Approved',
-                          widget.stats['approved'] ?? 0,
-                          Colors.green,
-                          Icons.check_circle,
-                        ),
-                      ),
-                    ],
+                  AnimatedRotation(
+                    turns: _isExpanded ? 0.5 : 0.0,
+                    duration: const Duration(milliseconds: 300),
+                    child: const Icon(
+                      Icons.keyboard_arrow_down,
+                      color: AppColors.textGreyColor,
+                      size: 24,
+                    ),
                   ),
                 ],
               ),
             ),
-          ],
-        ),
-      );
-    }
+          ),
 
-    Widget _buildStatItem(String label, int count, Color color, IconData icon) {
-      return Container(
-        margin: const EdgeInsets.symmetric(horizontal: 4),
-        padding: const EdgeInsets.all(12),
-        decoration: BoxDecoration(
-          color: color.withOpacity(0.1),
-          borderRadius: BorderRadius.circular(8),
-        ),
-        child: Column(
-          children: [
-            Icon(icon, color: color, size: 24),
-            8.height,
-            Text(
-              count.toString(),
-              style: AppTextStyle.mediumNormalText.copyWith(
-                fontSize: 20,
-                fontWeight: FontWeight.bold,
-                color: color,
-              ),
+          // Expandable content
+          SizeTransition(
+            sizeFactor: _animation,
+            child: Column(
+              children: [
+                16.height,
+                Row(
+                  children: [
+                    Expanded(
+                      child: _buildStatItem(
+                        'Total',
+                        widget.stats['total'] ?? 0,
+                        Colors.blue,
+                        Icons.description,
+                      ),
+                    ),
+                    Expanded(
+                      child: _buildStatItem(
+                        'Uploaded',
+                        widget.stats['uploaded'] ?? 0,
+                        Colors.green,
+                        Icons.upload_file,
+                      ),
+                    ),
+                  ],
+                ),
+                12.height,
+                Row(
+                  children: [
+                    Expanded(
+                      child: _buildStatItem(
+                        'Pending',
+                        widget.stats['pending'] ?? 0,
+                        Colors.orange,
+                        Icons.pending,
+                      ),
+                    ),
+                    Expanded(
+                      child: _buildStatItem(
+                        'Approved',
+                        widget.stats['approved'] ?? 0,
+                        Colors.green,
+                        Icons.check_circle,
+                      ),
+                    ),
+                  ],
+                ),
+              ],
             ),
-            4.height,
-            Text(
-              label,
-              style: AppTextStyle.mediumNormalText.copyWith(
-                fontSize: 12,
-                color: color,
-                fontWeight: FontWeight.w500,
-              ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildStatItem(String label, int count, Color color, IconData icon) {
+    return Container(
+      margin: const EdgeInsets.symmetric(horizontal: 4),
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: color.withOpacity(0.1),
+        borderRadius: BorderRadius.circular(8),
+      ),
+      child: Column(
+        children: [
+          Icon(icon, color: color, size: 24),
+          8.height,
+          Text(
+            count.toString(),
+            style: AppTextStyle.mediumNormalText.copyWith(
+              fontSize: 20,
+              fontWeight: FontWeight.bold,
+              color: color,
             ),
-          ],
-        ),
-      );
-    }
+          ),
+          4.height,
+          Text(
+            label,
+            style: AppTextStyle.mediumNormalText.copyWith(
+              fontSize: 12,
+              color: color,
+              fontWeight: FontWeight.w500,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
   }
