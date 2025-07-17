@@ -62,12 +62,13 @@ Future<Map<String, dynamic>> initialPayment({required Map<String, dynamic> data}
 }
 // Update in fees_repo.dart
 Future<FeesPaymentHistoryResponse?> getFeesPaymentHistory({
-  required Map<String, dynamic> data
+    required Map<String, dynamic> data,
+  required String clientId,
 }) async {
   try {
     final response = await _service.getRequest(
-      EndPoint.getFeesPaymentHistoryUrl,
-      queryParameters: data,
+      "${EndPoint.getFeesPaymentHistoryUrl}/$clientId/payment/history",
+      queryParameters: data
     );
     
     return FeesPaymentHistoryResponse.fromJson(response);
