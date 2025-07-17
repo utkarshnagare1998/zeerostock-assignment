@@ -510,6 +510,7 @@ class CustomDrawer extends StatelessWidget {
           ),
         ),
         child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             // Enhanced Header with user profile
             _buildEnhancedHeader(context),
@@ -544,6 +545,7 @@ class CustomDrawer extends StatelessWidget {
                         if (_hasModule(logic, 'My HRMS'))
                           EnhancedDrawerItem(
                             permissionCode: 'AT',
+                            requiredActions: const ['Face Detection'],
                             title: "Scanner",
                             icon: Icons.qr_code_scanner,
                             onTap: () {
@@ -598,43 +600,54 @@ class CustomDrawer extends StatelessWidget {
                           ),
 
                         // Add spacing between sections
-                        24.height,
+                        // 24.height,
 
-                        // Quick Actions Section
-                        _buildSectionHeader("Quick Actions"),
+                        // // Quick Actions Section
+                        // _buildSectionHeader("Quick Actions"),
 
-                        _buildDrawerItem(
-                          title: "Notifications",
-                          icon: Icons.notifications_outlined,
-                          onTap: () {
-                            LocalStorageKeyStrings.appNavKey.currentContext
-                                ?.push(AppRoutes.notificationScreen);
-                          },
-                          // badge: "0", // Exa ple badge
-                        ),
+                        // _buildDrawerItem(
+                        //   title: "Notifications",
+                        //   icon: Icons.notifications_outlined,
+                        //   onTap: () {
+                        //     LocalStorageKeyStrings.appNavKey.currentContext
+                        //         ?.push(AppRoutes.notificationScreen);
+                        //   },
+                        //   // badge: "0", // Exa ple badge
+                        // ),
 
-                        _buildDrawerItem(
-                          title: "Help & Support",
-                          icon: Icons.help_outline,
-                          onTap: () {
-                            // Add help navigation
-                            context.pop();
-                          },
-                        ),
+                        // _buildDrawerItem(
+                        //   title: "Help & Support",
+                        //   icon: Icons.help_outline,
+                        //   onTap: () {
+                        //     // Add help navigation
+                        //     context.pop();
+                        //   },
+                        // ),
 
-                        24.height,
-
+                        // 24.height,
                         // Settings & Logout
-                        _buildSectionHeader("Settings"),
+                      
 
-                        _buildDrawerItem(
-                          title: "Settings",
-                          icon: Icons.settings_outlined,
-                          onTap: () {
-                            // Add settings navigation
-                            context.pop();
-                          },
-                        ),
+                        20.height,
+                      ],
+                    );
+                  },
+                ),
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 20),
+              child: _buildSectionHeader("Settings"),
+            ),
+
+                        // _buildDrawerItem(
+                        //   title: "Settings",
+                        //   icon: Icons.settings_outlined,
+                        //   onTap: () {
+                        //     // Add settings navigation
+                        //     context.pop();
+                        //   },
+                        // ),
 
                         _buildDrawerItem(
                           title: "Logout",
@@ -719,15 +732,7 @@ class CustomDrawer extends StatelessWidget {
                           },
                           isDestructive: true,
                         ),
-
                         20.height,
-                      ],
-                    );
-                  },
-                ),
-              ),
-            ),
-
             // Footer
             _buildFooter(),
           ],

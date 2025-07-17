@@ -70,7 +70,7 @@ class FeesPaymentHistoryController extends GetxController {
           totalRecords = _paymentHistoryResponse!.pagination!.totalRecords ?? 0;
         }
       } else {
-        ToastServices.error("Error", "Failed to load payment history");
+        // ToastServices.error("Error", "Failed to load payment history");
       }
 
       isLoading = false;

@@ -368,8 +368,8 @@ class InformationContainerWidget extends StatelessWidget {
                       ],
                     );
                   }),
-              5.height,
-              _buildMenuItem("Preferences", () {}),
+              // 5.height,
+              // _buildMenuItem("Preferences", () {}),
               5.height,
               _buildMenuItem("Delete Account Permanently", () {
                 LocalStorageKeyStrings.appNavKey.currentContext
