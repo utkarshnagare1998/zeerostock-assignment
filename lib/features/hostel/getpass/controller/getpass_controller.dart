@@ -22,7 +22,7 @@ class GatepassController extends GetxController {
   bool isCreating = false;
   bool isPaginating = false;
   bool formSubmitted = false;
-  bool initialLoaded = false;
+  bool initialLoaded = false; 
 
   // Pagination properties
   int currentPage = 1;
@@ -110,15 +110,12 @@ class GatepassController extends GetxController {
         limit: pageSize,
       );
 
-      if (response != null &&
-          response.gatepasses != null &&
-          response.gatepasses!.isNotEmpty) {
+      if (response != null && response.gatepasses != null && response.gatepasses!.isNotEmpty) {
         // ✅ Add new items without duplicates
-        final newItems = response.gatepasses!
-            .where((newItem) => !gatepassList
-                .any((existing) => existing.gatepassId == newItem.gatepassId))
-            .toList();
-
+        final newItems = response.gatepasses!.where((newItem) =>
+            !gatepassList.any((existing) => existing.gatepassId == newItem.gatepassId)
+        ).toList();
+        
         if (newItems.isNotEmpty) {
           gatepassList.addAll(newItems);
           currentPage = nextPage;
@@ -134,6 +131,7 @@ class GatepassController extends GetxController {
       isPaginating = false;
       // ✅ Only update UI after all data processing is complete
       update([gatepassListKey]);
+      
     } catch (e) {
       isPaginating = false;
       update([gatepassListKey]);
@@ -216,8 +214,7 @@ class GatepassController extends GetxController {
         "return_date": selectedReturnDate!.toIso8601String(),
       };
 
-      bool response =
-          await _gatepassRepo.createGatepass(gatepassData, clientId);
+      bool response = await _gatepassRepo.createGatepass(gatepassData,clientId);
       if (response) {
         ToastServices.success('Success', 'Gatepass created successfully');
         clearForm();
@@ -232,18 +229,6 @@ class GatepassController extends GetxController {
       hideLoadingDialog();
       isCreating = false;
       update([applyButtonKey]);
-    }
-
-    bool duplicateExists = gatepassList.any((gatepass) =>
-        gatepass.startDate != null &&
-        gatepass.returnDate != null &&
-        gatepass.startDate!.isAtSameMomentAs(selectedStartDate!) &&
-        gatepass.returnDate!.isAtSameMomentAs(selectedReturnDate!));
-
-    if (duplicateExists) {
-      ToastServices.error(
-          'Error', 'Gatepass request for these dates already exists');
-      return;
     }
   }
 
