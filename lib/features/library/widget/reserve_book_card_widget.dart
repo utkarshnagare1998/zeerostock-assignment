@@ -13,19 +13,20 @@ class ReserveBookCard extends StatelessWidget {
   final String clientId;
   final DateTime createdAt;
   final DateTime updatedAt;
+  final String auther;
   final String bookName;
   final String isbn;
   final String? bookImageUrl;
-  final String userName;
   final VoidCallback? onUnreserve;
   final VoidCallback? onTap;
   final VoidCallback? onAllocate;
   final Color? customButtonColor;
   final String? customButtonText;
-  final dynamic? ispaidStatus;
+
   const ReserveBookCard({
     super.key,
     required this.reservationId,
+    required this.auther,
     required this.bookId,
     required this.userId,
     required this.isAllocated,
@@ -35,14 +36,12 @@ class ReserveBookCard extends StatelessWidget {
     required this.updatedAt,
     required this.bookName,
     required this.isbn,
-    required this.userName,
     this.bookImageUrl,
     this.onUnreserve,
     this.onTap,
     this.onAllocate,
     this.customButtonColor,
     this.customButtonText,
-    required this.ispaidStatus,
   });
 
   factory ReserveBookCard.fromApiResponse({
@@ -55,18 +54,19 @@ class ReserveBookCard extends StatelessWidget {
     String? customButtonText,
   }) {
     return ReserveBookCard(
+      auther: reservationData['auther'] ?? 'Unknown Author',
       reservationId: reservationData['reservation_id'] ?? '',
       bookId: reservationData['book_id'] ?? '',
       userId: reservationData['user_id'] ?? '',
       isAllocated: reservationData['is_allocated'] ?? false,
       isDeleted: reservationData['is_deleted'] ?? false,
       clientId: reservationData['client_id'] ?? '',
-      createdAt: DateTime.parse(reservationData['created_at'] ?? DateTime.now().toIso8601String()),
-      updatedAt: DateTime.parse(reservationData['updated_at'] ?? DateTime.now().toIso8601String()),
+      createdAt: DateTime.parse(
+          reservationData['created_at'] ?? DateTime.now().toIso8601String()),
+      updatedAt: DateTime.parse(
+          reservationData['updated_at'] ?? DateTime.now().toIso8601String()),
       bookName: reservationData['books']?['book_name'] ?? 'Unknown Book',
       isbn: reservationData['books']?['ISBN'] ?? 'N/A',
-      userName: reservationData['users']?['name'] ?? 'Unknown User',
-      ispaidStatus: reservationData['paid_status'] ?? false,
       bookImageUrl: bookImageUrl,
       onUnreserve: onUnreserve,
       onTap: onTap,
@@ -104,8 +104,6 @@ class ReserveBookCard extends StatelessWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           _buildBookTitle(),
-                          4.height,
-                          _buildUserName(),
                           8.height,
                           _buildReservationStatus(),
                         ],
@@ -170,25 +168,11 @@ class ReserveBookCard extends StatelessWidget {
     );
   }
 
-  Widget _buildUserName() {
-    return Text(
-      'Reserved by: $userName',
-      style: AppTextStyle.mediumNormalText.copyWith(
-        fontSize: 14,
-        color: Colors.grey[600],
-        fontStyle: FontStyle.italic,
-      ),
-    );
-  }
-
   Widget _buildReservationStatus() {
     return Row(
       children: [
         Container(
-          padding: const EdgeInsets.symmetric(
-            horizontal: 8,
-            vertical: 4,
-          ),
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
           decoration: BoxDecoration(
             color: isAllocated
                 ? Colors.green.withOpacity(0.1)
@@ -204,25 +188,6 @@ class ReserveBookCard extends StatelessWidget {
             ),
           ),
         ),
-        8.width,
-        Container(
-          padding: const EdgeInsets.symmetric(
-            horizontal: 8,
-            vertical: 4,
-          ),
-          decoration: BoxDecoration(
-            color: Colors.blue.withOpacity(0.1),
-            borderRadius: BorderRadius.circular(12),
-          ),
-          child: Text(
-            'Active',
-            style: AppTextStyle.mediumNormalText.copyWith(
-              fontSize: 12,
-              fontWeight: FontWeight.w600,
-              color: Colors.blue[700],
-            ),
-          ),
-        ),
       ],
     );
   }
@@ -232,24 +197,26 @@ class ReserveBookCard extends StatelessWidget {
       children: [
         _buildInfoRow(Icons.qr_code, 'ISBN', isbn),
         4.height,
-        _buildInfoRow(Icons.calendar_today, 'Reserved On',DateTimeConversion.libraryformatDate(createdAt)),
+        _buildInfoRow(Icons.calendar_today, 'Reserved On',
+            DateTimeConversion.libraryformatDate(createdAt)),
         4.height,
-        _buildInfoRow(Icons.update, 'Last Updated', DateTimeConversion.libraryformatDate(updatedAt)),
+        _buildInfoRow(Icons.update, 'Last Updated',
+            DateTimeConversion.libraryformatDate(updatedAt)),
+        _buildInfoRow(Icons.person, 'Author', auther),
       ],
     );
   }
 
   Widget _buildActionButtons() {
-    final bool isPaid = ispaidStatus?.toString().toLowerCase() == 'paid';
     return Row(
       children: [
         if (!isAllocated && onAllocate != null && onUnreserve != null) 12.width,
         if (onUnreserve != null)
           Expanded(
             child: ElevatedButton(
-              onPressed: isPaid ? null : onUnreserve,
+              onPressed: onUnreserve,
               style: ElevatedButton.styleFrom(
-                backgroundColor:isPaid ? Colors.green : (customButtonColor ?? Colors.red),
+                backgroundColor: customButtonColor ?? Colors.red,
                 foregroundColor: Colors.white,
                 padding: const EdgeInsets.symmetric(vertical: 12),
                 shape: RoundedRectangleBorder(
@@ -257,11 +224,11 @@ class ReserveBookCard extends StatelessWidget {
                 ),
               ),
               child: Text(
-                isPaid ? 'Paid':(customButtonText ?? (isAllocated ? 'Return Book' : 'Cancel Reservation')),
+                customButtonText ?? (isAllocated ? 'Return Book' : 'Cancel Reservation'),
                 style: AppTextStyle.mediumNormalText.copyWith(
                   fontSize: 14,
                   fontWeight: FontWeight.w600,
-                  color: AppColors.white, 
+                  color: AppColors.white,
                 ),
               ),
             ),
@@ -273,11 +240,7 @@ class ReserveBookCard extends StatelessWidget {
   Widget _buildInfoRow(IconData icon, String label, String value) {
     return Row(
       children: [
-        Icon(
-          icon,
-          size: 16,
-          color: Colors.grey[600],
-        ),
+        Icon(icon, size: 16, color: Colors.grey[600]),
         6.width,
         Text(
           label,

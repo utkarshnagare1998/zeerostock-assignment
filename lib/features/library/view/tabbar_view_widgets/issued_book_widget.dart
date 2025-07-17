@@ -37,7 +37,7 @@ class IssuedBooksTabWidget extends StatelessWidget {
         if (controller.searchQuery.isNotEmpty) {
           await controller.searchIssuedBooks(controller.searchQuery);
         } else {
-          await controller.getIssuedBooks();
+          await controller.getAllIshuBooks();
         }
       },
       child: GetBuilder<LibraryController>(
@@ -64,29 +64,37 @@ class IssuedBooksTabWidget extends StatelessWidget {
               final allotment = controller.issuedBooks[index];
               final isOverdue = controller.isBookOverdue(allotment);
               final fineAmount = controller.calculateFine(allotment);
-              final isPaid = allotment.paidStatus == 'paid';
+              final isPaid =
+                  allotment.payment?.paymentStatus?.toLowerCase() == 'paid';
+              final isReturned = allotment.returnedDate != null;
+
+// Only show Pay Fine if returnedDate is not null
+              final showPayFineButton = isReturned;
 
               return IssuedBookCard(
+
+                onDownload: () {
+                  
+                },
                 allotmentId: allotment.allotmentId ?? '',
                 bookId: allotment.bookId ?? '',
                 userId: allotment.userId ?? '',
                 bookName: allotment.books?.bookName ?? 'Unknown Book',
                 isbn: allotment.books?.isbn ?? 'N/A',
-                userName:
-                    '${allotment.user?.firstName ?? ''} ${allotment.user?.lastName ?? ''}',
+                userName: allotment.user?.name ?? 'Unknown User',
                 issuedDate: allotment.issuedDate,
                 returnDate: allotment.returnDate,
                 returnedDate: allotment.returnedDate,
                 isReturned: allotment.isReturned ?? false,
                 fineAmount: fineAmount,
                 isOverdue: isOverdue,
-                paidStatus: isPaid, 
+                paidStatus: isPaid,
                 canReturn: !(allotment.isReturned ?? false) && canReturnBooks,
-                payButtonText: isPaid ? 'Paid' : 'Pay Fine',
+                payButtonText: showPayFineButton
+                    ? (isPaid ? 'Paid Fine' : 'Pay Fine')
+                    : null,
                 isPayButtonDisabled: isPaid,
                 payButtonColor: isPaid ? Colors.grey : AppColors.redColorDark,
-
-
                 onReturn: canReturnBooks
                     ? () {
                         controller.returnBook(allotment.allotmentId.toString());
@@ -100,18 +108,15 @@ class IssuedBooksTabWidget extends StatelessWidget {
                           snackPosition: SnackPosition.BOTTOM,
                         );
                       },
-
                 onTap: () {
                   _showIssuedBookDetailsDialog(
                       context, allotment, canReturnBooks);
                 },
-
-                
-                onPayFine: isPaid
-                    ? null
-                    : () {
+                onPayFine: showPayFineButton && !isPaid
+                    ? () {
                         _showPaymentNotAvailableDialog(context);
-                      },
+                      }
+                    : null, // Hides Pay Fine button in UI if null
               );
             },
           );
@@ -121,7 +126,7 @@ class IssuedBooksTabWidget extends StatelessWidget {
   }
 
   void _showIssuedBookDetailsDialog(
-      BuildContext context, Allotment allotment, bool canReturnBooks) {
+      BuildContext context, book allotment, bool canReturnBooks) {
     showDialog(
       context: context,
       builder: (context) => Dialog(
@@ -191,7 +196,7 @@ class IssuedBooksTabWidget extends StatelessWidget {
                               'ISBN', allotment.books?.isbn ?? '---'),
                           _buildDetailRow(
                             'User',
-                            '${allotment.user?.firstName ?? ''} ${allotment.user?.lastName ?? ''}',
+                            allotment.user?.name ?? 'Unknown User',
                           ),
                           _buildDetailRow(
                               'Issued Date', _formatDate(allotment.issuedDate)),
