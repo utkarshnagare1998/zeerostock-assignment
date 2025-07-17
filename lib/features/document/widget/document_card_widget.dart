@@ -238,7 +238,7 @@ class DocumentCardWidget extends StatelessWidget {
   String _getAllowedFormatsText() {
     if (requirement.documentTypes?.allowedFormats == null) return 'Unknown';
     return requirement.documentTypes!.allowedFormats!.map((format) {
-      return format == AllowedFormat.JPG ? 'JPG' : 'PDF';
+      return format ;
     }).join(', ');
   }
 
