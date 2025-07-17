@@ -6,6 +6,7 @@ import 'package:get_storage/get_storage.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:office_book_app/utils/constants/local_storage_key_strings.dart';
 import 'package:office_book_app/utils/dependency_locator.dart';
+import 'package:office_book_app/utils/logger_service.dart';
 import 'package:office_book_app/utils/networks/network_service.dart';
 import '../../../utils/constants/app_colors.dart';
 import '../../../utils/networks/toast_services/toast_services.dart';
@@ -17,6 +18,12 @@ class ImageUploadController extends GetxController {
   bool isLoading = false;
   String uploadedImageUrl = "";
   
+  // Configuration constants
+  static const int maxFileSizeInBytes = 5 * 1024 * 1024; // 5MB
+  static const int imageQuality = 20; // Reduced quality for smaller file size
+  static const int maxWidth = 800;
+  static const int maxHeight = 800;
+  
   // Add your service instance here - replace with your actual service
   final NetworkService _service = getIt<NetworkService>();
 
@@ -25,7 +32,7 @@ class ImageUploadController extends GetxController {
     uploadedImageUrl = "";
     isLoading = false;
     update(['profileImage']);
-    log('Image data cleared');
+    LoggerService.log('Image data cleared');
   }
 
   @override
@@ -66,15 +73,23 @@ class ImageUploadController extends GetxController {
 
       final XFile? pickedFile = await imagePicker.pickImage(
         source: source,
-        imageQuality: 50,
+        imageQuality: imageQuality,
+        maxWidth: maxWidth.toDouble(),
+        maxHeight: maxHeight.toDouble(),
       );
 
       if (pickedFile != null) {
+        final fileSize = await File(pickedFile.path).length();
+        LoggerService.log('Original file size: ${(fileSize / (1024 * 1024)).toStringAsFixed(2)} MB');
+        
+        if (fileSize > maxFileSizeInBytes) {
+          _handleError('Image file is too large (${(fileSize / (1024 * 1024)).toStringAsFixed(2)} MB). Please try a smaller image or take a new photo.');
+          return null;
+        }
+
         imageFile = File(pickedFile.path);
-        update(['profileImage']); 
-
         await _uploadImageFile(pickedFile.path);
-
+        update(['profileImage']); 
         return pickedFile;
       } else {
         _showToast('Info', 'No image selected');
@@ -100,13 +115,24 @@ class ImageUploadController extends GetxController {
 
       final XFile? pickedFile = await imagePicker.pickImage(
         source: imageSource,
-        imageQuality: 50,
+        imageQuality: imageQuality,
+        maxWidth: maxWidth.toDouble(),
+        maxHeight: maxHeight.toDouble(),
       );
 
       if (pickedFile != null) {
+        // Check file size before processing
+        final fileSize = await File(pickedFile.path).length();
+        LoggerService.log('Original file size: ${(fileSize / (1024 * 1024)).toStringAsFixed(2)} MB');
+        
+        if (fileSize > maxFileSizeInBytes) {
+          _handleError('Image file is too large (${(fileSize / (1024 * 1024)).toStringAsFixed(2)} MB). Please try a smaller image or take a new photo.');
+          return;
+        }
+
         imageFile = File(pickedFile.path);
+        await _uploadImageFile(pickedFile.path);
         update(['profileImage']);
-        await _uploadImageFile(pickedFile.path); 
       } else {
         _showToast('Info', 'No image selected');
       }
@@ -127,13 +153,23 @@ class ImageUploadController extends GetxController {
         return;
       }
 
+      // Final file size check before upload
+      final fileSize = await File(filePath).length();
+      LoggerService.log('Final file size before upload: ${(fileSize / (1024 * 1024)).toStringAsFixed(2)} MB');
+      
+      if (fileSize > maxFileSizeInBytes) {
+        _handleError("File is still too large after compression. Please try a different image.");
+        return;
+      }
+
       final response = await _uploadUserProfileImage(
         userId: userId,
         filePath: filePath,
         onProgress: (progress) {
-          log('Upload progress: ${(progress * 100).toStringAsFixed(1)}%');
+          LoggerService.log('Upload progress: ${(progress * 100).toStringAsFixed(1)}%');
         },
       );
+      LoggerService.log("response: $response");
 
       if (response != null && response['success'] == true) {
         final data = response['data'];
@@ -142,7 +178,7 @@ class ImageUploadController extends GetxController {
           
           await GetStorage().write(LocalStorageKeyStrings.profileImage, uploadedImageUrl);
           
-          log("Image uploaded successfully: $uploadedImageUrl");
+          LoggerService.log("Image uploaded successfully: $uploadedImageUrl");
           ToastServices.success("Success", "Image uploaded successfully");
           update(['profileImage']);
           update();
@@ -150,10 +186,24 @@ class ImageUploadController extends GetxController {
           _handleError("Invalid response format");
         }
       } else {
-        _handleError("Failed to upload image");
+        // Handle specific error messages
+        if (response != null && response['message'] != null) {
+          if (response['message'].toString().contains('Too Large')) {
+            _handleError("Image file is too large. Please try a smaller image.");
+          } else {
+            _handleError(response['message'].toString());
+          }
+        } else {
+          _handleError("Failed to upload image");
+        }
       }
     } catch (e) {
-      _handleError(e.toString());
+      String errorMessage = e.toString();
+      if (errorMessage.contains('413') || errorMessage.contains('Too Large')) {
+        _handleError("Image file is too large. Please try a smaller image.");
+      } else {
+        _handleError(errorMessage);
+      }
     } finally {
       isLoading = false;
       update(['profileImage']);
@@ -177,7 +227,7 @@ class ImageUploadController extends GetxController {
       return response;
       
     } catch (e) {
-      log("Failed to upload profile image: $e");
+      LoggerService.log("Failed to upload profile image: $e");
       rethrow;
     }
   }
