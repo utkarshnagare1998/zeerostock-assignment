@@ -103,7 +103,6 @@
 //                         },
 //                       ),
 
-
 //                     // // Certificate Request - Show if Certificates module exists and user has C permission with Request Certificate action
 //                     // if (_hasModule(logic, 'Certificates'))
 //                     //   DrawerPermissionItem(
@@ -184,7 +183,7 @@
 //                     //         _navigateAndPop(context, AppRoutes.organizationProfileScreen);
 //                     //       },
 //                     //     ),
-                        
+
 //                     //     // Department Management
 //                     //     DrawerPermissionItem(
 //                     //       permissionCode: 'ODL',
@@ -194,7 +193,7 @@
 //                     //         _navigateAndPop(context, AppRoutes.departmentScreen);
 //                     //       },
 //                     //     ),
-                        
+
 //                     //     // Holiday Management
 //                     //     DrawerPermissionItem(
 //                     //       permissionCode: 'OHL',
@@ -221,7 +220,7 @@
 //                     //         _navigateAndPop(context, AppRoutes.academicSessionScreen);
 //                     //       },
 //                     //     ),
-                        
+
 //                     //     // Class Management
 //                     //     DrawerPermissionItem(
 //                     //       permissionCode: 'ACS',
@@ -231,7 +230,7 @@
 //                     //         _navigateAndPop(context, AppRoutes.classScreen);
 //                     //       },
 //                     //     ),
-                        
+
 //                     //     // Course Management
 //                     //     DrawerPermissionItem(
 //                     //       permissionCode: 'AC',
@@ -241,7 +240,7 @@
 //                     //         _navigateAndPop(context, AppRoutes.courseScreen);
 //                     //       },
 //                     //     ),
-                        
+
 //                     //     // Subject Management
 //                     //     DrawerPermissionItem(
 //                     //       permissionCode: 'AST',
@@ -268,7 +267,7 @@
 //                     //         _navigateAndPop(context, AppRoutes.userManagementScreen);
 //                     //       },
 //                     //     ),
-                        
+
 //                     //     // Role Management
 //                     //     DrawerPermissionItem(
 //                     //       permissionCode: 'UR',
@@ -370,7 +369,7 @@
 //   final VoidCallback onTap;
 //   final Color? textColor;
 //   final List<String>? requiredActions;
-  
+
 //   const DrawerPermissionItem({
 //     super.key,
 //     required this.permissionCode,
@@ -383,21 +382,21 @@
 //   @override
 //   Widget build(BuildContext context) {
 //     final controller = Get.find<BottomNavBarController>();
-    
+
 //     // Check if user has the required permission
 //     bool hasPermission = controller.hasSpecificPermission(permissionCode);
-    
+
 //     // If specific actions are required, check for those
 //     if (hasPermission && requiredActions != null && requiredActions!.isNotEmpty) {
 //       hasPermission = requiredActions!.every(
 //         (action) => controller.hasPermissionAction(permissionCode, action)
 //       );
 //     }
-    
+
 //     if (!hasPermission) {
 //       return const SizedBox.shrink();
 //     }
-    
+
 //     return Padding(
 //       padding: const EdgeInsets.symmetric(vertical: 10),
 //       child: InkWell(
@@ -419,7 +418,7 @@
 //   final String sectionTitle;
 //   final List<Widget> children;
 //   final String? requiredPermission;
-  
+
 //   const ConditionalDrawerSection({
 //     super.key,
 //     required this.sectionTitle,
@@ -430,13 +429,13 @@
 //   @override
 //   Widget build(BuildContext context) {
 //     final controller = Get.find<BottomNavBarController>();
-    
+
 //     // Check permission requirement
-//     if (requiredPermission != null && 
+//     if (requiredPermission != null &&
 //         !controller.hasSpecificPermission(requiredPermission!)) {
 //       return const SizedBox.shrink();
 //     }
-    
+
 //     // Filter children based on their individual permissions
 //     List<Widget> visibleChildren = children.where((child) {
 //       if (child is DrawerPermissionItem) {
@@ -444,12 +443,12 @@
 //       }
 //       return true;
 //     }).toList();
-    
+
 //     // Only show section if there are visible children
 //     if (visibleChildren.isEmpty) {
 //       return const SizedBox.shrink();
 //     }
-    
+
 //     return Column(
 //       crossAxisAlignment: CrossAxisAlignment.start,
 //       children: [
@@ -477,7 +476,6 @@ import 'package:get_storage/get_storage.dart';
 import 'package:go_router/go_router.dart';
 import 'package:office_book_app/features/bottom_nav_bar/bottom_nav_bar_controller.dart';
 import 'package:office_book_app/utils/extension/sized_box_extension.dart';
-
 import '../../features/visitor/controller/image_upload_controller.dart';
 import '../constants/app_colors.dart';
 import '../constants/local_storage_key_strings.dart';
@@ -492,6 +490,8 @@ class CustomDrawer extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+   
+    
     final BottomNavBarController controller =
         Get.find<BottomNavBarController>();
 
@@ -513,11 +513,12 @@ class CustomDrawer extends StatelessWidget {
           children: [
             // Enhanced Header with user profile
             _buildEnhancedHeader(context),
-            
+
             // Main Content
             Expanded(
               child: SingleChildScrollView(
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                 child: GetBuilder<BottomNavBarController>(
                   id: controller.bottomBarWidgetKey,
                   builder: (logic) {
@@ -538,7 +539,7 @@ class CustomDrawer extends StatelessWidget {
                       children: [
                         // Main Navigation Section
                         _buildSectionHeader("Main Menu"),
-                        
+
                         // Scanner
                         if (_hasModule(logic, 'My HRMS'))
                           EnhancedDrawerItem(
@@ -578,7 +579,8 @@ class CustomDrawer extends StatelessWidget {
                             title: "Regularization",
                             icon: Icons.schedule_outlined,
                             onTap: () {
-                              _navigateAndPop(context, AppRoutes.regularizationRequestScreen);
+                              _navigateAndPop(context,
+                                  AppRoutes.regularizationRequestScreen);
                             },
                           ),
 
@@ -590,26 +592,27 @@ class CustomDrawer extends StatelessWidget {
                             title: "Gatepass Request",
                             icon: Icons.door_front_door_outlined,
                             onTap: () {
-                              _navigateAndPop(context, AppRoutes.gatepassRequestScreen);
+                              _navigateAndPop(
+                                  context, AppRoutes.gatepassRequestScreen);
                             },
                           ),
 
                         // Add spacing between sections
                         24.height,
-                        
+
                         // Quick Actions Section
                         _buildSectionHeader("Quick Actions"),
-                        
+
                         _buildDrawerItem(
                           title: "Notifications",
                           icon: Icons.notifications_outlined,
                           onTap: () {
-                          LocalStorageKeyStrings.appNavKey.currentContext
-                              ?.push(AppRoutes.notificationScreen);
+                            LocalStorageKeyStrings.appNavKey.currentContext
+                                ?.push(AppRoutes.notificationScreen);
                           },
                           // badge: "0", // Exa ple badge
                         ),
-                        
+
                         _buildDrawerItem(
                           title: "Help & Support",
                           icon: Icons.help_outline,
@@ -618,12 +621,12 @@ class CustomDrawer extends StatelessWidget {
                             context.pop();
                           },
                         ),
-                        
-                       24.height,
-                        
+
+                        24.height,
+
                         // Settings & Logout
                         _buildSectionHeader("Settings"),
-                        
+
                         _buildDrawerItem(
                           title: "Settings",
                           icon: Icons.settings_outlined,
@@ -632,8 +635,8 @@ class CustomDrawer extends StatelessWidget {
                             context.pop();
                           },
                         ),
-                        
-                      _buildDrawerItem(
+
+                        _buildDrawerItem(
                           title: "Logout",
                           icon: Icons.logout_outlined,
                           onTap: () {
@@ -716,7 +719,7 @@ class CustomDrawer extends StatelessWidget {
                           },
                           isDestructive: true,
                         ),
-                        
+
                         20.height,
                       ],
                     );
@@ -724,7 +727,7 @@ class CustomDrawer extends StatelessWidget {
                 ),
               ),
             ),
-            
+
             // Footer
             _buildFooter(),
           ],
@@ -744,7 +747,7 @@ class CustomDrawer extends StatelessWidget {
       decoration: BoxDecoration(
         gradient: const LinearGradient(
           colors: [
-            AppColors.bottomBarBackColor ,
+            AppColors.bottomBarBackColor,
             Colors.transparent,
           ],
           begin: Alignment.topCenter,
@@ -785,9 +788,9 @@ class CustomDrawer extends StatelessWidget {
               ),
             ],
           ),
-          
-         20.height,
-          
+
+          20.height,
+
           // User Profile Section
           Row(
             children: [
@@ -868,7 +871,8 @@ class CustomDrawer extends StatelessWidget {
     return InkWell(
       onTap: () {
         try {
-          LocalStorageKeyStrings.appNavKey.currentContext?.push(AppRoutes.profileScreen);
+          LocalStorageKeyStrings.appNavKey.currentContext
+              ?.push(AppRoutes.profileScreen);
         } catch (e) {
           LoggerService.log("Error navigating to profile: $e");
         }
@@ -921,7 +925,7 @@ class CustomDrawer extends StatelessWidget {
 
       final words = userName.trim().split(' ');
       if (words.length >= 2) {
-        return (words[0][0] + words[1][0]).toUpperCase();
+        return (words[1][0] + words[2][0]).toUpperCase();
       } else if (words.isNotEmpty && words[0].isNotEmpty) {
         return words[0].substring(0, 1).toUpperCase();
       }
@@ -936,20 +940,18 @@ class CustomDrawer extends StatelessWidget {
     return InkWell(
       onTap: () {
         try {
-          LocalStorageKeyStrings.appNavKey.currentContext?.push(AppRoutes.profileScreen);
+          LocalStorageKeyStrings.appNavKey.currentContext
+              ?.push(AppRoutes.profileScreen);
         } catch (e) {
           LoggerService.log("Error navigating to profile: $e");
         }
       },
+      borderRadius: BorderRadius.circular(20),
       child: Container(
         height: 56,
         width: 56,
         decoration: BoxDecoration(
           shape: BoxShape.circle,
-          border: Border.all(
-            color: Colors.white.withOpacity(0.3),
-            width: 2,
-          ),
           boxShadow: [
             BoxShadow(
               color: Colors.black.withOpacity(0.1),
@@ -957,6 +959,10 @@ class CustomDrawer extends StatelessWidget {
               offset: const Offset(0, 2),
             ),
           ],
+          border: Border.all(
+            color: Colors.white.withOpacity(0.3),
+            width: 2,
+          ),
         ),
         clipBehavior: Clip.antiAlias,
         child: _buildImageWidget(profileImageUrl),
@@ -967,6 +973,26 @@ class CustomDrawer extends StatelessWidget {
   /// Builds the image widget with proper error handling
   Widget _buildImageWidget(String? profileImageUrl) {
     try {
+      ImageUploadController? controller;
+      try {
+        controller = Get.find<ImageUploadController>();
+      } catch (e) {
+        LoggerService.log("Controller not found in _buildImageWidget: $e");
+      }
+
+      // Priority 1: Show file image if available (for instant preview)
+      if (controller?.currentImageFile != null) {
+        return Image.file(
+          controller!.currentImageFile!,
+          fit: BoxFit.cover,
+          errorBuilder: (context, error, stackTrace) {
+            LoggerService.log("File image error: $error");
+            return _buildDefaultProfileContent();
+          },
+        );
+      }
+
+      // Priority 2: Show network image if available
       if (profileImageUrl != null && profileImageUrl.isNotEmpty) {
         if (profileImageUrl.startsWith('http')) {
           return Image.network(
@@ -989,7 +1015,6 @@ class CustomDrawer extends StatelessWidget {
             },
           );
         } else {
-          // Local file
           final file = File(profileImageUrl);
           if (file.existsSync()) {
             return Image.file(
@@ -1049,6 +1074,7 @@ class CustomDrawer extends StatelessWidget {
     }
     return "User";
   }
+
   /// Safe method to get user name with fallback
   String _getSafeUserName() {
     try {
@@ -1057,9 +1083,12 @@ class CustomDrawer extends StatelessWidget {
       if (userName != null && userName.toString().isNotEmpty) {
         String name = userName.toString();
         // Capitalize each word
-        return name.split(' ').map((word) => 
-          word.isNotEmpty ? word[0].toUpperCase() + word.substring(1).toLowerCase() : word
-        ).join(' ');
+        return name
+            .split(' ')
+            .map((word) => word.isNotEmpty
+                ? word[0].toUpperCase() + word.substring(1).toLowerCase()
+                : word)
+            .join(' ');
       }
     } catch (e) {
       LoggerService.log("Error reading user name: $e");
@@ -1107,7 +1136,7 @@ class CustomDrawer extends StatelessWidget {
                   width: 36,
                   height: 36,
                   decoration: BoxDecoration(
-                    color: isDestructive 
+                    color: isDestructive
                         ? Colors.red.withOpacity(0.1)
                         : Colors.white.withOpacity(0.1),
                     borderRadius: BorderRadius.circular(10),
@@ -1131,7 +1160,8 @@ class CustomDrawer extends StatelessWidget {
                 ),
                 if (badge != null)
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                     decoration: BoxDecoration(
                       color: AppColors.parentBgColor,
                       borderRadius: BorderRadius.circular(12),
@@ -1227,13 +1257,13 @@ class CustomDrawer extends StatelessWidget {
               ),
             ),
             ElevatedButton(
-              onPressed: () async{
+              onPressed: () async {
                 await GetStorage().erase();
-                  await Get.deleteAll(force: true);
-                  // ignore: use_build_context_synchronously
-                  Navigator.pop(context);
-                  LocalStorageKeyStrings.appNavKey.currentContext
-                      ?.go(AppRoutes.splash);
+                await Get.deleteAll(force: true);
+                // ignore: use_build_context_synchronously
+                Navigator.pop(context);
+                LocalStorageKeyStrings.appNavKey.currentContext
+                    ?.go(AppRoutes.splash);
                 // Add logout logic here
               },
               style: ElevatedButton.styleFrom(
@@ -1277,7 +1307,7 @@ class EnhancedDrawerItem extends StatelessWidget {
   final VoidCallback onTap;
   final List<String>? requiredActions;
   final String? badge;
-  
+
   const EnhancedDrawerItem({
     super.key,
     required this.permissionCode,
@@ -1291,21 +1321,22 @@ class EnhancedDrawerItem extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final controller = Get.find<BottomNavBarController>();
-    
+
     // Check if user has the required permission
     bool hasPermission = controller.hasSpecificPermission(permissionCode);
-    
+
     // If specific actions are required, check for those
-    if (hasPermission && requiredActions != null && requiredActions!.isNotEmpty) {
+    if (hasPermission &&
+        requiredActions != null &&
+        requiredActions!.isNotEmpty) {
       hasPermission = requiredActions!.every(
-        (action) => controller.hasPermissionAction(permissionCode, action)
-      );
+          (action) => controller.hasPermissionAction(permissionCode, action));
     }
-    
+
     if (!hasPermission) {
       return const SizedBox.shrink();
     }
-    
+
     return Container(
       margin: const EdgeInsets.symmetric(vertical: 2),
       decoration: BoxDecoration(
@@ -1333,7 +1364,7 @@ class EnhancedDrawerItem extends StatelessWidget {
                     size: 20,
                   ),
                 ),
-               16.width,
+                16.width,
                 Expanded(
                   child: Text(
                     title,
@@ -1346,7 +1377,8 @@ class EnhancedDrawerItem extends StatelessWidget {
                 ),
                 if (badge != null)
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                     decoration: BoxDecoration(
                       color: AppColors.parentBgColor,
                       borderRadius: BorderRadius.circular(12),
