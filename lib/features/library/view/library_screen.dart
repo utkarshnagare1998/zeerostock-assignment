@@ -62,20 +62,7 @@ class LibraryScreen extends StatelessWidget with BackNavigationHandler {
       availableTabViews.add(AllBooksTabWidget(controller: controller));
     }
 
-    if (canViewReservedBooks) {
-      availableTabs.add(
-        Tab(
-          child: Text(
-            'Reserved',
-            style: AppTextStyle.mediumNormalText.copyWith(
-                fontSize: 14,
-                fontWeight: FontWeight.w600,
-                color: AppColors.white),
-          ),
-        ),
-      );
-      availableTabViews.add(ReservedBooksTabWidget(controller: controller));
-    }
+
 
     if (canViewIssuedBooks) {
       availableTabs.add(
@@ -92,6 +79,20 @@ class LibraryScreen extends StatelessWidget with BackNavigationHandler {
       availableTabViews.add(IssuedBooksTabWidget(controller: controller));
     }
 
+    if (canViewReservedBooks) {
+      availableTabs.add(
+        Tab(
+          child: Text(
+            'Reserved',
+            style: AppTextStyle.mediumNormalText.copyWith(
+                fontSize: 14,
+                fontWeight: FontWeight.w600,
+                color: AppColors.white),
+          ),
+        ),
+      );
+      availableTabViews.add(ReservedBooksTabWidget(controller: controller));
+    }
     // If no permissions available, show access denied
     if (availableTabs.isEmpty) {
       return PopScope(

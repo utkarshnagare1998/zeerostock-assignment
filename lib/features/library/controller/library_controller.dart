@@ -439,7 +439,7 @@ class LibraryController extends GetxController
   String get searchPlaceholder {
     switch (tabController?.index) {
       case 0:
-        return 'Search books by title, ISBN...';
+        return 'Search books by name ...';
       case 1:
         return 'Search reserved books...';
       case 2:
