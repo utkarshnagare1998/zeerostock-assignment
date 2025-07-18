@@ -1,4 +1,3 @@
-import 'dart:developer';
 
 import '../../../utils/dependency_locator.dart';
 import '../../../utils/logger_service.dart';
@@ -53,10 +52,10 @@ class FeesRepo {
 Future<Map<String, dynamic>> initialPayment({required Map<String, dynamic> data}) async {
   try {
     final response = await _service.postRequest(EndPoint.initicalPaymentUrl, body: data);
-    log("Initial Payment Response: $response");
+    LoggerService.log("Initial Payment Response: $response");
     return response;
   } catch (e) {
-    log("Error in initialPayment: $e");
+    LoggerService.log("Error in initialPayment: $e");
     throw e;  
   }
 }
@@ -73,7 +72,7 @@ Future<FeesPaymentHistoryResponse?> getFeesPaymentHistory({
     
     return FeesPaymentHistoryResponse.fromJson(response);
   } catch (e) {
-    log("Error in getFeesPaymentHistory: $e");
+    LoggerService.log("Error in getFeesPaymentHistory: $e");
     return null;
   }
 }
@@ -94,10 +93,10 @@ Future<AcademicSessionData?> getAcademicSessions({
       },
     );
     
-    log("Academic Sessions Response: $response");
+    LoggerService.log("Academic Sessions Response: $response");
     return AcademicSessionData.fromJson(response);
   } catch (e) {
-    log("Error fetching academic sessions: $e");
+    LoggerService.log("Error fetching academic sessions: $e");
     return null;
   }
 }

@@ -1,6 +1,5 @@
 
 
-import 'package:office_book_app/features/fees/model/fees_details_reponse_components_model.dart';
 
 class IssuedBookModelResponse {
     bool? success;

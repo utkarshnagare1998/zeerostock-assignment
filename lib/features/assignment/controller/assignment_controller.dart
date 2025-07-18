@@ -247,7 +247,6 @@ class AssignmentController extends GetxController {
   }
 
   Future viewAssignement(String assignmentUrl) async {
-  LoggerService.log("Opening document: ${assignmentUrl}");
   try {
     final presignedUrl = await _repo.getPresignedUrl(assignmentUrl: assignmentUrl);
     if (presignedUrl != null && presignedUrl is String && presignedUrl.isNotEmpty) {

@@ -218,7 +218,7 @@ class LoginController extends GetxController {
       passwordTextEditingController.clear();
       deviceId = null;
     } catch (e) {
-      log("Error verifying OTP: $e");
+      LoggerService.log("Error verifying OTP: $e");
       ToastServices.error("Error", "Invalid OTP. Please try again.");
     } finally {
       hideLoadingDialog();

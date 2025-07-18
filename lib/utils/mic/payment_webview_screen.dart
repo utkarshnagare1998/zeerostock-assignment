@@ -1,6 +1,7 @@
-import 'dart:developer' as dev;
 import 'package:flutter/material.dart';
 import 'package:webview_flutter/webview_flutter.dart';
+
+import '../logger_service.dart';
 
 enum PaymentType { certificate, fees, library }
 
@@ -39,23 +40,23 @@ class _PaymentWebViewState extends State<PaymentWebView> {
       ..setNavigationDelegate(
         NavigationDelegate(
           onPageStarted: (String url) {
-            dev.log('Page started loading: $url');
+            LoggerService.log('Page started loading: $url');
             _checkPaymentReturn(url);
           },
           onPageFinished: (String url) {
             setState(() {
               isLoading = false;
             });
-            dev.log('Page finished loading: $url');
+            LoggerService.log('Page finished loading: $url');
             _checkPaymentReturn(url);
           },
           onNavigationRequest: (NavigationRequest request) {
-            dev.log('Navigation request: ${request.url}');
+            LoggerService.log('Navigation request: ${request.url}');
             _checkPaymentReturn(request.url);
             return NavigationDecision.navigate;
           },
           onWebResourceError: (WebResourceError error) {
-            dev.log('WebView error: ${error.description}');
+            LoggerService.log('WebView error: ${error.description}');
             setState(() {
               isLoading = false;
             });
@@ -101,7 +102,7 @@ class _PaymentWebViewState extends State<PaymentWebView> {
       // Mark payment as completed to prevent multiple calls
       _paymentCompleted = true;
       
-      dev.log('Payment return URL detected: $url');
+      LoggerService.log('Payment return URL detected: $url');
       
       // Parse the URL parameters
       final uri = Uri.parse(url);
@@ -116,7 +117,7 @@ class _PaymentWebViewState extends State<PaymentWebView> {
         params.addAll(fragmentParams);
       }
       
-      dev.log('Payment return parameters: $params');
+      LoggerService.log('Payment return parameters: $params');
       
       // Determine success based on payment type and available parameters
       bool success = _determinePaymentSuccess(params);

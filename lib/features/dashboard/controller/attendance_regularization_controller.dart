@@ -1,3 +1,4 @@
+import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
@@ -208,13 +209,21 @@ class AttendanceRegularizationController extends GetxController {
             AppStrings.successText, AppStrings.regularizationRequestText);
       } else {
         LocalStorageKeyStrings.appNavKey.currentContext?.pop();
-        ToastServices.error(
-            "Error", "Something went wrong. Please try again later!");
+        ToastServices.error("Error", "Something went wrong. Please try again later!");
       }
-    } catch (e) {
+    } on DioException catch (dioError) {
       LocalStorageKeyStrings.appNavKey.currentContext?.pop();
-      ToastServices.error(
-          "Error", "Something went wrong. Please try again later!");
+      final errorData = dioError.response?.data;
+      final errorMessage = errorData?['error'] ??
+          errorData?['message'] ?? 
+          dioError.message ??
+          "Something went wrong. Please try again.";
+
+      ToastServices.error("Error", errorMessage);
+    }
+    catch (e) {
+      LocalStorageKeyStrings.appNavKey.currentContext?.pop();
+      ToastServices.error("Error", "Something went wrong. Please try again later!");
     } finally {
       hideLoadingDialog();
     }

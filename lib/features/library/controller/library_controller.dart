@@ -3,6 +3,7 @@ import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:intl/intl.dart';
 import '../../../utils/constants/local_storage_key_strings.dart';
+import '../../../utils/logger_service.dart';
 import '../../../utils/mic/download_utility.dart';
 import '../../../utils/networks/end_point.dart';
 import '../../../utils/networks/toast_services/toast_services.dart';
@@ -341,7 +342,7 @@ class LibraryController extends GetxController
       String? clientId =
           GetStorage().read(LocalStorageKeyStrings.clientId.toString());
       if (allotmentId == null || allotmentId.isEmpty) {
-        debugPrint("Invalid allotmentId: $allotmentId");
+        LoggerService.log("Invalid allotmentId: $allotmentId");
         ToastServices.error("Error", "Invalid allotmentId provided.");
         return;
       }
@@ -368,7 +369,7 @@ class LibraryController extends GetxController
         hideLoadingDialog();
       }
     } catch (e, stackTrace) {
-      debugPrint('ReserveBook Error: $e\n$stackTrace');
+      LoggerService.log('ReserveBook Error: $e\n$stackTrace');
       ToastServices.error("Error", "An unexpected error occurred.");
       hideLoadingDialog();
     }
@@ -392,7 +393,7 @@ class LibraryController extends GetxController
       ToastServices.success("Success", "Book reservation cancelled!");
     } catch (e, stackTrace) {
       hideLoadingDialog();
-      debugPrint('UnreserveBook Error: $e\n$stackTrace');
+      LoggerService.log('UnreserveBook Error: $e\n$stackTrace');
       ToastServices.error("Error", e.toString());
     }
   }
@@ -449,15 +450,23 @@ class LibraryController extends GetxController
   }
 
     Future<void> downloadPaymentRecipt(String paymentId) async {
+  final admissionId = GetStorage().read(LocalStorageKeyStrings.admissionId);
+
+  if (admissionId == null || admissionId.toString().isEmpty) {
+    ToastServices.error("Error", "Admission ID is missing. Cannot generate receipt.");
+    return;
+  }
+
     final formatter = DateFormat('dd-MM-yyyy_HHmmss');
     final formattedDate = formatter.format(DateTime.now());
     final filename = 'payment_recipt$formattedDate.pdf';
+    
     final url =
         'https://${EndPoint.appBaseUrl}/auth/api/pdf-templates/generate';
      Map<String,dynamic> quaryparams = {
       'template_type':'library',  
       'client_id' :GetStorage().read(LocalStorageKeyStrings.clientId),
-      'admission_id': GetStorage().read(LocalStorageKeyStrings.admissionId),
+      'admission_id': admissionId.toString(),
       'payment_id': paymentId,
       'type':'library'
     };
