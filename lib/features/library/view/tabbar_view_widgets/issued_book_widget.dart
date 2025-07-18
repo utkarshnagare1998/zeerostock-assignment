@@ -74,7 +74,7 @@ class IssuedBooksTabWidget extends StatelessWidget {
               return IssuedBookCard(
 
                 onDownload: () {
-                  
+                controller.downloadPaymentRecipt(controller.issuedBooks[index].payment!.id.toString());
                 },
                 allotmentId: allotment.allotmentId ?? '',
                 bookId: allotment.bookId ?? '',
