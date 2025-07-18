@@ -726,7 +726,7 @@ class _CurrentTripScreenState extends State<CurrentTripScreen>
               child: PassengerTileWidget(
                 name: "${user?.firstName ?? ''} ${user?.lastName ?? ''}".trim(),
                 location:
-                    "${participant.route?.boardingPoint ?? '-'} ➝ ${participant.route?.droppingPoint ?? '-'}",
+                    "${participant.boardingPoint?.boardingPoint ?? '-'} ➝ ${participant.droppingPoint?.boardingPoint ?? '-'}",
                 imageUrl: user?.profileImage ?? '',
                 isOnboarded: isOnboarded,
                 isOffboarded: isOffboarded, // Pass the offboarded status
@@ -747,11 +747,11 @@ class _CurrentTripScreenState extends State<CurrentTripScreen>
                                 .trim();
 
                         if (isOnboarded) {
-                                                        final currentStopDroppingPointId =
-                                  controller.currentStop?.id;
-                              controller.offBaardParticipents(
-                                  currentStopDroppingPointId.toString(),
-                                  participant.tripMemberId.toString());
+                          final currentStopDroppingPointId =
+                              controller.currentStop?.id;
+                          controller.offBaardParticipents(
+                              currentStopDroppingPointId.toString(),
+                              participant.tripMemberId.toString());
 
                           // Show offboard dialog for already onboarded passengers
                           // CustomDialogTypes.showOffboardPassengerDialog(
@@ -769,13 +769,13 @@ class _CurrentTripScreenState extends State<CurrentTripScreen>
                           //   },
                           // );
                         } else if (!isOffboarded) {
-                                                        final currentStopBordingPointId =
-                                  controller.currentStop?.id;
-                              controller.onbaardParticipents(
-                                currentStopBordingPointId.toString(),
-                                participant.id.toString(),
-                                'onboarded',
-                              );
+                          final currentStopBordingPointId =
+                              controller.currentStop?.id;
+                          controller.onbaardParticipents(
+                            currentStopBordingPointId.toString(),
+                            participant.id.toString(),
+                            'onboarded',
+                          );
 
                           // Show onboard dialog for passengers who are not onboarded or offboarded
                           // CustomDialogTypes.showOnboardPassengerDialog(
