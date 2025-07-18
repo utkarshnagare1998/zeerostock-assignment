@@ -24,15 +24,15 @@ class SplashScreen extends StatelessWidget {
           child: Column(
             children: [
               50.height,
-              Row(
-                children: [
-                  Text("1.",
-                      style: AppTextStyle.largeHeader.copyWith(
-                          color: AppColors.white,
-                          fontSize: 27,
-                          fontWeight: FontWeight.w800)),
-                ],
-              ),
+              // Row(
+              //   children: [
+              //     Text("1.",
+              //         style: AppTextStyle.largeHeader.copyWith(
+              //             color: AppColors.white,
+              //             fontSize: 27,
+              //             fontWeight: FontWeight.w800)),
+              //   ],
+              // ),
               // 20.height,
               // const Row(
               //   children: [
@@ -73,7 +73,7 @@ class SplashScreen extends StatelessWidget {
               Row(
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
-                  SvgPicture.asset(AppImages.verticalDotsLogo),
+                  // SvgPicture.asset(AppImages.verticalDotsLogo),
                   20.width,
                   Expanded(
                     child: Text(AppStrings.breservedBaapCompanyText,

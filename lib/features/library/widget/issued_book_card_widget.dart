@@ -235,7 +235,7 @@ class IssuedBookCard extends StatelessWidget {
                       ),
                     ),
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: Colors.blue, // Custom background color
+                      backgroundColor: AppColors.parentBgColor, 
                       foregroundColor: Colors.white,
                       padding: const EdgeInsets.symmetric(vertical: 12),
                       shape: RoundedRectangleBorder(
