@@ -817,15 +817,30 @@ class CustomDrawer extends StatelessWidget {
                       overflow: TextOverflow.ellipsis,
                     ),
                     4.height,
-                    Text(
-                      _getdesignationName(),
-                      style: AppTextStyle.smallNormalText.copyWith(
-                        color: Colors.white.withOpacity(0.7),
-                        fontSize: 12,
-                      ),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
+                    Row(
+                      children: [
+                        Text(
+                          _getdesignationName(),
+                          style: AppTextStyle.smallNormalText.copyWith(
+                            color: Colors.white.withOpacity(0.7),
+                            fontSize: 12,
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                        3.width,
+                        Text(
+                          ", ${GetStorage().read(LocalStorageKeyStrings.clientName)}",
+                          style: AppTextStyle.smallNormalText.copyWith(
+                            color: Colors.white.withOpacity(0.7),
+                            fontSize: 12,
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ],
                     ),
+                    
                   ],
                 ),
               ),

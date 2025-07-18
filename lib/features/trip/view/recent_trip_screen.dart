@@ -107,7 +107,7 @@ class _RecentTripScreenStateState extends State<RecentTripScreenState>
                                           title: "MY TRIPS",
                                           trailingWidget: bottomNavController
                                                   .hasPermissionAction(
-                                                      'AT', 'Clock In')
+                                                      'TM', 'read')
                                               ? PrimaryElevatedButton(
                                                   padding: const EdgeInsets
                                                       .symmetric(
