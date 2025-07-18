@@ -1,9 +1,9 @@
-import 'dart:developer';
 
 import 'package:get_storage/get_storage.dart';
 
 import '../../../utils/constants/local_storage_key_strings.dart';
 import '../../../utils/dependency_locator.dart';
+import '../../../utils/logger_service.dart';
 import '../../../utils/networks/end_point.dart';
 import '../../../utils/networks/network_service.dart';
 import '../model/get_count_response_model.dart';
@@ -58,10 +58,10 @@ class LeaveRepo {
     try {
       final response =
           await _service.postRequest(EndPoint.leaveUrl, body: data);
-      log("Verify OTP Response: $response");
+      LoggerService.log("Verify OTP Response: $response");
       return response;
     } catch (e) {
-      log("Error in verifyOtp: $e");
+      LoggerService.log("Error in verifyOtp: $e");
       throw (e.toString());
     }
   }

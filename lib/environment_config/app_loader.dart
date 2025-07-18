@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:developer';
 import 'dart:ui';
 
 import 'package:firebase_core/firebase_core.dart';
@@ -31,8 +30,8 @@ Future<void> _firebaseBackgroundHandler(RemoteMessage message) async {
   }
 
   // Print message details for debugging
-  log("Background message received: ${message.messageId}");
-  log("Background message data: ${message.data}");
+  LoggerService.log("Background message received: ${message.messageId}");
+  LoggerService.log("Background message data: ${message.data}");
 }
 
 class AppLoader {

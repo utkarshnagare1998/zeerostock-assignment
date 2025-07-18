@@ -1,11 +1,11 @@
+// ignore_for_file: deprecated_member_use
+
 import 'dart:async';
 
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:get/state_manager.dart';
 import 'package:get_storage/get_storage.dart';
-import 'package:go_router/go_router.dart';
-import 'package:office_book_app/utils/navigation/app_routes.dart';
 
 import '../../../utils/constants/local_storage_key_strings.dart';
 import '../../../utils/logger_service.dart';

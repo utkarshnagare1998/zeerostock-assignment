@@ -1,6 +1,6 @@
-import 'dart:developer' as dev;
 import 'package:go_router/go_router.dart';
 import 'package:get_storage/get_storage.dart';
+import '../../logger_service.dart';
 import '../../navigation/app_routes.dart';
 import '../../networks/end_point.dart';
 import '../../networks/network_service.dart';
@@ -26,7 +26,7 @@ class PaymentDeepLinkProcessor implements DeepLinkProcessor {
     final payload = uri.queryParameters['payload'];
 
     if (paymentId != null && _hasPaymentBeenProcessed(paymentId)) {
-      dev.log("Payment ID $paymentId already processed.");
+      LoggerService.log("Payment ID $paymentId already processed.");
       _navigateToFeesDetails();
       return;
     }
@@ -56,7 +56,7 @@ class PaymentDeepLinkProcessor implements DeepLinkProcessor {
     if (!processedPayments.contains(paymentId)) {
       processedPayments.add(paymentId);
       _storage.write(_processedPaymentKey, processedPayments);
-      dev.log("Marked payment ID $paymentId as processed");
+      LoggerService.log("Marked payment ID $paymentId as processed");
     }
   }
 
@@ -65,7 +65,7 @@ class PaymentDeepLinkProcessor implements DeepLinkProcessor {
       Future.delayed(Duration(milliseconds: delay), () {
         final context = LocalStorageKeyStrings.appNavKey.currentContext;
         if (context != null) {
-          dev.log("Navigating to fees details screen");
+         LoggerService.log("Navigating to fees details screen");
           // ignore: use_build_context_synchronously
           context.go(AppRoutes.feesDetailsScreen);
         }
@@ -80,11 +80,11 @@ class PaymentDeepLinkProcessor implements DeepLinkProcessor {
         body: {"payment_id": paymentId, "payload": payload},
       );
 
-      dev.log("Payment process response: $response");
+      LoggerService.log("Payment process response: $response");
 
       return response is Map<String, dynamic> && response['success'] == true;
     } catch (e) {
-      dev.log("Payment processing failed: $e");
+      LoggerService.log("Payment processing failed: $e");
       return false;
     }
   }

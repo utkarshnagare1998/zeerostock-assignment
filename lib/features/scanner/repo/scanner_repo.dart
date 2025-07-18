@@ -1,7 +1,6 @@
 // ignore_for_file: depend_on_referenced_packages
 
 import 'dart:convert';
-import 'dart:developer';
 import 'dart:io';
 import 'package:get_storage/get_storage.dart';
 import 'package:mime/mime.dart';
@@ -87,7 +86,7 @@ Future<Map<String, dynamic>> puntchInOut({
       body: jsonEncode(data),
     );
 
-    log("Attendance Response: ${response.body}");
+    LoggerService.log("Attendance Response: ${response.body}");
 
     if (response.statusCode == 201) {
       final Map<String, dynamic> responseData = jsonDecode(response.body);
@@ -99,7 +98,7 @@ Future<Map<String, dynamic>> puntchInOut({
       };
     }
   } catch (e) {
-    log("Error in puntchInOut: $e");
+    LoggerService.log("Error in puntchInOut: $e");
     return {
       'success': false,
       'message': e.toString(),

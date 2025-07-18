@@ -1,6 +1,7 @@
 import 'dart:io';
 import 'package:dio/dio.dart';
 import 'package:get_storage/get_storage.dart';
+// ignore: depend_on_referenced_packages
 import 'package:http_parser/http_parser.dart' as http_parser;
 import 'package:office_book_app/utils/extension/sized_box_extension.dart';
 import '../constants/local_storage_key_strings.dart';

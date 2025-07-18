@@ -1,6 +1,6 @@
-import 'dart:developer' as dev;
 import 'package:go_router/go_router.dart';
 import 'package:get_storage/get_storage.dart';
+import '../../logger_service.dart';
 import '../../navigation/app_routes.dart';
 import '../../networks/end_point.dart';
 import '../../networks/network_service.dart';
@@ -31,10 +31,10 @@ class CertificatePaymentDeepLinkProcessor implements DeepLinkProcessor {
     final paymentId = uri.queryParameters['payment_id'];
 
     // Log for debugging
-    dev.log("Processing certificate payment return: certificateId=$certificateId, clientId=$clientId");
+   LoggerService.log("Processing certificate payment return: certificateId=$certificateId, clientId=$clientId");
 
     if (certificateId != null && _hasPaymentBeenProcessed(certificateId)) {
-      dev.log("Certificate payment for $certificateId already processed.");
+      LoggerService.log("Certificate payment for $certificateId already processed.");
       _navigateToCertificateScreen();
       return;
     }
@@ -83,7 +83,7 @@ class CertificatePaymentDeepLinkProcessor implements DeepLinkProcessor {
     if (!processedPayments.contains(certificateId)) {
       processedPayments.add(certificateId);
       _storage.write(_processedCertPaymentKey, processedPayments);
-      dev.log("Marked certificate payment ID $certificateId as processed");
+      LoggerService.log("Marked certificate payment ID $certificateId as processed");
     }
   }
 
@@ -93,7 +93,7 @@ class CertificatePaymentDeepLinkProcessor implements DeepLinkProcessor {
       Future.delayed(Duration(milliseconds: delay), () {
         final context = LocalStorageKeyStrings.appNavKey.currentContext;
         if (context != null) {
-          dev.log("Navigating to certificates screen");
+          LoggerService.log("Navigating to certificates screen");
           // ignore: use_build_context_synchronously
           context.go(AppRoutes.certificateScreen);
         }
@@ -108,11 +108,11 @@ class CertificatePaymentDeepLinkProcessor implements DeepLinkProcessor {
         EndPoint.paymentProcessCertificateUrl,
         body: data,
       );
-      dev.log("Certificate payment process response: $response");
+      LoggerService.log("Certificate payment process response: $response");
       return response is Map<String, dynamic> && 
              (response['success'] == true || response['status'] == 'success');
     } catch (e) {
-      dev.log("Certificate payment processing failed: $e");
+      LoggerService.log("Certificate payment processing failed: $e");
       return false;
     }
   }
