@@ -1,8 +1,18 @@
+// To parse this JSON data, do
+//
+//     final tripParticipantsResponseModel = tripParticipantsResponseModelFromJson(jsonString);
+
+import 'dart:convert';
+
+TripParticipantsResponseModel tripParticipantsResponseModelFromJson(String str) => TripParticipantsResponseModel.fromJson(json.decode(str));
+
+String tripParticipantsResponseModelToJson(TripParticipantsResponseModel data) => json.encode(data.toJson());
 
 class TripParticipantsResponseModel {
     String? message;
     List<Datum>? data;
     int? count;
+    int? totalPages;
     int? page;
     int? limit;
 
@@ -10,6 +20,7 @@ class TripParticipantsResponseModel {
         this.message,
         this.data,
         this.count,
+        this.totalPages,
         this.page,
         this.limit,
     });
@@ -18,6 +29,7 @@ class TripParticipantsResponseModel {
         message: json["message"],
         data: json["data"] == null ? [] : List<Datum>.from(json["data"]!.map((x) => Datum.fromJson(x))),
         count: json["count"],
+        totalPages: json["totalPages"],
         page: json["page"],
         limit: json["limit"],
     );
@@ -26,6 +38,7 @@ class TripParticipantsResponseModel {
         "message": message,
         "data": data == null ? [] : List<dynamic>.from(data!.map((x) => x.toJson())),
         "count": count,
+        "totalPages": totalPages,
         "page": page,
         "limit": limit,
     };
@@ -40,7 +53,7 @@ class Datum {
     DateTime? endDate;
     String? totalFees;
     String? boardingPointId;
-    dynamic droppingPointId;
+    String? droppingPointId;
     bool? isDeleted;
     String? createdBy;
     String? updatedBy;
@@ -48,12 +61,12 @@ class Datum {
     DateTime? updatedAt;
     User? user;
     Route? route;
-    BoardingPointClass? boardingPoint;
-    dynamic droppingPoint;
+    IngPoint? boardingPoint;
+    IngPoint? droppingPoint;
     String? tripMemberId;
     String? status;
-    DateTime? offboardedAt; 
     DateTime? onboardedAt;
+    dynamic offboardedAt;
 
     Datum({
         this.id,
@@ -76,8 +89,8 @@ class Datum {
         this.droppingPoint,
         this.tripMemberId,
         this.status,
-        this.offboardedAt,
         this.onboardedAt,
+        this.offboardedAt,
     });
 
     factory Datum.fromJson(Map<String, dynamic> json) => Datum(
@@ -97,12 +110,12 @@ class Datum {
         updatedAt: json["updated_at"] == null ? null : DateTime.parse(json["updated_at"]),
         user: json["user"] == null ? null : User.fromJson(json["user"]),
         route: json["route"] == null ? null : Route.fromJson(json["route"]),
-        boardingPoint: json["boarding_point"] == null ? null : BoardingPointClass.fromJson(json["boarding_point"]),
-        droppingPoint: json["dropping_point"],
+        boardingPoint: json["boarding_point"] == null ? null : IngPoint.fromJson(json["boarding_point"]),
+        droppingPoint: json["dropping_point"] == null ? null : IngPoint.fromJson(json["dropping_point"]),
         tripMemberId: json["trip_member_id"],
-        status: json["status"], // Direct string assignment
-        offboardedAt: json["offboarded_at"] == null ? null : DateTime.parse(json["offboarded_at"]),
+        status: json["status"],
         onboardedAt: json["onboarded_at"] == null ? null : DateTime.parse(json["onboarded_at"]),
+        offboardedAt: json["offboarded_at"],
     );
 
     Map<String, dynamic> toJson() => {
@@ -123,35 +136,31 @@ class Datum {
         "user": user?.toJson(),
         "route": route?.toJson(),
         "boarding_point": boardingPoint?.toJson(),
-        "dropping_point": droppingPoint,
+        "dropping_point": droppingPoint?.toJson(),
         "trip_member_id": tripMemberId,
         "status": status,
-        if (offboardedAt != null) "offboarded_at": offboardedAt?.toIso8601String(),
-        if (onboardedAt != null) "onboarded_at": onboardedAt?.toIso8601String(),
+        "onboarded_at": onboardedAt?.toIso8601String(),
+        "offboarded_at": offboardedAt,
     };
-
-    // Helper methods to check status
-    bool get isOnboarded => status?.toLowerCase() == "onboarded" || status?.toLowerCase() == "onboard";
-    bool get isOffboarded => status?.toLowerCase() == "offboarded";
 }
 
-class BoardingPointClass {
+class IngPoint {
     String? id;
     int? boardingId;
-    String? boardingPoint; // Changed to String for flexibility
+    String? boardingPoint;
     Coordinates? coordinates;
 
-    BoardingPointClass({
+    IngPoint({
         this.id,
         this.boardingId,
         this.boardingPoint,
         this.coordinates,
     });
 
-    factory BoardingPointClass.fromJson(Map<String, dynamic> json) => BoardingPointClass(
+    factory IngPoint.fromJson(Map<String, dynamic> json) => IngPoint(
         id: json["id"],
         boardingId: json["boarding_id"],
-        boardingPoint: json["boarding_point"], // Direct string assignment
+        boardingPoint: json["boarding_point"],
         coordinates: json["coordinates"] == null ? null : Coordinates.fromJson(json["coordinates"]),
     );
 
@@ -164,8 +173,8 @@ class BoardingPointClass {
 }
 
 class Coordinates {
-    double? lat;
-    double? lng;
+    int? lat;
+    int? lng;
 
     Coordinates({
         this.lat,
@@ -173,8 +182,8 @@ class Coordinates {
     });
 
     factory Coordinates.fromJson(Map<String, dynamic> json) => Coordinates(
-        lat: json["lat"]?.toDouble(),
-        lng: json["lng"]?.toDouble(),
+        lat: json["lat"],
+        lng: json["lng"],
     );
 
     Map<String, dynamic> toJson() => {
@@ -186,8 +195,8 @@ class Coordinates {
 class Route {
     String? id;
     int? routeNumber;
-    String? boardingPoint; // Changed to String for flexibility
-    String? droppingPoint; // Changed to String for flexibility
+    String? boardingPoint;
+    String? droppingPoint;
 
     Route({
         this.id,
@@ -199,8 +208,8 @@ class Route {
     factory Route.fromJson(Map<String, dynamic> json) => Route(
         id: json["id"],
         routeNumber: json["route_number"],
-        boardingPoint: json["boarding_point"], // Direct string assignment
-        droppingPoint: json["dropping_point"], // Direct string assignment
+        boardingPoint: json["boarding_point"],
+        droppingPoint: json["dropping_point"],
     );
 
     Map<String, dynamic> toJson() => {
@@ -213,9 +222,9 @@ class Route {
 
 class User {
     String? id;
-    String? title; // Changed to String for flexibility
-    String? firstName; // Changed to String for flexibility
-    String? lastName; // Changed to String for flexibility
+    String? title;
+    String? firstName;
+    String? lastName;
     String? phone;
     dynamic profileImage;
 
@@ -230,9 +239,9 @@ class User {
 
     factory User.fromJson(Map<String, dynamic> json) => User(
         id: json["id"],
-        title: json["title"], // Direct string assignment
-        firstName: json["first_name"], // Direct string assignment
-        lastName: json["last_name"], // Direct string assignment
+        title: json["title"],
+        firstName: json["first_name"],
+        lastName: json["last_name"],
         phone: json["phone"],
         profileImage: json["profile_image"],
     );
@@ -246,6 +255,7 @@ class User {
         "profile_image": profileImage,
     };
 
+    
     // Helper method to get full name
     String get fullName => "${title ?? ''} ${firstName ?? ''} ${lastName ?? ''}".trim();
 }
