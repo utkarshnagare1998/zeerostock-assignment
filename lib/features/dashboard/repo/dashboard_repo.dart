@@ -53,14 +53,15 @@ class DashboardRepo {
     }
   }
 
-  // regulization api call
-  // Verify OTP API
-  Future<bool> regulationalRequest({required Map<String, dynamic> data}) async {
-    try {
-      await _service.postRequest(EndPoint.regulizationRequestUrl, body: data);
-      return true;
-    } catch (e) {
-      return false;
-    }
-  }
+    // regulization api call
+      Future<bool> regulationalRequest({required Map<String, dynamic> data}) async {
+        try {
+          await _service.postRequest(EndPoint.regulizationRequestUrl, body: data);
+          return true;
+        } on DioException catch (dioError) {
+          throw dioError;
+        } catch (e) {
+          throw Exception("Unknown error: $e");
+        }
+      }
 }
