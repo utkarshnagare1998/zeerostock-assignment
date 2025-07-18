@@ -449,10 +449,9 @@ class LibraryController extends GetxController
     }
   }
 
-    Future<void> downloadPaymentRecipt(String paymentId) async {
-  final admissionId = GetStorage().read(LocalStorageKeyStrings.admissionId);
+    Future<void> downloadPaymentRecipt(String paymentId,String allotmentId) async {
 
-  if (admissionId == null || admissionId.toString().isEmpty) {
+  if (allotmentId == null || allotmentId.toString().isEmpty) {
     ToastServices.error("Error", "Admission ID is missing. Cannot generate receipt.");
     return;
   }
@@ -466,7 +465,7 @@ class LibraryController extends GetxController
      Map<String,dynamic> quaryparams = {
       'template_type':'library',  
       'client_id' :GetStorage().read(LocalStorageKeyStrings.clientId),
-      'admission_id': admissionId.toString(),
+      'admission_id': allotmentId,
       'payment_id': paymentId,
       'type':'library'
     };
