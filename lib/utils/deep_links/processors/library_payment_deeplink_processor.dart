@@ -1,6 +1,6 @@
-import 'dart:developer' as dev;
 import 'package:go_router/go_router.dart';
 import 'package:get_storage/get_storage.dart';
+import '../../logger_service.dart';
 import '../../navigation/app_routes.dart';
 import '../../networks/end_point.dart';
 import '../../networks/network_service.dart';
@@ -31,25 +31,25 @@ class LibraryPaymentDeepLinkProcessor implements DeepLinkProcessor {
     final payload = uri.queryParameters['payload'];
     final urlString = uri.toString();
     
-    dev.log("Library payment return - AllotmentId: $allotmentId, ClientId: $clientId");
+    LoggerService.log("Library payment return - AllotmentId: $allotmentId, ClientId: $clientId");
 
     // Check if this exact URL was already processed recently (within last 5 minutes)
     if (_wasUrlRecentlyProcessed(urlString)) {
-      dev.log("Library payment URL already processed recently: $urlString");
+      LoggerService.log("Library payment URL already processed recently: $urlString");
       _navigateToLibraryScreen();
       return;
     }
 
     // Check if this payment has already been processed by allotment ID
     if (allotmentId != null && _hasLibraryPaymentBeenProcessed(allotmentId)) {
-      dev.log("Library payment for allotment ID $allotmentId already processed.");
+      LoggerService.log("Library payment for allotment ID $allotmentId already processed.");
       _navigateToLibraryScreen();
       return;
     }
 
     // Check if this payload has already been processed
     if (payload != null && _hasPayloadBeenProcessed(payload)) {
-      dev.log("Library payment payload already processed.");
+      LoggerService.log("Library payment payload already processed.");
       _navigateToLibraryScreen();
       return;
     }
@@ -111,7 +111,7 @@ class LibraryPaymentDeepLinkProcessor implements DeepLinkProcessor {
     if (!processedPayments.contains(allotmentId)) {
       processedPayments.add(allotmentId);
       _storage.write(_processedLibraryPaymentKey, processedPayments);
-      dev.log("Marked library payment allotment ID $allotmentId as processed");
+      LoggerService.log("Marked library payment allotment ID $allotmentId as processed");
     }
   }
 
@@ -121,7 +121,7 @@ class LibraryPaymentDeepLinkProcessor implements DeepLinkProcessor {
     if (!processedPayloads.contains(payload)) {
       processedPayloads.add(payload);
       _storage.write(_processedLibraryPayloadKey, processedPayloads);
-      dev.log("Marked library payment payload as processed");
+      LoggerService.log("Marked library payment payload as processed");
     }
   }
 
@@ -129,7 +129,7 @@ class LibraryPaymentDeepLinkProcessor implements DeepLinkProcessor {
   void _markUrlAsProcessed(String url) {
     _storage.write(_lastProcessedUrlKey, url);
     _storage.write(_lastProcessedTimeKey, DateTime.now().millisecondsSinceEpoch);
-    dev.log("Marked URL as processed: $url");
+    LoggerService.log("Marked URL as processed: $url");
   }
 
   /// Navigate to library screen with retry mechanism
@@ -138,7 +138,7 @@ class LibraryPaymentDeepLinkProcessor implements DeepLinkProcessor {
       Future.delayed(Duration(milliseconds: delay), () {
         final context = LocalStorageKeyStrings.appNavKey.currentContext;
         if (context != null) {
-          dev.log("Navigating to library screen");
+         LoggerService.log("Navigating to library screen");
           // Replace with your actual library screen route
           // ignore: use_build_context_synchronously
           context.go(AppRoutes.libraryScreen); // Update this with your actual route
@@ -159,13 +159,13 @@ class LibraryPaymentDeepLinkProcessor implements DeepLinkProcessor {
         },
       );
 
-      dev.log("Library payment process response: $response");
+      LoggerService.log("Library payment process response: $response");
 
       return response is Map<String, dynamic> && 
              (response['success'] == true || response['status'] == 'success');
              
     } catch (e) {
-      dev.log("Library payment processing failed: $e");
+      LoggerService.log("Library payment processing failed: $e");
       return false;
     }
   }
@@ -177,7 +177,7 @@ class LibraryPaymentDeepLinkProcessor implements DeepLinkProcessor {
     storage.remove(_processedLibraryPayloadKey);
     storage.remove(_lastProcessedUrlKey);
     storage.remove(_lastProcessedTimeKey);
-    dev.log("Cleared all processed library payment data");
+    LoggerService.log("Cleared all processed library payment data");
   }
 
   /// Clear old processed data (call periodically to prevent storage bloat)
@@ -198,6 +198,6 @@ class LibraryPaymentDeepLinkProcessor implements DeepLinkProcessor {
       storage.write(_processedLibraryPayloadKey, recentPayloads);
     }
     
-    dev.log("Cleared old processed library payment data");
+    LoggerService.log("Cleared old processed library payment data");
   }
 }
