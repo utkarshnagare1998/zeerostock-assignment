@@ -1,4 +1,3 @@
-// assignment_card_widget.dart (Enhanced Version)
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:office_book_app/features/assignment/model/assignment_model.dart';
@@ -8,7 +7,6 @@ import '../../../utils/constants/app_colors.dart';
 import '../../../utils/themes/app_text_style.dart';
 
 class AssignmentCard extends StatelessWidget {
-  // Core assignment data
   final String? title;
   final String? assignmentType;
   final String? status;
@@ -19,7 +17,6 @@ class AssignmentCard extends StatelessWidget {
   final String? assignmentId;
   final VoidCallback? onTap;
 
-  // Customization parameters
   final Color? cardBackgroundColor;
   final Color? titleColor;
   final Color? subtitleColor;
@@ -38,13 +35,11 @@ class AssignmentCard extends StatelessWidget {
   final String? createdDateLabel;
   final String? dueDateLabel;
 
-  // Status color mapping
   final Map<String, Color>? statusColors;
   final Map<String, String>? statusLabels;
 
   const AssignmentCard({
     super.key,
-    // Core data
     this.title,
     this.assignmentType,
     this.status,
@@ -54,8 +49,6 @@ class AssignmentCard extends StatelessWidget {
     this.attachmentLinks,
     this.assignmentId,
     this.onTap,
-    
-    // Customization
     this.cardBackgroundColor,
     this.titleColor,
     this.subtitleColor,
@@ -107,7 +100,6 @@ class AssignmentCard extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      // Assignment Title
                       Text(
                         title ?? 'No Title',
                         style: AppTextStyle.mediumNormalText.copyWith(
@@ -116,8 +108,7 @@ class AssignmentCard extends StatelessWidget {
                           fontWeight: FontWeight.bold,
                         ),
                       ),
-                    4.height,
-                      // Assignment Type
+                      4.height,
                       Text(
                         assignmentType ?? 'General',
                         style: AppTextStyle.mediumNormalText.copyWith(
@@ -128,7 +119,6 @@ class AssignmentCard extends StatelessWidget {
                     ],
                   ),
                 ),
-                // Status Badge
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                   decoration: BoxDecoration(
@@ -136,7 +126,7 @@ class AssignmentCard extends StatelessWidget {
                     borderRadius: BorderRadius.circular(20),
                   ),
                   child: Text(
-                    _getStatusText(status),
+                    status ?? 'Unknown',
                     style: AppTextStyle.mediumNormalText.copyWith(
                       color: AppColors.white,
                       fontSize: 12,
@@ -146,10 +136,7 @@ class AssignmentCard extends StatelessWidget {
                 ),
               ],
             ),
-            
-           16.height,
-            
-            // Description
+            16.height,
             if (description != null && description!.isNotEmpty)
               Padding(
                 padding: const EdgeInsets.only(bottom: 16),
@@ -163,8 +150,6 @@ class AssignmentCard extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                 ),
               ),
-            
-            // Date Information Row
             if (showCreatedDate! || showDueDate!)
               Row(
                 children: [
@@ -218,8 +203,6 @@ class AssignmentCard extends StatelessWidget {
                     ),
                 ],
               ),
-            
-            // Assignment Links/Attachments Indicator
             if (showAttachments! && attachmentLinks != null && attachmentLinks!.isNotEmpty)
               Padding(
                 padding: const EdgeInsets.only(top: 12),
@@ -228,7 +211,6 @@ class AssignmentCard extends StatelessWidget {
                     Icon(
                       Icons.attachment,
                       color: subtitleColor ?? AppColors.textGreyColor,
-                      
                       size: 16,
                     ),
                     4.width,
@@ -249,76 +231,51 @@ class AssignmentCard extends StatelessWidget {
   }
 
   Color _getStatusColor(String? status) {
-    if (statusColors != null && statusColors!.containsKey(status?.toUpperCase())) {
-      return statusColors![status?.toUpperCase()]!;
+    final normalizedStatus = status?.toLowerCase();
+    if (statusColors != null && statusColors!.containsKey(normalizedStatus)) {
+      return statusColors![normalizedStatus]!;
     }
-    
-    switch (status?.toUpperCase()) {
-      case 'A': // Active
+    switch (normalizedStatus) {
+      case 'submitted':
         return Colors.green;
-      case 'P': // Pending
-        return Colors.orange;
-      case 'C': // Completed
-        return Colors.blue;
-      case 'I': // Inactive
+      case 'not submitted':
         return Colors.red;
-      default:
+      case 'pending':
+        return Colors.orange;
+      case 'active':
+        return Colors.blue;
+      case 'inactive':
         return Colors.grey;
-    }
-  }
-
-  String _getStatusText(String? status) {
-    if (statusLabels != null && statusLabels!.containsKey(status?.toUpperCase())) {
-      return statusLabels![status?.toUpperCase()]!;
-    }
-    
-    switch (status?.toUpperCase()) {
-      case 'A':
-        return 'Active';
-      case 'P':
-        return 'Pending';
-      case 'C':
-        return 'Completed';
-      case 'I':
-        return 'Inactive';
       default:
-        return 'Unknown';
+        return Colors.grey.shade400;
     }
   }
 
   String _formatDueDate() {
     if (dueDate == null) return 'No due date';
-    
     try {
-      final DateTime date = DateTime.parse(dueDate!);
-      final DateFormat formatter = DateFormat(dateFormat);
-      return formatter.format(date);
+      final date = DateTime.parse(dueDate!);
+      return DateFormat(dateFormat).format(date);
     } catch (e) {
       return dueDate!;
     }
   }
-  
   String _formatCreatedDate() {
     if (createdDate != null) {
       try {
-        final DateTime date = DateTime.parse(createdDate!);
-        final DateFormat formatter = DateFormat(dateFormat);
-        return formatter.format(date);
+        final date = DateTime.parse(createdDate!);
+        return DateFormat(dateFormat).format(date);
       } catch (e) {
         return createdDate!;
       }
     }
-    
-    // Fallback to current date if no created date provided
-    final DateFormat formatter = DateFormat(dateFormat);
-    return formatter.format(DateTime.now());
+    return DateFormat(dateFormat).format(DateTime.now());
   }
 
   bool _isOverdue() {
     if (dueDate == null) return false;
-    
     try {
-      final DateTime date = DateTime.parse(dueDate!);
+      final date = DateTime.parse(dueDate!);
       return date.isBefore(DateTime.now());
     } catch (e) {
       return false;
