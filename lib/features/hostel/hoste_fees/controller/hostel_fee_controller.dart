@@ -170,7 +170,7 @@ static const String feeDetailsId = 'fees_details_id';
       String? clientId =
           GetStorage().read(LocalStorageKeyStrings.clientId.toString());
       String? admissionId =
-          GetStorage().read(LocalStorageKeyStrings.admissionId.toString());
+          GetStorage().read(LocalStorageKeyStrings.hostelAddmissionId.toString());
 
       // Validate required values
       if (clientId == null ||

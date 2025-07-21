@@ -209,7 +209,7 @@ class LoginController extends GetxController {
       Map<String, dynamic> data = {
         "phone": phoneNumberEditingController.text,
         "otp": passwordTextEditingController.text,
-        "device_id": deviceId ?? ""
+        // "device_id": deviceId ?? ""
       };
       await _loginRepo.verifyOtp(data: data);
       ToastServices.success("Success", "Login successful.");
