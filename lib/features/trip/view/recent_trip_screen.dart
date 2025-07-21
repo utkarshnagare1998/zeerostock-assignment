@@ -648,16 +648,17 @@ class _RecentTripScreenStateState extends State<RecentTripScreenState>
     DateTime now = DateTime.now();
     String formattedDate = DateFormat('yyyy-MM-dd').format(now);
     String formattedTime = DateFormat('HH:mm:ss').format(now);
+     final normalizedType = selectedPath.toLowerCase().replaceAll('-', '').trim();
 
     Map<String, dynamic> data = {
       "start_date": formattedDate,
       "start_time": formattedTime,
-      "type": selectedPath,
+      "type": normalizedType,
       "route_id": selectedRouteData!.route!.id!,
       "driver_id": selectedRouteData!.driverId!,
       "vehicle_id": selectedRouteData!.vehicleId!,
     };
-      // caretaker_id जर null नसेल तरच add कर
+    
     if (selectedRouteData!.caretakerId != null) {
       data["caretaker_id"] = selectedRouteData!.caretakerId;
     }

@@ -399,7 +399,7 @@ class _FeesDetailsScreenState extends State<FeesDetailsScreen>
             children: [
               _buildSummaryItem(
                 AppStrings.totalText,
-                "₹${controller.feesDetailsResponse?.totalInstallmentAmount ?? 0}",
+                "₹${controller.feesDetailsResponse?.totalComponentAmount ?? 0}",
                 AppColors.white,
                 flex: 1,
               ),
