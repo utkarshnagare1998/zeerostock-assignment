@@ -83,18 +83,31 @@ class AttendanceRegularizationController extends GetxController {
         startTime = pickedTime;
 
         if (endTime != null) {
-          if (endTime!.hour < pickedTime.hour ||
-              (endTime!.hour == pickedTime.hour &&
-                  endTime!.minute <= pickedTime.minute)) {
+          final pickedDateTime =
+              DateTime(2000, 1, 1, pickedTime.hour, pickedTime.minute);
+          final endDateTime =
+              DateTime(2000, 1, 1, endTime!.hour, endTime!.minute);
+
+          // If end time is on the next day (i.e., before start time), consider it valid
+          if (endDateTime.isBefore(pickedDateTime) ||
+              endDateTime.isAtSameMomentAs(pickedDateTime)) {
             endTime = null;
           }
         }
         errorMessage = "";
       } else {
         if (startTime != null) {
-          if (pickedTime.hour > startTime!.hour ||
-              (pickedTime.hour == startTime!.hour &&
-                  pickedTime.minute > startTime!.minute)) {
+          final startDateTime =
+              DateTime(2000, 1, 1, startTime!.hour, startTime!.minute);
+          var endDateTime =
+              DateTime(2000, 1, 1, pickedTime.hour, pickedTime.minute);
+
+          // If picked end time is earlier than start time, assume it's next day
+          if (endDateTime.isBefore(startDateTime)) {
+            endDateTime = endDateTime.add(const Duration(days: 1));
+          }
+
+          if (endDateTime.isAfter(startDateTime)) {
             endTime = pickedTime;
             errorMessage = "";
           } else {
@@ -105,6 +118,7 @@ class AttendanceRegularizationController extends GetxController {
           errorMessage = "Please select start time first";
         }
       }
+
       validateFields();
       update([timePickerWidgetKey, errorWidgetkey]);
     }
@@ -209,21 +223,22 @@ class AttendanceRegularizationController extends GetxController {
             AppStrings.successText, AppStrings.regularizationRequestText);
       } else {
         LocalStorageKeyStrings.appNavKey.currentContext?.pop();
-        ToastServices.error("Error", "Something went wrong. Please try again later!");
+        ToastServices.error(
+            "Error", "Something went wrong. Please try again later!");
       }
     } on DioException catch (dioError) {
       LocalStorageKeyStrings.appNavKey.currentContext?.pop();
       final errorData = dioError.response?.data;
       final errorMessage = errorData?['error'] ??
-          errorData?['message'] ?? 
+          errorData?['message'] ??
           dioError.message ??
           "Something went wrong. Please try again.";
 
       ToastServices.error("Error", errorMessage);
-    }
-    catch (e) {
+    } catch (e) {
       LocalStorageKeyStrings.appNavKey.currentContext?.pop();
-      ToastServices.error("Error", "Something went wrong. Please try again later!");
+      ToastServices.error(
+          "Error", "Something went wrong. Please try again later!");
     } finally {
       hideLoadingDialog();
     }
