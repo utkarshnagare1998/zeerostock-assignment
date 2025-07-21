@@ -140,19 +140,24 @@ class TripRepo {
   }
 
 // next
-  Future<GetNextStopModel?> getNextStop(
-      {String? clientId, String? routeId}) async {
-    try {
-      GetNextStopModel? getNextStopModel;
-      final response = await _service.getRequest(
-        "${EndPoint.getNextStopUrl}/$clientId/route/$routeId",
-      );
-      getNextStopModel = GetNextStopModel.fromJson(response);
-      return getNextStopModel;
-    } catch (e) {
-      return null;
-    }
+Future<GetNextStopModel?> getNextStop({
+  required String clientId,
+  required String routeId,
+  required String type, 
+}) async {
+  try {
+    final response = await _service.getRequest(
+      "${EndPoint.getNextStopUrl}/$clientId/route/$routeId",
+      queryParameters: {
+        "type": type, 
+      },
+    );
+    return GetNextStopModel.fromJson(response);
+  } catch (e) {
+    return null;
   }
+}
+
 
 // get driver routes
   Future<RouteResponseModel?> getDriverRoutes(

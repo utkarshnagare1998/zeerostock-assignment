@@ -28,6 +28,7 @@ class CurrentTripController extends GetxController {
   bool _isRefreshing = false;
   bool _isCardExpanded = false;
   bool _isTripsSectionExpanded = false;
+  String type = "pickup"; 
 
   // Data models
   CurrentTripResponseModel? _currentTripResponseModel;
@@ -156,7 +157,7 @@ class CurrentTripController extends GetxController {
   Future<void> _fetchNextStop(String clientId, String routeId) async {
     try {
       _getNextStopModel =
-          await tripRepo.getNextStop(clientId: clientId, routeId: routeId);
+          await tripRepo.getNextStop(clientId: clientId, routeId: routeId, type: type);
       _currentStopIndex = 0;
     } catch (e) {
       LoggerService.log("Error fetching next stop: $e");
