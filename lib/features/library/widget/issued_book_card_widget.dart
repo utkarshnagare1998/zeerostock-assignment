@@ -17,11 +17,9 @@ class IssuedBookCard extends StatelessWidget {
   final int fineAmount;
   final bool isOverdue;
   final bool paidStatus;
-  final bool canReturn;
-  final VoidCallback onReturn;
-  final VoidCallback onTap;
   final VoidCallback? onPayFine;
   final VoidCallback? onDownload;
+  final VoidCallback onTap;
   final bool isPayButtonDisabled;
   final String? payButtonText;
   final Color? payButtonColor;
@@ -41,11 +39,9 @@ class IssuedBookCard extends StatelessWidget {
     required this.fineAmount,
     required this.isOverdue,
     required this.paidStatus,
-    required this.canReturn,
-    required this.onReturn,
-    required this.onTap,
     this.onPayFine,
     this.onDownload,
+    required this.onTap,
     this.isPayButtonDisabled = false,
     this.payButtonText,
     this.payButtonColor,
@@ -53,17 +49,14 @@ class IssuedBookCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final bool isFineDue = fineAmount > 0 &&
+    final bool showFineButton = fineAmount > 0 &&
         returnedDate != null &&
         returnDate != null &&
         returnedDate!.isAfter(returnDate!) &&
         !paidStatus;
 
-    final bool showReturnButton = canReturn && !isOverdue;
-    final bool showFineButton = isFineDue;
-
-    final String fineStatusText = paidStatus ? "Paid" : "Unpaid";
-    final Color fineStatusColor = paidStatus ? Colors.green : Colors.red;
+    final String fineStatusText = "Paid";
+    final Color fineStatusColor = Colors.green;
 
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
@@ -90,21 +83,15 @@ class IssuedBookCard extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      bookName,
-                      style: AppTextStyle.mediumNormalText.copyWith(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w600,
-                        color: AppColors.white,
-                      ),
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ),
-                ],
+              Text(
+                bookName,
+                style: AppTextStyle.mediumNormalText.copyWith(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w600,
+                  color: AppColors.white,
+                ),
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
               ),
               8.height,
 
@@ -172,58 +159,61 @@ class IssuedBookCard extends StatelessWidget {
               8.height,
 
               // Fine info
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Container(
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                    decoration: BoxDecoration(
-                      color: fineStatusColor.withOpacity(0.1),
-                      borderRadius: BorderRadius.circular(8),
-                      border:
-                          Border.all(color: fineStatusColor.withOpacity(0.3)),
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Icon(
-                          paidStatus
-                              ? Icons.check_circle_rounded
-                              : Icons.warning_amber_rounded,
-                          size: 16,
-                          color: fineStatusColor,
+              if (fineAmount > 0)
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 8, vertical: 4),
+                      decoration: BoxDecoration(
+                        color: (paidStatus ? Colors.green : Colors.red)
+                            .withOpacity(0.1),
+                        borderRadius: BorderRadius.circular(8),
+                        border: Border.all(
+                          color: (paidStatus ? Colors.green : Colors.red)
+                              .withOpacity(0.3),
                         ),
-                        4.width,
-                        Text(
-                          'Fine: ₹$fineAmount',
-                          style: AppTextStyle.smallNormalText.copyWith(
-                            color: fineStatusColor,
-                            fontSize: 12,
-                            fontWeight: FontWeight.w600,
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(
+                            paidStatus
+                                ? Icons.check_circle_rounded
+                                : Icons.warning_amber_rounded,
+                            size: 16,
+                            color: paidStatus ? Colors.green : Colors.red,
                           ),
+                          4.width,
+                          Text(
+                            'Fine: ₹$fineAmount',
+                            style: AppTextStyle.smallNormalText.copyWith(
+                              color: paidStatus ? Colors.green : Colors.red,
+                              fontSize: 12,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    if (paidStatus)
+                      Text(
+                        'Status: $fineStatusText',
+                        style: AppTextStyle.smallNormalText.copyWith(
+                          color: fineStatusColor,
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
                         ),
-                      ],
-                    ),
-                  ),
-                  Text(
-                    'Status: $fineStatusText',
-                    style: AppTextStyle.smallNormalText.copyWith(
-                      color: fineStatusColor,
-                      fontSize: 12,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                ],
-              ),
-              8.height,
-
-              // Download Receipt (if fine is paid)
+                      ),
+                  ],
+                ),
+              if (fineAmount > 0) 8.height,             
               if (paidStatus)
                 SizedBox(
                   width: double.infinity,
                   child: ElevatedButton.icon(
-                    onPressed: onDownload ?? () {}, // No popup if null
+                    onPressed: onDownload ?? () {},
                     icon: const Icon(Icons.download,
                         size: 18, color: Colors.white),
                     label: Text(
@@ -235,7 +225,7 @@ class IssuedBookCard extends StatelessWidget {
                       ),
                     ),
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: AppColors.parentBgColor, 
+                      backgroundColor: AppColors.parentBgColor,
                       foregroundColor: Colors.white,
                       padding: const EdgeInsets.symmetric(vertical: 12),
                       shape: RoundedRectangleBorder(
@@ -246,21 +236,13 @@ class IssuedBookCard extends StatelessWidget {
                 ),
               if (paidStatus) 8.height,
 
-              // Conditional button (Return or Pay Fine)
-              if (showFineButton || showReturnButton)
+              if (showFineButton)
                 SizedBox(
                   width: double.infinity,
                   child: ElevatedButton(
-                    onPressed: isPayButtonDisabled
-                        ? null
-                        : (showFineButton
-                            ? onPayFine
-                            : (showReturnButton ? onReturn : null)),
+                    onPressed: isPayButtonDisabled ? null : onPayFine,
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: payButtonColor ??
-                          (showFineButton
-                              ? Colors.orange
-                              : AppColors.parentBgColor),
+                      backgroundColor: payButtonColor ?? Colors.orange,
                       foregroundColor: Colors.white,
                       padding: const EdgeInsets.symmetric(vertical: 12),
                       shape: RoundedRectangleBorder(
@@ -268,10 +250,7 @@ class IssuedBookCard extends StatelessWidget {
                       ),
                     ),
                     child: Text(
-                      payButtonText ??
-                          (showFineButton
-                              ? 'Pay Fine (₹$fineAmount)'
-                              : 'Return Book'),
+                      payButtonText ?? 'Pay Fine (₹$fineAmount)',
                       style: AppTextStyle.mediumNormalText.copyWith(
                         fontSize: 14,
                         fontWeight: FontWeight.w600,
