@@ -79,7 +79,12 @@ class AssignmentDetailScreen extends StatelessWidget {
         _buildInfoRow("Type", assignment.assignmentType ?? "N/A"),
         _buildInfoRow("Due Date", assignment.dueDate.toString()),
         _buildInfoRow("Status",
-            Get.find<AssignmentController>().getStatusText(assignment.status)),
+          Get.find<AssignmentController>().getStatusText((assignment.assignmentSubmissions != null &&
+                    assignment.assignmentSubmissions!.isNotEmpty)
+                ? assignment.assignmentSubmissions!.first.status
+                : null,
+          ),
+        ),
       ],
     );
   }
@@ -276,10 +281,7 @@ class AssignmentDetailScreen extends StatelessWidget {
   Widget _buildSubmitButton(AssignmentController controller) {
     // Check if any submission has status == 'S'
 final submissions = controller.currentAssignment?.assignmentSubmissions;
-final isSubmitted = submissions != null && submissions.isNotEmpty && submissions.first.status == 'S';
-
-
-
+final isSubmitted = submissions != null && submissions.isNotEmpty &&submissions.first.status == 'S';
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
