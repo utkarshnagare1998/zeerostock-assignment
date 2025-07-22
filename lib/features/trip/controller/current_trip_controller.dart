@@ -28,7 +28,7 @@ class CurrentTripController extends GetxController {
   bool _isRefreshing = false;
   bool _isCardExpanded = false;
   bool _isTripsSectionExpanded = false;
-  String type = "pickup"; 
+  String type = "pick-up"; 
 
   // Data models
   CurrentTripResponseModel? _currentTripResponseModel;
