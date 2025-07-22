@@ -1404,6 +1404,7 @@ class EnhancedDrawerItem extends StatelessWidget {
                   Icons.chevron_right,
                   color: Colors.white.withOpacity(0.3),
                   size: 20,
+                  
                 ),
               ],
             ),
