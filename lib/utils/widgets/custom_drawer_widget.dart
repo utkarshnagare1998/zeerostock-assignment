@@ -641,76 +641,9 @@ class CustomDrawer extends StatelessWidget {
               title: "Switch Group",
               icon: Icons.group,
               onTap: () {
-                if (GetStorage().read(LocalStorageKeyStrings.tripsId) == null) {
-                  LocalStorageKeyStrings.appNavKey.currentContext
-                      ?.go(AppRoutes.group);
-                } else {
-                  showDialog(
-                    context: context,
-                    builder: (BuildContext context) {
-                      return AlertDialog(
-                        backgroundColor: AppColors.backgroundColor,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(15),
-                        ),
-                        title: Container(
-                          padding: const EdgeInsets.symmetric(
-                              vertical: 8, horizontal: 12),
-                          decoration: BoxDecoration(
-                            color: AppColors.parentBgColor,
-                            borderRadius: BorderRadius.circular(8),
-                          ),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              const Icon(
-                                Icons.directions_car,
-                                color: Colors.white,
-                                size: 20,
-                              ),
-                              8.width,
-                              Text(
-                                "Trip in Progress",
-                                style: AppTextStyle.largeHeader.copyWith(
-                                  color: Colors.white,
-                                  fontWeight: FontWeight.bold,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                        content: Text(
-                          "Your trip is not ended. Please end the trip then logout.",
-                          style: AppTextStyle.mediumNormalText.copyWith(
-                            fontSize: 16,
-                            color: AppColors.white,
-                          ),
-                        ),
-                        actions: [
-                          TextButton(
-                            onPressed: () {
-                              Navigator.of(context).pop();
-                            },
-                            style: TextButton.styleFrom(
-                              backgroundColor: AppColors.parentBgColor,
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(8),
-                              ),
-                            ),
-                            child: Text(
-                              "OK",
-                              style: AppTextStyle.mediumNormalText.copyWith(
-                                fontSize: 16,
-                                color: Colors.white,
-                                fontWeight: FontWeight.bold,
-                              ),
-                            ),
-                          ),
-                        ],
-                      );
-                    },
-                  );
-                }
+                // Add settings navigation
+                LocalStorageKeyStrings.appNavKey.currentContext
+                    ?.go(AppRoutes.group);
               },
             ),
 
@@ -874,7 +807,9 @@ class CustomDrawer extends StatelessWidget {
                       overflow: TextOverflow.ellipsis,
                     ),
                     4.height,
-                    Row(
+                    Wrap(
+                      spacing: 3,
+                      runSpacing: 2,
                       children: [
                         Text(
                           _getdesignationName(),
@@ -882,18 +817,13 @@ class CustomDrawer extends StatelessWidget {
                             color: Colors.white.withOpacity(0.7),
                             fontSize: 12,
                           ),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
                         ),
-                        3.width,
                         Text(
                           ", ${GetStorage().read(LocalStorageKeyStrings.clientName)}",
                           style: AppTextStyle.smallNormalText.copyWith(
                             color: Colors.white.withOpacity(0.7),
                             fontSize: 12,
                           ),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
                         ),
                       ],
                     ),
@@ -1474,6 +1404,7 @@ class EnhancedDrawerItem extends StatelessWidget {
                   Icons.chevron_right,
                   color: Colors.white.withOpacity(0.3),
                   size: 20,
+                  
                 ),
               ],
             ),
