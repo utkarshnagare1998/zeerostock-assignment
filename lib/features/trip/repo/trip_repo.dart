@@ -117,6 +117,8 @@ class TripRepo {
         final tripId = response['data']?['trips_id'];
         if (tripId != null) {
           GetStorage().remove(LocalStorageKeyStrings.tripsId.toString());
+          GetStorage().remove(LocalStorageKeyStrings.tripType);
+          GetStorage().remove(LocalStorageKeyStrings.currentRouteStopIndex);
         }
         return true;
       }
