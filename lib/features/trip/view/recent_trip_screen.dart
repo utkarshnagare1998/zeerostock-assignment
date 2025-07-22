@@ -90,7 +90,6 @@ class _RecentTripScreenStateState extends State<RecentTripScreenState>
                         child: RefreshIndicator.adaptive(
                           color: AppColors.parentBgColor,
                           onRefresh: () async {
-                            await tripController.getAllAvalaibleRoute();
                             await tripController.refreshRecentTrips();
                           },
                           child: Column(
