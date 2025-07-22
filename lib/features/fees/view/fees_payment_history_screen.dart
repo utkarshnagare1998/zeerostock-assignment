@@ -155,7 +155,7 @@ class FeesPaymentHistoryScreen extends StatelessWidget {
 
 // Modified _buildPaymentItem method for FeesPaymentHistoryScreen
   Widget _buildPaymentItem(
-      FeesPaymentHistoryController controller, PaymentHistory payment) {
+      FeesPaymentHistoryController controller, Payment payment) {
     final bool isPaid = payment.status?.toLowerCase() == "paid";
 
     return Container(
@@ -216,7 +216,7 @@ class FeesPaymentHistoryScreen extends StatelessWidget {
                       ),
                       const SizedBox(height: 4),
                       Text(
-                        controller.formatCurrency(payment.otherAmount),
+                        controller.formatCurrency(payment.paidAmount),
                         style: AppTextStyle.mediumNormalText.copyWith(
                           fontWeight: FontWeight.w600,
                           color: isPaid
@@ -245,29 +245,6 @@ class FeesPaymentHistoryScreen extends StatelessWidget {
                           fontWeight: FontWeight.w500,
                           color: AppColors.white,
                         ),
-                      ),
-                    ],
-                  ),
-                ),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        "Received By",
-                        style: AppTextStyle.smallNormalText.copyWith(
-                          color: AppColors.white.withOpacity(0.7),
-                        ),
-                      ),
-                      const SizedBox(height: 4),
-                      Text(
-                        payment.received ?? "-",
-                        style: AppTextStyle.mediumNormalText.copyWith(
-                          fontWeight: FontWeight.w500,
-                          color: AppColors.white,
-                        ),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
                       ),
                     ],
                   ),
