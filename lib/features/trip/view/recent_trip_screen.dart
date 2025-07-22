@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get/get.dart';
+import 'package:get_storage/get_storage.dart';
 import 'package:intl/intl.dart';
+import 'package:office_book_app/utils/constants/local_storage_key_strings.dart';
 import 'package:office_book_app/utils/extension/sized_box_extension.dart';
 import '../../../utils/constants/app_colors.dart';
 import '../../../utils/constants/app_images.dart';
@@ -639,6 +641,7 @@ class _RecentTripScreenStateState extends State<RecentTripScreenState>
           "${selectedRouteData!.driver?.firstName ?? ''} ${selectedRouteData!.driver?.lastName ?? ''}"
               .trim(),
       onConfirm: (selectedPath) {
+        GetStorage().write(LocalStorageKeyStrings.tripType, selectedPath);
         _callStartTripAPI(selectedPath);
       },
     );
