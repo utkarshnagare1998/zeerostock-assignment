@@ -133,6 +133,7 @@ class CurrentTripController extends GetxController {
         LoggerService.log("Cleared stop index from storage for route: $currentRouteId");
       }
     } catch (e) {
+      GetStorage().remove('${LocalStorageKeyStrings.currentRouteStopIndex}_${currentRouteId}');
       LoggerService.log("Error clearing stop index from storage: $e");
     }
   }
@@ -173,6 +174,7 @@ class CurrentTripController extends GetxController {
         _fetchStatistics(clientId, routeId),
         _fetchParticipants(clientId, routeId),
       ]);
+          update([getCurrentTripWidgetKey]);
 
       _updateAllWidgets();
     } catch (e) {
@@ -594,6 +596,7 @@ class CurrentTripController extends GetxController {
       getNextStopWidgetKey,
       activeTripParticipantsWidgetKey,
     ]);
+    update();
   }
 
   void _handleError(String message, dynamic error) {
@@ -627,4 +630,57 @@ class CurrentTripController extends GetxController {
     _clearStopIndexFromStorage();
     clearCurrentTripData();
   }
+
+void clearstoreRouteData() {
+  try {
+    LoggerService.log("Starting to clear all stored route data...");
+    
+    _clearStopIndexFromStorage();
+    
+    _clearAllRouteRelatedStorageData();
+    
+    // Reset all data models to null
+    _currentTripResponseModel = null;
+    _getTripStatisticsModel = null;
+    _getNextStopModel = null;
+    _tripParticipantsResponseModel = null;
+    
+    // Reset all state variables to initial values
+    _currentStopIndex = 0;
+    _isMainLoading = false;
+    _isRefreshing = false;
+    _isCardExpanded = false;
+    _isTripsSectionExpanded = false;
+    
+    _updateAllWidgets();
+    
+    LoggerService.log("Successfully cleared all stored route data and reset state");
+    
+  } catch (e) {
+    LoggerService.log("Error clearing stored route data: $e");
+  }
+}
+void _clearAllRouteRelatedStorageData() {
+  try {
+    final storage = GetStorage();
+    
+    if (currentRouteId != null) {
+      storage.remove('${LocalStorageKeyStrings.currentRouteStopIndex}_$currentRouteId');
+      LoggerService.log("Cleared stop index for route: $currentRouteId");
+    }
+    
+    final allKeys = storage.getKeys();
+    for (String key in allKeys) {
+      if (key.startsWith(LocalStorageKeyStrings.currentRouteStopIndex)) {
+        storage.remove(key);
+        LoggerService.log("Cleared stored key: $key");
+      }
+    }
+    
+    
+  } catch (e) {
+    LoggerService.log("Error clearing route-related storage data: $e");
+  }
+}
+
 }
