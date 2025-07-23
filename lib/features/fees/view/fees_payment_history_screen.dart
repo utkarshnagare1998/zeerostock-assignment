@@ -2,6 +2,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
+import 'package:office_book_app/utils/extension/sized_box_extension.dart';
 import '../../../utils/constants/app_colors.dart';
 import '../../../utils/constants/app_images.dart';
 import '../../../utils/constants/local_storage_key_strings.dart';
@@ -23,6 +24,9 @@ class FeesPaymentHistoryScreen extends StatelessWidget {
     final GlobalKey<ScaffoldState> scaffoldKey = GlobalKey<ScaffoldState>();
     final controller = Get.put(FeesPaymentHistoryController());
 
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      controller.fetchPaymentHistory();
+    });
     return Scaffold(
       key: scaffoldKey,
       extendBody: true,
@@ -66,7 +70,7 @@ class FeesPaymentHistoryScreen extends StatelessWidget {
                         ),
                       ],
                     ),
-                    const SizedBox(height: 10),
+                    10.height,
                     // _buildFilterSection(controller),
                   ],
                 ),
@@ -101,7 +105,7 @@ class FeesPaymentHistoryScreen extends StatelessWidget {
     );
   }
 
-  // Payment list with history items
+  // Payment list with history items and RefreshIndicator
   Widget _buildPaymentList(FeesPaymentHistoryController controller) {
     return GetBuilder<FeesPaymentHistoryController>(
       id: FeesPaymentHistoryController.paymentHistoryId,
@@ -115,38 +119,58 @@ class FeesPaymentHistoryScreen extends StatelessWidget {
         }
 
         if (controller.payments.isEmpty) {
-          return const Center(
-            child: DataNotFoundButtonWidget(
-              title: "No payment records found",
-              buttonActive: false,
+          return RefreshIndicator.adaptive(
+            onRefresh: () async {
+              controller.fetchPaymentHistory();
+            },
+            color: AppColors.parentBgColor,
+            backgroundColor: AppColors.cardBackgroundColor,
+            child: SingleChildScrollView(
+              physics: const AlwaysScrollableScrollPhysics(),
+              child: SizedBox(
+                height: MediaQuery.of(Get.context!).size.height * 0.5,
+                child: const Center(
+                  child: DataNotFoundButtonWidget(
+                    title: "No payment records found",
+                    buttonActive: false,
+                  ),
+                ),
+              ),
             ),
           );
         }
 
-        return SingleChildScrollView(
-          physics: const BouncingScrollPhysics(),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                "Found ${controller.totalRecords} payment records",
-                style: AppTextStyle.smallNormalText.copyWith(
-                  color: AppColors.white.withOpacity(0.7),
+        return RefreshIndicator.adaptive(
+          onRefresh: () async {
+             controller.fetchPaymentHistory();
+          },
+          color: AppColors.parentBgColor,
+          backgroundColor: AppColors.cardBackgroundColor,
+          child: SingleChildScrollView(
+            physics: const AlwaysScrollableScrollPhysics(),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  "Found ${controller.totalRecords} payment records",
+                  style: AppTextStyle.smallNormalText.copyWith(
+                    color: AppColors.white.withOpacity(0.7),
+                  ),
                 ),
-              ),
-              const SizedBox(height: 12),
-              ListView.builder(
-                padding: EdgeInsets.zero,
-                shrinkWrap: true,
-                physics: const NeverScrollableScrollPhysics(),
-                itemCount: controller.payments.length,
-                itemBuilder: (context, index) {
-                  final payment = controller.payments[index];
-                  return _buildPaymentItem(controller, payment);
-                },
-              ),
-              const SizedBox(height: 30),
-            ],
+                12.height,
+                ListView.builder(
+                  padding: EdgeInsets.zero,
+                  shrinkWrap: true,
+                  physics: const NeverScrollableScrollPhysics(),
+                  itemCount: controller.payments.length,
+                  itemBuilder: (context, index) {
+                    final payment = controller.payments[index];
+                    return _buildPaymentItem(controller, payment);
+                  },
+                ),
+                30.height,
+              ],
+            ),
           ),
         );
       },
@@ -201,7 +225,7 @@ class FeesPaymentHistoryScreen extends StatelessWidget {
                 ),
               ],
             ),
-            const SizedBox(height: 12),
+            12.height,
             Row(
               children: [
                 Expanded(
@@ -214,7 +238,7 @@ class FeesPaymentHistoryScreen extends StatelessWidget {
                           color: AppColors.white.withOpacity(0.7),
                         ),
                       ),
-                      const SizedBox(height: 4),
+                      4.height,
                       Text(
                         controller.formatCurrency(payment.paidAmount),
                         style: AppTextStyle.mediumNormalText.copyWith(
@@ -237,7 +261,7 @@ class FeesPaymentHistoryScreen extends StatelessWidget {
                           color: AppColors.white.withOpacity(0.7),
                         ),
                       ),
-                      const SizedBox(height: 4),
+                      4.height,
                       Text(
                         controller
                             .getPaymentModeFormatted(payment.modeOfPayment),
@@ -255,14 +279,14 @@ class FeesPaymentHistoryScreen extends StatelessWidget {
               Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const SizedBox(height: 12),
+                  12.height,
                   Text(
                     "Remarks",
                     style: AppTextStyle.smallNormalText.copyWith(
                       color: AppColors.white.withOpacity(0.7),
                     ),
                   ),
-                  const SizedBox(height: 4),
+                 4.height,
                   Text(
                     payment.remarks!,
                     style: AppTextStyle.mediumNormalText.copyWith(
