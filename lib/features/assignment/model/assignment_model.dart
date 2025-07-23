@@ -1,244 +1,249 @@
-// assignment_response_model.dart
-import 'package:office_book_app/features/assignment/model/assignment_submission_model.dart';
+
 
 class AssignmentResponseModel {
-  bool? success;
-  String? message;
-  AssignmentData? data;
+    bool? success;
+    String? message;
+    Data? data;
 
-  AssignmentResponseModel({this.success, this.message, this.data});
+    AssignmentResponseModel({
+        this.success,
+        this.message,
+        this.data,
+    });
 
-  AssignmentResponseModel.fromJson(Map<String, dynamic> json) {
-    success = json['success'];
-    message = json['message'];
-    data = json['data'] != null ? AssignmentData.fromJson(json['data']) : null;
-  }
+    factory AssignmentResponseModel.fromJson(Map<String, dynamic> json) => AssignmentResponseModel(
+        success: json["success"],
+        message: json["message"],
+        data: json["data"] == null ? null : Data.fromJson(json["data"]),
+    );
 
-  Map<String, dynamic> toJson() {
-    final Map<String, dynamic> data = <String, dynamic>{};
-    data['success'] = success;
-    data['message'] = message;
-    if (this.data != null) {
-      data['data'] = this.data!.toJson();
-    }
-    return data;
-  }
+    Map<String, dynamic> toJson() => {
+        "success": success,
+        "message": message,
+        "data": data?.toJson(),
+    };
 }
 
-class AssignmentData {
-  List<AssignmentModel>? assignments;
-  PaginationModel? pagination;
+class Data {
+    List<Assignment>? assignments;
+    Pagination? pagination;
 
-  AssignmentData({this.assignments, this.pagination});
+    Data({
+        this.assignments,
+        this.pagination,
+    });
 
-  AssignmentData.fromJson(Map<String, dynamic> json) {
-    if (json['assignments'] != null) {
-      assignments = <AssignmentModel>[];
-      json['assignments'].forEach((v) {
-        assignments!.add(AssignmentModel.fromJson(v));
-      });
-    }
-    pagination = json['pagination'] != null
-        ? PaginationModel.fromJson(json['pagination'])
-        : null;
-  }
+    factory Data.fromJson(Map<String, dynamic> json) => Data(
+        assignments: json["assignments"] == null ? [] : List<Assignment>.from(json["assignments"]!.map((x) => Assignment.fromJson(x))),
+        pagination: json["pagination"] == null ? null : Pagination.fromJson(json["pagination"]),
+    );
 
-  Map<String, dynamic> toJson() {
-    final Map<String, dynamic> data = <String, dynamic>{};
-    if (assignments != null) {
-      data['assignments'] = assignments!.map((v) => v.toJson()).toList();
-    }
-    if (pagination != null) {
-      data['pagination'] = pagination!.toJson();
-    }
-    return data;
-  }
+    Map<String, dynamic> toJson() => {
+        "assignments": assignments == null ? [] : List<dynamic>.from(assignments!.map((x) => x.toJson())),
+        "pagination": pagination?.toJson(),
+    };
 }
 
-class AssignmentModel {
-  String? assignmentId;
-  String? clientId;
-  String? title;
-  String? description;
-  String? dueDate;
-  String? assignmentType;
-  String? status;
-  List<AssignmentTarget>? assignmentTargets;
-  List<AssignmentLink>? assignmentLinks;
-  List<AssignmentSubmission>? assignmentSubmissions;
-  AssignmentModel({
-    this.assignmentId,
-    this.clientId,
-    this.title,
-    this.description,
-    this.dueDate,
-    this.assignmentType,
-    this.status,
-    this.assignmentTargets,
-    this.assignmentLinks,
-    this.assignmentSubmissions,
-  });
+class Assignment {
+    String? assignmentId;
+    String? clientId;
+    String? title;
+    String? description;
+    DateTime? dueDate;
+    String? assignmentType;
+    String? status;
+    String? score;
+    int? totalMarks;
+    dynamic subject;
+    DateTime? createdAt;
+    List<AssignmentTarget>? assignmentTargets;
+    List<AssignmentLink>? assignmentLinks;
+    List<AssignmentSubmission>? assignmentSubmissions;
 
-  AssignmentModel.fromJson(Map<String, dynamic> json) {
-    assignmentId = json['assignment_id'];
-    clientId = json['client_id'];
-    title = json['title'];
-    description = json['description'];
-    dueDate = json['due_date'];
-    assignmentType = json['assignment_type'];
-    status = json['status'];
-    if (json['assignment_targets'] != null) {
-      assignmentTargets = <AssignmentTarget>[];
-      json['assignment_targets'].forEach((v) {
-        assignmentTargets!.add(AssignmentTarget.fromJson(v));
-      });
-    }
-    if (json['assignment_links'] != null) {
-      assignmentLinks = <AssignmentLink>[];
-      json['assignment_links'].forEach((v) {
-        assignmentLinks!.add(AssignmentLink.fromJson(v));
-      });
-    }
-    if (json['assignment_submissions'] != null) {
-      assignmentSubmissions = <AssignmentSubmission>[];
-      json['assignment_submissions'].forEach((v) {
-        assignmentSubmissions!.add(AssignmentSubmission.fromJson(v));
-      });
-    }
-  }
+    Assignment({
+        this.assignmentId,
+        this.clientId,
+        this.title,
+        this.description,
+        this.dueDate,
+        this.assignmentType,
+        this.status,
+        this.score,
+        this.totalMarks,
+        this.subject,
+        this.createdAt,
+        this.assignmentTargets,
+        this.assignmentLinks,
+        this.assignmentSubmissions,
+    });
 
-  Map<String, dynamic> toJson() {
-    final Map<String, dynamic> data = <String, dynamic>{};
-    data['assignment_id'] = assignmentId;
-    data['client_id'] = clientId;
-    data['title'] = title;
-    data['description'] = description;
-    data['due_date'] = dueDate;
-    data['assignment_type'] = assignmentType;
-    data['status'] = status;
-    if (assignmentTargets != null) {
-      data['assignment_targets'] =
-          assignmentTargets!.map((v) => v.toJson()).toList();
-    }
-    if (assignmentLinks != null) {
-      data['assignment_links'] =
-          assignmentLinks!.map((v) => v.toJson()).toList();
-    }
-   if (assignmentSubmissions != null) {
-  data['assignment_submissions'] =
-      assignmentSubmissions!.map((v) => v.toJson()).toList();
-}
+    factory Assignment.fromJson(Map<String, dynamic> json) => Assignment(
+        assignmentId: json["assignment_id"],
+        clientId: json["client_id"],
+        title: json["title"],
+        description: json["description"],
+        dueDate: json["due_date"] == null ? null : DateTime.parse(json["due_date"]),
+        assignmentType: json["assignment_type"],
+        status: json["status"],
+        score: json["score"],
+        totalMarks: json["total_marks"],
+        subject: json["subject"],
+        createdAt: json["created_at"] == null ? null : DateTime.parse(json["created_at"]),
+        assignmentTargets: json["assignment_targets"] == null ? [] : List<AssignmentTarget>.from(json["assignment_targets"]!.map((x) => AssignmentTarget.fromJson(x))),
+        assignmentLinks: json["assignment_links"] == null ? [] : List<AssignmentLink>.from(json["assignment_links"]!.map((x) => AssignmentLink.fromJson(x))),
+        assignmentSubmissions: json["assignment_submissions"] == null ? [] : List<AssignmentSubmission>.from(json["assignment_submissions"]!.map((x) => AssignmentSubmission.fromJson(x))),
+    );
 
-    return data;
-  }
-}
-
-class AssignmentTarget {
-  String? assignmentTargetId;
-  String? clientId;
-  String? assignmentId;
-  String? targetType;
-  String? targetId;
-
-  AssignmentTarget({
-    this.assignmentTargetId,
-    this.clientId,
-    this.assignmentId,
-    this.targetType,
-    this.targetId,
-  });
-
-  AssignmentTarget.fromJson(Map<String, dynamic> json) {
-    assignmentTargetId = json['assignment_target_id'];
-    clientId = json['client_id'];
-    assignmentId = json['assignment_id'];
-    targetType = json['target_type'];
-    targetId = json['target_id'];
-  }
-
-  Map<String, dynamic> toJson() {
-    final Map<String, dynamic> data = <String, dynamic>{};
-    data['assignment_target_id'] = assignmentTargetId;
-    data['client_id'] = clientId;
-    data['assignment_id'] = assignmentId;
-    data['target_type'] = targetType;
-    data['target_id'] = targetId;
-    return data;
-  }
+    Map<String, dynamic> toJson() => {
+        "assignment_id": assignmentId,
+        "client_id": clientId,
+        "title": title,
+        "description": description,
+        "due_date": "${dueDate!.year.toString().padLeft(4, '0')}-${dueDate!.month.toString().padLeft(2, '0')}-${dueDate!.day.toString().padLeft(2, '0')}",
+        "assignment_type": assignmentType,
+        "status": status,
+        "score": score,
+        "total_marks": totalMarks,
+        "subject": subject,
+        "created_at": createdAt?.toIso8601String(),
+        "assignment_targets": assignmentTargets == null ? [] : List<dynamic>.from(assignmentTargets!.map((x) => x.toJson())),
+        "assignment_links": assignmentLinks == null ? [] : List<dynamic>.from(assignmentLinks!.map((x) => x.toJson())),
+        "assignment_submissions": assignmentSubmissions == null ? [] : List<dynamic>.from(assignmentSubmissions!.map((x) => x.toJson())),
+    };
 }
 
 class AssignmentLink {
-  String? assignmentLinkId;
-  String? clientId;
-  String? assignmentId;
-  String? link;
-  String? type;
-  String? title;
-  String? description;
-  int? orderSequence;
+    String? assignmentLinkId;
+    String? clientId;
+    String? assignmentId;
+    String? link;
+    String? type;
+    String? title;
+    String? description;
+    int? orderSequence;
 
-  AssignmentLink({
-    this.assignmentLinkId,
-    this.clientId,
-    this.assignmentId,
-    this.link,
-    this.type,
-    this.title,
-    this.description,
-    this.orderSequence,
-  });
+    AssignmentLink({
+        this.assignmentLinkId,
+        this.clientId,
+        this.assignmentId,
+        this.link,
+        this.type,
+        this.title,
+        this.description,
+        this.orderSequence,
+    });
 
-  AssignmentLink.fromJson(Map<String, dynamic> json) {
-    assignmentLinkId = json['assignment_link_id'];
-    clientId = json['client_id'];
-    assignmentId = json['assignment_id'];
-    link = json['link'];
-    type = json['type'];
-    title = json['title'];
-    description = json['description'];
-    orderSequence = json['order_sequence'];
-  }
+    factory AssignmentLink.fromJson(Map<String, dynamic> json) => AssignmentLink(
+        assignmentLinkId: json["assignment_link_id"],
+        clientId: json["client_id"],
+        assignmentId: json["assignment_id"],
+        link: json["link"],
+        type: json["type"],
+        title: json["title"],
+        description: json["description"],
+        orderSequence: json["order_sequence"],
+    );
 
-  Map<String, dynamic> toJson() {
-    final Map<String, dynamic> data = <String, dynamic>{};
-    data['assignment_link_id'] = assignmentLinkId;
-    data['client_id'] = clientId;
-    data['assignment_id'] = assignmentId;
-    data['link'] = link;
-    data['type'] = type;
-    data['title'] = title;
-    data['description'] = description;
-    data['order_sequence'] = orderSequence;
-    return data;
-  }
+    Map<String, dynamic> toJson() => {
+        "assignment_link_id": assignmentLinkId,
+        "client_id": clientId,
+        "assignment_id": assignmentId,
+        "link": link,
+        "type": type,
+        "title": title,
+        "description": description,
+        "order_sequence": orderSequence,
+    };
 }
 
-class PaginationModel {
-  int? currentPage;
-  int? totalPages;
-  int? totalItems;
-  int? itemsPerPage;
+class AssignmentSubmission {
+    String? assignmentSubmissionId;
+    String? status;
+    DateTime? submittedAt;
+    String? score;
+    String? feedback;
 
-  PaginationModel({
-    this.currentPage,
-    this.totalPages,
-    this.totalItems,
-    this.itemsPerPage,
-  });
+    AssignmentSubmission({
+        this.assignmentSubmissionId,
+        this.status,
+        this.submittedAt,
+        this.score,
+        this.feedback,
+    });
 
-  PaginationModel.fromJson(Map<String, dynamic> json) {
-    currentPage = json['currentPage'];
-    totalPages = json['totalPages'];
-    totalItems = json['totalItems'];
-    itemsPerPage = json['itemsPerPage'];
-  }
+    factory AssignmentSubmission.fromJson(Map<String, dynamic> json) => AssignmentSubmission(
+        assignmentSubmissionId: json["assignment_submission_id"],
+        status: json["status"],
+        submittedAt: json["submitted_at"] == null ? null : DateTime.parse(json["submitted_at"]),
+        score: json["score"],
+        feedback: json["feedback"],
+    );
 
-  Map<String, dynamic> toJson() {
-    final Map<String, dynamic> data = <String, dynamic>{};
-    data['currentPage'] = currentPage;
-    data['totalPages'] = totalPages;
-    data['totalItems'] = totalItems;
-    data['itemsPerPage'] = itemsPerPage;
-    return data;
-  }
+    Map<String, dynamic> toJson() => {
+        "assignment_submission_id": assignmentSubmissionId,
+        "status": status,
+        "submitted_at": submittedAt?.toIso8601String(),
+        "score": score,
+        "feedback": feedback,
+    };
+}
+
+class AssignmentTarget {
+    String? assignmentTargetId;
+    String? clientId;
+    String? assignmentId;
+    String? targetType;
+    String? targetId;
+
+    AssignmentTarget({
+        this.assignmentTargetId,
+        this.clientId,
+        this.assignmentId,
+        this.targetType,
+        this.targetId,
+    });
+
+    factory AssignmentTarget.fromJson(Map<String, dynamic> json) => AssignmentTarget(
+        assignmentTargetId: json["assignment_target_id"],
+        clientId: json["client_id"],
+        assignmentId: json["assignment_id"],
+        targetType: json["target_type"],
+        targetId: json["target_id"],
+    );
+
+    Map<String, dynamic> toJson() => {
+        "assignment_target_id": assignmentTargetId,
+        "client_id": clientId,
+        "assignment_id": assignmentId,
+        "target_type": targetType,
+        "target_id": targetId,
+    };
+}
+
+class Pagination {
+    int? currentPage;
+    int? totalPages;
+    int? totalItems;
+    int? itemsPerPage;
+
+    Pagination({
+        this.currentPage,
+        this.totalPages,
+        this.totalItems,
+        this.itemsPerPage,
+    });
+
+    factory Pagination.fromJson(Map<String, dynamic> json) => Pagination(
+        currentPage: json["currentPage"],
+        totalPages: json["totalPages"],
+        totalItems: json["totalItems"],
+        itemsPerPage: json["itemsPerPage"],
+    );
+
+    Map<String, dynamic> toJson() => {
+        "currentPage": currentPage,
+        "totalPages": totalPages,
+        "totalItems": totalItems,
+        "itemsPerPage": itemsPerPage,
+    };
 }

@@ -38,7 +38,7 @@ class AssignmentController extends GetxController {
   final String assignmentUiChangeKey = 'assignmentUiChangeKey';
   final String assignmentDetailUiChangeKey = 'assignmentDetailUiChangeKey';
 
-  final List<AssignmentModel> assignments = [];
+  final List<Assignment> assignments = [];
 
   bool isLoading = true;
   int currentPage = 1;
@@ -53,7 +53,7 @@ class AssignmentController extends GetxController {
   final AssignmentRepo _repo = AssignmentRepo();
   AssignmentResponseModel? _assignmentResponseData;
 
-  AssignmentModel? currentAssignment;
+  Assignment? currentAssignment;
   final TextEditingController notesController = TextEditingController();
   final List<UploadedFile> uploadedFiles = [];
   bool isUploading = false;
@@ -99,7 +99,7 @@ class AssignmentController extends GetxController {
     super.onClose();
   }
 
-  void initializeForAssignment(AssignmentModel assignment) {
+  void initializeForAssignment(Assignment assignment) {
     currentAssignment = assignment;
     notesController.clear();
     uploadedFiles.clear();
