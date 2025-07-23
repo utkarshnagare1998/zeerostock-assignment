@@ -124,7 +124,7 @@ class _ApplyLeaveWidgetState extends State<ApplyLeaveWidget> {
                           controller: controller,
                         ),
                         20.height,
-                    20.height,
+                    // 20.height,
                     GetBuilder<LeaveController>(
                       id: 'halfDay',
                       builder: (controller) => Row(
@@ -149,9 +149,9 @@ class _ApplyLeaveWidgetState extends State<ApplyLeaveWidget> {
                         ],
                       ),
                     ),
-                    20.height,
+                    10.height,
 
-                    20.height,
+                    // 20.height,
                         Text(
                             controller.hasSelfLeaveApproverPermission
                                 ? "Self Approval"

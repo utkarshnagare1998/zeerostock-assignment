@@ -28,11 +28,11 @@ class FeesPaymentHistoryController extends GetxController {
   // Track which payment ID is currently downloading
   RxString downloadingPaymentId = "".obs;
 
-  @override
-  void onInit() {
-    super.onInit();
-    fetchPaymentHistory();
-  }
+  // @override
+  // void onInit() {
+  //   super.onInit();
+  //   // fetchPaymentHistory();
+  // }
 
   // Fetch payment history from API
   void fetchPaymentHistory() async {
