@@ -123,7 +123,35 @@ class _ApplyLeaveWidgetState extends State<ApplyLeaveWidget> {
                           hint: 'Leave End Date',
                           controller: controller,
                         ),
-                        10.height,
+                        20.height,
+                    20.height,
+                    GetBuilder<LeaveController>(
+                      id: 'halfDay',
+                      builder: (controller) => Row(
+                        mainAxisAlignment: MainAxisAlignment.end, // This moves content to the right
+                        children: [
+                          Text(
+                            "Half Day Leave",
+                            style: AppTextStyle.mediumNormalText.copyWith(
+                              color: AppColors.textGreyColor,
+                              fontSize: 14,
+                              fontWeight: FontWeight.w500,
+                            ),
+                          ),
+                          Checkbox(
+                            value: controller.isHalfDay,
+                            onChanged: (value) {
+                              controller.setHalfDay(value ?? false);
+                            },
+                            activeColor: AppColors.parentBgColor,
+                            checkColor: AppColors.white,
+                          ),
+                        ],
+                      ),
+                    ),
+                    20.height,
+
+                    20.height,
                         Text(
                             controller.hasSelfLeaveApproverPermission
                                 ? "Self Approval"

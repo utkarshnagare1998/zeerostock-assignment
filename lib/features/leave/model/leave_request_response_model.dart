@@ -43,7 +43,7 @@ class LeaveRequest {
     String? userId;
     double? noOfDays;
     int? paidLeave;
-    int? unpaidLeave;
+    double? unpaidLeave;
     String? createdBy;
     dynamic updatedBy;
     DateTime? createdAt;
@@ -80,7 +80,7 @@ class LeaveRequest {
         userId: json["user_id"],
         noOfDays: json["no_of_days"]?.toDouble(),
         paidLeave: json["paid_leave"],
-        unpaidLeave: json["unpaid_leave"],
+        unpaidLeave: json["unpaid_leave"]?.toDouble(),
         createdBy: json["created_by"],
         updatedBy: json["updated_by"],
         createdAt: json["created_at"] == null ? null : DateTime.parse(json["created_at"]),

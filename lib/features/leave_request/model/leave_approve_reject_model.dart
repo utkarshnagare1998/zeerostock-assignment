@@ -45,10 +45,11 @@ class LeaveRequest {
     String? status;
     String? clientId;
     String? userId;
-    int? noOfDays;
+    double? noOfDays;
     int? paidLeave;
-    int? unpaidLeave;
+    double? unpaidLeave;
     String? createdBy;
+    String? updatedBy;
     DateTime? createdAt;
     DateTime? updatedAt;
     User? user;
@@ -67,6 +68,7 @@ class LeaveRequest {
         this.paidLeave,
         this.unpaidLeave,
         this.createdBy,
+        this.updatedBy,
         this.createdAt,
         this.updatedAt,
         this.user,
@@ -82,10 +84,11 @@ class LeaveRequest {
         status: json["status"],
         clientId: json["client_id"],
         userId: json["user_id"],
-        noOfDays: json["no_of_days"],
+        noOfDays: json["no_of_days"]?.toDouble(),
         paidLeave: json["paid_leave"],
-        unpaidLeave: json["unpaid_leave"],
+        unpaidLeave: json["unpaid_leave"]?.toDouble(),
         createdBy: json["created_by"],
+        updatedBy: json["updated_by"],
         createdAt: json["created_at"] == null ? null : DateTime.parse(json["created_at"]),
         updatedAt: json["updated_at"] == null ? null : DateTime.parse(json["updated_at"]),
         user: json["user"] == null ? null : User.fromJson(json["user"]),
@@ -105,6 +108,7 @@ class LeaveRequest {
         "paid_leave": paidLeave,
         "unpaid_leave": unpaidLeave,
         "created_by": createdBy,
+        "updated_by": updatedBy,
         "created_at": createdAt?.toIso8601String(),
         "updated_at": updatedAt?.toIso8601String(),
         "user": user?.toJson(),

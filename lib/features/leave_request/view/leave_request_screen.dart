@@ -183,6 +183,7 @@ class _LeaveRequestState extends State<LeaveRequest> {
                                             );
                                           }
                                         : () {},
+                                        noOfDays: request.noOfDays.toString(),
                                   );
                                 },
                                 separatorBuilder: (context, index) => 10.height,
