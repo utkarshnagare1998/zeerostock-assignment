@@ -563,84 +563,41 @@ class _CurrentTripScreenState extends State<CurrentTripScreen>
     );
   }
 
-  Widget _buildNextStopSection() {
-    return GetBuilder<CurrentTripController>(
-      id: CurrentTripController.getNextStopWidgetKey,
-      builder: (controller) {
-        if (controller.getNextStopModel == null) {
-          return Container(
-            padding: const EdgeInsets.all(8),
-            child: const Text(
-              "No route data available",
-              style: TextStyle(color: Colors.white, fontSize: 14),
-            ),
-          );
-        }
+Widget _buildNextStopSection() {
+  return GetBuilder<CurrentTripController>(
+    id: CurrentTripController.getNextStopWidgetKey,
+    builder: (controller) {
+      if (controller.getNextStopModel == null) {
+        return Container(
+          padding: const EdgeInsets.all(8),
+          child: const Text(
+            "No route data available",
+            style: TextStyle(color: Colors.white, fontSize: 14),
+          ),
+        );
+      }
 
-        return Column(
-          children: [
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        controller.currentStopDisplayText,
-                        style: AppTextStyle.mediumNormalText.copyWith(
-                          color: AppColors.white,
-                          fontSize: 12,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                      4.height,
-                      Text(
-                        "Stop ${controller.currentStopNumber} of ${controller.totalStops}",
-                        style: AppTextStyle.mediumNormalText.copyWith(
-                          color: AppColors.white,
-                          fontSize: 12,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                ElevatedButton(
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: controller.hasNextStop
-                        ? AppColors.parentBgColor
-                        : Colors.grey,
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
-                  ),
-                  onPressed: controller.hasNextStop
-                      ? () => controller.moveToNextStop()
-                      : null,
-                  child: Text(
-                    controller.isLastStop ? "Completed" : "Next",
-                    style: AppTextStyle.mediumNormalText.copyWith(
-                      color: AppColors.white,
-                      fontSize: 12,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-            if (controller.hasNextStop) ...[
-              12.height,
-              Container(
-                padding: const EdgeInsets.all(8),
-                decoration: BoxDecoration(
-                  color: Colors.white.withOpacity(0.1),
-                  borderRadius: BorderRadius.circular(8),
-                ),
-                child: Row(
+      return Column(
+        children: [
+          // Current Stop Info and Controls
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Icon(Icons.arrow_forward,
-                        color: Colors.white70, size: 16),
-                    8.width,
                     Text(
-                      controller.nextStopDisplayText,
+                      controller.currentStopDisplayText,
+                      style: AppTextStyle.mediumNormalText.copyWith(
+                        color: AppColors.white,
+                        fontSize: 12,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    4.height,
+                    Text(
+                      "Stop ${controller.currentStopNumber} of ${controller.totalStops}",
                       style: AppTextStyle.mediumNormalText.copyWith(
                         color: AppColors.white,
                         fontSize: 12,
@@ -649,7 +606,133 @@ class _CurrentTripScreenState extends State<CurrentTripScreen>
                   ],
                 ),
               ),
+              
+              // Navigation Buttons
+              Row(
+                children: [
+                  // Previous Stop Button
+                  ElevatedButton(
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: controller.hasPreviousStop
+                          ? AppColors.bottomBarBackColor
+                          : Colors.grey.withOpacity(0.5),
+                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                      minimumSize: const Size(60, 32),
+                    ),
+                    onPressed: controller.hasPreviousStop
+                        ? () => controller.moveToPreviousStop()
+                        : null,
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const Icon(Icons.arrow_back, size: 14, color: AppColors.white),
+                        const SizedBox(width: 4),
+                        Text(
+                          "Back",
+                          style: AppTextStyle.mediumNormalText.copyWith(
+                            color: AppColors.white,
+                            fontSize: 10,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  
+                  const SizedBox(width: 8),
+                  
+                  // Next Stop Button
+                  ElevatedButton(
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: controller.hasNextStop
+                          ? AppColors.parentBgColor
+                          : Colors.grey,
+                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                      minimumSize: const Size(60, 32),
+                    ),
+                    onPressed: controller.hasNextStop
+                        ? () => controller.moveToNextStop()
+                        : null,
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          controller.isLastStop ? "Done" : "Next",
+                          style: AppTextStyle.mediumNormalText.copyWith(
+                            color: AppColors.white,
+                            fontSize: 10,
+                          ),
+                        ),
+                        const SizedBox(width: 4),
+                        Icon(
+                          controller.isLastStop ? Icons.check : Icons.arrow_forward,
+                          size: 14,
+                          color: AppColors.white,
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
             ],
+          ),
+
+          // Previous Stop Info (if available)
+          if (controller.hasPreviousStop) ...[
+            12.height,
+            Container(
+              padding: const EdgeInsets.all(8),
+              decoration: BoxDecoration(
+                color: Colors.white.withOpacity(0.05),
+                borderRadius: BorderRadius.circular(8),
+                border: Border.all(
+                  color: AppColors.bottomBarBackColor.withOpacity(0.3),
+                ),
+              ),
+              child: Row(
+                children: [
+                  const Icon(Icons.arrow_back,
+                      color: Colors.white60, size: 16),
+                  8.width,
+                  Text(
+                    controller.previousStopDisplayText,
+                    style: AppTextStyle.mediumNormalText.copyWith(
+                      color: AppColors.white.withOpacity(0.8),
+                      fontSize: 11,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+
+          // Next Stop Info (if available)
+          if (controller.hasNextStop) ...[
+            12.height,
+            Container(
+              padding: const EdgeInsets.all(8),
+              decoration: BoxDecoration(
+                color: Colors.white.withOpacity(0.1),
+                borderRadius: BorderRadius.circular(8),
+                border: Border.all(
+                  color: AppColors.parentBgColor.withOpacity(0.3),
+                ),
+              ),
+              child: Row(
+                children: [
+                  const Icon(Icons.arrow_forward,
+                      color: Colors.white70, size: 16),
+                  8.width,
+                  Text(
+                    controller.nextStopDisplayText,
+                    style: AppTextStyle.mediumNormalText.copyWith(
+                      color: AppColors.white,
+                      fontSize: 12,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
             if (controller.isLastStop) ...[
               12.height,
               Container(

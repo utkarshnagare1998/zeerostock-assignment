@@ -490,7 +490,7 @@ class CustomDrawer extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-  final BottomNavBarController controller =
+    final BottomNavBarController controller =
         Get.find<BottomNavBarController>();
 
     return Drawer(
@@ -807,26 +807,25 @@ class CustomDrawer extends StatelessWidget {
                       overflow: TextOverflow.ellipsis,
                     ),
                     4.height,
-                    Text.rich(
-                      TextSpan(
-                        text: _getdesignationName(),
-                        style: AppTextStyle.smallNormalText.copyWith(
-                          color: Colors.white.withOpacity(0.7),
-                          fontSize: 12,
-                        ),
-                        children: [
-                          TextSpan(
-                            text:
-                                ", ${GetStorage().read(LocalStorageKeyStrings.clientName)}",
-                            style: AppTextStyle.smallNormalText.copyWith(
-                              color: Colors.white.withOpacity(0.7),
-                              fontSize: 12,
-                            ),
+                    Wrap(
+                      spacing: 3,
+                      runSpacing: 2,
+                      children: [
+                        Text(
+                          _getdesignationName(),
+                          style: AppTextStyle.smallNormalText.copyWith(
+                            color: Colors.white.withOpacity(0.7),
+                            fontSize: 12,
                           ),
-                        ],
-                      ),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
+                        ),
+                        Text(
+                          ", ${GetStorage().read(LocalStorageKeyStrings.clientName)}",
+                          style: AppTextStyle.smallNormalText.copyWith(
+                            color: Colors.white.withOpacity(0.7),
+                            fontSize: 12,
+                          ),
+                        ),
+                      ],
                     ),
                   ],
                 ),
@@ -1408,6 +1407,7 @@ class EnhancedDrawerItem extends StatelessWidget {
                   Icons.chevron_right,
                   color: Colors.white.withOpacity(0.3),
                   size: 20,
+                  
                 ),
               ],
             ),
