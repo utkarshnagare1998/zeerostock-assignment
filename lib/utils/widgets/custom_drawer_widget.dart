@@ -913,7 +913,6 @@ class CustomDrawer extends StatelessWidget {
 
   Widget _buildSafeProfileImage() {
     ImageUploadController? controller;
-
     try {
       // Try to find existing controller
       controller = Get.find<ImageUploadController>();
@@ -935,6 +934,10 @@ class CustomDrawer extends StatelessWidget {
         init: controller,
         id: "profileImage",
         builder: (ctrl) {
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            ctrl.uploadedImageUrl =
+                GetStorage().read(LocalStorageKeyStrings.profileImage) ?? "";
+          });
           try {
             return _buildProfileImageContent(ctrl.uploadedImageUrl);
           } catch (e) {
