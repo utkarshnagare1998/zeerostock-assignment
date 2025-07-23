@@ -53,18 +53,8 @@ class LeaveController extends GetxController {
     });
   }
 
-  // void applyButton() {
-  //   bool isEnable = leaveTypes.isNotEmpty &&
-  //       reason.isNotEmpty &&
-  //       startDate != null &&
-  //       endDate != null ;
-  //   enableApplyButton = isEnable;
-  //   update([leaveDataWidgetKey, leaveRequestWidgetKey]);
-  // }
-
   Future<void> refreshData() async {
     getAllLeaveRequest();
-    // getAllManagerResponse();
     getAllLeaveCount();
 
     super.onInit();
@@ -94,7 +84,6 @@ class LeaveController extends GetxController {
     return [];
   }
 
-  // Use this method if your dropdown only needs the names as strings
   List<String> get leaveTypeNames {
     if (_leaveResponseDataCount!.leaveStatistics != null &&
         _leaveResponseDataCount!.leaveStatistics!.isNotEmpty) {
@@ -109,11 +98,11 @@ class LeaveController extends GetxController {
   LeaveRequestResponseModel? _leaveRequestResponse;
 
   LeaveRequestResponseModel? get leaveRequestResponse => _leaveRequestResponse;
-////////////////
-   bool isoading = true;
+
+  bool isoading = true;
   bool isFetchingMore = false;
   int currentPage = 1;
-  final int pageSize = 20; // Number of items per page
+  final int pageSize = 20;
   int totalItems = 0;
   List<LeaveRequest> paginatedLeaveRequests = [];
 
@@ -169,7 +158,6 @@ class LeaveController extends GetxController {
   GetManagerResponseModel? get managerResponseModelData =>
       _managerResponseModelData;
 
-  // Get managers for dropdown - returns a list of maps with id and name
   List<Map<String, String>> get managerMaps {
     final loginUserId =
         GetStorage().read(LocalStorageKeyStrings.loggedInUserId);
@@ -187,7 +175,6 @@ class LeaveController extends GetxController {
     return [];
   }
 
-  // Get only manager names as strings for dropdown
   List<String> get managerNames {
     final loginUserId =
         GetStorage().read(LocalStorageKeyStrings.loggedInUserId);
@@ -208,45 +195,42 @@ class LeaveController extends GetxController {
       _managerResponseModelData = await leaveRepo.getManagerResponse();
       update([
         managerDropdownKey
-      ]); // Update the manager dropdown when data is loaded
+      ]);
     } catch (e) {
       ToastServices.error("Error", "$e");
     }
   }
 
-  // Track the currently expanded card index
   int? expandedCardIndex;
   static const String leaveHistoryCardKey = 'leaveHistoryCardKey';
 
-  // Toggle expansion for a specific card
   void toggleCardExpansion(int index) {
-    // If this card is already expanded, collapse it
     if (expandedCardIndex == index) {
       expandedCardIndex = null;
     } else {
-      // Otherwise, collapse the previous card and expand this one
       expandedCardIndex = index;
     }
-    // Update all cards to reflect the change
     update([leaveHistoryCardKey]);
   }
 
-  // Check if a specific card is expanded
   bool isCardExpanded(int index) {
     return expandedCardIndex == index;
   }
 
+  // Form Fields
   String? selectedLeaveType;
   String? selectedLeaveTypeId;
   String reason = '';
   DateTime? startDate;
   DateTime? endDate;
-  String? selectedManager; // Single manager (for backward compatibility)
-  String? selectedManagerId; // Single manager ID (for backward compatibility)
+  String? selectedManager;
+  String? selectedManagerId;
+  
+  // Half Day Implementation
+  bool isHalfDay = false;
+  double noOfDays = 1.0;
 
-  // For multiple manager selection
-  List<String> selectedManagers = []; // Store the selected manager names
-  // List<String> selectedManagerIds = []; // Store the selected manager IDs
+  List<String> selectedManagers = [];
   String leaveTypeError = '';
   String reasonError = '';
   String startDateError = '';
@@ -268,7 +252,6 @@ class LeaveController extends GetxController {
     }
 
     validateLeaveType();
-
     update(['leaveType']);
   }
 
@@ -278,21 +261,24 @@ class LeaveController extends GetxController {
     update(['reason']);
   }
 
-  void setStartDate(DateTime? date) {
-    startDate = date;
-    validateStartDate();
+void setStartDate(DateTime? date) {
+  startDate = date;
+  validateStartDate();  
+  if (endDate != null) validateEndDate();
+  update(['startDate', 'endDate']);
+}
 
-    if (endDate != null) validateEndDate();
-    update(['startDate', 'endDate']);
-  }
+void setEndDate(DateTime? date) {
+  endDate = date;
+  validateEndDate();
+  update(['endDate']);
+}
 
-  void setEndDate(DateTime? date) {
-    endDate = date;
-    validateEndDate();
-    update(['endDate']);
-  }
+void setHalfDay(bool value) {
+  isHalfDay = value;  
+  update(['halfDay']);
+}
 
-  // Method for single manager selection (keeping for backward compatibility)
   void selectManager(String? managerName) {
     if (managerName != null && _managerResponseModelData?.data != null) {
       final matchingUser = _managerResponseModelData!.data!.firstWhere(
@@ -346,25 +332,24 @@ class LeaveController extends GetxController {
     return true;
   }
 
-  bool validateEndDate() {
-    if (endDate == null) {
-      endDateError = 'Please select an end date';
-      update(['endDateError']);
-      return false;
-    }
-
-    if (startDate != null && endDate!.isBefore(startDate!)) {
-      endDateError = 'End date cannot be before start date';
-      update(['endDateError']);
-      return false;
-    }
-
-    endDateError = '';
+bool validateEndDate() {
+  if (endDate == null) {
+    endDateError = 'Please select an end date';
     update(['endDateError']);
-    return true;
+    return false;
   }
 
-  // For single manager validation
+  if (startDate != null && endDate!.isBefore(startDate!)) {
+    endDateError = 'End date cannot be before start date';
+    update(['endDateError']);
+    return false;
+  }
+
+  endDateError = '';
+  update(['endDateError']);
+  return true;
+}
+
   bool validateManager() {
     if (selectedManager == null) {
       managerError = 'Please select a manager';
@@ -376,7 +361,6 @@ class LeaveController extends GetxController {
     return true;
   }
 
-  // Validate all form fields - update to use multiple managers validation
   bool validateAll() {
     bool leaveTypeValid = validateLeaveType();
     bool reasonValid = validateReason();
@@ -392,13 +376,10 @@ class LeaveController extends GetxController {
     return bottomNavController.hasPermissionAction('MP', 'self_leave_approver');
   }
 
-  // Updated method to get manager name based on permission
   String? get getManagerName {
     if (hasSelfLeaveApproverPermission) {
-      // If user has self_leave_approver permission, show their own name
       return GetStorage().read(LocalStorageKeyStrings.userName);
     } else {
-      // If no self approval permission, show assigned manager
       return GetStorage().read(LocalStorageKeyStrings.searchManagerName);
     }
   }
@@ -414,74 +395,86 @@ class LeaveController extends GetxController {
     }
   }
 
-  void leaveCreate() async {
-    if (hasSelfLeaveApproverPermission) {
-      // If user has self_leave_approver permission, use logged in user ID
-      searchManagerId = GetStorage().read(LocalStorageKeyStrings.loggedInUserId);
+void leaveCreate() async {
+  if (hasSelfLeaveApproverPermission) {
+    searchManagerId = GetStorage().read(LocalStorageKeyStrings.loggedInUserId);
+  } else {
+    searchManagerId = GetStorage().read(LocalStorageKeyStrings.searchManagerId);
+  }
+  if (searchManagerId == null || searchManagerId!.isEmpty) {
+    ToastServices.error(
+        "Error", "No Approver Found, Please contact your Administrator.");
+    return;
+  }
+  showLoadingDialog();
+  try {
+    double calculatedDays = _calculateDays();
+    Map<String, dynamic> data = {
+      "leave_type": selectedLeaveTypeId.toString(),
+      "date_from": DateFormat('yyyy-MM-dd').format(startDate!).toString(),
+      "date_to": DateFormat('yyyy-MM-dd').format(endDate!).toString(), // Always use endDate
+      "leave_reason": reason.toString(),
+      "search_approver_array": [
+        searchManagerId.toString()
+      ],
+      "client_id": GetStorage().read(LocalStorageKeyStrings.clientId).toString(),
+      "created_by": GetStorage().read(LocalStorageKeyStrings.loggedInUserId).toString(),
+      "isHalfDay": isHalfDay,
+      "no_of_days": calculatedDays, 
+    };
+    
+    LoggerService.log("payload data : $data");
+    LoggerService.log("Calculated days: $calculatedDays");
+    
+    final response = await _leaveRepo.applyLeave(data: data);
+    
+    if (response['success'] == true) {
+      ToastServices.success("Success", response['message'].toString());
+      LocalStorageKeyStrings.appNavKey.currentContext?.go(AppRoutes.leave);
+      getAllLeaveRequest();
+      clearFormData();
     } else {
-      // Use assigned manager ID
-      searchManagerId = GetStorage().read(LocalStorageKeyStrings.searchManagerId);
+      ToastServices.error("Error", response['message'].toString());
     }
-    if (searchManagerId == null || searchManagerId!.isEmpty) {
-      // LocalStorageKeyStrings.appNavKey.currentContext?.pop();
-      ToastServices.error(
-          "Error", "No Approver Found, Please contact your Administrator.");
-      return;
-    }
-    showLoadingDialog();
-    try {
-      Map<String, dynamic> data = {
-        "leave_type": selectedLeaveTypeId.toString(),
-        "date_from": DateFormat('yyyy-MM-dd').format(startDate!).toString(),
-        "date_to": DateFormat('yyyy-MM-dd').format(endDate!).toString(),
-        "leave_reason": reason.toString(),
-        "search_approver_array": [
-          searchManagerId.toString()
-          ],
-        "client_id":
-            GetStorage().read(LocalStorageKeyStrings.clientId).toString(),
-      };
-      LoggerService.log("payload data : $data");
-      final response = await _leaveRepo.applyLeave(data: data);
-      if (response['success'] == true) {
-        ToastServices.success("Success", response['message'].toString());
-        LocalStorageKeyStrings.appNavKey.currentContext?.go(AppRoutes.leave);
-
-        getAllLeaveRequest();
-        clearFormData();
-      } else {
-        ToastServices.error("Error", response['message'].toString());
-      }
-    } catch (e) {
-      ToastServices.error(
-          "Error", "You already have an leave request for these dates.");
-    } finally {
-      hideLoadingDialog();
-    }
+  } catch (e) {
+    ToastServices.error(
+        "Error", "You already have a leave request for these dates.");
+  } finally {
+    hideLoadingDialog();  
   }
-
-  void clearFormData() {
-    selectedLeaveType = null;
-    selectedLeaveTypeId = null;
-    reason = '';
-    startDate = null;
-    endDate = null;
-    selectedManager = null;
-    selectedManagerId = null;
-    selectedManagers = [];
-    searchManagerId = '';
-    selectedManagerId = '';
-    leaveTypeError = '';
-    reasonError = '';
-    startDateError = '';
-    endDateError = '';
-    managerError = '';
-    reasonController.clear();
-
-
-    update(['leaveType', 'reason', 'startDate', 'endDate', managerDropdownKey]);
+}
+double _calculateDays() {
+  if (startDate == null || endDate == null) return 1.0;
+  int daysDifference = endDate!.difference(startDate!).inDays + 1;
+  double baseDays = daysDifference.toDouble();
+    if (isHalfDay) {
+    return baseDays - 0.5;
   }
+  return baseDays;
+}
 
+void clearFormData() {
+  selectedLeaveType = null;
+  selectedLeaveTypeId = null;
+  reason = '';
+  startDate = null;
+  endDate = null;
+  selectedManager = null;
+  selectedManagerId = null;
+  selectedManagers = [];
+  searchManagerId = '';
+  selectedManagerId = '';
+  isHalfDay = false;
+  noOfDays = 1.0;
+  leaveTypeError = '';
+  reasonError = '';
+  startDateError = '';
+  endDateError = '';
+  managerError = '';
+  reasonController.clear();
+
+  update(['leaveType', 'reason', 'startDate', 'endDate', 'halfDay', managerDropdownKey]);
+}
   static const String visitorImageId = 'visitor_image';
   static const String whomToMeetId = 'whom_to_meet';
   static const String approvalStatusId = 'approval_status';
@@ -493,7 +486,6 @@ class LeaveController extends GetxController {
   String? selectedVisitorType;
   String visitorTypeError = '';
 
-  // Validate visitor type
   bool validateVisitorType() {
     if (selectedVisitorType == null) {
       visitorTypeError = 'Please select a visitor type';
@@ -505,7 +497,6 @@ class LeaveController extends GetxController {
     return true;
   }
 
-  // Clear error for a specific field
   void clearError(String id) {
     if (id == visitorTypeId) {
       visitorTypeError = '';
@@ -516,7 +507,6 @@ class LeaveController extends GetxController {
     }
   }
 
-  // Set error message for a specific field
   void setError(String id, String error) {
     if (id == visitorTypeId) {
       visitorTypeError = error;
@@ -527,25 +517,19 @@ class LeaveController extends GetxController {
     }
   }
 
-  // Map to hold selected items for visitor types and managers
   Map<String, List<String>> selectedItemsMap = {};
 
-  // Update selected items for a specific dropdown
   void updateSelectedItems(String id, List<String> values) {
     selectedItemsMap[id] = values;
-
     update([id]);
   }
 
-  // Get selected items for a dropdown
   List<String> getSelectedItems(String id) {
     if (id == managerId) {
       return selectedManagers;
     }
     return selectedItemsMap[id] ?? [];
   }
-
-  ///get leave count response
 
   Future getAllLeaveCount() async {
     try {
@@ -563,7 +547,7 @@ class LeaveController extends GetxController {
       update([leaveCountWidgetKey]);
     } catch (e) {
       ToastServices.error(
-          "Error", "Somethings Went's Wrong Please Try After Some time !");
+          "Error", "Something went wrong. Please try after some time!");
     }
   }
 
