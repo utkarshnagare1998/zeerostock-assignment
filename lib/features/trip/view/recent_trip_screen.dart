@@ -524,8 +524,7 @@ class _RecentTripScreenStateState extends State<RecentTripScreenState>
                                                   "${trip.route?.boardingPoint ?? 'N/A'} - "
                                                   "${trip.route?.droppingPoint ?? 'N/A'}",
                                               dateOfTrip:
-                                                  trip.startDate?.toString() ??
-                                                      "N/A",
+                                                  trip.updatedAt.toString() ?? 'N/A',
                                               endTime: trip.endTime ?? "N/A",
                                               startTime:
                                                   trip.startTime ?? "N/A",
