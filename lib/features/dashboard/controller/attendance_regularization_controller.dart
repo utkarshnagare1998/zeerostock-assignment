@@ -145,7 +145,7 @@ class AttendanceRegularizationController extends GetxController {
 
   // Format date to ISO string
   String formatDateToISO(DateTime date) {
-    return DateFormat("yyyy-MM-dd'T00:00:00.000Z'").format(date);
+    return DateFormat("yyyy-MM-dd").format(date);
   }
 
   // Helper method to format TimeOfDay to string (HH:MM)
@@ -209,7 +209,7 @@ class AttendanceRegularizationController extends GetxController {
       "approver_by": [searchManagerId],
       "in_time": formatTimeOfDay(startTime),
       "out_time": formatTimeOfDay(endTime),
-      "date": DateTimeConversion.formatHeaderDate(calencontroller.selectedDate),
+      "date": formatDateToISO(calencontroller.selectedDate),
       "reason": reasonControllerr.text.trim(),
     };
 
