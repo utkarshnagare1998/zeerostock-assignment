@@ -58,7 +58,6 @@ class AttendanceRegularizationBottomSheet extends StatelessWidget {
                   _buildTimePicker(AppStrings.endTimeText, false, context),
                 ],
               ),
-              20.height,
               GetBuilder<AttendanceRegularizationController>(
                 id: controller.errorWidgetkey,
                 builder: (controller) => TitleTextFormField(
@@ -77,24 +76,14 @@ class AttendanceRegularizationBottomSheet extends StatelessWidget {
                 ),
               ),
               10.height,
-              GetBuilder<AttendanceRegularizationController>(
-                id: controller.errorWidgetkey,
-                builder: (controller) => Visibility(
-                  visible: controller.errorMessage.isNotEmpty,
-                  child: Text(
-                    controller.errorMessage,
-                    style: AppTextStyle.mediumHeader
-                        .copyWith(color: Colors.redAccent),
-                  ),
-                ),
-              ),
-              20.height,
+
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   InkWell(
-                    onTap: (){
-                      LocalStorageKeyStrings.appNavKey.currentContext?.push(AppRoutes.leaveApplyScreen);
+                    onTap: () {
+                      LocalStorageKeyStrings.appNavKey.currentContext
+                          ?.push(AppRoutes.leaveApplyScreen);
                     },
                     child: Text(AppStrings.applyIeaveInsteadText,
                         style: AppTextStyle.mediumHeader
@@ -115,7 +104,7 @@ class AttendanceRegularizationBottomSheet extends StatelessWidget {
                                     AppStrings.pleaseenterAReasonText;
                                 controller.update([controller.errorWidgetkey]);
                                 return;
-                              }                                       
+                              }
 
                               if (controller.validate()) {
                                 controller.regularizationRequest(
@@ -157,56 +146,74 @@ class AttendanceRegularizationBottomSheet extends StatelessWidget {
                 builder: (controller) {
                   TimeOfDay? selectedTime =
                       isStartTime ? controller.startTime : controller.endTime;
-                  return Container(
-                    padding: const EdgeInsets.symmetric(
-                        vertical: 10, horizontal: 12),
-                    decoration: BoxDecoration(
-                      color: AppColors.bottomBarBackColor,
-                      border: Border.all(color: AppColors.textGreyColor),
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Text(
-                          selectedTime != null
-                              ? selectedTime.format(context).split(" ")[0]
-                              : "--:--",
-                          style: AppTextStyle.mediumNormalText
-                              .copyWith(fontSize: 16, color: AppColors.white),
+                  final errorMessage =
+                      !isStartTime ? controller.errorMessage : '';
+                  return Column(
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                            vertical: 10, horizontal: 12),
+                        decoration: BoxDecoration(
+                          color: AppColors.bottomBarBackColor,
+                          border: Border.all(color: AppColors.textGreyColor),
+                          borderRadius: BorderRadius.circular(8),
                         ),
-                        Row(
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
                             Text(
-                              AppStrings.amText,
+                              selectedTime != null
+                                  ? selectedTime.format(context).split(" ")[0]
+                                  : "--:--",
                               style: AppTextStyle.mediumNormalText.copyWith(
-                                color: selectedTime != null &&
-                                        selectedTime.period == DayPeriod.am
-                                    ? AppColors.parentBgColor
-                                    : Colors.grey,
-                                fontWeight: FontWeight.bold,
-                              ),
+                                  fontSize: 16, color: AppColors.white),
                             ),
-                            Text(
-                              "|",
-                              style: AppTextStyle.mediumNormalText.copyWith(
-                                color: Colors.grey,
-                              ),
-                            ),
-                            Text(
-                              AppStrings.pmText,
-                              style: AppTextStyle.mediumNormalText.copyWith(
-                                color: selectedTime != null &&
-                                        selectedTime.period == DayPeriod.pm
-                                    ? AppColors.parentBgColor
-                                    : Colors.grey,
-                                fontWeight: FontWeight.bold,
-                              ),
+                            Row(
+                              children: [
+                                Text(
+                                  AppStrings.amText,
+                                  style: AppTextStyle.mediumNormalText.copyWith(
+                                    color: selectedTime != null &&
+                                            selectedTime.period == DayPeriod.am
+                                        ? AppColors.parentBgColor
+                                        : Colors.grey,
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                ),
+                                Text(
+                                  "|",
+                                  style: AppTextStyle.mediumNormalText.copyWith(
+                                    color: Colors.grey,
+                                  ),
+                                ),
+                                Text(
+                                  AppStrings.pmText,
+                                  style: AppTextStyle.mediumNormalText.copyWith(
+                                    color: selectedTime != null &&
+                                            selectedTime.period == DayPeriod.pm
+                                        ? AppColors.parentBgColor
+                                        : Colors.grey,
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                ),
+                              ],
                             ),
                           ],
                         ),
-                      ],
-                    ),
+                      ),
+                      SizedBox(
+                        height: 40,
+                        child: errorMessage.isNotEmpty
+                            ? Text(
+                                errorMessage,
+                                style: AppTextStyle.mediumHeader.copyWith(
+                                  color: Colors.redAccent,
+                                  fontSize: 13,
+                                ),
+                              )
+                            : const SizedBox.shrink(),
+                      ),
+                    ],
                   );
                 },
               ),
