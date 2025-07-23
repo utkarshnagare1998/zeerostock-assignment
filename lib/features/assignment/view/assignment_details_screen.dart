@@ -206,25 +206,34 @@ class AssignmentDetailScreen extends StatelessWidget {
   }
 
   Widget _buildAddFileButton(AssignmentController controller) {
-    return InkWell(
-      onTap: controller.pickAndUploadFile,
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-        decoration: BoxDecoration(
-          color: AppColors.parentBgColor,
-          borderRadius: BorderRadius.circular(6),
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const Icon(Icons.add, color: AppColors.white, size: 16),
-            4.width,
-            Text("Add File", style: _whiteTextStyle().copyWith(fontSize: 12)),
-          ],
-        ),
+  final submissions = controller.currentAssignment?.assignmentSubmissions;
+  final isSubmitted = submissions != null && submissions.isNotEmpty && submissions.first.status == 'S';
+
+  return InkWell(
+    onTap: isSubmitted ? null : controller.pickAndUploadFile,
+    child: Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+      decoration: BoxDecoration(
+        color: isSubmitted ? AppColors.textGreyColor : AppColors.parentBgColor,
+        borderRadius: BorderRadius.circular(6),
       ),
-    );
-  }
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(Icons.add, color: AppColors.white.withOpacity(isSubmitted ? 0.5 : 1), size: 16),
+          4.width,
+          Text(
+            "Add File",
+            style: _whiteTextStyle().copyWith(
+              fontSize: 12,
+              color: AppColors.white.withOpacity(isSubmitted ? 0.5 : 1),
+            ),
+          ),
+        ],
+      ),
+    ),
+  );
+}
 
   Widget _buildUploadedFile(
       UploadedFile file, AssignmentController controller) {
