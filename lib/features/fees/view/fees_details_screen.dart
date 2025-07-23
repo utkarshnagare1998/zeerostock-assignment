@@ -551,7 +551,7 @@ class _FeesDetailsScreenState extends State<FeesDetailsScreen>
                             borderRadius: BorderRadius.circular(8),
                           ),
                           child: Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
+                            mainAxisAlignment: MainAxisAlignment.end,
                             children: [
                               const Icon(
                                 Icons.list_alt,
