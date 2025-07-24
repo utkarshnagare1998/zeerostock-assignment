@@ -814,11 +814,11 @@ Widget _buildNextStopSection() {
                 isOnboarded: isOnboarded,
                 isOffboarded: isOffboarded, // Pass the offboarded status
                 onboardedTime: isOnboarded
-                    ? DateTimeConversion.formatIsoTimeParticipents(
+                    ? DateTimeConversion.formatIsoTime(
                         participant.onboardedAt.toString())
                     : null,
                 offboardedTime: isOffboarded
-                    ? DateTimeConversion.formatIsoTimeParticipents(
+                    ? DateTimeConversion.formatIsoTime(
                         participant.offboardedAt.toString())
                     : null,
                 onTap: isOffboarded

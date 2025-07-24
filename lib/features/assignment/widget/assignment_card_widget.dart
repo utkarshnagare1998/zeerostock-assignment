@@ -12,7 +12,7 @@ class AssignmentCard extends StatelessWidget {
   final String? assignmentType;
   final String? status;
   final String? description;
-  final String? dueDate;
+  final DateTime? dueDate;
   final String? createdDate;
   final List<AssignmentLink>? attachmentLinks;
   final String? assignmentId;
@@ -204,7 +204,9 @@ class AssignmentCard extends StatelessWidget {
                     ),
                 ],
               ),
-            if (showAttachments! && attachmentLinks != null && attachmentLinks!.isNotEmpty)
+            if (showAttachments! &&
+                attachmentLinks != null &&
+                attachmentLinks!.isNotEmpty)
               Padding(
                 padding: const EdgeInsets.only(top: 12),
                 child: Row(
@@ -255,10 +257,10 @@ class AssignmentCard extends StatelessWidget {
   String _formatDueDate() {
     if (dueDate == null) return 'No due date';
     try {
-      final date = DateTime.parse(dueDate!);
+      final date = DateTime.parse(dueDate.toString());
       return DateFormat(DateTimeConversion.dateFormat).format(date);
     } catch (e) {
-      return dueDate!;
+      return dueDate!.toString();
     }
   }
   String _formatCreatedDate() {
@@ -276,7 +278,7 @@ class AssignmentCard extends StatelessWidget {
   bool _isOverdue() {
     if (dueDate == null) return false;
     try {
-      final date = DateTime.parse(dueDate!);
+      final date = DateTime.parse(dueDate!.toString());
       return date.isBefore(DateTime.now());
     } catch (e) {
       return false;

@@ -27,7 +27,7 @@ class LibraryScreen extends StatefulWidget with BackNavigationHandler {
 }
 
 class _LibraryScreenState extends State<LibraryScreen>
-    with SingleTickerProviderStateMixin {
+    with TickerProviderStateMixin{
   late TabController _tabController;
   int _currentTabIndex = 0;
 

@@ -199,7 +199,7 @@ class ProfileScreen extends StatelessWidget {
                                                   : '--',
                   
                                               joiningDatevalue:
-                                                  DateTimeConversion.dateformat(
+                                                  DateTimeConversion.formatDateString(
                                                       currentMapping?.joiningDate
                                                               ?.toString() ??
                                                           '--'),

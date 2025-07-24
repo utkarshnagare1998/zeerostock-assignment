@@ -145,17 +145,28 @@ class AttendanceRegularizationController extends GetxController {
 
   // Format date to ISO string
   String formatDateToISO(DateTime date) {
-    return DateFormat("yyyy-MM-dd'T00:00:00.000Z'").format(date);
+    return DateFormat("yyyy-MM-dd").format(date);
   }
 
   // Helper method to format TimeOfDay to string (HH:MM)
-  String formatTimeOfDay(TimeOfDay? time) {
-    if (time == null) return '';
+String formatTimeOfDayToUTC(TimeOfDay? time) {
+  if (time == null) return '';
 
-    String hour = time.hour.toString().padLeft(2, '0');
-    String minute = time.minute.toString().padLeft(2, '0');
-    return '$hour:$minute';
-  }
+  final now = DateTime.now();
+  final localDateTime = DateTime(
+    now.year,
+    now.month,
+    now.day,
+    time.hour,
+    time.minute,
+  );
+
+  final utcDateTime = localDateTime.toUtc();
+
+  String hour = utcDateTime.hour.toString().padLeft(2, '0');
+  String minute = utcDateTime.minute.toString().padLeft(2, '0');
+  return '$hour:$minute';
+}
 
   // Reset all form values
   void resetForm() {
@@ -207,9 +218,9 @@ class AttendanceRegularizationController extends GetxController {
     Map<String, dynamic> payload = {
       "client_id": clientId,
       "approver_by": [searchManagerId],
-      "in_time": formatTimeOfDay(startTime),
-      "out_time": formatTimeOfDay(endTime),
-      "date": DateTimeConversion.formatHeaderDate(calencontroller.selectedDate),
+      "in_time": formatTimeOfDayToUTC(startTime),
+      "out_time": formatTimeOfDayToUTC(endTime),
+      "date": formatDateToISO(calencontroller.selectedDate),
       "reason": reasonControllerr.text.trim(),
     };
 

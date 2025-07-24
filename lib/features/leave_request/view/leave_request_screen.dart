@@ -120,11 +120,11 @@ class _LeaveRequestState extends State<LeaveRequest> {
                                       controller.allLeaveRequests[index];
 
                                   final fromDate = request.dateFrom != null
-                                      ? DateTimeConversion.dateformat(
+                                      ? DateTimeConversion.formatDateString(
                                           request.dateFrom.toString())
                                       : "N/A";
                                   final toDate = request.dateTo != null
-                                      ? DateTimeConversion.dateformat(
+                                      ? DateTimeConversion.formatDateString(
                                           request.dateTo.toString())
                                       : "N/A";
 
@@ -183,6 +183,7 @@ class _LeaveRequestState extends State<LeaveRequest> {
                                             );
                                           }
                                         : () {},
+                                        noOfDays: request.noOfDays.toString(),
                                   );
                                 },
                                 separatorBuilder: (context, index) => 10.height,
