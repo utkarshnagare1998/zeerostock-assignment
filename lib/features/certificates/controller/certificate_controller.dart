@@ -162,7 +162,39 @@ class CertificatesController extends GetxController {
       filename: filename,
     );
   }
+   
+Future<void> downloadPaymentReceipt(String? id) async {
+  if (id == null || id.isEmpty) {
+    ToastServices.error("Info","Payment ID is missing");
+    return;
+  }
+  final clientId = GetStorage().read(LocalStorageKeyStrings.clientId);
+  final admissionId = GetStorage().read(LocalStorageKeyStrings.admissionId);
 
+  if (admissionId == null || admissionId.toString().isEmpty) {
+    ToastServices.error("Info", "Admission ID is missing");
+    return;
+  }
+  final formatter = DateFormat('dd-MM-yyyy_HHmmss');
+  final formattedDate = formatter.format(DateTime.now());
+  final filename = 'certificate_$formattedDate.pdf';
+
+  final url = 'https://${EndPoint.appBaseUrl}/auth/api/pdf-templates/generate';
+
+  Map<String, dynamic> queryParams = {
+    'template_type': 'certificate',
+    'client_id': clientId.toString(),
+    'admission_id': admissionId.toString(),
+    'payment_id': id,
+    'type': 'certificate',
+  };
+
+  await DownloadUtility.downloadFile(
+    url: url,
+    filename: filename,
+    queryParams: queryParams,
+  );
+}
   // MODIFIED: Get amount for selected certificate
   double getTotalAmount() {
     if (selectedCertificate != null && selectedCertificate!.isPaid) {

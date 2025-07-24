@@ -15,7 +15,7 @@ class FeesPaymentHistoryController extends GetxController {
   static const String paymentHistoryId = 'payment_history_id';
 
   // Properties
-  final List<PaymentHistory> payments = <PaymentHistory>[];
+  final List<Payment> payments = <Payment>[];
   bool isLoading = true;
   int totalRecords = 0;
   final FeesRepo feesRepo = FeesRepo();
@@ -28,11 +28,11 @@ class FeesPaymentHistoryController extends GetxController {
   // Track which payment ID is currently downloading
   RxString downloadingPaymentId = "".obs;
 
-  @override
-  void onInit() {
-    super.onInit();
-    fetchPaymentHistory();
-  }
+  // @override
+  // void onInit() {
+  //   super.onInit();
+  //   // fetchPaymentHistory();
+  // }
 
   // Fetch payment history from API
   void fetchPaymentHistory() async {

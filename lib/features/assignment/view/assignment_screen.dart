@@ -31,7 +31,6 @@ class AssignmentScreen extends StatelessWidget with BackNavigationHandler {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       controller.getAllAssignments(page: 1);
     });
-
     return PopScope(
       canPop: false,
       // ignore: deprecated_member_use
@@ -127,9 +126,20 @@ class AssignmentScreen extends StatelessWidget with BackNavigationHandler {
                         buttonActive: false,
                       ),
                       shimmer: const VisitorShimmerLoader(),
-                      itemBuilder: (context, index) => _buildAssignmentCard(
-                        controller.assignments[index],
-                      ),
+                      itemBuilder: (context, index) {
+                        final assignment = controller.assignments[index];
+                        final submissions = assignment.assignmentSubmissions;
+
+                        
+                        final isSubmitted = submissions != null &&
+                            submissions.isNotEmpty &&
+                            submissions.first.status == 'S';
+
+                        final displayStatus =
+                            isSubmitted ? 'Submitted' : 'Not Submitted';
+
+                        return _buildAssignmentCard(assignment, displayStatus);
+                      },
                       separatorBuilder: (_, __) => 5.toHeight(),
                     ),
                   ),
@@ -173,11 +183,11 @@ class AssignmentScreen extends StatelessWidget with BackNavigationHandler {
     );
   }
 
-  Widget _buildAssignmentCard(assignment) {
+  Widget _buildAssignmentCard(assignment, displayStatus) {
     return AssignmentCard(
       title: assignment.title,
       assignmentType: assignment.assignmentType,
-      status: assignment.status,
+      status: displayStatus,
       dueDate: assignment.dueDate,
       attachmentLinks: assignment.assignmentLinks,
       assignmentId: assignment.assignmentId?.toString(),

@@ -135,7 +135,10 @@ class LibraryController extends GetxController
 
       String? clientId =
           GetStorage().read(LocalStorageKeyStrings.clientId.toString());
-      Map<String, dynamic> data = {};
+      Map<String, dynamic> data = {
+        "page": 1.toString(),
+        "limit": 100.toString(),
+      };
 
       _bookModel =
           await _libraryRepo.getAllBooks(data: data, clientId: clientId);
@@ -192,6 +195,8 @@ class LibraryController extends GetxController
           GetStorage().read(LocalStorageKeyStrings.clientId.toString());
       Map<String, dynamic> data = {
         "type": "reserve",
+        "page": 1.toString(),
+        "limit": 100.toString(),
       };
 
       _reserveBookModel =
@@ -216,6 +221,8 @@ class LibraryController extends GetxController
           GetStorage().read(LocalStorageKeyStrings.clientId.toString());
       Map<String, dynamic> data = {
         "type": "allotted",
+         "page": 1.toString(),
+        "limit": 100.toString(),
       };
 
       _issuedBookModelResponse =

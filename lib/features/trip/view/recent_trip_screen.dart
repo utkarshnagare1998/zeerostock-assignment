@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get/get.dart';
+import 'package:get_storage/get_storage.dart';
 import 'package:intl/intl.dart';
+import 'package:office_book_app/utils/constants/local_storage_key_strings.dart';
 import 'package:office_book_app/utils/extension/sized_box_extension.dart';
 import '../../../utils/constants/app_colors.dart';
 import '../../../utils/constants/app_images.dart';
@@ -88,7 +90,6 @@ class _RecentTripScreenStateState extends State<RecentTripScreenState>
                         child: RefreshIndicator.adaptive(
                           color: AppColors.parentBgColor,
                           onRefresh: () async {
-                            await tripController.getAllAvalaibleRoute();
                             await tripController.refreshRecentTrips();
                           },
                           child: Column(
@@ -523,8 +524,7 @@ class _RecentTripScreenStateState extends State<RecentTripScreenState>
                                                   "${trip.route?.boardingPoint ?? 'N/A'} - "
                                                   "${trip.route?.droppingPoint ?? 'N/A'}",
                                               dateOfTrip:
-                                                  trip.startDate?.toString() ??
-                                                      "N/A",
+                                                  trip.updatedAt.toString() ?? 'N/A',
                                               endTime: trip.endTime ?? "N/A",
                                               startTime:
                                                   trip.startTime ?? "N/A",
@@ -639,6 +639,7 @@ class _RecentTripScreenStateState extends State<RecentTripScreenState>
           "${selectedRouteData!.driver?.firstName ?? ''} ${selectedRouteData!.driver?.lastName ?? ''}"
               .trim(),
       onConfirm: (selectedPath) {
+        GetStorage().write(LocalStorageKeyStrings.tripType, selectedPath);
         _callStartTripAPI(selectedPath);
       },
     );
@@ -648,16 +649,17 @@ class _RecentTripScreenStateState extends State<RecentTripScreenState>
     DateTime now = DateTime.now();
     String formattedDate = DateFormat('yyyy-MM-dd').format(now);
     String formattedTime = DateFormat('HH:mm:ss').format(now);
+     final normalizedType = selectedPath.toLowerCase().replaceAll('-', '').trim();
 
     Map<String, dynamic> data = {
       "start_date": formattedDate,
       "start_time": formattedTime,
-      "type": selectedPath,
+      "type": normalizedType,
       "route_id": selectedRouteData!.route!.id!,
       "driver_id": selectedRouteData!.driverId!,
       "vehicle_id": selectedRouteData!.vehicleId!,
     };
-      // caretaker_id जर null नसेल तरच add कर
+    
     if (selectedRouteData!.caretakerId != null) {
       data["caretaker_id"] = selectedRouteData!.caretakerId;
     }

@@ -72,9 +72,8 @@ class IssuedBooksTabWidget extends StatelessWidget {
               final showPayFineButton = isReturned;
 
               return IssuedBookCard(
-
                 onDownload: () {
-                controller.downloadPaymentRecipt(controller.issuedBooks[index].payment!.id.toString(), controller?.issuedBooks[index].allotmentId.toString() ??"" );
+                  controller.downloadPaymentRecipt(controller.issuedBooks[index].payment!.id.toString(), controller?.issuedBooks[index].allotmentId.toString() ?? "");
                 },
                 allotmentId: allotment.allotmentId ?? '',
                 bookId: allotment.bookId ?? '',
@@ -86,28 +85,14 @@ class IssuedBooksTabWidget extends StatelessWidget {
                 returnDate: allotment.returnDate,
                 returnedDate: allotment.returnedDate,
                 isReturned: allotment.isReturned ?? false,
-                fineAmount: fineAmount,
+                fineAmount: allotment.fineAmount ?? 0,
                 isOverdue: isOverdue,
                 paidStatus: isPaid,
-                canReturn: !(allotment.isReturned ?? false) && canReturnBooks,
                 payButtonText: showPayFineButton
                     ? (isPaid ? 'Paid Fine' : 'Pay Fine')
                     : null,
                 isPayButtonDisabled: isPaid,
                 payButtonColor: isPaid ? Colors.grey : AppColors.redColorDark,
-                onReturn: canReturnBooks
-                    ? () {
-                        controller.returnBook(allotment.allotmentId.toString());
-                      }
-                    : () {
-                        Get.snackbar(
-                          'Permission Denied',
-                          'You don\'t have permission to return books',
-                          backgroundColor: Colors.red.withOpacity(0.8),
-                          colorText: Colors.white,
-                          snackPosition: SnackPosition.BOTTOM,
-                        );
-                      },
                 onTap: () {
                   _showIssuedBookDetailsDialog(
                       context, allotment, canReturnBooks);

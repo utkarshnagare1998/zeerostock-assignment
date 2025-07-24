@@ -1,6 +1,7 @@
 // assignment_detail_screen.dart (Simplified)
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:intl/intl.dart' show DateFormat;
 import 'package:office_book_app/utils/extension/sized_box_extension.dart';
 
 import '../../../utils/constants/app_colors.dart';
@@ -13,7 +14,7 @@ import '../controller/assignment_controller.dart';
 import '../model/assignment_model.dart';
 
 class AssignmentDetailScreen extends StatelessWidget {
-  final AssignmentModel assignment;
+  final Assignment assignment;
 
   const AssignmentDetailScreen({super.key, required this.assignment});
 
@@ -77,9 +78,45 @@ class AssignmentDetailScreen extends StatelessWidget {
         _buildInfoRow("Title", assignment.title ?? "N/A"),
         _buildInfoRow("Description", assignment.description ?? "N/A"),
         _buildInfoRow("Type", assignment.assignmentType ?? "N/A"),
-        _buildInfoRow("Due Date", assignment.dueDate.toString()),
-        _buildInfoRow("Status",
-            Get.find<AssignmentController>().getStatusText(assignment.status)),
+        _buildInfoRow(
+          "Due Date",
+          assignment.dueDate != null
+              ? DateFormat('yyyy-MM-dd').format(assignment.dueDate!)
+              : "N/A",
+         ),
+        _buildInfoRow(
+          "Status",
+          Get.find<AssignmentController>().getStatusText(
+            (assignment.assignmentSubmissions != null &&
+                    assignment.assignmentSubmissions!.isNotEmpty)
+                ? assignment.assignmentSubmissions!.first.status
+                : null,
+          ),
+        ),
+        if ((assignment.assignmentSubmissions?.isNotEmpty ?? false) &&
+            (assignment.assignmentSubmissions?.first.score != null &&
+                assignment.assignmentSubmissions!.first.score!
+                    .trim()
+                    .isNotEmpty))
+          _buildInfoRow(
+            "Score",
+            (() {
+              final score =
+                  assignment.assignmentSubmissions!.first.score!.trim();
+              final isGrade = RegExp(r'^[A-Da-d][+-]?$')
+                  .hasMatch(score);
+              return isGrade
+                  ? score 
+                  : "$score / ${assignment.totalMarks ?? '-'}"; // Numeric with totalMarks
+            })(),
+          ),
+        if ((assignment.assignmentSubmissions?.isNotEmpty ?? false) &&
+            assignment.assignmentSubmissions?.first.feedback != null &&
+            assignment.assignmentSubmissions?.first.feedback != '')
+          _buildInfoRow(
+            "Feedback",
+            "${assignment.assignmentSubmissions?.first.feedback}",
+          ),
       ],
     );
   }
@@ -201,20 +238,30 @@ class AssignmentDetailScreen extends StatelessWidget {
   }
 
   Widget _buildAddFileButton(AssignmentController controller) {
+  final submissions = controller.currentAssignment?.assignmentSubmissions;
+  final isSubmitted = submissions != null && submissions.isNotEmpty &&
+  submissions.first.status == 'S';
+
     return InkWell(
-      onTap: controller.pickAndUploadFile,
+      onTap: isSubmitted ? null : controller.pickAndUploadFile,
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
         decoration: BoxDecoration(
-          color: AppColors.parentBgColor,
+          color: isSubmitted ? AppColors.textGreyColor : AppColors.parentBgColor,
           borderRadius: BorderRadius.circular(6),
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Icon(Icons.add, color: AppColors.white, size: 16),
+            Icon(Icons.add, color: AppColors.white.withOpacity(isSubmitted ? 0.5 : 1), size: 16),
             4.width,
-            Text("Add File", style: _whiteTextStyle().copyWith(fontSize: 12)),
+            Text(
+              "Add File",
+              style: _whiteTextStyle().copyWith(
+                fontSize: 12,
+                color: AppColors.white.withOpacity(isSubmitted ? 0.5 : 1),
+              ),
+            ),
           ],
         ),
       ),
@@ -275,11 +322,10 @@ class AssignmentDetailScreen extends StatelessWidget {
 
   Widget _buildSubmitButton(AssignmentController controller) {
     // Check if any submission has status == 'S'
-final submissions = controller.currentAssignment?.assignmentSubmissions;
-final isSubmitted = submissions != null && submissions.isNotEmpty && submissions.first.status == 'S';
-
-
-
+   final submissions = controller.currentAssignment?.assignmentSubmissions;
+    final isSubmitted = submissions != null &&
+        submissions.isNotEmpty &&
+        submissions.first.status == 'S';
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,

@@ -1,4 +1,3 @@
-
 class LeaveApproveRejectModel {
     bool? success;
     String? message;
@@ -45,10 +44,11 @@ class LeaveRequest {
     String? status;
     String? clientId;
     String? userId;
-    int? noOfDays;
-    int? paidLeave;
-    int? unpaidLeave;
+    double? noOfDays;
+    double? paidLeave;
+    double? unpaidLeave;
     String? createdBy;
+    String? updatedBy;
     DateTime? createdAt;
     DateTime? updatedAt;
     User? user;
@@ -67,6 +67,7 @@ class LeaveRequest {
         this.paidLeave,
         this.unpaidLeave,
         this.createdBy,
+        this.updatedBy,
         this.createdAt,
         this.updatedAt,
         this.user,
@@ -82,10 +83,11 @@ class LeaveRequest {
         status: json["status"],
         clientId: json["client_id"],
         userId: json["user_id"],
-        noOfDays: json["no_of_days"],
-        paidLeave: json["paid_leave"],
-        unpaidLeave: json["unpaid_leave"],
+        noOfDays: json["no_of_days"]?.toDouble(),
+        paidLeave: json["paid_leave"]?.toDouble(),    // Added null-safe toDouble()
+        unpaidLeave: json["unpaid_leave"]?.toDouble(),
         createdBy: json["created_by"],
+        updatedBy: json["updated_by"],
         createdAt: json["created_at"] == null ? null : DateTime.parse(json["created_at"]),
         updatedAt: json["updated_at"] == null ? null : DateTime.parse(json["updated_at"]),
         user: json["user"] == null ? null : User.fromJson(json["user"]),
@@ -94,8 +96,8 @@ class LeaveRequest {
     Map<String, dynamic> toJson() => {
         "id": id,
         "leave_type": leaveType,
-        "date_from": "${dateFrom!.year.toString().padLeft(4, '0')}-${dateFrom!.month.toString().padLeft(2, '0')}-${dateFrom!.day.toString().padLeft(2, '0')}",
-        "date_to": "${dateTo!.year.toString().padLeft(4, '0')}-${dateTo!.month.toString().padLeft(2, '0')}-${dateTo!.day.toString().padLeft(2, '0')}",
+        "date_from": dateFrom == null ? null : "${dateFrom!.year.toString().padLeft(4, '0')}-${dateFrom!.month.toString().padLeft(2, '0')}-${dateFrom!.day.toString().padLeft(2, '0')}",
+        "date_to": dateTo == null ? null : "${dateTo!.year.toString().padLeft(4, '0')}-${dateTo!.month.toString().padLeft(2, '0')}-${dateTo!.day.toString().padLeft(2, '0')}",
         "leave_reason": leaveReason,
         "search_approver_array": searchApproverArray == null ? [] : List<dynamic>.from(searchApproverArray!.map((x) => x)),
         "status": status,
@@ -105,6 +107,7 @@ class LeaveRequest {
         "paid_leave": paidLeave,
         "unpaid_leave": unpaidLeave,
         "created_by": createdBy,
+        "updated_by": updatedBy,
         "created_at": createdAt?.toIso8601String(),
         "updated_at": updatedAt?.toIso8601String(),
         "user": user?.toJson(),

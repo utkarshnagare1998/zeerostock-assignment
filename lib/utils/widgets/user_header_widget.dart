@@ -357,6 +357,11 @@ class UserHeaderWidget extends StatelessWidget {
         init: controller,
         id: "profileImage",
         builder: (ctrl) {
+          // WidgetsBinding.instance.addPostFrameCallback((_) {
+          //   ctrl.uploadedImageUrl =
+          //       GetStorage().read(LocalStorageKeyStrings.profileImage) ?? "";
+          //       controller?.update(['profileImage']);
+          // });
           try {
             // Show loading indicator if uploading
             if (ctrl.isLoading) {

@@ -468,6 +468,8 @@
 //     );
 //   }
 // }
+
+
 import 'dart:io';
 
 import 'package:flutter/material.dart';
@@ -490,8 +492,6 @@ class CustomDrawer extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-   
-    
     final BottomNavBarController controller =
         Get.find<BottomNavBarController>();
 
@@ -626,7 +626,6 @@ class CustomDrawer extends StatelessWidget {
 
                         // 24.height,
                         // Settings & Logout
-                      
 
                         20.height,
                       ],
@@ -640,100 +639,163 @@ class CustomDrawer extends StatelessWidget {
               child: _buildSectionHeader("Settings"),
             ),
 
-                        _buildDrawerItem(
-                          title: "Switch Group",
-                          icon: Icons.group,
-                          onTap: () {
-                            // Add settings navigation
-                            LocalStorageKeyStrings.appNavKey.currentContext?.go(AppRoutes.group);
-                           
-                          },
-                        ),
+            _buildDrawerItem(
+              title: "Switch Group",
+              icon: Icons.group,
+              onTap: () {
 
-                        _buildDrawerItem(
-                          title: "Logout",
-                          icon: Icons.logout_outlined,
-                          onTap: () {
-                            if (GetStorage()
-                                    .read(LocalStorageKeyStrings.tripsId) ==
-                                null) {
-                              _showLogoutDialog(context);
-                            } else {
-                              showDialog(
-                                context: context,
-                                builder: (BuildContext context) {
-                                  return AlertDialog(
-                                    backgroundColor: AppColors.backgroundColor,
-                                    shape: RoundedRectangleBorder(
-                                      borderRadius: BorderRadius.circular(15),
-                                    ),
-                                    title: Container(
-                                      padding: const EdgeInsets.symmetric(
-                                          vertical: 8, horizontal: 12),
-                                      decoration: BoxDecoration(
-                                        color: AppColors.parentBgColor,
-                                        borderRadius: BorderRadius.circular(8),
-                                      ),
-                                      child: Row(
-                                        mainAxisSize: MainAxisSize.min,
-                                        children: [
-                                          const Icon(
-                                            Icons.directions_car,
-                                            color: Colors.white,
-                                            size: 20,
-                                          ),
-                                          8.width,
-                                          Text(
-                                            "Trip in Progress",
-                                            style: AppTextStyle.largeHeader
-                                                .copyWith(
-                                              color: Colors.white,
-                                              fontWeight: FontWeight.bold,
-                                            ),
-                                          ),
-                                        ],
-                                      ),
-                                    ),
-                                    content: Text(
-                                      "Your trip is not ended. Please end the trip then logout.",
-                                      style: AppTextStyle.mediumNormalText
-                                          .copyWith(
-                                        fontSize: 16,
-                                        color: AppColors.white,
-                                      ),
-                                    ),
-                                    actions: [
-                                      TextButton(
-                                        onPressed: () {
-                                          Navigator.of(context).pop();
-                                        },
-                                        style: TextButton.styleFrom(
-                                          backgroundColor:
-                                              AppColors.parentBgColor,
-                                          shape: RoundedRectangleBorder(
-                                            borderRadius:
-                                                BorderRadius.circular(8),
-                                          ),
-                                        ),
-                                        child: Text(
-                                          "OK",
-                                          style: AppTextStyle.mediumNormalText
-                                              .copyWith(
-                                            fontSize: 16,
-                                            color: Colors.white,
-                                            fontWeight: FontWeight.bold,
-                                          ),
-                                        ),
-                                      ),
-                                    ],
-                                  );
-                                },
-                              );
-                            }
-                          },
-                          isDestructive: true,
+                 if (GetStorage().read(LocalStorageKeyStrings.tripsId) == null) {
+                                LocalStorageKeyStrings.appNavKey.currentContext
+                    ?.go(AppRoutes.group);
+
+                } else {
+                  showDialog(
+                    context: context,
+                    builder: (BuildContext context) {
+                      return AlertDialog(
+                        backgroundColor: AppColors.backgroundColor,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(15),
                         ),
-                        20.height,
+                        title: Container(
+                          padding: const EdgeInsets.symmetric(
+                              vertical: 8, horizontal: 12),
+                          decoration: BoxDecoration(
+                            color: AppColors.parentBgColor,
+                            borderRadius: BorderRadius.circular(8),
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              const Icon(
+                                Icons.directions_car,
+                                color: Colors.white,
+                                size: 20,
+                              ),
+                              8.width,
+                              Text(
+                                "Trip in Progress",
+                                style: AppTextStyle.largeHeader.copyWith(
+                                  color: Colors.white,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        content: Text(
+                          "Your trip is not ended. Please end the trip then switch group.",
+                          style: AppTextStyle.mediumNormalText.copyWith(
+                            fontSize: 16,
+                            color: AppColors.white,
+                          ),
+                        ),
+                        actions: [
+                          TextButton(
+                            onPressed: () {
+                              Navigator.of(context).pop();
+                            },
+                            style: TextButton.styleFrom(
+                              backgroundColor: AppColors.parentBgColor,
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(8),
+                              ),
+                            ),
+                            child: Text(
+                              "OK",
+                              style: AppTextStyle.mediumNormalText.copyWith(
+                                fontSize: 16,
+                                color: Colors.white,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                          ),
+                        ],
+                      );
+                    },
+                  );
+                }
+                // Add settings navigation
+              },
+            ),
+
+            _buildDrawerItem(
+              title: "Logout",
+              icon: Icons.logout_outlined,
+              onTap: () {
+                if (GetStorage().read(LocalStorageKeyStrings.tripsId) == null) {
+                  _showLogoutDialog(context);
+                } else {
+                  showDialog(
+                    context: context,
+                    builder: (BuildContext context) {
+                      return AlertDialog(
+                        backgroundColor: AppColors.backgroundColor,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(15),
+                        ),
+                        title: Container(
+                          padding: const EdgeInsets.symmetric(
+                              vertical: 8, horizontal: 12),
+                          decoration: BoxDecoration(
+                            color: AppColors.parentBgColor,
+                            borderRadius: BorderRadius.circular(8),
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              const Icon(
+                                Icons.directions_car,
+                                color: Colors.white,
+                                size: 20,
+                              ),
+                              8.width,
+                              Text(
+                                "Trip in Progress",
+                                style: AppTextStyle.largeHeader.copyWith(
+                                  color: Colors.white,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        content: Text(
+                          "Your trip is not ended. Please end the trip then logout.",
+                          style: AppTextStyle.mediumNormalText.copyWith(
+                            fontSize: 16,
+                            color: AppColors.white,
+                          ),
+                        ),
+                        actions: [
+                          TextButton(
+                            onPressed: () {
+                              Navigator.of(context).pop();
+                            },
+                            style: TextButton.styleFrom(
+                              backgroundColor: AppColors.parentBgColor,
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(8),
+                              ),
+                            ),
+                            child: Text(
+                              "OK",
+                              style: AppTextStyle.mediumNormalText.copyWith(
+                                fontSize: 16,
+                                color: Colors.white,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                          ),
+                        ],
+                      );
+                    },
+                  );
+                }
+              },
+              isDestructive: true,
+            ),
+            20.height,
             // Footer
             _buildFooter(),
           ],
@@ -743,117 +805,114 @@ class CustomDrawer extends StatelessWidget {
   }
 
   Widget _buildEnhancedHeader(BuildContext context) {
-    return Container(
-      padding: EdgeInsets.only(
-        top: MediaQuery.of(context).padding.top,
-        left: 20,
-        right: 20,
-        bottom: 20,
-      ),
-      decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          colors: [
-            AppColors.bottomBarBackColor,
-            Colors.transparent,
-          ],
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
+    return SafeArea(
+      child: Container(
+        padding: EdgeInsets.only(
+          top: MediaQuery.of(context).padding.top,
+          left: 20,
+          right: 20,
+          bottom: 20,
         ),
-        border: Border(
-          bottom: BorderSide(
-            color: Colors.white.withOpacity(0.1),
-            width: 1,
-          ),
-        ),
-      ),
-      child: Column(
-        children: [
-          // Header with close button
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Text(
-                "Menu",
-                style: AppTextStyle.largeHeader.copyWith(
-                  fontSize: 24,
-                  fontWeight: FontWeight.bold,
-                  color: Colors.white,
-                ),
-              ),
-              Container(
-                decoration: BoxDecoration(
-                  color: Colors.white.withOpacity(0.1),
-                  borderRadius: BorderRadius.circular(20),
-                ),
-                child: IconButton(
-                  icon: const Icon(Icons.close, color: Colors.white, size: 20),
-                  onPressed: () {
-                    context.pop();
-                  },
-                ),
-              ),
+        decoration: BoxDecoration(
+          gradient: const LinearGradient(
+            colors: [
+              AppColors.bottomBarBackColor,
+              Colors.transparent,
             ],
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
           ),
-
-          20.height,
-
-          // User Profile Section
-          Row(
-            children: [
-              _buildSafeProfileImage(),
-              16.width,
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      _getSafeUserName(),
-                      style: AppTextStyle.mediumNormalText.copyWith(
-                        color: Colors.white,
-                        fontWeight: FontWeight.w600,
-                        fontSize: 16,
+          border: Border(
+            bottom: BorderSide(
+              color: Colors.white.withOpacity(0.1),
+              width: 1,
+            ),
+          ),
+        ),
+        child: Column(
+          children: [
+            // Header with close button
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Text(
+                  "Menu",
+                  style: AppTextStyle.largeHeader.copyWith(
+                    fontSize: 24,
+                    fontWeight: FontWeight.bold,
+                    color: Colors.white,
+                  ),
+                ),
+                Container(
+                  decoration: BoxDecoration(
+                    color: Colors.white.withOpacity(0.1),
+                    borderRadius: BorderRadius.circular(20),
+                  ),
+                  child: IconButton(
+                    icon: const Icon(Icons.close, color: Colors.white, size: 20),
+                    onPressed: () {
+                      context.pop();
+                    },
+                  ),
+                ),
+              ],
+            ),
+      
+            20.height,
+      
+            // User Profile Section
+            Row(
+              children: [
+                _buildSafeProfileImage(),
+                16.width,
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        _getSafeUserName(),
+                        style: AppTextStyle.mediumNormalText.copyWith(
+                          color: Colors.white,
+                          fontWeight: FontWeight.w600,
+                          fontSize: 16,
+                        ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                       ),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                    4.height,
-                    Row(
-                      children: [
-                        Text(
-                          _getdesignationName(),
-                          style: AppTextStyle.smallNormalText.copyWith(
-                            color: Colors.white.withOpacity(0.7),
-                            fontSize: 12,
+                      4.height,
+                      Wrap(
+                        spacing: 3,
+                        runSpacing: 2,
+                        children: [
+                          Text(
+                            _getdesignationName(),
+                            style: AppTextStyle.smallNormalText.copyWith(
+                              color: Colors.white.withOpacity(0.7),
+                              fontSize: 12,
+                            ),
                           ),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                        3.width,
-                        Text(
-                          ", ${GetStorage().read(LocalStorageKeyStrings.clientName)}",
-                          style: AppTextStyle.smallNormalText.copyWith(
-                            color: Colors.white.withOpacity(0.7),
-                            fontSize: 12,
+                          Text(
+                            ", ${GetStorage().read(LocalStorageKeyStrings.clientName)}",
+                            style: AppTextStyle.smallNormalText.copyWith(
+                              color: Colors.white.withOpacity(0.7),
+                              fontSize: 12,
+                            ),
                           ),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ],
-                    ),
-                    
-                  ],
+                        ],
+                      ),
+                    ],
+                  ),
                 ),
-              ),
-            ],
-          ),
-        ],
+              ],
+            ),
+          ],
+        ),
       ),
     );
   }
 
   Widget _buildSafeProfileImage() {
     ImageUploadController? controller;
-
     try {
       // Try to find existing controller
       controller = Get.find<ImageUploadController>();
@@ -875,6 +934,10 @@ class CustomDrawer extends StatelessWidget {
         init: controller,
         id: "profileImage",
         builder: (ctrl) {
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            ctrl.uploadedImageUrl =
+                GetStorage().read(LocalStorageKeyStrings.profileImage) ?? "";
+          });
           try {
             return _buildProfileImageContent(ctrl.uploadedImageUrl);
           } catch (e) {
@@ -1418,6 +1481,7 @@ class EnhancedDrawerItem extends StatelessWidget {
                   Icons.chevron_right,
                   color: Colors.white.withOpacity(0.3),
                   size: 20,
+                  
                 ),
               ],
             ),

@@ -25,6 +25,8 @@ class LocalStorageKeyStrings {
   static const admissionId='admissionId';
   static const tripsId='tripId';
   static const hostelAddmissionId='hostelAddmissionId';
+  static const tripType='tripType';
+  static const currentRouteStopIndex='currentRouteStopIndex';
 
   static GlobalKey<NavigatorState> appNavKey = GlobalKey<NavigatorState>();
 }
