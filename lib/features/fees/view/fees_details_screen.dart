@@ -194,7 +194,7 @@ class _FeesDetailsScreenState extends State<FeesDetailsScreen>
                             color: AppColors.parentBgColor,
                             backgroundColor: AppColors.cardBackgroundColor,
                               child: SingleChildScrollView(
-                                physics: const AlwaysScrollableScrollPhysics(),
+                                // physics: const AlwaysScrollableScrollPhysics(),
                                 child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
@@ -589,8 +589,6 @@ class _FeesDetailsScreenState extends State<FeesDetailsScreen>
                           ),
                         ),
                       ),
-
-                      /////////////////////////  ||||||   \\\\\\\\\\\\\\\\\\\\\\\\\\
                     ],
                   ),
                 ),
@@ -758,7 +756,7 @@ class _FeesDetailsScreenState extends State<FeesDetailsScreen>
                                           ),
                                           4.height,
                                           Text(
-                                            installment.dueDate,
+                                           installment.dueDate,
                                             style: TextStyle(
                                               fontSize: 14,
                                               fontWeight: FontWeight.w500,
