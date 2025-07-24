@@ -102,9 +102,16 @@ class AttendanceRegularizationController extends GetxController {
           var endDateTime =
               DateTime(2000, 1, 1, pickedTime.hour, pickedTime.minute);
 
-          // If picked end time is earlier than start time, assume it's next day
           if (endDateTime.isBefore(startDateTime)) {
-            endDateTime = endDateTime.add(const Duration(days: 1));
+            if (pickedTime.period == DayPeriod.am &&
+                startTime!.period == DayPeriod.pm) {
+              endDateTime = endDateTime.add(const Duration(days: 1));
+            } else {
+              errorMessage = "End time must be later than Start time";
+              endTime = null;
+              update([timePickerWidgetKey, errorWidgetkey]);
+              return;
+            }
           }
 
           if (endDateTime.isAfter(startDateTime)) {
