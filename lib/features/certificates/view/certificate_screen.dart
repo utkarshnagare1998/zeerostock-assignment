@@ -325,7 +325,7 @@ class CertificateScreen extends StatelessWidget with BackNavigationHandler {
                                                     certificate.certificatePayment?.paymentStatus?.toLowerCase() == 'paid')
                                                   TextButton.icon(
                                                     onPressed: () => {
-                                                      controller.downloadPaymentReceipt(
+                                                      controller.downloadPaymentReceipt(certificate.id ?? '',
                                                           certificate.certificatePayment?.id ?? '')
                                                     },
                                                    icon: const Icon(
