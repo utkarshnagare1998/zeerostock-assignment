@@ -25,36 +25,43 @@ class AdmissionDetailsResponseModel {
 
 class Admission {
     String? id;
-    String? prnNo;
+    dynamic prnNo;
     int? regId;
     String? userId;
     String? title;
     String? firstName;
     String? middleName;
     dynamic bloodGroup;
+    bool? isActive;
     String? lastName;
     String? gender;
     DateTime? dateOfBirth;
     String? email;
     String? phone;
     String? admissionClass;
-    String? division;
+    dynamic division;
     String? course;
-    dynamic addmissionDate;
+    dynamic caste;
+    dynamic religion;
+    DateTime? addmissionDate;
     dynamic rollNo;
     String? addmissionType;
-    String? accdemicSession;
+    String? academicSession;
     dynamic department;
     String? status;
     dynamic contactInfo;
     dynamic permanentAddress;
     dynamic tempAddress;
     dynamic familyInfo;
-    List<AdmissionExecutive>? admissionExecutive;
+    String? admissionExecutive;
     String? clientId;
+    dynamic idCardImage;
+    dynamic category;
     String? createdBy;
+    dynamic updatedBy;
     DateTime? createdAt;
     DateTime? updatedAt;
+    String? hostelAddmissionId;
 
     Admission({
         this.id,
@@ -65,6 +72,7 @@ class Admission {
         this.firstName,
         this.middleName,
         this.bloodGroup,
+        this.isActive,
         this.lastName,
         this.gender,
         this.dateOfBirth,
@@ -73,10 +81,12 @@ class Admission {
         this.admissionClass,
         this.division,
         this.course,
+        this.caste,
+        this.religion,
         this.addmissionDate,
         this.rollNo,
         this.addmissionType,
-        this.accdemicSession,
+        this.academicSession,
         this.department,
         this.status,
         this.contactInfo,
@@ -85,9 +95,13 @@ class Admission {
         this.familyInfo,
         this.admissionExecutive,
         this.clientId,
+        this.idCardImage,
+        this.category,
         this.createdBy,
+        this.updatedBy,
         this.createdAt,
         this.updatedAt,
+        this.hostelAddmissionId,
     });
 
     factory Admission.fromJson(Map<String, dynamic> json) => Admission(
@@ -99,6 +113,7 @@ class Admission {
         firstName: json["first_name"],
         middleName: json["middle_name"],
         bloodGroup: json["blood_group"],
+        isActive: json["is_active"],
         lastName: json["last_name"],
         gender: json["gender"],
         dateOfBirth: json["date_of_birth"] == null ? null : DateTime.parse(json["date_of_birth"]),
@@ -107,21 +122,27 @@ class Admission {
         admissionClass: json["class"],
         division: json["division"],
         course: json["course"],
-        addmissionDate: json["addmission_date"],
+        caste: json["caste"],
+        religion: json["religion"],
+        addmissionDate: json["addmission_date"] == null ? null : DateTime.parse(json["addmission_date"]),
         rollNo: json["roll_no"],
         addmissionType: json["addmission_type"],
-        accdemicSession: json["accdemic_session"],
+        academicSession: json["academic_session"],
         department: json["department"],
         status: json["status"],
         contactInfo: json["contact_info"],
         permanentAddress: json["permanent_address"],
         tempAddress: json["temp_address"],
         familyInfo: json["family_info"],
-        admissionExecutive: json["admission_executive"] == null ? [] : List<AdmissionExecutive>.from(json["admission_executive"]!.map((x) => AdmissionExecutive.fromJson(x))),
+        admissionExecutive: json["admission_executive"],
         clientId: json["client_id"],
+        idCardImage: json["id_card_image"],
+        category: json["category"],
         createdBy: json["created_by"],
+        updatedBy: json["updated_by"],
         createdAt: json["created_at"] == null ? null : DateTime.parse(json["created_at"]),
         updatedAt: json["updated_at"] == null ? null : DateTime.parse(json["updated_at"]),
+        hostelAddmissionId: json["hostel_addmission_id"],
     );
 
     Map<String, dynamic> toJson() => {
@@ -133,6 +154,7 @@ class Admission {
         "first_name": firstName,
         "middle_name": middleName,
         "blood_group": bloodGroup,
+        "is_active": isActive,
         "last_name": lastName,
         "gender": gender,
         "date_of_birth": "${dateOfBirth!.year.toString().padLeft(4, '0')}-${dateOfBirth!.month.toString().padLeft(2, '0')}-${dateOfBirth!.day.toString().padLeft(2, '0')}",
@@ -141,40 +163,26 @@ class Admission {
         "class": admissionClass,
         "division": division,
         "course": course,
-        "addmission_date": addmissionDate,
+        "caste": caste,
+        "religion": religion,
+        "addmission_date": addmissionDate?.toIso8601String(),
         "roll_no": rollNo,
         "addmission_type": addmissionType,
-        "accdemic_session": accdemicSession,
+        "academic_session": academicSession,
         "department": department,
         "status": status,
         "contact_info": contactInfo,
         "permanent_address": permanentAddress,
         "temp_address": tempAddress,
         "family_info": familyInfo,
-        "admission_executive": admissionExecutive == null ? [] : List<dynamic>.from(admissionExecutive!.map((x) => x.toJson())),
+        "admission_executive": admissionExecutive,
         "client_id": clientId,
+        "id_card_image": idCardImage,
+        "category": category,
         "created_by": createdBy,
+        "updated_by": updatedBy,
         "created_at": createdAt?.toIso8601String(),
         "updated_at": updatedAt?.toIso8601String(),
-    };
-}
-
-class AdmissionExecutive {
-    String? name;
-    String? phoneNo;
-
-    AdmissionExecutive({
-        this.name,
-        this.phoneNo,
-    });
-
-    factory AdmissionExecutive.fromJson(Map<String, dynamic> json) => AdmissionExecutive(
-        name: json["name"],
-        phoneNo: json["phone_no"],
-    );
-
-    Map<String, dynamic> toJson() => {
-        "name": name,
-        "phone_no": phoneNo,
+        "hostel_addmission_id": hostelAddmissionId,
     };
 }

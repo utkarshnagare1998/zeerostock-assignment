@@ -92,8 +92,7 @@ static const String feeDetailsId = 'fees_details_id';
   void onInit() {
     super.onInit();
     _initApis();
-  }
-
+  } 
   Future<void> _initApis() async {
     await fetchAcademicSessions(); 
     fetchFeesDetails();
@@ -170,7 +169,7 @@ static const String feeDetailsId = 'fees_details_id';
       String? clientId =
           GetStorage().read(LocalStorageKeyStrings.clientId.toString());
       String? admissionId =
-          GetStorage().read(LocalStorageKeyStrings.admissionId.toString());
+          GetStorage().read(LocalStorageKeyStrings.hostelAddmissionId.toString());
 
       // Validate required values
       if (clientId == null ||
@@ -183,7 +182,7 @@ static const String feeDetailsId = 'fees_details_id';
       Map<String, dynamic> data = {
         "client_id": clientId,
         "addmission_id": admissionId,
-        "academic_session": academicSessionIdValue ?? "",
+        // "academic_session": academicSessionIdValue ?? "",
       };
 
       _feesDetailsModelResponse = await feesRepo.getFeesDetails(data: data);

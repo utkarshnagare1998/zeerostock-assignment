@@ -101,10 +101,9 @@ class _FeesDetailsScreenState extends State<FeesDetailsScreen>
                           children: [
                             InkWell(
                               onTap: () {
-                                LocalStorageKeyStrings.appNavKey.currentContext
-                                    ?.push(
-                                  AppRoutes.feesPaymentScreen,
-                                );
+                                LocalStorageKeyStrings.appNavKey.currentContext?.push(
+                                  '${AppRoutes.feesPaymentScreen}?type=addmission',
+                                );  
                               },
                               child: const Row(
                                 children: [
