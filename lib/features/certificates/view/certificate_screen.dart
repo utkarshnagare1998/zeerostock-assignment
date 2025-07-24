@@ -203,6 +203,40 @@ class CertificateScreen extends StatelessWidget with BackNavigationHandler {
                                                 ),
                                               ],
                                             ),
+                                            
+                                            // Show payment status if available
+                                            if (certificate.certificatePayment != null &&
+                                                certificate.certificatePayment?.paymentStatus != null)
+                                              Padding(
+                                                padding: const EdgeInsets.only(top: 4.0),
+                                                child: Row(
+                                                  children: [
+                                                    Text(
+                                                      'Payment Status: ',
+                                                      style: AppTextStyle
+                                                          .smallNormalText
+                                                          .copyWith(
+                                                        color: AppColors.white
+                                                            .withOpacity(0.7),
+                                                      ),
+                                                    ),
+                                                    Expanded(
+                                                      child: Text(
+                                                        certificate.certificatePayment?.paymentStatus?.toUpperCase() ?? 'N/A',
+                                                        style: AppTextStyle
+                                                            .smallNormalText
+                                                            .copyWith(
+                                                          color: getPaymentStatusColor(
+                                                              certificate.certificatePayment?.paymentStatus ?? ''),
+                                                          fontWeight: FontWeight.bold,
+                                                        ),
+                                                        overflow: TextOverflow.ellipsis,
+                                                      ),
+                                                    ),
+                                                  ],
+                                                ),
+                                              ),
+                                            
                                             // Show approved by info if available
                                             if (certificate.actionTakenBy != null &&
                                                 certificate.actionTakenBy !=
@@ -245,70 +279,69 @@ class CertificateScreen extends StatelessWidget with BackNavigationHandler {
                                               ),
 
                                             12.height,
-                                            // Download button with permission check
-                                            if (certificate.status ==
-                                                    "approved" &&
-                                                bottomNavController
-                                                    .hasPermissionAction('C',
-                                                        'Download Certificate'))
-                                              Row(
-                                                mainAxisAlignment:
-                                                    MainAxisAlignment
-                                                        .spaceBetween,
-                                                children: [
+                                            
+                                            // Download buttons row
+                                            Row(
+                                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                              children: [
+                                                // Certificate download button
+                                                if (certificate.status == "approved" &&
+                                                    bottomNavController.hasPermissionAction('C', 'Download Certificate'))
                                                   TextButton.icon(
                                                     onPressed: () => {
-                                                      controller
-                                                          .downloadCertificate(
-                                                              certificate.id ??
-                                                                  '')
+                                                      controller.downloadCertificate(certificate.id ?? '')
                                                     },
                                                     icon: const Icon(
                                                         Icons.download,
-                                                        color: AppColors
-                                                            .parentBgColor,
+                                                        color: AppColors.parentBgColor,
                                                         size: 18),
                                                     label: Text(
-                                                      'Download',
-                                                      style: AppTextStyle
-                                                          .smallNormalText
-                                                          .copyWith(
-                                                        fontSize: 16,
-                                                        color: AppColors
-                                                            .parentBgColor,
+                                                      'Download Certificate',
+                                                      style: AppTextStyle.smallNormalText.copyWith(
+                                                        fontSize: 14,
+                                                        color: AppColors.parentBgColor,
                                                       ),
                                                     ),
-                                                  ),
-                                                ],
-                                              )
-                                            else if (certificate.status ==
-                                                "approved")
-                                              // Show disabled download button if no permission
-                                              Row(
-                                                mainAxisAlignment:
-                                                    MainAxisAlignment
-                                                        .spaceBetween,
-                                                children: [
+                                                  )
+                                                else if (certificate.status == "approved")
+                                                  // Show disabled certificate download button if no permission
                                                   TextButton.icon(
                                                     onPressed: null,
                                                     icon: const Icon(
                                                         Icons.download,
-                                                        color: AppColors
-                                                            .textGreyColor,
+                                                        color: AppColors.textGreyColor,
                                                         size: 18),
                                                     label: Text(
-                                                      'Download',
-                                                      style: AppTextStyle
-                                                          .smallNormalText
-                                                          .copyWith(
-                                                        fontSize: 16,
-                                                        color: AppColors
-                                                            .textGreyColor,
+                                                      'Download Certificate',
+                                                      style: AppTextStyle.smallNormalText.copyWith(
+                                                        fontSize: 14,
+                                                        color: AppColors.textGreyColor,
                                                       ),
                                                     ),
                                                   ),
-                                                ],
-                                              ),
+                                                
+                                                // Payment receipt download button
+                                                if (certificate.certificatePayment != null &&
+                                                    certificate.certificatePayment?.paymentStatus?.toLowerCase() == 'paid')
+                                                  TextButton.icon(
+                                                    onPressed: () => {
+                                                      controller.downloadPaymentReceipt(
+                                                          certificate.certificatePayment?.id ?? '')
+                                                    },
+                                                   icon: const Icon(
+                                                        Icons.download,
+                                                        color: AppColors.parentBgColor,
+                                                        size: 18),
+                                                    label: Text(
+                                                      'Receipt',
+                                                      style: AppTextStyle.smallNormalText.copyWith(
+                                                        fontSize: 14,
+                                                        color: AppColors.parentBgColor,
+                                                      ),
+                                                    ),
+                                                  )
+                                              ],
+                                            ),
                                           ],
                                         ),
                                       ),
@@ -394,6 +427,22 @@ class CertificateScreen extends StatelessWidget with BackNavigationHandler {
         return Colors.red;
       case 'pending':
         return Colors.orange;
+      default:
+        return AppColors.white;
+    }
+  }
+  
+  // Helper method to get payment status color
+  Color getPaymentStatusColor(String paymentStatus) {
+    switch (paymentStatus.toLowerCase()) {
+      case 'paid':
+        return Colors.green;
+      case 'pending':
+        return Colors.orange;
+      case 'failed':
+        return Colors.red;
+      case 'refunded':
+        return Colors.blue;
       default:
         return AppColors.white;
     }
