@@ -160,7 +160,7 @@ class CertificateScreen extends StatelessWidget with BackNavigationHandler {
                                                 Expanded(
                                                   child: Text(
                                                     DateTimeConversion
-                                                        .formatDate(certificate
+                                                        .formatDateTime(certificate
                                                             .requestedOn),
                                                     style: AppTextStyle
                                                         .smallNormalText

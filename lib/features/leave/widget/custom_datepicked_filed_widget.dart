@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:intl/intl.dart';
 import 'package:office_book_app/utils/constants/app_colors.dart';
+import 'package:office_book_app/utils/date_conversion.dart';
 import 'package:office_book_app/utils/themes/app_text_style.dart';
 
 import '../controller/leave_controller.dart';
@@ -39,7 +40,7 @@ class DatePickerField extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Text(
-                    date != null ? DateFormat('dd/MM/yyyy').format(date) : hint,
+                    date != null ? DateTimeConversion.formatDateTime(date) : hint,
                     style: date == null
                         ? AppTextStyle.hintStyle.copyWith(
                             color: AppColors.textGreyColor,

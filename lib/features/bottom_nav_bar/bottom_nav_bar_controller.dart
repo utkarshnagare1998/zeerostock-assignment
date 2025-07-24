@@ -38,6 +38,8 @@ class BottomNavBarController extends GetxController {
   // Track navigation history for sequential back navigation
   List<int> _navigationHistory = [0]; // Start with dashboard (index 0)
 
+ 
+
   // Navigation configuration with permission codes from API
   final List<NavigationItem> _navigationConfig = [
     NavigationItem(

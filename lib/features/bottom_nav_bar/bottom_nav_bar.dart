@@ -3,6 +3,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get/get.dart';
 
 import '../../utils/constants/app_colors.dart';
+import '../configuration/controller/configuration_controller.dart';
 import 'bottom_nav_bar_controller.dart';
 
 class BottomNavBar extends StatelessWidget {
@@ -19,6 +20,7 @@ class BottomNavBar extends StatelessWidget {
     if (!Get.isRegistered<BottomNavBarController>()) {
       Get.put<BottomNavBarController>(BottomNavBarController(),
           permanent: true);
+    ConfigurationController().refreshData();
     }
     final controller = Get.find<BottomNavBarController>();
     controller.fetchAppVersion(context);
