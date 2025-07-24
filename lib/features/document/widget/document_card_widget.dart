@@ -115,7 +115,7 @@ class DocumentCardWidget extends StatelessWidget {
                 _buildDetailRow('Max File Size', '${documentType?.maxFileSizeMb ?? 5} MB'),
                 8.height,
                 _buildDetailRow('Allowed Formats', _getAllowedFormatsText()),
-                8.height,
+                8.height, 
                 Row(
                   children: [
                     _buildRequiredBadge(requirement.isMandatory ?? false),
@@ -168,6 +168,7 @@ class DocumentCardWidget extends StatelessWidget {
               ),
             ),
           ],
+        
 
           16.height,
 

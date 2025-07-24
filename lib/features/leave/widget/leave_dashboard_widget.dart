@@ -13,6 +13,7 @@ import '../../../utils/widgets/buttons/primary_elevated_button.dart';
 import '../../../utils/widgets/data_not_found/data_not_found_button_widget.dart';
 import '../controller/leave_controller.dart';
 import '../../../features/bottom_nav_bar/bottom_nav_bar_controller.dart'; // Add this import
+import '../../../utils/date_conversion.dart';
 import 'custom_leave_balance_card_widget.dart';
 import 'custom_leave_history_card_widget.dart';
  
@@ -142,10 +143,10 @@ class LeaveDashboardWidget extends StatelessWidget {
                   final leave = controller.paginatedLeaveRequests[index];
  
                   final formattedDateFrom = leave.dateFrom != null
-                      ? "${leave.dateFrom!.year}-${leave.dateFrom!.month.toString().padLeft(2, '0')}-${leave.dateFrom!.day.toString().padLeft(2, '0')}"
+                      ? DateTimeConversion.formatDateTime(leave.dateFrom)
                       : "";
                   final formattedDateTo = leave.dateTo != null
-                      ? "${leave.dateTo!.year}-${leave.dateTo!.month.toString().padLeft(2, '0')}-${leave.dateTo!.day.toString().padLeft(2, '0')}"
+                      ? DateTimeConversion.formatDateTime(leave.dateTo)
                       : "";
  
                   return CustomLeaveHistoryCardWidget(

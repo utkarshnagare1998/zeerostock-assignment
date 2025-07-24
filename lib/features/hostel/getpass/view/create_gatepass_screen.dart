@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:go_router/go_router.dart';
+import 'package:office_book_app/utils/date_conversion.dart';
 import 'package:office_book_app/utils/extension/sized_box_extension.dart';
 
 import '../../../../utils/constants/app_colors.dart';
@@ -125,6 +126,7 @@ class _CreateGatepassScreenState extends State<CreateGatepassScreen> {
                                     );
                                     if (pickedDate != null) {
                                       controller.setStartDate(pickedDate);
+                                      controller.startDateController.text = DateTimeConversion.formatDateTime(pickedDate);
                                     }
                                   },
                                   child: AbsorbPointer(
@@ -177,6 +179,7 @@ class _CreateGatepassScreenState extends State<CreateGatepassScreen> {
                                     );
                                     if (pickedDate != null) {
                                       controller.setReturnDate(pickedDate);
+                                      controller.returnDateController.text = DateTimeConversion.formatDateTime(pickedDate);
                                     }
                                   },
                                   child: AbsorbPointer(

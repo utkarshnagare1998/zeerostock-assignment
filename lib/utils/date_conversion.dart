@@ -7,15 +7,32 @@ class DateTimeConversion {
 
   factory DateTimeConversion() => _instance;
 
-  static const String _defaultDateFormat = 'yyyy-MM-dd';
-  static const String _dateFormat = 'yyyy-MM-dd';
+  static String _dateFormat = 'yyyy-MM-dd';
 
-  /// Formats [dateStr] to 'yyyy-MM-dd'. Returns 'Invalid Date' if parse fails.
+  /// Setter to update date format dynamically
+  // static set dateFormat(String value) {
+  //   if (value.isNotEmpty) {
+  //     _dateFormat = value;
+  //   }
+  // }
+
+  static set dateFormat(String value) {
+  if (value.isNotEmpty) {
+    print('📅 DateTimeConversion.dateFormat set to: $value'); // Optional
+    _dateFormat = value;
+  }
+}
+
+
+  /// Getter for current date format
+  static String get dateFormat => _dateFormat;
+
+  /// Formats [dateStr] to the current date format. Returns '--' if parse fails.
   static String formatDateString(String? dateStr) {
     if (dateStr == null || dateStr.isEmpty) return '--';
     try {
       final date = DateTime.parse(dateStr);
-      return DateFormat(_defaultDateFormat).format(date);
+      return DateFormat(_dateFormat).format(date);
     } catch (_) {
       return '--';
     }
@@ -31,21 +48,23 @@ class DateTimeConversion {
     }
   }
 
-  static String formatDateTime(DateTime? date) {
-    if (date == null) return '--';
-    try {
-      return DateFormat(_defaultDateFormat).format(date);
-    } catch (_) {
-      return '--';
-    }
+   static String formatDateTime(DateTime? date) {
+  if (date == null) return '--';
+  try {
+    return DateFormat(_dateFormat).format(date);
+  } catch (_) {
+    return '--';
   }
+}
+
+ 
 
   static String formatDateStringProfile(String? dateStr) {
     if (dateStr == null || dateStr.isEmpty) return '--';
     try {
       final date = DateTime.parse(dateStr)
           .toLocal(); // optional: convert to local timezone
-      return DateFormat(_defaultDateFormat).format(date);
+      return DateFormat(_dateFormat).format(date);
     } catch (_) {
       return '--';
     }
@@ -116,14 +135,15 @@ class DateTimeConversion {
     return id.length > 8 ? '${id.substring(0, 8)}...' : id;
   }
 
-  static String formatDateTimeString(String? dateStr) {
-    if (dateStr == null || dateStr.isEmpty) return "--";
-    try {
-      final dateTime =
-          DateTime.parse(dateStr).toLocal(); // Convert to local time
-      return DateFormat('dd/MM/yyyy hh:mm a').format(dateTime);
-    } catch (_) {
-      return "--";
-    }
+static String formatDateTimeString(String? dateStr) {
+  if (dateStr == null || dateStr.isEmpty) return "--";
+  try {
+    final dateTime = DateTime.parse(dateStr).toLocal();
+    final datePart = DateFormat(_dateFormat).format(dateTime);
+    final timePart = DateFormat('hh:mm a').format(dateTime);
+    return "$datePart $timePart";
+  } catch (_) {
+    return "--";
   }
+}
 }

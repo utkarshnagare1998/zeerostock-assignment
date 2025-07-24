@@ -5,6 +5,7 @@ import 'package:office_book_app/utils/extension/sized_box_extension.dart';
 
 import '../../../utils/constants/app_colors.dart';
 import '../../../utils/themes/app_text_style.dart';
+import '../../../utils/date_conversion.dart';
 
 class AssignmentCard extends StatelessWidget {
   final String? title;
@@ -60,7 +61,7 @@ class AssignmentCard extends StatelessWidget {
     this.cardMargin = const EdgeInsets.symmetric(vertical: 4),
     this.cardPadding = const EdgeInsets.all(16),
     this.borderRadius = 12,
-    this.dateFormat = 'dd/MM/yyyy',
+    this.dateFormat,
     this.showAttachments = true,
     this.showCreatedDate = true,
     this.showDueDate = true,
@@ -255,7 +256,7 @@ class AssignmentCard extends StatelessWidget {
     if (dueDate == null) return 'No due date';
     try {
       final date = DateTime.parse(dueDate!);
-      return DateFormat(dateFormat).format(date);
+      return DateFormat(DateTimeConversion.dateFormat).format(date);
     } catch (e) {
       return dueDate!;
     }
@@ -264,12 +265,12 @@ class AssignmentCard extends StatelessWidget {
     if (createdDate != null) {
       try {
         final date = DateTime.parse(createdDate!);
-        return DateFormat(dateFormat).format(date);
+        return DateFormat(DateTimeConversion.dateFormat).format(date);
       } catch (e) {
         return createdDate!;
       }
     }
-    return DateFormat(dateFormat).format(DateTime.now());
+    return DateFormat(DateTimeConversion.dateFormat).format(DateTime.now());
   }
 
   bool _isOverdue() {

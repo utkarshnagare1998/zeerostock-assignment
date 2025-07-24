@@ -534,7 +534,7 @@ class GatepassCardWidget extends StatelessWidget {
   String _formatDate(String? dateString) {
     if (dateString == null) return 'Not available';
     try {
-      return DateTimeConversion.formatDateStringProfile(dateString);
+      return DateTimeConversion.formatDateString(dateString);
     } catch (e) {
       return dateString.substring(0, 10);
     }
