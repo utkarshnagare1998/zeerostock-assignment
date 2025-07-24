@@ -39,6 +39,7 @@ class _HostelFeeDetailScreenState extends State<HostelFeeDetailScreen>
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    controller.refreshData();
   }
 
   @override
@@ -103,10 +104,9 @@ class _HostelFeeDetailScreenState extends State<HostelFeeDetailScreen>
                           children: [
                             InkWell(
                               onTap: () {
-                                LocalStorageKeyStrings.appNavKey.currentContext
-                                    ?.push(
-                                  AppRoutes.feesPaymentScreen,
-                                );
+                              LocalStorageKeyStrings.appNavKey.currentContext?.push(
+                                '${AppRoutes.feesPaymentScreen}?type=hostel',
+                              );
                               },
                               child: const Row(
                                 children: [
@@ -556,7 +556,7 @@ class _HostelFeeDetailScreenState extends State<HostelFeeDetailScreen>
                             borderRadius: BorderRadius.circular(8),
                           ),
                           child: Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
+                            mainAxisAlignment: MainAxisAlignment.end,
                             children: [
                               const Icon(
                                 Icons.list_alt,

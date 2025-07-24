@@ -204,8 +204,8 @@ class GroupScreen extends StatelessWidget {
                                       isNetworkImage: true,
                                       onTap: () async {
                                         final String? clientId = group.id;
-                                            await controller.getCheckDeviceData(
-                                                clientId: clientId);
+                                            // await controller.getCheckDeviceData(
+                                            //     clientId: clientId);
 
                                         final userId = GetStorage()
                                             .read(LocalStorageKeyStrings

@@ -157,7 +157,7 @@ class DateTimeConversion {
   static final DateTimeConversion _instance = DateTimeConversion._internal();
   factory DateTimeConversion() => _instance;
 
-  static String _dateFormat = 'yyyy-MM-dd';
+  static String _dateFormat = 'yyyy-MM-dd'; // Default format
 
   /// ✅ Setter to update date format dynamically from API
   static set dateFormat(String value) {
@@ -169,12 +169,18 @@ class DateTimeConversion {
 
   static String get dateFormat => _dateFormat;
 
+  /// Reset to default format
+  static void resetToDefault() {
+    _dateFormat = 'yyyy-MM-dd';
+  }
+
   static String formatDateString(String? dateStr) {
     if (dateStr == null || dateStr.isEmpty) return '--';
     try {
       final date = DateTime.parse(dateStr);
       return DateFormat(_dateFormat).format(date);
-    } catch (_) {
+    } catch (e) {
+      print('Error formatting date string: $e');
       return '--';
     }
   }
@@ -183,7 +189,8 @@ class DateTimeConversion {
     if (date == null) return '--';
     try {
       return DateFormat(_dateFormat).format(date);
-    } catch (_) {
+    } catch (e) {
+      print('Error formatting DateTime: $e');
       return '--';
     }
   }
@@ -193,7 +200,8 @@ class DateTimeConversion {
     try {
       final date = DateTime.parse(dateStr).toLocal();
       return DateFormat(_dateFormat).format(date);
-    } catch (_) {
+    } catch (e) {
+      print('Error formatting profile date: $e');
       return '--';
     }
   }
@@ -203,14 +211,20 @@ class DateTimeConversion {
     try {
       final dateTime = DateTime.parse(isoTime).toLocal();
       return DateFormat('h:mm a').format(dateTime);
-    } catch (_) {
+    } catch (e) {
+      print('Error formatting ISO time: $e');
       return "--";
     }
   }
 
   static String formatDate(DateTime? date) {
     if (date == null) return "--";
-    return DateFormat(_dateFormat).format(date);
+    try {
+      return DateFormat(_dateFormat).format(date);
+    } catch (e) {
+      print('Error formatting date: $e');
+      return "--";
+    }
   }
 
   static String formatTime(DateTime? time) {
@@ -219,14 +233,24 @@ class DateTimeConversion {
   }
 
   static String formatHeaderDate(DateTime date) {
-    final day = DateFormat('d').format(date);
-    final month = DateFormat('MMMM').format(date);
-    final year = date.year.toString();
-    return '$year $month $day';
+    try {
+      final day = DateFormat('d').format(date);
+      final month = DateFormat('MMMM').format(date);
+      final year = date.year.toString();
+      return '$year $month $day';
+    } catch (e) {
+      print('Error formatting header date: $e');
+      return '--';
+    }
   }
 
   static String libraryformatDate(DateTime date) {
-    return DateFormat(_dateFormat + ' HH:mm').format(date);
+    try {
+      return DateFormat('$_dateFormat HH:mm').format(date);
+    } catch (e) {
+      print('Error formatting library date: $e');
+      return '--';
+    }
   }
 
   static String formatDateTimeString(String? dateStr) {
@@ -236,13 +260,14 @@ class DateTimeConversion {
       final datePart = DateFormat(_dateFormat).format(dateTime);
       final timePart = DateFormat('hh:mm a').format(dateTime);
       return "$datePart $timePart";
-    } catch (_) {
+    } catch (e) {
+      print('Error formatting date time string: $e');
       return "--";
     }
   }
 
   static String mapShiftStatus(String shift) {
-    switch (shift) {
+    switch (shift.toLowerCase()) {
       case "available":
         return "Available";
       case "less-preferred":
@@ -257,6 +282,4 @@ class DateTimeConversion {
   static String librarytruncateId(String id) {
     return id.length > 8 ? '${id.substring(0, 8)}...' : id;
   }
-
-  
 }

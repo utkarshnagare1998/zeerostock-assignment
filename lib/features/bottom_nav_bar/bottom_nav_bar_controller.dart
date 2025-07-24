@@ -38,6 +38,8 @@ class BottomNavBarController extends GetxController {
   // Track navigation history for sequential back navigation
   List<int> _navigationHistory = [0]; // Start with dashboard (index 0)
 
+ 
+
   // Navigation configuration with permission codes from API
   final List<NavigationItem> _navigationConfig = [
     NavigationItem(
@@ -88,12 +90,12 @@ class BottomNavBarController extends GetxController {
       route: AppRoutes.documentScreen,
       permissionCode: 'D',
     ),
-    // NavigationItem(
-    //   moduleName: 'hostel_fees_template',
-    //   iconIndex: 10,
-    //   route: AppRoutes.hostelFess,
-    //   permissionCode: 'HFT',
-    // ),
+    NavigationItem(
+      moduleName: 'hostel_fees_template',
+      iconIndex: 10,
+      route: AppRoutes.hostelFess,
+      permissionCode: 'HFT',
+    ),
     NavigationItem(
       moduleName: 'assignment',
       iconIndex: 11,

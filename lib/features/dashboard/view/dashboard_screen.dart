@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:intl/intl.dart';
+import 'package:office_book_app/features/configuration/controller/configuration_controller.dart';
 import '../../../utils/constants/app_colors.dart';
 import '../../../utils/constants/app_images.dart';
 import '../../../utils/date_conversion.dart';
@@ -40,6 +41,8 @@ class DashboardScreen extends StatelessWidget with BackNavigationHandler {
         calendarController.update([calendarController.calendarWidgetKey]);
         Get.find<DashboardController>()
             .update([DashboardController.punchInKey]);
+
+            ConfigurationController().refreshData();  
       });
     });
 

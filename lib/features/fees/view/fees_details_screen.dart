@@ -93,19 +93,13 @@ class _FeesDetailsScreenState extends State<FeesDetailsScreen>
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text(
-                              "Total Fees",
-                              style: AppTextStyle.mediumHeader.copyWith(
-                                fontSize: 16,
-                                fontWeight: FontWeight.bold,
-                                color: AppColors.white,
-                              ),
-                            ),
-                            Padding(
-                              padding: const EdgeInsets.symmetric(
-                                  horizontal: 16, vertical: 8),
+                            InkWell(
+                              onTap: () {
+                                LocalStorageKeyStrings.appNavKey.currentContext?.push(
+                                  '${AppRoutes.feesPaymentScreen}?type=addmission',
+                                );  
+                              },
                               child: Row(
-                                mainAxisAlignment: MainAxisAlignment.end,
                                 children: [
                                   InkWell(
                                     onTap: () {
@@ -115,24 +109,7 @@ class _FeesDetailsScreenState extends State<FeesDetailsScreen>
                                         AppRoutes.feesPaymentScreen,
                                       );
                                     },
-                                    child: const Row(
-                                      children: [
-                                        Icon(
-                                          Icons.history,
-                                          color: AppColors.parentBgColor,
-                                          size: 16,
-                                        ),
-                                        SizedBox(width: 4),
-                                        Text(
-                                          "Payment History",
-                                          style: TextStyle(
-                                            fontSize: 12,
-                                            fontWeight: FontWeight.w500,
-                                            color: AppColors.parentBgColor,
-                                          ),
-                                        ),
-                                      ],
-                                    ),
+                                    
                                   ),
                                 ],
                               ),
