@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:go_router/go_router.dart';
+import 'package:office_book_app/features/profile/controller/profile_controller.dart';
 import 'package:office_book_app/utils/extension/sized_box_extension.dart';
 import 'package:office_book_app/utils/pagination/pagination_widget.dart';
 import '../../../utils/constants/app_colors.dart';
@@ -16,16 +17,17 @@ import '../../../features/bottom_nav_bar/bottom_nav_bar_controller.dart'; // Add
 import '../../../utils/date_conversion.dart';
 import 'custom_leave_balance_card_widget.dart';
 import 'custom_leave_history_card_widget.dart';
- 
+
 class LeaveDashboardWidget extends StatelessWidget {
   const LeaveDashboardWidget({super.key});
- 
+
   @override
   Widget build(BuildContext context) {
     // Get the controller for permission checking
     final BottomNavBarController bottomNavController =
         Get.find<BottomNavBarController>();
- 
+    final ProfileController profileController = Get.put(ProfileController());
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -76,7 +78,7 @@ class LeaveDashboardWidget extends StatelessWidget {
                 itemCount: leaveStatistics.length,
                 itemBuilder: (context, index) {
                   final group = leaveStatistics[index];
- 
+
                   if (group.leaveType == null || group.remaining == null) {
                     return const SizedBox();
                   }
@@ -106,8 +108,10 @@ class LeaveDashboardWidget extends StatelessWidget {
             if (bottomNavController.hasPermissionAction('LM', 'Apply Leave'))
               PrimaryElevatedButton(
                 label: ButtonStrings.applyLeaveText,
-                onPressed: () =>
-                    GoRouter.of(context).push(AppRoutes.leaveApplyScreen),
+                onPressed: () async{
+                  await profileController.getAllProfileUserData();
+                  GoRouter.of(context).push(AppRoutes.leaveApplyScreen);
+                },
                 buttonColor: AppColors.parentBgColor,
                 showIcon: true,
                 iconPath: AppImages.coreArrowRight,
@@ -141,14 +145,14 @@ class LeaveDashboardWidget extends StatelessWidget {
                 },
                 itemBuilder: (context, index) {
                   final leave = controller.paginatedLeaveRequests[index];
- 
+
                   final formattedDateFrom = leave.dateFrom != null
                       ? DateTimeConversion.formatDateTime(leave.dateFrom)
                       : "";
                   final formattedDateTo = leave.dateTo != null
                       ? DateTimeConversion.formatDateTime(leave.dateTo)
                       : "";
- 
+
                   return CustomLeaveHistoryCardWidget(
                     title: leave.leaveType ?? '',
                     days: leave.noOfDays?.toString() ?? '',
@@ -179,4 +183,3 @@ class LeaveDashboardWidget extends StatelessWidget {
     );
   }
 }
- 

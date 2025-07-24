@@ -81,67 +81,82 @@ class _FeesDetailsScreenState extends State<FeesDetailsScreen>
                   webHeight: 0.2,
                   imagePath: AppImages.dashboardScreenBgImage,
                 ),
-                Expanded(
-                  child: Padding(
-                    padding: const EdgeInsets.only(left: 20, right: 20),
-                    child: RefreshIndicator.adaptive(
-                      color: AppColors.parentBgColor,
-                      onRefresh: () async {
-                         controller.refreshData(); // must be awaited!
-                      },
-                      child: SingleChildScrollView(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            InkWell(
-                              onTap: () {
-                                LocalStorageKeyStrings.appNavKey.currentContext?.push(
-                                  '${AppRoutes.feesPaymentScreen}?type=addmission',
-                                );  
-                              },
-                              child: Row(
-                                children: [
-                                  InkWell(
-                                    onTap: () {
-                                      LocalStorageKeyStrings
-                                          .appNavKey.currentContext
-                                          ?.push(
-                                        AppRoutes.feesPaymentScreen,
-                                      );
-                                    },
-                                    
+                Padding(
+                  padding: const EdgeInsets.only(left: 20, right: 20),
+                  child: RefreshIndicator.adaptive(
+                    color: AppColors.parentBgColor,
+                    onRefresh: () async {
+                       controller.refreshData();
+                    },
+                    child: SingleChildScrollView(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          InkWell(
+                            onTap: () {
+                              LocalStorageKeyStrings.appNavKey.currentContext?.push(
+                                '${AppRoutes.feesPaymentScreen}?type=addmission',
+                              );  
+                            },
+                            child: Row(
+                              children: [
+                                InkWell(
+                                  onTap: () {
+                                    LocalStorageKeyStrings
+                                        .appNavKey.currentContext
+                                        ?.push(
+                                      AppRoutes.feesPaymentScreen,
+                                    );
+                                  },
+                                  child: const Row(
+                                    children: [
+                                      Icon(
+                                        Icons.history,
+                                        color: AppColors.parentBgColor,
+                                        size: 16,
+                                      ),
+                                      SizedBox(width: 4),
+                                      Text(
+                                        "Payment History",
+                                        style: TextStyle(
+                                          fontSize: 12,
+                                          fontWeight: FontWeight.w500,
+                                          color: AppColors.parentBgColor,
+                                        ),
+                                      ),
+                                    ],
                                   ),
-                                ],
-                              ),
+                                ),
+                              ],
                             ),
-                            GetBuilder<FeesDetailsController>(
-                                id: FeesDetailsController.feeDetailsId,
-                                builder: (controller) {
-                                  return _buildSummaryCard(controller);
-                                }),
-                            10.height,
-                            GetBuilder<FeesDetailsController>(
+                          ),
+                          GetBuilder<FeesDetailsController>(
                               id: FeesDetailsController.feeDetailsId,
                               builder: (controller) {
-                                return Row(
-                                  mainAxisAlignment:
-                                      MainAxisAlignment.spaceBetween,
-                                  children: [
-                                    Text(
-                                      AppStrings.allFeesText,
-                                      style: AppTextStyle.largeHeader.copyWith(
-                                        fontSize: 16,
-                                        color: AppColors.white,
-                                        fontWeight: FontWeight.w600,
-                                      ),
+                                return _buildSummaryCard(controller);
+                              }),
+                          10.height,
+                          GetBuilder<FeesDetailsController>(
+                            id: FeesDetailsController.feeDetailsId,
+                            builder: (controller) {
+                              return Row(
+                                mainAxisAlignment:
+                                    MainAxisAlignment.spaceBetween,
+                                children: [
+                                  Text(
+                                    AppStrings.allFeesText,
+                                    style: AppTextStyle.largeHeader.copyWith(
+                                      fontSize: 16,
+                                      color: AppColors.white,
+                                      fontWeight: FontWeight.w600,
                                     ),
-                                  ],
-                                );
-                              },
-                            ),
-                            10.height,
-                          ],
-                        ),
+                                  ),
+                                ],
+                              );
+                            },
+                          ),
+                          10.height,
+                        ],
                       ),
                     ),
                   ),
@@ -186,7 +201,7 @@ class _FeesDetailsScreenState extends State<FeesDetailsScreen>
                                   );
                                 },
                               ),
-                              const SizedBox(height: 30),
+                              30.height,
                             ],
                           );
                         },
