@@ -76,6 +76,8 @@ class RegulationRequestScreen extends StatelessWidget {
 
                     return Expanded(
                       child: RefreshIndicator(
+                        color: AppColors.parentBgColor,
+                        backgroundColor: AppColors.cardBackgroundColor,
                         onRefresh: () async {
                           await controller.getAllRegulizationRequest();
                         },

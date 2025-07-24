@@ -45,7 +45,9 @@ class _FeesDetailsScreenState extends State<FeesDetailsScreen>
     WidgetsBinding.instance.removeObserver(this);
     super.dispose();
   }
-
+        Future<void> _onRefresh() async {
+          controller.refreshData();
+        }
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed) {
@@ -83,82 +85,77 @@ class _FeesDetailsScreenState extends State<FeesDetailsScreen>
                 ),
                 Padding(
                   padding: const EdgeInsets.only(left: 20, right: 20),
-                  child: RefreshIndicator.adaptive(
-                    color: AppColors.parentBgColor,
-                    onRefresh: () async {
-                       controller.refreshData();
-                    },
-                    child: SingleChildScrollView(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          InkWell(
-                            onTap: () {
-                              LocalStorageKeyStrings.appNavKey.currentContext?.push(
-                                '${AppRoutes.feesPaymentScreen}?type=addmission',
-                              );  
-                            },
-                            child: Row(
-                              children: [
-                                InkWell(
-                                  onTap: () {
-                                    LocalStorageKeyStrings
-                                        .appNavKey.currentContext
-                                        ?.push(
-                                      AppRoutes.feesPaymentScreen,
-                                    );
-                                  },
-                                  child: const Row(
-                                    children: [
-                                      Icon(
-                                        Icons.history,
-                                        color: AppColors.parentBgColor,
-                                        size: 16,
-                                      ),
-                                      SizedBox(width: 4),
-                                      Text(
-                                        "Payment History",
-                                        style: TextStyle(
-                                          fontSize: 12,
-                                          fontWeight: FontWeight.w500,
-                                          color: AppColors.parentBgColor,
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                          GetBuilder<FeesDetailsController>(
-                              id: FeesDetailsController.feeDetailsId,
-                              builder: (controller) {
-                                return _buildSummaryCard(controller);
-                              }),
-                          10.height,
-                          GetBuilder<FeesDetailsController>(
-                            id: FeesDetailsController.feeDetailsId,
-                            builder: (controller) {
-                              return Row(
-                                mainAxisAlignment:
-                                    MainAxisAlignment.spaceBetween,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        "Total Fees",
+                        style: AppTextStyle.mediumHeader.copyWith(
+                          fontSize: 16,
+                          fontWeight: FontWeight.bold,
+                          color: AppColors.white,
+                        ),
+                      ),
+                      Padding(
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 16, vertical: 8),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.end,
+                          children: [
+                            InkWell(
+                              onTap: () {
+                                LocalStorageKeyStrings.appNavKey.currentContext?.push(
+                                '${AppRoutes.feesPaymentScreen}?type=acdemic',
+                              );
+                              },
+                              child: const Row(
                                 children: [
+                                  Icon(
+                                    Icons.history,
+                                    color: AppColors.parentBgColor,
+                                    size: 16,
+                                  ),
+                                  SizedBox(width: 4),
                                   Text(
-                                    AppStrings.allFeesText,
-                                    style: AppTextStyle.largeHeader.copyWith(
-                                      fontSize: 16,
-                                      color: AppColors.white,
-                                      fontWeight: FontWeight.w600,
+                                    "Payment History",
+                                    style: TextStyle(
+                                      fontSize: 12,
+                                      fontWeight: FontWeight.w500,
+                                      color: AppColors.parentBgColor,
                                     ),
                                   ),
                                 ],
-                              );
-                            },
-                          ),
-                          10.height,
-                        ],
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
-                    ),
+                      GetBuilder<FeesDetailsController>(
+                          id: FeesDetailsController.feeDetailsId,
+                          builder: (controller) {
+                            return _buildSummaryCard(controller);
+                          }),
+                      10.height,
+                      GetBuilder<FeesDetailsController>(
+                        id: FeesDetailsController.feeDetailsId,
+                        builder: (controller) {
+                          return Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Text(
+                                AppStrings.allFeesText,
+                                style: AppTextStyle.largeHeader.copyWith(
+                                  fontSize: 16,
+                                  color: AppColors.white,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                            ],
+                          );
+                        },
+                      ),
+                      10.height,
+                    ],
                   ),
                 ),
                 Expanded(
@@ -167,45 +164,58 @@ class _FeesDetailsScreenState extends State<FeesDetailsScreen>
                     child: SingleChildScrollView(
                       physics: const BouncingScrollPhysics(),
                       child: GetBuilder<FeesDetailsController>(
-                        id: FeesDetailsController.feeDetailsId,
-                        builder: (controller) {
-                          if (controller.isLoading) {
-                            return const Center(
-                              child: CircularProgressIndicator(
+                          id: FeesDetailsController.feeDetailsId,
+                          builder: (controller) {
+                            if (controller.isLoading) {
+                              return const Center(
+                                  child: CircularProgressIndicator(
                                 color: AppColors.parentBgColor,
+                              ));
+                            }
+
+                            if (controller.feesTemplates.isEmpty) {
+                              return  Center(
+                                  child: RefreshIndicator.adaptive(  
+                            onRefresh: _onRefresh,
+                            color: AppColors.parentBgColor,
+                            backgroundColor: AppColors.cardBackgroundColor,
+                                    child: const SingleChildScrollView(
+                                      physics: AlwaysScrollableScrollPhysics(),
+                                      child: DataNotFoundButtonWidget(
+                                                                      title: "No fees information available",
+                                                                      buttonActive: false,
+                                                                    ),
+                                    ),
+                                  ));
+                            }
+
+                            return RefreshIndicator.adaptive(
+                            onRefresh: _onRefresh,
+                            color: AppColors.parentBgColor,
+                            backgroundColor: AppColors.cardBackgroundColor,
+                              child: SingleChildScrollView(
+                                physics: const AlwaysScrollableScrollPhysics(),
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    ListView.builder(
+                                      shrinkWrap: true,
+                                      scrollDirection: Axis.vertical,
+                                      physics: const NeverScrollableScrollPhysics(),
+                                      padding:
+                                          const EdgeInsets.symmetric(vertical: 8),
+                                      itemCount: controller.feesTemplates.length,
+                                      itemBuilder: (context, index) {
+                                        return _buildExpandableFeeTemplateCard(
+                                            context, controller, index);
+                                      },
+                                    ),
+                                    30.height,
+                                  ],
+                                ),
                               ),
                             );
-                          }
-                    
-                          if (controller.feesTemplates.isEmpty) {
-                            return const Center(
-                              child: DataNotFoundButtonWidget(
-                                title: "No fees information available",
-                                buttonActive: false,
-                              ),
-                            );
-                          }
-                    
-                          return Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              ListView.builder(
-                                shrinkWrap: true,
-                                physics: const NeverScrollableScrollPhysics(),
-                                itemCount: controller.feesTemplates.length,
-                                itemBuilder: (context, index) {
-                                  return _buildExpandableFeeTemplateCard(
-                                    context,
-                                    controller,
-                                    index,
-                                  );
-                                },
-                              ),
-                              30.height,
-                            ],
-                          );
-                        },
-                      ),
+                          }),
                     ),
                   ),
                 ),
@@ -611,8 +621,7 @@ class _FeesDetailsScreenState extends State<FeesDetailsScreen>
                       physics: const NeverScrollableScrollPhysics(),
                       itemCount: template.installments.length,
                       itemBuilder: (context, installmentIndex) {
-                        final installment =
-                            template.installments[installmentIndex];
+                        final installment = template.installments[installmentIndex];
                         Color statusColor;
                         String statusLabel;
                         final status = installment.status?.toLowerCase() ?? "";
@@ -631,8 +640,7 @@ class _FeesDetailsScreenState extends State<FeesDetailsScreen>
                             statusLabel = "Overdue";
                             break;
                           case "partially_paid":
-                            statusColor = AppColors
-                                .orangeColor; // Or any color you want for partial
+                            statusColor = AppColors.orangeColor;
                             statusLabel = "Partially Paid";
                             break;
                           default:
@@ -643,12 +651,10 @@ class _FeesDetailsScreenState extends State<FeesDetailsScreen>
                         return Container(
                           margin: const EdgeInsets.only(bottom: 1),
                           decoration: BoxDecoration(
-                            color:
-                                AppColors.bottomBarBackColor.withOpacity(0.5),
+                            color: AppColors.bottomBarBackColor.withOpacity(0.5),
                             border: Border(
                               bottom: BorderSide(
-                                color: installmentIndex <
-                                        template.installments.length - 1
+                                color: installmentIndex <template.installments.length - 1
                                     ? Colors.white12
                                     : Colors.transparent,
                                 width: 1,
@@ -656,27 +662,23 @@ class _FeesDetailsScreenState extends State<FeesDetailsScreen>
                             ),
                           ),
                           child: Padding(
-                            padding: const EdgeInsets.symmetric(
-                                vertical: 12, horizontal: 16),
+                            padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 16),
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Row(
-                                  mainAxisAlignment:
-                                      MainAxisAlignment.spaceBetween,
+                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                   children: [
                                     Text(
                                       "Installment ${installment.installmentNumber}",
-                                      style: AppTextStyle.mediumNormalText
-                                          .copyWith(
+                                      style: AppTextStyle.mediumNormalText.copyWith(
                                         fontSize: 14,
                                         fontWeight: FontWeight.w500,
                                         color: AppColors.white,
                                       ),
                                     ),
                                     Container(
-                                      padding: const EdgeInsets.symmetric(
-                                          horizontal: 8, vertical: 4),
+                                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                                       decoration: BoxDecoration(
                                         color: statusColor.withOpacity(0.1),
                                         borderRadius: BorderRadius.circular(12),
@@ -697,23 +699,19 @@ class _FeesDetailsScreenState extends State<FeesDetailsScreen>
                                   children: [
                                     Expanded(
                                       child: Column(
-                                        crossAxisAlignment:
-                                            CrossAxisAlignment.start,
+                                        crossAxisAlignment: CrossAxisAlignment.start,
                                         children: [
                                           Text(
                                             "Total Amount",
-                                            style: AppTextStyle.largeNormalText
-                                                .copyWith(
+                                            style: AppTextStyle.largeNormalText.copyWith(
                                               fontSize: 14,
-                                              color: AppColors.white
-                                                  .withOpacity(0.7),
+                                              color: AppColors.white.withOpacity(0.7),
                                             ),
                                           ),
                                           4.height,
                                           Text(
                                             "₹${installment.totalAmount}",
-                                            style: AppTextStyle.mediumNormalText
-                                                .copyWith(
+                                            style: AppTextStyle.mediumNormalText.copyWith(
                                               fontSize: 15,
                                               fontWeight: FontWeight.w600,
                                               color: AppColors.white,
@@ -724,28 +722,22 @@ class _FeesDetailsScreenState extends State<FeesDetailsScreen>
                                     ),
                                     Expanded(
                                       child: Column(
-                                        crossAxisAlignment:
-                                            CrossAxisAlignment.start,
+                                        crossAxisAlignment: CrossAxisAlignment.start,
                                         children: [
                                           Text(
                                             "Remaining",
-                                            style: AppTextStyle.largeNormalText
-                                                .copyWith(
+                                            style: AppTextStyle.largeNormalText.copyWith(
                                               fontSize: 14,
-                                              color: AppColors.white
-                                                  .withOpacity(0.7),
+                                              color: AppColors.white.withOpacity(0.7),
                                             ),
                                           ),
                                           4.height,
                                           Text(
                                             "₹${installment.amount}",
-                                            style: AppTextStyle.mediumNormalText
-                                                .copyWith(
+                                            style: AppTextStyle.mediumNormalText.copyWith(
                                               fontSize: 15,
                                               fontWeight: FontWeight.w600,
-                                              color: (status == "paid" ||
-                                                      status ==
-                                                          "partially_paid")
+                                              color: (status == "paid" || status == "partially_paid")
                                                   ? AppColors.parentBgColor
                                                   : AppColors.orangeColor,
                                             ),
@@ -755,16 +747,13 @@ class _FeesDetailsScreenState extends State<FeesDetailsScreen>
                                     ),
                                     Expanded(
                                       child: Column(
-                                        crossAxisAlignment:
-                                            CrossAxisAlignment.start,
+                                        crossAxisAlignment: CrossAxisAlignment.start,
                                         children: [
                                           Text(
                                             "Due Date",
-                                            style: AppTextStyle.largeNormalText
-                                                .copyWith(
+                                            style: AppTextStyle.largeNormalText.copyWith(
                                               fontSize: 14,
-                                              color: AppColors.white
-                                                  .withOpacity(0.7),
+                                              color: AppColors.white.withOpacity(0.7),
                                             ),
                                           ),
                                           4.height,
@@ -783,25 +772,21 @@ class _FeesDetailsScreenState extends State<FeesDetailsScreen>
                                     ),
                                   ],
                                 ),
-                                if (status == "paid" &&
-                                    installment.paymentDate.isNotEmpty)
+                                if (status == "paid" && installment.paymentDate.isNotEmpty)
                                   Padding(
                                     padding: const EdgeInsets.only(top: 12),
                                     child: Row(
                                       children: [
                                         Text(
                                           "Payment Date: ",
-                                          style: AppTextStyle.largeNormalText
-                                              .copyWith(
+                                          style: AppTextStyle.largeNormalText.copyWith(
                                             fontSize: 14,
-                                            color: AppColors.white
-                                                .withOpacity(0.7),
+                                            color: AppColors.white.withOpacity(0.7),
                                           ),
                                         ),
                                         Text(
                                           installment.paymentDate,
-                                          style: AppTextStyle.largeNormalText
-                                              .copyWith(
+                                          style: AppTextStyle.largeNormalText.copyWith(
                                             fontSize: 14,
                                             fontWeight: FontWeight.w500,
                                             color: AppColors.white,
@@ -816,12 +801,10 @@ class _FeesDetailsScreenState extends State<FeesDetailsScreen>
                                     padding: const EdgeInsets.only(top: 16),
                                     child: InkWell(
                                       onTap: () {
-                                        _handlePayNowClick(
-                                            installment, template);
+                                        _handlePayNowClick(installment, template);
                                       },
                                       child: Container(
-                                        padding: const EdgeInsets.symmetric(
-                                            vertical: 12),
+                                        padding: const EdgeInsets.symmetric(vertical: 12),
                                         width: double.infinity,
                                         alignment: Alignment.center,
                                         decoration: const BoxDecoration(
@@ -831,13 +814,11 @@ class _FeesDetailsScreenState extends State<FeesDetailsScreen>
                                               AppColors.parentBgColor
                                             ],
                                           ),
-                                          borderRadius: BorderRadius.all(
-                                              Radius.circular(10)),
+                                          borderRadius: BorderRadius.all(Radius.circular(10)),
                                         ),
                                         child: Text(
                                           "Pay Now",
-                                          style: AppTextStyle.largeNormalText
-                                              .copyWith(
+                                          style: AppTextStyle.largeNormalText.copyWith(
                                             fontSize: 14,
                                             fontWeight: FontWeight.w600,
                                             color: AppColors.white,

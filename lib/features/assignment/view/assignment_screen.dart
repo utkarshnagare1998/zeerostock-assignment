@@ -111,6 +111,7 @@ class AssignmentScreen extends StatelessWidget with BackNavigationHandler {
               : Expanded(
                   child: RefreshIndicator.adaptive(
                     color: AppColors.parentBgColor,
+                    backgroundColor: AppColors.cardBackgroundColor,
                     onRefresh: () => controller.getAllAssignments(page: 1),
                     child: PaginationWidget(
                       totalRecords: controller.totalAssignments,

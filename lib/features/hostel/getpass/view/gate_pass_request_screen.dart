@@ -48,6 +48,7 @@ class GatePassRequestScreen extends StatelessWidget {
                 child: Padding(
                   padding: const EdgeInsets.only(top: 20, left: 20, right: 20),
                   child: RefreshIndicator.adaptive(
+                    backgroundColor: AppColors.cardBackgroundColor,
                     color: AppColors.parentBgColor,
                     onRefresh: () async {
                       await gatepassRequestController.refreshGatepassRequests();

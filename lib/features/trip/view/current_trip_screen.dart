@@ -482,6 +482,7 @@ class _CurrentTripScreenState extends State<CurrentTripScreen>
   Widget _buildRefreshableContent() {
     return RefreshIndicator.adaptive(
       color: AppColors.parentBgColor,
+      backgroundColor: AppColors.cardBackgroundColor,
       onRefresh: () => currentTripController.refreshAllData(),
       child: ListView(
         padding: EdgeInsets.zero,
