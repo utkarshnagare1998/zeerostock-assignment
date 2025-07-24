@@ -120,10 +120,12 @@ class AppRouter {
       GoRoute(
         path: AppRoutes.feesPaymentScreen,
         pageBuilder: (context, state) {
-          Get.lazyPut<FeesPaymentHistoryController>(
-            () => FeesPaymentHistoryController(),
+          final type = state.uri.queryParameters['type'] ?? '';
+
+          Get.lazyPut<FeesPaymentHistoryController>(() => FeesPaymentHistoryController());
+          return hcCustomTransitionPage(
+           FeesPaymentHistoryScreen(templeteType: type),
           );
-          return hcCustomTransitionPage(const FeesPaymentHistoryScreen());
         },
       ),
       GoRoute(

@@ -35,7 +35,7 @@ class FeesPaymentHistoryController extends GetxController {
   // }
 
   // Fetch payment history from API
-  void fetchPaymentHistory() async {
+  void fetchPaymentHistory(String type) async {
     try {
       isLoading = true;
       update([paymentHistoryId]);
@@ -45,7 +45,7 @@ class FeesPaymentHistoryController extends GetxController {
       String? userId =
           GetStorage().read(LocalStorageKeyStrings.loggedInUserId.toString());
           
-      Map<String, dynamic> data = {"type": "addmission"};
+      Map<String, dynamic> data = {"type": type};
 
       _paymentHistoryResponse =
           await feesRepo.getFeesPaymentHistory( data: data,clientId: clientId.toString());
@@ -78,14 +78,14 @@ class FeesPaymentHistoryController extends GetxController {
   void applyFilters(String status, String paymentMode) {
     selectedStatusFilter.value = status;
     selectedPaymentModeFilter.value = paymentMode;
-    fetchPaymentHistory();
+    // fetchPaymentHistory();
   }
 
   // Clear filters
   void clearFilters() {
     selectedStatusFilter.value = "All";
     selectedPaymentModeFilter.value = "All";
-    fetchPaymentHistory();
+    // fetchPaymentHistory(); 
   }
 
   // Helper method to format currency

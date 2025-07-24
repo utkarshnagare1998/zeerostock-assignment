@@ -335,7 +335,7 @@ Future<AdmissionDetailsResponseModel?> getAdmissionUserData({String? clientId, S
         
         // Store the admission ID for later use
         final admissionId = response['admission']['id'].toString();
-        final hostelAddmissionId =response['admission']['hostel_admission_id'].toString();
+        final hostelAddmissionId =response['admission']['hostel_addmission_id'].toString();
         GetStorage().write(LocalStorageKeyStrings.admissionId, admissionId);
         GetStorage().write(LocalStorageKeyStrings.hostelAddmissionId, hostelAddmissionId);
         

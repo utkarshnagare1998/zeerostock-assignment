@@ -17,7 +17,8 @@ import '../model/fees_payment_history_model.dart';
 import 'package:go_router/go_router.dart';
 
 class FeesPaymentHistoryScreen extends StatelessWidget {
-  const FeesPaymentHistoryScreen({super.key});
+  String templeteType;
+   FeesPaymentHistoryScreen({super.key,required this.templeteType});
 
   @override
   Widget build(BuildContext context) {
@@ -25,7 +26,7 @@ class FeesPaymentHistoryScreen extends StatelessWidget {
     final controller = Get.put(FeesPaymentHistoryController());
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      controller.fetchPaymentHistory();
+      controller.fetchPaymentHistory(templeteType);
     });
     return Scaffold(
       key: scaffoldKey,
@@ -121,7 +122,7 @@ class FeesPaymentHistoryScreen extends StatelessWidget {
         if (controller.payments.isEmpty ) {
           return RefreshIndicator.adaptive(
             onRefresh: () async {
-              controller.fetchPaymentHistory();
+              controller.fetchPaymentHistory(templeteType);
             },
             color: AppColors.parentBgColor,
             backgroundColor: AppColors.cardBackgroundColor,
@@ -139,7 +140,7 @@ class FeesPaymentHistoryScreen extends StatelessWidget {
 
         return RefreshIndicator.adaptive(
           onRefresh: () async {
-             controller.fetchPaymentHistory();
+             controller.fetchPaymentHistory(templeteType);
           },
           color: AppColors.parentBgColor,
           backgroundColor: AppColors.cardBackgroundColor,
@@ -302,8 +303,7 @@ class FeesPaymentHistoryScreen extends StatelessWidget {
                       onTap: controller.isPaymentDownloading(payment.id.toString())
                           ? null
                           : () => controller.downloadReceipt(
-                                admissionId: GetStorage()
-                                    .read(LocalStorageKeyStrings.admissionId),
+                            admissionId: GetStorage().read(LocalStorageKeyStrings.admissionId),
                                 clientId: payment.clientId.toString(),
                                 paymentId: payment.id.toString(),
                               ),
