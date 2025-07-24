@@ -67,8 +67,19 @@ class CustomAttendanceLogWidget extends StatelessWidget {
                   'holiday',
                   'working'
                 ];
+
+                final now = DateTime.now();
+                final today = DateTime(now.year, now.month, now.day);
+
+                final selected = calendarController.selectedDate;
+                final selectedDate =
+                    DateTime(selected.year, selected.month, selected.day);
+
+                final isToday = selectedDate == today;
+
                 final showRegularize = attendance != null &&
-                    validStatuses.contains(attendance.status?.toLowerCase());
+                    validStatuses.contains(attendance.status?.toLowerCase()) &&
+                    !isToday;
 
                 return showRegularize
                     ? InkWell(
