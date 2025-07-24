@@ -469,7 +469,6 @@
 //   }
 // }
 
-
 import 'dart:io';
 
 import 'package:flutter/material.dart';
@@ -643,11 +642,9 @@ class CustomDrawer extends StatelessWidget {
               title: "Switch Group",
               icon: Icons.group,
               onTap: () {
-
-                 if (GetStorage().read(LocalStorageKeyStrings.tripsId) == null) {
-                                LocalStorageKeyStrings.appNavKey.currentContext
-                    ?.go(AppRoutes.group);
-
+                if (GetStorage().read(LocalStorageKeyStrings.tripsId) == null) {
+                  LocalStorageKeyStrings.appNavKey.currentContext
+                      ?.go(AppRoutes.group);
                 } else {
                   showDialog(
                     context: context,
@@ -807,8 +804,7 @@ class CustomDrawer extends StatelessWidget {
   Widget _buildEnhancedHeader(BuildContext context) {
     return SafeArea(
       child: Container(
-        padding: EdgeInsets.only(
-          top: MediaQuery.of(context).padding.top,
+        padding: const EdgeInsets.only(
           left: 20,
           right: 20,
           bottom: 20,
@@ -849,7 +845,8 @@ class CustomDrawer extends StatelessWidget {
                     borderRadius: BorderRadius.circular(20),
                   ),
                   child: IconButton(
-                    icon: const Icon(Icons.close, color: Colors.white, size: 20),
+                    icon:
+                        const Icon(Icons.close, color: Colors.white, size: 20),
                     onPressed: () {
                       context.pop();
                     },
@@ -857,9 +854,9 @@ class CustomDrawer extends StatelessWidget {
                 ),
               ],
             ),
-      
+
             20.height,
-      
+
             // User Profile Section
             Row(
               children: [
@@ -1481,7 +1478,6 @@ class EnhancedDrawerItem extends StatelessWidget {
                   Icons.chevron_right,
                   color: Colors.white.withOpacity(0.3),
                   size: 20,
-                  
                 ),
               ],
             ),
