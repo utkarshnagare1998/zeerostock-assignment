@@ -171,13 +171,13 @@ Future<ProfileUserModel?> getProfileUserData({String? clientId}) async {
         }
 
         // Store employee ID
-        // if (currentMapping.containsKey('employee_id') && 
-        //     currentMapping['employee_id'] != null && 
-        //     currentMapping['employee_id'].toString().isNotEmpty) {
-        //   String employeeId = currentMapping['employee_id'].toString();
-        //   GetStorage().write(LocalStorageKeyStrings.employeeId, employeeId);
-        //   LoggerService.log("Stored employee ID: $employeeId");
-        // }
+        if (currentMapping.containsKey('is_remote') &&
+            currentMapping['is_remote'] != null &&
+            currentMapping['is_remote'].toString().isNotEmpty) {
+          final isRemote = currentMapping['is_remote'].toString().toLowerCase() == 'true';
+          GetStorage().write(LocalStorageKeyStrings.isRemoteLocation, isRemote);
+          LoggerService.log("Stored isRemote: $isRemote");
+        }
         
         // Store shift information - handle null values properly
         if (currentMapping.containsKey('shift_id') && 
