@@ -161,45 +161,52 @@ class _HostelFeeDetailScreenState extends State<HostelFeeDetailScreen>
                 Expanded(
                   child: Padding(
                     padding: const EdgeInsets.only(left: 20, right: 20),
-                    child: SingleChildScrollView(
-                      physics: const BouncingScrollPhysics(),
-                      child: GetBuilder<HostelFeeController>(
-                          id: HostelFeeController.feeDetailsId,
-                          builder: (controller) {
-                            if (controller.isLoading) {
-                              return const Center(
-                                  child: CircularProgressIndicator(
-                                color: AppColors.parentBgColor,
-                              ));
-                            }
-
-                            if (controller.feesTemplates.isEmpty) {
-                              return const Center(
-                                  child: DataNotFoundButtonWidget(
-                                title: "No fees information available",
-                                buttonActive: false,
-                              ));
-                            }
-
-                            return Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                ListView.builder(
-                                  shrinkWrap: true,
-                                  scrollDirection: Axis.vertical,
-                                  physics: const NeverScrollableScrollPhysics(),
-                                  padding:
-                                      const EdgeInsets.symmetric(vertical: 8),
-                                  itemCount: controller.feesTemplates.length,
-                                  itemBuilder: (context, index) {
-                                    return _buildExpandableFeeTemplateCard(
-                                        context, controller, index);
-                                  },
-                                ),
-                                30.height,
-                              ],
-                            );
-                          }),
+                    child: RefreshIndicator.adaptive(
+                      color: AppColors.parentBgColor,
+                      backgroundColor: AppColors.cardBackgroundColor,
+                      onRefresh: () async{
+                        controller.refreshData();
+                      },
+                      child: SingleChildScrollView(
+                        physics: const AlwaysScrollableScrollPhysics(),
+                        child: GetBuilder<HostelFeeController>(
+                            id: HostelFeeController.feeDetailsId,
+                            builder: (controller) {
+                              if (controller.isLoading) {
+                                return const Center(
+                                    child: CircularProgressIndicator(
+                                  color: AppColors.parentBgColor,
+                                ));
+                              }
+                      
+                              if (controller.feesTemplates.isEmpty) {
+                                return const Center(
+                                    child: DataNotFoundButtonWidget(
+                                  title: "No fees information available",
+                                  buttonActive: false,
+                                ));
+                              }
+                      
+                              return Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  ListView.builder(
+                                    shrinkWrap: true,
+                                    scrollDirection: Axis.vertical,
+                                    physics: const NeverScrollableScrollPhysics(),
+                                    padding:
+                                        const EdgeInsets.symmetric(vertical: 8),
+                                    itemCount: controller.feesTemplates.length,
+                                    itemBuilder: (context, index) {
+                                      return _buildExpandableFeeTemplateCard(
+                                          context, controller, index);
+                                    },
+                                  ),
+                                  30.height,
+                                ],
+                              );
+                            }),
+                      ),
                     ),
                   ),
                 ),
