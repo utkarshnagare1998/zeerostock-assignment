@@ -4,7 +4,8 @@ import 'package:get_storage/get_storage.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../features/bottom_nav_bar/bottom_nav_bar_controller.dart';
-import '../constants/local_storage_key_strings.dart';
+import '../../features/login/model/login_response.dart';
+  import '../constants/local_storage_key_strings.dart';
 import 'api_logger.dart';
 import 'end_point.dart';
 import 'package:get/get.dart' as get_x;
@@ -58,23 +59,23 @@ class AppInterceptor extends Interceptor {
       String? newAccessToken;
 
       // Fetch login response from storage
-      // Map<String, dynamic> loginResp = GetStorage().read(LocalStorageKeyStrings.loginResp)??{};
-      // if (loginResp.isEmpty) {
-      //   logout();
-      //   return;
-      // }
+      Map<String, dynamic> loginResp = GetStorage().read(LocalStorageKeyStrings.loginResp)??{};
+      if (loginResp.isEmpty) {
+        logout();
+        return;
+      }
 
-      // final loginResponse = LoginResponse.fromJson(loginResp);
-      // final loginTime = DateTime.parse(loginResponse.response?.loginTime ?? '${DateTime.now()}');
-      // final refreshExpiresIn = loginResponse.response?.refreshExpiresIn ?? 0;
+    final loginResponse = LoginResponse.fromJson(loginResp);
+    //   final loginTime = DateTime.parse(loginResponse.expiresIn.toString() ?? '${DateTime.now()}');
+    //   final refreshExpiresIn = loginResponse.response?.refreshExpiresIn ?? 0;
 
-      // Check if refresh token is expired
-      // if (DateTime.now().difference(loginTime).inMinutes > refreshExpiresIn) {
-      //   logout();
-      //   return;
-      // }
+    //   // Check if refresh token is expired
+    //   if (DateTime.now().difference(loginTime).inMinutes > refreshExpiresIn) {
+    //     logout();
+    //     return;
+    //   }
 
-      // newAccessToken = await onRequireRefreshAccessToken(response, loginResponse.response?.refreshToken ?? '');
+      newAccessToken = await onRequireRefreshAccessToken(response, loginResponse.refreshToken ?? '');
 
       try {
         // Prepare refreshed request
@@ -109,22 +110,36 @@ class AppInterceptor extends Interceptor {
     handler.next(err);
   }
 
-  Future<String?> onRequireRefreshAccessToken(Response? response, String refreshToken) async {
-    try {
-      String? accessToken;
-      const refreshTokenUrl = EndPoint.refreshTokenUrl;
-      Uri uri = Uri.https(_baseUrl, refreshTokenUrl);
-      final resp = await Dio().postUri(uri, data: {'refreshToken': refreshToken});
-      // final LoginResponse loginResponse = LoginResponse.fromJson(resp.data);
-      // AuthStorageHelper.saveTokenPreferences(loginResponse);
-      //accessToken = loginResponse.response?.accessToken;
-      return accessToken;
-    } catch (e) {
-      log('$e');
+Future<String?> onRequireRefreshAccessToken(Response? response, String refreshToken) async {
+  try {
+    const refreshTokenUrl = EndPoint.refreshTokenUrl;
+
+    // Remove old refresh token from storage
+    GetStorage().remove(LocalStorageKeyStrings.refreshToken);
+
+    // Call the API to get a new token
+    Uri uri = Uri.https(_baseUrl, refreshTokenUrl);
+    final resp = await Dio().postUri(uri, data: {
+      'refresh_token': refreshToken,
+    });
+
+    // Store new refresh token
+    final newRefreshToken = resp.data['refresh_token'];
+    GetStorage().write(LocalStorageKeyStrings.refreshToken, newRefreshToken);
+
+    // (Optional) If the access token is also returned in response, parse and return it
+    final accessToken = resp.data['assess_token'];
+    if (accessToken != null) {
+      GetStorage().write(LocalStorageKeyStrings.accessToken, "$accessToken");
     }
-    return '';
+
+    return accessToken;
+  } catch (e, stack) {
+    log('Error while refreshing token: $e\n$stack');
+    return null;
   }
-}
+}}
+
 
 logout() async {
   log("logout unauthorize");
