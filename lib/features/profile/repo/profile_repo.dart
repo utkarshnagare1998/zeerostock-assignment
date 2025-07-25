@@ -316,9 +316,6 @@ Future<AdmissionDetailsResponseModel?> getAdmissionUserData({String? clientId, S
     LoggerService.log("Fetching admission data with params: $data");
     LoggerService.log("Endpoint URL: ${EndPoint.admissionDetailsUrl}");
     
-    // Verify endpoint is correct - double check this URL in your EndPoint class
-    // Make sure it's 'getadmissionbyuserid' not 'getaddmissionbyuserid'
-    
     try {
       final response = await _service.getRequest(
         EndPoint.admissionDetailsUrl,
@@ -330,35 +327,33 @@ Future<AdmissionDetailsResponseModel?> getAdmissionUserData({String? clientId, S
       // Check if the response contains the admission data before storing
       if (response != null && 
           response['success'] == true && 
-          response['admission'] != null && 
-          response['admission']['id'] != null) {
+          response['admission'] != null) {
         
-        // Store the admission ID for later use
-        final admissionId = response['admission']['id'].toString();
-        final hostelAddmissionId =response['admission']['hostel_addmission_id'].toString();
-        GetStorage().write(LocalStorageKeyStrings.admissionId, admissionId);
-        GetStorage().write(LocalStorageKeyStrings.hostelAddmissionId, hostelAddmissionId);
-        
-        LoggerService.log("Successfully stored admission ID: $admissionId");
-        
+        final admissionData = response['admission'];        
+        if (admissionData['admission_id'] != null) {
+          final admissionId = admissionData['admission_id'].toString();
+          GetStorage().write(LocalStorageKeyStrings.admissionId, admissionId);
+          LoggerService.log("Successfully stored admission ID: $admissionId");
+        }
+        if (admissionData['hostel_addmission_id'] != null) {
+          final hostelAdmissionId = admissionData['hostel_addmission_id'].toString();
+          GetStorage().write(LocalStorageKeyStrings.hostelAddmissionId, hostelAdmissionId);
+          LoggerService.log("Successfully stored hostel admission ID: $hostelAdmissionId");
+        }
         return AdmissionDetailsResponseModel.fromJson(response);
       } else {
         LoggerService.log("Failed to get valid admission data from response: $response");
         return null;
       }
     } on DioException catch (dioError) {
-      // Handle Dio-specific errors with more detail
       LoggerService.log("DioException in API call: ${dioError.message}");
       LoggerService.log("Status code: ${dioError.response?.statusCode}");
       LoggerService.log("Response data: ${dioError.response?.data}");
       
       // Error handling suggestions:
       if (dioError.response?.statusCode == 404) {
-        LoggerService.log("SOLUTION: Verify that the endpoint URL is correct. Check for typos in 'getaddmissionbyuserid'");
+        LoggerService.log("SOLUTION: Verify that the endpoint URL is correct. Check for typos in endpoint name");
       }
-      
-      // Fallback option - temporarily hardcode the admission ID if needed
-      // GetStorage().write(LocalStorageKeyStrings.admissionId, "4b1d58d0-027c-4acb-ba2d-a0d76f49012e");
       
       return null;
     }
@@ -366,8 +361,7 @@ Future<AdmissionDetailsResponseModel?> getAdmissionUserData({String? clientId, S
     LoggerService.log("Error in getAdmissionUserData: $e");
     return null;
   }
-}  
-
+}
 Future<void> updateProfileUserData(
       Map<String, dynamic> data, String uuid, String clientId) async {
     try {

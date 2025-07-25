@@ -408,7 +408,7 @@ class _FeesDetailsScreenState extends State<FeesDetailsScreen>
                 style: AppTextStyle.largeNormalText.copyWith(
                   fontSize: 16,
                   fontWeight: FontWeight.bold,
-                  color: AppColors.parentBgColor,
+                  color: AppColors.redColorDark,
                 ),
               ),
             ],
