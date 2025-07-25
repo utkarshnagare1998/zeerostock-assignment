@@ -541,16 +541,16 @@ class CustomDrawer extends StatelessWidget {
                         _buildSectionHeader("Main Menu"),
 
                         // Scanner
-                        if (_hasModule(logic, 'My HRMS'))
-                          EnhancedDrawerItem(
-                            permissionCode: 'AT',
-                            requiredActions: const ['Face Detection'],
-                            title: "Scanner",
-                            icon: Icons.qr_code_scanner,
-                            onTap: () {
-                              _navigateAndPop(context, AppRoutes.scannerScreen);
-                            },
-                          ),
+                        // if (_hasModule(logic, 'My HRMS'))
+                        //   EnhancedDrawerItem(
+                        //     permissionCode: 'AT',
+                        //     requiredActions: const ['Face Detection'],
+                        //     title: "Scanner",
+                        //     icon: Icons.qr_code_scanner,
+                        //     onTap: () {
+                        //       _navigateAndPop(context, AppRoutes.scannerScreen);
+                        //     },
+                        //   ),
 
                         // Profile - Always show
                         _buildDrawerItem(
