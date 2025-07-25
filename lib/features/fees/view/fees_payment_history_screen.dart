@@ -2,6 +2,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
+import 'package:office_book_app/utils/date_conversion.dart';
 import 'package:office_book_app/utils/extension/sized_box_extension.dart';
 import '../../../utils/constants/app_colors.dart';
 import '../../../utils/constants/app_images.dart';
@@ -196,7 +197,7 @@ class FeesPaymentHistoryScreen extends StatelessWidget {
               children: [
                 Expanded(
                   child: Text(
-                    controller.formatDate(payment.date ?? payment.createdAt),
+                    DateTimeConversion.formatDateTime(payment.date ?? payment.createdAt),
                     style: AppTextStyle.mediumNormalText.copyWith(
                       fontWeight: FontWeight.w600,
                       color: AppColors.white,

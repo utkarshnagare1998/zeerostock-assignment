@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:get/get.dart';
+import 'package:office_book_app/utils/date_conversion.dart';
 import 'package:office_book_app/utils/extension/sized_box_extension.dart';
 
 import '../../../utils/constants/app_colors.dart';
@@ -120,7 +121,7 @@ class CustomAttendanceLogWidget extends StatelessWidget {
         ),
         10.height,
         Text(
-          date,
+         DateTimeConversion.formatDateDynamic(date),
           style: AppTextStyle.mediumNormalText.copyWith(
               color: AppColors.white,
               fontSize: 18,

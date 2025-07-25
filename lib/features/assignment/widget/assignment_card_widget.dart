@@ -168,7 +168,7 @@ class AssignmentCard extends StatelessWidget {
                           ),
                           4.height,
                           Text(
-                            _formatCreatedDate(),
+                            DateTimeConversion.formatDateString(createdDate),
                             style: AppTextStyle.mediumNormalText.copyWith(
                               color: titleColor ?? AppColors.white,
                               fontSize: 14,
@@ -192,7 +192,7 @@ class AssignmentCard extends StatelessWidget {
                           ),
                           4.height,
                           Text(
-                            _formatDueDate(),
+                            DateTimeConversion.formatDateTime(dueDate),
                             style: AppTextStyle.mediumNormalText.copyWith(
                               color: _isOverdue() ? Colors.red : (titleColor ?? AppColors.white),
                               fontSize: 14,
