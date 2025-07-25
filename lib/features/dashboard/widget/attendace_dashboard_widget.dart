@@ -3,7 +3,8 @@ import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:office_book_app/utils/constants/local_storage_key_strings.dart';
 import 'package:office_book_app/utils/extension/sized_box_extension.dart';
-
+import 'package:office_book_app/utils/navigation/app_routes.dart';
+import 'package:go_router/go_router.dart';
 import '../../../utils/constants/app_colors.dart';
 import '../../../utils/constants/app_strings.dart';
 import '../../../utils/constants/button_strings.dart';
@@ -14,7 +15,7 @@ import '../controller/dashboard_controller.dart';
 import '../controller/calendar_controller.dart';
 import '../../../features/bottom_nav_bar/bottom_nav_bar_controller.dart';
 import 'custom_time_tracker_widget.dart';
-import 'dark_theme_week_calendar_widget.dart'; // Add this import
+import 'dark_theme_week_calendar_widget.dart'; 
 
 class AttendaceDashboardWidget extends StatelessWidget {
   const AttendaceDashboardWidget({super.key});
@@ -51,7 +52,7 @@ class AttendaceDashboardWidget extends StatelessWidget {
         if(GetStorage().read(LocalStorageKeyStrings.tripsId) != null)
           InkWell(
             onTap: (){
-              bottomNavController.updateBottomNavIndex(6);
+            bottomNavController.navigateToTabByRoute(AppRoutes.tripMainScreen);
             },
             child: Container(
               margin: const EdgeInsets.only(bottom: 15),
@@ -59,10 +60,10 @@ class AttendaceDashboardWidget extends StatelessWidget {
               decoration: BoxDecoration(
                 gradient: const LinearGradient(
                   colors: [
-                    AppColors.parentBgColor, 
-                    AppColors.parentBgColor,  
+                    Color(0xFFFF9800),
+                    Color(0xFFF44336),
                   ],
-                  begin: Alignment.centerLeft,  
+                  begin: Alignment.centerLeft,
                   end: Alignment.centerRight,
                 ),
                 borderRadius: BorderRadius.circular(12),
