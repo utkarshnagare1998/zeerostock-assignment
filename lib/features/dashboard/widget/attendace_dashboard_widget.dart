@@ -62,7 +62,7 @@ class AttendaceDashboardWidget extends StatelessWidget {
                     AppColors.parentBgColor, 
                     AppColors.parentBgColor,  
                   ],
-                  begin: Alignment.centerLeft,
+                  begin: Alignment.centerLeft,  
                   end: Alignment.centerRight,
                 ),
                 borderRadius: BorderRadius.circular(12),

@@ -73,10 +73,10 @@ class BottomNavBarController extends GetxController {
       permissionCode: 'BK',
     ),
     NavigationItem(
-      moduleName: 'Hostel',
+      moduleName: 'gatepass_requests',
       iconIndex: 7,
       route: AppRoutes.gatePassScreen,
-      permissionCode: 'HM',
+      permissionCode: 'GR',
     ),
     NavigationItem(
       moduleName: 'transport_management',
@@ -97,10 +97,10 @@ class BottomNavBarController extends GetxController {
       permissionCode: 'HFT',
     ),
     NavigationItem(
-      moduleName: 'assignment',
+      moduleName: 'my_assignment',
       iconIndex: 11,
       route: AppRoutes.assigmentScreen,
-      permissionCode: 'ASTS',
+      permissionCode: 'MA',
     ),
 
     //    NavigationItem(
