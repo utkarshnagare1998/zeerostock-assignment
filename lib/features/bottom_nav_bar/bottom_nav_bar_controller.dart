@@ -39,7 +39,15 @@ class BottomNavBarController extends GetxController {
   List<int> _navigationHistory = [0]; // Start with dashboard (index 0)
 
  
-
+    void navigateToTabByRoute(String targetRoute) {
+      final controller = Get.find<BottomNavBarController>();
+      final targetIndex = controller._navigationRoutes.indexOf(targetRoute);
+      if (targetIndex != -1) {
+        controller.updateBottomNavIndex(targetIndex);
+      } else {
+        LocalStorageKeyStrings.appNavKey.currentContext?.push(targetRoute);
+      }
+    }
   // Navigation configuration with permission codes from API
   final List<NavigationItem> _navigationConfig = [
     NavigationItem(

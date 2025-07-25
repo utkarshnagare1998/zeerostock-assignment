@@ -225,8 +225,8 @@ class LoginController extends GetxController {
       LoggerService.log("Line90: $e");
     });
 
-     if (resp) {
-        ToastServices.success("Success", "Login successful.");
+     if (resp != null) {
+      ToastServices.success("Success", "Login successful.");
       final LoginResponse loginResponse = LoginResponse.fromJson(resp);
       AuthStorageHelper.saveTokenPreferences(loginResponse);
       LocalStorageKeyStrings.appNavKey.currentContext?.go(AppRoutes.group);
