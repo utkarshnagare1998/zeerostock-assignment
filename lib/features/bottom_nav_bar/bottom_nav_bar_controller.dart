@@ -273,10 +273,13 @@ class BottomNavBarController extends GetxController {
 
       // Always setup navigation, even with API errors
       if (_hasApiError) {
-        _handleApiErrorNavigation();
+        // _handleApiErrorNavigation();
       } else if (_shouldNavigateToNoPermissionScreen()) {
         _setLoading(false);
-        _navigateToNoPermissionScreen();
+              LocalStorageKeyStrings.appNavKey.currentContext
+          ?.go(AppRoutes.permissioinDeniedScreen);
+
+        // _navigateToNoPermissionScreen();
         return;
       } else {
         _setupNavigation();
