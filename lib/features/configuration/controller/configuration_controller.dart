@@ -3,7 +3,6 @@
 import 'package:get/get.dart';
 import 'package:office_book_app/utils/date_conversion.dart';
 import 'package:office_book_app/utils/logger_service.dart';
-import '../../../utils/networks/toast_services/toast_services.dart';
 import 'package:get_storage/get_storage.dart';
 import '../../../utils/constants/local_storage_key_strings.dart';
 import '../repo/configuration_repo.dart';
@@ -64,7 +63,6 @@ class ConfigurationController extends GetxController {
           final dartFormat = _convertApiFormatToDart(apiFormat);
            LoggerService.log('🔄 Converting to Dart format: $dartFormat');
           
-          // Update both the static class and local variable
           DateTimeConversion.dateFormat = dartFormat;
           _currentDateFormat = dartFormat;
           
@@ -94,9 +92,6 @@ class ConfigurationController extends GetxController {
   void _handleError(String message) {
     isLoading = false;
     update([configurationListKey]);
-    ToastServices.error("Error", message);
-    
-  
     DateTimeConversion.resetToDefault();
     _currentDateFormat = 'yyyy-MM-dd';
   }

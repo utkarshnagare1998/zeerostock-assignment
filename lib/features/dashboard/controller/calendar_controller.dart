@@ -194,6 +194,24 @@ String getShiftStatus(DateTime date) {
   }
   return "unavailable";
 }
+
+Attendance? getAttendanceForDate(DateTime date) {
+  if (_attendenaceResponseData == null ||
+      _attendenaceResponseData!.attendances == null) {
+    return null;
+  }
+
+  String formattedDate = DateFormat('yyyy-MM-dd').format(date);
+  
+  try {
+    return _attendenaceResponseData!.attendances!.firstWhere(
+      (attendance) => attendance.dateInIsoFormat == formattedDate,
+      orElse: () => Attendance(),
+    );
+  } catch (e) {
+    return null;
+  }
+}
   // Handle page changed event from PageView
   void onPageChanged(int page) {
     int currentPage = pageController.page?.round() ?? 0;

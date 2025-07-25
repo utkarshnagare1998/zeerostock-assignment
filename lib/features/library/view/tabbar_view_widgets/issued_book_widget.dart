@@ -34,6 +34,7 @@ class IssuedBooksTabWidget extends StatelessWidget {
 
     return RefreshIndicator.adaptive(
       color: AppColors.parentBgColor,
+      backgroundColor: AppColors.cardBackgroundColor,
       onRefresh: () async {
         if (controller.searchQuery.isNotEmpty) {
           await controller.searchIssuedBooks(controller.searchQuery);

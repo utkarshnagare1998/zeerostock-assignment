@@ -59,10 +59,10 @@ class AttendaceDashboardWidget extends StatelessWidget {
               decoration: BoxDecoration(
                 gradient: const LinearGradient(
                   colors: [
-                    Color(0xFF4CAF50), 
-                    Color(0xFF45A049),  
+                    AppColors.parentBgColor, 
+                    AppColors.parentBgColor,  
                   ],
-                  begin: Alignment.centerLeft,
+                  begin: Alignment.centerLeft,  
                   end: Alignment.centerRight,
                 ),
                 borderRadius: BorderRadius.circular(12),

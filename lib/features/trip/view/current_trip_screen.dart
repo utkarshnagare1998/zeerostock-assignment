@@ -2,10 +2,12 @@
 
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:get_storage/get_storage.dart';
 import 'package:office_book_app/utils/date_conversion.dart';
 import 'package:office_book_app/utils/extension/sized_box_extension.dart';
 import '../../../utils/constants/app_colors.dart';
 import '../../../utils/constants/app_images.dart';
+import '../../../utils/constants/local_storage_key_strings.dart';
 import '../../../utils/logger_service.dart';
 import '../../../utils/themes/app_text_style.dart';
 import '../../../utils/widgets/backgourn_image_widget.dart';
@@ -482,12 +484,12 @@ class _CurrentTripScreenState extends State<CurrentTripScreen>
   Widget _buildRefreshableContent() {
     return RefreshIndicator.adaptive(
       color: AppColors.parentBgColor,
+      backgroundColor: AppColors.cardBackgroundColor,
       onRefresh: () => currentTripController.refreshAllData(),
       child: ListView(
         padding: EdgeInsets.zero,
         physics: const AlwaysScrollableScrollPhysics(),
         children: [
-          // Trips section with toggle functionality
           GetBuilder<CurrentTripController>(
             id: CurrentTripController.tripsSectionToggleKey,
             builder: (controller) {
@@ -809,10 +811,12 @@ Widget _buildNextStopSection() {
               child: PassengerTileWidget(
                 name: "${user?.firstName ?? ''} ${user?.lastName ?? ''}".trim(),
                 location:
-                    "${participant.boardingPoint?.boardingPoint ?? '-'} ➝ ${participant.droppingPoint?.boardingPoint ?? '-'}",
+               (GetStorage().read(LocalStorageKeyStrings.tripType).toString() == 'Drop')
+              ? "${participant.droppingPoint?.boardingPoint ?? '-'} ➝ ${participant.boardingPoint?.boardingPoint ?? '-'}"
+              : "${participant.boardingPoint?.boardingPoint ?? '-'} ➝ ${participant.droppingPoint?.boardingPoint ?? '-'}",
                 imageUrl: user?.profileImage ?? '',
                 isOnboarded: isOnboarded,
-                isOffboarded: isOffboarded, // Pass the offboarded status
+                isOffboarded: isOffboarded, 
                 onboardedTime: isOnboarded
                     ? DateTimeConversion.formatIsoTime(
                         participant.onboardedAt.toString())

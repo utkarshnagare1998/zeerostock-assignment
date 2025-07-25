@@ -66,6 +66,7 @@ class _LeaveRequestState extends State<LeaveRequest> {
                   padding: const EdgeInsets.only(top: 20, left: 20, right: 20),
                   child: RefreshIndicator.adaptive(
                     color: AppColors.parentBgColor,
+                    backgroundColor: AppColors.cardBackgroundColor,
                     onRefresh: () async {
                       LoggerService.log("🔄 RefreshIndicator triggered");
                       await leaveRequestController.refreshLeaveRequests();

@@ -200,8 +200,8 @@ class ReserveBookCard extends StatelessWidget {
         _buildInfoRow(Icons.calendar_today, 'Reserved On',
             DateTimeConversion.libraryformatDate(createdAt)),
         4.height,
-        _buildInfoRow(Icons.update, 'Last Updated',
-            DateTimeConversion.libraryformatDate(updatedAt)),
+        // _buildInfoRow(Icons.update, 'Last Updated',
+        //     DateTimeConversion.libraryformatDate(updatedAt)),
         _buildInfoRow(Icons.person, 'Author', auther),
       ],
     );

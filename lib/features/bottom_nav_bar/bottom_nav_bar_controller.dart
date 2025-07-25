@@ -43,16 +43,16 @@ class BottomNavBarController extends GetxController {
   // Navigation configuration with permission codes from API
   final List<NavigationItem> _navigationConfig = [
     NavigationItem(
-      moduleName: 'Dashboard',
+      moduleName: 'Attendence',
       iconIndex: 0,
       route: AppRoutes.dashboardScreen,
-      permissionCode: null,
+      permissionCode: 'AT',
     ),
     NavigationItem(
-      moduleName: 'My HRMS',
+      moduleName: 'Leave Management',
       iconIndex: 1,
       route: AppRoutes.leave,
-      permissionCode: 'AT',
+      permissionCode: 'LM',
     ),
     NavigationItem(
       moduleName: 'Certificates',
@@ -73,10 +73,10 @@ class BottomNavBarController extends GetxController {
       permissionCode: 'BK',
     ),
     NavigationItem(
-      moduleName: 'Hostel',
+      moduleName: 'gatepass_requests',
       iconIndex: 7,
       route: AppRoutes.gatePassScreen,
-      permissionCode: 'HM',
+      permissionCode: 'GR',
     ),
     NavigationItem(
       moduleName: 'transport_management',
@@ -97,10 +97,10 @@ class BottomNavBarController extends GetxController {
       permissionCode: 'HFT',
     ),
     NavigationItem(
-      moduleName: 'assignment',
+      moduleName: 'my_assignment',
       iconIndex: 11,
       route: AppRoutes.assigmentScreen,
-      permissionCode: 'ASTS',
+      permissionCode: 'MA',
     ),
 
     //    NavigationItem(

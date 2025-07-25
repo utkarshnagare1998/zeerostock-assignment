@@ -72,6 +72,7 @@ class CertificateScreen extends StatelessWidget with BackNavigationHandler {
                         Expanded(
                           child: RefreshIndicator.adaptive(
                             color: AppColors.parentBgColor,
+                            backgroundColor: AppColors.cardBackgroundColor,
                             onRefresh: () async {
                               await controller.refreshData();
                             },
@@ -104,7 +105,7 @@ class CertificateScreen extends StatelessWidget with BackNavigationHandler {
                                   );
                                 }
                                 return ListView.builder(
-                                  physics: const BouncingScrollPhysics(),
+                                  physics: const AlwaysScrollableScrollPhysics(),
                                   padding: EdgeInsets.zero,
                                   itemCount: certificates.length,
                                   itemBuilder: (context, index) {

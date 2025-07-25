@@ -75,6 +75,7 @@ class DocumentScreen extends StatelessWidget with BackNavigationHandler {
                         Expanded(
                           child: RefreshIndicator.adaptive(
                             color: AppColors.parentBgColor,
+                            backgroundColor: AppColors.cardBackgroundColor,
                             onRefresh: () async {
                               await controller.refreshData();
                             },
