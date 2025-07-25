@@ -57,7 +57,7 @@ class BottomNavBarController extends GetxController {
       permissionCode: 'AT',
     ),
     NavigationItem(
-      moduleName: 'Leave Management',
+      moduleName: 'My HRMS',
       iconIndex: 1,
       route: AppRoutes.leave,
       permissionCode: 'LM',
@@ -72,7 +72,7 @@ class BottomNavBarController extends GetxController {
       moduleName: 'Admission & Fees',
       iconIndex: 5,
       route: AppRoutes.feesDetailsScreen,
-      permissionCode: 'ADS',
+      permissionCode: 'MAD',
     ),
     NavigationItem(
       moduleName: 'Library',
@@ -81,8 +81,8 @@ class BottomNavBarController extends GetxController {
       permissionCode: 'BK',
     ),
     NavigationItem(
-      moduleName: 'gatepass_requests',
-      iconIndex: 7,
+      moduleName: 'Hostel',
+      iconIndex: 7, 
       route: AppRoutes.gatePassScreen,
       permissionCode: 'GR',
     ),
