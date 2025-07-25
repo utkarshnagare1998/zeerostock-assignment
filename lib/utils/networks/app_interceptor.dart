@@ -128,12 +128,12 @@ Future<String?> onRequireRefreshAccessToken(Response? response, String refreshTo
     GetStorage().write(LocalStorageKeyStrings.refreshToken, newRefreshToken);
 
     // (Optional) If the access token is also returned in response, parse and return it
-    // final accessToken = resp.data['access_token'];
-    // if (accessToken != null) {
-    //   GetStorage().write(LocalStorageKeyStrings.accessToken, "Bearer $accessToken");
-    // }
+    final accessToken = resp.data['assess_token'];
+    if (accessToken != null) {
+      GetStorage().write(LocalStorageKeyStrings.accessToken, "$accessToken");
+    }
 
-    return newRefreshToken;
+    return accessToken;
   } catch (e, stack) {
     log('Error while refreshing token: $e\n$stack');
     return null;
