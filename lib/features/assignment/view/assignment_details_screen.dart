@@ -2,6 +2,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:intl/intl.dart' show DateFormat;
+import 'package:office_book_app/utils/date_conversion.dart';
 import 'package:office_book_app/utils/extension/sized_box_extension.dart';
 
 import '../../../utils/constants/app_colors.dart';
@@ -81,7 +82,7 @@ class AssignmentDetailScreen extends StatelessWidget {
         _buildInfoRow(
           "Due Date",
           assignment.dueDate != null
-              ? DateFormat('yyyy-MM-dd').format(assignment.dueDate!)
+              ? DateTimeConversion.formatDateTime(assignment.dueDate!)
               : "N/A",
          ),
         _buildInfoRow(

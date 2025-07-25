@@ -282,4 +282,113 @@ class DateTimeConversion {
   static String librarytruncateId(String id) {
     return id.length > 8 ? '${id.substring(0, 8)}...' : id;
   }
+
+
+
+static String formatFlexibleDateString(String? dateStr) {
+  if (dateStr == null || dateStr.isEmpty) return '--';
+  try {
+    // Try ISO first
+    return DateFormat(_dateFormat).format(DateTime.parse(dateStr));
+  } catch (_) {
+    try {
+      // Try custom format
+      final inputFormat = DateFormat('yyyy MMMM dd');
+      final date = inputFormat.parse(dateStr!);
+      return DateFormat(_dateFormat).format(date);
+    } catch (e) {
+      print('Error formatting flexible date string: $e');
+      return '--';
+    }
+  }
+}
+
+
+static String formatDateStrings(String? dateStr) {
+  if (dateStr == null || dateStr.isEmpty) return '--';
+  DateTime? date;
+  // Try ISO first
+  try {
+    date = DateTime.parse(dateStr);
+  } catch (_) {
+    
+    final formats = [
+      DateFormat('dd MMM yyyy'),   
+      DateFormat('yyyy-MM-dd'),    
+      DateFormat('yyyy/MM/dd'),    
+      DateFormat('yyyy MMM dd'),   
+      DateFormat('yyyy MMMM dd'),  
+      DateFormat('dd-MM-yyyy'),    
+      DateFormat('dd/MM/yyyy'),    
+    ];
+    for (final format in formats) {
+      try {
+        date = format.parse(dateStr);
+        break;
+      } catch (_) {}
+    }
+  }
+  if (date == null) {
+    print('Error formatting date string: Could not parse $dateStr');
+    return '--';
+  }
+  return DateFormat(_dateFormat).format(date);
+}
+
+
+static String formatDateDynamic(String? dateStr, {String? outputFormat}) {
+  if (dateStr == null || dateStr.isEmpty) return '--';
+  DateTime? date;
+
+  // Helper to capitalize month if needed (for e.g. "2025 jul 21")
+  String capitalizeMonth(String input) {
+    final parts = input.split(' ');
+    if (parts.length == 3) {
+      parts[1] = parts[1][0].toUpperCase() + parts[1].substring(1).toLowerCase();
+      return parts.join(' ');
+    }
+    return input;
+  }
+
+  // 1. Try parsing with the dynamic _dateFormat first
+  try {
+    date = DateFormat(_dateFormat).parse(dateStr);
+  } catch (_) {
+    // 2. Try ISO format
+    try {
+      date = DateTime.parse(dateStr);
+    } catch (_) {
+      // 3. Try other common formats, including capitalized month
+      final fallbackFormats = [
+        DateFormat('yyyy-MM-dd'),
+        DateFormat('yyyy/MM/dd'),
+        DateFormat('yyyy MMMM dd'),
+        DateFormat('yyyy MMM dd'),
+        DateFormat('dd-MM-yyyy'),
+        DateFormat('dd/MM/yyyy'),
+        DateFormat('dd MMM yyyy'),
+        DateFormat('yyyy-MM-ddTHH:mm:ss'),
+        DateFormat('yyyy-MM-dd HH:mm:ss'),
+      ];
+      for (final format in fallbackFormats) {
+        try {
+          date = format.parse(dateStr);
+          break;
+        } catch (_) {
+          // Try with capitalized month
+          try {
+            date = format.parse(capitalizeMonth(dateStr));
+            break;
+          } catch (_) {}
+        }
+      }
+    }
+  }
+
+  if (date == null) return '--';
+  // Use the provided output format, or default to 'd MMM yyyy'
+  final formatString = outputFormat ?? 'd MMM yyyy';
+  return DateFormat(formatString).format(date);
+}
+
 }
