@@ -54,7 +54,7 @@ class DarkThemeWeekCalendarWidget extends StatelessWidget {
                           ),
                           overflow: TextOverflow.ellipsis,
                         ),
-                      ),
+                      ),  
                     ],
                   ),
                 ),
@@ -118,10 +118,6 @@ Widget _buildShowColorStatus() {
     {
       'label': 'Absent',
       'color': AppColors.redColorDark.withOpacity(0.7),
-    },
-    {
-      'label': 'Late',
-      'color': Colors.blue,
     },
     {
       'label': 'Late Mark',
@@ -210,7 +206,6 @@ Widget _buildShowColorStatus() {
       ),
     );
   }
-
                 Widget _buildDatesRow() {
                   return GetBuilder<CalendarController>(
                     id: controller.calendarWidgetKey,
@@ -236,7 +231,7 @@ Widget _buildShowColorStatus() {
               textColor = Colors.white;
             } else {
               if (isLate) {
-                textColor = Colors.blue; 
+                textColor = const Color(0xff6610f2); 
               } else {
                 final status = attendanceStatus.toLowerCase();
 
