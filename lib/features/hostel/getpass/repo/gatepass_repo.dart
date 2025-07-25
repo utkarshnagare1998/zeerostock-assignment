@@ -79,7 +79,7 @@ class GatepassRepo {
       LoggerService.error("API Error: $errorMessage");
       throw errorMessage;
     } catch (e) {
-      LoggerService.error("Unexpected Error: $e");
+      LoggerService .error("Unexpected Error: $e");
       throw 'Failed to create gatepass';
     }
   }

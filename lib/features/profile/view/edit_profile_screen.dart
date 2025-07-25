@@ -18,7 +18,7 @@ import '../controller/profile_controller.dart';
 class EditProfileScreen extends StatelessWidget {
   String uuid;
   EditProfileScreen({super.key, required this.uuid});
-  
+
   @override
   Widget build(BuildContext context) {
     final ImageUploadController imageUploadController =
@@ -81,13 +81,20 @@ class EditProfileScreen extends StatelessWidget {
                                       shape: BoxShape.circle,
                                       color: AppColors.greyTextColor
                                           .withOpacity(0.2),
-                                      image: hasImage
+                                      image: controller.imageFile != null
                                           ? DecorationImage(
-                                              image: NetworkImage(
-                                                  controller.uploadedImageUrl),
+                                              image: FileImage(
+                                                  controller.imageFile!),
                                               fit: BoxFit.cover,
                                             )
-                                          : null,
+                                          : controller
+                                                  .uploadedImageUrl.isNotEmpty
+                                              ? DecorationImage(
+                                                  image: NetworkImage(controller
+                                                      .uploadedImageUrl),
+                                                  fit: BoxFit.cover,
+                                                )
+                                              : null,
                                     ),
                                     child: !hasImage
                                         ? const Icon(
@@ -326,7 +333,7 @@ class EditProfileScreen extends StatelessWidget {
                                                   onPressed: controller
                                                               .isSaveButtonEnable &&
                                                           !controller
-                                                              .isSaveButtonLoading  // Changed from isButtonLoading
+                                                              .isSaveButtonLoading // Changed from isButtonLoading
                                                       ? () async {
                                                           controller
                                                                   .autoValidateMode =
@@ -342,7 +349,7 @@ class EditProfileScreen extends StatelessWidget {
                                                               uuid,
                                                               imageUploadController
                                                                   .uploadedImageUrl,
-                                                              true,  // This indicates it's from Save Changes button
+                                                              true, // This indicates it's from Save Changes button
                                                             );
                                                           } else {
                                                             ToastServices.error(
@@ -351,26 +358,26 @@ class EditProfileScreen extends StatelessWidget {
                                                           }
                                                         }
                                                       : null,
-                                                  child:
-                                                      controller.isSaveButtonLoading  // Changed from isButtonLoading
-                                                          ? const SizedBox(
-                                                              height: 20,
-                                                              width: 20,
-                                                              child:
-                                                                  CircularProgressIndicator(
-                                                                strokeWidth: 2,
-                                                                valueColor:
-                                                                    AlwaysStoppedAnimation<
-                                                                            Color>(
-                                                                        Colors
-                                                                            .white),
-                                                              ),
-                                                            )
-                                                          : const Text(
-                                                              'Save Changes',
-                                                              style: TextStyle(
-                                                                  fontSize: 16),
-                                                            ),
+                                                  child: controller
+                                                          .isSaveButtonLoading // Changed from isButtonLoading
+                                                      ? const SizedBox(
+                                                          height: 20,
+                                                          width: 20,
+                                                          child:
+                                                              CircularProgressIndicator(
+                                                            strokeWidth: 2,
+                                                            valueColor:
+                                                                AlwaysStoppedAnimation<
+                                                                        Color>(
+                                                                    Colors
+                                                                        .white),
+                                                          ),
+                                                        )
+                                                      : const Text(
+                                                          'Save Changes',
+                                                          style: TextStyle(
+                                                              fontSize: 16),
+                                                        ),
                                                 ),
                                               ),
                                             ],

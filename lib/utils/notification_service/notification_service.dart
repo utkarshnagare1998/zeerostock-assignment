@@ -7,7 +7,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../environment_config/app_loader.dart';
 import '../constants/local_storage_key_strings.dart';
 import '../logger_service.dart';
 import '../navigation/app_routes.dart';

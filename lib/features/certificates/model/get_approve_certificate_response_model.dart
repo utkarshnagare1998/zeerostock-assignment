@@ -38,28 +38,28 @@ class GetApproveCertificateResponse {
 class CertificateElement {
     String? id;
     CertificateCertificate? certificate;
-    int? serialNumber;
     DateTime? requestedOn;
     String? requestedBy;
     ActionTakenBy? actionTakenBy;
     String? status;
     String? clientId;
+    int? serialNumber;
     String? createdBy;
     String? updatedBy;
     DateTime? createdAt;
     DateTime? updatedAt;
-    dynamic certificatePayment;
+    CertificatePayment? certificatePayment;
     String? certificateId;
 
     CertificateElement({
         this.id,
         this.certificate,
-        this.serialNumber,
         this.requestedOn,
         this.requestedBy,
         this.actionTakenBy,
         this.status,
         this.clientId,
+        this.serialNumber,
         this.createdBy,
         this.updatedBy,
         this.createdAt,
@@ -71,34 +71,34 @@ class CertificateElement {
     factory CertificateElement.fromJson(Map<String, dynamic> json) => CertificateElement(
         id: json["id"],
         certificate: json["certificate"] == null ? null : CertificateCertificate.fromJson(json["certificate"]),
-        serialNumber: json["serial_number"],
         requestedOn: json["requested_on"] == null ? null : DateTime.parse(json["requested_on"]),
         requestedBy: json["requested_by"],
         actionTakenBy: json["action_taken_by"] == null ? null : ActionTakenBy.fromJson(json["action_taken_by"]),
         status: json["status"],
         clientId: json["client_id"],
+        serialNumber: json["serial_number"],
         createdBy: json["created_by"],
         updatedBy: json["updated_by"],
         createdAt: json["created_at"] == null ? null : DateTime.parse(json["created_at"]),
         updatedAt: json["updated_at"] == null ? null : DateTime.parse(json["updated_at"]),
-        certificatePayment: json["certificate_payment"],
+        certificatePayment: json["certificate_payment"] == null ? null : CertificatePayment.fromJson(json["certificate_payment"]),
         certificateId: json["certificate_id"],
     );
 
     Map<String, dynamic> toJson() => {
         "id": id,
         "certificate": certificate?.toJson(),
-        "serial_number": serialNumber,
         "requested_on": requestedOn?.toIso8601String(),
         "requested_by": requestedBy,
         "action_taken_by": actionTakenBy?.toJson(),
         "status": status,
         "client_id": clientId,
+        "serial_number": serialNumber,
         "created_by": createdBy,
         "updated_by": updatedBy,
         "created_at": createdAt?.toIso8601String(),
         "updated_at": updatedAt?.toIso8601String(),
-        "certificate_payment": certificatePayment,
+        "certificate_payment": certificatePayment?.toJson(),
         "certificate_id": certificateId,
     };
 }
@@ -140,5 +140,29 @@ class CertificateCertificate {
     Map<String, dynamic> toJson() => {
         "id": id,
         "name": name,
+    };
+}
+
+class CertificatePayment {
+    String? id;
+    String? requestId;
+    String? paymentStatus;
+
+    CertificatePayment({
+        this.id,
+        this.requestId,
+        this.paymentStatus,
+    });
+
+    factory CertificatePayment.fromJson(Map<String, dynamic> json) => CertificatePayment(
+        id: json["id"],
+        requestId: json["request_id"],
+        paymentStatus: json["payment_status"],
+    );
+
+    Map<String, dynamic> toJson() => {
+        "id": id,
+        "request_id": requestId,
+        "payment_status": paymentStatus,
     };
 }

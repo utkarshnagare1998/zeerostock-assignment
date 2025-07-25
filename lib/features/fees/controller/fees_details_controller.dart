@@ -1,4 +1,3 @@
-import 'dart:developer';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
 import '../../../utils/constants/local_storage_key_strings.dart';
@@ -8,7 +7,6 @@ import '../model/admission_seation_model.dart';
 import '../model/fees_details_model.dart';
 import '../model/fees_details_reponse_components_model.dart';
 import '../repo/fees_repo.dart';
-import 'dart:developer' as dev;
 
 class InstallmentModel {
   final String id;
@@ -115,9 +113,9 @@ class FeesDetailsController extends GetxController {
         Future(() => fetchAcademicSessions()),
       ]);
 
-      dev.log("All data refreshed successfully");
+      LoggerService.log("All data refreshed successfully");
     } catch (e) {
-      dev.log("Error refreshing data: $e");
+      LoggerService.log("Error refreshing data: $e");
       ToastServices.error("Error", "Failed to refresh data");
     } finally {
       isLoading = false;
@@ -155,7 +153,7 @@ class FeesDetailsController extends GetxController {
       update([feeDetailsId]);
     } catch (e) {
       isLoading = false;
-      Get.snackbar('Error', 'Failed to load fees details: ${e.toString()}');
+      // Get.snackbar('Error', 'Failed to load fees details: ${e.toString()}');
       update([feeDetailsId]);
     }
   }
@@ -185,8 +183,8 @@ class FeesDetailsController extends GetxController {
       _feesDetailsModelResponse = await feesRepo.getFeesDetails(data: data);
       return _feesDetailsModelResponse;
     } catch (e) {
-      ToastServices.error(
-          "Error", "Something went wrong. Please try again later!");
+      // ToastServices.error(
+      //     "Error", "Something went wrong. Please try again later!");
       rethrow;
     }
   }
@@ -351,7 +349,7 @@ class FeesDetailsController extends GetxController {
         academicSessions.clear();
         academicSessions.addAll(response.academicSessions!);
 
-        log("Loaded ${academicSessions.length} academic sessions");
+        LoggerService.log("Loaded ${academicSessions.length} academic sessions");
 
         // Set default selected session if available
         if (academicSessions.isNotEmpty) {
@@ -376,7 +374,7 @@ class FeesDetailsController extends GetxController {
             academicSessionIdValue = activeSession.id;
 
             // Log selected session details
-            log("Selected session: ${selectedAcademicSession?.session} (ID: ${selectedAcademicSession?.id})");
+            LoggerService.log("Selected session: ${selectedAcademicSession?.session} (ID: ${selectedAcademicSession?.id})");
           }
         }
       } else {
@@ -386,7 +384,7 @@ class FeesDetailsController extends GetxController {
       isLoadingAcademicSessions = false;
       update([academicSessionId]);
     } catch (e) {
-      log("Error in fetchAcademicSessions: $e");
+      LoggerService.log("Error in fetchAcademicSessions: $e");
       isLoadingAcademicSessions = false;
       ToastServices.error(
           "Error", "Failed to load academic sessions: ${e.toString()}");
@@ -401,7 +399,7 @@ class FeesDetailsController extends GetxController {
       academicSessionIdValue = newSession.id;
 
       // Log selected session details
-      log("Changed to session: ${selectedAcademicSession?.session} (ID: ${selectedAcademicSession?.id})");
+      LoggerService.log("Changed to session: ${selectedAcademicSession?.session} (ID: ${selectedAcademicSession?.id})");
 
       update([academicSessionId]);
 

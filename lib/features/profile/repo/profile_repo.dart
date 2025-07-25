@@ -6,6 +6,7 @@ import '../../../utils/dependency_locator.dart';
 import '../../../utils/logger_service.dart';
 import '../../../utils/networks/end_point.dart';
 import '../../../utils/networks/network_service.dart';
+import '../model/admission_details_response_model.dart';
 import '../model/profile_user_model.dart';
 
 class ProfileRepo {
@@ -170,13 +171,13 @@ Future<ProfileUserModel?> getProfileUserData({String? clientId}) async {
         }
 
         // Store employee ID
-        // if (currentMapping.containsKey('employee_id') && 
-        //     currentMapping['employee_id'] != null && 
-        //     currentMapping['employee_id'].toString().isNotEmpty) {
-        //   String employeeId = currentMapping['employee_id'].toString();
-        //   GetStorage().write(LocalStorageKeyStrings.employeeId, employeeId);
-        //   LoggerService.log("Stored employee ID: $employeeId");
-        // }
+        if (currentMapping.containsKey('is_remote') &&
+            currentMapping['is_remote'] != null &&
+            currentMapping['is_remote'].toString().isNotEmpty) {
+          final isRemote = currentMapping['is_remote'].toString().toLowerCase() == 'true';
+          GetStorage().write(LocalStorageKeyStrings.isRemoteLocation, isRemote);
+          LoggerService.log("Stored isRemote: $isRemote");
+        }
         
         // Store shift information - handle null values properly
         if (currentMapping.containsKey('shift_id') && 
@@ -302,7 +303,7 @@ Future<ProfileUserModel?> getProfileUserData({String? clientId}) async {
     return null;
   }
 }
-Future<ProfileUserModel?> getAdmissionUserData({String? clientId, String? userId}) async {
+Future<AdmissionDetailsResponseModel?> getAdmissionUserData({String? clientId, String? userId}) async {
   try {
     String id = clientId ?? 
         GetStorage().read(LocalStorageKeyStrings.clientId).toString();
@@ -334,11 +335,13 @@ Future<ProfileUserModel?> getAdmissionUserData({String? clientId, String? userId
         
         // Store the admission ID for later use
         final admissionId = response['admission']['id'].toString();
+        final hostelAddmissionId =response['admission']['hostel_addmission_id'].toString();
         GetStorage().write(LocalStorageKeyStrings.admissionId, admissionId);
+        GetStorage().write(LocalStorageKeyStrings.hostelAddmissionId, hostelAddmissionId);
         
         LoggerService.log("Successfully stored admission ID: $admissionId");
         
-        return ProfileUserModel.fromJson(response);
+        return AdmissionDetailsResponseModel.fromJson(response);
       } else {
         LoggerService.log("Failed to get valid admission data from response: $response");
         return null;
@@ -363,7 +366,9 @@ Future<ProfileUserModel?> getAdmissionUserData({String? clientId, String? userId
     LoggerService.log("Error in getAdmissionUserData: $e");
     return null;
   }
-}  Future<void> updateProfileUserData(
+}  
+
+Future<void> updateProfileUserData(
       Map<String, dynamic> data, String uuid, String clientId) async {
     try {
       final response = await _service

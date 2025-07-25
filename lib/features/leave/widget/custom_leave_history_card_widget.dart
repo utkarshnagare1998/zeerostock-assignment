@@ -36,7 +36,6 @@ class CustomLeaveHistoryCardWidget extends StatelessWidget {
           },
           child: AnimatedContainer(
             duration: const Duration(milliseconds: 300),
-            margin: const EdgeInsets.only(bottom: 10),
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
               color: AppColors.bottomBarBackColor,

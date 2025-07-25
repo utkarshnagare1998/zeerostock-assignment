@@ -19,8 +19,30 @@ import 'tabbar_view_widgets/all_book_widget.dart';
 import 'tabbar_view_widgets/issued_book_widget.dart';
 import 'tabbar_view_widgets/reserve_book_tab_widget.dart';
 
-class LibraryScreen extends StatelessWidget with BackNavigationHandler {
+class LibraryScreen extends StatefulWidget with BackNavigationHandler {
   const LibraryScreen({super.key});
+
+  @override
+  State<LibraryScreen> createState() => _LibraryScreenState();
+}
+
+class _LibraryScreenState extends State<LibraryScreen>
+    with TickerProviderStateMixin{
+  late TabController _tabController;
+  int _currentTabIndex = 0;
+
+  @override
+  void initState() {
+    super.initState();
+  }
+
+  @override
+  void dispose() {
+    if (_tabController.hasListeners) {
+      _tabController.dispose();
+    }
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -62,21 +84,6 @@ class LibraryScreen extends StatelessWidget with BackNavigationHandler {
       availableTabViews.add(AllBooksTabWidget(controller: controller));
     }
 
-    if (canViewReservedBooks) {
-      availableTabs.add(
-        Tab(
-          child: Text(
-            'Reserved',
-            style: AppTextStyle.mediumNormalText.copyWith(
-                fontSize: 14,
-                fontWeight: FontWeight.w600,
-                color: AppColors.white),
-          ),
-        ),
-      );
-      availableTabViews.add(ReservedBooksTabWidget(controller: controller));
-    }
-
     if (canViewIssuedBooks) {
       availableTabs.add(
         Tab(
@@ -92,6 +99,20 @@ class LibraryScreen extends StatelessWidget with BackNavigationHandler {
       availableTabViews.add(IssuedBooksTabWidget(controller: controller));
     }
 
+    if (canViewReservedBooks) {
+      availableTabs.add(
+        Tab(
+          child: Text(
+            'Reserved',
+            style: AppTextStyle.mediumNormalText.copyWith(
+                fontSize: 14,
+                fontWeight: FontWeight.w600,
+                color: AppColors.white),
+          ),
+        ),
+      );
+      availableTabViews.add(ReservedBooksTabWidget(controller: controller));
+    }
     // If no permissions available, show access denied
     if (availableTabs.isEmpty) {
       return PopScope(
@@ -99,7 +120,7 @@ class LibraryScreen extends StatelessWidget with BackNavigationHandler {
         onPopInvoked: (bool didPop) async {
           if (didPop) return;
 
-          bool shouldExit = await handleBackPress(context);
+          bool shouldExit = await widget.handleBackPress(context);
           if (shouldExit && context.mounted) {
             Navigator.of(context).pop();
           }
@@ -172,115 +193,135 @@ class LibraryScreen extends StatelessWidget with BackNavigationHandler {
       );
     }
 
+    _tabController = TabController(
+      length: availableTabs.length,
+      vsync: this,
+      initialIndex:
+          _currentTabIndex < availableTabs.length ? _currentTabIndex : 0,
+    );
+
     return PopScope(
       canPop: false,
       onPopInvoked: (bool didPop) async {
         if (didPop) return;
 
-        bool shouldExit = await handleBackPress(context);
+        bool shouldExit = await widget.handleBackPress(context);
         if (shouldExit && context.mounted) {
           Navigator.of(context).pop();
         }
       },
       child: DefaultTabController(
         length: availableTabs.length,
-        child: Scaffold(
-          key: scaffoldKey,
-          backgroundColor: AppColors.backgroundColor,
-          drawer: const CustomDrawer(),
-          body: Stack(
-            children: [
-              Column(
+        child: Builder(
+          builder: (context) {
+            final TabController tabController =
+                DefaultTabController.of(context);
+
+            tabController.addListener(() {
+              if (!tabController.indexIsChanging) {
+                _currentTabIndex = tabController.index;
+              }
+            });
+
+            return Scaffold(
+              key: scaffoldKey,
+              backgroundColor: AppColors.backgroundColor,
+              drawer: const CustomDrawer(),
+              body: Stack(
                 children: [
-                  const BackgroundImageWidget(
-                    mobileHeightFactor: 0.25,
-                    webHeight: 0.2,
-                    imagePath: AppImages.dashboardScreenBgImage,
-                  ),
-                  Expanded(
-                    child: Column(
-                      children: [
-                        // Only show TabBar if there are multiple tabs
-                        if (availableTabs.length > 1)
-                          Container(
-                            margin: const EdgeInsets.symmetric(
-                                horizontal: 20, vertical: 10),
-                            decoration: BoxDecoration(
-                              color: AppColors.backgroundColor,
-                              borderRadius: BorderRadius.circular(25),
-                              boxShadow: [
-                                BoxShadow(
-                                  color: Colors.grey.withOpacity(0.3),
-                                  spreadRadius: 1,
-                                  blurRadius: 5,
-                                  offset: const Offset(0, 3),
+                  Column(
+                    children: [
+                      const BackgroundImageWidget(
+                        mobileHeightFactor: 0.25,
+                        webHeight: 0.2,
+                        imagePath: AppImages.dashboardScreenBgImage,
+                      ),
+                      Expanded(
+                        child: Column(
+                          children: [
+                            if (availableTabs.length > 1)
+                              Container(
+                                margin: const EdgeInsets.symmetric(
+                                    horizontal: 20, vertical: 10),
+                                decoration: BoxDecoration(
+                                  color: AppColors.backgroundColor,
+                                  borderRadius: BorderRadius.circular(25),
+                                  boxShadow: [
+                                    BoxShadow(
+                                      color: Colors.grey.withOpacity(0.3),
+                                      spreadRadius: 1,
+                                      blurRadius: 5,
+                                      offset: const Offset(0, 3),
+                                    ),
+                                  ],
                                 ),
-                              ],
-                            ),
-                            child: TabBar(
-                              indicator: BoxDecoration(
-                                borderRadius: BorderRadius.circular(25),
-                                color: AppColors.parentBgColor,
+                                child: TabBar(
+                                  indicator: BoxDecoration(
+                                    borderRadius: BorderRadius.circular(25),
+                                    color: AppColors.parentBgColor,
+                                  ),
+                                  labelColor: AppColors.white,
+                                  unselectedLabelColor: AppColors.parentBgColor,
+                                  indicatorSize: TabBarIndicatorSize.tab,
+                                  dividerColor: Colors.transparent,
+                                  tabs: availableTabs,
+                                ),
                               ),
-                              labelColor: AppColors.white,
-                              unselectedLabelColor: AppColors.parentBgColor,
-                              indicatorSize: TabBarIndicatorSize.tab,
-                              dividerColor: Colors.transparent,
-                              tabs: availableTabs,
+                            if (availableTabs.length == 1)
+                              Container(
+                                margin: const EdgeInsets.symmetric(
+                                    horizontal: 20, vertical: 10),
+                                padding: const EdgeInsets.all(15),
+                                decoration: BoxDecoration(
+                                  color: AppColors.parentBgColor,
+                                  borderRadius: BorderRadius.circular(25),
+                                ),
+                                child: Center(
+                                  child: availableTabs.first,
+                                ),
+                              ),
+                            Expanded(
+                              child: availableTabs.length > 1
+                                  ? TabBarView(
+                                      children: availableTabViews,
+                                    )
+                                  : availableTabViews.first,
                             ),
-                          ),
-
-                        // Show single tab title if only one tab available
-                        if (availableTabs.length == 1)
-                          Container(
-                            margin: const EdgeInsets.symmetric(
-                                horizontal: 20, vertical: 10),
-                            padding: const EdgeInsets.all(15),
-                            decoration: BoxDecoration(
-                              color: AppColors.parentBgColor,
-                              borderRadius: BorderRadius.circular(25),
+                            const Padding(
+                              padding: EdgeInsets.only(left: 20, bottom: 20),
+                              child: FooterWidget(getStart: false),
                             ),
-                            child: Center(
-                              child: availableTabs.first,
-                            ),
-                          ),
-
-                        Expanded(
-                          child: availableTabs.length > 1
-                              ? TabBarView(
-                                  children: availableTabViews,
-                                )
-                              : availableTabViews.first,
+                          ],
                         ),
-                        const Padding(
-                          padding: EdgeInsets.only(left: 20, bottom: 20),
-                          child: FooterWidget(getStart: false),
+                      )
+                    ],
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 20, vertical: 10),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        UserHeaderWidget(
+                          scaffoldKey: scaffoldKey,
+                        ),
+                        30.height,
+                        AnimatedBuilder(
+                          animation: tabController,
+                          builder: (context, child) {
+                            if (tabController.index == 0 && canViewAllBooks) {
+                              return const SearchBoxWidget();
+                            }
+                            return const SizedBox.shrink();
+                          },
                         ),
                       ],
                     ),
-                  )
+                  ),
                 ],
               ),
-              Padding(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    UserHeaderWidget(
-                      scaffoldKey: scaffoldKey,
-                    ),
-                    30.height,
-                    // Only show search if user has read permissions
-                    if (canViewAllBooks ||
-                        canViewReservedBooks ||
-                        canViewIssuedBooks)
-                      const SearchBoxWidget(),
-                  ],
-                ),
-              ),
-            ],
-          ),
+            );
+          },
         ),
       ),
     );

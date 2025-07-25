@@ -238,7 +238,7 @@ class LoginController extends GetxController {
             "Error", "Invalid email or password. Please try again.");
       }
     } catch (e) {
-      log("Error verifying OTP: $e");
+      LoggerService.log("Error verifying OTP: $e");
       ToastServices.error("Error", "Invalid OTP. Please try again.");
     } finally {
       hideLoadingDialog();

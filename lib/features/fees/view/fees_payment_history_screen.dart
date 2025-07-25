@@ -2,6 +2,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
+import 'package:office_book_app/utils/extension/sized_box_extension.dart';
 import '../../../utils/constants/app_colors.dart';
 import '../../../utils/constants/app_images.dart';
 import '../../../utils/constants/local_storage_key_strings.dart';
@@ -16,13 +17,17 @@ import '../model/fees_payment_history_model.dart';
 import 'package:go_router/go_router.dart';
 
 class FeesPaymentHistoryScreen extends StatelessWidget {
-  const FeesPaymentHistoryScreen({super.key});
+  String templeteType;
+   FeesPaymentHistoryScreen({super.key,required this.templeteType});
 
   @override
   Widget build(BuildContext context) {
     final GlobalKey<ScaffoldState> scaffoldKey = GlobalKey<ScaffoldState>();
     final controller = Get.put(FeesPaymentHistoryController());
 
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      controller.fetchPaymentHistory(templeteType);
+    });
     return Scaffold(
       key: scaffoldKey,
       extendBody: true,
@@ -66,7 +71,7 @@ class FeesPaymentHistoryScreen extends StatelessWidget {
                         ),
                       ],
                     ),
-                    const SizedBox(height: 10),
+                    10.height,
                     // _buildFilterSection(controller),
                   ],
                 ),
@@ -101,7 +106,7 @@ class FeesPaymentHistoryScreen extends StatelessWidget {
     );
   }
 
-  // Payment list with history items
+  // Payment list with history items and RefreshIndicator
   Widget _buildPaymentList(FeesPaymentHistoryController controller) {
     return GetBuilder<FeesPaymentHistoryController>(
       id: FeesPaymentHistoryController.paymentHistoryId,
@@ -114,39 +119,56 @@ class FeesPaymentHistoryScreen extends StatelessWidget {
           );
         }
 
-        if (controller.payments.isEmpty) {
-          return const Center(
-            child: DataNotFoundButtonWidget(
-              title: "No payment records found",
-              buttonActive: false,
+        if (controller.payments.isEmpty ) {
+          return RefreshIndicator.adaptive(
+            onRefresh: () async {
+              controller.fetchPaymentHistory(templeteType);
+            },
+            color: AppColors.parentBgColor,
+            backgroundColor: AppColors.cardBackgroundColor,
+            child:const Center(
+              child: SingleChildScrollView(
+                physics:  AlwaysScrollableScrollPhysics(),
+                child: DataNotFoundButtonWidget(
+                  title: "No payment records found",
+                  buttonActive: false,
+                ),
+              ),
             ),
           );
         }
 
-        return SingleChildScrollView(
-          physics: const BouncingScrollPhysics(),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                "Found ${controller.totalRecords} payment records",
-                style: AppTextStyle.smallNormalText.copyWith(
-                  color: AppColors.white.withOpacity(0.7),
+        return RefreshIndicator.adaptive(
+          onRefresh: () async {
+             controller.fetchPaymentHistory(templeteType);
+          },
+          color: AppColors.parentBgColor,
+          backgroundColor: AppColors.cardBackgroundColor,
+          child: SingleChildScrollView(
+            physics: const AlwaysScrollableScrollPhysics(),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  "Found ${controller.totalRecords} payment records",
+                  style: AppTextStyle.smallNormalText.copyWith(
+                    color: AppColors.white.withOpacity(0.7),
+                  ),
                 ),
-              ),
-              const SizedBox(height: 12),
-              ListView.builder(
-                padding: EdgeInsets.zero,
-                shrinkWrap: true,
-                physics: const NeverScrollableScrollPhysics(),
-                itemCount: controller.payments.length,
-                itemBuilder: (context, index) {
-                  final payment = controller.payments[index];
-                  return _buildPaymentItem(controller, payment);
-                },
-              ),
-              const SizedBox(height: 30),
-            ],
+                12.height,
+                ListView.builder(
+                  padding: EdgeInsets.zero,
+                  shrinkWrap: true,
+                  physics: const NeverScrollableScrollPhysics(),
+                  itemCount: controller.payments.length,
+                  itemBuilder: (context, index) {
+                    final payment = controller.payments[index];
+                    return _buildPaymentItem(controller, payment);
+                  },
+                ),
+                30.height,
+              ],
+            ),
           ),
         );
       },
@@ -155,7 +177,7 @@ class FeesPaymentHistoryScreen extends StatelessWidget {
 
 // Modified _buildPaymentItem method for FeesPaymentHistoryScreen
   Widget _buildPaymentItem(
-      FeesPaymentHistoryController controller, PaymentHistory payment) {
+      FeesPaymentHistoryController controller, Payment payment) {
     final bool isPaid = payment.status?.toLowerCase() == "paid";
 
     return Container(
@@ -201,7 +223,7 @@ class FeesPaymentHistoryScreen extends StatelessWidget {
                 ),
               ],
             ),
-            const SizedBox(height: 12),
+            12.height,
             Row(
               children: [
                 Expanded(
@@ -214,9 +236,9 @@ class FeesPaymentHistoryScreen extends StatelessWidget {
                           color: AppColors.white.withOpacity(0.7),
                         ),
                       ),
-                      const SizedBox(height: 4),
+                      4.height,
                       Text(
-                        controller.formatCurrency(payment.otherAmount),
+                        controller.formatCurrency(payment.paidAmount),
                         style: AppTextStyle.mediumNormalText.copyWith(
                           fontWeight: FontWeight.w600,
                           color: isPaid
@@ -237,7 +259,7 @@ class FeesPaymentHistoryScreen extends StatelessWidget {
                           color: AppColors.white.withOpacity(0.7),
                         ),
                       ),
-                      const SizedBox(height: 4),
+                      4.height,
                       Text(
                         controller
                             .getPaymentModeFormatted(payment.modeOfPayment),
@@ -249,45 +271,22 @@ class FeesPaymentHistoryScreen extends StatelessWidget {
                     ],
                   ),
                 ),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        "Received By",
-                        style: AppTextStyle.smallNormalText.copyWith(
-                          color: AppColors.white.withOpacity(0.7),
-                        ),
-                      ),
-                      const SizedBox(height: 4),
-                      Text(
-                        payment.received ?? "-",
-                        style: AppTextStyle.mediumNormalText.copyWith(
-                          fontWeight: FontWeight.w500,
-                          color: AppColors.white,
-                        ),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    ],
-                  ),
-                ),
               ],
             ),
-            if (payment.remarks != null && payment.remarks!.isNotEmpty)
+            if (payment.remarks != null && payment.remarks?.isNotEmpty)
               Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const SizedBox(height: 12),
+                  12.height,
                   Text(
                     "Remarks",
                     style: AppTextStyle.smallNormalText.copyWith(
                       color: AppColors.white.withOpacity(0.7),
                     ),
                   ),
-                  const SizedBox(height: 4),
+                 4.height,
                   Text(
-                    payment.remarks!,
+                    payment.remarks,
                     style: AppTextStyle.mediumNormalText.copyWith(
                       fontWeight: FontWeight.w400,
                       color: AppColors.white,
@@ -301,13 +300,12 @@ class FeesPaymentHistoryScreen extends StatelessWidget {
               Padding(
                 padding: const EdgeInsets.only(top: 16),
                 child: Obx(() => InkWell(
-                      onTap: controller.isPaymentDownloading(payment.id!)
+                      onTap: controller.isPaymentDownloading(payment.id.toString())
                           ? null
                           : () => controller.downloadReceipt(
-                                admissionId: GetStorage()
-                                    .read(LocalStorageKeyStrings.admissionId),
+                            admissionId: GetStorage().read(LocalStorageKeyStrings.admissionId),
                                 clientId: payment.clientId.toString(),
-                                paymentId: payment.id!,
+                                paymentId: payment.id.toString(),
                               ),
                       child: Container(
                         padding: const EdgeInsets.symmetric(
@@ -315,10 +313,10 @@ class FeesPaymentHistoryScreen extends StatelessWidget {
                         decoration: BoxDecoration(
                           gradient: LinearGradient(
                             colors: [
-                              controller.isPaymentDownloading(payment.id!)
+                              controller.isPaymentDownloading(payment.id.toString())
                                   ? AppColors.parentBgColor.withOpacity(0.7)
                                   : AppColors.parentBgColor,
-                              controller.isPaymentDownloading(payment.id!)
+                              controller.isPaymentDownloading(payment.id.toString())
                                   ? AppColors.parentBgColor.withOpacity(0.7)
                                   : AppColors.parentBgColor,
                             ],
@@ -328,7 +326,7 @@ class FeesPaymentHistoryScreen extends StatelessWidget {
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            controller.isPaymentDownloading(payment.id!)
+                            controller.isPaymentDownloading(payment.id.toString())
                                 ? const SizedBox(
                                     width: 16,
                                     height: 16,
@@ -344,7 +342,7 @@ class FeesPaymentHistoryScreen extends StatelessWidget {
                                   ),
                             const SizedBox(width: 6),
                             Text(
-                              controller.isPaymentDownloading(payment.id!)
+                              controller.isPaymentDownloading(payment.id.toString())
                                   ? "Downloading..."
                                   : "Download Receipt",
                               style: AppTextStyle.mediumNormalText.copyWith(

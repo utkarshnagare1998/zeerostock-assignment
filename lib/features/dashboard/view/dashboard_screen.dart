@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:get_storage/get_storage.dart';
 import 'package:intl/intl.dart';
+import 'package:office_book_app/features/configuration/controller/configuration_controller.dart';
 import '../../../utils/constants/app_colors.dart';
 import '../../../utils/constants/app_images.dart';
+import '../../../utils/constants/local_storage_key_strings.dart';
 import '../../../utils/date_conversion.dart';
 import '../../../utils/logger_service.dart';
 import '../../../utils/widgets/backgourn_image_widget.dart';
@@ -35,10 +38,13 @@ class DashboardScreen extends StatelessWidget with BackNavigationHandler {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       Future.delayed(const Duration(seconds: 1), () async {
         await bottomNavBarController.fetchBottomNavData();
+        bottomNavBarController.updateBottomNavIndex(0);
         await calendarController.getAttendanceData();
         calendarController.update([calendarController.calendarWidgetKey]);
         Get.find<DashboardController>()
             .update([DashboardController.punchInKey]);
+
+            ConfigurationController().refreshData();  
       });
     });
 
@@ -183,7 +189,7 @@ class DashboardScreen extends StatelessWidget with BackNavigationHandler {
               : attendance.status == "leave"
                   ? AppColors.yellowColor
                   : attendance.status == "holiday"
-                      ? Colors.blue.withOpacity(0.7)
+                      ? Colors.purple
                       : Colors.red.withOpacity(0.7),
           onTap: () {},
           status: attendance.status ?? "",
@@ -344,11 +350,13 @@ class DashboardScreen extends StatelessWidget with BackNavigationHandler {
       } else if (event['status'] == "resume") {
         displayButtonText = "Resume ${event['statusIndex']}";
       }
+      final isRemote = GetStorage().read(LocalStorageKeyStrings.isRemoteLocation) == true;
 
+      final location = isRemote ? "Remote" : "Office";
       logs.add(
         HistoryLogModel(
           buttonText: displayButtonText,
-          location: "Office",
+          location: location,
           time: DateTimeConversion.formatIsoTime(event['time'].toString()),
           buttonColor: event['color'],
           onTap: () {},

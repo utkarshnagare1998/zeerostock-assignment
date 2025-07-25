@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:intl/intl.dart';
+import 'package:office_book_app/utils/logger_service.dart';
 
 import '../../../utils/constants/local_storage_key_strings.dart';
 import '../../../utils/networks/toast_services/toast_services.dart';
@@ -102,7 +103,7 @@ class CalendarController extends GetxController {
 void debugPrintAttendanceForDate(DateTime date) {
   if (_attendenaceResponseData == null ||
       _attendenaceResponseData!.attendances == null) {
-    debugPrint("No attendance data available");
+    LoggerService.log("No attendance data available");
     _selectedDateAttendance = null;
     update([calendarWidgetKey]);
     return;
@@ -115,32 +116,32 @@ void debugPrintAttendanceForDate(DateTime date) {
   );
   
   if (_selectedDateAttendance?.dateInIsoFormat != null) {
-    debugPrint("=== Attendance for $formattedDate ===");
-    debugPrint("ID: ${_selectedDateAttendance?.id ?? 'N/A'}");
-    debugPrint("Status: ${_selectedDateAttendance?.status?.toString() ?? 'N/A'}");
-    debugPrint("In Time: ${_selectedDateAttendance?.inTime?.toString() ?? 'N/A'}");
-    debugPrint("Out Time: ${_selectedDateAttendance?.outTime?.toString() ?? 'N/A'}");
-    debugPrint("Total Hours: ${_selectedDateAttendance?.totalHours ?? 'N/A'}");
-    debugPrint("Total Break: ${_selectedDateAttendance?.totalBreak ?? 'N/A'}");
-    debugPrint("Client ID: ${_selectedDateAttendance?.clientId ?? 'N/A'}");
-    debugPrint("Created By: ${_selectedDateAttendance?.createdBy ?? 'N/A'}");
-    debugPrint("Approver By: ${_selectedDateAttendance?.approverBy ?? 'N/A'}");
-    debugPrint("Created At: ${_selectedDateAttendance?.createdAt?.toString() ?? 'N/A'}");
-    debugPrint("Updated At: ${_selectedDateAttendance?.updatedAt?.toString() ?? 'N/A'}");
+    LoggerService.log("=== Attendance for $formattedDate ===");
+    LoggerService.log("ID: ${_selectedDateAttendance?.id ?? 'N/A'}");
+    LoggerService.log("Status: ${_selectedDateAttendance?.status?.toString() ?? 'N/A'}");
+    LoggerService.log("In Time: ${_selectedDateAttendance?.inTime?.toString() ?? 'N/A'}");
+    LoggerService.log("Out Time: ${_selectedDateAttendance?.outTime?.toString() ?? 'N/A'}");
+    LoggerService.log("Total Hours: ${_selectedDateAttendance?.totalHours ?? 'N/A'}");
+    LoggerService.log("Total Break: ${_selectedDateAttendance?.totalBreak ?? 'N/A'}");
+    LoggerService.log("Client ID: ${_selectedDateAttendance?.clientId ?? 'N/A'}");
+    LoggerService.log("Created By: ${_selectedDateAttendance?.createdBy ?? 'N/A'}");
+    LoggerService.log("Approver By: ${_selectedDateAttendance?.approverBy ?? 'N/A'}");
+    LoggerService.log("Created At: ${_selectedDateAttendance?.createdAt?.toString() ?? 'N/A'}");
+    LoggerService.log("Updated At: ${_selectedDateAttendance?.updatedAt?.toString() ?? 'N/A'}");
     
     // debugPrint breaks information if available
     if (_selectedDateAttendance?.breaks != null && (_selectedDateAttendance?.breaks?.isNotEmpty ?? false)) {
-      debugPrint("Breaks:");
+      LoggerService.log("Breaks:");
       for (var breakItem in _selectedDateAttendance!.breaks!) {
-        debugPrint("  Break Time: ${breakItem.breakTime?.toString() ?? 'N/A'}");
-        debugPrint("  Resume Time: ${breakItem.resumeTime?.toString() ?? 'N/A'}");
+        LoggerService.log("  Break Time: ${breakItem.breakTime?.toString() ?? 'N/A'}");
+        LoggerService.log("  Resume Time: ${breakItem.resumeTime?.toString() ?? 'N/A'}");
       }
     } else {
-      debugPrint("No breaks recorded");
+      LoggerService.log("No breaks recorded");
     }
-    debugPrint("================================");
+    LoggerService.log("================================");
   } else {
-    debugPrint("No attendance data for $formattedDate");
+    LoggerService.log("No attendance data for $formattedDate");
   }
   
   update([calendarWidgetKey]);
@@ -192,6 +193,24 @@ String getShiftStatus(DateTime date) {
     return attendanceForDate!.status.toString();
   }
   return "unavailable";
+}
+
+Attendance? getAttendanceForDate(DateTime date) {
+  if (_attendenaceResponseData == null ||
+      _attendenaceResponseData!.attendances == null) {
+    return null;
+  }
+
+  String formattedDate = DateFormat('yyyy-MM-dd').format(date);
+  
+  try {
+    return _attendenaceResponseData!.attendances!.firstWhere(
+      (attendance) => attendance.dateInIsoFormat == formattedDate,
+      orElse: () => Attendance(),
+    );
+  } catch (e) {
+    return null;
+  }
 }
   // Handle page changed event from PageView
   void onPageChanged(int page) {
@@ -317,7 +336,7 @@ String getShiftStatus(DateTime date) {
       }
     } catch (e) {
       ToastServices.error("Error", "Error Fetching Attendance Data");
-      log("Error fetching attendance data: $e");
+      LoggerService.log("Error fetching attendance data: $e");
     }
   }
 

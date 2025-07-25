@@ -66,6 +66,7 @@ class _LeaveRequestState extends State<LeaveRequest> {
                   padding: const EdgeInsets.only(top: 20, left: 20, right: 20),
                   child: RefreshIndicator.adaptive(
                     color: AppColors.parentBgColor,
+                    backgroundColor: AppColors.cardBackgroundColor,
                     onRefresh: () async {
                       LoggerService.log("🔄 RefreshIndicator triggered");
                       await leaveRequestController.refreshLeaveRequests();
@@ -120,11 +121,11 @@ class _LeaveRequestState extends State<LeaveRequest> {
                                       controller.allLeaveRequests[index];
 
                                   final fromDate = request.dateFrom != null
-                                      ? DateTimeConversion.dateformat(
+                                      ? DateTimeConversion.formatDateString(
                                           request.dateFrom.toString())
                                       : "N/A";
                                   final toDate = request.dateTo != null
-                                      ? DateTimeConversion.dateformat(
+                                      ? DateTimeConversion.formatDateString(
                                           request.dateTo.toString())
                                       : "N/A";
 
@@ -183,6 +184,7 @@ class _LeaveRequestState extends State<LeaveRequest> {
                                             );
                                           }
                                         : () {},
+                                        noOfDays: request.noOfDays.toString(),
                                   );
                                 },
                                 separatorBuilder: (context, index) => 10.height,

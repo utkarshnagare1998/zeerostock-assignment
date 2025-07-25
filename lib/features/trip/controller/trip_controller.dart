@@ -1,6 +1,7 @@
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:intl/intl.dart';
+import 'package:office_book_app/features/trip/controller/current_trip_controller.dart';
 
 import '../../../utils/constants/local_storage_key_strings.dart';
 import '../../../utils/logger_service.dart';
@@ -224,6 +225,7 @@ class TripController extends GetxController {
         onTripEnd();
         update([updateMainUiLayoutWidgetKey]);
         ToastServices.success("Success", "Trip ended successfully");
+        CurrentTripController().clearstoreRouteData();
         // Refresh recent trips after ending a trip
         await refreshRecentTrips();
       } else {
@@ -281,7 +283,6 @@ class TripController extends GetxController {
   void onTripEnd() {
     // Clear trip data from background service
     BackgroundLocationService.clearTripData();
-
     // Stop background location tracking
     LocationTrackerService.stopTracking();
   }

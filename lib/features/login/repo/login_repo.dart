@@ -1,7 +1,7 @@
 import 'dart:convert';
-import 'dart:developer';
 import 'package:dio/dio.dart';
 import '../../../utils/dependency_locator.dart';
+import '../../../utils/logger_service.dart';
 import '../../../utils/networks/end_point.dart';
 import '../../../utils/networks/network_service.dart';
 
@@ -18,7 +18,7 @@ class LoginRepo {
   Future<void> sendOtp({required Map<String, dynamic> data}) async {
   try {
     final response = await _service.postRequest(EndPoint.sendOtpUrl, body: data,);
-    log("Send OTP Response: $response");
+    LoggerService.log("Send OTP Response: $response");
   } on DioException catch (dioError) {
     String errorMessage = "Failed to send OTP.";
     
@@ -39,8 +39,9 @@ class LoginRepo {
     
     throw Exception(errorMessage);
   } catch (e) {
-    log("Error in sendOtp: $e");
+    LoggerService.log("Error in sendOtp: $e");
     rethrow;
   }
-} 
+}
+
 }

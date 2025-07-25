@@ -77,6 +77,7 @@ class GatepassScreen extends StatelessWidget with BackNavigationHandler {
                         Expanded(
                           child: RefreshIndicator.adaptive(
                             color: AppColors.parentBgColor,
+                            backgroundColor: AppColors.cardBackgroundColor,
                             onRefresh: () async {
                               await controller.refreshData();
                             },
@@ -192,6 +193,7 @@ class GatepassScreen extends StatelessWidget with BackNavigationHandler {
                             buttonColor: canCreateGatepass
                                 ? AppColors.backgroundColor
                                 : AppColors.textGreyColor.withOpacity(0.5),
+                                fontSize: 16,
                             borderRadius: 20,
                           );
                         },

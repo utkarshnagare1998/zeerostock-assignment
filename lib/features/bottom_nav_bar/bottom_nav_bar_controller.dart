@@ -38,32 +38,22 @@ class BottomNavBarController extends GetxController {
   // Track navigation history for sequential back navigation
   List<int> _navigationHistory = [0]; // Start with dashboard (index 0)
 
+ 
+
   // Navigation configuration with permission codes from API
   final List<NavigationItem> _navigationConfig = [
     NavigationItem(
-      moduleName: 'Dashboard',
+      moduleName: 'Attendence',
       iconIndex: 0,
       route: AppRoutes.dashboardScreen,
-      permissionCode: null,
-    ),
-    NavigationItem(
-      moduleName: 'My HRMS',
-      iconIndex: 1,
-      route: AppRoutes.leave,
       permissionCode: 'AT',
     ),
-    // NavigationItem(
-    //   moduleName: 'Task Management',
-    //   iconIndex: 2,
-    //   route: AppRoutes.taskScreen,
-    //   permissionCode: 'MT',
-    // ),
-    // NavigationItem(
-    //   moduleName: 'VISITOR',
-    //   iconIndex: 3,
-    //   route: AppRoutes.visitorScreen,
-    //   permissionCode: null,
-    // ),
+    NavigationItem(
+      moduleName: 'Leave Management',
+      iconIndex: 1,
+      route: AppRoutes.leave,
+      permissionCode: 'LM',
+    ),
     NavigationItem(
       moduleName: 'Certificates',
       iconIndex: 4,
@@ -83,10 +73,10 @@ class BottomNavBarController extends GetxController {
       permissionCode: 'BK',
     ),
     NavigationItem(
-      moduleName: 'Hostel',
+      moduleName: 'gatepass_requests',
       iconIndex: 7,
       route: AppRoutes.gatePassScreen,
-      permissionCode: 'HM',
+      permissionCode: 'GR',
     ),
     NavigationItem(
       moduleName: 'transport_management',
@@ -100,17 +90,17 @@ class BottomNavBarController extends GetxController {
       route: AppRoutes.documentScreen,
       permissionCode: 'D',
     ),
-    // NavigationItem(
-    //   moduleName: 'hostel_fees_template',
-    //   iconIndex: 10,
-    //   route: AppRoutes.hostelFess,
-    //   permissionCode: 'HFT',
-    // ),
     NavigationItem(
-      moduleName: 'assignment',
+      moduleName: 'hostel_fees_template',
+      iconIndex: 10,
+      route: AppRoutes.hostelFess,
+      permissionCode: 'HFT',
+    ),
+    NavigationItem(
+      moduleName: 'my_assignment',
       iconIndex: 11,
       route: AppRoutes.assigmentScreen,
-      permissionCode: 'ASTS',
+      permissionCode: 'MA',
     ),
 
     //    NavigationItem(

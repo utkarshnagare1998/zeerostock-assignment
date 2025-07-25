@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:go_router/go_router.dart';
+import 'package:http/http.dart';
 import 'package:office_book_app/features/assignment/controller/assignment_controller.dart';
 import 'package:office_book_app/features/assignment/view/assignment_screen.dart';
 import 'package:office_book_app/features/document/controller/document_controller.dart';
@@ -14,6 +15,7 @@ import '../../features/bottom_nav_bar/bottom_nav_bar_controller.dart';
 import '../../features/bottom_nav_bar/permission_denied_screen.dart';
 import '../../features/certificates/controller/certificate_controller.dart';
 import '../../features/certificates/view/certificate_screen.dart';
+import '../../features/configuration/controller/configuration_controller.dart';
 import '../../features/dashboard/controller/attendance_regularization_controller.dart';
 import '../../features/dashboard/controller/calendar_controller.dart';
 import '../../features/dashboard/controller/dashboard_controller.dart';
@@ -74,6 +76,8 @@ class AppRouter {
       GoRoute(
         path: AppRoutes.defaultLocation,
         builder: (context, state) {
+                  Get.put<BottomNavBarController>(BottomNavBarController(),
+                permanent: true);
           ///If logged in and not onboarded
           bool isLogin =
               GetStorage().read(LocalStorageKeyStrings.isLogin) ?? false;
@@ -91,6 +95,7 @@ class AppRouter {
             Get.lazyPut<CalendarController>(
               () => CalendarController(),
             );
+            Get.lazyPut<ConfigurationController>(() => ConfigurationController());
             return const DashboardScreen();
           } else {
             Get.lazyPut<SplashController>(
@@ -120,10 +125,12 @@ class AppRouter {
       GoRoute(
         path: AppRoutes.feesPaymentScreen,
         pageBuilder: (context, state) {
-          Get.lazyPut<FeesPaymentHistoryController>(
-            () => FeesPaymentHistoryController(),
+          final type = state.uri.queryParameters['type'] ?? '';
+
+          Get.lazyPut<FeesPaymentHistoryController>(() => FeesPaymentHistoryController());
+          return hcCustomTransitionPage(
+           FeesPaymentHistoryScreen(templeteType: type),
           );
-          return hcCustomTransitionPage(const FeesPaymentHistoryScreen());
         },
       ),
       GoRoute(

@@ -1,3 +1,4 @@
+import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
@@ -82,18 +83,38 @@ class AttendanceRegularizationController extends GetxController {
         startTime = pickedTime;
 
         if (endTime != null) {
-          if (endTime!.hour < pickedTime.hour ||
-              (endTime!.hour == pickedTime.hour &&
-                  endTime!.minute <= pickedTime.minute)) {
+          final pickedDateTime =
+              DateTime(2000, 1, 1, pickedTime.hour, pickedTime.minute);
+          final endDateTime =
+              DateTime(2000, 1, 1, endTime!.hour, endTime!.minute);
+
+          // If end time is on the next day (i.e., before start time), consider it valid
+          if (endDateTime.isBefore(pickedDateTime) ||
+              endDateTime.isAtSameMomentAs(pickedDateTime)) {
             endTime = null;
           }
         }
         errorMessage = "";
       } else {
         if (startTime != null) {
-          if (pickedTime.hour > startTime!.hour ||
-              (pickedTime.hour == startTime!.hour &&
-                  pickedTime.minute > startTime!.minute)) {
+          final startDateTime =
+              DateTime(2000, 1, 1, startTime!.hour, startTime!.minute);
+          var endDateTime =
+              DateTime(2000, 1, 1, pickedTime.hour, pickedTime.minute);
+
+          if (endDateTime.isBefore(startDateTime)) {
+            if (pickedTime.period == DayPeriod.am &&
+                startTime!.period == DayPeriod.pm) {
+              endDateTime = endDateTime.add(const Duration(days: 1));
+            } else {
+              errorMessage = "End time must be later than Start time";
+              endTime = null;
+              update([timePickerWidgetKey, errorWidgetkey]);
+              return;
+            }
+          }
+
+          if (endDateTime.isAfter(startDateTime)) {
             endTime = pickedTime;
             errorMessage = "";
           } else {
@@ -104,6 +125,7 @@ class AttendanceRegularizationController extends GetxController {
           errorMessage = "Please select start time first";
         }
       }
+
       validateFields();
       update([timePickerWidgetKey, errorWidgetkey]);
     }
@@ -130,17 +152,28 @@ class AttendanceRegularizationController extends GetxController {
 
   // Format date to ISO string
   String formatDateToISO(DateTime date) {
-    return DateFormat("yyyy-MM-dd'T00:00:00.000Z'").format(date);
+    return DateFormat("yyyy-MM-dd").format(date);
   }
 
   // Helper method to format TimeOfDay to string (HH:MM)
-  String formatTimeOfDay(TimeOfDay? time) {
-    if (time == null) return '';
+String formatTimeOfDayToUTC(TimeOfDay? time) {
+  if (time == null) return '';
 
-    String hour = time.hour.toString().padLeft(2, '0');
-    String minute = time.minute.toString().padLeft(2, '0');
-    return '$hour:$minute';
-  }
+  final now = DateTime.now();
+  final localDateTime = DateTime(
+    now.year,
+    now.month,
+    now.day,
+    time.hour,
+    time.minute,
+  );
+
+  final utcDateTime = localDateTime.toUtc();
+
+  String hour = utcDateTime.hour.toString().padLeft(2, '0');
+  String minute = utcDateTime.minute.toString().padLeft(2, '0');
+  return '$hour:$minute';
+}
 
   // Reset all form values
   void resetForm() {
@@ -192,9 +225,9 @@ class AttendanceRegularizationController extends GetxController {
     Map<String, dynamic> payload = {
       "client_id": clientId,
       "approver_by": [searchManagerId],
-      "in_time": formatTimeOfDay(startTime),
-      "out_time": formatTimeOfDay(endTime),
-      "date": DateTimeConversion.formatHeaderDate(calencontroller.selectedDate),
+      "in_time": formatTimeOfDayToUTC(startTime),
+      "out_time": formatTimeOfDayToUTC(endTime),
+      "date": formatDateToISO(calencontroller.selectedDate),
       "reason": reasonControllerr.text.trim(),
     };
 
@@ -211,6 +244,15 @@ class AttendanceRegularizationController extends GetxController {
         ToastServices.error(
             "Error", "Something went wrong. Please try again later!");
       }
+    } on DioException catch (dioError) {
+      LocalStorageKeyStrings.appNavKey.currentContext?.pop();
+      final errorData = dioError.response?.data;
+      final errorMessage = errorData?['error'] ??
+          errorData?['message'] ??
+          dioError.message ??
+          "Something went wrong. Please try again.";
+
+      ToastServices.error("Error", errorMessage);
     } catch (e) {
       LocalStorageKeyStrings.appNavKey.currentContext?.pop();
       ToastServices.error(

@@ -27,18 +27,19 @@ class UploadedFile {
   });
 
   Map<String, dynamic> toJson() => {
-    'name': name,
-    'type': type,
-    'size': size,
-    'key': key, 
-  };
+        'name': name,
+        'type': type,
+        'size': size,
+        'key': key,
+      };
 }
 
 class AssignmentController extends GetxController {
   final String assignmentUiChangeKey = 'assignmentUiChangeKey';
   final String assignmentDetailUiChangeKey = 'assignmentDetailUiChangeKey';
 
-  final List<AssignmentModel> assignments = [];
+  final List<Assignment> assignments = [];
+
   bool isLoading = true;
   int currentPage = 1;
   int pageSize = 10;
@@ -52,7 +53,7 @@ class AssignmentController extends GetxController {
   final AssignmentRepo _repo = AssignmentRepo();
   AssignmentResponseModel? _assignmentResponseData;
 
-  AssignmentModel? currentAssignment;
+  Assignment? currentAssignment;
   final TextEditingController notesController = TextEditingController();
   final List<UploadedFile> uploadedFiles = [];
   bool isUploading = false;
@@ -98,7 +99,7 @@ class AssignmentController extends GetxController {
     super.onClose();
   }
 
-  void initializeForAssignment(AssignmentModel assignment) {
+  void initializeForAssignment(Assignment assignment) {
     currentAssignment = assignment;
     notesController.clear();
     uploadedFiles.clear();
@@ -247,20 +248,18 @@ class AssignmentController extends GetxController {
   }
 
   Future viewAssignement(String assignmentUrl) async {
-  LoggerService.log("Opening document: ${assignmentUrl}");
   try {
     final presignedUrl = await _repo.getPresignedUrl(assignmentUrl: assignmentUrl);
     if (presignedUrl != null && presignedUrl is String && presignedUrl.isNotEmpty) {
       LoggerService.log("Presigned URL to launch: $presignedUrl");
-      await launchWebUrl(presignedUrl);
-    } else {
+      await launchWebUrl(presignedUrl);   } else {
       LoggerService.log("Invalid or empty presigned URL");
     }
   } catch (e, stackTrace) {
-    LoggerService.log("Failed to open document: $e");
-    LoggerService.log(stackTrace.toString());
+  LoggerService.log("Failed to open document: $e");
+      LoggerService.log(stackTrace.toString());
+    }
   }
-}
 
   void removeUploadedFile(UploadedFile file) {
     uploadedFiles.remove(file);
@@ -328,7 +327,7 @@ class AssignmentController extends GetxController {
     switch (status?.toUpperCase()) {
       case 'A':
         return Colors.green;
-      case 'P':
+      case 'S':
         return Colors.orange;
       case 'C':
         return Colors.blue;
@@ -343,14 +342,14 @@ class AssignmentController extends GetxController {
     switch (status?.toUpperCase()) {
       case 'A':
         return 'Active';
-      case 'P':
-        return 'Pending';
+      case 'S':
+        return 'Submitted';
       case 'C':
         return 'Completed';
       case 'I':
         return 'Inactive';
       default:
-        return 'Unknown';
+        return 'Not Submitted';
     }
   }
 }

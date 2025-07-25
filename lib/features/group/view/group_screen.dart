@@ -206,7 +206,6 @@ class GroupScreen extends StatelessWidget {
                                         final String? clientId = group.id;
                                             await controller.getCheckDeviceData(
                                                 clientId: clientId);
-
                                         final userId = GetStorage()
                                             .read(LocalStorageKeyStrings
                                                 .loggedInUserId)

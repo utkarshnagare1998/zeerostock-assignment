@@ -412,7 +412,6 @@
 //   // }
 
 
-import 'dart:developer';
 import 'dart:io';
 
 import 'package:dio/dio.dart';
@@ -424,6 +423,7 @@ import 'package:share_plus/share_plus.dart';
 import 'package:device_info_plus/device_info_plus.dart';
 
 import '../constants/local_storage_key_strings.dart';
+import '../logger_service.dart';
 import '../networks/toast_services/toast_services.dart';
 
 class DownloadUtility {
@@ -464,7 +464,7 @@ class DownloadUtility {
       final safeFilename = _sanitizeFilename(filename);
       final savePath = '${directory.path}/$safeFilename';
 
-      log('Downloading to: $savePath');
+      LoggerService.log('Downloading to: $savePath');
 
       // Show initial progress toast
       ToastServices.showProgressWithPercentage('Downloading $safeFilename', 0);
@@ -488,7 +488,7 @@ class DownloadUtility {
                 progress
               );
               
-              log('Download progress: $progress% ($received/$total bytes)');
+              LoggerService.log('Download progress: $progress% ($received/$total bytes)');
               
               // Auto-dismiss progress toast when download reaches 100%
               if (progress >= 100) {
@@ -524,7 +524,7 @@ class DownloadUtility {
       if (e is DioException && e.type == DioExceptionType.cancel) {
         ToastServices.info('Cancelled', 'Download was cancelled');
       } else {
-        log('Download error: $e');
+        LoggerService.log('Download error: $e');
         ToastServices.error('Download Failed', e.toString());
       }
       return false;
@@ -578,7 +578,7 @@ class DownloadUtility {
       
       return storageStatus.isGranted;
     } catch (e) {
-      log('Permission request error: $e');
+      LoggerService.log('Permission request error: $e');
       return false;
     }
   }
@@ -641,7 +641,7 @@ class DownloadUtility {
       const platform = MethodChannel('media_scanner');
       await platform.invokeMethod('scanFile', {'path': filePath});
     } catch (e) {
-      log('Media scanner notification failed: $e');
+      LoggerService.log('Media scanner notification failed: $e');
     }
   }
 
@@ -659,7 +659,7 @@ class DownloadUtility {
         );
       }
     } catch (e) {
-      log('iOS download handling error: $e');
+      LoggerService.log('iOS download handling error: $e');
       ToastServices.success('Download Complete', 'File downloaded successfully');
     }
   }

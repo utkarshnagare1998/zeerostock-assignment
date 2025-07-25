@@ -1,6 +1,5 @@
 
 
-import 'dart:developer';
 
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
@@ -11,7 +10,6 @@ import 'package:office_book_app/features/hostel/hoste_fees/repo/hostel_fee_repo.
 import 'package:office_book_app/utils/constants/local_storage_key_strings.dart';
 import 'package:office_book_app/utils/networks/toast_services/toast_services.dart';
 
-import 'dart:developer' as dev;
 
 import '../../../../utils/logger_service.dart';
 
@@ -94,8 +92,7 @@ static const String feeDetailsId = 'fees_details_id';
   void onInit() {
     super.onInit();
     _initApis();
-  }
-
+  } 
   Future<void> _initApis() async {
     await fetchAcademicSessions(); 
     fetchFeesDetails();
@@ -121,9 +118,9 @@ static const String feeDetailsId = 'fees_details_id';
         Future(() => fetchAcademicSessions()),
       ]);
 
-      dev.log("All data refreshed successfully");
+      LoggerService.log("All data refreshed successfully");
     } catch (e) {
-      dev.log("Error refreshing data: $e");
+      LoggerService.log("Error refreshing data: $e");
       ToastServices.error("Error", "Failed to refresh data");
     } finally {
       isLoading = false;
@@ -172,7 +169,7 @@ static const String feeDetailsId = 'fees_details_id';
       String? clientId =
           GetStorage().read(LocalStorageKeyStrings.clientId.toString());
       String? admissionId =
-          GetStorage().read(LocalStorageKeyStrings.admissionId.toString());
+          GetStorage().read(LocalStorageKeyStrings.hostelAddmissionId.toString());
 
       // Validate required values
       if (clientId == null ||
@@ -185,7 +182,7 @@ static const String feeDetailsId = 'fees_details_id';
       Map<String, dynamic> data = {
         "client_id": clientId,
         "addmission_id": admissionId,
-        "academic_session": academicSessionIdValue ?? "",
+        // "academic_session": academicSessionIdValue ?? "",
       };
 
       _feesDetailsModelResponse = await feesRepo.getFeesDetails(data: data);
@@ -355,7 +352,7 @@ static const String feeDetailsId = 'fees_details_id';
         academicSessions.clear();
         academicSessions.addAll(response.academicSessions!);
 
-        log("Loaded ${academicSessions.length} academic sessions");
+        LoggerService.log("Loaded ${academicSessions.length} academic sessions");
 
         // Set default selected session if available
         if (academicSessions.isNotEmpty) {
@@ -380,7 +377,7 @@ static const String feeDetailsId = 'fees_details_id';
             academicSessionIdValue = activeSession.id;
 
             // Log selected session details
-            log("Selected session: ${selectedAcademicSession?.session} (ID: ${selectedAcademicSession?.id})");
+            LoggerService.log("Selected session: ${selectedAcademicSession?.session} (ID: ${selectedAcademicSession?.id})");
           }
         }
       } else {
@@ -390,7 +387,7 @@ static const String feeDetailsId = 'fees_details_id';
       isLoadingAcademicSessions = false;
       update([academicSessionId]);
     } catch (e) {
-      log("Error in fetchAcademicSessions: $e");
+      LoggerService.log("Error in fetchAcademicSessions: $e");
       isLoadingAcademicSessions = false;
       ToastServices.error(
           "Error", "Failed to load academic sessions: ${e.toString()}");
@@ -405,7 +402,7 @@ static const String feeDetailsId = 'fees_details_id';
       academicSessionIdValue = newSession.id;
 
       // Log selected session details
-      log("Changed to session: ${selectedAcademicSession?.session} (ID: ${selectedAcademicSession?.id})");
+      LoggerService.log("Changed to session: ${selectedAcademicSession?.session} (ID: ${selectedAcademicSession?.id})");
 
       update([academicSessionId]);
 

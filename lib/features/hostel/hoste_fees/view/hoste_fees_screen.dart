@@ -39,6 +39,7 @@ class _HostelFeeDetailScreenState extends State<HostelFeeDetailScreen>
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    controller.refreshData();
   }
 
   @override
@@ -103,10 +104,9 @@ class _HostelFeeDetailScreenState extends State<HostelFeeDetailScreen>
                           children: [
                             InkWell(
                               onTap: () {
-                                LocalStorageKeyStrings.appNavKey.currentContext
-                                    ?.push(
-                                  AppRoutes.feesPaymentScreen,
-                                );
+                              LocalStorageKeyStrings.appNavKey.currentContext?.push(
+                                '${AppRoutes.feesPaymentScreen}?type=hostel',
+                              );
                               },
                               child: const Row(
                                 children: [
@@ -161,45 +161,52 @@ class _HostelFeeDetailScreenState extends State<HostelFeeDetailScreen>
                 Expanded(
                   child: Padding(
                     padding: const EdgeInsets.only(left: 20, right: 20),
-                    child: SingleChildScrollView(
-                      physics: const BouncingScrollPhysics(),
-                      child: GetBuilder<HostelFeeController>(
-                          id: HostelFeeController.feeDetailsId,
-                          builder: (controller) {
-                            if (controller.isLoading) {
-                              return const Center(
-                                  child: CircularProgressIndicator(
-                                color: AppColors.parentBgColor,
-                              ));
-                            }
-
-                            if (controller.feesTemplates.isEmpty) {
-                              return const Center(
-                                  child: DataNotFoundButtonWidget(
-                                title: "No fees information available",
-                                buttonActive: false,
-                              ));
-                            }
-
-                            return Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                ListView.builder(
-                                  shrinkWrap: true,
-                                  scrollDirection: Axis.vertical,
-                                  physics: const NeverScrollableScrollPhysics(),
-                                  padding:
-                                      const EdgeInsets.symmetric(vertical: 8),
-                                  itemCount: controller.feesTemplates.length,
-                                  itemBuilder: (context, index) {
-                                    return _buildExpandableFeeTemplateCard(
-                                        context, controller, index);
-                                  },
-                                ),
-                                30.height,
-                              ],
-                            );
-                          }),
+                    child: RefreshIndicator.adaptive(
+                      color: AppColors.parentBgColor,
+                      backgroundColor: AppColors.cardBackgroundColor,
+                      onRefresh: () async{
+                        controller.refreshData();
+                      },
+                      child: SingleChildScrollView(
+                        physics: const AlwaysScrollableScrollPhysics(),
+                        child: GetBuilder<HostelFeeController>(
+                            id: HostelFeeController.feeDetailsId,
+                            builder: (controller) {
+                              if (controller.isLoading) {
+                                return const Center(
+                                    child: CircularProgressIndicator(
+                                  color: AppColors.parentBgColor,
+                                ));
+                              }
+                      
+                              if (controller.feesTemplates.isEmpty) {
+                                return const Center(
+                                    child: DataNotFoundButtonWidget(
+                                  title: "No fees information available",
+                                  buttonActive: false,
+                                ));
+                              }
+                      
+                              return Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  ListView.builder(
+                                    shrinkWrap: true,
+                                    scrollDirection: Axis.vertical,
+                                    physics: const NeverScrollableScrollPhysics(),
+                                    padding:
+                                        const EdgeInsets.symmetric(vertical: 8),
+                                    itemCount: controller.feesTemplates.length,
+                                    itemBuilder: (context, index) {
+                                      return _buildExpandableFeeTemplateCard(
+                                          context, controller, index);
+                                    },
+                                  ),
+                                  30.height,
+                                ],
+                              );
+                            }),
+                      ),
                     ),
                   ),
                 ),
@@ -220,117 +227,117 @@ class _HostelFeeDetailScreenState extends State<HostelFeeDetailScreen>
                   UserHeaderWidget(
                     scaffoldKey: scaffoldKey,
                   ),
-                  30.height,
-                  GetBuilder<HostelFeeController>(
-                    id: HostelFeeController.academicSessionId,
-                    builder: (controller) {
-                      if (controller.isLoadingAcademicSessions) {
-                        return const Padding(
-                          padding: EdgeInsets.symmetric(vertical: 8.0),
-                          child: Center(
-                            child: SizedBox(
-                              height: 20,
-                              width: 20,
-                              child: CircularProgressIndicator(
-                                strokeWidth: 2,
-                                color: AppColors.parentBgColor,
-                              ),
-                            ),
-                          ),
-                        );
-                      }
+                  // 30.height,
+                  // GetBuilder<HostelFeeController>(
+                  //   id: HostelFeeController.academicSessionId,
+                  //   builder: (controller) {
+                  //     if (controller.isLoadingAcademicSessions) {
+                  //       return const Padding(
+                  //         padding: EdgeInsets.symmetric(vertical: 8.0),
+                  //         child: Center(
+                  //           child: SizedBox(
+                  //             height: 20,
+                  //             width: 20,
+                  //             child: CircularProgressIndicator(
+                  //               strokeWidth: 2,
+                  //               color: AppColors.parentBgColor,
+                  //             ),
+                  //           ),
+                  //         ),
+                  //       );
+                  //     }
 
-                      if (controller.academicSessions.isEmpty) {
-                        return Padding(
-                          padding: const EdgeInsets.symmetric(vertical: 8.0),
-                          child: Text(
-                            "No academic sessions available",
-                            style: AppTextStyle.smallNormalText.copyWith(
-                              color: AppColors.white,
-                            ),
-                          ),
-                        );
-                      }
+                  //     if (controller.academicSessions.isEmpty) {
+                  //       return Padding(
+                  //         padding: const EdgeInsets.symmetric(vertical: 8.0),
+                  //         child: Text(
+                  //           "No academic sessions available",
+                  //           style: AppTextStyle.smallNormalText.copyWith(
+                  //             color: AppColors.white,
+                  //           ),
+                  //         ),
+                  //       );
+                  //     }
 
-                      return Padding(
-                        padding: const EdgeInsets.symmetric(vertical: 8.0),
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            Text(
-                              "Academic Session:",
-                              style: AppTextStyle.mediumNormalText.copyWith(
-                                fontSize: 16,
-                                color: AppColors.white,
-                              ),
-                            ),
-                            Container(
-                              decoration: BoxDecoration(
-                                color: AppColors.bottomBarBackColor,
-                                borderRadius: BorderRadius.circular(8),
-                              ),
-                              padding:
-                                  const EdgeInsets.symmetric(horizontal: 12),
-                              child: DropdownButton<SessionData>(
-                                value: controller.selectedAcademicSession,
-                                dropdownColor: AppColors.bottomBarBackColor,
-                                underline: Container(),
-                                icon: const Icon(
-                                  Icons.keyboard_arrow_down,
-                                  color: AppColors.white,
-                                ),
-                                style: AppTextStyle.mediumNormalText.copyWith(
-                                  color: AppColors.white,
-                                ),
-                                borderRadius: BorderRadius.circular(12),
-                                onChanged: (SessionData? newValue) {
-                                  controller.changeAcademicSession(newValue);
-                                },
-                                items: controller.academicSessions
-                                    .map<DropdownMenuItem<SessionData>>(
-                                        (SessionData session) {
-                                  return DropdownMenuItem<SessionData>(
-                                    value: session,
-                                    child: Row(
-                                      children: [
-                                        session.isCurrent == true
-                                            ? Container(
-                                                width: 8,
-                                                height: 8,
-                                                margin: const EdgeInsets.only(
-                                                    right: 6),
-                                                decoration: const BoxDecoration(
-                                                  color:
-                                                      AppColors.parentBgColor,
-                                                  shape: BoxShape.circle,
-                                                ),
-                                              )
-                                            : const SizedBox(width: 14),
-                                        Text(
-                                          session.session ?? "Unknown Session",
-                                          style: AppTextStyle.mediumNormalText
-                                              .copyWith(
-                                            fontSize: 14,
-                                            color: AppColors.white,
-                                            fontWeight: session.id ==
-                                                    controller
-                                                        .selectedAcademicSession
-                                                        ?.id
-                                                ? FontWeight.bold
-                                                : FontWeight.normal,
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                  );
-                                }).toList(),
-                              ),
-                            ),
-                          ],
-                        ),
-                      );
-                    },
-                  ),
+                  //     return Padding(
+                  //       padding: const EdgeInsets.symmetric(vertical: 8.0),
+                  //       child: Row(
+                  //         mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  //         children: [
+                  //           Text(
+                  //             "Academic Session:",
+                  //             style: AppTextStyle.mediumNormalText.copyWith(
+                  //               fontSize: 16,
+                  //               color: AppColors.white,
+                  //             ),
+                  //           ),
+                  //           Container(
+                  //             decoration: BoxDecoration(
+                  //               color: AppColors.bottomBarBackColor,
+                  //               borderRadius: BorderRadius.circular(8),
+                  //             ),
+                  //             padding:
+                  //                 const EdgeInsets.symmetric(horizontal: 12),
+                  //             child: DropdownButton<SessionData>(
+                  //               value: controller.selectedAcademicSession,
+                  //               dropdownColor: AppColors.bottomBarBackColor,
+                  //               underline: Container(),
+                  //               icon: const Icon(
+                  //                 Icons.keyboard_arrow_down,
+                  //                 color: AppColors.white,
+                  //               ),
+                  //               style: AppTextStyle.mediumNormalText.copyWith(
+                  //                 color: AppColors.white,
+                  //               ),
+                  //               borderRadius: BorderRadius.circular(12),
+                  //               onChanged: (SessionData? newValue) {
+                  //                 controller.changeAcademicSession(newValue);
+                  //               },
+                  //               items: controller.academicSessions
+                  //                   .map<DropdownMenuItem<SessionData>>(
+                  //                       (SessionData session) {
+                  //                 return DropdownMenuItem<SessionData>(
+                  //                   value: session,
+                  //                   child: Row(
+                  //                     children: [
+                  //                       session.isCurrent == true
+                  //                           ? Container(
+                  //                               width: 8,
+                  //                               height: 8,
+                  //                               margin: const EdgeInsets.only(
+                  //                                   right: 6),
+                  //                               decoration: const BoxDecoration(
+                  //                                 color:
+                  //                                     AppColors.parentBgColor,
+                  //                                 shape: BoxShape.circle,
+                  //                               ),
+                  //                             )
+                  //                           : const SizedBox(width: 14),
+                  //                       Text(
+                  //                         session.session ?? "Unknown Session",
+                  //                         style: AppTextStyle.mediumNormalText
+                  //                             .copyWith(
+                  //                           fontSize: 14,
+                  //                           color: AppColors.white,
+                  //                           fontWeight: session.id ==
+                  //                                   controller
+                  //                                       .selectedAcademicSession
+                  //                                       ?.id
+                  //                               ? FontWeight.bold
+                  //                               : FontWeight.normal,
+                  //                         ),
+                  //                       ),
+                  //                     ],
+                  //                   ),
+                  //                 );
+                  //               }).toList(),
+                  //             ),
+                  //           ),
+                  //         ],
+                  //       ),
+                  //     );
+                  //   },
+                  // ),
                 ],
               ),
             ),
@@ -556,7 +563,7 @@ class _HostelFeeDetailScreenState extends State<HostelFeeDetailScreen>
                             borderRadius: BorderRadius.circular(8),
                           ),
                           child: Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
+                            mainAxisAlignment: MainAxisAlignment.end,
                             children: [
                               const Icon(
                                 Icons.list_alt,

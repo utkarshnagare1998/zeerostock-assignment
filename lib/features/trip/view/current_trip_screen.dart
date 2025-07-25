@@ -2,10 +2,12 @@
 
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:get_storage/get_storage.dart';
 import 'package:office_book_app/utils/date_conversion.dart';
 import 'package:office_book_app/utils/extension/sized_box_extension.dart';
 import '../../../utils/constants/app_colors.dart';
 import '../../../utils/constants/app_images.dart';
+import '../../../utils/constants/local_storage_key_strings.dart';
 import '../../../utils/logger_service.dart';
 import '../../../utils/themes/app_text_style.dart';
 import '../../../utils/widgets/backgourn_image_widget.dart';
@@ -482,12 +484,12 @@ class _CurrentTripScreenState extends State<CurrentTripScreen>
   Widget _buildRefreshableContent() {
     return RefreshIndicator.adaptive(
       color: AppColors.parentBgColor,
+      backgroundColor: AppColors.cardBackgroundColor,
       onRefresh: () => currentTripController.refreshAllData(),
       child: ListView(
         padding: EdgeInsets.zero,
         physics: const AlwaysScrollableScrollPhysics(),
         children: [
-          // Trips section with toggle functionality
           GetBuilder<CurrentTripController>(
             id: CurrentTripController.tripsSectionToggleKey,
             builder: (controller) {
@@ -563,84 +565,41 @@ class _CurrentTripScreenState extends State<CurrentTripScreen>
     );
   }
 
-  Widget _buildNextStopSection() {
-    return GetBuilder<CurrentTripController>(
-      id: CurrentTripController.getNextStopWidgetKey,
-      builder: (controller) {
-        if (controller.getNextStopModel == null) {
-          return Container(
-            padding: const EdgeInsets.all(8),
-            child: const Text(
-              "No route data available",
-              style: TextStyle(color: Colors.white, fontSize: 14),
-            ),
-          );
-        }
+Widget _buildNextStopSection() {
+  return GetBuilder<CurrentTripController>(
+    id: CurrentTripController.getNextStopWidgetKey,
+    builder: (controller) {
+      if (controller.getNextStopModel == null) {
+        return Container(
+          padding: const EdgeInsets.all(8),
+          child: const Text(
+            "No route data available",
+            style: TextStyle(color: Colors.white, fontSize: 14),
+          ),
+        );
+      }
 
-        return Column(
-          children: [
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        controller.currentStopDisplayText,
-                        style: AppTextStyle.mediumNormalText.copyWith(
-                          color: AppColors.white,
-                          fontSize: 12,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                      4.height,
-                      Text(
-                        "Stop ${controller.currentStopNumber} of ${controller.totalStops}",
-                        style: AppTextStyle.mediumNormalText.copyWith(
-                          color: AppColors.white,
-                          fontSize: 12,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                ElevatedButton(
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: controller.hasNextStop
-                        ? AppColors.parentBgColor
-                        : Colors.grey,
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
-                  ),
-                  onPressed: controller.hasNextStop
-                      ? () => controller.moveToNextStop()
-                      : null,
-                  child: Text(
-                    controller.isLastStop ? "Completed" : "Next",
-                    style: AppTextStyle.mediumNormalText.copyWith(
-                      color: AppColors.white,
-                      fontSize: 12,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-            if (controller.hasNextStop) ...[
-              12.height,
-              Container(
-                padding: const EdgeInsets.all(8),
-                decoration: BoxDecoration(
-                  color: Colors.white.withOpacity(0.1),
-                  borderRadius: BorderRadius.circular(8),
-                ),
-                child: Row(
+      return Column(
+        children: [
+          // Current Stop Info and Controls
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Icon(Icons.arrow_forward,
-                        color: Colors.white70, size: 16),
-                    8.width,
                     Text(
-                      controller.nextStopDisplayText,
+                      controller.currentStopDisplayText,
+                      style: AppTextStyle.mediumNormalText.copyWith(
+                        color: AppColors.white,
+                        fontSize: 12,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    4.height,
+                    Text(
+                      "Stop ${controller.currentStopNumber} of ${controller.totalStops}",
                       style: AppTextStyle.mediumNormalText.copyWith(
                         color: AppColors.white,
                         fontSize: 12,
@@ -649,7 +608,133 @@ class _CurrentTripScreenState extends State<CurrentTripScreen>
                   ],
                 ),
               ),
+              
+              // Navigation Buttons
+              Row(
+                children: [
+                  // Previous Stop Button
+                  ElevatedButton(
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: controller.hasPreviousStop
+                          ? AppColors.bottomBarBackColor
+                          : Colors.grey.withOpacity(0.5),
+                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                      minimumSize: const Size(60, 32),
+                    ),
+                    onPressed: controller.hasPreviousStop
+                        ? () => controller.moveToPreviousStop()
+                        : null,
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const Icon(Icons.arrow_back, size: 14, color: AppColors.white),
+                        const SizedBox(width: 4),
+                        Text(
+                          "Back",
+                          style: AppTextStyle.mediumNormalText.copyWith(
+                            color: AppColors.white,
+                            fontSize: 10,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  
+                  const SizedBox(width: 8),
+                  
+                  // Next Stop Button
+                  ElevatedButton(
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: controller.hasNextStop
+                          ? AppColors.parentBgColor
+                          : Colors.grey,
+                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                      minimumSize: const Size(60, 32),
+                    ),
+                    onPressed: controller.hasNextStop
+                        ? () => controller.moveToNextStop()
+                        : null,
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          controller.isLastStop ? "Done" : "Next",
+                          style: AppTextStyle.mediumNormalText.copyWith(
+                            color: AppColors.white,
+                            fontSize: 10,
+                          ),
+                        ),
+                        const SizedBox(width: 4),
+                        Icon(
+                          controller.isLastStop ? Icons.check : Icons.arrow_forward,
+                          size: 14,
+                          color: AppColors.white,
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
             ],
+          ),
+
+          // Previous Stop Info (if available)
+          if (controller.hasPreviousStop) ...[
+            12.height,
+            Container(
+              padding: const EdgeInsets.all(8),
+              decoration: BoxDecoration(
+                color: Colors.white.withOpacity(0.05),
+                borderRadius: BorderRadius.circular(8),
+                border: Border.all(
+                  color: AppColors.bottomBarBackColor.withOpacity(0.3),
+                ),
+              ),
+              child: Row(
+                children: [
+                  const Icon(Icons.arrow_back,
+                      color: Colors.white60, size: 16),
+                  8.width,
+                  Text(
+                    controller.previousStopDisplayText,
+                    style: AppTextStyle.mediumNormalText.copyWith(
+                      color: AppColors.white.withOpacity(0.8),
+                      fontSize: 11,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+
+          // Next Stop Info (if available)
+          if (controller.hasNextStop) ...[
+            12.height,
+            Container(
+              padding: const EdgeInsets.all(8),
+              decoration: BoxDecoration(
+                color: Colors.white.withOpacity(0.1),
+                borderRadius: BorderRadius.circular(8),
+                border: Border.all(
+                  color: AppColors.parentBgColor.withOpacity(0.3),
+                ),
+              ),
+              child: Row(
+                children: [
+                  const Icon(Icons.arrow_forward,
+                      color: Colors.white70, size: 16),
+                  8.width,
+                  Text(
+                    controller.nextStopDisplayText,
+                    style: AppTextStyle.mediumNormalText.copyWith(
+                      color: AppColors.white,
+                      fontSize: 12,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
             if (controller.isLastStop) ...[
               12.height,
               Container(
@@ -726,16 +811,18 @@ class _CurrentTripScreenState extends State<CurrentTripScreen>
               child: PassengerTileWidget(
                 name: "${user?.firstName ?? ''} ${user?.lastName ?? ''}".trim(),
                 location:
-                    "${participant.route?.boardingPoint ?? '-'} ➝ ${participant.route?.droppingPoint ?? '-'}",
+               (GetStorage().read(LocalStorageKeyStrings.tripType).toString() == 'Drop')
+              ? "${participant.droppingPoint?.boardingPoint ?? '-'} ➝ ${participant.boardingPoint?.boardingPoint ?? '-'}"
+              : "${participant.boardingPoint?.boardingPoint ?? '-'} ➝ ${participant.droppingPoint?.boardingPoint ?? '-'}",
                 imageUrl: user?.profileImage ?? '',
                 isOnboarded: isOnboarded,
-                isOffboarded: isOffboarded, // Pass the offboarded status
+                isOffboarded: isOffboarded, 
                 onboardedTime: isOnboarded
-                    ? DateTimeConversion.formatIsoTimeParticipents(
+                    ? DateTimeConversion.formatIsoTime(
                         participant.onboardedAt.toString())
                     : null,
                 offboardedTime: isOffboarded
-                    ? DateTimeConversion.formatIsoTimeParticipents(
+                    ? DateTimeConversion.formatIsoTime(
                         participant.offboardedAt.toString())
                     : null,
                 onTap: isOffboarded
@@ -747,11 +834,11 @@ class _CurrentTripScreenState extends State<CurrentTripScreen>
                                 .trim();
 
                         if (isOnboarded) {
-                                                        final currentStopDroppingPointId =
-                                  controller.currentStop?.id;
-                              controller.offBaardParticipents(
-                                  currentStopDroppingPointId.toString(),
-                                  participant.tripMemberId.toString());
+                          final currentStopDroppingPointId =
+                              controller.currentStop?.id;
+                          controller.offBaardParticipents(
+                              currentStopDroppingPointId.toString(),
+                              participant.tripMemberId.toString());
 
                           // Show offboard dialog for already onboarded passengers
                           // CustomDialogTypes.showOffboardPassengerDialog(
@@ -769,13 +856,13 @@ class _CurrentTripScreenState extends State<CurrentTripScreen>
                           //   },
                           // );
                         } else if (!isOffboarded) {
-                                                        final currentStopBordingPointId =
-                                  controller.currentStop?.id;
-                              controller.onbaardParticipents(
-                                currentStopBordingPointId.toString(),
-                                participant.id.toString(),
-                                'onboarded',
-                              );
+                          final currentStopBordingPointId =
+                              controller.currentStop?.id;
+                          controller.onbaardParticipents(
+                            currentStopBordingPointId.toString(),
+                            participant.id.toString(),
+                            'onboarded',
+                          );
 
                           // Show onboard dialog for passengers who are not onboarded or offboarded
                           // CustomDialogTypes.showOnboardPassengerDialog(

@@ -1,5 +1,5 @@
 import 'dart:io';
-import 'dart:developer'as dev;
+import 'dart:developer' as dev;
 
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -69,8 +69,8 @@ class CertificatesController extends GetxController {
 
       String? clientId =
           GetStorage().read(LocalStorageKeyStrings.clientId.toString());
-      _certificateResponse =
-          await certificateRepo.getApproveCertificate(clientId:clientId.toString() );
+      _certificateResponse = await certificateRepo.getApproveCertificate(
+          clientId: clientId.toString());
 
       isLoading = false;
       update([certificatesListKey]);
@@ -163,6 +163,38 @@ class CertificatesController extends GetxController {
     );
   }
 
+  Future<void> downloadPaymentReceipt(String? id, String ?paymentId) async {
+    if (id == null || id.isEmpty) {
+      ToastServices.error("Info", "receipt is missing");
+      return;
+    }
+      if (paymentId == null || paymentId.isEmpty) {
+      ToastServices.error("Info", "Payment ID is missing");
+      return;
+    }
+    final clientId = GetStorage().read(LocalStorageKeyStrings.clientId);
+    final formatter = DateFormat('dd-MM-yyyy_HHmmss');
+    final formattedDate = formatter.format(DateTime.now());
+    final filename = 'certificate_$formattedDate.pdf';
+
+    final url =
+        'https://${EndPoint.appBaseUrl}/auth/api/pdf-templates/generate';
+
+    Map<String, dynamic> queryParams = {
+      'template_type': 'certificate',
+      'client_id': clientId.toString(),
+      'admission_id': id,
+      'payment_id':paymentId,
+      'type': 'certificate',
+    };
+
+    await DownloadUtility.downloadFile(
+      url: url,
+      filename: filename,
+      queryParams: queryParams,
+    );
+  }
+
   // MODIFIED: Get amount for selected certificate
   double getTotalAmount() {
     if (selectedCertificate != null && selectedCertificate!.isPaid) {
@@ -202,193 +234,195 @@ class CertificatesController extends GetxController {
   }
 
   // MODIFIED: Submit certificate request for single certificate
-Future<void> submitCertificateRequest() async {
-  try {
-    // Check if loading or no certificate selected
-    if (isLoading || selectedCertificate == null) return;
+  Future<void> submitCertificateRequest() async {
+    try {
+      // Check if loading or no certificate selected
+      if (isLoading || selectedCertificate == null) return;
 
-    isLoading = true;
-    update([requestButtonKey]);
+      isLoading = true;
+      update([requestButtonKey]);
 
-    String? clientId =
-        GetStorage().read(LocalStorageKeyStrings.clientId.toString());
-    String? userId =
-        GetStorage().read(LocalStorageKeyStrings.loggedInUserId.toString());
+      String? clientId =
+          GetStorage().read(LocalStorageKeyStrings.clientId.toString());
+      String? userId =
+          GetStorage().read(LocalStorageKeyStrings.loggedInUserId.toString());
 
-    // Check if selected certificate requires payment
-    bool isPaidCertificate = selectedCertificate!.isPaid;
-    bool success = false;
+      // Check if selected certificate requires payment
+      bool isPaidCertificate = selectedCertificate!.isPaid;
+      bool success = false;
 
-    if (isPaidCertificate) {
-      final String returnUrl = Platform.isIOS
-          ? "https://baapcompany.com/payment-return?type=certificate&certificateId=${selectedCertificate!.id}"
-          : "https://baapcompany.com/payment-return?type=certificate&certificateId=${selectedCertificate!.id}";
+      if (isPaidCertificate) {
+        final String returnUrl = Platform.isIOS
+            ? "https://baapcompany.com/payment-return?type=certificate&certificateId=${selectedCertificate!.id}"
+            : "https://baapcompany.com/payment-return?type=certificate&certificateId=${selectedCertificate!.id}";
 
-      // Handle payment for the selected certificate
-      Map<String, dynamic> paymentData = {
-        "certificate_id": selectedCertificate!.id,
-        "client_id": clientId,
-        "user_id": userId,
-        "provider_id": selectedPaymentProvider?.id,
-        "gateway": selectedPaymentProvider?.providerName?.toLowerCase() ??
-            "cashfree",
-        "amount": selectedCertificate!.amount,
-        "return_url": returnUrl,
-        "date": DateTime.now().toIso8601String(),
-        "remarks": "Certificate payment for ${selectedCertificate!.name}"
-      };
+        // Handle payment for the selected certificate
+        Map<String, dynamic> paymentData = {
+          "certificate_id": selectedCertificate!.id,
+          "client_id": clientId,
+          "user_id": userId,
+          "provider_id": selectedPaymentProvider?.id,
+          "gateway": selectedPaymentProvider?.providerName?.toLowerCase() ??
+              "cashfree",
+          "amount": selectedCertificate!.amount,
+          "return_url": returnUrl,
+          "date": DateTime.now().toIso8601String(),
+          "remarks": "Certificate payment for ${selectedCertificate!.name}"
+        };
 
-      showLoadingDialog();
-      final paymentUrl =
-          await certificateRepo.requestCertificatePayment(data: paymentData);
-      hideLoadingDialog();
+        showLoadingDialog();
+        final paymentUrl =
+            await certificateRepo.requestCertificatePayment(data: paymentData);
+        hideLoadingDialog();
 
-      if (paymentUrl != null) {
-        LocalStorageKeyStrings.appNavKey.currentContext?.pop();
-        // Open WebView instead of external browser
-        _openPaymentWebView(paymentUrl);
+        if (paymentUrl != null) {
+          LocalStorageKeyStrings.appNavKey.currentContext?.pop();
+          // Open WebView instead of external browser
+          _openPaymentWebView(paymentUrl);
+        } else {
+          LocalStorageKeyStrings.appNavKey.currentContext?.pop();
+          ToastServices.error("Error",
+              "Failed to process payment for ${selectedCertificate!.name}");
+        }
       } else {
-        LocalStorageKeyStrings.appNavKey.currentContext?.pop();
-        ToastServices.error("Error",
-            "Failed to process payment for ${selectedCertificate!.name}");
+        // Process non-paid certificate
+        Map<String, dynamic> requestData = {
+          "certificate": selectedCertificate!.id,
+          "requested_by": userId,
+        };
+
+        showLoadingDialog();
+        success = await certificateRepo.requestCertificate(
+            data: requestData, clientId: clientId.toString());
+        hideLoadingDialog();
+
+        if (success) {
+          getAllCertificates();
+          ToastServices.success(
+              "Success", "Certificate request submitted successfully");
+          resetSelection();
+          LocalStorageKeyStrings.appNavKey.currentContext?.pop();
+        } else {
+          LocalStorageKeyStrings.appNavKey.currentContext?.pop();
+          ToastServices.error("Error", "Failed to submit certificate request");
+        }
       }
+
+      isLoading = false;
+      update([requestButtonKey]);
+    } catch (e) {
+      LoggerService.log('Error submitting certificate request: $e');
+      isLoading = false;
+      update([requestButtonKey]);
+      ToastServices.error("Error", "An unexpected error occurred");
+    }
+  }
+
+  void _openPaymentWebView(String paymentUrl) {
+    Navigator.push(
+      LocalStorageKeyStrings.appNavKey.currentContext!,
+      MaterialPageRoute(
+        builder: (context) => PaymentWebView(
+          paymentUrl: paymentUrl,
+          paymentType: PaymentType.certificate,
+          onPaymentComplete: _handlePaymentComplete,
+        ),
+      ),
+    );
+  }
+// Handle payment completion callback
+  void _handlePaymentComplete(bool success, Map<String, String>? params) async {
+    // Close the WebView (already handled by the widget)
+
+    if (success && params != null) {
+      // Process the certificate payment
+      await _processCertificatePaymentResult(params);
     } else {
-      // Process non-paid certificate
-      Map<String, dynamic> requestData = {
-        "certificate": selectedCertificate!.id,
-        "requested_by": userId,
+      // Payment failed or cancelled
+      ToastServices.error("Payment", "Payment was cancelled or failed");
+      getAllRequestCertificates(); // Refresh the list
+    }
+
+    // Close the certificate request dialog if still open
+    if (Navigator.canPop(LocalStorageKeyStrings.appNavKey.currentContext!)) {
+      LocalStorageKeyStrings.appNavKey.currentContext?.pop();
+    }
+  }
+
+// Process certificate payment result
+  Future<void> _processCertificatePaymentResult(
+      Map<String, String> params) async {
+    try {
+      showLoadingDialog();
+
+      String? clientId =
+          GetStorage().read(LocalStorageKeyStrings.clientId.toString());
+      String? userId =
+          GetStorage().read(LocalStorageKeyStrings.loggedInUserId.toString());
+
+      // Extract certificate ID from params or use selected certificate
+      String? certificateId =
+          params['certificateId'] ?? selectedCertificate?.id.toString();
+
+      final Map<String, dynamic> processData = {
+        "certificate_id": certificateId,
       };
 
-      showLoadingDialog();
-      success = await certificateRepo.requestCertificate(data: requestData,clientId: clientId.toString());
+      // Add additional parameters if available
+      if (clientId != null) processData["client_id"] = clientId;
+      if (userId != null) processData["user_id"] = userId;
+      if (params['payload'] != null) processData["payload"] = params['payload'];
+      if (params['payment_id'] != null)
+        processData["payment_id"] = params['payment_id'];
+
+      // Add any other relevant parameters from the return URL
+      params.forEach((key, value) {
+        if (!processData.containsKey(key) && value.isNotEmpty) {
+          processData[key] = value;
+        }
+      });
+
+      bool success = await _processCertificatePayment(processData);
       hideLoadingDialog();
 
       if (success) {
-       getAllCertificates();
         ToastServices.success(
-            "Success", "Certificate request submitted successfully");
-        resetSelection();
-        LocalStorageKeyStrings.appNavKey.currentContext?.pop();
-      } else {
-        LocalStorageKeyStrings.appNavKey.currentContext?.pop();
-        ToastServices.error("Error", "Failed to submit certificate request");
-      }
-    }
-
-    isLoading = false;
-    update([requestButtonKey]);
-  } catch (e) {
-    LoggerService.log('Error submitting certificate request: $e');
-    isLoading = false;
-    update([requestButtonKey]);
-    ToastServices.error("Error", "An unexpected error occurred");
-  }
-}
-
-
-void _openPaymentWebView(String paymentUrl) {
-  Navigator.push(
-    LocalStorageKeyStrings.appNavKey.currentContext!,
-    MaterialPageRoute(
-      builder: (context) => PaymentWebView(
-        paymentUrl: paymentUrl,
-        paymentType: PaymentType.certificate,
-        onPaymentComplete: _handlePaymentComplete,
-      ),
-    ),
-  );
-}
-// Handle payment completion callback
-void _handlePaymentComplete(bool success, Map<String, String>? params) async {
-  // Close the WebView (already handled by the widget)
-  
-  if (success && params != null) {
-    // Process the certificate payment
-    await _processCertificatePaymentResult(params);
-
-  } else {
-    // Payment failed or cancelled
-    ToastServices.error("Payment", "Payment was cancelled or failed");
-    getAllRequestCertificates(); // Refresh the list
-  }
-  
-  // Close the certificate request dialog if still open
-  if (Navigator.canPop(LocalStorageKeyStrings.appNavKey.currentContext!)) {
-    LocalStorageKeyStrings.appNavKey.currentContext?.pop();
-  }
-}
-
-// Process certificate payment result
-Future<void> _processCertificatePaymentResult(Map<String, String> params) async {
-  try {
-    showLoadingDialog();
-    
-    String? clientId = GetStorage().read(LocalStorageKeyStrings.clientId.toString());
-    String? userId = GetStorage().read(LocalStorageKeyStrings.loggedInUserId.toString());
-    
-    // Extract certificate ID from params or use selected certificate
-    String? certificateId = params['certificateId'] ?? selectedCertificate?.id.toString();
-    
-    final Map<String, dynamic> processData = {
-      "certificate_id": certificateId,
-    };
-    
-    // Add additional parameters if available
-    if (clientId != null) processData["client_id"] = clientId;
-    if (userId != null) processData["user_id"] = userId;
-    if (params['payload'] != null) processData["payload"] = params['payload'];
-    if (params['payment_id'] != null) processData["payment_id"] = params['payment_id'];
-    
-    // Add any other relevant parameters from the return URL
-    params.forEach((key, value) {
-      if (!processData.containsKey(key) && value.isNotEmpty) {
-        processData[key] = value;
-      }
-    });
-    
-    bool success = await _processCertificatePayment(processData);
-    hideLoadingDialog();
-    
-    if (success) {
-      ToastServices.success("Certificate Payment", "Payment processed successfully");
+            "Certificate Payment", "Payment processed successfully");
         await _refreshAllDataAfterPayment();
-      getAllRequestCertificates(); // Refresh the certificates list
-      resetSelection();
-    } else {
-      ToastServices.error("Certificate Payment", "Failed to process payment");
+        getAllRequestCertificates(); // Refresh the certificates list
+        resetSelection();
+      } else {
+        ToastServices.error("Certificate Payment", "Failed to process payment");
+      }
+    } catch (e) {
+      hideLoadingDialog();
+      LoggerService.log('Error processing certificate payment: $e');
+      ToastServices.error(
+          "Error", "An unexpected error occurred while processing payment");
     }
-  } catch (e) {
-    hideLoadingDialog();
-    LoggerService.log('Error processing certificate payment: $e');
-    ToastServices.error("Error", "An unexpected error occurred while processing payment");
   }
-}
 
-Future<void> _refreshAllDataAfterPayment() async {
-  // Call ALL 3 APIs in parallel:
-  await Future.wait([
-    getAllCertificates()
-  ], eagerError: false);
-}
-
+  Future<void> _refreshAllDataAfterPayment() async {
+    // Call ALL 3 APIs in parallel:
+    await Future.wait([getAllCertificates()], eagerError: false);
+  }
 
 // Process certificate payment API call
-Future<bool> _processCertificatePayment(Map<String, dynamic> data) async {
-  try {      
-    // Make API call to process certificate payment
-    final response = await NetworkService().postRequest(
-      EndPoint.paymentProcessCertificateUrl,
-      body: data,
-    );
-    dev.log("Certificate payment process response: $response");
-    return response is Map<String, dynamic> && 
-           (response['success'] == true || response['status'] == 'success');
-  } catch (e) {
-    dev.log("Certificate payment processing failed: $e");
-    return false;
+  Future<bool> _processCertificatePayment(Map<String, dynamic> data) async {
+    try {
+      // Make API call to process certificate payment
+      final response = await NetworkService().postRequest(
+        EndPoint.paymentProcessCertificateUrl,
+        body: data,
+      );
+      dev.log("Certificate payment process response: $response");
+      return response is Map<String, dynamic> &&
+          (response['success'] == true || response['status'] == 'success');
+    } catch (e) {
+      dev.log("Certificate payment processing failed: $e");
+      return false;
+    }
   }
-}
-
 
   // MODIFIED: Helperπ method to reset selection after successful submission
   void resetSelection() {

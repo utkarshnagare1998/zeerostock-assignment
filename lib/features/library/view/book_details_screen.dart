@@ -237,7 +237,7 @@ class BookDetailsScreen extends StatelessWidget {
             _buildDetailRow('Publisher', publisherName ?? '---'),
             _buildDetailRow('Shelf', shelfName ?? '---'),
             _buildDetailRow('Rack', rackName ?? '---'),
-            _buildDetailRow('Added On', DateTimeConversion.libraryformatDate(createdAt!)),
+            _buildDetailRow('Added On', createdAt != null ? DateTimeConversion.formatDateTime(createdAt) : '---'),
           ],
         ),
       ),

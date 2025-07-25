@@ -15,7 +15,7 @@ class FeesPaymentHistoryController extends GetxController {
   static const String paymentHistoryId = 'payment_history_id';
 
   // Properties
-  final List<PaymentHistory> payments = <PaymentHistory>[];
+  final List<Payment> payments = <Payment>[];
   bool isLoading = true;
   int totalRecords = 0;
   final FeesRepo feesRepo = FeesRepo();
@@ -28,14 +28,14 @@ class FeesPaymentHistoryController extends GetxController {
   // Track which payment ID is currently downloading
   RxString downloadingPaymentId = "".obs;
 
-  @override
-  void onInit() {
-    super.onInit();
-    fetchPaymentHistory();
-  }
+  // @override
+  // void onInit() {
+  //   super.onInit();
+  //   // fetchPaymentHistory();
+  // }
 
   // Fetch payment history from API
-  void fetchPaymentHistory() async {
+  void fetchPaymentHistory(String type) async {
     try {
       isLoading = true;
       update([paymentHistoryId]);
@@ -45,19 +45,10 @@ class FeesPaymentHistoryController extends GetxController {
       String? userId =
           GetStorage().read(LocalStorageKeyStrings.loggedInUserId.toString());
           
-      Map<String, dynamic> data = {"client_id": clientId, "user_id": userId};
-
-      // Apply filters if selected
-      if (selectedStatusFilter.value != "All") {
-        data["status"] = selectedStatusFilter.value.toLowerCase();
-      }
-
-      if (selectedPaymentModeFilter.value != "All") {
-        data["mode_of_payment"] = selectedPaymentModeFilter.value.toLowerCase();
-      }
+      Map<String, dynamic> data = {"type": type};
 
       _paymentHistoryResponse =
-          await feesRepo.getFeesPaymentHistory(data: data);
+          await feesRepo.getFeesPaymentHistory( data: data,clientId: clientId.toString());
 
       // Process payment history data
       if (_paymentHistoryResponse != null &&
@@ -70,7 +61,7 @@ class FeesPaymentHistoryController extends GetxController {
           totalRecords = _paymentHistoryResponse!.pagination!.totalRecords ?? 0;
         }
       } else {
-        ToastServices.error("Error", "Failed to load payment history");
+        // ToastServices.error("Error", "Failed to load payment history");
       }
 
       isLoading = false;
@@ -87,14 +78,14 @@ class FeesPaymentHistoryController extends GetxController {
   void applyFilters(String status, String paymentMode) {
     selectedStatusFilter.value = status;
     selectedPaymentModeFilter.value = paymentMode;
-    fetchPaymentHistory();
+    // fetchPaymentHistory();
   }
 
   // Clear filters
   void clearFilters() {
     selectedStatusFilter.value = "All";
     selectedPaymentModeFilter.value = "All";
-    fetchPaymentHistory();
+    // fetchPaymentHistory(); 
   }
 
   // Helper method to format currency
@@ -186,7 +177,7 @@ class FeesPaymentHistoryController extends GetxController {
       'payment_id': paymentId,
     };
 
-    ToastServices.success('Download Started', 'Downloading receipt...');
+    // ToastServices.success('Download Started', 'Downloading receipt...');
     return await DownloadUtility.downloadFile(
       url: url,
       filename: filename,

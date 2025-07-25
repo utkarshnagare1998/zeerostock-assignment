@@ -48,6 +48,7 @@ class GatePassRequestScreen extends StatelessWidget {
                 child: Padding(
                   padding: const EdgeInsets.only(top: 20, left: 20, right: 20),
                   child: RefreshIndicator.adaptive(
+                    backgroundColor: AppColors.cardBackgroundColor,
                     color: AppColors.parentBgColor,
                     onRefresh: () async {
                       await gatepassRequestController.refreshGatepassRequests();
@@ -89,14 +90,14 @@ class GatePassRequestScreen extends StatelessWidget {
                                 itemBuilder: (context, index) {
                                   final request = gatepassRequests[index];
                                   final startDate = request.startDate != null
-                                      ? DateTimeConversion.dateformat(request.startDate.toString())
+                                      ? DateTimeConversion.formatDateString(request.startDate.toString())
                                       : "N/A";
                                   final returnDate = request.returnDate != null
-                                      ? DateTimeConversion.dateformat(request.returnDate.toString())
+                                      ? DateTimeConversion.formatDateString(request.returnDate.toString())
                                       : "N/A";
                                   
                                   final returnedDate = request.returnedDate != null
-                                      ? DateTimeConversion.dateformat(request.returnedDate.toString())
+                                      ? DateTimeConversion.formatDateString(request.returnedDate.toString())
                                       : null;
 
                                   final bool isApproved =

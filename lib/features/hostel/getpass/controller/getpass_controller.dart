@@ -206,12 +206,14 @@ class GatepassController extends GetxController {
       isCreating = true;
       update([applyButtonKey]);
 
+      final DateFormat dateFormatter = DateFormat('yyyy-MM-dd');
+
       final Map<String, dynamic> gatepassData = {
         "client_id": clientId,
         "gatepass_requester": userId,
         "reason": reasonController.text.trim(),
-        "start_date": selectedStartDate!.toIso8601String(),
-        "return_date": selectedReturnDate!.toIso8601String(),
+        "start_date": '${dateFormatter.format(selectedStartDate!)}T00:00:00Z',
+        "return_date": '${dateFormatter.format(selectedReturnDate!)}T00:00:00Z',
       };
 
       bool response = await _gatepassRepo.createGatepass(gatepassData,clientId);

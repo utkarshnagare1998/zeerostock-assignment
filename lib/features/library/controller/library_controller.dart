@@ -1,9 +1,11 @@
-
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:intl/intl.dart';
 import '../../../utils/constants/local_storage_key_strings.dart';
+import '../../../utils/logger_service.dart';
+import '../../../utils/mic/download_utility.dart';
+import '../../../utils/networks/end_point.dart';
 import '../../../utils/networks/toast_services/toast_services.dart';
 import '../../../utils/widgets/loader/show_loading_dialog.dart';
 import '../model/book_model.dart';
@@ -75,7 +77,7 @@ class LibraryController extends GetxController
         getAllReserveBooks();
         break;
       case 2:
-        getIssuedBooks();
+        getAllIshuBooks();
         break;
     }
   }
@@ -97,7 +99,7 @@ class LibraryController extends GetxController
           break;
         case 2:
           if (issuedBooks.isEmpty) {
-            getIssuedBooks();
+            getAllIshuBooks();
           }
           break;
       }
@@ -123,7 +125,7 @@ class LibraryController extends GetxController
   final issuedBookUpdateWidgetKey = "issuedBookUpdateWidgetKey";
   IssuedBookModelResponse? get issuedBookModelResponse =>
       _issuedBookModelResponse;
-  List<Allotment> get issuedBooks => _issuedBookModelResponse?.allotment ?? [];
+  List<book> get issuedBooks => _issuedBookModelResponse?.data ?? [];
 
   /// Get All Books Data
   Future getAllBooksData() async {
@@ -133,7 +135,10 @@ class LibraryController extends GetxController
 
       String? clientId =
           GetStorage().read(LocalStorageKeyStrings.clientId.toString());
-      Map<String, dynamic> data = {};
+      Map<String, dynamic> data = {
+        "page": 1.toString(),
+        "limit": 100.toString(),
+      };
 
       _bookModel =
           await _libraryRepo.getAllBooks(data: data, clientId: clientId);
@@ -149,7 +154,11 @@ class LibraryController extends GetxController
   }
 
   /// Search All Books
-  Future searchAllBooks(String query) async {
+  Future<void> searchAllBooks(String query) async {
+    if (query.trim().isEmpty) {
+      getAllBooksData(); 
+    }
+
     try {
       isLoading = true;
       isSearching = true;
@@ -184,10 +193,40 @@ class LibraryController extends GetxController
 
       String? clientId =
           GetStorage().read(LocalStorageKeyStrings.clientId.toString());
-      Map<String, dynamic> data = {};
+      Map<String, dynamic> data = {
+        "type": "reserve",
+        "page": 1.toString(),
+        "limit": 100.toString(),
+      };
 
       _reserveBookModel =
           await _libraryRepo.getAllReserveBooks(data: data, clientId: clientId);
+
+      isLoading = false;
+      update([reserveBookUpdateWidgetKey, libraryShimmerKey]);
+    } catch (e) {
+      isLoading = false;
+      update([reserveBookUpdateWidgetKey, libraryShimmerKey]);
+      ToastServices.error(
+          "Error", "Something went wrong! Please try after some time!");
+    }
+  }
+
+  Future getAllIshuBooks() async {
+    try {
+      isLoading = true;
+      update([reserveBookUpdateWidgetKey, libraryShimmerKey]);
+
+      String? clientId =
+          GetStorage().read(LocalStorageKeyStrings.clientId.toString());
+      Map<String, dynamic> data = {
+        "type": "allotted",
+         "page": 1.toString(),
+        "limit": 100.toString(),
+      };
+
+      _issuedBookModelResponse =
+          await _libraryRepo.getAllIshuBooks(mydata: data, clientId: clientId);
 
       isLoading = false;
       update([reserveBookUpdateWidgetKey, libraryShimmerKey]);
@@ -227,28 +266,6 @@ class LibraryController extends GetxController
     }
   }
 
-  /// Get Issued Books Data
-  Future getIssuedBooks() async {
-    try {
-      isLoading = true;
-      update([issuedBookUpdateWidgetKey, libraryShimmerKey]);
-
-      String? clientId =
-          GetStorage().read(LocalStorageKeyStrings.clientId.toString());
-      Map<String, dynamic> data = {};
-
-      _issuedBookModelResponse =
-          await _libraryRepo.getIssuedBooks(data: data, clientId: clientId);
-
-      isLoading = false;
-      update([issuedBookUpdateWidgetKey, libraryShimmerKey]);
-    } catch (e) {
-      isLoading = false;
-      update([issuedBookUpdateWidgetKey, libraryShimmerKey]);
-      ToastServices.error(
-          "Error", "Something went wrong loading issued books!");
-    }
-  }
 
   /// Search Issued Books
   Future searchIssuedBooks(String query) async {
@@ -332,7 +349,7 @@ class LibraryController extends GetxController
       String? clientId =
           GetStorage().read(LocalStorageKeyStrings.clientId.toString());
       if (allotmentId == null || allotmentId.isEmpty) {
-        debugPrint("Invalid allotmentId: $allotmentId");
+        LoggerService.log("Invalid allotmentId: $allotmentId");
         ToastServices.error("Error", "Invalid allotmentId provided.");
         return;
       }
@@ -359,157 +376,35 @@ class LibraryController extends GetxController
         hideLoadingDialog();
       }
     } catch (e, stackTrace) {
-      debugPrint('ReserveBook Error: $e\n$stackTrace');
+      LoggerService.log('ReserveBook Error: $e\n$stackTrace');
       ToastServices.error("Error", "An unexpected error occurred.");
       hideLoadingDialog();
     }
   }
 
   /// Return Book Action (from Issued Books tab)
-Future<void> unreserveBook(String reservationId) async {
-  try {
-    if (reservationId == null ) {
-      ToastServices.error("Error", "Invalid reservation ID.");
-      return;
+  Future<void> unreserveBook(String reservationId) async {
+    try {
+      if (reservationId == null) {
+        ToastServices.error("Error", "Invalid reservation ID.");
+        return;
+      }
+
+      showLoadingDialog();
+
+      await _libraryRepo.cancelBookReservation(
+          bookId: reservationId.toString());
+
+      await refreshData();
+      hideLoadingDialog();
+      ToastServices.success("Success", "Book reservation cancelled!");
+    } catch (e, stackTrace) {
+      hideLoadingDialog();
+      LoggerService.log('UnreserveBook Error: $e\n$stackTrace');
+      ToastServices.error("Error", e.toString());
     }
-
-    showLoadingDialog();
-
-    await _libraryRepo.cancelBookReservation(bookId: reservationId.toString());
-
-    await refreshData();
-    hideLoadingDialog();
-    ToastServices.success("Success", "Book reservation cancelled!");
-    
-  } catch (e, stackTrace) {
-    hideLoadingDialog();
-    debugPrint('UnreserveBook Error: $e\n$stackTrace');
-    ToastServices.error("Error", e.toString());
   }
-}
 
-// Future<void> payFine(String allotmentId, String providerId, String mode) async {
-//   try {
-//     if (allotmentId.isEmpty || providerId.isEmpty || mode.isEmpty) {
-//       ToastServices.error(
-//           "Error", "Invalid allotment or providerId or mode id missing!");
-//       return;
-//     }
-
-//     String clientId =
-//         GetStorage().read(LocalStorageKeyStrings.clientId.toString());
-
-//     final String returnUrl =
-//         "https://baapcompany.com/payment-return/library"
-//         "?clientId=${Uri.encodeComponent(clientId)}"
-//         "&allotmentId=${Uri.encodeComponent(allotmentId)}";
-
-//     Map<String, dynamic> data = {
-//       "client_id": clientId,
-//       "allotment_id": allotmentId,
-//       "provider_id": providerId,
-//       "payment_mode": mode,
-//       "return_url": returnUrl,
-//     };
-
-//     showLoadingDialog();
-
-//     final response = await _libraryRepo.payFineReturnBook(data: data);
-
-//     hideLoadingDialog();
-
-//     if (response != null && response['url'] != null) {
-//       // Use the new PaymentWebView instead of external browser
-//       _openPaymentWebView(response['url'], allotmentId, clientId);
-//       ToastServices.success("Success", "Payment initialized successfully!");
-//     } else {
-//       ToastServices.error("Error", "Failed to initialize payment.");
-//     }
-//   } catch (e, stackTrace) {
-//     hideLoadingDialog();
-//     debugPrint('payFine Error: $e\n$stackTrace');
-//     ToastServices.error("Error", "Failed to initialize payment.");
-//   }
-// }
-
-  // void _openPaymentWebView(
-  //     String paymentUrl, String allotmentId, String clientId) {
-  //   Navigator.push(
-  //     LocalStorageKeyStrings.appNavKey.currentContext!,
-  //     MaterialPageRoute(
-  //       builder: (context) => PaymentWebView(
-  //         paymentUrl: paymentUrl,
-  //         paymentType: PaymentType.library,
-  //         onPaymentComplete: (bool success, Map<String, String>? params) async {
-  //           Navigator.of(context).pop(); // Close the WebView
-
-  //           if (success && params != null) {
-  //             // Process the library fine payment
-  //             await _processLibraryFinePayment(params, allotmentId);
-  //           } else {
-  //             ToastServices.error("Payment", "Payment was cancelled or failed");
-  //           }
-  //         },
-  //       ),
-  //     ),
-  //   );
-  // }
-
-// // Add this method to handle library payment processing:
-//   Future<void> _processLibraryFinePayment(
-//       Map<String, String> params, String allotmentId) async {
-//     try {
-//       showLoadingDialog();
-
-//       // Extract payload parameter (main requirement for payment processing)
-//       final payload = params['payload'];
-
-//       if (payload != null && payload.isNotEmpty) {
-//         // Call library fine payment processing API
-//         bool success = await _processLibraryPayment(allotmentId, payload);
-
-//         hideLoadingDialog();
-
-//         if (success) {
-//           ToastServices.success(
-//               "Payment", "Fine payment processed successfully!");
-//           await refreshData(); // Refresh the library data
-//         } else {
-//           ToastServices.error("Payment", "Failed to process fine payment");
-//         }
-//       } else {
-//         hideLoadingDialog();
-//         ToastServices.error(
-//             "Payment", "Invalid payment response - missing payload");
-//       }
-//     } catch (e) {
-//       hideLoadingDialog();
-//       debugPrint('Error processing library fine payment: $e');
-//       ToastServices.error(
-//           "Error", "An unexpected error occurred while processing payment");
-//     }
-//   }
-
-  // Future<bool> _processLibraryPayment(
-  //     String allotmentId, String payload) async {
-  //   try {
-  //     final response = await NetworkService().postRequest(
-  //       EndPoint.libraryPaymentProcessUrl, // You need to add this endpoint
-  //       body: {
-  //         "allotment_id": allotmentId,
-  //         "payload": payload,
-  //       },
-  //     );
-
-  //     dev.log("Library payment process response: $response");
-
-  //     return response is Map<String, dynamic> &&
-  //         (response['success'] == true || response['status'] == 'success');
-  //   } catch (e) {
-  //     dev.log("Library payment processing failed: $e");
-  //     return false;
-  //   }
-  // }
 
   /// Refresh All Data
   Future<void> refreshData() async {
@@ -520,14 +415,14 @@ Future<void> unreserveBook(String reservationId) async {
 
     await getAllBooksData();
     await getAllReserveBooks();
-    await getIssuedBooks();
+    await getAllIshuBooks();
   }
 
   /// Get current tab index
   int get currentTabIndex => tabController?.index ?? 0;
 
   /// Calculate fine amount for overdue books
-  int calculateFine(Allotment allotment) {
+  int calculateFine(book allotment) {
     if (allotment.returnDate != null && allotment.returnedDate == null) {
       final returnDate = allotment.returnDate!;
       final currentDate = DateTime.now();
@@ -540,7 +435,7 @@ Future<void> unreserveBook(String reservationId) async {
   }
 
   /// Check if book is overdue
-  bool isBookOverdue(Allotment allotment) {
+  bool isBookOverdue(book allotment) {
     if (allotment.returnDate != null && allotment.returnedDate == null) {
       return DateTime.now().isAfter(allotment.returnDate!);
     }
@@ -551,7 +446,7 @@ Future<void> unreserveBook(String reservationId) async {
   String get searchPlaceholder {
     switch (tabController?.index) {
       case 0:
-        return 'Search books by title, ISBN...';
+        return 'Search books by name ...';
       case 1:
         return 'Search reserved books...';
       case 2:
@@ -560,4 +455,32 @@ Future<void> unreserveBook(String reservationId) async {
         return 'Search books...';
     }
   }
+
+    Future<void> downloadPaymentRecipt(String paymentId,String allotmentId) async {
+
+  if (allotmentId == null || allotmentId.toString().isEmpty) {
+    ToastServices.error("Error", "Admission ID is missing. Cannot generate receipt.");
+    return;
+  }
+
+    final formatter = DateFormat('dd-MM-yyyy_HHmmss');
+    final formattedDate = formatter.format(DateTime.now());
+    final filename = 'payment_recipt$formattedDate.pdf';
+    
+    final url =
+        'https://${EndPoint.appBaseUrl}/auth/api/pdf-templates/generate';
+     Map<String,dynamic> quaryparams = {
+      'template_type':'library',  
+      'client_id' :GetStorage().read(LocalStorageKeyStrings.clientId),
+      'admission_id': allotmentId,
+      'payment_id': paymentId,
+      'type':'library'
+    };
+    await DownloadUtility.downloadFile(
+      url: url, 
+      filename: filename,
+      queryParams: quaryparams,
+    );
+  }
+
 }

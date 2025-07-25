@@ -13,7 +13,11 @@ void showLoadingDialog() {
       });
 }
 
+void hideLoadingDialog() {
+  final navigator = Navigator.of(LocalStorageKeyStrings.appNavKey.currentContext!);
 
-hideLoadingDialog(){
-   Navigator.pop(LocalStorageKeyStrings.appNavKey.currentContext!);
+  if (navigator.canPop()) {
+    navigator.pop();
+  }
 }
+

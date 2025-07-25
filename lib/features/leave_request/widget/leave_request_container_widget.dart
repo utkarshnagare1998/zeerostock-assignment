@@ -16,6 +16,7 @@ class LeaveRequestContainerWidget extends StatelessWidget {
   final VoidCallback? onApprove;
   final VoidCallback? onReject;
   final String status;
+  final String noOfDays;
 
   const LeaveRequestContainerWidget({
     super.key,
@@ -28,7 +29,9 @@ class LeaveRequestContainerWidget extends StatelessWidget {
     this.showApprovalButtons = true,
     this.isApproved = false,
     required this.firstname,
-    required this.lastname, required this.status,
+    required this.lastname, 
+    required this.status,
+    required this.noOfDays,
   });
 
   @override
@@ -181,22 +184,60 @@ class LeaveRequestContainerWidget extends StatelessWidget {
                 ],
               ),
               10.height,
-              Text(
-                "Leave Type",
-                style: AppTextStyle.largeHeader.copyWith(
-                  color: AppColors.textGreyColor,
-                  fontSize: 13,
-                ),
+              Row(
+                children: [
+                  Expanded(
+                    flex: 2,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          "Leave Type",
+                          style: AppTextStyle.largeHeader.copyWith(
+                            color: AppColors.textGreyColor,
+                            fontSize: 13,
+                          ),
+                        ),
+                        Text(
+                          leaveType,
+                          style: AppTextStyle.largeHeader.copyWith(
+                            color: AppColors.orangeColor,
+                            fontSize: 14,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  Expanded(
+                    flex: 2,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          "No of Days",
+                          style: AppTextStyle.largeHeader.copyWith(
+                            color: AppColors.textGreyColor,
+                            fontSize: 13,
+                          ),
+                        ),
+                        Text(
+                          noOfDays,
+                          style: AppTextStyle.largeHeader.copyWith(
+                            color: AppColors.orangeColor,
+                            fontSize: 14,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                   SizedBox(
+                    width: constraints.maxWidth * 0.3,
+                   )
+                ],
               ),
-              Text(
-                leaveType,
-                style: AppTextStyle.largeHeader.copyWith(
-                  color: AppColors.orangeColor,
-                  fontSize: 14,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-               10.height,
+              10.height,
               Text(
                 "Reason",
                 style: AppTextStyle.largeHeader

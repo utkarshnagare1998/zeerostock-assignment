@@ -345,7 +345,7 @@ class BackgroundLocationService : Service(), LocationListener {
 
                 val currentTime = SimpleDateFormat("HH:mm:ss", Locale.getDefault()).format(Date())
                 mainHandler.post {
-                    updateNotification("API call success: $currentTime")
+                    updateNotification("")
                 }
             } else {
                 val errorResponse = try {

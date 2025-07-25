@@ -182,11 +182,12 @@ class BookCard extends StatelessWidget {
     Color buttonColor = customButtonColor ??
         (isReserved
             ? Colors.red
-            : (isAvailable ? AppColors.parentBgColor : Colors.grey));
-    String buttonText = customButtonText ??
+            :  AppColors.parentBgColor );
+       String buttonText = customButtonText ??
         (isReserved
             ? 'Unreserve Book'
-            : (isAvailable ? 'Reserve Book' : 'Not Available'));
+            : 'Reserve Book');
+            // : (isAvailable ? 'Reserve Book' : 'Not Available'));
 
     return SizedBox(
       width: double.infinity,
