@@ -43,16 +43,16 @@ class BottomNavBarController extends GetxController {
   // Navigation configuration with permission codes from API
   final List<NavigationItem> _navigationConfig = [
     NavigationItem(
-      moduleName: 'Dashboard',
+      moduleName: 'Attendence',
       iconIndex: 0,
       route: AppRoutes.dashboardScreen,
-      permissionCode: null,
+      permissionCode: 'AT',
     ),
     NavigationItem(
-      moduleName: 'My HRMS',
+      moduleName: 'Leave Management',
       iconIndex: 1,
       route: AppRoutes.leave,
-      permissionCode: 'AT',
+      permissionCode: 'LM',
     ),
     NavigationItem(
       moduleName: 'Certificates',
