@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:office_book_app/utils/date_conversion.dart';
 import 'package:office_book_app/utils/themes/app_text_style.dart';
 import 'package:office_book_app/utils/constants/app_colors.dart';
 import 'package:office_book_app/utils/extension/sized_box_extension.dart';
@@ -124,14 +125,14 @@ class IssuedBookCard extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'Issued: ${issuedDate?.toString().split(' ')[0] ?? 'N/A'}',
+                          'Issued: ${DateTimeConversion.formatDateTime(issuedDate) ?? 'N/A'}' ,
                           style: AppTextStyle.smallNormalText.copyWith(
                             color: Colors.grey[600],
                             fontSize: 12,
                           ),
                         ),
                         Text(
-                          'Due: ${returnDate?.toString().split(' ')[0] ?? 'N/A'}',
+                          'Due: ${DateTimeConversion.formatDateTime(returnDate) ?? 'N/A'}',
                           style: AppTextStyle.smallNormalText.copyWith(
                             color: isOverdue ? Colors.red : Colors.grey[600],
                             fontSize: 12,
@@ -145,7 +146,7 @@ class IssuedBookCard extends StatelessWidget {
                   if (returnedDate != null)
                     Expanded(
                       child: Text(
-                        'Returned: ${returnedDate?.toString().split(' ')[0]}',
+                        'Returned: ${DateTimeConversion.formatDateTime(returnedDate) ?? 'N/A'}',
                         style: AppTextStyle.smallNormalText.copyWith(
                           color: Colors.green,
                           fontSize: 12,

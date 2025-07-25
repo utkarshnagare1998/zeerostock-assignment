@@ -46,7 +46,7 @@ class AttendanceRegularizationBottomSheet extends StatelessWidget {
               ),
               10.height,
               Text(
-                  DateTimeConversion.formatHeaderDate(
+                  DateTimeConversion.formatDateTime(
                       calencontroller.selectedDate),
                   style: AppTextStyle.mediumNormalText.copyWith(
                       fontWeight: FontWeight.bold, color: AppColors.white)),

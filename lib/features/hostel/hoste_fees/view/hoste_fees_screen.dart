@@ -11,6 +11,7 @@ import 'package:office_book_app/utils/constants/app_colors.dart';
 import 'package:office_book_app/utils/constants/app_images.dart';
 import 'package:office_book_app/utils/constants/app_strings.dart';
 import 'package:office_book_app/utils/constants/local_storage_key_strings.dart';
+import 'package:office_book_app/utils/date_conversion.dart';
 import 'package:office_book_app/utils/extension/sized_box_extension.dart';
 import 'package:office_book_app/utils/mic/dailog_box_helper.dart';
 import 'package:office_book_app/utils/navigation/app_routes.dart';
@@ -754,7 +755,8 @@ class _HostelFeeDetailScreenState extends State<HostelFeeDetailScreen>
                                           ),
                                           4.height,
                                           Text(
-                                            installment.dueDate,
+                                            DateTimeConversion.formatDateStrings(
+                                                installment.dueDate),
                                             style: AppTextStyle.mediumNormalText
                                                 .copyWith(
                                               fontSize: 15,
@@ -786,7 +788,8 @@ class _HostelFeeDetailScreenState extends State<HostelFeeDetailScreen>
                                           ),
                                         ),
                                         Text(
-                                          installment.paymentDate,
+                                          DateTimeConversion.formatDateStrings(
+                                              installment.paymentDate),
                                           style: AppTextStyle.largeNormalText
                                               .copyWith(
                                             fontSize: 14,

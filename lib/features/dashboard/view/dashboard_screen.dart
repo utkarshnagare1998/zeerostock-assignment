@@ -180,7 +180,7 @@ class DashboardScreen extends StatelessWidget with BackNavigationHandler {
       return [
         HistoryLogModel(
           buttonText: attendance.status!.capitalizeFirst ?? attendance.status!,
-          location: "Office",
+          location: "School",
           time: "All Day",
           buttonColor: attendance.status == "present"
               ? AppColors.parentBgColor

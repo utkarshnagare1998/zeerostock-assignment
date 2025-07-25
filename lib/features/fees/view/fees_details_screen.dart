@@ -2,6 +2,7 @@
 
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:office_book_app/utils/date_conversion.dart';
 import 'package:office_book_app/utils/extension/sized_box_extension.dart';
 import '../../../utils/constants/app_colors.dart';
 import '../../../utils/constants/app_images.dart';
@@ -86,7 +87,7 @@ class _FeesDetailsScreenState extends State<FeesDetailsScreen>
                   child: RefreshIndicator.adaptive(
                     color: AppColors.parentBgColor,
                     onRefresh: () async {
-                       controller.refreshData();
+                      controller.refreshData();
                     },
                     child: SingleChildScrollView(
                       child: Column(
@@ -94,9 +95,10 @@ class _FeesDetailsScreenState extends State<FeesDetailsScreen>
                         children: [
                           InkWell(
                             onTap: () {
-                              LocalStorageKeyStrings.appNavKey.currentContext?.push(
+                              LocalStorageKeyStrings.appNavKey.currentContext
+                                  ?.push(
                                 '${AppRoutes.feesPaymentScreen}?type=addmission',
-                              );  
+                              );
                             },
                             child: Row(
                               children: [
@@ -176,7 +178,7 @@ class _FeesDetailsScreenState extends State<FeesDetailsScreen>
                               ),
                             );
                           }
-                    
+
                           if (controller.feesTemplates.isEmpty) {
                             return const Center(
                               child: DataNotFoundButtonWidget(
@@ -185,7 +187,7 @@ class _FeesDetailsScreenState extends State<FeesDetailsScreen>
                               ),
                             );
                           }
-                    
+
                           return Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
@@ -769,7 +771,8 @@ class _FeesDetailsScreenState extends State<FeesDetailsScreen>
                                           ),
                                           4.height,
                                           Text(
-                                            installment.dueDate,
+                                            DateTimeConversion.formatDateStrings(
+                                                installment.dueDate),
                                             style: TextStyle(
                                               fontSize: 14,
                                               fontWeight: FontWeight.w500,
@@ -799,7 +802,8 @@ class _FeesDetailsScreenState extends State<FeesDetailsScreen>
                                           ),
                                         ),
                                         Text(
-                                          installment.paymentDate,
+                                          DateTimeConversion.formatDateStrings(
+                                              installment.paymentDate),
                                           style: AppTextStyle.largeNormalText
                                               .copyWith(
                                             fontSize: 14,
