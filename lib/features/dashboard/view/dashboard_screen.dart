@@ -189,7 +189,7 @@ class DashboardScreen extends StatelessWidget with BackNavigationHandler {
               : attendance.status == "leave"
                   ? AppColors.yellowColor
                   : attendance.status == "holiday"
-                      ? Colors.blue.withOpacity(0.7)
+                      ? Colors.purple
                       : Colors.red.withOpacity(0.7),
           onTap: () {},
           status: attendance.status ?? "",

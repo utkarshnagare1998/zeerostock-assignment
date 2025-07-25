@@ -1,4 +1,3 @@
-import 'package:http/http.dart';
 
 import '../../../utils/networks/network_service.dart';
 import '../../../utils/dependency_locator.dart';
@@ -19,7 +18,6 @@ class ConfigurationRepo {
       
       // Validate clientId
       if (clientId.isEmpty) {
-        print('❌ Client ID is empty');
         return null;
       }
 
@@ -28,22 +26,11 @@ class ConfigurationRepo {
       );
       
       if (response == null) {
-        print('❌ API response is null');
         return null;
-      }
-
-      // Debug: Print the response structure (remove in production)
-      print('🔍 Response keys: ${response.keys.toList()}');
-      
-      ConfigurationsModel configurationsModel = ConfigurationsModel.fromJson(response);
-      
-      print('✅ Successfully parsed ${configurationsModel.data?.length ?? 0} configurations');
-      
+      }      
+      ConfigurationsModel configurationsModel = ConfigurationsModel.fromJson(response);      
       return configurationsModel;
-      
     } catch (e, stackTrace) {
-      print('❌ Error in getAllConfigurations: $e');
-      print('📍 Stack trace: $stackTrace');
       return null;
     }
   }
@@ -65,7 +52,6 @@ class ConfigurationRepo {
       }
       return null;
     } catch (e) {
-      print('❌ Error getting configuration value: $e');
       return null;
     }
   }
