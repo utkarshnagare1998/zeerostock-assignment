@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:office_book_app/utils/widgets/data_not_found/data_not_found_button_widget.dart';
 
 import '../../../../utils/constants/app_colors.dart';
 import '../../../../features/bottom_nav_bar/bottom_nav_bar_controller.dart';
@@ -42,14 +43,13 @@ class ReservedBooksTabWidget extends StatelessWidget {
           if (controller.isLoading) {
             return const LibraryShimmerLoader();
           } else if (controller.reservedBooks.isEmpty) {
-            return EmptyStateWidget(
-              title: controller.searchQuery.isNotEmpty
-                  ? 'No Reserved Books Found'
-                  : 'No Reserved Books',
-              subtitle: controller.searchQuery.isNotEmpty
-                  ? 'Try searching with different keywords'
-                  : 'Reserve books from the All Books tab',
-            );
+            return const  SingleChildScrollView(
+                                          child: DataNotFoundButtonWidget(
+                                            title: "No Reserve Book found",
+                                            buttonActive: false,
+                                          ),
+                                        );
+                                     
           }
 
           return ListView.builder(
