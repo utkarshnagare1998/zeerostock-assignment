@@ -13,7 +13,7 @@ class AssignmentCard extends StatelessWidget {
   final String? status;
   final String? description;
   final DateTime? dueDate;
-  final String? createdDate;
+  final DateTime? createdDate;
   final List<AssignmentLink>? attachmentLinks;
   final String? assignmentId;
   final VoidCallback? onTap;
@@ -168,7 +168,7 @@ class AssignmentCard extends StatelessWidget {
                           ),
                           4.height,
                           Text(
-                            DateTimeConversion.formatDateString(createdDate),
+                            DateTimeConversion.formatDateTime(createdDate),
                             style: AppTextStyle.mediumNormalText.copyWith(
                               color: titleColor ?? AppColors.white,
                               fontSize: 14,
@@ -262,17 +262,6 @@ class AssignmentCard extends StatelessWidget {
     } catch (e) {
       return dueDate!.toString();
     }
-  }
-  String _formatCreatedDate() {
-    if (createdDate != null) {
-      try {
-        final date = DateTime.parse(createdDate!);
-        return DateFormat(DateTimeConversion.dateFormat).format(date);
-      } catch (e) {
-        return createdDate!;
-      }
-    }
-    return DateFormat(DateTimeConversion.dateFormat).format(DateTime.now());
   }
 
   bool _isOverdue() {

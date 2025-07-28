@@ -195,6 +195,19 @@ class DateTimeConversion {
     }
   }
 
+static String formatDateStringS(String? dateString) {
+  if (dateString == null || dateString.isEmpty) return '--';
+  try {
+    final date = DateTime.parse(dateString);
+    // Optionally, convert to local time if you want to show local time:
+    // final localDate = date.toLocal();
+    return DateFormat(_dateFormat).format(date);
+  } catch (e) {
+    print('Error formatting Date String: $e');
+    return '--';
+  }
+}
+
   static String formatDateStringProfile(String? dateStr) {
     if (dateStr == null || dateStr.isEmpty) return '--';
     try {

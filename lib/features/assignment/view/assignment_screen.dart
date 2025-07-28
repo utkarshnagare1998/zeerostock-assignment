@@ -130,7 +130,7 @@ class AssignmentScreen extends StatelessWidget with BackNavigationHandler {
                       itemBuilder: (context, index) {
                         final assignment = controller.assignments[index];
                         final submissions = assignment.assignmentSubmissions;
-
+                       String date = assignment.createdAt.toString();
                         
                         final isSubmitted = submissions != null &&
                             submissions.isNotEmpty &&
@@ -189,6 +189,7 @@ class AssignmentScreen extends StatelessWidget with BackNavigationHandler {
       title: assignment.title,
       assignmentType: assignment.assignmentType,
       status: displayStatus,
+      createdDate: assignment.createdAt,
       dueDate: assignment.dueDate,
       attachmentLinks: assignment.assignmentLinks,
       assignmentId: assignment.assignmentId?.toString(),
