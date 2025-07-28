@@ -13,7 +13,13 @@ class RegulationController extends GetxController {
   final String uiUpdate = 'regulationUpdate';
 
   bool isLoading = true;
+  int currentPage = 1;
+  int pageSize = 5;
+  int totalRequests = 0;
+  bool hasMoreData = true;
+  bool isPaginationLoading = false;
 
+  final List<RegularizationRequest> allregularizationrequests = [];
 
   final RegulationRepo regulationRepo = RegulationRepo();
   RegulationRequestResponseModel? _requestResponseModelData;
@@ -21,26 +27,61 @@ class RegulationController extends GetxController {
   RegulationRequestResponseModel? get regulationResponseData =>
       _requestResponseModelData;
 
-  Future getAllRegulizationRequest() async {
+  Future getAllRegulizationRequest(
+      {required int page, required int pageSize}) async {
     try {
       isLoading = true;
+      if (page == 1) allregularizationrequests.clear();
       update([uiUpdate]);
 
       String? clientId =
           GetStorage().read(LocalStorageKeyStrings.clientId.toString());
       Map<String, dynamic> data = {"client_id": clientId};
-      
-      _requestResponseModelData =
-          await regulationRepo.getAllRegulizationRequests(data: data);
-      
+
+      Map<String, dynamic> queryParams = {
+        "status": "pending",
+        "page": page.toString(),
+        "limit": pageSize.toString(),
+      };
+
+      final response =
+          await regulationRepo.getAllRegulizationRequests(data: queryParams);
+
+      if (response != null && response.regularizationRequest != null) {
+        _requestResponseModelData = response;
+
+        allregularizationrequests.addAll(response.regularizationRequest!);
+        totalRequests = response.totalRegularizationRequest ??
+            allregularizationrequests.length;
+        hasMoreData = allregularizationrequests.length < totalRequests;
+      }
       isLoading = false;
-      update([uiUpdate]); 
+      update([uiUpdate]);
       
     } catch (e) {
-      isLoading = false; 
+      isLoading = false;
       update([uiUpdate]);
       ToastServices.error(
           "Error", "Something went wrong. Please try again later!");
+    }
+  }
+  
+  // Fetch requests for pagination
+  Future<void> fetchRegularizationRequests(int page, int limit) async {
+    if (isPaginationLoading || !hasMoreData) return;
+
+    try {
+      isPaginationLoading = true;
+      update([uiUpdate]);
+      await getAllRegulizationRequest(page: page, pageSize: limit);
+      isPaginationLoading = false;
+      currentPage = page;
+      update([uiUpdate]);
+    } catch (e) {
+      isPaginationLoading = false;
+      update([uiUpdate]);
+      ToastServices.error(
+          'Error', 'Failed to fetch more regularize requests: $e');
     }
   }
 
@@ -51,26 +92,25 @@ class RegulationController extends GetxController {
       ToastServices.error("Error", "Regularization ID is missing");
       return;
     }
-    
+
     try {
       showLoadingDialog();
-      
+
       Map<String, dynamic> data = {"status": status};
       if (reason != null && reason.isNotEmpty) {
         data["reason"] = reason;
       }
-      
+
       final response = await regulationRepo.updateRegulizationRequest(
           data: data, regulizationId: regulizationId.toString());
-          
+
       if (response) {
-        await getAllRegulizationRequest();
+        await getAllRegulizationRequest(page: currentPage,pageSize: pageSize);
         ToastServices.success(
             "Success", "Regularization request $status successfully");
       } else {
         ToastServices.error("Error", "Failed to $status regularization request");
       }
-      
     } catch (e) {
       ToastServices.error(
           "Error", "Something went wrong. Please try again later!");

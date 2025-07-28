@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:intl/intl.dart';
 import 'package:office_book_app/utils/extension/sized_box_extension.dart';
+import 'package:office_book_app/utils/pagination/pagination_widget.dart';
 import '../../../utils/constants/app_colors.dart';
 import '../../../utils/constants/app_images.dart';
 import '../../../utils/themes/app_text_style.dart';
@@ -20,13 +21,15 @@ class RegulationRequestScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final RegulationController controller = Get.find<RegulationController>();
-    final BottomNavBarController bottomNavController = Get.find<BottomNavBarController>();
-    
+    final BottomNavBarController bottomNavController =
+        Get.find<BottomNavBarController>();
+
     // Call API once when screen loads
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      controller.getAllRegulizationRequest();
+      controller.getAllRegulizationRequest(
+          page: 1, pageSize: controller.pageSize);
     });
-    
+
     return Scaffold(
       backgroundColor: AppColors.backgroundColor,
       body: Stack(
@@ -58,13 +61,6 @@ class RegulationRequestScreen extends StatelessWidget {
                 GetBuilder<RegulationController>(
                   id: controller.uiUpdate,
                   builder: (controller) {
-                    if (controller.isLoading) {
-                      return SizedBox(
-                        height: MediaQuery.of(context).size.height * 0.7,
-                        child: const LeaveRequestShimmerLoader(),
-                      );
-                    }
-
                     final requests = controller
                         .regulationResponseData?.regularizationRequest;
 
@@ -73,43 +69,48 @@ class RegulationRequestScreen extends StatelessWidget {
                         child: DataNotFoundButtonWidget(),
                       );
                     }
+                    final totalrecords = controller.totalRequests;
+                    final allrequests = controller.allregularizationrequests;
 
                     return Expanded(
                       child: RefreshIndicator(
                         color: AppColors.parentBgColor,
                         backgroundColor: AppColors.cardBackgroundColor,
                         onRefresh: () async {
-                          await controller.getAllRegulizationRequest();
+                          await controller.getAllRegulizationRequest(
+                              page: 1, pageSize: controller.pageSize);
                         },
-                        child: ListView.builder(
-                          padding: EdgeInsets.zero,
-                          physics: const AlwaysScrollableScrollPhysics(
-                            parent: BouncingScrollPhysics(),
-                          ),
-                          itemCount: requests.length,
+                        
+                        child: PaginationWidget(
+                          totalRecords: totalrecords,
+                          itemCount: allrequests.length,
+                          fetchData: controller.fetchRegularizationRequests,
                           itemBuilder: (context, index) {
-                            final request = requests[index];
+                            final request = allrequests[index];
                             final date = request.date != null
                                 ? DateFormat('dd/MM/yyyy').format(request.date!)
                                 : "--";
 
-                         final inTime = request.inTime != null
-                          ? DateFormat('HH:mm').format(request.inTime!.toLocal())
-                          : "--";
+                            final inTime = request.inTime != null
+                                ? DateFormat('HH:mm')
+                                    .format(request.inTime!.toLocal())
+                                : "--";
 
-                      final outTime = request.outTime != null
-                          ? DateFormat('HH:mm').format(request.outTime!.toLocal())
-                          : "--";
-
+                            final outTime = request.outTime != null
+                                ? DateFormat('HH:mm')
+                                    .format(request.outTime!.toLocal())
+                                : "--";
 
                             final isApproved =
                                 request.status?.toLowerCase() == "approved";
                             final isPending =
                                 request.status?.toLowerCase() == "pending";
-                            
+
                             // Check permissions for approve/reject actions
-                            final bool canApprove = bottomNavController.hasPermissionAction('RR', 'Approve');
-                            final bool canReject = bottomNavController.hasPermissionAction('RR', 'Reject');
+                            final bool canApprove = bottomNavController
+                                .hasPermissionAction('RR', 'Approve');
+                            final bool canReject = bottomNavController
+                                .hasPermissionAction('RR', 'Reject');
 
                             return Padding(
                               padding: const EdgeInsets.only(bottom: 15.0),
@@ -155,6 +156,12 @@ class RegulationRequestScreen extends StatelessWidget {
                               ),
                             );
                           },
+                          noResultFound: const DataNotFoundButtonWidget(),
+                          shimmer: const Center(
+                            child: CircularProgressIndicator(
+                              color: AppColors.parentBgColor,
+                            ),
+                          ),
                         ),
                       ),
                     );
@@ -165,4 +172,6 @@ class RegulationRequestScreen extends StatelessWidget {
           ),
         ],
       ),
-    );}}
+    );
+  }
+}
