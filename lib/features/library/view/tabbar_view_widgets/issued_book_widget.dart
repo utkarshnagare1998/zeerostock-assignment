@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:office_book_app/utils/date_conversion.dart';
 import 'package:office_book_app/utils/extension/sized_box_extension.dart';
+import 'package:office_book_app/utils/widgets/data_not_found/data_not_found_button_widget.dart';
 
 import '../../../../utils/constants/app_colors.dart';
 import '../../../../utils/mic/dailog_box_helper.dart';
@@ -48,14 +49,13 @@ class IssuedBooksTabWidget extends StatelessWidget {
           if (controller.isLoading) {
             return const LibraryShimmerLoader();
           } else if (controller.issuedBooks.isEmpty) {
-            return EmptyStateWidget(
-              title: controller.searchQuery.isNotEmpty
-                  ? 'No Issued Books Found'
-                  : 'No Issued Books',
-              subtitle: controller.searchQuery.isNotEmpty
-                  ? 'Try searching with different keywords'
-                  : 'No books have been issued yet',
-            );
+            return   const SingleChildScrollView(
+                                          child: DataNotFoundButtonWidget(
+                                            title: "No Issued Books found",
+                                            buttonActive: false,
+                                          ),
+                                        );
+                                     
           }
 
           return ListView.builder(

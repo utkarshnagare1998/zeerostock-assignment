@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:office_book_app/utils/widgets/data_not_found/data_not_found_button_widget.dart';
 
 import '../../../../utils/constants/app_colors.dart';
 import '../../../../features/bottom_nav_bar/bottom_nav_bar_controller.dart';
@@ -32,57 +33,54 @@ class AllBooksTabWidget extends StatelessWidget {
           await controller.getAllBooksData();
         }
       },
-      child: GetBuilder<LibraryController>(
-        id: LibraryController.libraryShimmerKey,
-        builder: (_) {
-          if (controller.isLoading) {
-            return const LibraryShimmerLoader();
-          } else if (controller.allBooks.isEmpty) {
-            return EmptyStateWidget(
-              title: controller.searchQuery.isNotEmpty
-                  ? 'No Books Found'
-                  : 'No Books Available',
-              subtitle: controller.searchQuery.isNotEmpty
-                  ? 'Try searching with different keywords'
-                  : null,
-            );
-          }
+child: GetBuilder<LibraryController>(
+  id: LibraryController.libraryShimmerKey,
+  builder: (controller) {
+    if (controller.isLoading) {
+      return const LibraryShimmerLoader();
+    } else if (controller.allBooks.isEmpty) {
+      return const SingleChildScrollView(
+        child: DataNotFoundButtonWidget(
+          title: "No Book found",
+          buttonActive: false,
+        ),
+      );
+    }
 
-          return ListView.builder(
-            physics: const AlwaysScrollableScrollPhysics(),
-            padding: const EdgeInsets.symmetric(horizontal: 20),
-            itemCount: controller.allBooks.length,
-            itemBuilder: (context, index) {
-              final book = controller.allBooks[index];
-              return BookCard(
-                bookTitle: book.bookName,
-                author: book.author,
-                bookImageUrl: book.bookImg,
-                isbn: book.isbn,
-                isReserved: book.isReserved == true,
-                isAvailable: (book.availableCount ?? 0) > 0,
-                publisherName: book.publisher?.publisherName.toString(),
-                shelfName: book.bookShelf?.shelfName,
-                rackName: book.racks?.rackName.toString(),
-                // Only enable reserve function if user has permission
-                onReserve: canReserveBooks
-                    ? () => controller.reserveBook(book)
-                    : () {
-                        // Show permission denied message
-                        Get.snackbar(
-                          'Permission Denied',
-                          'You don\'t have permission to reserve books',
-                          backgroundColor: Colors.red.withOpacity(0.8),
-                          colorText: Colors.white,
-                          snackPosition: SnackPosition.BOTTOM,
-                        );
-                      },
-                onTap: () => _navigateToBookDetails(context, book, canReserveBooks),
-              );
-            },
-          );
-        },
-      ),
+    return ListView.builder(
+      physics: const AlwaysScrollableScrollPhysics(),
+      padding: const EdgeInsets.symmetric(horizontal: 20),
+      itemCount: controller.allBooks.length,
+      itemBuilder: (context, index) {
+        final book = controller.allBooks[index];
+        return BookCard(
+          bookTitle: book.bookName,
+          author: book.author,
+          bookImageUrl: book.bookImg,
+          isbn: book.isbn,
+          isReserved: book.isReserved == true,
+          isAvailable: (book.availableCount ?? 0) > 0,
+          publisherName: book.publisher?.publisherName?.toString(),
+          shelfName: book.bookShelf?.shelfName,
+          rackName: book.racks?.rackName?.toString(),
+          onReserve: canReserveBooks
+              ? () => controller.reserveBook(book)
+              : () {
+                  Get.snackbar(
+                    'Permission Denied',
+                    'You don\'t have permission to reserve books',
+                    backgroundColor: Colors.red.withOpacity(0.8),
+                    colorText: Colors.white,
+                    snackPosition: SnackPosition.BOTTOM,
+                  );
+                },
+          onTap: () => _navigateToBookDetails(context, book, canReserveBooks),
+        );
+      },
+    );
+  },
+),
+
     );
   }
 
