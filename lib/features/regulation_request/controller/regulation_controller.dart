@@ -14,7 +14,7 @@ class RegulationController extends GetxController {
 
   bool isLoading = true;
   int currentPage = 1;
-  int pageSize = 5;
+  int pageSize = 10;
   int totalRequests = 0;
   bool hasMoreData = true;
   bool isPaginationLoading = false;
