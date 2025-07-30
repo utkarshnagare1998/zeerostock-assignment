@@ -21,7 +21,7 @@ class RegulationController extends GetxController {
 
   final List<RegularizationRequest> allregularizationrequests = [];
 
-  final RegulationRepo regulationRepo = RegulationRepo();
+final IRegulationRepo _regulationRepo = RegulationRepo();
   RegulationRequestResponseModel? _requestResponseModelData;
 
   RegulationRequestResponseModel? get regulationResponseData =>
@@ -45,7 +45,7 @@ class RegulationController extends GetxController {
       };
 
       final response =
-          await regulationRepo.getAllRegulizationRequests(data: queryParams);
+          await _regulationRepo.getAllRegulizationRequests(data: queryParams);
 
       if (response != null && response.regularizationRequest != null) {
         _requestResponseModelData = response;
@@ -101,7 +101,7 @@ class RegulationController extends GetxController {
         data["reason"] = reason;
       }
 
-      final response = await regulationRepo.updateRegulizationRequest(
+      final response = await _regulationRepo.updateRegulizationRequest(
           data: data, regulizationId: regulizationId.toString());
 
       if (response) {

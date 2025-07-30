@@ -34,7 +34,7 @@ class LeaveRequestController extends GetxController {
     });
   }
 
-  final LeaveRequestRepo leaveRequestRepo = LeaveRequestRepo();
+  final ILeaveRequestRepo leaveRequestRepo = LeaveRequestRepo();
   LeaveApproveRejectModel? _leaveRequestResponse;
 
   LeaveApproveRejectModel? get leaveRequestResponse => _leaveRequestResponse;

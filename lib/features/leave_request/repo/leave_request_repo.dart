@@ -3,7 +3,12 @@ import '../../../utils/networks/end_point.dart';
 import '../../../utils/networks/network_service.dart';
 import '../model/leave_approve_reject_model.dart';
 
-class LeaveRequestRepo {
+abstract class ILeaveRequestRepo {
+  Future<LeaveApproveRejectModel?> getLeaveRequestData({required Map<String, dynamic> data});
+  Future<bool> updateLeaveStatus({required Map<String, dynamic> data, required String clientId});
+}
+
+class LeaveRequestRepo implements ILeaveRequestRepo {
   static final _instance = LeaveRequestRepo._internal();
   LeaveRequestRepo._internal();
   factory LeaveRequestRepo() {
@@ -12,29 +17,26 @@ class LeaveRequestRepo {
 
   final NetworkService _service = getIt<NetworkService>();
 
-  /// get leave master data
-  Future<LeaveApproveRejectModel?> getLeaveRequestData(
-      {required Map<String, dynamic> data}) async {
+  @override
+  Future<LeaveApproveRejectModel?> getLeaveRequestData({required Map<String, dynamic> data}) async {
     try {
-      LeaveApproveRejectModel? leaveApproveRejectModelData;
       final response = await _service.getRequest(
         EndPoint.leaveApproveRejectRequestsUrl,
         queryParameters: data,
       );
-      leaveApproveRejectModelData = LeaveApproveRejectModel.fromJson(response);
-      return leaveApproveRejectModelData;
+      return LeaveApproveRejectModel.fromJson(response);
     } catch (e) {
       return null;
     }
   }
 
-  // Add this method to your LeaveRequestRepo class
-Future<bool> updateLeaveStatus({required Map<String, dynamic> data,required String clientId}) async {
-  try {
-    await _service.putRequest("${EndPoint.leaveApproveRejectUrl}/$clientId",body: data);
-    return true;
-  } catch (e) {
-    return false;
+  @override
+  Future<bool> updateLeaveStatus({required Map<String, dynamic> data, required String clientId}) async {
+    try {
+      await _service.putRequest("${EndPoint.leaveApproveRejectUrl}/$clientId", body: data);
+      return true;
+    } catch (e) {
+      return false;
+    }
   }
-}
 }

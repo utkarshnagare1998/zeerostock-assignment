@@ -5,6 +5,7 @@ import 'package:office_book_app/utils/date_conversion.dart';
 import 'package:office_book_app/utils/logger_service.dart';
 import 'package:get_storage/get_storage.dart';
 import '../../../utils/constants/local_storage_key_strings.dart';
+import '../../../utils/dependency_locator.dart';
 import '../repo/configuration_repo.dart';
 import '../model/configuration_model.dart';
 
@@ -19,7 +20,7 @@ class ConfigurationController extends GetxController {
   String _currentDateFormat = 'yyyy-MM-dd';
   String get currentDateFormat => _currentDateFormat;
 
-  final ConfigurationRepo configurationRepo = ConfigurationRepo();
+final IConfigurationRepo configurationRepo = getIt<IConfigurationRepo>();
 
   @override
   void onInit() {

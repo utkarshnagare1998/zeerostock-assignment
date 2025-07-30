@@ -31,7 +31,7 @@ class GatepassRequestController extends GetxController {
     getAllGatepassRequest(page: currentPage,pageSize: pageSize);
   }
 
-  final GatepassRepo _gatepassRepo = GatepassRepo();
+    final IGatepassRepo _gatepassRepo = GatepassRepo();
 
   /// Fetch all gatepass requests (initial load)
   Future<void> getAllGatepassRequest({required int page, required int pageSize}) async {

@@ -6,149 +6,95 @@ import '../model/book_model.dart';
 import '../model/issued_book_model.dart';
 import '../model/reserve_book_model.dart';
 
-class LibraryRepo {
+
+abstract class ILibraryRepo {
+  Future<BookModel?> getAllBooks({required Map<String, dynamic> data, String? clientId});
+  Future<BookModel?> searchAllBooks({required Map<String, dynamic> data, String? clientId});
+  Future<ReserveBookModel?> getAllReserveBooks({required Map<String, dynamic> data, String? clientId});
+  Future<ReserveBookModel?> searchReservedBooks({required Map<String, dynamic> data, String? clientId});
+  Future<IssuedBookModelResponse?> getAllIshuBooks({required Map<String, dynamic> mydata, String? clientId});
+  Future<IssuedBookModelResponse?> searchIssuedBooks({required Map<String, dynamic> data, String? clientId});
+  Future<bool> createBookReservation({required Map<String, dynamic> data, String? clientId});
+  Future<bool> cancelBookReservation({String? bookId});
+  Future<bool> returnBookReservation({String? allotmentId, String? clientId, Map<String, dynamic>? data});
+}
+
+
+class LibraryRepo implements ILibraryRepo {
   static final _instance = LibraryRepo._internal();
   LibraryRepo._internal();
-  factory LibraryRepo() {
-    return _instance;
-  }
+  factory LibraryRepo() => _instance;
 
   final NetworkService _service = getIt<NetworkService>();
 
-  /// Get all books data
-  Future<BookModel?> getAllBooks(
-      {required Map<String, dynamic> data, String? clientId}) async {
+  @override
+  Future<BookModel?> getAllBooks({required Map<String, dynamic> data, String? clientId}) async {
     try {
-      BookModel? bookModel;
-
-      final response = await _service.getRequest(
-        "${EndPoint.libraryGetAllBooksUrl}/$clientId",
-        queryParameters: data,
-      );
-      bookModel = BookModel.fromJson(response);
-      return bookModel;
+      final response = await _service.getRequest("${EndPoint.libraryGetAllBooksUrl}/$clientId", queryParameters: data);
+      return BookModel.fromJson(response);
     } catch (e) {
       return null;
     }
   }
 
-  /// Search all books
-  Future<BookModel?> searchAllBooks(
-      {required Map<String, dynamic> data, String? clientId}) async {
+  @override
+  Future<BookModel?> searchAllBooks({required Map<String, dynamic> data, String? clientId}) async {
     try {
-      BookModel? bookModel;
-
-      final response = await _service.getRequest(
-        "${EndPoint.libraryGetAllBooksUrl}/$clientId", // Assuming you have this endpoint
-        queryParameters: data,
-      );
-      bookModel = BookModel.fromJson(response);
-      return bookModel;
+      final response = await _service.getRequest("${EndPoint.libraryGetAllBooksUrl}/$clientId", queryParameters: data);
+      return BookModel.fromJson(response);
     } catch (e) {
       return null;
     }
   }
 
-  /// Get all reserved books data
-  Future<ReserveBookModel?> getAllReserveBooks(
-      {required Map<String, dynamic> data, String? clientId}) async {
+  @override
+  Future<ReserveBookModel?> getAllReserveBooks({required Map<String, dynamic> data, String? clientId}) async {
     try {
-      ReserveBookModel? reserveBookModel;
-
-      final response = await _service.getRequest(
-        "${EndPoint.libraryGetAllReserveBookUrl}/$clientId/myown",
-        queryParameters: data,
-      );
-      reserveBookModel = ReserveBookModel.fromJson(response);
-      return reserveBookModel;
+      final response = await _service.getRequest("${EndPoint.libraryGetAllReserveBookUrl}/$clientId/myown", queryParameters: data);
+      return ReserveBookModel.fromJson(response);
     } catch (e) {
       return null;
     }
   }
 
-  Future<IssuedBookModelResponse?> getAllIshuBooks(
-      {required Map<String, dynamic> mydata, String? clientId}) async {
+  @override
+  Future<ReserveBookModel?> searchReservedBooks({required Map<String, dynamic> data, String? clientId}) async {
     try {
-      IssuedBookModelResponse? ishuedBookModel;
-
-      final response = await _service.getRequest(
-        "${EndPoint.libraryGetAllReserveBookUrl}/$clientId/myown",
-        queryParameters: mydata,
-      );
-      ishuedBookModel = IssuedBookModelResponse.fromJson(response);
-      return ishuedBookModel;
+      final response = await _service.getRequest("${EndPoint.libraryGetAllReserveBookUrl}/$clientId/myown", queryParameters: data);
+      return ReserveBookModel.fromJson(response);
     } catch (e) {
       return null;
     }
   }
 
-  /// Search reserved books
-  Future<ReserveBookModel?> searchReservedBooks(
-      {required Map<String, dynamic> data, String? clientId}) async {
+  @override
+  Future<IssuedBookModelResponse?> getAllIshuBooks({required Map<String, dynamic> mydata, String? clientId}) async {
     try {
-      ReserveBookModel? reserveBookModel;
-
-      final response = await _service.getRequest(
-        "${EndPoint.libraryGetAllReserveBookUrl}/$clientId/myown", // Assuming you have this endpoint
-        queryParameters: data,
-      );
-      reserveBookModel = ReserveBookModel.fromJson(response);
-      return reserveBookModel;
+      final response = await _service.getRequest("${EndPoint.libraryGetAllReserveBookUrl}/$clientId/myown", queryParameters: mydata);
+      return IssuedBookModelResponse.fromJson(response);
     } catch (e) {
       return null;
     }
   }
 
-  /// Get issued books data
-  // Future<IssuedBookModelResponse?> getIssuedBooks(
-  //     {required Map<String, dynamic> data, String? clientId}) async {
-  //   try {
-  //     IssuedBookModelResponse? issuedBookModelResponse;
-
-  //     final response = await _service.getRequest(
-  //       "${EndPoint.libraryGetAllIssuedBookUrl}/$clientId",
-  //       queryParameters: data,
-  //     );
-  //     issuedBookModelResponse = IssuedBookModelResponse.fromJson(response);
-  //     return issuedBookModelResponse;
-  //   } catch (e) {
-  //     return null;
-  //   }
-  // }
-
-  /// Search issued books
-  Future<IssuedBookModelResponse?> searchIssuedBooks(
-      {required Map<String, dynamic> data, String? clientId}) async {
+  @override
+  Future<IssuedBookModelResponse?> searchIssuedBooks({required Map<String, dynamic> data, String? clientId}) async {
     try {
-      IssuedBookModelResponse? issuedBookModelResponse;
-
-      final response = await _service.getRequest(
-        "${EndPoint.libraryGetAllIssuedBookUrl}/$clientId", // Assuming you have this endpoint
-        queryParameters: data,
-      );
-      issuedBookModelResponse = IssuedBookModelResponse.fromJson(response);
-      return issuedBookModelResponse;
+      final response = await _service.getRequest("${EndPoint.libraryGetAllIssuedBookUrl}/$clientId", queryParameters: data);
+      return IssuedBookModelResponse.fromJson(response);
     } catch (e) {
       return null;
     }
   }
 
-  Future<bool> createBookReservation({
-    required Map<String, dynamic> data,
-    String? clientId,
-  }) async {
+  @override
+  Future<bool> createBookReservation({required Map<String, dynamic> data, String? clientId}) async {
     try {
-      await _service.postRequest(
-        "${EndPoint.libraryGetAllReserveBookUrl}$clientId",
-        body: data,
-      );
+      await _service.postRequest("${EndPoint.libraryGetAllReserveBookUrl}$clientId", body: data);
       return true;
     } on DioException catch (e) {
-      if (e.response != null && e.response?.data != null) {
-        final errorData = e.response!.data;
-        if (errorData is Map && errorData.containsKey('error')) {
-          throw errorData['error'];
-        }
+      if (e.response?.data is Map && e.response?.data.containsKey('error') == true) {
+        throw e.response!.data['error'];
       }
       throw "Failed to reserve book. Please try again.";
     } catch (e) {
@@ -156,18 +102,14 @@ class LibraryRepo {
     }
   }
 
+  @override
   Future<bool> cancelBookReservation({String? bookId}) async {
     try {
-      await _service.deleteRequest(
-        "${EndPoint.librarayCancleReservationUrl}$bookId",
-      );
+      await _service.deleteRequest("${EndPoint.librarayCancleReservationUrl}$bookId");
       return true;
     } on DioException catch (e) {
-      if (e.response != null && e.response?.data != null) {
-        final errorData = e.response!.data;
-        if (errorData is Map && errorData.containsKey('error')) {
-          throw errorData['error'];
-        }
+      if (e.response?.data is Map && e.response?.data.containsKey('error') == true) {
+        throw e.response!.data['error'];
       }
       throw "Failed to cancel reservation. Please try again.";
     } catch (e) {
@@ -175,26 +117,13 @@ class LibraryRepo {
     }
   }
 
-  Future<bool> returnBookReservation(
-      {String? allotmentId,
-      String? clientId,
-      Map<String, dynamic>? data}) async {
+  @override
+  Future<bool> returnBookReservation({String? allotmentId, String? clientId, Map<String, dynamic>? data}) async {
     try {
-      await _service.putRequest(
-          "${EndPoint.libraryGetAllIssuedBookUrl}$clientId/allotment/$allotmentId",
-          body: data);
+      await _service.putRequest("${EndPoint.libraryGetAllIssuedBookUrl}$clientId/allotment/$allotmentId", body: data);
       return true;
     } catch (e) {
       return false;
     }
   }
-
-// Future<Map<String, dynamic>?> payFineReturnBook({Map<String, dynamic>? data}) async {
-//   try {
-//     final response = await _service.postRequest(EndPoint.libraryPaymentInitialUrl, body: data);
-//     return response;
-//   } catch (e) {
-//     return null;
-//   }
-// }
 }

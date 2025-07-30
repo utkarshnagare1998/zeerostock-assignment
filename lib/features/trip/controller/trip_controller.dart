@@ -16,7 +16,7 @@ import '../service/location_service.dart';
 
 class TripController extends GetxController {
 
-  final TripRepo tripRepo = TripRepo();
+  final ITripRepo tripRepo = TripRepo();
 
   final String getNextStopWidgetKey = 'getNextStopWidgetKey';
   final String recentTripWidgetKey = 'recentTripWidgetKey';

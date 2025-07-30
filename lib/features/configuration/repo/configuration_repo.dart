@@ -4,7 +4,14 @@ import '../../../utils/dependency_locator.dart';
 import '../../../utils/networks/end_point.dart';
 import '../model/configuration_model.dart';
 
-class ConfigurationRepo {
+abstract class IConfigurationRepo {
+  Future<ConfigurationsModel?> getAllConfigurations({required String clientId});
+  Future<String?> getConfigurationValue({required String clientId, required String configurationType});
+  Future<String?> getDateFormat({required String clientId});
+  Future<String?> getCurrency({required String clientId});
+}
+
+class ConfigurationRepo implements IConfigurationRepo {
   static final _instance = ConfigurationRepo._internal();
   ConfigurationRepo._internal();
   factory ConfigurationRepo() {
@@ -13,6 +20,7 @@ class ConfigurationRepo {
 
   final NetworkService _service = getIt<NetworkService>();
 
+  @override
   Future<ConfigurationsModel?> getAllConfigurations({required String clientId}) async {
     try {
       
@@ -36,6 +44,7 @@ class ConfigurationRepo {
   }
 
   // Optional: Add method to get specific configuration type
+  @override
   Future<String?> getConfigurationValue({
     required String clientId, 
     required String configurationType
@@ -57,6 +66,7 @@ class ConfigurationRepo {
   }
 
   // Optional: Get date format specifically
+  @override
   Future<String?> getDateFormat({required String clientId}) async {
     return await getConfigurationValue(
       clientId: clientId, 
@@ -65,6 +75,7 @@ class ConfigurationRepo {
   }
 
   // Optional: Get currency format specifically  
+  @override
   Future<String?> getCurrency({required String clientId}) async {
     return await getConfigurationValue(
       clientId: clientId, 
