@@ -308,7 +308,7 @@ Attendance? getAttendanceForDate(DateTime date) {
     return DateTime(currentYear, currentMonth, 1);
   }
 
-  final DashboardRepo dashboardRepo = DashboardRepo();
+final IDashboardRepo dashboardRepo = DashboardRepo();
 
   // Function to fetch attendance data with the exact URL format
   Future<void> getAttendanceData() async {

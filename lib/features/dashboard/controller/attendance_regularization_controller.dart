@@ -18,7 +18,7 @@ class AttendanceRegularizationController extends GetxController {
   final String timePickerWidgetKey = "timePicker";
   final String errorWidgetkey = 'error';
 
-  final DashboardRepo dashboardRepo = DashboardRepo();
+final IDashboardRepo dashboardRepo = DashboardRepo();
   final TextEditingController reasonControllerr = TextEditingController();
   final CalendarController calencontroller = Get.find<CalendarController>();
 

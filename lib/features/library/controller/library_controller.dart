@@ -106,7 +106,7 @@ class LibraryController extends GetxController
     }
   }
 
-  final LibraryRepo _libraryRepo = LibraryRepo();
+final ILibraryRepo _libraryRepo = LibraryRepo();
 
   // All Books Data
   BookModel? _bookModel;

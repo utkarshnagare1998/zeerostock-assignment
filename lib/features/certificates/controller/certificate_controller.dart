@@ -48,7 +48,7 @@ class CertificatesController extends GetxController {
       _certificateResponse;
 
   // Repository instance
-  final CertificateRepo certificateRepo = CertificateRepo();
+  final ICertificateRepo certificateRepo = CertificateRepo();
 
   // Initialize controller
   @override

@@ -3,37 +3,53 @@ import '../../../utils/networks/end_point.dart';
 import '../../../utils/networks/network_service.dart';
 import '../model/regulation_request_response_model.dart';
 
-class RegulationRepo {
-  static final _instance = RegulationRepo._internal();
-  RegulationRepo._internal();
-  factory RegulationRepo() {
-    return _instance;
-  }
- final NetworkService _service = getIt<NetworkService>();
+abstract class IRegulationRepo {
+  Future<RegulationRequestResponseModel?> getAllRegulizationRequests({
+    required Map<String, dynamic> data,
+  });
 
-  /// get leave master data
-  Future<RegulationRequestResponseModel?> getAllRegulizationRequests(
-      {required Map<String, dynamic> data}) async {
+  Future<bool> updateRegulizationRequest({
+    required Map<String, dynamic> data,
+    required String regulizationId,
+  });
+}
+
+
+class RegulationRepo implements IRegulationRepo {
+  static final RegulationRepo _instance = RegulationRepo._internal();
+  RegulationRepo._internal();
+  factory RegulationRepo() => _instance;
+
+  final NetworkService _service = getIt<NetworkService>();
+
+  @override
+  Future<RegulationRequestResponseModel?> getAllRegulizationRequests({
+    required Map<String, dynamic> data,
+  }) async {
     try {
-      RegulationRequestResponseModel? regulationRequestResponseModelData;
       final response = await _service.getRequest(
         EndPoint.regulizationPendingRequestUrl,
         queryParameters: data,
       );
-      regulationRequestResponseModelData = RegulationRequestResponseModel.fromJson(response);
-      return regulationRequestResponseModelData;
+      return RegulationRequestResponseModel.fromJson(response);
     } catch (e) {
       return null;
     }
   }
 
-  // Add this method to your LeaveRequestRepo class
-Future<bool> updateRegulizationRequest({required Map<String, dynamic> data,required String regulizationId}) async {
-  try {
-  await _service.putRequest("${EndPoint.regulizationApproveRejectUrl}$regulizationId",body: data);
-    return true;
-  } catch (e) {
-    return false;
+  @override
+  Future<bool> updateRegulizationRequest({
+    required Map<String, dynamic> data,
+    required String regulizationId,
+  }) async {
+    try {
+      await _service.putRequest(
+        "${EndPoint.regulizationApproveRejectUrl}$regulizationId",
+        body: data,
+      );
+      return true;
+    } catch (e) {
+      return false;
+    }
   }
-}
 }

@@ -25,7 +25,7 @@ class ProfileController extends GetxController {
   static const String userEmergencyKey = "userEmergencyKey";
   static const String userGroupKey = "userGroupKey";
  
-  final ProfileRepo _profileRepo = ProfileRepo();
+  final IProfileRepo _profileRepo = ProfileRepo();
   ProfileUserModel? _profileUserResponseData;
   bool isLoading = false;
   bool isEditing = false;

@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:go_router/go_router.dart';
+import 'package:office_book_app/utils/dependency_locator.dart';
 import 'package:office_book_app/utils/extension/sized_box_extension.dart';
 
 import '../../utils/constants/app_colors.dart';
@@ -24,8 +25,7 @@ import 'repo/bottom_bar_repo.dart';
 
 class BottomNavBarController extends GetxController {
   final String bottomBarWidgetKey = 'bottomBarWidgetKey';
-  final BottomBarRepo _repo = BottomBarRepo();
-
+  final BottomRepo _repo = getIt<BottomRepo>();
   int _bottomNavIndex = 0;
   List<String> _bottomNavIconPaths = [];
   List<String> _navigationRoutes = [];
@@ -261,7 +261,7 @@ class BottomNavBarController extends GetxController {
 
       try {
         _userPermissionResponseModel = await _repo
-            .getBottomeUserPermission(clienId: GetStorage().read(LocalStorageKeyStrings.clientId),roleId: roleId)
+            .getBottomUserPermission(clienId: GetStorage().read(LocalStorageKeyStrings.clientId),roleId: roleId)
             .timeout(const Duration(seconds: 30));
         LoggerService.log(
             "Permission Response: ${_userPermissionResponseModel != null ? 'Success' : 'Null'}");

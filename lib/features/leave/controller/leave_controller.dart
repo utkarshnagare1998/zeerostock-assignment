@@ -19,7 +19,7 @@ import '../repo/leave_repo.dart';
 
 
 class LeaveController extends GetxController {
-  final LeaveRepo _leaveRepo = LeaveRepo();
+final ILeaveRepo _leaveRepo = LeaveRepo(); 
   // widget rebuild key
   final String leaveShimmerKey = 'calendarShimmerKey';
 
@@ -63,8 +63,6 @@ class LeaveController extends GetxController {
       update([leaveShimmerKey]);
     });
   }
-
-  final LeaveRepo leaveRepo = LeaveRepo();
 
   LeaveCountResponseModel? _leaveResponseDataCount;
 
@@ -192,7 +190,7 @@ class LeaveController extends GetxController {
 
   Future<void> getAllManagerResponse() async {
     try {
-      _managerResponseModelData = await leaveRepo.getManagerResponse();
+      _managerResponseModelData = await _leaveRepo.getManagerResponse();
       update([
         managerDropdownKey
       ]);
@@ -542,7 +540,7 @@ void clearFormData() {
 
       Map<String, dynamic> data = {"client_id": clientId, "created_by": userId};
       _leaveResponseDataCount =
-          await leaveRepo.getLeaveRequestCount(data: data);
+          await _leaveRepo.getLeaveRequestCount(data: data);
       isLoaddingCount = false;
       update([leaveCountWidgetKey]);
     } catch (e) {

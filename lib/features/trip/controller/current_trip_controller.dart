@@ -12,7 +12,7 @@ import '../model/trip_participent_response_model.dart';
 import '../repo/trip_repo.dart';
 
 class CurrentTripController extends GetxController {
-  final TripRepo tripRepo = TripRepo();
+    final ITripRepo tripRepo = TripRepo();
 
   // Widget keys for specific updates
   static const String getCurrentTripWidgetKey = 'getCurrentTripWidgetKey';

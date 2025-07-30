@@ -57,8 +57,7 @@ class GatepassController extends GetxController {
     super.onClose();
   }
 
-  final GatepassRepo _gatepassRepo = GatepassRepo();
-
+  final IGatepassRepo _gatepassRepo = GatepassRepo();
   // Get all gatepasses - initial load
   Future<void> getAllGatepasses() async {
     try {
