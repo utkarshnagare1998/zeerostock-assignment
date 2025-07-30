@@ -24,9 +24,10 @@ class GatePassRequestScreen extends StatelessWidget {
     final GatepassRequestController gatepassRequestController =
         Get.find<GatepassRequestController>();
     final BottomNavBarController bottomNavController = Get.find<BottomNavBarController>();
-        
+
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      gatepassRequestController.getAllGatepassRequest();
+      gatepassRequestController.getAllGatepassRequest(
+          page: 1, pageSize: gatepassRequestController.pageSize);
     });
 
     return Scaffold(
@@ -84,8 +85,13 @@ class GatePassRequestScreen extends StatelessWidget {
                                 totalRecords: totalRecords,
                                 itemCount: gatepassRequests.length,
                                 pageSize: controller.pageSize,
-                                fetchData: controller.fetchGatepassRequestsPaginated,
-                                shimmer: const LeaveRequestShimmerLoader(),
+                                fetchData:
+                                    controller.fetchGatepassRequestsPaginated,
+                                shimmer:const  Center(
+                                  child: CircularProgressIndicator(
+                                    color: AppColors.parentBgColor,
+                                  ),
+                                ),
                                 noResultFound: const DataNotFoundButtonWidget(),
                                 itemBuilder: (context, index) {
                                   final request = gatepassRequests[index];
@@ -95,25 +101,25 @@ class GatePassRequestScreen extends StatelessWidget {
                                   final returnDate = request.returnDate != null
                                       ? DateTimeConversion.formatDateString(request.returnDate.toString())
                                       : "N/A";
-                                  
+
                                   final returnedDate = request.returnedDate != null
                                       ? DateTimeConversion.formatDateString(request.returnedDate.toString())
-                                      : null;
+                                          : null;
 
                                   final bool isApproved =
                                       request.status?.toLowerCase() == "approved";
-                                  
+
                                   final bool isRejected =
                                       request.status?.toLowerCase() == "rejected";
 
                                   final bool showApprovalButtons =
                                       request.status?.toLowerCase() == "pending";
-                                  
+
                                   // Check permissions for gatepass approval actions
                                   // Using GRA (Gatepass Request Approvals) permission code
                                   final bool canApprove = bottomNavController.hasPermissionAction('HGA', 'create') ||
                                                          bottomNavController.hasPermissionAction('HGA', 'read');
-                                  
+
                                   final bool canReject = bottomNavController.hasPermissionAction('HGA', 'create') ||
                                                         bottomNavController.hasPermissionAction('HGA', 'read');
 
@@ -129,10 +135,10 @@ class GatePassRequestScreen extends StatelessWidget {
                                     showApprovalButtons: showApprovalButtons && (canApprove || canReject),
                                     isApproved: isApproved,
                                     isRejected: isRejected,
-                                    onApprove: canApprove 
+                                    onApprove: canApprove
                                         ? () => controller.approveGatepass(request.gatepassApprovalId.toString(), "approved")
                                         : () {},
-                                    onReject: canReject 
+                                    onReject: canReject
                                         ? () {
                                             AddReasonSheet.showCommentSheet(
                                               addCallBack: (value) async {

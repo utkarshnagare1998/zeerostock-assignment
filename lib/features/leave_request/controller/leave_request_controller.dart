@@ -116,7 +116,7 @@ class LeaveRequestController extends GetxController {
     Map<String, String> data = {
       "client_id": clientId.toString(),
       "page": page.toString(),
-      "page_size": pageSize.toString(),
+      "limit": pageSize.toString(),
     };
     
     try {     
