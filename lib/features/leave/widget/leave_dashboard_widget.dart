@@ -108,7 +108,7 @@ class LeaveDashboardWidget extends StatelessWidget {
             if (bottomNavController.hasPermissionAction('LM', 'Apply Leave'))
               PrimaryElevatedButton(
                 label: ButtonStrings.applyLeaveText,
-                onPressed: () async{
+                onPressed: () async {
                   await profileController.getAllProfileUserData();
                   GoRouter.of(context).push(AppRoutes.leaveApplyScreen);
                 },
@@ -140,12 +140,11 @@ class LeaveDashboardWidget extends StatelessWidget {
                 itemCount: controller.paginatedLeaveRequests.length,
                 pageSize: controller.pageSize,
                 fetchData: (page, limit) async {
-                  // Simply call loadMoreLeaveRequests when pagination is triggered
+                  // Do not call getAllLeaveRequest here; call the dedicated loader
                   await controller.loadMoreLeaveRequests();
                 },
                 itemBuilder: (context, index) {
                   final leave = controller.paginatedLeaveRequests[index];
-
                   final formattedDateFrom = leave.dateFrom != null
                       ? DateTimeConversion.formatDateTime(leave.dateFrom)
                       : "";
@@ -173,7 +172,8 @@ class LeaveDashboardWidget extends StatelessWidget {
                   ),
                 ),
                 noResultFound: const SingleChildScrollView(
-                    child: DataNotFoundButtonWidget(buttonActive: false)),
+                  child: DataNotFoundButtonWidget(buttonActive: false),
+                ),
                 shrinkWrap: true,
               );
             },

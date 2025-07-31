@@ -111,92 +111,58 @@ final ILeaveRepo _leaveRepo = LeaveRepo();
   List<LeaveRequest> paginatedLeaveRequests = [];
 
   Future<void> getAllLeaveRequest({bool isInitial = true}) async {
-    try {
-      if (isInitial) {
-        currentPage = 1;
-        lastFetchedPage = 0;
-        paginatedLeaveRequests.clear();
-        isoading = true;
-        isFetchingMore = false;
-      } else {
-        // Calculate next page based on current items
-        int nextPage = (paginatedLeaveRequests.length ~/ pageSize) + 1;
-        
-        // Prevent fetching the same page multiple times
-        if (nextPage <= lastFetchedPage) {
-          LoggerService.log("⚠️ Skipping duplicate fetch - nextPage: $nextPage, lastFetchedPage: $lastFetchedPage");
-          return;
-        }
-        
-        // Prevent multiple simultaneous requests
-        if (isFetchingMore) {
-          LoggerService.log("⚠️ Already fetching more data, skipping...");
-          return;
-        }
-        
-        currentPage = nextPage;
-        isFetchingMore = true;
-      }
-      
-      update([leaveRequestWidgetKey]);
+  try {
+    if (isInitial) {
+      currentPage = 1;
+      lastFetchedPage = 0;
+      paginatedLeaveRequests.clear();
+      isFetchingMore = false;
+    } else {
+      int nextPage = (paginatedLeaveRequests.length ~/ pageSize) + 1;
 
-      String? clientId =
-          GetStorage().read(LocalStorageKeyStrings.clientId.toString());
-
-      Map<String, dynamic> data = {
-        "client_id": clientId,
-        "page": currentPage.toString(),
-        "limit": pageSize.toString(),
-      };
-
-      LoggerService.log("🔍 Fetching page: $currentPage, lastFetchedPage: $lastFetchedPage, currentListLength: ${paginatedLeaveRequests.length}");
-
-      final response = await _leaveRepo.getLeaveRequest(data: data);
-      if (response != null && response.leaveRequests != null) {
-        if (isInitial) {
-          // Initial load - replace all data
-          paginatedLeaveRequests = List<LeaveRequest>.from(response.leaveRequests!);
-          lastFetchedPage = 1;
-        } else {
-          // Check if we actually got new data
-          if (response.leaveRequests!.isNotEmpty) {
-            // Create a Set of existing IDs to prevent duplicates
-            Set<String> existingIds = paginatedLeaveRequests
-                .where((item) => item.id != null)
-                .map((item) => item.id!)
-                .toSet();
-            
-            // Filter out any items that already exist
-            List<LeaveRequest> newItems = response.leaveRequests!
-                .where((item) => item.id != null && !existingIds.contains(item.id!))
-                .toList();
-            
-            if (newItems.isNotEmpty) {
-              paginatedLeaveRequests.addAll(newItems);
-              lastFetchedPage = currentPage;
-              LoggerService.log("✅ Added ${newItems.length} new items. Total: ${paginatedLeaveRequests.length}");
-            } else {
-              LoggerService.log("⚠️ No new items found in response");
-            }
-          }
-        }
-        
-        totalItems = response.totalLeaveRequests ?? 0;
-        
-        LoggerService.log("📊 Updated - Page: $currentPage, LastFetched: $lastFetchedPage, ListLength: ${paginatedLeaveRequests.length}, TotalItems: $totalItems");
+      // Avoid double fetch
+      if (isFetchingMore || nextPage <= lastFetchedPage || paginatedLeaveRequests.length >= totalItems) {
+        LoggerService.log("⛔ Skipping fetch: Already loading or no new data");
+        return;
       }
 
-      isoading = false;
-      isFetchingMore = false;
-      update([leaveRequestWidgetKey]);
-    } catch (e) {
-      LoggerService.log("❌ Error in getAllLeaveRequest: $e");
-      isoading = false;
-      isFetchingMore = false;
-      update([leaveRequestWidgetKey]);
-      ToastServices.error("Error", "Failed to load leave data");
+      currentPage = nextPage;
+      isFetchingMore = true;
     }
+
+    update([LeaveController.leaveRequestWidgetKey]);
+
+    final response = await _leaveRepo.getLeaveRequest(data: {
+      "client_id": GetStorage().read(LocalStorageKeyStrings.clientId),
+      "page": currentPage.toString(),
+      "limit": pageSize.toString(),
+    });
+
+    if (response != null && response.leaveRequests != null) {
+      final newList = response.leaveRequests ?? [];
+
+      if (isInitial) {
+        paginatedLeaveRequests = List<LeaveRequest>.from(newList);
+        lastFetchedPage = 1;
+      } else {
+        final existingIds = paginatedLeaveRequests.map((e) => e.id).toSet();
+        final filtered = newList.where((item) => !existingIds.contains(item.id)).toList();
+        paginatedLeaveRequests.addAll(filtered);
+        lastFetchedPage = currentPage;
+      }
+
+      totalItems = response.totalLeaveRequests ?? totalItems;
+    }
+
+    isoading = false;
+    isFetchingMore = false;
+    update([LeaveController.leaveRequestWidgetKey]);
+  } catch (e) {
+    isFetchingMore = false;
+    LoggerService.log("❌ Fetch Error: $e");
   }
+}
+
 
   // This method is called by PaginationWidget
   Future<void> loadMoreLeaveRequests() async {
