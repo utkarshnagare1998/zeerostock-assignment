@@ -17,7 +17,6 @@ import '../model/get_manager_response_model.dart';
 import '../model/leave_request_response_model.dart';
 import '../repo/leave_repo.dart';
 
-
 class LeaveController extends GetxController {
   final LeaveRepo _leaveRepo = LeaveRepo();
   // widget rebuild key
@@ -54,10 +53,16 @@ class LeaveController extends GetxController {
   }
 
   Future<void> refreshData() async {
-    getAllLeaveRequest();
+    // Reset ALL pagination state when refreshing
+    currentPage = 1;
+    lastFetchedPage = 0;
+    paginatedLeaveRequests.clear();
+    totalItems = 0;
+    isFetchingMore = false;
+    
+    getAllLeaveRequest(isInitial: true);
     getAllLeaveCount();
 
-    super.onInit();
     Timer(const Duration(seconds: 1), () {
       isLoading = false;
       update([leaveShimmerKey]);
@@ -102,6 +107,7 @@ class LeaveController extends GetxController {
   bool isoading = true;
   bool isFetchingMore = false;
   int currentPage = 1;
+  int lastFetchedPage = 0; // Track the last successfully fetched page
   final int pageSize = 20;
   int totalItems = 0;
   List<LeaveRequest> paginatedLeaveRequests = [];
@@ -110,11 +116,30 @@ class LeaveController extends GetxController {
     try {
       if (isInitial) {
         currentPage = 1;
+        lastFetchedPage = 0;
         paginatedLeaveRequests.clear();
         isoading = true;
+        isFetchingMore = false;
       } else {
+        // Calculate next page based on current items
+        int nextPage = (paginatedLeaveRequests.length ~/ pageSize) + 1;
+        
+        // Prevent fetching the same page multiple times
+        if (nextPage <= lastFetchedPage) {
+          LoggerService.log("⚠️ Skipping duplicate fetch - nextPage: $nextPage, lastFetchedPage: $lastFetchedPage");
+          return;
+        }
+        
+        // Prevent multiple simultaneous requests
+        if (isFetchingMore) {
+          LoggerService.log("⚠️ Already fetching more data, skipping...");
+          return;
+        }
+        
+        currentPage = nextPage;
         isFetchingMore = true;
       }
+      
       update([leaveRequestWidgetKey]);
 
       String? clientId =
@@ -126,20 +151,48 @@ class LeaveController extends GetxController {
         "limit": pageSize.toString(),
       };
 
+      LoggerService.log("🔍 Fetching page: $currentPage, lastFetchedPage: $lastFetchedPage, currentListLength: ${paginatedLeaveRequests.length}");
+
       final response = await _leaveRepo.getLeaveRequest(data: data);
       if (response != null && response.leaveRequests != null) {
         if (isInitial) {
-          paginatedLeaveRequests = response.leaveRequests!;
+          // Initial load - replace all data
+          paginatedLeaveRequests = List<LeaveRequest>.from(response.leaveRequests!);
+          lastFetchedPage = 1;
         } else {
-          paginatedLeaveRequests.addAll(response.leaveRequests!);
+          // Check if we actually got new data
+          if (response.leaveRequests!.isNotEmpty) {
+            // Create a Set of existing IDs to prevent duplicates
+            Set<String> existingIds = paginatedLeaveRequests
+                .where((item) => item.id != null)
+                .map((item) => item.id!)
+                .toSet();
+            
+            // Filter out any items that already exist
+            List<LeaveRequest> newItems = response.leaveRequests!
+                .where((item) => item.id != null && !existingIds.contains(item.id!))
+                .toList();
+            
+            if (newItems.isNotEmpty) {
+              paginatedLeaveRequests.addAll(newItems);
+              lastFetchedPage = currentPage;
+              LoggerService.log("✅ Added ${newItems.length} new items. Total: ${paginatedLeaveRequests.length}");
+            } else {
+              LoggerService.log("⚠️ No new items found in response");
+            }
+          }
         }
-        totalItems = response.totalLeaveRequests ?? paginatedLeaveRequests.length;
+        
+        totalItems = response.totalLeaveRequests ?? 0;
+        
+        LoggerService.log("📊 Updated - Page: $currentPage, LastFetched: $lastFetchedPage, ListLength: ${paginatedLeaveRequests.length}, TotalItems: $totalItems");
       }
 
       isoading = false;
       isFetchingMore = false;
       update([leaveRequestWidgetKey]);
     } catch (e) {
+      LoggerService.log("❌ Error in getAllLeaveRequest: $e");
       isoading = false;
       isFetchingMore = false;
       update([leaveRequestWidgetKey]);
@@ -147,11 +200,15 @@ class LeaveController extends GetxController {
     }
   }
 
+  // This method is called by PaginationWidget
   Future<void> loadMoreLeaveRequests() async {
-    if (!isFetchingMore && paginatedLeaveRequests.length < totalItems) {
-      currentPage++;
-      await getAllLeaveRequest(isInitial: false);
+    // Check if we have more data to load
+    if (paginatedLeaveRequests.length >= totalItems) {
+      LoggerService.log("📝 No more data to load");
+      return;
     }
+    
+    await getAllLeaveRequest(isInitial: false);
   }
 
   GetManagerResponseModel? _managerResponseModelData;
@@ -412,7 +469,7 @@ void leaveCreate() async {
     Map<String, dynamic> data = {
       "leave_type": selectedLeaveTypeId.toString(),
       "date_from": DateFormat('yyyy-MM-dd').format(startDate!).toString(),
-      "date_to": DateFormat('yyyy-MM-dd').format(endDate!).toString(), // Always use endDate
+      "date_to": DateFormat('yyyy-MM-dd').format(endDate!).toString(),
       "leave_reason": reason.toString(),
       "search_approver_array": [
         searchManagerId.toString()
@@ -431,7 +488,13 @@ void leaveCreate() async {
     if (response['success'] == true) {
       ToastServices.success("Success", response['message'].toString());
       LocalStorageKeyStrings.appNavKey.currentContext?.go(AppRoutes.leave);
-      getAllLeaveRequest();
+      // Reset ALL pagination state and refresh data
+      currentPage = 1;
+      lastFetchedPage = 0;
+      paginatedLeaveRequests.clear();
+      totalItems = 0;
+      isFetchingMore = false;
+      getAllLeaveRequest(isInitial: true);
       clearFormData();
     } else {
       ToastServices.error("Error", response['message'].toString());
@@ -443,6 +506,7 @@ void leaveCreate() async {
     hideLoadingDialog();  
   }
 }
+
 double _calculateDays() {
   if (startDate == null || endDate == null) return 1.0;
   int daysDifference = endDate!.difference(startDate!).inDays + 1;
@@ -475,6 +539,7 @@ void clearFormData() {
 
   update(['leaveType', 'reason', 'startDate', 'endDate', 'halfDay', managerDropdownKey]);
 }
+
   static const String visitorImageId = 'visitor_image';
   static const String whomToMeetId = 'whom_to_meet';
   static const String approvalStatusId = 'approval_status';
