@@ -1,22 +1,29 @@
-import 'dart:developer';
+    import 'dart:developer';
 
-import 'package:dio/dio.dart';
+    import 'package:dio/dio.dart';
 
-import '../../../utils/dependency_locator.dart';
-import '../../../utils/networks/end_point.dart';
-import '../../../utils/networks/network_service.dart';
-import '../model/attendance_response_model.dart';
+    import '../../../utils/dependency_locator.dart';
+    import '../../../utils/networks/end_point.dart';
+    import '../../../utils/networks/network_service.dart';
+    import '../model/attendance_response_model.dart';
 
-class DashboardRepo {
+
+    abstract class IDashboardRepo {
+  Future<Map<String, dynamic>> puntchInOut({required Map<String, dynamic> data});
+  Future<AttendenaceResponseModel?> getAttendanceData({required Map<String, dynamic> data});
+  Future<bool> regulationalRequest({required Map<String, dynamic> data});
+}
+
+
+class DashboardRepo implements IDashboardRepo {
   static final _instance = DashboardRepo._internal();
   DashboardRepo._internal();
-  factory DashboardRepo() {
-    return _instance;
-  }
+  factory DashboardRepo() => _instance;
+
   final NetworkService _service = getIt<NetworkService>();
 
-  Future<Map<String, dynamic>> puntchInOut(
-      {required Map<String, dynamic> data}) async {
+  @override
+  Future<Map<String, dynamic>> puntchInOut({required Map<String, dynamic> data}) async {
     try {
       final response =
           await _service.postRequest(EndPoint.attendanceInOut, body: data);
@@ -39,29 +46,29 @@ class DashboardRepo {
     }
   }
 
-// get attendace data
-  Future<AttendenaceResponseModel?> getAttendanceData(
-      {required Map<String, dynamic> data}) async {
+  @override
+  Future<AttendenaceResponseModel?> getAttendanceData({required Map<String, dynamic> data}) async {
     try {
-      AttendenaceResponseModel? getAttendanceResponseData;
-      final response = await _service.getRequest(EndPoint.attendanceGetUrl,
-          queryParameters: data, baseUrl: EndPoint.appBaseUrl);
-      getAttendanceResponseData = AttendenaceResponseModel.fromJson(response);
-      return getAttendanceResponseData;
+      final response = await _service.getRequest(
+        EndPoint.attendanceGetUrl,
+        queryParameters: data,
+        baseUrl: EndPoint.appBaseUrl,
+      );
+      return AttendenaceResponseModel.fromJson(response);
     } catch (e) {
       return null;
     }
   }
 
-    // regulization api call
-      Future<bool> regulationalRequest({required Map<String, dynamic> data}) async {
-        try {
-          await _service.postRequest(EndPoint.regulizationRequestUrl, body: data);
-          return true;
-        } on DioException catch (dioError) {
-          throw dioError;
-        } catch (e) {
-          throw Exception("Unknown error: $e");
-        }
-      }
+  @override
+  Future<bool> regulationalRequest({required Map<String, dynamic> data}) async {
+    try {
+      await _service.postRequest(EndPoint.regulizationRequestUrl, body: data);
+      return true;
+    } on DioException catch (dioError) {
+      throw dioError;
+    } catch (e) {
+      throw Exception("Unknown error: $e");
+    }
+  }
 }

@@ -11,91 +11,74 @@ import '../model/get_manager_response_model.dart';
 import '../model/leave_master_model.dart';
 import '../model/leave_request_response_model.dart';
 
-class LeaveRepo {
+
+abstract class ILeaveRepo {
+  Future<LeaveMasterResponseModel?> getLeaveData({required Map<String, dynamic> data});
+  Future<LeaveRequestResponseModel?> getLeaveRequest({required Map<String, dynamic> data});
+  Future<dynamic> applyLeave({required Map<String, dynamic> data});
+  Future<GetManagerResponseModel?> getManagerResponse();
+  Future<LeaveCountResponseModel?> getLeaveRequestCount({required Map<String, dynamic> data});
+}
+
+
+class LeaveRepo implements ILeaveRepo {
   static final _instance = LeaveRepo._internal();
   LeaveRepo._internal();
-  factory LeaveRepo() {
-    return _instance;
-  }
+  factory LeaveRepo() => _instance;
 
   final NetworkService _service = getIt<NetworkService>();
 
-  /// get leave master data
-  Future<LeaveMasterResponseModel?> getLeaveData(
-      {required Map<String, dynamic> data}) async {
+  @override
+  Future<LeaveMasterResponseModel?> getLeaveData({required Map<String, dynamic> data}) async {
     try {
-      LeaveMasterResponseModel? leaveResponseData;
-
-      final response = await _service.getRequest(
-        EndPoint.leaveMasterUrl,
-        queryParameters: data,
-      );
-      leaveResponseData = LeaveMasterResponseModel.fromJson(response);
-      return leaveResponseData;
+      final response = await _service.getRequest(EndPoint.leaveMasterUrl, queryParameters: data);
+      return LeaveMasterResponseModel.fromJson(response);
     } catch (e) {
       return null;
     }
   }
 
-  /// get leave master data
-  Future<LeaveRequestResponseModel?> getLeaveRequest(
-      {required Map<String, dynamic> data}) async {
+  @override
+  Future<LeaveRequestResponseModel?> getLeaveRequest({required Map<String, dynamic> data}) async {
     try {
-      LeaveRequestResponseModel? leaveResponseData;
-      final response = await _service.getRequest(
-        EndPoint.leaveUrl,
-        queryParameters: data,
-      );
-      leaveResponseData = LeaveRequestResponseModel.fromJson(response);
-      return leaveResponseData;
+      final response = await _service.getRequest(EndPoint.leaveUrl, queryParameters: data);
+      return LeaveRequestResponseModel.fromJson(response);
     } catch (e) {
       return null;
     }
   }
 
-  /// aply leave
+  @override
   Future applyLeave({required Map<String, dynamic> data}) async {
     try {
-      final response =
-          await _service.postRequest(EndPoint.leaveUrl, body: data);
-      LoggerService.log("Verify OTP Response: $response");
+      final response = await _service.postRequest(EndPoint.leaveUrl, body: data);
+      LoggerService.log("Apply Leave Response: $response");
       return response;
     } catch (e) {
-      LoggerService.log("Error in verifyOtp: $e");
+      LoggerService.log("Error in applyLeave: $e");
       throw (e.toString());
     }
   }
 
-  /// get manager master data
+  @override
   Future<GetManagerResponseModel?> getManagerResponse() async {
     try {
-      String? clientId =
-          GetStorage().read(LocalStorageKeyStrings.clientId.toString());
-      GetManagerResponseModel? getManagerResponseData;
-      Map<String , dynamic> data ={
-        'client_id':clientId
-      };
+      String? clientId = GetStorage().read(LocalStorageKeyStrings.clientId.toString());
       final response = await _service.getRequest(
-        EndPoint.getManagerResponseUrl, queryParameters: data
+        EndPoint.getManagerResponseUrl,
+        queryParameters: {'client_id': clientId},
       );
-      getManagerResponseData = GetManagerResponseModel.fromJson(response);
-      return getManagerResponseData;
+      return GetManagerResponseModel.fromJson(response);
     } catch (e) {
       return null;
     }
   }
 
-  // get leave Count 
-    Future<LeaveCountResponseModel?> getLeaveRequestCount(
-      {required Map<String, dynamic> data}) async {
+  @override
+  Future<LeaveCountResponseModel?> getLeaveRequestCount({required Map<String, dynamic> data}) async {
     try {
-      LeaveCountResponseModel? leaveResponseDataCount;
-      final response = await _service.getRequest(
-        EndPoint.leaveCountUrl,
-        queryParameters: data,
-      );
-      leaveResponseDataCount = LeaveCountResponseModel.fromJson(response);
-      return leaveResponseDataCount;
+      final response = await _service.getRequest(EndPoint.leaveCountUrl, queryParameters: data);
+      return LeaveCountResponseModel.fromJson(response);
     } catch (e) {
       return null;
     }

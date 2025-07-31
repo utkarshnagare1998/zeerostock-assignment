@@ -9,13 +9,22 @@ import '../../../utils/networks/network_service.dart';
 import '../model/admission_details_response_model.dart';
 import '../model/profile_user_model.dart';
 
-class ProfileRepo {
+
+abstract class IProfileRepo {
+  Future<ProfileUserModel?> getProfileUserData({String? clientId});
+  Future<AdmissionDetailsResponseModel?> getAdmissionUserData({String? clientId, String? userId});
+  Future<void> updateProfileUserData(Map<String, dynamic> data, String uuid, String clientId);
+}
+
+class ProfileRepo implements IProfileRepo {
   static final ProfileRepo _instance = ProfileRepo._internal();
   ProfileRepo._internal();
   factory ProfileRepo() => _instance;
 
   final NetworkService _service = getIt<NetworkService>();
-Future<ProfileUserModel?> getProfileUserData({String? clientId}) async {
+
+  @override
+  Future<ProfileUserModel?> getProfileUserData({String? clientId}) async {
   String userId = GetStorage().read(LocalStorageKeyStrings.loggedInUserId).toString();
   String id = clientId ?? GetStorage().read(LocalStorageKeyStrings.clientId).toString();
 
@@ -303,7 +312,10 @@ Future<ProfileUserModel?> getProfileUserData({String? clientId}) async {
     return null;
   }
 }
-Future<AdmissionDetailsResponseModel?> getAdmissionUserData({String? clientId, String? userId}) async {
+
+
+  @override
+  Future<AdmissionDetailsResponseModel?> getAdmissionUserData({String? clientId, String? userId}) async {
   try {
     String id = clientId ?? 
         GetStorage().read(LocalStorageKeyStrings.clientId).toString();
@@ -362,9 +374,10 @@ Future<AdmissionDetailsResponseModel?> getAdmissionUserData({String? clientId, S
     return null;
   }
 }
-Future<void> updateProfileUserData(
-      Map<String, dynamic> data, String uuid, String clientId) async {
-    try {
+
+  @override
+  Future<void> updateProfileUserData(
+      Map<String, dynamic> data, String uuid, String clientId) async {    try {
       final response = await _service
           .putRequest("${EndPoint.profileUserUrl}client/$clientId/users/$uuid", body: data);
       LoggerService.log(

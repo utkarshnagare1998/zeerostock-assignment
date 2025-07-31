@@ -65,7 +65,7 @@ class FeesDetailsController extends GetxController {
   bool isLoading = true;
 
   // Repository instance
-  final FeesRepo feesRepo = FeesRepo();
+final IFeesRepo feesRepo = FeesRepo();  // Now you use abstraction
   FeesDetailsModelResponse? _feesDetailsModelResponse;
   FeesDetailsModelResponseComponents? _feesDetailsModelResponseComponents;
 

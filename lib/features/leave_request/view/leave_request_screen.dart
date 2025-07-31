@@ -100,15 +100,8 @@ class _LeaveRequestState extends State<LeaveRequest> {
                                 totalRecords: controller.totalLeaveRequests,
                                 itemCount: controller.allLeaveRequests.length,
                                 pageSize: controller.pageSize,
-                                fetchData: (page, pageSize) async {
-                                  WidgetsBinding.instance
-                                      .addPostFrameCallback((_) async {
-                                    await controller
-                                        .fetchLeaveRequestsForPagination(
-                                            page, pageSize);
-                                  });
-                                },
-                                shimmer: const LeaveRequestShimmerLoader(),
+                                fetchData: controller.fetchLeaveRequestsForPagination,
+                                shimmer:const Center(child: CircularProgressIndicator(color: AppColors.parentBgColor,)),
                                 noResultFound: const DataNotFoundButtonWidget(),
                                 shrinkWrap: false,
                                 itemBuilder: (context, index) {
@@ -189,6 +182,7 @@ class _LeaveRequestState extends State<LeaveRequest> {
                                 },
                                 separatorBuilder: (context, index) => 10.height,
                               ),
+                              
                             );
                           },
                         ),

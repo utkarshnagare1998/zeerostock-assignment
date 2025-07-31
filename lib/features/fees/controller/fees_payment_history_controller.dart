@@ -18,7 +18,7 @@ class FeesPaymentHistoryController extends GetxController {
   final List<Payment> payments = <Payment>[];
   bool isLoading = true;
   int totalRecords = 0;
-  final FeesRepo feesRepo = FeesRepo();
+  final IFeesRepo feesRepo = FeesRepo(); 
   FeesPaymentHistoryResponse? _paymentHistoryResponse;
 
   // Filter properties

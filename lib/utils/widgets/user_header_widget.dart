@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
@@ -62,6 +63,8 @@ class UserHeaderWidget extends StatelessWidget {
       onTap: () {
         try {
           scaffoldKey.currentState?.openDrawer();
+          SystemChrome.setEnabledSystemUIMode(SystemUiMode.manual,
+              overlays: []);
         } catch (e) {
           LoggerService.log("Error opening drawer: $e");
           try {

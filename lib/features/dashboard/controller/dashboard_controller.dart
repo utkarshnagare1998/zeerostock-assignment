@@ -11,7 +11,7 @@ import 'calendar_controller.dart';
 import 'package:location/location.dart';
 
 class DashboardController extends GetxController {
-  final DashboardRepo dashboardRepo = DashboardRepo();
+final IDashboardRepo dashboardRepo = DashboardRepo();
   final CalendarController calendarController = Get.find<CalendarController>();
 
   // Widget rebuild keys
