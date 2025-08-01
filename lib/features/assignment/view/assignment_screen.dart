@@ -58,17 +58,15 @@ class AssignmentScreen extends StatelessWidget with BackNavigationHandler {
                 Expanded(
                   child: GetBuilder<AssignmentController>(
                     id: controller.assignmentUiChangeKey,
-                    builder: (controller) => controller.isLoading
-                        ? const Padding(
-                            padding: EdgeInsets.symmetric(horizontal: 20),
-                            child: VisitorShimmerLoader(),
-                          )
-                        : _buildAssignmentsList(controller),
+                    builder: (controller) => _buildAssignmentsList(controller),
                   ),
                 ),
                 const Padding(
                   padding: EdgeInsets.only(left: 20, bottom: 20),
-                  child: FooterWidget(getStart: false,isLast: true,),
+                  child: FooterWidget(
+                    getStart: false,
+                    isLast: true,
+                  ),
                 ),
               ],
             ),
@@ -126,12 +124,15 @@ class AssignmentScreen extends StatelessWidget with BackNavigationHandler {
                         title: "No assignments found",
                         buttonActive: false,
                       ),
-                      shimmer: const VisitorShimmerLoader(),
+                      shimmer: const Center(
+                          child: CircularProgressIndicator(
+                        color: AppColors.parentBgColor,
+                      )),
                       itemBuilder: (context, index) {
                         final assignment = controller.assignments[index];
                         final submissions = assignment.assignmentSubmissions;
-                       String date = assignment.createdAt.toString();
-                        
+                        String date = assignment.createdAt.toString();
+
                         final isSubmitted = submissions != null &&
                             submissions.isNotEmpty &&
                             submissions.first.status == 'S';

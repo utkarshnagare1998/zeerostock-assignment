@@ -63,8 +63,6 @@ class UserHeaderWidget extends StatelessWidget {
       onTap: () {
         try {
           scaffoldKey.currentState?.openDrawer();
-          SystemChrome.setEnabledSystemUIMode(SystemUiMode.manual,
-              overlays: []);
         } catch (e) {
           LoggerService.log("Error opening drawer: $e");
           try {

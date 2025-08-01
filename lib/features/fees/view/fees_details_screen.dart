@@ -46,9 +46,9 @@ class _FeesDetailsScreenState extends State<FeesDetailsScreen>
     WidgetsBinding.instance.removeObserver(this);
     super.dispose();
   }
-        Future<void> _onRefresh() async {
-          controller.refreshData();
-        }
+  Future<void> _onRefresh() async {
+    controller.refreshData();
+  }
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed) {
@@ -106,8 +106,8 @@ class _FeesDetailsScreenState extends State<FeesDetailsScreen>
                             InkWell(
                               onTap: () {
                                 LocalStorageKeyStrings.appNavKey.currentContext?.push(
-                                '${AppRoutes.feesPaymentScreen}?type=acdemic',
-                              );
+                                  '${AppRoutes.feesPaymentScreen}?type=acdemic',
+                                );
                               },
                               child: const Row(
                                 children: [
@@ -541,7 +541,6 @@ class _FeesDetailsScreenState extends State<FeesDetailsScreen>
                         ],
                       ),
                       16.height,
-
                       InkWell(
                         onTap: () {
                           if (template.id != null) {
@@ -755,7 +754,7 @@ class _FeesDetailsScreenState extends State<FeesDetailsScreen>
                                           4.height,
                                           Text(
                                             DateTimeConversion.formatDateStrings(
-                                                installment.dueDate),
+                                                    installment.dueDate),
                                             style: TextStyle(
                                               fontSize: 14,
                                               fontWeight: FontWeight.w500,
