@@ -6,6 +6,7 @@ import 'package:get_storage/get_storage.dart';
 import 'package:office_book_app/features/hostel/hoste_fees/model/hostel_fee_admission.dart';
 import 'package:office_book_app/features/hostel/hoste_fees/model/hostel_fee_details_model.dart' show FeesDetailsModelResponse;
 import 'package:office_book_app/features/hostel/hoste_fees/model/hostel_fee_response.dart';
+import 'package:office_book_app/features/hostel/hoste_fees/model/hostel_fees_total_calculetion_model.dart';
 import 'package:office_book_app/features/hostel/hoste_fees/repo/hostel_fee_repo.dart';
 import 'package:office_book_app/utils/constants/local_storage_key_strings.dart';
 import 'package:office_book_app/utils/networks/toast_services/toast_services.dart';
@@ -74,6 +75,7 @@ static const String feeDetailsId = 'fees_details_id';
   final HostelFeesRepo feesRepo = HostelFeesRepo();
   FeesDetailsModelResponse? _feesDetailsModelResponse;
   FeesDetailsModelResponseComponents? _feesDetailsModelResponseComponents;
+    HostelFeesTotalResponceModel? _hostelFeesTotalResponceModel;
 
   // Academic Session properties
   bool isLoadingAcademicSessions = true;
@@ -87,6 +89,8 @@ static const String feeDetailsId = 'fees_details_id';
       _feesDetailsModelResponse;
   FeesDetailsModelResponseComponents? get feesDetailsModelResponseComponents =>
       _feesDetailsModelResponseComponents;
+   HostelFeesTotalResponceModel? get hostelFeesTotalResponceModel =>
+    _hostelFeesTotalResponceModel;
 
   @override
   void onInit() {
@@ -95,7 +99,8 @@ static const String feeDetailsId = 'fees_details_id';
   } 
   Future<void> _initApis() async {
     await fetchAcademicSessions(); 
-    fetchFeesDetails();
+    await fetchFeesDetails();
+    await fetchFeesTotalDetails();    
       }
 
   void refreshData() {
@@ -114,8 +119,9 @@ static const String feeDetailsId = 'fees_details_id';
 
       // Refresh all data in parallel for better performance
       await Future.wait([
-        Future(() => fetchFeesDetails()),
         Future(() => fetchAcademicSessions()),
+         Future(()=>fetchFeesTotalDetails()),
+        Future(() => fetchFeesDetails()),
       ]);
 
       LoggerService.log("All data refreshed successfully");
@@ -142,7 +148,7 @@ static const String feeDetailsId = 'fees_details_id';
       isLoading = true;
       update([feeDetailsId]);
 
-      await getFeesDetailsFromApi();
+       await getFeesDetailsFromApi();
 
       // Convert API data to template model
       _convertApiDataToTemplates();
@@ -159,6 +165,23 @@ static const String feeDetailsId = 'fees_details_id';
     } catch (e) {
       isLoading = false;
       Get.snackbar('Error', 'Failed to load fees details: ${e.toString()}');
+      update([feeDetailsId]);
+    }
+  }
+    Future<void>  fetchFeesTotalDetails() async {
+    try {
+      isLoading = true;
+      update([feeDetailsId]);
+      await getFeesTotalDetailsFromApi();
+      _convertApiDataToTemplates();
+      for (int i = 0; i < feesTemplates.length; i++) {
+        expandedTemplates.add(false);
+      }
+      isLoading = false;
+      update([feeDetailsId]);
+    } catch (e) {
+      isLoading = false;
+       ToastServices.error("Error", "Failed to refresh data");
       update([feeDetailsId]);
     }
   }
@@ -193,7 +216,24 @@ static const String feeDetailsId = 'fees_details_id';
       rethrow;
     }
   }
-
+Future getFeesTotalDetailsFromApi() async {
+    try {
+      String? clientId =
+          GetStorage().read(LocalStorageKeyStrings.clientId.toString());
+      String? admissionId =
+          GetStorage().read(LocalStorageKeyStrings.hostelAddmissionId.toString());
+      if (clientId == null ||
+          clientId.isEmpty ||
+          admissionId == null ||
+          admissionId.isEmpty) {
+        return null;
+      }
+      _hostelFeesTotalResponceModel = await feesRepo.getFeesTotalDetails(clientId: clientId,addmitionId: admissionId);
+      return _hostelFeesTotalResponceModel;
+    } catch (e) {
+      rethrow;
+    }
+  }
   // Convert API data to template models
   void _convertApiDataToTemplates() {
     feesTemplates.clear();

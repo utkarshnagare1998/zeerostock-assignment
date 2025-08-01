@@ -1,5 +1,7 @@
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
+import 'package:office_book_app/features/fees/model/fees_details_total_count_model.dart';
+import 'package:office_book_app/features/fees/repo/fees_total_repo.dart';
 import '../../../utils/constants/local_storage_key_strings.dart';
 import '../../../utils/logger_service.dart';
 import '../../../utils/networks/toast_services/toast_services.dart';
@@ -65,10 +67,12 @@ class FeesDetailsController extends GetxController {
   bool isLoading = true;
 
   // Repository instance
-final IFeesRepo feesRepo = FeesRepo();  // Now you use abstraction
+  final IFeesRepo feesRepo = FeesRepo(); 
+  final AcadamicFeesRepo acadamicFeesRepo = AcadamicFeesRepo();
   FeesDetailsModelResponse? _feesDetailsModelResponse;
   FeesDetailsModelResponseComponents? _feesDetailsModelResponseComponents;
-
+  FeesDetailsTotalResponceModel? _feesDetailsTotalResponceModel;
+ 
   // Academic Session properties
   bool isLoadingAcademicSessions = true;
   List<SessionData> academicSessions = <SessionData>[];
@@ -81,17 +85,19 @@ final IFeesRepo feesRepo = FeesRepo();  // Now you use abstraction
       _feesDetailsModelResponse;
   FeesDetailsModelResponseComponents? get feesDetailsModelResponseComponents =>
       _feesDetailsModelResponseComponents;
+  FeesDetailsTotalResponceModel? get feesDetailsTotalResponceModel => _feesDetailsTotalResponceModel;
 
   @override
   void onInit() {
     super.onInit();
     _initApis();
   }
-
+  
   Future<void> _initApis() async {
-    await fetchAcademicSessions(); 
-    fetchFeesDetails();
-      }
+     await fetchAcademicSessions(); 
+     await fetchFeesTotalDetails();
+     await fetchFeesDetails();
+  }
 
   void refreshData() {
     // Add slight delay to ensure external process is complete
@@ -109,8 +115,9 @@ final IFeesRepo feesRepo = FeesRepo();  // Now you use abstraction
 
       // Refresh all data in parallel for better performance
       await Future.wait([
-        Future(() => fetchFeesDetails()),
-        Future(() => fetchAcademicSessions()),
+         Future(() => fetchAcademicSessions()),
+         Future(() => fetchFeesTotalDetails()),
+         Future(() => fetchFeesDetails()),     
       ]);
 
       LoggerService.log("All data refreshed successfully");
@@ -157,6 +164,25 @@ final IFeesRepo feesRepo = FeesRepo();  // Now you use abstraction
       update([feeDetailsId]);
     }
   }
+ Future<void>  fetchFeesTotalDetails() async {
+    try {
+      isLoading = true;
+      update([feeDetailsId]);
+
+      await getFeesDetailsTotalFromApi();
+      _convertApiDataToTemplates();
+      expandedTemplates.clear();
+      for (int i = 0; i < feesTemplates.length; i++) {
+        expandedTemplates.add(false);
+      }
+      isLoading = false;
+      update([feeDetailsId]);
+    } catch (e) {
+      isLoading = false;
+       ToastServices.error("Error", "Failed to refresh data");
+      update([feeDetailsId]);
+    }
+  }
 
   // Get fees details from API
   Future getFeesDetailsFromApi() async {
@@ -185,6 +211,23 @@ final IFeesRepo feesRepo = FeesRepo();  // Now you use abstraction
     } catch (e) {
       // ToastServices.error(
       //     "Error", "Something went wrong. Please try again later!");
+      rethrow;
+    }
+  }
+ Future getFeesDetailsTotalFromApi() async {
+    try {
+      String? clientId = GetStorage().read(LocalStorageKeyStrings.clientId);
+      String? admissionId = GetStorage().read(LocalStorageKeyStrings.admissionId);
+
+         if (clientId == null ||
+          clientId.isEmpty ||
+          admissionId == null ||
+          admissionId.isEmpty) {
+        return null;
+      }
+          _feesDetailsTotalResponceModel = await acadamicFeesRepo.getFeesTotalDetails(clientId: clientId,addmitionId: admissionId);
+      return _feesDetailsTotalResponceModel;
+    } catch (e) {
       rethrow;
     }
   }

@@ -7,6 +7,7 @@ import 'package:office_book_app/utils/dependency_locator.dart';
 import 'package:office_book_app/utils/logger_service.dart';
 import 'package:office_book_app/utils/networks/end_point.dart';
 import 'package:office_book_app/utils/networks/network_service.dart';
+import '../model/hostel_fees_total_calculetion_model.dart';
 
 class HostelFeesRepo {
   static final _instance = HostelFeesRepo._internal();
@@ -32,6 +33,18 @@ class HostelFeesRepo {
       return null;
     }
   }
+ Future<HostelFeesTotalResponceModel?> getFeesTotalDetails({required  String ?clientId,String? addmitionId}) async {
+  try {
+    final response = await _service.getRequest("${EndPoint.getFeesTotalDetailsUrl}$clientId/admission/$addmitionId/fees/summary",);
+    if (response != null && response["success"] == true) {
+      return HostelFeesTotalResponceModel.fromJson(response);
+    } else {
+      return null;
+    }
+  } catch (e) {
+    rethrow;
+  }
+}
 
   Future<FeesDetailsModelResponseComponents?> getFeesDetailsComponnents(
       {required String templeteId, required Map<String, dynamic> data}) async {
