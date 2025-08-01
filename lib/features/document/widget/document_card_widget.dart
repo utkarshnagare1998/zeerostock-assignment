@@ -236,11 +236,14 @@ class DocumentCardWidget extends StatelessWidget {
     return (requirement.uploadedDocument?.approvalStatus ?? 'unknown').toUpperCase();
   }
 
+  /// ENHANCED: Get allowed formats with better display
   String _getAllowedFormatsText() {
-    if (requirement.documentTypes?.allowedFormats == null) return 'Unknown';
-    return requirement.documentTypes!.allowedFormats!.map((format) {
-      return format ;
-    }).join(', ');
+    final allowedFormats = requirement.documentTypes?.allowedFormats;
+    if (allowedFormats == null || allowedFormats.isEmpty) {
+      return 'No formats specified';
+    }
+    
+    return allowedFormats.map((format) => format.toUpperCase()).join(', ');
   }
 
   Widget _buildDetailRow(String label, String value) {
@@ -322,7 +325,8 @@ class DocumentCardWidget extends StatelessWidget {
     }
   }
 }
-// document_stats_widget.dart
+
+// document_stats_widget.dart - NO CHANGES NEEDED, keeping original
 class DocumentStatsWidget extends StatefulWidget {
   final Map<String, int> stats;
 
@@ -508,4 +512,4 @@ class _DocumentStatsWidgetState extends State<DocumentStatsWidget>
       ),
     );
   }
-  }
+}
