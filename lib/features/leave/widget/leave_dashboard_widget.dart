@@ -13,7 +13,7 @@ import '../../../utils/themes/app_text_style.dart';
 import '../../../utils/widgets/buttons/primary_elevated_button.dart';
 import '../../../utils/widgets/data_not_found/data_not_found_button_widget.dart';
 import '../controller/leave_controller.dart';
-import '../../../features/bottom_nav_bar/bottom_nav_bar_controller.dart'; // Add this import
+import '../../../features/bottom_nav_bar/bottom_nav_bar_controller.dart';
 import '../../../utils/date_conversion.dart';
 import 'custom_leave_balance_card_widget.dart';
 import 'custom_leave_history_card_widget.dart';
@@ -108,7 +108,7 @@ class LeaveDashboardWidget extends StatelessWidget {
             if (bottomNavController.hasPermissionAction('LM', 'Apply Leave'))
               PrimaryElevatedButton(
                 label: ButtonStrings.applyLeaveText,
-                onPressed: () async{
+                onPressed: () async {
                   await profileController.getAllProfileUserData();
                   GoRouter.of(context).push(AppRoutes.leaveApplyScreen);
                 },
@@ -140,12 +140,11 @@ class LeaveDashboardWidget extends StatelessWidget {
                 itemCount: controller.paginatedLeaveRequests.length,
                 pageSize: controller.pageSize,
                 fetchData: (page, limit) async {
-                  controller.currentPage = page;
-                  await controller.getAllLeaveRequest(isInitial: false);
+                  // Do not call getAllLeaveRequest here; call the dedicated loader
+                  await controller.loadMoreLeaveRequests();
                 },
                 itemBuilder: (context, index) {
                   final leave = controller.paginatedLeaveRequests[index];
-
                   final formattedDateFrom = leave.dateFrom != null
                       ? DateTimeConversion.formatDateTime(leave.dateFrom)
                       : "";
@@ -173,7 +172,8 @@ class LeaveDashboardWidget extends StatelessWidget {
                   ),
                 ),
                 noResultFound: const SingleChildScrollView(
-                    child: DataNotFoundButtonWidget(buttonActive: false)),
+                  child: DataNotFoundButtonWidget(buttonActive: false),
+                ),
                 shrinkWrap: true,
               );
             },

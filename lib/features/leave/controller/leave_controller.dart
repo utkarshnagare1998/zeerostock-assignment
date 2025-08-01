@@ -17,7 +17,6 @@ import '../model/get_manager_response_model.dart';
 import '../model/leave_request_response_model.dart';
 import '../repo/leave_repo.dart';
 
-
 class LeaveController extends GetxController {
 final ILeaveRepo _leaveRepo = LeaveRepo(); 
   // widget rebuild key
@@ -54,10 +53,16 @@ final ILeaveRepo _leaveRepo = LeaveRepo();
   }
 
   Future<void> refreshData() async {
-    getAllLeaveRequest();
+    // Reset ALL pagination state when refreshing
+    currentPage = 1;
+    lastFetchedPage = 0;
+    paginatedLeaveRequests.clear();
+    totalItems = 0;
+    isFetchingMore = false;
+    
+    getAllLeaveRequest(isInitial: true);
     getAllLeaveCount();
 
-    super.onInit();
     Timer(const Duration(seconds: 1), () {
       isLoading = false;
       update([leaveShimmerKey]);
@@ -100,56 +105,74 @@ final ILeaveRepo _leaveRepo = LeaveRepo();
   bool isoading = true;
   bool isFetchingMore = false;
   int currentPage = 1;
+  int lastFetchedPage = 0; // Track the last successfully fetched page
   final int pageSize = 20;
   int totalItems = 0;
   List<LeaveRequest> paginatedLeaveRequests = [];
 
   Future<void> getAllLeaveRequest({bool isInitial = true}) async {
-    try {
+  try {
+    if (isInitial) {
+      currentPage = 1;
+      lastFetchedPage = 0;
+      paginatedLeaveRequests.clear();
+      isFetchingMore = false;
+    } else {
+      int nextPage = (paginatedLeaveRequests.length ~/ pageSize) + 1;
+
+      // Avoid double fetch
+      if (isFetchingMore || nextPage <= lastFetchedPage || paginatedLeaveRequests.length >= totalItems) {
+        LoggerService.log("⛔ Skipping fetch: Already loading or no new data");
+        return;
+      }
+
+      currentPage = nextPage;
+      isFetchingMore = true;
+    }
+
+    update([LeaveController.leaveRequestWidgetKey]);
+
+    final response = await _leaveRepo.getLeaveRequest(data: {
+      "client_id": GetStorage().read(LocalStorageKeyStrings.clientId),
+      "page": currentPage.toString(),
+      "limit": pageSize.toString(),
+    });
+
+    if (response != null && response.leaveRequests != null) {
+      final newList = response.leaveRequests ?? [];
+
       if (isInitial) {
-        currentPage = 1;
-        paginatedLeaveRequests.clear();
-        isoading = true;
+        paginatedLeaveRequests = List<LeaveRequest>.from(newList);
+        lastFetchedPage = 1;
       } else {
-        isFetchingMore = true;
-      }
-      update([leaveRequestWidgetKey]);
-
-      String? clientId =
-          GetStorage().read(LocalStorageKeyStrings.clientId.toString());
-
-      Map<String, dynamic> data = {
-        "client_id": clientId,
-        "page": currentPage.toString(),
-        "limit": pageSize.toString(),
-      };
-
-      final response = await _leaveRepo.getLeaveRequest(data: data);
-      if (response != null && response.leaveRequests != null) {
-        if (isInitial) {
-          paginatedLeaveRequests = response.leaveRequests!;
-        } else {
-          paginatedLeaveRequests.addAll(response.leaveRequests!);
-        }
-        totalItems = response.totalLeaveRequests ?? paginatedLeaveRequests.length;
+        final existingIds = paginatedLeaveRequests.map((e) => e.id).toSet();
+        final filtered = newList.where((item) => !existingIds.contains(item.id)).toList();
+        paginatedLeaveRequests.addAll(filtered);
+        lastFetchedPage = currentPage;
       }
 
-      isoading = false;
-      isFetchingMore = false;
-      update([leaveRequestWidgetKey]);
-    } catch (e) {
-      isoading = false;
-      isFetchingMore = false;
-      update([leaveRequestWidgetKey]);
-      ToastServices.error("Error", "Failed to load leave data");
+      totalItems = response.totalLeaveRequests ?? totalItems;
     }
+
+    isoading = false;
+    isFetchingMore = false;
+    update([LeaveController.leaveRequestWidgetKey]);
+  } catch (e) {
+    isFetchingMore = false;
+    LoggerService.log("❌ Fetch Error: $e");
   }
+}
 
+
+  // This method is called by PaginationWidget
   Future<void> loadMoreLeaveRequests() async {
-    if (!isFetchingMore && paginatedLeaveRequests.length < totalItems) {
-      currentPage++;
-      await getAllLeaveRequest(isInitial: false);
+    // Check if we have more data to load
+    if (paginatedLeaveRequests.length >= totalItems) {
+      LoggerService.log("📝 No more data to load");
+      return;
     }
+    
+    await getAllLeaveRequest(isInitial: false);
   }
 
   GetManagerResponseModel? _managerResponseModelData;
@@ -410,7 +433,7 @@ void leaveCreate() async {
     Map<String, dynamic> data = {
       "leave_type": selectedLeaveTypeId.toString(),
       "date_from": DateFormat('yyyy-MM-dd').format(startDate!).toString(),
-      "date_to": DateFormat('yyyy-MM-dd').format(endDate!).toString(), // Always use endDate
+      "date_to": DateFormat('yyyy-MM-dd').format(endDate!).toString(),
       "leave_reason": reason.toString(),
       "search_approver_array": [
         searchManagerId.toString()
@@ -429,7 +452,13 @@ void leaveCreate() async {
     if (response['success'] == true) {
       ToastServices.success("Success", response['message'].toString());
       LocalStorageKeyStrings.appNavKey.currentContext?.go(AppRoutes.leave);
-      getAllLeaveRequest();
+      // Reset ALL pagination state and refresh data
+      currentPage = 1;
+      lastFetchedPage = 0;
+      paginatedLeaveRequests.clear();
+      totalItems = 0;
+      isFetchingMore = false;
+      getAllLeaveRequest(isInitial: true);
       clearFormData();
     } else {
       ToastServices.error("Error", response['message'].toString());
@@ -441,6 +470,7 @@ void leaveCreate() async {
     hideLoadingDialog();  
   }
 }
+
 double _calculateDays() {
   if (startDate == null || endDate == null) return 1.0;
   int daysDifference = endDate!.difference(startDate!).inDays + 1;
@@ -473,6 +503,7 @@ void clearFormData() {
 
   update(['leaveType', 'reason', 'startDate', 'endDate', 'halfDay', managerDropdownKey]);
 }
+
   static const String visitorImageId = 'visitor_image';
   static const String whomToMeetId = 'whom_to_meet';
   static const String approvalStatusId = 'approval_status';
