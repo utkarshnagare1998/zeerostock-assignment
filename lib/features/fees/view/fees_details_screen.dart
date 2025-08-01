@@ -46,9 +46,9 @@ class _FeesDetailsScreenState extends State<FeesDetailsScreen>
     WidgetsBinding.instance.removeObserver(this);
     super.dispose();
   }
-        Future<void> _onRefresh() async {
-          controller.refreshData();
-        }
+  Future<void> _onRefresh() async {
+    controller.refreshData();
+  }
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed) {
@@ -106,8 +106,8 @@ class _FeesDetailsScreenState extends State<FeesDetailsScreen>
                             InkWell(
                               onTap: () {
                                 LocalStorageKeyStrings.appNavKey.currentContext?.push(
-                                '${AppRoutes.feesPaymentScreen}?type=acdemic',
-                              );
+                                  '${AppRoutes.feesPaymentScreen}?type=acdemic',
+                                );
                               },
                               child: const Row(
                                 children: [
@@ -162,62 +162,59 @@ class _FeesDetailsScreenState extends State<FeesDetailsScreen>
                 Expanded(
                   child: Padding(
                     padding: const EdgeInsets.only(left: 20, right: 20),
-                    child: SingleChildScrollView(
-                      physics: const BouncingScrollPhysics(),
-                      child: GetBuilder<FeesDetailsController>(
-                          id: FeesDetailsController.feeDetailsId,
-                          builder: (controller) {
-                            if (controller.isLoading) {
-                              return const Center(
-                                  child: CircularProgressIndicator(
-                                color: AppColors.parentBgColor,
-                              ));
-                            }
+                    child: GetBuilder<FeesDetailsController>(
+                        id: FeesDetailsController.feeDetailsId,
+                        builder: (controller) {
+                          if (controller.isLoading) {
+                            return const Center(
+                                child: CircularProgressIndicator(
+                              color: AppColors.parentBgColor,
+                            ));
+                          }
 
-                            if (controller.feesTemplates.isEmpty) {
+                          if (controller.feesTemplates.isEmpty) {
                               return  Center(
-                                  child: RefreshIndicator.adaptive(  
-                            onRefresh: _onRefresh,
-                            color: AppColors.parentBgColor,
-                            backgroundColor: AppColors.cardBackgroundColor,
-                                    child: const SingleChildScrollView(
-                                      physics: AlwaysScrollableScrollPhysics(),
-                                      child: DataNotFoundButtonWidget(
-                                                                      title: "No fees information available",
-                                                                      buttonActive: false,
-                                                                    ),
-                                    ),
-                                  ));
-                            }
-
-                            return RefreshIndicator.adaptive(
-                            onRefresh: _onRefresh,
-                            color: AppColors.parentBgColor,
-                            backgroundColor: AppColors.cardBackgroundColor,
-                              child: SingleChildScrollView(
-                                // physics: const AlwaysScrollableScrollPhysics(),
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    ListView.builder(
-                                      shrinkWrap: true,
-                                      scrollDirection: Axis.vertical,
-                                      physics: const NeverScrollableScrollPhysics(),
-                                      padding:
-                                          const EdgeInsets.symmetric(vertical: 8),
-                                      itemCount: controller.feesTemplates.length,
-                                      itemBuilder: (context, index) {
-                                        return _buildExpandableFeeTemplateCard(
-                                            context, controller, index);
-                                      },
-                                    ),
-                                    30.height,
-                                  ],
+                                child: RefreshIndicator.adaptive(
+                              onRefresh: _onRefresh,
+                              color: AppColors.parentBgColor,
+                              backgroundColor: AppColors.cardBackgroundColor,
+                              child: const SingleChildScrollView(
+                                physics: AlwaysScrollableScrollPhysics(),
+                                child: DataNotFoundButtonWidget(
+                                  title: "No fees information available",
+                                  buttonActive: false,
                                 ),
                               ),
-                            );
-                          }),
-                    ),
+                            ));
+                          }
+
+                          return RefreshIndicator.adaptive(
+                            onRefresh: _onRefresh,
+                            color: AppColors.parentBgColor,
+                            backgroundColor: AppColors.cardBackgroundColor,
+                            child: SingleChildScrollView(
+                              // physics: const AlwaysScrollableScrollPhysics(),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  ListView.builder(
+                                    shrinkWrap: true,
+                                    scrollDirection: Axis.vertical,
+                                      physics: const NeverScrollableScrollPhysics(),
+                                    padding:
+                                        const EdgeInsets.symmetric(vertical: 8),
+                                    itemCount: controller.feesTemplates.length,
+                                    itemBuilder: (context, index) {
+                                      return _buildExpandableFeeTemplateCard(
+                                          context, controller, index);
+                                    },
+                                  ),
+                                  30.height,
+                                ],
+                              ),
+                            ),
+                          );
+                        }),
                   ),
                 ),
                 const Padding(
@@ -544,7 +541,6 @@ class _FeesDetailsScreenState extends State<FeesDetailsScreen>
                         ],
                       ),
                       16.height,
-
                       InkWell(
                         onTap: () {
                           if (template.id != null) {
@@ -758,7 +754,7 @@ class _FeesDetailsScreenState extends State<FeesDetailsScreen>
                                           4.height,
                                           Text(
                                             DateTimeConversion.formatDateStrings(
-                                                installment.dueDate),
+                                                    installment.dueDate),
                                             style: TextStyle(
                                               fontSize: 14,
                                               fontWeight: FontWeight.w500,

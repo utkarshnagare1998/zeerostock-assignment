@@ -850,9 +850,6 @@ class CustomDrawer extends StatelessWidget {
                         const Icon(Icons.close, color: Colors.white, size: 20),
                     onPressed: () {
                       context.pop();
-                      SystemChrome.setEnabledSystemUIMode(
-                        SystemUiMode.edgeToEdge,
-                      );
                     },
                   ),
                 ),
@@ -1381,7 +1378,6 @@ class CustomDrawer extends StatelessWidget {
   void _navigateAndPop(BuildContext context, String route) {
     LocalStorageKeyStrings.appNavKey.currentContext?.push(route);
     context.pop();
-    SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
   }
 }
 
