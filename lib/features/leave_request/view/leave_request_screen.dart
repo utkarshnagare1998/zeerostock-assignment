@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:office_book_app/utils/extension/sized_box_extension.dart';
 import 'package:office_book_app/utils/logger_service.dart';
-
+ 
 import '../../../utils/constants/app_colors.dart';
 import '../../../utils/constants/app_images.dart';
 import '../../../utils/date_conversion.dart';
@@ -16,26 +16,26 @@ import '../../leave_request/widget/leave_request_container_widget.dart';
 import '../../shimmer/leave_request_shimmer_lodder.dart';
 import '../controller/leave_request_controller.dart';
 import '../widget/comment_bottom_sheet_widget.dart';
-
+ 
 class LeaveRequest extends StatefulWidget {
   const LeaveRequest({super.key});
-
+ 
   @override
   State<LeaveRequest> createState() => _LeaveRequestState();
 }
-
+ 
 class _LeaveRequestState extends State<LeaveRequest> {
   late LeaveRequestController leaveRequestController;
   late BottomNavBarController bottomNavController;
   bool _hasInitialized = false;
-
+ 
   @override
   void initState() {
     super.initState();
-
+ 
     leaveRequestController = Get.find<LeaveRequestController>();
     bottomNavController = Get.find<BottomNavBarController>();
-
+ 
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!_hasInitialized) {
         _hasInitialized = true;
@@ -43,7 +43,7 @@ class _LeaveRequestState extends State<LeaveRequest> {
       }
     });
   }
-
+ 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -94,7 +94,7 @@ class _LeaveRequestState extends State<LeaveRequest> {
                                 child: const LeaveRequestShimmerLoader(),
                               );
                             }
-
+ 
                             return Expanded(
                               child: PaginationWidget(
                                 totalRecords: controller.totalLeaveRequests,
@@ -109,10 +109,10 @@ class _LeaveRequestState extends State<LeaveRequest> {
                                       controller.allLeaveRequests.length) {
                                     return const SizedBox.shrink();
                                   }
-
+ 
                                   final request =
                                       controller.allLeaveRequests[index];
-
+ 
                                   final fromDate = request.dateFrom != null
                                       ? DateTimeConversion.formatDateString(
                                           request.dateFrom.toString())
@@ -121,25 +121,25 @@ class _LeaveRequestState extends State<LeaveRequest> {
                                       ? DateTimeConversion.formatDateString(
                                           request.dateTo.toString())
                                       : "N/A";
-
+ 
                                   final bool isApproved =
                                       request.status?.toLowerCase() ==
                                           "approved";
-
+ 
                                   final bool showApprovalButtons =
                                       request.status?.toLowerCase() ==
                                           "pending";
                                   final bool canApprove = bottomNavController
                                           .hasPermissionAction(
-                                              'LM', 'Update') ||
+                                              'LRT', 'read') ||
                                       bottomNavController.hasPermissionAction(
-                                          'LM', 'Approve Leave');
+                                          'LRT', 'approve');
                                   final bool canReject = bottomNavController
                                           .hasPermissionAction(
-                                              'LM', 'Update') ||
+                                              'LRT', 'read') ||
                                       bottomNavController.hasPermissionAction(
-                                          'LM', 'Reject Leave');
-
+                                          'LRT', 'reject');
+ 
                                   return LeaveRequestContainerWidget(
                                     firstname: request.user?.firstName ??
                                         "Unknown User",
@@ -182,7 +182,7 @@ class _LeaveRequestState extends State<LeaveRequest> {
                                 },
                                 separatorBuilder: (context, index) => 10.height,
                               ),
-                              
+                             
                             );
                           },
                         ),
@@ -198,3 +198,5 @@ class _LeaveRequestState extends State<LeaveRequest> {
     );
   }
 }
+ 
+ 

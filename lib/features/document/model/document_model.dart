@@ -1,3 +1,4 @@
+// document_model.dart
 // ignore_for_file: constant_identifier_names
 
 class DocumentResponse {
@@ -135,7 +136,7 @@ class DocumentTypes {
   String? name;
   String? description;
   int? maxFileSizeMb;
-  List<String>? allowedFormats;
+  List<String>? allowedFormats; 
   bool? expiryRequired;
   DocumentCategory? documentCategory;
 
@@ -154,9 +155,10 @@ class DocumentTypes {
         name: json["name"],
         description: json["description"],
         maxFileSizeMb: json["max_file_size_mb"],
+        // ENHANCED: Support for multiple format types from API
         allowedFormats: json["allowed_formats"] == null
             ? []
-            : List<String>.from(json["allowed_formats"]!.map((x) => x)),
+            : List<String>.from(json["allowed_formats"]!.map((x) => x.toString())),
         expiryRequired: json["expiry_required"],
         documentCategory: json["document_category"] == null
             ? null
@@ -176,10 +178,34 @@ class DocumentTypes {
       };
 }
 
-enum AllowedFormat { JPG, PDF }
+// ENHANCED: More comprehensive format support
+enum AllowedFormat { 
+  JPG, 
+  JPEG, 
+  PNG, 
+  PDF, 
+  DOC, 
+  DOCX, 
+  TXT, 
+  XLS, 
+  XLSX, 
+  PPT, 
+  PPTX 
+}
 
-final allowedFormatValues =
-    EnumValues({"jpg": AllowedFormat.JPG, "pdf": AllowedFormat.PDF});
+final allowedFormatValues = EnumValues({
+  "jpg": AllowedFormat.JPG,
+  "jpeg": AllowedFormat.JPEG,
+  "png": AllowedFormat.PNG,
+  "pdf": AllowedFormat.PDF,
+  "doc": AllowedFormat.DOC,
+  "docx": AllowedFormat.DOCX,
+  "txt": AllowedFormat.TXT,
+  "xls": AllowedFormat.XLS,
+  "xlsx": AllowedFormat.XLSX,
+  "ppt": AllowedFormat.PPT,
+  "pptx": AllowedFormat.PPTX,
+});
 
 class DocumentCategory {
   String? documentCategoryId;
@@ -270,16 +296,39 @@ class UploadedDocument {
       };
 }
 
-enum ApprovalStatus { APPROVED, PENDING }
+enum ApprovalStatus { APPROVED, PENDING, REJECTED }
 
-final approvalStatusValues = EnumValues(
-    {"approved": ApprovalStatus.APPROVED, "pending": ApprovalStatus.PENDING});
+final approvalStatusValues = EnumValues({
+  "approved": ApprovalStatus.APPROVED, 
+  "pending": ApprovalStatus.PENDING,
+  "rejected": ApprovalStatus.REJECTED,
+});
 
-enum MimeType { APPLICATION_PDF, IMAGE_JPEG }
+// ENHANCED: Support for more MIME types
+enum MimeType { 
+  APPLICATION_PDF, 
+  IMAGE_JPEG, 
+  IMAGE_PNG, 
+  APPLICATION_MSWORD,
+  APPLICATION_VND_OPENXMLFORMATS_OFFICEDOCUMENT_WORDPROCESSINGML_DOCUMENT,
+  TEXT_PLAIN,
+  APPLICATION_VND_MS_EXCEL,
+  APPLICATION_VND_OPENXMLFORMATS_OFFICEDOCUMENT_SPREADSHEETML_SHEET,
+  APPLICATION_VND_MS_POWERPOINT,
+  APPLICATION_VND_OPENXMLFORMATS_OFFICEDOCUMENT_PRESENTATIONML_PRESENTATION,
+}
 
 final mimeTypeValues = EnumValues({
   "application/pdf": MimeType.APPLICATION_PDF,
-  "image/jpeg": MimeType.IMAGE_JPEG
+  "image/jpeg": MimeType.IMAGE_JPEG,
+  "image/png": MimeType.IMAGE_PNG,
+  "application/msword": MimeType.APPLICATION_MSWORD,
+  "application/vnd.openxmlformats-officedocument.wordprocessingml.document": MimeType.APPLICATION_VND_OPENXMLFORMATS_OFFICEDOCUMENT_WORDPROCESSINGML_DOCUMENT,
+  "text/plain": MimeType.TEXT_PLAIN,
+  "application/vnd.ms-excel": MimeType.APPLICATION_VND_MS_EXCEL,
+  "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": MimeType.APPLICATION_VND_OPENXMLFORMATS_OFFICEDOCUMENT_SPREADSHEETML_SHEET,
+  "application/vnd.ms-powerpoint": MimeType.APPLICATION_VND_MS_POWERPOINT,
+  "application/vnd.openxmlformats-officedocument.presentationml.presentation": MimeType.APPLICATION_VND_OPENXMLFORMATS_OFFICEDOCUMENT_PRESENTATIONML_PRESENTATION,
 });
 
 class RoleDocumentRequirements {
@@ -395,7 +444,7 @@ class EnumValues<T> {
   }
 }
 
-// signed_url_response_model.dart
+// signed_url_response_model.dart - NO CHANGES NEEDED
 class SignedUrlResponse {
   final String? signedUrl;
 

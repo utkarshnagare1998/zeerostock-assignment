@@ -86,28 +86,50 @@ class DocumentController extends GetxController {
     await getAllDocuments(isRefresh: true);
   }
 
-  /// Pick and upload file with validation
+  /// Pick and upload file with validation - ENHANCED VERSION
   Future<void> pickAndUploadFile(DocumentRequirement requirement) async {
     final requirementId = requirement.roleDocumentRequirementId ?? '';
 
     try {
       _setUploadingState(requirementId, true);
 
+      // Get allowed extensions from API response
       final allowedExtensions = _getAllowedExtensions(requirement);
+      
+      if (allowedExtensions.isEmpty) {
+        ToastServices.error('Error', 'No allowed file formats specified');
+        return;
+      }
+
+      LoggerService.log("Allowed extensions: $allowedExtensions");
+
+      // Pick file with dynamic allowed extensions
       final result = await FilePicker.platform.pickFiles(
         type: FileType.custom,
         allowedExtensions: allowedExtensions,
+        allowMultiple: false,
       );
 
-      if (result?.files.single.path == null) return;
+      if (result?.files.single.path == null) {
+        LoggerService.log("File picking cancelled by user");
+        return;
+      }
 
       final file = File(result!.files.single.path!);
+      final fileName = result.files.single.name;
 
-      if (!_validateFile(file, requirement.documentTypes)) return;
+      LoggerService.log("File selected: $fileName");
 
+      // Validate file against requirements
+      if (!_validateFile(file, requirement.documentTypes)) {
+        LoggerService.log("File validation failed");
+        return;
+      }
+
+      // Show upload confirmation dialog
       final shouldUpload = await UploadConfirmationDialog.show(
         context: LocalStorageKeyStrings.appNavKey.currentContext!,
-        fileName: result.files.single.name,
+        fileName: fileName,
         documentType: requirement.documentTypes?.name ?? 'Unknown',
       );
 
@@ -273,45 +295,173 @@ class DocumentController extends GetxController {
         currentPage < (response.data?.data?.pagination?.totalPages ?? 1);
   }
 
+  /// ENHANCED: Get allowed extensions from API response
   List<String> _getAllowedExtensions(DocumentRequirement requirement) {
-    return requirement.documentTypes?.allowedFormats?.map((format) {
-          return format == AllowedFormat.JPG ? 'jpg' : 'pdf';
-        }).toList() ??
-        ['jpg', 'pdf'];
+    final allowedFormats = requirement.documentTypes?.allowedFormats;
+    if (allowedFormats == null || allowedFormats.isEmpty) {
+      LoggerService.log("No allowed formats found, using default");
+      return ['pdf']; // Default fallback
+    }
+
+    // Convert API formats to file extensions
+    final extensions = allowedFormats.map((format) {
+      return _convertFormatToExtension(format.toLowerCase());
+    }).where((ext) => ext.isNotEmpty).toList();
+
+    LoggerService.log("Converted extensions: $extensions");
+    return extensions;
   }
 
+  /// ENHANCED: Convert API format strings to file extensions
+  String _convertFormatToExtension(String format) {
+    switch (format.toLowerCase()) {
+      case 'pdf':
+        return 'pdf';
+      case 'jpg':
+      case 'jpeg':
+        return 'jpg';
+      case 'png':
+        return 'png';
+      case 'doc':
+        return 'doc';
+     
+      default:
+        LoggerService.log("Unknown format: $format");
+        return format; // Return as-is for unknown formats
+    }
+  }
+
+  /// ENHANCED: Validate file with comprehensive error handling
   bool _validateFile(File file, DocumentTypes? documentType) {
-    if (documentType == null) return false;
+    try {
+      // 1. Check if document type is provided
+      if (documentType == null) {
+        ToastServices.error('Error', 'Document type not specified');
+        return false;
+      }
 
-    // Validate file size
-    final fileSizeInMB = file.lengthSync() / (1024 * 1024);
-    final maxSize = documentType.maxFileSizeMb ?? 5;
+      // 2. Check if file exists and is accessible
+      if (!file.existsSync()) {
+        ToastServices.error('Error', 'Selected file does not exist or is not accessible');
+        return false;
+      }
 
-    if (fileSizeInMB > maxSize) {
-      ToastServices.error(
-        'File Too Large',
-        'File size must be less than ${maxSize}MB',
-      );
+      // 3. Check if file is empty
+      final fileSizeInBytes = file.lengthSync();
+      if (fileSizeInBytes == 0) {
+        ToastServices.error('Error', 'Selected file is empty. Please choose a valid file.');
+        return false;
+      }
+
+      // 4. Validate file size
+      final fileSizeInMB = fileSizeInBytes / (1024 * 1024);
+      final maxSize = documentType.maxFileSizeMb;
+      
+      // Check if max size is provided by API
+      if (maxSize == null || maxSize <= 0) {
+        ToastServices.error('Error', 'Maximum file size not specified by server or invalid');
+        return false;
+      }
+
+      LoggerService.log("File size validation: ${fileSizeInMB.toStringAsFixed(2)}MB / ${maxSize}MB max");
+
+      if (fileSizeInMB > maxSize) {
+        // Enhanced error message with better formatting
+        String errorMessage;
+        if (maxSize == 1) {
+          errorMessage = 'File size must be less than 1MB. Current size: ${fileSizeInMB.toStringAsFixed(2)}MB';
+        } else if (fileSizeInMB > maxSize * 2) {
+          errorMessage = 'File is too large! Maximum allowed: ${maxSize}MB, Current: ${fileSizeInMB.toStringAsFixed(2)}MB (${(fileSizeInMB / maxSize).toStringAsFixed(1)}x larger)';
+        } else {
+          errorMessage = 'File size must be less than ${maxSize}MB. Current size: ${fileSizeInMB.toStringAsFixed(2)}MB';
+        }
+        
+        ToastServices.error('File Too Large', errorMessage);
+        return false;
+      }
+
+      // 5. Validate file extension and format
+      final extension = path.extension(file.path).toLowerCase().replaceFirst('.', '');
+      final allowedFormats = documentType.allowedFormats ?? [];
+      
+      if (allowedFormats.isEmpty) {
+        ToastServices.error('Error', 'No allowed file formats specified for this document type');
+        return false;
+      }
+
+      // Check if the file extension matches any allowed format
+      final isAllowed = allowedFormats.any((format) {
+        final allowedExt = _convertFormatToExtension(format.toLowerCase());
+        return extension == allowedExt || 
+               (allowedExt == 'jpg' && extension == 'jpeg') || 
+               (allowedExt == 'jpeg' && extension == 'jpg');   
+      });
+
+      if (!isAllowed) {
+        final allowedExtensions = allowedFormats.map((format) => 
+          _convertFormatToExtension(format.toLowerCase()).toUpperCase()
+        ).join(', ');
+        
+        ToastServices.error(
+          'Invalid File Format',
+          'File extension ".$extension" is not allowed.\n\nAllowed formats: $allowedExtensions\n\nPlease select a file with one of the supported formats.',
+        );
+        return false;
+      }
+
+      // 6. Additional validation for specific file types
+      if (!_validateFileContent(file, extension)) {
+        return false;
+      }
+
+      LoggerService.log("✅ File validation passed for extension: $extension, size: ${fileSizeInMB.toStringAsFixed(2)}MB");
+      return true;
+
+    } catch (e) {
+      LoggerService.error("File validation error: $e");
+      ToastServices.error('Validation Error', 'Failed to validate file. Please try again or contact support.');
       return false;
     }
+  }
 
-    // Validate file extension
-    final extension =
-        path.extension(file.path).toLowerCase().replaceFirst('.', '');
-    final allowedFormats = documentType.allowedFormats
-            ?.map((e) => e == AllowedFormat.JPG ? 'jpg' : 'pdf')
-            .toList() ??
-        [];
-
-    if (!allowedFormats.contains(extension)) {
-      ToastServices.error(
-        'Invalid File Format',
-        'Allowed formats: ${allowedFormats.join(', ').toUpperCase()}',
-      );
+  /// Additional file content validation
+  bool _validateFileContent(File file, String extension) {
+    try {
+      // Check for corrupted files or invalid content
+      final bytes = file.readAsBytesSync();
+      
+     
+      if (extension == 'pdf' && bytes.length >= 4) {
+       
+        final header = String.fromCharCodes(bytes.take(4));
+        if (!header.startsWith('%PDF')) {
+          ToastServices.error('Invalid File', 'The selected file does not appear to be a valid PDF document');
+          return false;
+        }
+      } else if (['jpg', 'jpeg'].contains(extension) && bytes.length >= 2) {
+       
+        if (bytes[0] != 0xFF || bytes[1] != 0xD8) {
+          ToastServices.error('Invalid File', 'The selected file does not appear to be a valid JPEG image');
+          return false;
+        }
+      } 
+      // else if (extension == 'png' && bytes.length >= 8) {
+     
+      //   final pngSignature = [0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A];
+      //   for (int i = 0; i < 8; i++) {
+      //     if (bytes[i] != pngSignature[i]) {
+      //       ToastServices.error('Invalid File', 'The selected file does not appear to be a valid PNG image');
+      //       return false;
+      //     }
+      //   }
+      // }
+      
+      return true;
+    } catch (e) {
+      LoggerService.error("File content validation error: $e");
+      ToastServices.error('File Error', 'Unable to read file content. The file may be corrupted or inaccessible.');
       return false;
     }
-
-    return true;
   }
 
   /// Get status color for approval status
@@ -393,12 +543,12 @@ class DocumentController extends GetxController {
     };
   }
 
-  /// Get allowed formats as string
+  /// ENHANCED: Get allowed formats as display text
   String getAllowedFormatsText(DocumentTypes? documentType) {
-    if (documentType?.allowedFormats == null) return 'Unknown';
+    if (documentType?.allowedFormats == null || documentType!.allowedFormats!.isEmpty) {
+      return 'No formats specified';
+    }
 
-    return documentType!.allowedFormats!.map((format) {
-      return format == AllowedFormat.JPG ? 'JPG' : 'PDF';
-    }).join(', ');
+    return documentType.allowedFormats!.map((format) => format.toUpperCase()).join(', ');
   }
 }

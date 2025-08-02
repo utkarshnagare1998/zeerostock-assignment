@@ -563,10 +563,21 @@ class CustomDrawer extends StatelessWidget {
                         ),
 
                         // Leave Application
-                        if (_hasModule(logic, 'My HRMS'))
+                        // if (_hasModule(logic, 'My HRMS'))
+                        //   EnhancedDrawerItem(
+                        //     permissionCode: 'LM',
+                        //     requiredActions: const ['Apply Leave'],
+                        //     title: "Leave Application",
+                        //     icon: Icons.calendar_month_outlined,
+                        //     onTap: () {
+                        //       _navigateAndPop(context, AppRoutes.leaveRequest);
+                        //     },
+                        //   ),
+
+                           if (_hasModule(logic, 'My HRMS'))
                           EnhancedDrawerItem(
-                            permissionCode: 'LM',
-                            requiredActions: const ['Apply Leave'],
+                            permissionCode: 'LRT',
+                            requiredActions: const ['read'],
                             title: "Leave Application",
                             icon: Icons.calendar_month_outlined,
                             onTap: () {
