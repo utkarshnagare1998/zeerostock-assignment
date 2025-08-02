@@ -18,7 +18,7 @@
 
 //   static set dateFormat(String value) {
 //   if (value.isNotEmpty) {
-//     print('📅 DateTimeConversion.dateFormat set to: $value'); // Optional
+//     LoggerService.log('📅 DateTimeConversion.dateFormat set to: $value'); // Optional
 //     _dateFormat = value;
 //   }
 // }
@@ -152,6 +152,8 @@
 
 import 'package:intl/intl.dart';
 
+import 'logger_service.dart';
+
 class DateTimeConversion {
   DateTimeConversion._internal();
   static final DateTimeConversion _instance = DateTimeConversion._internal();
@@ -162,7 +164,7 @@ class DateTimeConversion {
   /// ✅ Setter to update date format dynamically from API
   static set dateFormat(String value) {
     if (value.isNotEmpty) {
-      print('📅 DateTimeConversion.dateFormat set to: $value');
+      LoggerService.log('📅 DateTimeConversion.dateFormat set to: $value');
       _dateFormat = value;
     }
   }
@@ -180,7 +182,7 @@ class DateTimeConversion {
       final date = DateTime.parse(dateStr);
       return DateFormat(_dateFormat).format(date);
     } catch (e) {
-      print('Error formatting date string: $e');
+      LoggerService.log('Error formatting date string: $e');
       return '--';
     }
   }
@@ -190,7 +192,7 @@ class DateTimeConversion {
     try {
       return DateFormat(_dateFormat).format(date);
     } catch (e) {
-      print('Error formatting DateTime: $e');
+      LoggerService.log('Error formatting DateTime: $e');
       return '--';
     }
   }
@@ -203,7 +205,7 @@ static String formatDateStringS(String? dateString) {
     // final localDate = date.toLocal();
     return DateFormat(_dateFormat).format(date);
   } catch (e) {
-    print('Error formatting Date String: $e');
+    LoggerService.log('Error formatting Date String: $e');
     return '--';
   }
 }
@@ -214,7 +216,7 @@ static String formatDateStringS(String? dateString) {
       final date = DateTime.parse(dateStr).toLocal();
       return DateFormat(_dateFormat).format(date);
     } catch (e) {
-      print('Error formatting profile date: $e');
+      LoggerService.log('Error formatting profile date: $e');
       return '--';
     }
   }
@@ -225,7 +227,7 @@ static String formatDateStringS(String? dateString) {
       final dateTime = DateTime.parse(isoTime).toLocal();
       return DateFormat('h:mm a').format(dateTime);
     } catch (e) {
-      print('Error formatting ISO time: $e');
+      LoggerService.log('Error formatting ISO time: $e');
       return "--";
     }
   }
@@ -235,7 +237,7 @@ static String formatDateStringS(String? dateString) {
     try {
       return DateFormat(_dateFormat).format(date);
     } catch (e) {
-      print('Error formatting date: $e');
+      LoggerService.log('Error formatting date: $e');
       return "--";
     }
   }
@@ -252,7 +254,7 @@ static String formatDateStringS(String? dateString) {
       final year = date.year.toString();
       return '$year $month $day';
     } catch (e) {
-      print('Error formatting header date: $e');
+      LoggerService.log('Error formatting header date: $e');
       return '--';
     }
   }
@@ -261,7 +263,7 @@ static String formatDateStringS(String? dateString) {
     try {
       return DateFormat('$_dateFormat HH:mm').format(date);
     } catch (e) {
-      print('Error formatting library date: $e');
+      LoggerService.log('Error formatting library date: $e');
       return '--';
     }
   }
@@ -274,7 +276,7 @@ static String formatDateStringS(String? dateString) {
       final timePart = DateFormat('hh:mm a').format(dateTime);
       return "$datePart $timePart";
     } catch (e) {
-      print('Error formatting date time string: $e');
+      LoggerService.log('Error formatting date time string: $e');
       return "--";
     }
   }
@@ -307,10 +309,10 @@ static String formatFlexibleDateString(String? dateStr) {
     try {
       // Try custom format
       final inputFormat = DateFormat('yyyy MMMM dd');
-      final date = inputFormat.parse(dateStr!);
+      final date = inputFormat.parse(dateStr);
       return DateFormat(_dateFormat).format(date);
     } catch (e) {
-      print('Error formatting flexible date string: $e');
+      LoggerService.log('Error formatting flexible date string: $e');
       return '--';
     }
   }
@@ -342,7 +344,7 @@ static String formatDateStrings(String? dateStr) {
     }
   }
   if (date == null) {
-    print('Error formatting date string: Could not parse $dateStr');
+    LoggerService.log('Error formatting date string: Could not parse $dateStr');
     return '--';
   }
   return DateFormat(_dateFormat).format(date);
