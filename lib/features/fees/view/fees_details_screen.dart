@@ -32,7 +32,7 @@ class FeesDetailsScreen extends StatefulWidget {
 
 class _FeesDetailsScreenState extends State<FeesDetailsScreen>
     with WidgetsBindingObserver, BackNavigationHandler {
-  final FeesDetailsController controller = Get.find();
+  final FeesDetailsController controller = Get.find<FeesDetailsController>();
 
   @override
   void initState() {
@@ -171,27 +171,27 @@ class _FeesDetailsScreenState extends State<FeesDetailsScreen>
                               color: AppColors.parentBgColor,
                             ));
                           }
-
+                    
                           if (controller.feesTemplates.isEmpty) {
-                              return  Center(
-                                child: RefreshIndicator.adaptive(
-                              onRefresh: _onRefresh,
-                              color: AppColors.parentBgColor,
-                              backgroundColor: AppColors.cardBackgroundColor,
-                              child: const SingleChildScrollView(
-                                physics: AlwaysScrollableScrollPhysics(),
-                                child: DataNotFoundButtonWidget(
-                                  title: "No fees information available",
-                                  buttonActive: false,
-                                ),
-                              ),
-                            ));
+                            return  Center(
+                                child: RefreshIndicator.adaptive(  
+                          onRefresh: _onRefresh,
+                          color: AppColors.parentBgColor,
+                          backgroundColor: AppColors.cardBackgroundColor,
+                                  child: const SingleChildScrollView(
+                                    physics: AlwaysScrollableScrollPhysics(),
+                                    child: DataNotFoundButtonWidget(
+                                                                    title: "No fees information available",
+                                                                    buttonActive: false,
+                                                                  ),
+                                  ),
+                                ));
                           }
-
+                    
                           return RefreshIndicator.adaptive(
-                            onRefresh: _onRefresh,
-                            color: AppColors.parentBgColor,
-                            backgroundColor: AppColors.cardBackgroundColor,
+                          onRefresh: _onRefresh,
+                          color: AppColors.parentBgColor,
+                          backgroundColor: AppColors.cardBackgroundColor,
                             child: SingleChildScrollView(
                               // physics: const AlwaysScrollableScrollPhysics(),
                               child: Column(
@@ -200,7 +200,7 @@ class _FeesDetailsScreenState extends State<FeesDetailsScreen>
                                   ListView.builder(
                                     shrinkWrap: true,
                                     scrollDirection: Axis.vertical,
-                                      physics: const NeverScrollableScrollPhysics(),
+                                    physics: const NeverScrollableScrollPhysics(),
                                     padding:
                                         const EdgeInsets.symmetric(vertical: 8),
                                     itemCount: controller.feesTemplates.length,
@@ -401,7 +401,7 @@ class _FeesDetailsScreenState extends State<FeesDetailsScreen>
                 ),
               ),
               Text(
-                "₹${controller.feesDetailsResponse?.totalRemainingAmount ?? 0}",
+               "₹${controller.feesDetailsTotalResponceModel?.summary?.totalRemainingAmount ?? 0}",
                 style: AppTextStyle.largeNormalText.copyWith(
                   fontSize: 16,
                   fontWeight: FontWeight.bold,
@@ -415,7 +415,7 @@ class _FeesDetailsScreenState extends State<FeesDetailsScreen>
             children: [
               _buildSummaryItem(
                 AppStrings.totalText,
-                "₹${controller.feesDetailsResponse?.totalComponentAmount ?? 0}",
+                 "₹${controller.feesDetailsTotalResponceModel?.summary?.totalComponentAmount ?? 0}",
                 AppColors.white,
                 flex: 1,
               ),
@@ -427,7 +427,7 @@ class _FeesDetailsScreenState extends State<FeesDetailsScreen>
               ),
               _buildSummaryItem(
                 AppStrings.paidText,
-                "₹${controller.feesDetailsResponse?.totalPaidAmount ?? 0}",
+                 "₹${controller.feesDetailsTotalResponceModel?.summary?.totalPaidAmount ?? 0}",
                 AppColors.parentBgColor,
                 flex: 1,
               ),

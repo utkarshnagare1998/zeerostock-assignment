@@ -33,7 +33,7 @@ class HostelFeeDetailScreen extends StatefulWidget {
 
 class _HostelFeeDetailScreenState extends State<HostelFeeDetailScreen>
     with WidgetsBindingObserver, BackNavigationHandler {
-  final HostelFeeController controller = Get.find();
+ final HostelFeeController controller = Get.find<HostelFeeController>();
 
   @override
   void initState() {
@@ -374,7 +374,7 @@ class _HostelFeeDetailScreenState extends State<HostelFeeDetailScreen>
     );
   }
 
-  Widget _buildSummaryCard(HostelFeeController controller) {
+  Widget _buildSummaryCard(HostelFeeController controllers) {
     return Container(
       padding: const EdgeInsets.all(16),
       margin: const EdgeInsets.symmetric(vertical: 10),
@@ -396,7 +396,7 @@ class _HostelFeeDetailScreenState extends State<HostelFeeDetailScreen>
                 ),
               ),
               Text(
-                "₹${controller.feesDetailsResponse?.totalRemainingAmount ?? 0}",
+                "₹${controllers.hostelFeesTotalResponceModel?.summary?.totalRemainingAmount ?? 0}",
                 style: AppTextStyle.largeNormalText.copyWith(
                   fontSize: 16,
                   fontWeight: FontWeight.bold,
@@ -410,7 +410,7 @@ class _HostelFeeDetailScreenState extends State<HostelFeeDetailScreen>
             children: [
               _buildSummaryItem(
                 AppStrings.totalText,
-                "₹${controller.feesDetailsResponse?.totalTemplateAmount ?? 0}",
+                "₹${controllers.hostelFeesTotalResponceModel?.summary?.totalTemplateAmount ?? 0}",
                 AppColors.white,
                 flex: 1,
               ),
@@ -422,7 +422,7 @@ class _HostelFeeDetailScreenState extends State<HostelFeeDetailScreen>
               ),
               _buildSummaryItem(
                 AppStrings.paidText,
-                "₹${controller.feesDetailsResponse?.totalPaidAmount ?? 0}",
+                "₹${controllers.hostelFeesTotalResponceModel?.summary?.totalPaidAmount ?? 0}",
                 AppColors.parentBgColor,
                 flex: 1,
               ),
