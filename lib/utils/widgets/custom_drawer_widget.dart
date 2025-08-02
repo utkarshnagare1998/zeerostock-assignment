@@ -806,7 +806,7 @@ class CustomDrawer extends StatelessWidget {
             ),
             20.height,
             // Footer
-            _buildFooter(),
+            // _buildFooter(),
           ],
         ),
       ),
@@ -1282,38 +1282,38 @@ class CustomDrawer extends StatelessWidget {
     );
   }
 
-  Widget _buildFooter() {
-    return Container(
-      padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        border: Border(
-          top: BorderSide(
-            color: Colors.white.withOpacity(0.1),
-            width: 1,
-          ),
-        ),
-      ),
-      child: Column(
-        children: [
-          Text(
-            "Version 1.0.0",
-            style: AppTextStyle.smallNormalText.copyWith(
-              color: Colors.white.withOpacity(0.5),
-              fontSize: 12,
-            ),
-          ),
-          8.height,
-          Text(
-            "© 2024 Office Book App",
-            style: AppTextStyle.smallNormalText.copyWith(
-              color: Colors.white.withOpacity(0.3),
-              fontSize: 10,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
+  // Widget _buildFooter() {
+  //   return Container(
+  //     padding: const EdgeInsets.all(20),
+  //     decoration: BoxDecoration(
+  //       border: Border(
+  //         top: BorderSide(
+  //           color: Colors.white.withOpacity(0.1),
+  //           width: 1,
+  //         ),
+  //       ),
+  //     ),
+  //     child: Column(
+  //       children: [
+  //         Text(
+  //           "Version 1.0.0",
+  //           style: AppTextStyle.smallNormalText.copyWith(
+  //             color: Colors.white.withOpacity(0.5),
+  //             fontSize: 12,
+  //           ),
+  //         ),
+  //         8.height,
+  //         Text(
+  //           "© 2024 Office Book App",
+  //           style: AppTextStyle.smallNormalText.copyWith(
+  //             color: Colors.white.withOpacity(0.3),
+  //             fontSize: 10,
+  //           ),
+  //         ),
+  //       ],
+  //     ),
+  //   );
+  // }
 
   void _showLogoutDialog(BuildContext context) {
     showDialog(

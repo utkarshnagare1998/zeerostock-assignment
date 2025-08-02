@@ -15,7 +15,6 @@ import '../../../utils/widgets/footer_widget.dart';
 import '../../../utils/widgets/user_header_widget.dart';
 import '../../bottom_nav_bar/bottom_navigation_handler.dart';
 import '../../leave/widget/table_calender_range_widget.dart';
-import '../../shimmer/visitor_shimmer_loadder.dart';
 import '../controller/assignment_controller.dart';
 import '../widget/assignment_card_widget.dart';
 import 'assignment_details_screen.dart';
