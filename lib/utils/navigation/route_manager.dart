@@ -9,6 +9,7 @@ import 'package:office_book_app/features/document/controller/document_controller
 import 'package:office_book_app/features/document/view/document_screen.dart';
 import 'package:office_book_app/features/hostel/hoste_fees/controller/hostel_fee_controller.dart';
 import 'package:office_book_app/features/hostel/hoste_fees/view/hoste_fees_screen.dart';
+import 'package:office_book_app/features/notice_board/view/notice_screen.dart';
 
 import '../../features/bottom_nav_bar/bottom_nav_bar.dart';
 import '../../features/bottom_nav_bar/bottom_nav_bar_controller.dart';
@@ -46,6 +47,7 @@ import '../../features/library/view/library_screen.dart';
 import '../../features/login/controller/login_controller.dart';
 import '../../features/login/view/login_fields.dart';
 import '../../features/login/view/login_screen.dart';
+import '../../features/notice_board/controller/notice_controller.dart';
 import '../../features/notifications/screen/notification_screen.dart';
 import '../../features/profile/controller/profile_controller.dart';
 import '../../features/profile/view/delete_account_screen.dart';
@@ -406,6 +408,12 @@ class AppRouter {
             Get.lazyPut<DocumentController>(
                 () => DocumentController());
             return hcCustomTransitionPage(const DocumentScreen());
+          }),
+           GoRoute(
+          path: AppRoutes.noticeBoardScreen,
+          pageBuilder: (context, state) {
+    Get.lazyPut<NoticeController>(() => NoticeController());
+            return hcCustomTransitionPage(const NoticeScreen());
           }),
       GoRoute(
         path: AppRoutes.permissioinDeniedScreen,

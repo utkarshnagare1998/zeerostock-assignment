@@ -25,11 +25,7 @@ class DarkThemeWeekCalendarWidget extends StatelessWidget {
         children: [
           _buildHeader(context),
           _buildCalendarBody(),
-          Row(crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              _buildShowColorStatus(),
-            ],
-          )
+          _buildShowColorStatus()
         ],
       ),
     );
@@ -153,7 +149,7 @@ class DarkThemeWeekCalendarWidget extends StatelessWidget {
       ),
       child: SingleChildScrollView(
         scrollDirection: Axis.horizontal,
-        child: Row(
+        child: Row(crossAxisAlignment: CrossAxisAlignment.start,
           mainAxisAlignment: MainAxisAlignment.spaceEvenly,
           children: statusList.map((status) {
             return Container(
