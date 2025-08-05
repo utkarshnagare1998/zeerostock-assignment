@@ -7,7 +7,6 @@ import '../../../../features/bottom_nav_bar/bottom_nav_bar_controller.dart';
 import '../../controller/library_controller.dart';
 import '../../model/book_model.dart';
 import '../../widget/book_card_widget.dart';
-import '../../widget/empty_state_widget.dart';
 import '../../widget/library_shimmer_loader.dart';
 import '../book_details_screen.dart';
 

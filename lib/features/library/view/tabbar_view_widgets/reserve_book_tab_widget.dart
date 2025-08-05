@@ -5,7 +5,6 @@ import 'package:office_book_app/utils/widgets/data_not_found/data_not_found_butt
 import '../../../../utils/constants/app_colors.dart';
 import '../../../../features/bottom_nav_bar/bottom_nav_bar_controller.dart';
 import '../../controller/library_controller.dart';
-import '../../widget/empty_state_widget.dart';
 import '../../widget/library_shimmer_loader.dart';
 import '../../widget/reserve_book_card_widget.dart';
 

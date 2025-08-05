@@ -19,6 +19,9 @@ class ShowCalenderRageSheet {
       required final DateTime? startDate,
       final DateTime? endDate}) {
     showModalBottomSheet(
+        constraints: const BoxConstraints(
+          maxWidth: double.infinity
+        ),
         context: LocalStorageKeyStrings.appNavKey.currentContext!,
         isScrollControlled: true,
         builder: (context) => CustomDateRangeCalender(
