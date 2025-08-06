@@ -29,10 +29,9 @@ class CalendarController extends GetxController {
   // For navigation
   late PageController pageController;
 
-  // For attendance data
-  AttendenaceResponseModel? _attendenaceResponseData;
-  AttendenaceResponseModel? get attendanceResponse =>
-      _attendenaceResponseData;
+  Map<String, AttendenaceResponseModel> _attendanceDataCache = {};
+  AttendenaceResponseModel? get attendanceResponse => _getCurrentMonthAttendance();
+  
   List<dynamic> attendances = [];
 
   @override
@@ -68,6 +67,11 @@ class CalendarController extends GetxController {
     update([calendarWidgetKey]);
   }
 
+  AttendenaceResponseModel? _getCurrentMonthAttendance() {
+    String key = "${currentApiYear}-${currentApiMonth}";
+    return _attendanceDataCache[key];
+  }
+
   // Check if the month or year has changed and update data if needed
   void _checkAndUpdateMonthData() {
     String newMonth = focusedDate.month.toString().padLeft(2, '0');
@@ -78,6 +82,25 @@ class CalendarController extends GetxController {
       currentApiMonth = newMonth;
       currentApiYear = newYear;
       getAttendanceData();
+    }
+        _checkAndFetchAdjacentMonthsData();
+  }
+
+  void _checkAndFetchAdjacentMonthsData() {
+    Set<String> monthsNeeded = {};
+    
+    for (DateTime date in visibleDates) {
+      String monthKey = "${date.year}-${date.month.toString().padLeft(2, '0')}";
+      monthsNeeded.add(monthKey);
+    }
+    
+    for (String monthKey in monthsNeeded) {
+      if (!_attendanceDataCache.containsKey(monthKey)) {
+        List<String> parts = monthKey.split('-');
+        String year = parts[0];
+        String month = parts[1];
+        _fetchAttendanceForMonth(month, year);
+      }
     }
   }
 
@@ -100,52 +123,53 @@ class CalendarController extends GetxController {
   Attendance? _selectedDateAttendance;
   Attendance? get selectedDateAttendance => _selectedDateAttendance;
 
-void debugPrintAttendanceForDate(DateTime date) {
-  if (_attendenaceResponseData == null ||
-      _attendenaceResponseData!.attendances == null) {
-    LoggerService.log("No attendance data available");
-    _selectedDateAttendance = null;
-    update([calendarWidgetKey]);
-    return;
-  }
-
-  String formattedDate = DateFormat('yyyy-MM-dd').format(date);
-  _selectedDateAttendance = _attendenaceResponseData!.attendances!.firstWhere(
-    (attendance) => attendance.dateInIsoFormat == formattedDate,
-    orElse: () => Attendance(),
-  );
-  
-  if (_selectedDateAttendance?.dateInIsoFormat != null) {
-    LoggerService.log("=== Attendance for $formattedDate ===");
-    LoggerService.log("ID: ${_selectedDateAttendance?.id ?? 'N/A'}");
-    LoggerService.log("Status: ${_selectedDateAttendance?.status?.toString() ?? 'N/A'}");
-    LoggerService.log("In Time: ${_selectedDateAttendance?.inTime?.toString() ?? 'N/A'}");
-    LoggerService.log("Out Time: ${_selectedDateAttendance?.outTime?.toString() ?? 'N/A'}");
-    LoggerService.log("Total Hours: ${_selectedDateAttendance?.totalHours ?? 'N/A'}");
-    LoggerService.log("Total Break: ${_selectedDateAttendance?.totalBreak ?? 'N/A'}");
-    LoggerService.log("Client ID: ${_selectedDateAttendance?.clientId ?? 'N/A'}");
-    LoggerService.log("Created By: ${_selectedDateAttendance?.createdBy ?? 'N/A'}");
-    LoggerService.log("Approver By: ${_selectedDateAttendance?.approverBy ?? 'N/A'}");
-    LoggerService.log("Created At: ${_selectedDateAttendance?.createdAt?.toString() ?? 'N/A'}");
-    LoggerService.log("Updated At: ${_selectedDateAttendance?.updatedAt?.toString() ?? 'N/A'}");
-    
-    // debugPrint breaks information if available
-    if (_selectedDateAttendance?.breaks != null && (_selectedDateAttendance?.breaks?.isNotEmpty ?? false)) {
-      LoggerService.log("Breaks:");
-      for (var breakItem in _selectedDateAttendance!.breaks!) {
-        LoggerService.log("  Break Time: ${breakItem.breakTime?.toString() ?? 'N/A'}");
-        LoggerService.log("  Resume Time: ${breakItem.resumeTime?.toString() ?? 'N/A'}");
-      }
-    } else {
-      LoggerService.log("No breaks recorded");
+  void debugPrintAttendanceForDate(DateTime date) {
+    String monthKey = "${date.year}-${date.month.toString().padLeft(2, '0')}";
+    AttendenaceResponseModel? monthAttendance = _attendanceDataCache[monthKey];
+    if (monthAttendance == null || monthAttendance.attendances == null) {
+      LoggerService.log("No attendance data available for ${date.toString()}");
+      _selectedDateAttendance = null;
+      update([calendarWidgetKey]);
+      return;
     }
-    LoggerService.log("================================");
-  } else {
-    LoggerService.log("No attendance data for $formattedDate");
+
+    String formattedDate = DateFormat('yyyy-MM-dd').format(date);
+    _selectedDateAttendance = monthAttendance.attendances!.firstWhere(
+      (attendance) => attendance.dateInIsoFormat == formattedDate,
+      orElse: () => Attendance(),
+    );
+    
+    if (_selectedDateAttendance?.dateInIsoFormat != null) {
+      LoggerService.log("=== Attendance for $formattedDate ===");
+      LoggerService.log("ID: ${_selectedDateAttendance?.id ?? 'N/A'}");
+      LoggerService.log("Status: ${_selectedDateAttendance?.status?.toString() ?? 'N/A'}");
+      LoggerService.log("In Time: ${_selectedDateAttendance?.inTime?.toString() ?? 'N/A'}");
+      LoggerService.log("Out Time: ${_selectedDateAttendance?.outTime?.toString() ?? 'N/A'}");
+      LoggerService.log("Total Hours: ${_selectedDateAttendance?.totalHours ?? 'N/A'}");
+      LoggerService.log("Total Break: ${_selectedDateAttendance?.totalBreak ?? 'N/A'}");
+      LoggerService.log("Client ID: ${_selectedDateAttendance?.clientId ?? 'N/A'}");
+      LoggerService.log("Created By: ${_selectedDateAttendance?.createdBy ?? 'N/A'}");
+      LoggerService.log("Approver By: ${_selectedDateAttendance?.approverBy ?? 'N/A'}");
+      LoggerService.log("Created At: ${_selectedDateAttendance?.createdAt?.toString() ?? 'N/A'}");
+      LoggerService.log("Updated At: ${_selectedDateAttendance?.updatedAt?.toString() ?? 'N/A'}");
+      
+      // debugPrint breaks information if available
+      if (_selectedDateAttendance?.breaks != null && (_selectedDateAttendance?.breaks?.isNotEmpty ?? false)) {
+        LoggerService.log("Breaks:");
+        for (var breakItem in _selectedDateAttendance!.breaks!) {
+          LoggerService.log("  Break Time: ${breakItem.breakTime?.toString() ?? 'N/A'}");
+          LoggerService.log("  Resume Time: ${breakItem.resumeTime?.toString() ?? 'N/A'}");
+        }
+      } else {
+        LoggerService.log("No breaks recorded");
+      }
+      LoggerService.log("================================");
+    } else {
+      LoggerService.log("No attendance data for $formattedDate");
+    }
+    
+    update([calendarWidgetKey]);
   }
-  
-  update([calendarWidgetKey]);
-}
   // Navigate to previous week
   void previousWeek() {
     focusedDate = focusedDate.subtract(const Duration(days: 7));
@@ -157,8 +181,6 @@ void debugPrintAttendanceForDate(DateTime date) {
     focusedDate = focusedDate.add(const Duration(days: 7));
     _generateVisibleDates();
   }
-
-  
 
   // Check if a date is today
   bool isToday(DateTime date) {
@@ -175,43 +197,46 @@ void debugPrintAttendanceForDate(DateTime date) {
         date.day == selectedDate.day;
   }
 
-  // Get the status for a date from the API response
-String getShiftStatus(DateTime date) {
-  if (_attendenaceResponseData == null ||
-      _attendenaceResponseData!.attendances == null) {
-    return "unavailable"; // Default status if no data is available
-  }
+  String getShiftStatus(DateTime date) {
+    String monthKey = "${date.year}-${date.month.toString().padLeft(2, '0')}";
+    AttendenaceResponseModel? monthAttendance = _attendanceDataCache[monthKey];
+    
+    if (monthAttendance == null || monthAttendance.attendances == null) {
+      return "unavailable"; // Default status if no data is available
+    }
 
-  String formattedDate = DateFormat('yyyy-MM-dd').format(date);
+    String formattedDate = DateFormat('yyyy-MM-dd').format(date);
 
-  var attendanceForDate = _attendenaceResponseData?.attendances?.firstWhere(
-    (attendance) => attendance.dateInIsoFormat == formattedDate,
-    orElse: () => Attendance(),
-  );
-
-  if (attendanceForDate?.status != null) {
-    return attendanceForDate!.status.toString();
-  }
-  return "unavailable";
-}
-
-Attendance? getAttendanceForDate(DateTime date) {
-  if (_attendenaceResponseData == null ||
-      _attendenaceResponseData!.attendances == null) {
-    return null;
-  }
-
-  String formattedDate = DateFormat('yyyy-MM-dd').format(date);
-  
-  try {
-    return _attendenaceResponseData!.attendances!.firstWhere(
+    var attendanceForDate = monthAttendance.attendances?.firstWhere(
       (attendance) => attendance.dateInIsoFormat == formattedDate,
       orElse: () => Attendance(),
     );
-  } catch (e) {
-    return null;
+
+    if (attendanceForDate?.status != null) {
+      return attendanceForDate!.status.toString();
+    }
+    return "unavailable";
   }
-}
+
+  Attendance? getAttendanceForDate(DateTime date) {
+    String monthKey = "${date.year}-${date.month.toString().padLeft(2, '0')}";
+    AttendenaceResponseModel? monthAttendance = _attendanceDataCache[monthKey];
+    
+    if (monthAttendance == null || monthAttendance.attendances == null) {
+      return null;
+    }
+
+    String formattedDate = DateFormat('yyyy-MM-dd').format(date);
+    
+    try {
+      return monthAttendance.attendances!.firstWhere(
+        (attendance) => attendance.dateInIsoFormat == formattedDate,
+        orElse: () => Attendance(),
+      );
+    } catch (e) {
+      return null;
+    }
+  }
   // Handle page changed event from PageView
   void onPageChanged(int page) {
     int currentPage = pageController.page?.round() ?? 0;
@@ -308,50 +333,65 @@ Attendance? getAttendanceForDate(DateTime date) {
     return DateTime(currentYear, currentMonth, 1);
   }
 
-final IDashboardRepo dashboardRepo = DashboardRepo();
+  final IDashboardRepo dashboardRepo = DashboardRepo();
 
-  // Function to fetch attendance data with the exact URL format
   Future<void> getAttendanceData() async {
+    await _fetchAttendanceForMonth(currentApiMonth, currentApiYear);
+  }
+  Future<void> _fetchAttendanceForMonth(String month, String year) async {
     try {
       String? clientId =
           GetStorage().read(LocalStorageKeyStrings.clientId.toString());
 
-      // Use the current API month and year for the request
       Map<String, dynamic> data = {
         "client_id": clientId,
-        "month": currentApiMonth,
-        "year": currentApiYear
+        "month": month,
+        "year": year
       };
 
-      log("Fetching attendance data for Month: $currentApiMonth, Year: $currentApiYear");
+      log("Fetching attendance data for Month: $month, Year: $year");
       
-      _attendenaceResponseData =
+      AttendenaceResponseModel? attendanceData =
           await dashboardRepo.getAttendanceData(data: data);
 
-      debugPrint("attendance data: $_attendenaceResponseData");
-      
-      if (_attendenaceResponseData != null) {
-        debugPrintAttendanceForDate(selectedDate);
+      if (attendanceData != null) {
+        String cacheKey = "$year-$month";
+        _attendanceDataCache[cacheKey] = attendanceData;
+        
+        debugPrint("Cached attendance data for: $cacheKey");
+        
+        // If this is for the currently selected date, update the UI
+        if (selectedDate.year.toString() == year && 
+            selectedDate.month.toString().padLeft(2, '0') == month) {
+          debugPrintAttendanceForDate(selectedDate);
+        }
+        
         update([calendarWidgetKey]);
       }
     } catch (e) {
       ToastServices.error("Error", "Error Fetching Attendance Data");
-      LoggerService.log("Error fetching attendance data: $e");
+      LoggerService.log("Error fetching attendance data for $month/$year: $e");
     }
   }
 
-void resetToCurrentDate() {
-  final now = DateTime.now();
-  selectedDate = now;
-  focusedDate = now;
-  
-  currentApiMonth = now.month.toString().padLeft(2, '0');
-  currentApiYear = now.year.toString();
-  
-  _generateVisibleDates();
-  
-  debugPrintAttendanceForDate(now);
-  
-  update([calendarWidgetKey]);
-}
+  void resetToCurrentDate() {
+    final now = DateTime.now();
+    selectedDate = now;
+    focusedDate = now;
+    
+    currentApiMonth = now.month.toString().padLeft(2, '0');
+    currentApiYear = now.year.toString();
+    
+    _generateVisibleDates();
+    
+    debugPrintAttendanceForDate(now);
+    
+    update([calendarWidgetKey]);
+  }
+  void clearAttendanceCache() {
+    _attendanceDataCache.clear();
+  }
+  List<String> getCachedMonths() {
+    return _attendanceDataCache.keys.toList();
+  }
 }

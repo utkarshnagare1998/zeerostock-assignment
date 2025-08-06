@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:go_router/go_router.dart';
+import 'package:office_book_app/features/bottom_nav_bar/repo/bottom_bar_repo.dart';
 import 'package:office_book_app/utils/extension/sized_box_extension.dart';
 import '../../../utils/constants/app_colors.dart';
 import '../../../utils/constants/app_images.dart';
@@ -204,8 +205,20 @@ class GroupScreen extends StatelessWidget {
                                       isNetworkImage: true,
                                       onTap: () async {
                                         final String? clientId = group.id;
-                                            await controller.getCheckDeviceData(
-                                                clientId: clientId);
+
+                                        final bottomBarRepo = BottomRepoImpl();
+                                        final dateFormatResult =
+                                            await bottomBarRepo
+                                                .dateformatDeviceCheck();
+
+                                        if (dateFormatResult == null) {
+                                          ToastServices.error(
+                                              "Error", "Device check failed!");
+                                          return;
+                                        }
+
+                                        await controller.getCheckDeviceData(
+                                            clientId: clientId);
                                         final userId = GetStorage()
                                             .read(LocalStorageKeyStrings
                                                 .loggedInUserId)
@@ -215,7 +228,9 @@ class GroupScreen extends StatelessWidget {
                                                 clientId: clientId);
                                         await profileRepo.getAdmissionUserData(
                                             clientId: clientId, userId: userId);
-                                        String? token = await notificationService.getDeviceToken();
+                                        String? token =
+                                            await notificationService
+                                                .getDeviceToken();
                                         if (response != null) {
                                           await bottomNavBarController
                                               .fetchBottomNavData();
@@ -225,8 +240,8 @@ class GroupScreen extends StatelessWidget {
                                           GetStorage().write(
                                               LocalStorageKeyStrings.clientName,
                                               orgnDetails.orgnName);
-                                         await controller.saveFirebaseToken(
-                                            token.toString());
+                                          await controller.saveFirebaseToken(
+                                              token.toString());
                                           GetStorage().write(
                                               LocalStorageKeyStrings.isLogin,
                                               true);
