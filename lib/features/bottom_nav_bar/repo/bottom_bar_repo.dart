@@ -17,7 +17,7 @@ abstract class BottomRepo {
     required String? roleId,
   });
   Future<AppVersionModelResponse?> getAppVersionCheck();
-  Future<DateFormatDeviceCheck?> dateformatDeviceCheck();
+  Future<DateFormatDeviceCheck?> dateformatDeviceCheck( String ?clienId);
 }
 
 /// Singleton implementation of BottomRepo
@@ -72,17 +72,11 @@ class BottomRepoImpl implements BottomRepo {
   }
 
   @override
-  Future<DateFormatDeviceCheck?> dateformatDeviceCheck() async {
+  Future<DateFormatDeviceCheck?> dateformatDeviceCheck(String? clientId)async {
     try {
       final deviceId = await DeviceHelper().getDeviceId();
       if (deviceId == null) {
         LoggerService.log("dateformatDeviceCheck failed: Device ID is null");
-        return null;
-      }
-
-      final clientId = GetStorage().read(LocalStorageKeyStrings.clientId);
-      if (clientId == null) {
-        LoggerService.log("dateformatDeviceCheck failed: Client ID is null");
         return null;
       }
 
