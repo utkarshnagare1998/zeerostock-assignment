@@ -41,6 +41,15 @@ class CertificatesController extends GetxController {
   bool requestCertificateLoading = true;
   final RxBool _isDownloading = false.obs;
   bool get isDownloading => _isDownloading.value;
+  bool isPaginationLoading = false;
+
+  // Pagination Properties
+  int currentPage = 1;
+  int pageSize = 10;
+  int totalRequests = 0;
+  bool hasMoreData = true;
+
+  List<CertificateElement> allCertificateRequests = [];
 
   // API response
   GetApproveCertificateResponse? _certificateResponse;
@@ -54,15 +63,15 @@ class CertificatesController extends GetxController {
   @override
   void onInit() {
     super.onInit();
-    getAllCertificates();
+    getAllCertificates(page: 1);
   }
 
   Future<void> refreshData() async {
-    getAllCertificates();
+    getAllCertificates(page: 1);
   }
 
   // Get all approved certificates from API
-  Future<void> getAllCertificates() async {
+  Future<void> getAllCertificates({int page = 1, int? pageSize}) async {
     try {
       isLoading = true;
       update([certificatesListKey]);
@@ -70,7 +79,18 @@ class CertificatesController extends GetxController {
       String? clientId =
           GetStorage().read(LocalStorageKeyStrings.clientId.toString());
       _certificateResponse = await certificateRepo.getApproveCertificate(
-          clientId: clientId.toString());
+          clientId: clientId.toString(),
+          page: page,
+          pageSize: pageSize ?? this.pageSize);
+
+      currentPage = page;
+      this.pageSize = pageSize ?? this.pageSize;
+
+      if (_certificateResponse?.certificates != null) {
+        if (page == 1) allCertificateRequests.clear();
+        allCertificateRequests.addAll(_certificateResponse!.certificates!);
+        totalRequests = _certificateResponse!.totalCertificates ?? 0;
+      }
 
       isLoading = false;
       update([certificatesListKey]);
@@ -168,7 +188,7 @@ class CertificatesController extends GetxController {
       ToastServices.error("Info", "receipt is missing");
       return;
     }
-      if (paymentId == null || paymentId.isEmpty) {
+    if (paymentId == null || paymentId.isEmpty) {
       ToastServices.error("Info", "Payment ID is missing");
       return;
     }
