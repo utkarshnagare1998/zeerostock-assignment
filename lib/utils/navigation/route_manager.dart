@@ -78,8 +78,8 @@ class AppRouter {
       GoRoute(
         path: AppRoutes.defaultLocation,
         builder: (context, state) {
-                  Get.put<BottomNavBarController>(BottomNavBarController(),
-                permanent: true);
+          Get.put<BottomNavBarController>(BottomNavBarController(),
+              permanent: true);
           ///If logged in and not onboarded
           bool isLogin =
               GetStorage().read(LocalStorageKeyStrings.isLogin) ?? false;
@@ -131,7 +131,7 @@ class AppRouter {
 
           Get.lazyPut<FeesPaymentHistoryController>(() => FeesPaymentHistoryController());
           return hcCustomTransitionPage(
-           FeesPaymentHistoryScreen(templeteType: type),
+            FeesPaymentHistoryScreen(templeteType: type),
           );
         },
       ),
@@ -172,6 +172,7 @@ class AppRouter {
           Get.lazyPut<GroupController>(
             () => GroupController(),
           );
+           Get.lazyPut<LoginController>(() => LoginController());
           return hcCustomTransitionPage(const GroupScreen());
         },
       ),
@@ -271,7 +272,7 @@ class AppRouter {
 
           final String templateId = extra?['templateId'];
           final String? templateName = extra?['templateName'];
-           Get.lazyPut<FeesDetailsController>(
+          Get.lazyPut<FeesDetailsController>(
             () => FeesDetailsController(),
           );
 
@@ -402,7 +403,7 @@ class AppRouter {
                 () => GatepassRequestController());
             return hcCustomTransitionPage(const GatePassRequestScreen());
           }),
-            GoRoute(
+      GoRoute(
           path: AppRoutes.documentScreen,
           pageBuilder: (context, state) {
             Get.lazyPut<DocumentController>(
@@ -430,14 +431,14 @@ class AppRouter {
 
 
       // Hostel Fees Route
-        GoRoute(
+      GoRoute(
           path: AppRoutes.hostelFess,
           pageBuilder: (context, state) {
             Get.lazyPut<HostelFeeController>(() => HostelFeeController());
             return hcCustomTransitionPage(const HostelFeeDetailScreen());
           }),
-            // aissgment screen
-        GoRoute(
+      // aissgment screen
+      GoRoute(
           path: AppRoutes.assigmentScreen,
           pageBuilder: (context, state) {
             Get.lazyPut<AssignmentController>(() => AssignmentController());
