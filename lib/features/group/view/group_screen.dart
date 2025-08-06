@@ -209,14 +209,7 @@ class GroupScreen extends StatelessWidget {
                                         final bottomBarRepo = BottomRepoImpl();
                                         final dateFormatResult =
                                             await bottomBarRepo
-                                                .dateformatDeviceCheck();
-
-                                        if (dateFormatResult == null) {
-                                          ToastServices.error(
-                                              "Error", "Device check failed!");
-                                          return;
-                                        }
-
+                                                .dateformatDeviceCheck(clientId);
                                         await controller.getCheckDeviceData(
                                             clientId: clientId);
                                         final userId = GetStorage()
