@@ -4,6 +4,7 @@ import 'package:get_storage/get_storage.dart';
 import 'package:go_router/go_router.dart';
 import 'package:office_book_app/features/bottom_nav_bar/repo/bottom_bar_repo.dart';
 import 'package:office_book_app/utils/extension/sized_box_extension.dart';
+import 'package:office_book_app/utils/widgets/loader/show_loading_dialog.dart';
 import '../../../utils/constants/app_colors.dart';
 import '../../../utils/constants/app_images.dart';
 import '../../../utils/constants/local_storage_key_strings.dart';
@@ -203,49 +204,46 @@ class GroupScreen extends StatelessWidget {
                                       subtitle: orgnDetails.address ?? "",
                                       path: orgnDetails.logo,
                                       isNetworkImage: true,
-                                      onTap: () async {
-                                        final String? clientId = group.id;
+                                    onTap: () async {
+                                    showLoadingDialog();
+                                    try {
+                                      final String? clientId = group.id;
 
-                                        final bottomBarRepo = BottomRepoImpl();
-                                        final dateFormatResult =
-                                            await bottomBarRepo
-                                                .dateformatDeviceCheck(clientId);
-                                        await controller.getCheckDeviceData(
-                                            clientId: clientId);
-                                        final userId = GetStorage()
-                                            .read(LocalStorageKeyStrings
-                                                .loggedInUserId)
-                                            .toString();
-                                        final response = await profileRepo
-                                            .getProfileUserData(
-                                                clientId: clientId);
-                                        await profileRepo.getAdmissionUserData(
-                                            clientId: clientId, userId: userId);
-                                        String? token =
-                                            await notificationService
-                                                .getDeviceToken();
-                                        if (response != null) {
-                                          await bottomNavBarController
-                                              .fetchBottomNavData();
-                                          GetStorage().write(
-                                              LocalStorageKeyStrings.clientId,
-                                              clientId);
-                                          GetStorage().write(
-                                              LocalStorageKeyStrings.clientName,
-                                              orgnDetails.orgnName);
-                                          await controller.saveFirebaseToken(
-                                              token.toString());
-                                          GetStorage().write(
-                                              LocalStorageKeyStrings.isLogin,
-                                              true);
-                                          LocalStorageKeyStrings
-                                              .appNavKey.currentContext
-                                              ?.go(AppRoutes.dashboardScreen);
-                                        } else {
-                                          ToastServices.error("Error",
-                                              "Something went wrong, please try again later!");
-                                        }
-                                      }),
+                                      await controller.getCheckDeviceData(clientId: clientId);
+
+                                      final userId = GetStorage()
+                                          .read(LocalStorageKeyStrings.loggedInUserId)
+                                          .toString();
+
+                                      final response = await profileRepo.getProfileUserData(clientId: clientId);
+                                      await profileRepo.getAdmissionUserData(
+                                        clientId: clientId,
+                                        userId: userId,
+                                      );
+
+                                      String? token = await notificationService.getDeviceToken();
+
+                                      if (response != null) {
+                                        await bottomNavBarController.fetchBottomNavData();
+
+                                        GetStorage().write(LocalStorageKeyStrings.clientId, clientId);
+                                        GetStorage().write(
+                                            LocalStorageKeyStrings.clientName, orgnDetails.orgnName);
+                                        GetStorage().write(LocalStorageKeyStrings.isLogin, true);
+                                        await controller.saveFirebaseToken(token ?? "");
+                                       hideLoadingDialog();
+                                        LocalStorageKeyStrings.appNavKey.currentContext
+                                            ?.go(AppRoutes.dashboardScreen);
+                                      } else {
+                                       hideLoadingDialog();
+                                        ToastServices.error("Error", "Something went wrong, please try again later!");
+                                      }
+                                    } catch (e) {
+                                       hideLoadingDialog();
+                                      ToastServices.error("Error", "An unexpected error occurred.");
+                                    }
+                                  }
+                                  )
                                 );
                               },
                             );
