@@ -10,7 +10,10 @@ import 'package:go_router/go_router.dart';
 import '../constants/local_storage_key_strings.dart';
 import '../logger_service.dart';
 import '../navigation/app_routes.dart';
-import 'dart:html' as html; 
+// ignore: avoid_web_libraries_in_flutter
+import 'dart:html' as html;
+
+import 'toaster_web_notification_toaster.dart'; 
 
 
 class NotificationService {
@@ -138,15 +141,29 @@ void firebaseInit(BuildContext context) {
     print("📩 Foreground message received: ${message.notification?.title}");
 
     if (kIsWeb) {
-      final notification = message.notification;
-      if (notification != null) {
-        html.Notification(
-          notification.title ?? '',
-          body: notification.body ?? '',
-          icon: '/icons/Icon-192.png',
-        );
+      if (html.Notification.supported) {
+        html.Notification.requestPermission().then((permission) {
+              print("📩 Foreground message received: ${message.data}");
+
+              String? title = message.notification?.title ?? message.data['title'];
+              String? body = message.notification?.body ?? message.data['body'];
+          if (permission == 'granted') {
+            final context = LocalStorageKeyStrings.appNavKey.currentContext;
+          WebToastNotificationService.showNotificationToast(
+          title: title!,
+          body: body!,
+          iconUrl: '/icons/Icon-192.png', 
+          duration: const Duration(seconds: 6),
+          onTap: () {
+            handleMessage(context!, message);
+          },
+          onClose: () {
+            LoggerService.log("Web notification closed");
+          },);
+          }
+        });
       }
-    } else {
+    }else {
       RemoteNotification? notification = message.notification;
 
       if (Platform.isIOS) {
@@ -336,3 +353,5 @@ void firebaseInit(BuildContext context) {
   });
 }
 }
+
+
