@@ -40,10 +40,12 @@ class DashboardScreen extends StatelessWidget with BackNavigationHandler {
         await bottomNavBarController.fetchBottomNavData();
         bottomNavBarController.updateBottomNavIndex(0);
         await calendarController.getAttendanceData();
+        if (dashboardController.isActive == true) {
+          dashboardController.toggleAttendanceView();
+        }
         calendarController.update([calendarController.calendarWidgetKey]);
         Get.find<DashboardController>()
-            .update([DashboardController.punchInKey]);
-
+            .update([DashboardController.punchInKey]);  
             ConfigurationController().refreshData();  
       });
     });
