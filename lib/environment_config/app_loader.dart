@@ -18,6 +18,8 @@ import '../utils/navigation/route_manager.dart';
 import '../utils/notification_service/get_server_key.dart';
 import '../utils/notification_service/notification_service.dart';
 import 'environment_config.dart';
+import 'dart:html' as html;
+
 
 @pragma('vm:entry-point')
 Future<void> _firebaseBackgroundHandler(RemoteMessage message) async {
@@ -61,6 +63,10 @@ Future<void> _preInit() async {
     await Firebase.initializeApp(
         options: DefaultFirebaseOptions.currentPlatform);
     FirebaseMessaging.onBackgroundMessage(_firebaseBackgroundHandler);
+      if (html.window.navigator.userAgent.contains('Chrome')) {
+    await FirebaseMessaging.instance.requestPermission();
+  }
+
     initDependencyLocator();
     // await DeepLinkHandler.initDeepLinks();
     await DeepLinkHandler().init();
@@ -100,6 +106,31 @@ class _MyAppState extends State<MyApp> {
     _notificationService.initialize(context);
     // Initialize network connectivity monitoring
     _networkService.initialize(context);
+      FirebaseMessaging.instance.requestPermission();
+
+  // // Get FCM token
+  FirebaseMessaging.instance.getToken(vapidKey: "BH73M1PiGUn3PhZeNScELKI80zAM4_j6KIjax1phAoa3cjC6a3f86Ev4qQ4GmiRbdqtPehFN5yb8IvT7kBTTrg8").then((token) {
+    print("Web FCM Token: $token");
+  });
+
+  // // Foreground messages
+  FirebaseMessaging.onMessage.listen((RemoteMessage message) {
+    print('Got a message in foreground: ${message.notification?.title}');
+    if (message.notification != null) {
+      // Show custom UI popup if you want
+        html.Notification(
+          message.notification?.title ?? 'Notification',
+          body: message.notification?.body ?? '',
+          icon: '/icons/Icon-192.png',
+        );
+      
+    }
+  });
+
+  // When user clicks notification
+  FirebaseMessaging.onMessageOpenedApp.listen((RemoteMessage message) {
+    print('Notification clicked: ${message.data}');
+  });
     // Get server token
     getServiceToken();
   }
