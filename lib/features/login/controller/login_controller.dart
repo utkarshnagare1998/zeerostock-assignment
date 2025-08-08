@@ -350,4 +350,10 @@ class LoginController extends GetxController {
 
     update([emailPassVisibilityKey]);
   }
+
+  var isPasswordObscure = true;
+  void togglePassVisibility() {
+    isPasswordObscure = !isPasswordObscure;
+    update([passValidationKey]);
+  }
 }

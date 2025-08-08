@@ -107,13 +107,16 @@ class LoginFields extends StatelessWidget {
                               return CustomTextField(
                                 hintText: AppStrings.enterPassText,
                                 keyboardType: TextInputType.text,
-                                obscureText: true,
                                 controller:
                                     controller.passTextEditingController,
                                 inputFormatters: [
                                   FilteringTextInputFormatter.allow(RegExp(
                                       r'[\S]')), // Allows non-whitespace characters
                                 ],
+                                isPassword: true,
+                                obscureText: controller.isPasswordObscure,
+                                toggleObscureText:
+                                    controller.togglePassVisibility,
                                 autovalidateMode: controller.autovalidateModeOtp
                                     ? AutovalidateMode.always
                                     : AutovalidateMode.onUserInteraction,
