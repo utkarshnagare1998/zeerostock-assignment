@@ -110,6 +110,13 @@ class BottomNavBarController extends GetxController {
       route: AppRoutes.assigmentScreen,
       permissionCode: 'MA',
     ),
+    // NavigationItem(
+    //   moduleName:"My HRMS" ,
+    //   iconIndex: 11,
+    //   route: AppRoutes.noticeBoardScreen,
+    //   permissionCode: 'AT'
+    // ),
+
 
     //    NavigationItem(
     //   moduleName: 'Library',
