@@ -10,8 +10,6 @@ import 'package:go_router/go_router.dart';
 import '../constants/local_storage_key_strings.dart';
 import '../logger_service.dart';
 import '../navigation/app_routes.dart';
-// ignore: avoid_web_libraries_in_flutter
-import 'dart:html' as html;
 
 import 'toaster_web_notification_toaster.dart'; 
 
@@ -141,13 +139,9 @@ void firebaseInit(BuildContext context) {
     print("📩 Foreground message received: ${message.notification?.title}");
 
     if (kIsWeb) {
-      if (html.Notification.supported) {
-        html.Notification.requestPermission().then((permission) {
               print("📩 Foreground message received: ${message.data}");
-
               String? title = message.notification?.title ?? message.data['title'];
               String? body = message.notification?.body ?? message.data['body'];
-          if (permission == 'granted') {
             final context = LocalStorageKeyStrings.appNavKey.currentContext;
           WebToastNotificationService.showNotificationToast(
           title: title!,
@@ -160,9 +154,6 @@ void firebaseInit(BuildContext context) {
           onClose: () {
             LoggerService.log("Web notification closed");
           },);
-          }
-        });
-      }
     }else {
       RemoteNotification? notification = message.notification;
 
