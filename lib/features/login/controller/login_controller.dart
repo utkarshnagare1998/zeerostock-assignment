@@ -1,6 +1,7 @@
 import 'dart:async'; // Add this import
 import 'dart:developer';
 
+import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
@@ -191,18 +192,19 @@ class LoginController extends GetxController {
   // Send OTP API Call - Modified to start timer
 Future<void> sendOtp() async {
   final checkResult = await checkPasswordExists(phoneNumberEditingController.text.trim());
-
-  if (!checkResult["exists"]) {
+ // Navigate only if password not set
+  if (checkResult["exists"] == false && checkResult["message"] != "User not found.") {
     ToastServices.error(
       "Error",
-      "You haven't set a password yet. Please set your password before logging in."
+      checkResult["message"] ?? "You haven't set a password yet. Please set your password before logging in."
     );
     Future.delayed(const Duration(milliseconds: 100), () {
       LocalStorageKeyStrings.appNavKey.currentContext
           ?.push(AppRoutes.forgotPasswordScreen);
     });
-    return; 
+    return;
   }
+
 
   showLoadingDialog();
   try {
@@ -304,58 +306,61 @@ Future<void> sendOtp() async {
     }
   }
 
-  void verifyEmailPassword() async {
-    String? deviceId = await DeviceHelper().getDeviceId();
+void verifyEmailPassword() async {
+  String? deviceId = await DeviceHelper().getDeviceId();
   final checkResult = await checkPasswordExists(phoneNumberEditingController.text.trim());
 
-  if (!checkResult["exists"]) {
+  // Navigate only if password not set
+  if (checkResult["exists"] == false && checkResult["message"] != "User not found.") {
     ToastServices.error(
       "Error",
-      "You haven't set a password yet. Please set your password before logging in."
+      checkResult["message"] ?? "You haven't set a password yet. Please set your password before logging in."
     );
     Future.delayed(const Duration(milliseconds: 100), () {
       LocalStorageKeyStrings.appNavKey.currentContext
           ?.push(AppRoutes.forgotPasswordScreen);
     });
-    return; 
+    return;
   }
-    showLoadingDialog();
-    try {
-      Map<String, dynamic> data = {
-        "email": emailController.text.trim(),
-        "password": passTextEditingController.text.trim(),
-        "device_id": deviceId ?? ""
-      };
+
+  showLoadingDialog();
+  try {
+    Map<String, dynamic> data = {
+      "email": emailController.text.trim(),
+      "password": passTextEditingController.text.trim(),
+      "device_id": deviceId ?? ""
+    };
 
     final resp = await _service.postRequest(
       EndPoint.loginUrl,
-      body: data,unauthorizedFallback: true
+      body: data,
+      unauthorizedFallback: true
     ).catchError((e) {
-        LoggerService.log("Line90: $e");
-        return null; // Ensure we return null on error
-      });
+      LoggerService.log("Line90: $e");
+      return null;
+    });
 
     if (resp != null && resp is Map<String, dynamic> && resp.containsKey("access_token")) {
-        final LoginResponse loginResponse = LoginResponse.fromJson(resp);
-        AuthStorageHelper.saveTokenPreferences(loginResponse);
-        GetStorage().write(LocalStorageKeyStrings.isLogin, true);
+      final LoginResponse loginResponse = LoginResponse.fromJson(resp);
+      AuthStorageHelper.saveTokenPreferences(loginResponse);
+      GetStorage().write(LocalStorageKeyStrings.isLogin, true);
 
-        ToastServices.success("Success", "Login successful.");
+      ToastServices.success("Success", "Login successful.");
 
-        LocalStorageKeyStrings.appNavKey.currentContext?.go(AppRoutes.group);
-        emailController.clear();
-        passTextEditingController.clear();
-        resetEmailPassword();
-      } else {
+      LocalStorageKeyStrings.appNavKey.currentContext?.go(AppRoutes.group);
+      emailController.clear();
+      passTextEditingController.clear();
+      resetEmailPassword();
+    } else {
       ToastServices.error("Error", "Invalid email or password. Please try again.");
-      }
-    } catch (err) {
-      log("Error verifying email/password: $err");
-      ToastServices.error("Error", "Something went wrong. Please try again.");
-    } finally {
-      hideLoadingDialog();
     }
+  } catch (err) {
+    log("Error verifying email/password: $err");
+    ToastServices.error("Error", "Something went wrong. Please try again.");
+  } finally {
+    hideLoadingDialog();
   }
+}
 
   void checkEmailPass() {
     isEmailValid = isValidEmail(emailController.text);
@@ -408,6 +413,18 @@ Future<Map<String, dynamic>> checkPasswordExists(String phone) async {
         "message": "Unable to verify user. Please try again."
       };
     }
+  } on DioException catch (e) {
+    if (e.response != null && e.response?.data is Map<String, dynamic>) {
+      final respData = e.response?.data as Map<String, dynamic>;
+      return {
+        "exists": respData['passwordExists'] ?? false,
+        "message": respData['message'] ?? "No message from server"
+      };
+    }
+    return {
+      "exists": false,
+      "message": "Something went wrong. Please try again."
+    };
   } catch (e) {
     LoggerService.log("Error checking password: $e");
     return {

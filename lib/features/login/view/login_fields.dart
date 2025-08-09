@@ -172,7 +172,7 @@ class LoginFields extends StatelessWidget {
                               loginController.resetEmailPassword();
                             },
                             child: Text(
-                              "Logging in via phone number",
+                              "Login via phone number",
                               style: AppTextStyle.mediumNormalText.copyWith(
                                 color: AppColors.white,
                                 fontSize: 16,
