@@ -123,18 +123,11 @@ class RegulationRequestScreen extends StatelessWidget {
                                 reason: request.reason ?? "No reason provided",
                                 isApproved: isApproved,
                                 onApprove: (isPending && canApprove)
-                                    ? () {
-                                        AddReasonSheet.showCommentSheet(
-                                          addCallBack: (value) async {
-                                            if (value != null &&
-                                                value.isNotEmpty) {
-                                              await controller
-                                                  .updateRegulizationRequest(
-                                                      request.id, "approved",
-                                                      reason: value);
-                                            }
-                                          },
-                                        );
+                                    ? () async {
+                                        await controller
+                                            .updateRegulizationRequest(
+                                                request.id, "approved",
+                                                reason: "");
                                       }
                                     : null,
                                 onReject: (isPending && canReject)

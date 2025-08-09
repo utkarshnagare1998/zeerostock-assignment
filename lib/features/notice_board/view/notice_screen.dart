@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:office_book_app/features/notice_board/widget/search_widget.dart';
 import 'package:office_book_app/utils/extension/sized_box_extension.dart';
+import 'package:office_book_app/utils/widgets/custom_text_fieldform_widget/custom_text_fieldform_widget.dart';
 import '../../../../utils/constants/app_colors.dart';
 import '../../../../utils/constants/app_images.dart';
 import '../../../../utils/constants/local_storage_key_strings.dart';
@@ -27,7 +29,9 @@ class NoticeScreen extends StatelessWidget with BackNavigationHandler {
     final bottomController = Get.find<BottomNavBarController>();
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      controller.getAllNotices();
+      if (controller.noticeList.isEmpty) {
+        controller.getAllNotices();
+      }
     });
 
     return PopScope(
@@ -55,6 +59,13 @@ class NoticeScreen extends StatelessWidget with BackNavigationHandler {
                     padding: const EdgeInsets.only(left: 20, right: 20, top: 5),
                     child: Column(
                       children: [
+                        SearchTextField(
+                          controller: controller.searchController, 
+                          hintText: 'Search notices...',
+                          onChanged: controller.onSearchChanged, 
+                          // onClear: controller.clearSearch, 
+                        ),
+                        12.height, 
                         _buildFilterSection(controller),
                         Expanded(child: _buildNoticeList(controller)),
                       ],
@@ -74,7 +85,8 @@ class NoticeScreen extends StatelessWidget with BackNavigationHandler {
     );
   }
 
-  Widget _buildHeader(GlobalKey<ScaffoldState> scaffoldKey, NoticeController controller, BottomNavBarController bottomController) {
+  Widget _buildHeader(GlobalKey<ScaffoldState> scaffoldKey,
+      NoticeController controller, BottomNavBarController bottomController) {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
       child: Column(
@@ -82,10 +94,10 @@ class NoticeScreen extends StatelessWidget with BackNavigationHandler {
         children: [
           UserHeaderWidget(scaffoldKey: scaffoldKey),
           20.height,
-          Row(
+          const Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const Text(
+              Text(
                 'Notices',
                 style: TextStyle(
                   fontSize: 24,
@@ -100,8 +112,8 @@ class NoticeScreen extends StatelessWidget with BackNavigationHandler {
               //     return PrimaryElevatedButton(
               //       label: "Create Notice",
               //       onPressed: canCreate ? () => _navigateToCreate() : null,
-              //       buttonColor: canCreate 
-              //           ? AppColors.backgroundColor 
+              //       buttonColor: canCreate
+              //           ? AppColors.backgroundColor
               //           : AppColors.textGreyColor.withOpacity(0.5),
               //       fontSize: 16,
               //       borderRadius: 20,
@@ -126,11 +138,12 @@ class NoticeScreen extends StatelessWidget with BackNavigationHandler {
             8.width,
             _buildFilterChip('Active', 'active', controller),
             8.width,
-            _buildFilterChip('Expired', 'expired', controller),
+            // _buildFilterChip('Expired', 'expired', controller),
             const Spacer(),
             IconButton(
               onPressed: () => _showSortOptions(controller),
-              icon: const Icon(Icons.sort, color: AppColors.parentBgColor, size: 20),
+              icon: const Icon(Icons.sort,
+                  color: AppColors.parentBgColor, size: 20),
             ),
           ],
         ),
@@ -138,15 +151,16 @@ class NoticeScreen extends StatelessWidget with BackNavigationHandler {
     );
   }
 
-  Widget _buildFilterChip(String label, String value, NoticeController controller) {
+  Widget _buildFilterChip(
+      String label, String value, NoticeController controller) {
     final isSelected = controller.selectedFilter == value;
     return GestureDetector(
       onTap: () => controller.setFilter(value),
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
         decoration: BoxDecoration(
-          color: isSelected 
-              ? AppColors.parentBgColor 
+          color: isSelected
+              ? AppColors.parentBgColor
               : AppColors.parentBgColor.withOpacity(0.1),
           borderRadius: BorderRadius.circular(16),
           border: Border.all(
@@ -179,7 +193,7 @@ class NoticeScreen extends StatelessWidget with BackNavigationHandler {
           return _buildErrorWidget(controller);
         }
 
-        final notices = controller.filteredNotices;
+        final notices = controller.noticeList;
         if (notices.isEmpty) {
           return const SingleChildScrollView(
             child: DataNotFoundButtonWidget(
@@ -201,7 +215,8 @@ class NoticeScreen extends StatelessWidget with BackNavigationHandler {
                 return const Center(
                   child: Padding(
                     padding: EdgeInsets.all(16),
-                    child: CircularProgressIndicator(color: AppColors.parentBgColor),
+                    child: CircularProgressIndicator(
+                        color: AppColors.parentBgColor),
                   ),
                 );
               }
@@ -216,11 +231,11 @@ class NoticeScreen extends StatelessWidget with BackNavigationHandler {
                   validTill: notice.validTill,
                   status: notice.status,
                   createdAt: notice.createdAt,
-                  attachmentTypes: notice.attachments
-                      .map((a) => a.attachmentType)
-                      .toList(),
+                  attachmentTypes:
+                      notice.attachments.map((a) => a.attachmentType).toList(),
                   onTap: () => _showNoticeDetails(context, notice, controller),
-                  onAttachmentTap: () => _showAttachments(context, notice, controller),
+                  onAttachmentTap: () =>
+                      _showAttachments(context, notice, controller),
                 ),
               );
             },
@@ -235,11 +250,13 @@ class NoticeScreen extends StatelessWidget with BackNavigationHandler {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Icon(Icons.error_outline, size: 48, color: Colors.red.withOpacity(0.6)),
+          Icon(Icons.error_outline,
+              size: 48, color: Colors.red.withOpacity(0.6)),
           16.height,
           Text(
             controller.errorMessage,
-            style: AppTextStyle.mediumNormalText.copyWith(fontSize: 16, color: AppColors.textGreyColor),
+            style: AppTextStyle.mediumNormalText
+                .copyWith(fontSize: 16, color: AppColors.textGreyColor),
             textAlign: TextAlign.center,
           ),
           20.height,
@@ -255,7 +272,8 @@ class NoticeScreen extends StatelessWidget with BackNavigationHandler {
     );
   }
 
-  void _showNoticeDetails(BuildContext context, Notice notice, NoticeController controller) {
+  void _showNoticeDetails(
+      BuildContext context, Notice notice, NoticeController controller) {
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
@@ -294,7 +312,8 @@ class NoticeScreen extends StatelessWidget with BackNavigationHandler {
     );
   }
 
-  Widget _buildNoticeDetailsContent(Notice notice, NoticeController controller) {
+  Widget _buildNoticeDetailsContent(
+      Notice notice, NoticeController controller) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -316,7 +335,8 @@ class NoticeScreen extends StatelessWidget with BackNavigationHandler {
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
               decoration: BoxDecoration(
-                color: controller.getStatusColor(notice.status).withOpacity(0.1),
+                color:
+                    controller.getStatusColor(notice.status).withOpacity(0.1),
                 borderRadius: BorderRadius.circular(12),
               ),
               child: Text(
@@ -333,7 +353,7 @@ class NoticeScreen extends StatelessWidget with BackNavigationHandler {
         20.height,
 
         // Message
-         Text(
+        Text(
           'Message',
           style: AppTextStyle.mediumNormalText.copyWith(
             fontSize: 16,
@@ -355,12 +375,13 @@ class NoticeScreen extends StatelessWidget with BackNavigationHandler {
         // Dates
         _buildDetailRow('Created', controller.formatDateTime(notice.createdAt)),
         8.height,
-        _buildDetailRow('Valid Till', controller.formatDateTime(notice.validTill)),
+        _buildDetailRow(
+            'Valid Till', controller.formatDateTime(notice.validTill)),
 
         // Attachments
         if (notice.attachments.isNotEmpty) ...[
           20.height,
-           Text(
+          Text(
             'Attachments',
             style: AppTextStyle.mediumNormalText.copyWith(
               fontSize: 16,
@@ -375,7 +396,7 @@ class NoticeScreen extends StatelessWidget with BackNavigationHandler {
         // Targets
         if (notice.noticeTargets.isNotEmpty) ...[
           20.height,
-           Text(
+          Text(
             'Targeted To',
             style: AppTextStyle.mediumNormalText.copyWith(
               fontSize: 16,
@@ -384,9 +405,8 @@ class NoticeScreen extends StatelessWidget with BackNavigationHandler {
             ),
           ),
           8.height,
-          ...notice.noticeTargets.map((t) => 
-            _buildDetailRow(t.targetType ?? 'Target', t.targetId)
-          ),
+          ...notice.noticeTargets.map(
+              (t) => _buildDetailRow(t.targetType ?? 'Target', t.targetId)),
         ],
       ],
     );
@@ -412,7 +432,8 @@ class NoticeScreen extends StatelessWidget with BackNavigationHandler {
           Expanded(
             child: Text(
               value,
-              style: AppTextStyle.mediumNormalText.copyWith(fontSize: 14, color: AppColors.white),
+              style: AppTextStyle.mediumNormalText
+                  .copyWith(fontSize: 14, color: AppColors.white),
             ),
           ),
         ],
@@ -420,7 +441,8 @@ class NoticeScreen extends StatelessWidget with BackNavigationHandler {
     );
   }
 
-  Widget _buildAttachmentTile(Attachment attachment, NoticeController controller) {
+  Widget _buildAttachmentTile(
+      Attachment attachment, NoticeController controller) {
     return Container(
       margin: const EdgeInsets.only(bottom: 8),
       padding: const EdgeInsets.all(12),
@@ -466,14 +488,16 @@ class NoticeScreen extends StatelessWidget with BackNavigationHandler {
           ),
           IconButton(
             onPressed: () => _handleAttachmentAction(attachment),
-            icon: const Icon(Icons.download, color: AppColors.parentBgColor, size: 20),
+            icon: const Icon(Icons.download,
+                color: AppColors.parentBgColor, size: 20),
           ),
         ],
       ),
     );
   }
 
-  void _showAttachments(BuildContext context, Notice notice, NoticeController controller) {
+  void _showAttachments(
+      BuildContext context, Notice notice, NoticeController controller) {
     if (notice.attachments.isEmpty) return;
 
     showModalBottomSheet(
@@ -484,7 +508,7 @@ class NoticeScreen extends StatelessWidget with BackNavigationHandler {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-             Text(
+            Text(
               'Attachments',
               style: AppTextStyle.mediumNormalText.copyWith(
                 fontSize: 18,
@@ -493,17 +517,19 @@ class NoticeScreen extends StatelessWidget with BackNavigationHandler {
               ),
             ),
             16.height,
-            ...notice.attachments.map((attachment) => 
-              ListTile(
+            ...notice.attachments.map(
+              (attachment) => ListTile(
                 leading: Icon(
                   controller.getAttachmentIcon(attachment.attachmentType),
                   color: AppColors.parentBgColor,
                 ),
                 title: Text(
                   attachment.attachmentType,
-                  style: AppTextStyle.mediumNormalText.copyWith(fontSize: 14, fontWeight: FontWeight.w500),
+                  style: AppTextStyle.mediumNormalText
+                      .copyWith(fontSize: 14, fontWeight: FontWeight.w500),
                 ),
-                trailing: const Icon(Icons.download, color: AppColors.parentBgColor),
+                trailing:
+                    const Icon(Icons.download, color: AppColors.parentBgColor),
                 onTap: () {
                   Navigator.pop(context);
                   _handleAttachmentAction(attachment);
