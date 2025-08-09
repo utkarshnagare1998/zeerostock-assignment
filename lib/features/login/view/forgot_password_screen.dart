@@ -331,7 +331,6 @@ class ForgotPasswordScreen extends StatelessWidget {
                                       style: AppTextStyle.mediumNormalText.copyWith(
                                         color: AppColors.parentBgColor,
                                         fontSize: 16,
-                                        decoration: TextDecoration.underline,
                                       ),
                                     );
                                   },

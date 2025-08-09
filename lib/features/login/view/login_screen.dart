@@ -277,7 +277,7 @@ class LoginScreen extends StatelessWidget {
                                   loginController.resetPhoneOtp();
                                 },
                                 child: Text(
-                                  "Logging in via email and password",
+                                  "Login via email and password",
                                   style: AppTextStyle.mediumNormalText.copyWith(
                                     color: AppColors.white,
                                     fontSize: 16,
