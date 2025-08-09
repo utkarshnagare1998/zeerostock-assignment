@@ -189,26 +189,42 @@ class LoginController extends GetxController {
   }
 
   // Send OTP API Call - Modified to start timer
-  Future<void> sendOtp() async {
-    showLoadingDialog();
-    try {
-      Map<String, dynamic> data = {"phone": phoneNumberEditingController.text};
-      await _loginRepo.sendOtp(data: data);
-      passwordTextEditingController.clear();
-      isPhoneValid = true;
-      update([phoneValidationKey]);
-      isOtpValid = false;
-      showLoginButton = false;
-      update([otpValidationKey, buttonVisibilityKey]);
-      startOtpTimer();
-      ToastServices.success("Success", "OTP sent successfully.");
-    } catch (e) {
-      String errorMessage = e.toString().replaceFirst('Exception: ', '');
-      ToastServices.error("Error", errorMessage);
-    } finally {
-      hideLoadingDialog();
-    }
+Future<void> sendOtp() async {
+  final checkResult = await checkPasswordExists(phoneNumberEditingController.text.trim());
+
+  if (!checkResult["exists"]) {
+    ToastServices.error(
+      "Error",
+      "You haven't set a password yet. Please set your password before logging in."
+    );
+    Future.delayed(const Duration(milliseconds: 100), () {
+      LocalStorageKeyStrings.appNavKey.currentContext
+          ?.push(AppRoutes.forgotPasswordScreen);
+    });
+    return; 
   }
+
+  showLoadingDialog();
+  try {
+    Map<String, dynamic> data = {"phone": phoneNumberEditingController.text};
+    await _loginRepo.sendOtp(data: data);
+
+    passwordTextEditingController.clear();
+    isPhoneValid = true;
+    update([phoneValidationKey]);
+    isOtpValid = false;
+    showLoginButton = false;
+    update([otpValidationKey, buttonVisibilityKey]);
+    startOtpTimer();
+
+    ToastServices.success("Success", "OTP sent successfully.");
+  } catch (e) {
+    String errorMessage = e.toString().replaceFirst('Exception: ', '');
+    ToastServices.error("Error", errorMessage);
+  } finally {
+    hideLoadingDialog();
+  }
+}
 
   Future<void> verifyOtp() async {
     String? deviceId = await DeviceHelper().getDeviceId();
@@ -290,7 +306,19 @@ class LoginController extends GetxController {
 
   void verifyEmailPassword() async {
     String? deviceId = await DeviceHelper().getDeviceId();
+  final checkResult = await checkPasswordExists(phoneNumberEditingController.text.trim());
 
+  if (!checkResult["exists"]) {
+    ToastServices.error(
+      "Error",
+      "You haven't set a password yet. Please set your password before logging in."
+    );
+    Future.delayed(const Duration(milliseconds: 100), () {
+      LocalStorageKeyStrings.appNavKey.currentContext
+          ?.push(AppRoutes.forgotPasswordScreen);
+    });
+    return; 
+  }
     showLoadingDialog();
     try {
       Map<String, dynamic> data = {
@@ -356,4 +384,36 @@ class LoginController extends GetxController {
     isPasswordObscure = !isPasswordObscure;
     update([passValidationKey]);
   }
+
+Future<Map<String, dynamic>> checkPasswordExists(String phone) async {
+  try {
+    Map<String, dynamic> data = {
+      "username": phone
+    };
+
+    final resp = await _service.postRequest(
+      EndPoint.passwordCheckpasswordUrl,
+      body: data,
+      unauthorizedFallback: true,
+    );
+
+    if (resp != null) {
+      return {
+        "exists": resp['passwordExists'] ?? false,
+        "message": resp['message'] ?? "No message from server"
+      };
+    } else {
+      return {
+        "exists": false,
+        "message": "Unable to verify user. Please try again."
+      };
+    }
+  } catch (e) {
+    LoggerService.log("Error checking password: $e");
+    return {
+      "exists": false,
+      "message": "Something went wrong. Please try again."
+    };
+  }
+}
 }
