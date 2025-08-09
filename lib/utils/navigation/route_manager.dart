@@ -9,6 +9,8 @@ import 'package:office_book_app/features/document/controller/document_controller
 import 'package:office_book_app/features/document/view/document_screen.dart';
 import 'package:office_book_app/features/hostel/hoste_fees/controller/hostel_fee_controller.dart';
 import 'package:office_book_app/features/hostel/hoste_fees/view/hoste_fees_screen.dart';
+import 'package:office_book_app/features/login/controller/forgot_controller.dart';
+import 'package:office_book_app/features/login/view/forgot_password_screen.dart';
 import 'package:office_book_app/features/notice_board/view/notice_screen.dart';
 
 import '../../features/bottom_nav_bar/bottom_nav_bar.dart';
@@ -443,6 +445,12 @@ class AppRouter {
           pageBuilder: (context, state) {
             Get.lazyPut<AssignmentController>(() => AssignmentController());
             return hcCustomTransitionPage(const AssignmentScreen());
+          }),
+           GoRoute(
+          path: AppRoutes.forgotPasswordScreen,
+          pageBuilder: (context, state) {
+            Get.lazyPut<ForgotPasswordController>(() => ForgotPasswordController());
+            return hcCustomTransitionPage(const ForgotPasswordScreen());
           }),
     ],
   );
