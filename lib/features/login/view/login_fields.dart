@@ -64,9 +64,6 @@ class LoginFields extends StatelessWidget {
                             ),
                           ),
                           20.height,
-
-                          // Email field
-
                           GetBuilder<LoginController>(
                             id: loginController.emailValidationKey,
                             builder: (controller) {
@@ -165,7 +162,10 @@ class LoginFields extends StatelessWidget {
                             },
                           ),
                           50.height,
-                          InkWell(
+                          
+                          Row(mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              InkWell(
                             onTap: () {
                               LocalStorageKeyStrings.appNavKey.currentContext
                                   ?.push(AppRoutes.login);
@@ -178,6 +178,22 @@ class LoginFields extends StatelessWidget {
                                 fontSize: 16,
                               ),
                             ),
+                            ),
+                              InkWell(
+                                onTap: () {
+                                  LocalStorageKeyStrings.appNavKey.currentContext
+                                      ?.push(AppRoutes.forgotPasswordScreen);
+                                  loginController.resetPhoneOtp();
+                                },
+                                child: Text(
+                                  "Forgot password ?  ",
+                                  style: AppTextStyle.mediumNormalText.copyWith(
+                                    color: AppColors.parentBgColor,
+                                    fontSize: 16,
+                                  ),
+                                ),
+                              ),
+                            ],
                           ),
                         ],
                       ),

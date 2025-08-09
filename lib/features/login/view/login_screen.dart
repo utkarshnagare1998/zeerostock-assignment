@@ -118,7 +118,6 @@ class LoginScreen extends StatelessWidget {
                                   if (formKey.currentState!.validate()) {
                                     FocusScope.of(context)
                                         .requestFocus(FocusNode());
-
                                     controller.validatePhoneNumber();
                                   }
                                 },
@@ -127,7 +126,6 @@ class LoginScreen extends StatelessWidget {
                           ),
 
                           40.height,
-
                           // OTP Field, Timer and Resend Button - Modified section
                           GetBuilder<LoginController>(
                             id: loginController.phoneValidationKey,
@@ -270,19 +268,37 @@ class LoginScreen extends StatelessWidget {
                             },
                           ),
                           50.height,
-                          InkWell(
-                            onTap: () {
-                              LocalStorageKeyStrings.appNavKey.currentContext
-                                  ?.push(AppRoutes.loginFields);
-                              loginController.resetPhoneOtp();
-                            },
-                            child: Text(
-                              "Logging in via email and password",
-                              style: AppTextStyle.mediumNormalText.copyWith(
-                                color: AppColors.white,
-                                fontSize: 16,
+                          Row(mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              InkWell(
+                                onTap: () {
+                                  LocalStorageKeyStrings.appNavKey.currentContext
+                                      ?.push(AppRoutes.loginFields);
+                                  loginController.resetPhoneOtp();
+                                },
+                                child: Text(
+                                  "Logging in via email and password",
+                                  style: AppTextStyle.mediumNormalText.copyWith(
+                                    color: AppColors.white,
+                                    fontSize: 16,
+                                  ),
+                                ),
                               ),
-                            ),
+                                InkWell(
+                                  onTap: () {
+                                    LocalStorageKeyStrings.appNavKey.currentContext
+                                        ?.push(AppRoutes.forgotPasswordScreen);
+                                    loginController.resetPhoneOtp();
+                                  },
+                                  child: Text(
+                                    "Forgot password ?  ",
+                                    style: AppTextStyle.mediumNormalText.copyWith(
+                                      color: AppColors.parentBgColor,
+                                      fontSize: 16,
+                                    ),
+                                  ),
+                                ),
+                              ],
                           ),
                         ],
                       ),
