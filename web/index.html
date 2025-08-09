@@ -13,6 +13,31 @@
     the `--base-href` argument provided to `flutter build`.
   -->
   <base href="$FLUTTER_BASE_HREF">
+  <script src="https://www.gstatic.com/firebasejs/9.6.10/firebase-app.js"></script>
+  <!-- Firebase Messaging -->
+  <script src="https://www.gstatic.com/firebasejs/9.6.10/firebase-messaging.js"></script>
+
+
+    <script>
+    const firebaseConfig = {
+      apiKey: "AIzaSyB2PiXqKygv9deQ0dbYDp-z5O_gxqbt0uo",
+      authDomain: "school-book-app-cbe4c.firebaseapp.com",
+      projectId: "school-book-app-cbe4c",
+      storageBucket: "school-book-app-cbe4c.firebasestorage.app",
+      messagingSenderId: "618468275065",
+      appId: "1:618468275065:web:b093265902d6e57b28f5a8",
+    };
+    firebase.initializeApp(firebaseConfig);
+  </script>
+
+    <script>
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('/firebase-messaging-sw.js')
+        .then((reg) => console.log("Service Worker registered:", reg))
+        .catch((err) => console.error("Service Worker registration failed:", err));
+    }
+  </script>
+
 
   <meta charset="UTF-8">
   <meta content="IE=Edge" http-equiv="X-UA-Compatible">

@@ -3,6 +3,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:office_book_app/utils/extension/sized_box_extension.dart';
+import 'package:office_book_app/utils/pagination/pagination_widget.dart';
 
 import '../../../utils/constants/app_colors.dart';
 import '../../../utils/constants/app_images.dart';
@@ -79,15 +80,8 @@ class CertificateScreen extends StatelessWidget with BackNavigationHandler {
                             child: GetBuilder<CertificatesController>(
                               id: controller.certificatesListKey,
                               builder: (_) {
-                                if (controller.isLoading) {
-                                  return const Center(
-                                    child: CircularProgressIndicator(
-                                      color: AppColors.parentBgColor,
-                                    ),
-                                  );
-                                }
-                                final certificates =
-                                    controller.certificateResponse?.certificates;
+                                final certificates = controller.allCertificateRequests;
+
                                 if (certificates == null ||
                                     certificates.isEmpty) {
                                   return ListView(
@@ -104,10 +98,21 @@ class CertificateScreen extends StatelessWidget with BackNavigationHandler {
                                     ],
                                   );
                                 }
-                                return ListView.builder(
-                                  physics: const AlwaysScrollableScrollPhysics(),
-                                  padding: EdgeInsets.zero,
-                                  itemCount: certificates.length,
+
+                                return PaginationWidget(
+                                  totalRecords: controller.totalRequests,
+                                  fetchData: (page, pageSize) =>
+                                      controller.getAllCertificates(
+                                          page: page, pageSize: pageSize),
+                                  itemCount:
+                                      controller.allCertificateRequests.length,
+                                  noResultFound:
+                                      const DataNotFoundButtonWidget(),
+                                  shimmer: const Center(
+                                    child: CircularProgressIndicator(
+                                      color: AppColors.parentBgColor,
+                                    ),
+                                  ),
                                   itemBuilder: (context, index) {
                                     final certificate = certificates[index];
                                     final status =
@@ -162,7 +167,7 @@ class CertificateScreen extends StatelessWidget with BackNavigationHandler {
                                                   child: Text(
                                                     DateTimeConversion
                                                         .formatDateTime(certificate
-                                                            .requestedOn),
+                                                                .requestedOn),
                                                     style: AppTextStyle
                                                         .smallNormalText
                                                         .copyWith(
@@ -204,7 +209,7 @@ class CertificateScreen extends StatelessWidget with BackNavigationHandler {
                                                 ),
                                               ],
                                             ),
-                                            
+
                                             // Show payment status if available
                                             if (certificate.certificatePayment != null &&
                                                 certificate.certificatePayment?.paymentStatus != null)
@@ -237,7 +242,7 @@ class CertificateScreen extends StatelessWidget with BackNavigationHandler {
                                                   ],
                                                 ),
                                               ),
-                                            
+
                                             // Show approved by info if available
                                             if (certificate.actionTakenBy != null &&
                                                 certificate.actionTakenBy !=
@@ -280,7 +285,7 @@ class CertificateScreen extends StatelessWidget with BackNavigationHandler {
                                               ),
 
                                             12.height,
-                                            
+
                                             // Download buttons row
                                             Row(
                                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -320,7 +325,7 @@ class CertificateScreen extends StatelessWidget with BackNavigationHandler {
                                                       ),
                                                     ),
                                                   ),
-                                                
+
                                                 // Payment receipt download button
                                                 if (certificate.certificatePayment != null &&
                                                     certificate.certificatePayment?.paymentStatus?.toLowerCase() == 'paid')
@@ -329,7 +334,7 @@ class CertificateScreen extends StatelessWidget with BackNavigationHandler {
                                                       controller.downloadPaymentReceipt(certificate.id ?? '',
                                                           certificate.certificatePayment?.id ?? '')
                                                     },
-                                                   icon: const Icon(
+                                                    icon: const Icon(
                                                         Icons.download,
                                                         color: AppColors.parentBgColor,
                                                         size: 18),
@@ -432,7 +437,7 @@ class CertificateScreen extends StatelessWidget with BackNavigationHandler {
         return AppColors.white;
     }
   }
-  
+
   // Helper method to get payment status color
   Color getPaymentStatusColor(String paymentStatus) {
     switch (paymentStatus.toLowerCase()) {

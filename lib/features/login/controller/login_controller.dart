@@ -23,7 +23,7 @@ import '../repo/login_repo.dart';
 class LoginController extends GetxController {
   final LoginRepo _loginRepo = LoginRepo();
 
-    final NetworkService _service = getIt<NetworkService>();
+  final NetworkService _service = getIt<NetworkService>();
 
   // Widget rebuild keys
   final String phoneValidationKey = "phoneValidation";
@@ -221,21 +221,21 @@ class LoginController extends GetxController {
       };
       // await _loginRepo.verifyOtp(data: data);
         final resp = await _service.postRequest(EndPoint.verifyOtpUrl, body: data, unauthorizedFallback: true,)
-        .catchError((e) {
-      LoggerService.log("Line90: $e");
-    });
+          .catchError((e) {
+        LoggerService.log("Line90: $e");
+      });
 
-     if (resp != null) {
-      ToastServices.success("Success", "Login successful.");
-      final LoginResponse loginResponse = LoginResponse.fromJson(resp);
-      AuthStorageHelper.saveTokenPreferences(loginResponse);
-      LocalStorageKeyStrings.appNavKey.currentContext?.go(AppRoutes.group);
-      phoneNumberEditingController.clear();
-      passwordTextEditingController.clear();
-      deviceId = null;
+      if (resp != null) {
+        ToastServices.success("Success", "Login successful.");
+        final LoginResponse loginResponse = LoginResponse.fromJson(resp);
+        AuthStorageHelper.saveTokenPreferences(loginResponse);
+        LocalStorageKeyStrings.appNavKey.currentContext?.go(AppRoutes.group);
+        phoneNumberEditingController.clear();
+        passwordTextEditingController.clear();
+        deviceId = null;
       } else {
         ToastServices.error(
-            "Error", "Invalid email or password. Please try again.");
+            "Error", "Invalid Phone or OTP. Please try again.");
       }
     } catch (e) {
       LoggerService.log("Error verifying OTP: $e");
@@ -288,46 +288,46 @@ class LoginController extends GetxController {
     }
   }
 
-void verifyEmailPassword() async {
-  String? deviceId = await DeviceHelper().getDeviceId();
+  void verifyEmailPassword() async {
+    String? deviceId = await DeviceHelper().getDeviceId();
 
-  showLoadingDialog();
-  try {
-    Map<String, dynamic> data = {
-      "email": emailController.text.trim(),
-      "password": passTextEditingController.text.trim(),
-      "device_id": deviceId ?? ""
-    };
+    showLoadingDialog();
+    try {
+      Map<String, dynamic> data = {
+        "email": emailController.text.trim(),
+        "password": passTextEditingController.text.trim(),
+        "device_id": deviceId ?? ""
+      };
 
     final resp = await _service.postRequest(
       EndPoint.loginUrl,
       body: data,unauthorizedFallback: true
     ).catchError((e) {
-      LoggerService.log("Line90: $e");
-      return null; // Ensure we return null on error
-    });
+        LoggerService.log("Line90: $e");
+        return null; // Ensure we return null on error
+      });
 
     if (resp != null && resp is Map<String, dynamic> && resp.containsKey("access_token")) {
-      final LoginResponse loginResponse = LoginResponse.fromJson(resp);
-      AuthStorageHelper.saveTokenPreferences(loginResponse);
-      GetStorage().write(LocalStorageKeyStrings.isLogin, true);
+        final LoginResponse loginResponse = LoginResponse.fromJson(resp);
+        AuthStorageHelper.saveTokenPreferences(loginResponse);
+        GetStorage().write(LocalStorageKeyStrings.isLogin, true);
 
-      ToastServices.success("Success", "Login successful.");
+        ToastServices.success("Success", "Login successful.");
 
-      LocalStorageKeyStrings.appNavKey.currentContext?.go(AppRoutes.group);
-      emailController.clear();
-      passTextEditingController.clear();
-      resetEmailPassword();
-    } else {
+        LocalStorageKeyStrings.appNavKey.currentContext?.go(AppRoutes.group);
+        emailController.clear();
+        passTextEditingController.clear();
+        resetEmailPassword();
+      } else {
       ToastServices.error("Error", "Invalid email or password. Please try again.");
+      }
+    } catch (err) {
+      log("Error verifying email/password: $err");
+      ToastServices.error("Error", "Something went wrong. Please try again.");
+    } finally {
+      hideLoadingDialog();
     }
-  } catch (err) {
-    log("Error verifying email/password: $err");
-    ToastServices.error("Error", "Something went wrong. Please try again.");
-  } finally {
-    hideLoadingDialog();
   }
-}
 
   void checkEmailPass() {
     isEmailValid = isValidEmail(emailController.text);
@@ -349,5 +349,11 @@ void verifyEmailPassword() async {
     showLoginButton = isEmailValid && isPassValid;
 
     update([emailPassVisibilityKey]);
+  }
+
+  var isPasswordObscure = true;
+  void togglePassVisibility() {
+    isPasswordObscure = !isPasswordObscure;
+    update([passValidationKey]);
   }
 }

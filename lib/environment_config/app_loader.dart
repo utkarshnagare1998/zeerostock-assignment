@@ -17,6 +17,8 @@ import '../utils/mic/network_connectivity_service.dart';
 import '../utils/navigation/route_manager.dart';
 import '../utils/notification_service/get_server_key.dart';
 import '../utils/notification_service/notification_service.dart';
+// Add this import for the web toast service
+import '../utils/notification_service/toaster_web_notification_toaster.dart';
 import 'environment_config.dart';
 
 @pragma('vm:entry-point')
@@ -120,12 +122,23 @@ class _MyAppState extends State<MyApp> {
     return MaterialApp.router(
       debugShowCheckedModeBanner: false,
       scrollBehavior: NoThumbScrollBehavior().copyWith(scrollbars: false),
-      builder: (context, child) => MediaQuery(
-        data: MediaQuery.of(context).copyWith(
-          textScaler: const TextScaler.linear(1.0),
-        ),
-        child: child!,
-      ),
+      
+      builder: (context, child) {
+        return MediaQuery(
+          data: MediaQuery.of(context).copyWith(
+            textScaler: const TextScaler.linear(1.0),
+          ),
+          child: Overlay(
+            key: WebToastNotificationService.overlayKey,
+            initialEntries: [
+              OverlayEntry(
+                builder: (context) => child ?? const SizedBox.shrink(),
+              ),
+            ],
+          ),
+        );
+      },
+      
       theme: ThemeData(
         colorScheme: ColorScheme.fromSeed(seedColor: AppColors.transparent),
         useMaterial3: true,
@@ -141,7 +154,6 @@ class _MyAppState extends State<MyApp> {
             ),
           ),
         ),
-        // Add this to remove padding at the bottom
         scaffoldBackgroundColor: Colors.transparent,
       ),
       routerDelegate: AppRouter.router.routerDelegate,

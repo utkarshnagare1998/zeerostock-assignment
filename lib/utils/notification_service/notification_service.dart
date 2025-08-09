@@ -11,6 +11,9 @@ import '../constants/local_storage_key_strings.dart';
 import '../logger_service.dart';
 import '../navigation/app_routes.dart';
 
+import 'toaster_web_notification_toaster.dart'; 
+
+
 class NotificationService {
   // Singleton instance
   static final NotificationService _instance = NotificationService._internal();
@@ -81,30 +84,35 @@ class NotificationService {
   }
 
   //Fetch FCM Token
-  Future<String?> getDeviceToken() async {
-    // Request permission
-    NotificationSettings settings = await messaging.requestPermission(
-      alert: true,
-      badge: true,
-      sound: true,
-    );
+Future<String?> getDeviceToken() async {
+  NotificationSettings settings = await messaging.requestPermission(
+    alert: true,
+    badge: true,
+    sound: true,
+  );
 
-    // Ensure permissions are granted
-    if (settings.authorizationStatus != AuthorizationStatus.authorized) {
-      LoggerService.log("User denied notifications permission.");
-      return null;
-    }
-
-    // Retrieve FCM token
-    String? token = await messaging.getToken();
-    if (token == null) {
-      LoggerService.log("FCM Token is null.");
-      return null;
-    }
-
-    LoggerService.log("FCM Token => $token");
-    return token;
+  if (settings.authorizationStatus != AuthorizationStatus.authorized) {
+    LoggerService.log("User denied notifications permission.");
+    return null;
   }
+
+  String? token;
+  if (kIsWeb) {
+    token = await messaging.getToken(
+      vapidKey: "BH73M1PiGUn3PhZeNScELKI80zAM4_j6KIjax1phAoa3cjC6a3f86Ev4qQ4GmiRbdqtPehFN5yb8IvT7kBTTrg8", // required for web
+    );
+  } else {
+    token = await messaging.getToken();
+  }
+
+  if (token == null) {
+    LoggerService.log("FCM Token is null.");
+    return null;
+  }
+
+  LoggerService.log("FCM Token => $token");
+  return token;
+}
 
   //function to initialise flutter local notification plugin to show notifications for android when app is active
   void initLocalNotifications(
@@ -126,31 +134,39 @@ class NotificationService {
     });
   }
 
-  void firebaseInit(BuildContext context) {
-    FirebaseMessaging.onMessage.listen((message) {
+void firebaseInit(BuildContext context) {
+  FirebaseMessaging.onMessage.listen((message) {
+    print("📩 Foreground message received: ${message.notification?.title}");
+
+    if (kIsWeb) {
+              print("📩 Foreground message received: ${message.data}");
+              String? title = message.notification?.title ?? message.data['title'];
+              String? body = message.notification?.body ?? message.data['body'];
+            final context = LocalStorageKeyStrings.appNavKey.currentContext;
+          WebToastNotificationService.showNotificationToast(
+          title: title!,
+          body: body!,
+          iconUrl: '/icons/Icon-192.png', 
+          duration: const Duration(seconds: 6),
+          onTap: () {
+            handleMessage(context!, message);
+          },
+          onClose: () {
+            LoggerService.log("Web notification closed");
+          },);
+    }else {
       RemoteNotification? notification = message.notification;
-      AndroidNotification? android = message.notification!.android;
-   
-      if (kDebugMode) {
-        LoggerService.log("notifications title:${notification!.title}");
-        LoggerService.log("notifications body:${notification.body}");
-        LoggerService.log('count:${android?.count}');
-        LoggerService.log('data:${message.data.toString()}');
-      }
-      // Play custom sound
-      if (message.notification?.title == "Visitor") {
-        // playCustomSoundForVisitor();
-      }
+
       if (Platform.isIOS) {
         forgroundMessage();
       }
-
       if (Platform.isAndroid) {
         initLocalNotifications(context, message);
         showNotification(message);
       }
-    });
-  }
+    }
+  });
+}
 
   //handle tap on notification when app is in background or terminated
   Future<void> setupInteractMessage(BuildContext context) async {
@@ -328,3 +344,5 @@ class NotificationService {
   });
 }
 }
+
+

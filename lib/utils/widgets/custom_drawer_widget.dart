@@ -554,13 +554,13 @@ class CustomDrawer extends StatelessWidget {
                         //   ),
 
                         // Profile - Always show
-                        _buildDrawerItem(
-                          title: "Profile",
-                          icon: Icons.person_outline,
-                          onTap: () {
-                            _navigateAndPop(context, AppRoutes.profileScreen);
-                          },
-                        ),
+                        // _buildDrawerItem(
+                        //   title: "Profile",
+                        //   icon: Icons.person_outline,
+                        //   onTap: () {
+                        //     _navigateAndPop(context, AppRoutes.profileScreen);
+                        //   },
+                        // ),
 
                         // Leave Application
                         // if (_hasModule(logic, 'My HRMS'))
@@ -573,7 +573,15 @@ class CustomDrawer extends StatelessWidget {
                         //       _navigateAndPop(context, AppRoutes.leaveRequest);
                         //     },
                         //   ),
-
+                      if (_hasModule(logic, 'My HRMS'))
+                        EnhancedDrawerItem(
+                            permissionCode: "AT",
+                            title: "Profile",
+                            icon: Icons.calendar_month_outlined,
+                            onTap: () {
+                              _navigateAndPop(context, AppRoutes.profileScreen);
+                            },
+                          ),
                            if (_hasModule(logic, 'My HRMS'))
                           EnhancedDrawerItem(
                             permissionCode: 'LRT',
@@ -584,8 +592,6 @@ class CustomDrawer extends StatelessWidget {
                               _navigateAndPop(context, AppRoutes.leaveRequest);
                             },
                           ),
-
-                        // Regularization
                         if (_hasModule(logic, 'My HRMS'))
                           EnhancedDrawerItem(
                             permissionCode: 'RR',
@@ -596,7 +602,6 @@ class CustomDrawer extends StatelessWidget {
                                   AppRoutes.regularizationRequestScreen);
                             },
                           ),
-
                         // Gatepass Request
                         if (_hasModule(logic, 'Hostel'))
                           EnhancedDrawerItem(
@@ -840,32 +845,32 @@ class CustomDrawer extends StatelessWidget {
         child: Column(
           children: [
             // Header with close button
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Text(
-                  "Menu",
-                  style: AppTextStyle.largeHeader.copyWith(
-                    fontSize: 24,
-                    fontWeight: FontWeight.bold,
-                    color: Colors.white,
-                  ),
-                ),
-                Container(
-                  decoration: BoxDecoration(
-                    color: Colors.white.withOpacity(0.1),
-                    borderRadius: BorderRadius.circular(20),
-                  ),
-                  child: IconButton(
-                    icon:
-                        const Icon(Icons.close, color: Colors.white, size: 20),
-                    onPressed: () {
-                      context.pop();
-                    },
-                  ),
-                ),
-              ],
-            ),
+            // Row(
+            //   mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            //   children: [
+            //     Text(
+            //       "Menu",
+            //       style: AppTextStyle.largeHeader.copyWith(
+            //         fontSize: 24,
+            //         fontWeight: FontWeight.bold,
+            //         color: Colors.white,
+            //       ),
+            //     ),
+            //     Container(
+            //       decoration: BoxDecoration(
+            //         color: Colors.white.withOpacity(0.1),
+            //         borderRadius: BorderRadius.circular(20),
+            //       ),
+            //       child: IconButton(
+            //         icon:
+            //             const Icon(Icons.close, color: Colors.white, size: 20),
+            //         onPressed: () {
+            //           context.pop();
+            //         },
+            //       ),
+            //     ),
+            //   ],
+            // ),
 
             20.height,
 
@@ -1441,7 +1446,7 @@ class EnhancedDrawerItem extends StatelessWidget {
           onTap: onTap,
           borderRadius: BorderRadius.circular(12),
           child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+            padding: const EdgeInsets.symmetric(horizontal: 0, vertical: 6),
             child: Row(
               children: [
                 Container(

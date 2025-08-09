@@ -4,8 +4,10 @@ import 'dart:async';
 
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 import 'package:get/state_manager.dart';
 import 'package:get_storage/get_storage.dart';
+import 'package:office_book_app/features/login/controller/login_controller.dart';
 
 import '../../../utils/constants/local_storage_key_strings.dart';
 import '../../../utils/logger_service.dart';
@@ -15,6 +17,8 @@ import '../model/group_reponse_model.dart';
 import '../repo/group_repo.dart';
 
 class GroupController extends GetxController {
+  final LoginController loginController = Get.find<LoginController>();
+
   /// Widget Id
   static const String groupDataWidgetKey = 'groupDataWidgetKey';
   static const String checkApplyScreen = 'checkApplyScreen';
@@ -79,13 +83,14 @@ class GroupController extends GetxController {
     } catch (e) {
       isLoading = false;
       update([checkDeviceScreenkey]);
+      loginController.resetPhoneOtp();
 
       String errorMessage = "Something went wrong. Please try again later!";
-         if (e is DioError && e.response?.data['message'] != null) {
+      if (e is DioError && e.response?.data['message'] != null) {
            errorMessage = (e.response?.data['message'] ?? "Unknown error"
                 )
             .toString();
-         }
+      }
 
       ToastServices.error("Error", errorMessage);
       return false;
