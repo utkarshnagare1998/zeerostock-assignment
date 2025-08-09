@@ -10,9 +10,10 @@ abstract class INoticeRep {
     required String clientId,
     int page,
     int limit,
+    String? status,
+    String? searchQuery,
   });
 }
-
 
 class NoticeRepo implements INoticeRep {
   static final _instance = NoticeRepo._internal();
@@ -26,6 +27,8 @@ class NoticeRepo implements INoticeRep {
     required String clientId,
     int page = 1,
     int limit = 10,
+    String? status,
+    String? searchQuery,
   }) async {
     try {
       final Map<String, dynamic> queryParams = {
@@ -33,14 +36,65 @@ class NoticeRepo implements INoticeRep {
         'limit': limit.toString(),
       };
 
+      if (status != null && status.isNotEmpty) {
+        queryParams['status'] = status;
+        LoggerService.log("📋 Adding status filter: $status");
+      }
+
+      if (searchQuery != null && searchQuery.isNotEmpty) {
+        queryParams['k'] = searchQuery;
+        LoggerService.log("🔍 Adding search query: '$searchQuery' (param: k)-----------------------------");
+      }
+
+      final baseUrl = "${EndPoint.getAllNoticesUrl}$clientId/notices";
+      LoggerService.log("🌐 API Call Details:");
+      LoggerService.log("   URL: $baseUrl");
+      LoggerService.log("   Params: $queryParams");
+      
+      final queryString = queryParams.entries
+          .map((e) => '${e.key}=${Uri.encodeComponent(e.value)}')
+          .join('&');
+      LoggerService.log("   Full URL: $baseUrl?$queryString");
+
       final response = await _service.getRequest(
-        "${EndPoint.getAllNoticesUrl}$clientId/notices",
+        baseUrl,
         queryParameters: queryParams,
       );
 
-      return NoticeResponse.fromJson(response);
+      if (response != null) {
+        LoggerService.log("✅ API Response received");
+        
+        try {
+          final noticeResponse = NoticeResponse.fromJson(response);
+          LoggerService.log("📊 Response parsed successfully");
+          LoggerService.log("   Success: ${noticeResponse.success}");
+          LoggerService.log("   Message: ${noticeResponse.message}");
+          LoggerService.log("   Total notices: ${noticeResponse.data.notices.length}");
+          LoggerService.log("   Total items: ${noticeResponse.data.pagination.totalItems}");
+          
+          if (noticeResponse.data.notices.isNotEmpty) {
+            LoggerService.log("📝 First few notices:");
+            for (int i = 0; i < (noticeResponse.data.notices.length > 3 ? 3 : noticeResponse.data.notices.length); i++) {
+              final notice = noticeResponse.data.notices[i];
+              LoggerService.log("   ${i + 1}. ${notice.title} (${notice.status})");
+            }
+          }
+          
+          return noticeResponse;
+        } catch (parseError) {
+          LoggerService.error("❌ Error parsing response: $parseError");
+          LoggerService.log("🔍 Raw response type: ${response.runtimeType}");
+          LoggerService.log("🔍 Raw response keys: ${response is Map ? response.keys : 'Not a map'}");
+          return null;
+        }
+      } else {
+        LoggerService.log("❌ API returned null response");
+        return null;
+      }
     } catch (e) {
-      LoggerService.error("Error fetching gatepasses: $e");
+      LoggerService.error("💥 Network error in getAllGatepasses: $e");
+      LoggerService.error("Stack trace: ${StackTrace.current}");
       return null;
-     } }
+    }
   }
+}

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:get/get.dart';
 import 'package:flutter/material.dart';
 import 'package:get_storage/get_storage.dart';
@@ -16,10 +18,11 @@ class NoticeController extends GetxController {
 
   // State
   List<Notice> noticeList = [];
+  List<Notice> allNotices = []; 
   bool isLoading = false;
   bool hasError = false;
   String errorMessage = '';
-  
+
   // Pagination
   int currentPage = 1;
   int totalPages = 1;
@@ -27,15 +30,26 @@ class NoticeController extends GetxController {
   final int pageSize = 10;
   bool isLoadingMore = false;
 
-  // Filter
+  // Filter & Search
   String selectedFilter = 'all';
+  String searchQuery = '';
+  
+  // Search controller for the text field
+  final TextEditingController searchController = TextEditingController();
 
-  String get clientId => GetStorage().read(LocalStorageKeyStrings.clientId)?.toString() ?? '';
+  String get clientId =>
+      GetStorage().read(LocalStorageKeyStrings.clientId)?.toString() ?? '';
 
   @override
   void onInit() {
     super.onInit();
     LoggerService.log("NoticeController initialized");
+  }
+
+  @override
+  void onClose() {
+    searchController.dispose();
+    super.onClose();
   }
 
   // Main data fetch
@@ -49,38 +63,103 @@ class NoticeController extends GetxController {
       if (isRefresh) {
         currentPage = 1;
         noticeList.clear();
+        allNotices.clear(); // ✅ Clear all notices on refresh
       }
-      
+
       _setLoading(true);
 
+      // ✅ First try with API search
+      LoggerService.log("📡 Making API call with search: '$searchQuery', filter: '$selectedFilter'");
+      
       final response = await _noticeRepo.getAllGatepasses(
         clientId: clientId,
         page: currentPage,
         limit: pageSize,
+        status: selectedFilter == 'all' ? null : selectedFilter,
+        searchQuery: searchQuery.isNotEmpty ? searchQuery : null,
       );
-      
+
       if (response?.success == true) {
-        if (isRefresh) {
-          noticeList = response!.data.notices;
-        } else {
-          noticeList.addAll(response!.data.notices);
-        }
+        LoggerService.log("✅ API Response received: ${response!.data.notices.length} notices");
         
+        if (isRefresh) {
+          allNotices = response.data.notices;
+        } else {
+          allNotices.addAll(response.data.notices);
+        }
+
+        // ✅ Apply client-side filtering as backup
+        _applyClientSideFiltering();
+
         totalRecords = response.data.pagination.totalItems;
         totalPages = response.data.pagination.totalPages;
         currentPage = response.data.pagination.currentPage;
-        
+
         hasError = false;
-        LoggerService.log("Loaded ${noticeList.length} notices");
+        LoggerService.log("📊 Final filtered notices: ${noticeList.length}");
+        
+        // ✅ Debug log the first few notice titles
+        if (noticeList.isNotEmpty) {
+          for (int i = 0; i < (noticeList.length > 3 ? 3 : noticeList.length); i++) {
+            LoggerService.log("📝 Notice ${i + 1}: ${noticeList[i].title}");
+          }
+        }
+        
       } else {
         _setError(response?.message ?? 'Failed to load notices');
+        LoggerService.log("❌ API Error: ${response?.message}");
       }
     } catch (e) {
       _setError('An error occurred while loading notices');
-      LoggerService.log("Exception in getAllNotices: $e");
+      LoggerService.log("💥 Exception in getAllNotices: $e");
     } finally {
       _setLoading(false);
     }
+  }
+
+  // ✅ Client-side filtering as backup
+  void _applyClientSideFiltering() {
+    List<Notice> filtered = List.from(allNotices);
+    
+    // Apply search filter
+    if (searchQuery.isNotEmpty) {
+      LoggerService.log("🔍 Applying client-side search for: '$searchQuery'");
+      filtered = filtered.where((notice) {
+        final searchLower = searchQuery.toLowerCase();
+        return notice.title.toLowerCase().contains(searchLower) ||
+               notice.message.toLowerCase().contains(searchLower);
+      }).toList();
+      LoggerService.log("🔍 Client-side search result: ${filtered.length} notices");
+    }
+    
+    // Apply status filter
+    if (selectedFilter != 'all') {
+      LoggerService.log("📋 Applying status filter: $selectedFilter");
+      filtered = filtered.where((notice) {
+        if (selectedFilter == 'active') {
+          // Check if notice is active and not expired
+          try {
+            final validTill = DateTime.parse(notice.validTill);
+            final isNotExpired = DateTime.now().isBefore(validTill);
+            final isActive = notice.status.toLowerCase() == 'active';
+            return isActive && isNotExpired;
+          } catch (e) {
+            return notice.status.toLowerCase() == 'active';
+          }
+        } else if (selectedFilter == 'expired') {
+          try {
+            final validTill = DateTime.parse(notice.validTill);
+            return DateTime.now().isAfter(validTill);
+          } catch (e) {
+            return false;
+          }
+        }
+        return notice.status.toLowerCase() == selectedFilter;
+      }).toList();
+      LoggerService.log("📋 Status filter result: ${filtered.length} notices");
+    }
+    
+    noticeList = filtered;
   }
 
   // Load more for pagination
@@ -90,20 +169,26 @@ class NoticeController extends GetxController {
     try {
       isLoadingMore = true;
       currentPage++;
-      
+
+      LoggerService.log("📄 Loading more notices - Page: $currentPage");
+
       final response = await _noticeRepo.getAllGatepasses(
         clientId: clientId,
         page: currentPage,
         limit: pageSize,
+        status: selectedFilter == 'all' ? null : selectedFilter,
+        searchQuery: searchQuery.isNotEmpty ? searchQuery : null,
       );
-      
+
       if (response?.success == true) {
-        noticeList.addAll(response!.data.notices);
+        allNotices.addAll(response!.data.notices);
+        _applyClientSideFiltering(); // ✅ Reapply filtering
         update([noticeListId]);
         return true;
       }
       return false;
     } catch (e) {
+      LoggerService.log("❌ Load more error: $e");
       return false;
     } finally {
       isLoadingMore = false;
@@ -112,44 +197,74 @@ class NoticeController extends GetxController {
 
   // Refresh data
   Future<void> refreshData() async {
+    LoggerService.log("🔄 Refreshing notices data");
     await getAllNotices(isRefresh: true);
   }
 
-  // Filter methods
-  void setFilter(String filter) {
-    selectedFilter = filter;
-    update([filterId]);
+  void onSearchChanged(String query) {
+    final trimmedQuery = query.trim();
+    LoggerService.log("🔍 Search query changed: '$query' -> '$trimmedQuery'");
+    
+    searchQuery = trimmedQuery;
+    currentPage = 1;
+    noticeList.clear();
+    allNotices.clear();
+    
+    if (_searchDebounceTimer != null) {
+      _searchDebounceTimer!.cancel();
+    }
+    
+    _searchDebounceTimer = Timer(const Duration(milliseconds: 500), () {
+      getAllNotices(isRefresh: true);
+    });
   }
 
-  List<Notice> get filteredNotices {
-    switch (selectedFilter) {
-      case 'active':
-        return noticeList.where((n) => 
-          n.status.toLowerCase() == 'active' && !_isExpired(n.validTill)
-        ).toList();
-      case 'expired':
-        return noticeList.where((n) => _isExpired(n.validTill)).toList();
-      default:
-        return noticeList;
-    }
+  Timer? _searchDebounceTimer;
+
+  void clearSearch() {
+    LoggerService.log("🧹 Clearing search");
+    searchController.clear();
+    searchQuery = '';
+    currentPage = 1;
+    noticeList.clear();
+    allNotices.clear();
+    getAllNotices(isRefresh: true);
+  }
+
+  void setFilter(String filter) {
+    LoggerService.log("📋 Filter changed from '$selectedFilter' to '$filter'");
+    selectedFilter = filter;
+    currentPage = 1;
+    noticeList.clear();
+    allNotices.clear();
+    getAllNotices(isRefresh: true);
+    update([filterId]);
   }
 
   // Utility methods
   Color getStatusColor(String status) {
     switch (status.toLowerCase()) {
-      case 'active': return Colors.green;
-      case 'inactive': return Colors.red;
-      case 'expired': return Colors.grey;
-      default: return Colors.orange;
+      case 'active':
+        return Colors.green;
+      case 'inactive':
+        return Colors.red;
+      case 'expired':
+        return Colors.grey;
+      default:
+        return Colors.orange;
     }
   }
 
   IconData getAttachmentIcon(String type) {
     switch (type.toLowerCase()) {
-      case 'image': return Icons.image;
-      case 'pdf': return Icons.picture_as_pdf;
-      case 'document': return Icons.description;
-      default: return Icons.attach_file;
+      case 'image':
+        return Icons.image;
+      case 'pdf':
+        return Icons.picture_as_pdf;
+      case 'document':
+        return Icons.description;
+      default:
+        return Icons.attach_file;
     }
   }
 
@@ -188,14 +303,13 @@ class NoticeController extends GetxController {
   void _setError(String message) {
     hasError = true;
     errorMessage = message;
+    LoggerService.log("❌ Error set: $message");
     update([noticeListId]);
   }
 
-  bool _isExpired(String validTill) {
-    try {
-      return DateTime.now().isAfter(DateTime.parse(validTill));
-    } catch (e) {
-      return false;
-    }
+  @override
+  void dispose() {
+    _searchDebounceTimer?.cancel();
+    super.dispose();
   }
 }
