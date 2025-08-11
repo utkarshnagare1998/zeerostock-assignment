@@ -12,6 +12,8 @@ import 'package:office_book_app/features/hostel/hoste_fees/view/hoste_fees_scree
 import 'package:office_book_app/features/login/controller/forgot_controller.dart';
 import 'package:office_book_app/features/login/view/forgot_password_screen.dart';
 import 'package:office_book_app/features/notice_board/view/notice_screen.dart';
+import 'package:office_book_app/features/syllabus/view/syllabus_controller.dart';
+import 'package:office_book_app/features/syllabus/view/syllabus_screen.dart';
 
 import '../../features/bottom_nav_bar/bottom_nav_bar.dart';
 import '../../features/bottom_nav_bar/bottom_nav_bar_controller.dart';
@@ -451,6 +453,15 @@ class AppRouter {
           pageBuilder: (context, state) {
             Get.lazyPut<ForgotPasswordController>(() => ForgotPasswordController());
             return hcCustomTransitionPage(const ForgotPasswordScreen());
+          }),
+
+          // SYLLABUS SCREEN
+          GoRoute(
+          path: AppRoutes.syllabusScreen,
+          pageBuilder: (context, state) {
+            Get.lazyPut<SyllabusController>(() => SyllabusController());
+             Get.lazyPut<BottomNavBarController>(() => BottomNavBarController());
+            return hcCustomTransitionPage( SyllabusScreen());
           }),
     ],
   );
