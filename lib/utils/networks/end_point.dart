@@ -3,7 +3,7 @@ import '../../environment_config/environment_config.dart';
 class EndPoint {
   // dev appId
   static const int appId = 3498234234232;
-  static const String currentAppVersion = '2.0.2';
+  static const String currentAppVersion = '2.0.3';
   static const String faveBaseUrl = '13.127.215.111:8000';
   //document base Url
   static const String documentBaseUrl =
