@@ -38,16 +38,16 @@ class BottomNavBarController extends GetxController {
   // Track navigation history for sequential back navigation
   List<int> _navigationHistory = [0]; // Start with dashboard (index 0)
 
- 
-    void navigateToTabByRoute(String targetRoute) {
-      final controller = Get.find<BottomNavBarController>();
-      final targetIndex = controller._navigationRoutes.indexOf(targetRoute);
-      if (targetIndex != -1) {
-        controller.updateBottomNavIndex(targetIndex);
-      } else {
-        LocalStorageKeyStrings.appNavKey.currentContext?.push(targetRoute);
-      }
+  void navigateToTabByRoute(String targetRoute) {
+    final controller = Get.find<BottomNavBarController>();
+    final targetIndex = controller._navigationRoutes.indexOf(targetRoute);
+    if (targetIndex != -1) {
+      controller.updateBottomNavIndex(targetIndex);
+    } else {
+      LocalStorageKeyStrings.appNavKey.currentContext?.push(targetRoute);
     }
+  }
+
   // Navigation configuration with permission codes from API
   final List<NavigationItem> _navigationConfig = [
     NavigationItem(
@@ -82,7 +82,7 @@ class BottomNavBarController extends GetxController {
     ),
     NavigationItem(
       moduleName: 'Hostel',
-      iconIndex: 7, 
+      iconIndex: 7,
       route: AppRoutes.gatePassScreen,
       permissionCode: 'GR',
     ),
@@ -110,12 +110,17 @@ class BottomNavBarController extends GetxController {
       route: AppRoutes.assigmentScreen,
       permissionCode: 'MA',
     ),
-      NavigationItem(
-        moduleName:"Organization Settings" ,
+    NavigationItem(
+        moduleName: "Organization Settings",
         iconIndex: 12,
         route: AppRoutes.noticeBoardScreen,
-        permissionCode: 'NB'
-      ),
+        permissionCode: 'NB'),
+    NavigationItem(
+        moduleName: "Syllabus Planner",
+        iconIndex: 13,
+        route: AppRoutes.syllabusScreen,
+        permissionCode: 'CP'),
+        
     //    NavigationItem(
     //   moduleName: 'Library',
     //   iconIndex: 8,
@@ -224,95 +229,95 @@ class BottomNavBarController extends GetxController {
     return _navigationHistory.reversed.join(' → ');
   }
 
-Future<void> fetchBottomNavData() async {
-  try {
-    _setLoading(true);
-    _hasApiError = false;
+  Future<void> fetchBottomNavData() async {
+    try {
+      _setLoading(true);
+      _hasApiError = false;
 
-    String? clientId =
-        GetStorage().read(LocalStorageKeyStrings.clientId.toString());
-    String? roleId =
-        GetStorage().read(LocalStorageKeyStrings.roleId.toString());
+      String? clientId =
+          GetStorage().read(LocalStorageKeyStrings.clientId.toString());
+      String? roleId =
+          GetStorage().read(LocalStorageKeyStrings.roleId.toString());
 
-    LoggerService.log("=== FETCHING DATA ===");
-    LoggerService.log("Client ID: $clientId");
-    LoggerService.log("Role ID: $roleId");
+      LoggerService.log("=== FETCHING DATA ===");
+      LoggerService.log("Client ID: $clientId");
+      LoggerService.log("Role ID: $roleId");
 
-    // Validate required IDs
-    if (clientId == null || clientId.isEmpty) {
-      LoggerService.log("Client ID is null or empty");
-      _handleMissingClientId();
-      return;
-    }
-
-    if (roleId == null || roleId.isEmpty) {
-      LoggerService.log("Role ID is null or empty");
-      _handleMissingRoleId();
-      return;
-    }
-
-    bool needsUserModel = _getUserModelResponse == null;
-    LoggerService.log("Needs User Model: $needsUserModel");
-
-    if (needsUserModel) {
-      try {
-        LoggerService.log("Fetching user model data...");
-        _getUserModelResponse = await _repo
-            .getBottomModel(clienId: clientId)
-            .timeout(const Duration(seconds: 30));
-        LoggerService.log("User Model Response: Success");
-      } catch (e) {
-        LoggerService.log("Error fetching user model: $e");
-        _getUserModelResponse = null;
-        _hasApiError = true;
+      // Validate required IDs
+      if (clientId == null || clientId.isEmpty) {
+        LoggerService.log("Client ID is null or empty");
+        _handleMissingClientId();
+        return;
       }
-    } else {
-      LoggerService.log("User model data already present, skipping API call");
-    }
 
-    bool needsPermissions = _userPermissionResponseModel == null;
-    LoggerService.log("Needs Permissions: $needsPermissions");
-
-    if (needsPermissions) {
-      try {
-        LoggerService.log("Fetching permissions data...");
-        _userPermissionResponseModel = await _repo
-            .getBottomUserPermission(
-                clienId: GetStorage().read(LocalStorageKeyStrings.clientId),
-                roleId: roleId)
-            .timeout(const Duration(seconds: 30));
-        LoggerService.log("Permission Response: Success");
-      } catch (e) {
-        LoggerService.log("Error fetching permissions: $e");
-        _userPermissionResponseModel = null;
-        _hasApiError = true;
+      if (roleId == null || roleId.isEmpty) {
+        LoggerService.log("Role ID is null or empty");
+        _handleMissingRoleId();
+        return;
       }
-    } else {
-      LoggerService.log("Permission data already present, skipping API call");
-    }
 
-    if (_hasApiError) {
-      LoggerService.log("API errors occurred during fetch");
-    } else if (_shouldNavigateToNoPermissionScreen()) {
-      LoggerService.log("Navigating to no permission screen");
+      bool needsUserModel = _getUserModelResponse == null;
+      LoggerService.log("Needs User Model: $needsUserModel");
+
+      if (needsUserModel) {
+        try {
+          LoggerService.log("Fetching user model data...");
+          _getUserModelResponse = await _repo
+              .getBottomModel(clienId: clientId)
+              .timeout(const Duration(seconds: 30));
+          LoggerService.log("User Model Response: Success");
+        } catch (e) {
+          LoggerService.log("Error fetching user model: $e");
+          _getUserModelResponse = null;
+          _hasApiError = true;
+        }
+      } else {
+        LoggerService.log("User model data already present, skipping API call");
+      }
+
+      bool needsPermissions = _userPermissionResponseModel == null;
+      LoggerService.log("Needs Permissions: $needsPermissions");
+
+      if (needsPermissions) {
+        try {
+          LoggerService.log("Fetching permissions data...");
+          _userPermissionResponseModel = await _repo
+              .getBottomUserPermission(
+                  clienId: GetStorage().read(LocalStorageKeyStrings.clientId),
+                  roleId: roleId)
+              .timeout(const Duration(seconds: 30));
+          LoggerService.log("Permission Response: Success");
+        } catch (e) {
+          LoggerService.log("Error fetching permissions: $e");
+          _userPermissionResponseModel = null;
+          _hasApiError = true;
+        }
+      } else {
+        LoggerService.log("Permission data already present, skipping API call");
+      }
+
+      if (_hasApiError) {
+        LoggerService.log("API errors occurred during fetch");
+      } else if (_shouldNavigateToNoPermissionScreen()) {
+        LoggerService.log("Navigating to no permission screen");
+        _setLoading(false);
+        LocalStorageKeyStrings.appNavKey.currentContext
+            ?.go(AppRoutes.permissioinDeniedScreen);
+        return;
+      } else {
+        LoggerService.log("Setting up navigation");
+        _setupNavigation();
+      }
+
       _setLoading(false);
-      LocalStorageKeyStrings.appNavKey.currentContext
-          ?.go(AppRoutes.permissioinDeniedScreen);
-      return;
-    } else {
-      LoggerService.log("Setting up navigation");
-      _setupNavigation();
+      LoggerService.log("=== DATA FETCH COMPLETED ===");
+    } catch (e) {
+      _setLoading(false);
+      _hasApiError = true;
+      LoggerService.log("Unexpected error in fetchBottomNavData: $e");
+      _handleDataFetchError(e);
     }
-
-    _setLoading(false);
-    LoggerService.log("=== DATA FETCH COMPLETED ===");
-  } catch (e) {
-    _setLoading(false);
-    _hasApiError = true;
-    LoggerService.log("Unexpected error in fetchBottomNavData: $e");
-    _handleDataFetchError(e);
   }
-}
 
   // Handle missing client ID
   void _handleMissingClientId() {
