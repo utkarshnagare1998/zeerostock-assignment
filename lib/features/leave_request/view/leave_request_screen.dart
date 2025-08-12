@@ -123,11 +123,11 @@ class _LeaveRequestState extends State<LeaveRequest> {
                                       : "N/A";
  
                                   final bool isApproved =
-                                      request.status?.toLowerCase() ==
+                                      request.status?.name.toLowerCase() ==
                                           "approved";
  
                                   final bool showApprovalButtons =
-                                      request.status?.toLowerCase() ==
+                                      request.status?.name.toLowerCase() ==
                                           "pending";
                                   final bool canApprove = bottomNavController
                                           .hasPermissionAction(
@@ -147,7 +147,7 @@ class _LeaveRequestState extends State<LeaveRequest> {
                                         "Unknown User",
                                     leaveType: request.leaveType ??
                                         "Unknown Leave Type",
-                                    status: request.status ?? "",
+                                    status: request.status?.name ?? "",
                                     fromDate: fromDate,
                                     toDate: toDate,
                                     reason: request.leaveReason ??
