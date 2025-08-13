@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:office_book_app/features/assignment/widget/assignment_due_date_filter_widget.dart';
 import 'package:office_book_app/utils/extension/sized_box_extension.dart';
 
 import '../../../utils/constants/app_colors.dart';
@@ -93,7 +94,7 @@ class AssignmentScreen extends StatelessWidget with BackNavigationHandler {
           _buildHeader(controller),
           10.height,
           // Date filter indicator
-          if (controller.hasDateFilter) _buildDateFilterIndicator(controller),
+           if (controller.hasDateFilter) _buildDateFilterIndicator(controller),
 
           const Divider(color: AppColors.textGreyColor),
           controller.assignments.isEmpty
@@ -162,20 +163,19 @@ class AssignmentScreen extends StatelessWidget with BackNavigationHandler {
             fontWeight: FontWeight.bold,
           ),
         ),
-        InkWell(
-          onTap: () {
-            ShowCalenderRageSheet.showCalenderRangeBottomSheet(
-              startDate: controller.selectedStartDate,
-              endDate: controller.selectedEndDate,
-              onDateRangeSelected: (startDate, endDate) {
-                LoggerService.log(
-                    'Selected date range: ${startDate.toString()} to ${endDate.toString()}');
-                // Apply date filter
-                controller.setDateFilter(startDate, endDate);
-              },
-            );
-          },
-          child: const Icon(
+      InkWell(
+  onTap: () {
+    ShowCalendarDueDateSheet.showDueDateBottomSheet(
+      onDateSelected: (DateTime selectedDate) {
+        controller.selectedDueDate = selectedDate; // store date in controller
+        controller.setDateFilter(selectedDate); // apply filter
+      }, 
+      initialDueDate: controller.selectedDueDate, // if null, calendar will show default
+    );
+  },
+
+
+          child:  Icon(
             Icons.calendar_month,
             color: AppColors.white,
           ),

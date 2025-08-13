@@ -46,8 +46,7 @@ class AssignmentController extends GetxController {
   int totalAssignments = 0;
 
   // Date filter properties
-  DateTime? selectedStartDate;
-  DateTime? selectedEndDate;
+   DateTime? selectedDueDate;
   bool hasDateFilter = false;
 
   final AssignmentRepo _repo = AssignmentRepo();
@@ -71,16 +70,12 @@ class AssignmentController extends GetxController {
 
   // Get formatted date range text for UI
   String get dateRangeText {
-    if (!hasDateFilter) return '';
-    if (selectedStartDate != null && selectedEndDate != null) {
-      return '${_formatDate(selectedStartDate!)} - ${_formatDate(selectedEndDate!)}';
-    } else if (selectedStartDate != null) {
-      return 'From ${_formatDate(selectedStartDate!)}';
-    } else if (selectedEndDate != null) {
-      return 'Until ${_formatDate(selectedEndDate!)}';
-    }
-    return '';
+  if (!hasDateFilter) return '';
+  if (selectedDueDate != null) {
+    return 'Due ${_formatDate(selectedDueDate!)}';
   }
+  return '';
+}
 
   // Helper method to format date for display
   String _formatDate(DateTime date) {
@@ -110,21 +105,19 @@ class AssignmentController extends GetxController {
   }
 
   // Set date filter and refresh data
-  void setDateFilter(DateTime? startDate, DateTime? endDate) {
-    selectedStartDate = startDate;
-    selectedEndDate = endDate;
-    hasDateFilter = startDate != null || endDate != null;
+void setDateFilter(DateTime? dueDate) {
+  selectedDueDate = dueDate;
+  hasDateFilter = dueDate != null;
 
-    // Reset pagination and reload data
-    currentPage = 1;
-    getAllAssignments(page: 1);
-    update([assignmentUiChangeKey]);
-  }
+  // Reset pagination and reload data
+  currentPage = 1;
+  getAllAssignments(page: 1);
+  update([assignmentUiChangeKey]);
+}
 
   // Clear date filter
   void clearDateFilter() {
-    selectedStartDate = null;
-    selectedEndDate = null;
+    selectedDueDate = null;
     hasDateFilter = false;
 
     // Reset pagination and reload data
@@ -136,8 +129,8 @@ class AssignmentController extends GetxController {
   Future<void> getAllAssignments({
     int page = 1,
     int? pageSize,
-    DateTime? startDate,
-    DateTime? endDate,
+   DateTime? dueDate,
+   
   }) async {
     try {
       isLoading = true;
@@ -147,13 +140,12 @@ class AssignmentController extends GetxController {
           GetStorage().read(LocalStorageKeyStrings.clientId.toString());
       if (clientId == null) throw Exception("Client ID not found");
 
-      _assignmentResponseData = await _repo.getAssignmentData(
-        clientId: clientId,
-        page: page,
-        pageSize: pageSize ?? this.pageSize,
-        startDate: startDate ?? selectedStartDate,
-        endDate: endDate ?? selectedEndDate,
-      );
+_assignmentResponseData = await _repo.getAssignmentData(
+  clientId: clientId,
+  page: page,
+  pageSize: pageSize ?? this.pageSize,
+  dueDate: dueDate ?? selectedDueDate, 
+);
 
       currentPage = page;
       this.pageSize = pageSize ?? this.pageSize;

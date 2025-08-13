@@ -40,8 +40,7 @@ class AssignmentRepo {
     required String clientId,
     int? page,
     int? pageSize,
-    DateTime? startDate,
-    DateTime? endDate,
+    DateTime? dueDate,
   }) async {
     try {
       final queryParams = <String, dynamic>{};
@@ -51,12 +50,9 @@ class AssignmentRepo {
       if (pageSize != null) queryParams["limit"] = pageSize.toString();
       
       // Add date filter parameters
-      if (startDate != null) {
-        queryParams["startDate"] = DateFormat('yyyy-MM-dd').format(startDate);
-      }
-      if (endDate != null) {
-        queryParams["endDate"] = DateFormat('yyyy-MM-dd').format(endDate);
-      }
+      if (dueDate != null) {
+        queryParams["due_date"] = DateFormat('yyyy-MM-dd').format(dueDate);
+      } 
 
       final response = await _service.getRequest(
         "/auth/api/assignments/client/$clientId/myown",
