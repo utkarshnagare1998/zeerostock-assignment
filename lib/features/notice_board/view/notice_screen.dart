@@ -2,10 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:office_book_app/features/notice_board/widget/search_widget.dart';
 import 'package:office_book_app/utils/extension/sized_box_extension.dart';
-import 'package:office_book_app/utils/widgets/custom_text_fieldform_widget/custom_text_fieldform_widget.dart';
 import '../../../../utils/constants/app_colors.dart';
 import '../../../../utils/constants/app_images.dart';
-import '../../../../utils/constants/local_storage_key_strings.dart';
 import '../../../../utils/widgets/backgourn_image_widget.dart';
 import '../../../../utils/widgets/buttons/primary_elevated_button.dart';
 import '../../../../utils/widgets/custom_drawer_widget.dart';
@@ -379,35 +377,35 @@ class NoticeScreen extends StatelessWidget with BackNavigationHandler {
             'Valid Till', controller.formatDateTime(notice.validTill)),
 
         // Attachments
-        if (notice.attachments.isNotEmpty) ...[
-          20.height,
-          Text(
-            'Attachments',
-            style: AppTextStyle.mediumNormalText.copyWith(
-              fontSize: 16,
-              fontWeight: FontWeight.w600,
-              color: AppColors.white,
-            ),
-          ),
-          8.height,
-          ...notice.attachments.map((a) => _buildAttachmentTile(a, controller)),
-        ],
+        // if (notice.attachments.isNotEmpty) ...[
+        //   20.height,
+        //   Text(
+        //     'Attachments',
+        //     style: AppTextStyle.mediumNormalText.copyWith(
+        //       fontSize: 16,
+        //       fontWeight: FontWeight.w600,
+        //       color: AppColors.white,
+        //     ),
+        //   ),
+        //   8.height,
+        //   ...notice.attachments.map((a) => _buildAttachmentTile(a, controller)),
+        // ],
 
-        // Targets
-        if (notice.noticeTargets.isNotEmpty) ...[
-          20.height,
-          Text(
-            'Targeted To',
-            style: AppTextStyle.mediumNormalText.copyWith(
-              fontSize: 16,
-              fontWeight: FontWeight.w600,
-              color: AppColors.white,
-            ),
-          ),
-          8.height,
-          ...notice.noticeTargets.map(
-              (t) => _buildDetailRow(t.targetType ?? 'Target', t.targetId)),
-        ],
+        // // Targets
+        // if (notice.noticeTargets.isNotEmpty) ...[
+        //   20.height,
+        //   Text(
+        //     'Targeted To',
+        //     style: AppTextStyle.mediumNormalText.copyWith(
+        //       fontSize: 16,
+        //       fontWeight: FontWeight.w600,
+        //       color: AppColors.white,
+        //     ),
+        //   ),
+        //   8.height,
+        //   ...notice.noticeTargets.map(
+        //       (t) => _buildDetailRow(t.targetType ?? 'Target', t.targetId)),
+        // ],
       ],
     );
   }
