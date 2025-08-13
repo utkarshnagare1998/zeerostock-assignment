@@ -386,7 +386,7 @@ class CertificateScreen extends StatelessWidget with BackNavigationHandler {
                         id: controller.requestButtonKey,
                         builder: (_) {
                           if (bottomNavController.hasPermissionAction(
-                              'C', 'Request Certificate')) {
+                              'C', 'Request_Certificate')) {
                             return PrimaryElevatedButton(
                               label: "Request",
                               onPressed: () => {

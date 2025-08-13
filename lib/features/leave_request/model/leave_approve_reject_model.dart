@@ -41,18 +41,17 @@ class LeaveRequest {
     DateTime? dateFrom;
     DateTime? dateTo;
     String? leaveReason;
-    List<String>? searchApproverArray;
-    String? status;
+    Status? status;
     String? clientId;
     String? userId;
-    String? noOfDays;
-    String? paidLeave;
-    String? unpaidLeave;
+    dynamic actionTakenBy;
     String? createdBy;
     dynamic updatedBy;
     DateTime? createdAt;
     DateTime? updatedAt;
     User? user;
+    List<LeaveRequestElement>? leaveRequest;
+    int? noOfDays;
 
     LeaveRequest({
         this.id,
@@ -60,18 +59,17 @@ class LeaveRequest {
         this.dateFrom,
         this.dateTo,
         this.leaveReason,
-        this.searchApproverArray,
         this.status,
         this.clientId,
         this.userId,
-        this.noOfDays,
-        this.paidLeave,
-        this.unpaidLeave,
+        this.actionTakenBy,
         this.createdBy,
         this.updatedBy,
         this.createdAt,
         this.updatedAt,
         this.user,
+        this.leaveRequest,
+        this.noOfDays,
     });
 
     factory LeaveRequest.fromJson(Map<String, dynamic> json) => LeaveRequest(
@@ -80,18 +78,17 @@ class LeaveRequest {
         dateFrom: json["date_from"] == null ? null : DateTime.parse(json["date_from"]),
         dateTo: json["date_to"] == null ? null : DateTime.parse(json["date_to"]),
         leaveReason: json["leave_reason"],
-        searchApproverArray: json["search_approver_array"] == null ? [] : List<String>.from(json["search_approver_array"]!.map((x) => x)),
-        status: json["status"],
+        status: statusValues.map[json["status"]]!,
         clientId: json["client_id"],
         userId: json["user_id"],
-        noOfDays: json["no_of_days"],
-        paidLeave: json["paid_leave"],
-        unpaidLeave: json["unpaid_leave"],
+        actionTakenBy: json["action_taken_by"],
         createdBy: json["created_by"],
         updatedBy: json["updated_by"],
         createdAt: json["created_at"] == null ? null : DateTime.parse(json["created_at"]),
         updatedAt: json["updated_at"] == null ? null : DateTime.parse(json["updated_at"]),
         user: json["user"] == null ? null : User.fromJson(json["user"]),
+        leaveRequest: json["leave_request"] == null ? [] : List<LeaveRequestElement>.from(json["leave_request"]!.map((x) => LeaveRequestElement.fromJson(x))),
+        noOfDays: json["no_of_days"],
     );
 
     Map<String, dynamic> toJson() => {
@@ -100,28 +97,80 @@ class LeaveRequest {
         "date_from": "${dateFrom!.year.toString().padLeft(4, '0')}-${dateFrom!.month.toString().padLeft(2, '0')}-${dateFrom!.day.toString().padLeft(2, '0')}",
         "date_to": "${dateTo!.year.toString().padLeft(4, '0')}-${dateTo!.month.toString().padLeft(2, '0')}-${dateTo!.day.toString().padLeft(2, '0')}",
         "leave_reason": leaveReason,
-        "search_approver_array": searchApproverArray == null ? [] : List<dynamic>.from(searchApproverArray!.map((x) => x)),
-        "status": status,
+        "status": statusValues.reverse[status],
         "client_id": clientId,
         "user_id": userId,
-        "no_of_days": noOfDays,
-        "paid_leave": paidLeave,
-        "unpaid_leave": unpaidLeave,
+        "action_taken_by": actionTakenBy,
         "created_by": createdBy,
         "updated_by": updatedBy,
         "created_at": createdAt?.toIso8601String(),
         "updated_at": updatedAt?.toIso8601String(),
         "user": user?.toJson(),
+        "leave_request": leaveRequest == null ? [] : List<dynamic>.from(leaveRequest!.map((x) => x.toJson())),
+        "no_of_days": noOfDays,
     };
 }
+
+class LeaveRequestElement {
+    String? id;
+    String? leaveRequestId;
+    String? approverId;
+    String? clientId;
+    String? createdBy;
+    String? updatedBy;
+    DateTime? createdAt;
+    DateTime? updatedAt;
+
+    LeaveRequestElement({
+        this.id,
+        this.leaveRequestId,
+        this.approverId,
+        this.clientId,
+        this.createdBy,
+        this.updatedBy,
+        this.createdAt,
+        this.updatedAt,
+    });
+
+    factory LeaveRequestElement.fromJson(Map<String, dynamic> json) => LeaveRequestElement(
+        id: json["id"],
+        leaveRequestId: json["leave_request_id"],
+        approverId: json["approver_id"],
+        clientId: json["client_id"],
+        createdBy: json["created_by"],
+        updatedBy: json["updated_by"],
+        createdAt: json["created_at"] == null ? null : DateTime.parse(json["created_at"]),
+        updatedAt: json["updated_at"] == null ? null : DateTime.parse(json["updated_at"]),
+    );
+
+    Map<String, dynamic> toJson() => {
+        "id": id,
+        "leave_request_id": leaveRequestId,
+        "approver_id": approverId,
+        "client_id": clientId,
+        "created_by": createdBy,
+        "updated_by": updatedBy,
+        "created_at": createdAt?.toIso8601String(),
+        "updated_at": updatedAt?.toIso8601String(),
+    };
+}
+
+enum Status {
+    PENDING
+}
+
+final statusValues = EnumValues({
+    "pending": Status.PENDING
+});
 
 class User {
     String? id;
     String? firstName;
-    dynamic middleName;
+    String? middleName;
     String? lastName;
     String? email;
     String? phone;
+    String? profileImage;
 
     User({
         this.id,
@@ -130,6 +179,7 @@ class User {
         this.lastName,
         this.email,
         this.phone,
+        this.profileImage,
     });
 
     factory User.fromJson(Map<String, dynamic> json) => User(
@@ -139,6 +189,7 @@ class User {
         lastName: json["last_name"],
         email: json["email"],
         phone: json["phone"],
+        profileImage: json["profile_image"],
     );
 
     Map<String, dynamic> toJson() => {
@@ -148,5 +199,18 @@ class User {
         "last_name": lastName,
         "email": email,
         "phone": phone,
+        "profile_image": profileImage,
     };
+}
+
+class EnumValues<T> {
+    Map<String, T> map;
+    late Map<T, String> reverseMap;
+
+    EnumValues(this.map);
+
+    Map<T, String> get reverse {
+            reverseMap = map.map((k, v) => MapEntry(v, k));
+            return reverseMap;
+    }
 }
