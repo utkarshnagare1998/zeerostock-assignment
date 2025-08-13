@@ -442,6 +442,12 @@ class DownloadUtility {
     _lastReportedProgress = -1;
     
     try {
+      LoggerService.log("=== DOWNLOAD START ===");
+      LoggerService.log("URL: $url");
+      LoggerService.log("Filename: $filename");
+      LoggerService.log("Query Params: $queryParams");
+      LoggerService.log("Headers: $headers");
+
       // Check permissions
       if (!await _requestPermissions()) {
         ToastServices.error('Permission Denied', 'Storage permission required');
@@ -450,31 +456,52 @@ class DownloadUtility {
 
       // Get auth token
       final token = GetStorage().read(LocalStorageKeyStrings.accessToken.toString());
-      if (token == null) {
+      if (token == null || token.isEmpty) {
+        LoggerService.log("ERROR: No auth token found");
         ToastServices.error('Error', 'Authentication token not found');
         return false;
       }
+
+      LoggerService.log("Auth token found: ${token.substring(0, 10)}...");
 
       // Configure Dio
       _configureDio(token, headers);
 
       // Prepare download
       final finalUrl = Uri.parse(url).replace(queryParameters: queryParams);
+      LoggerService.log("Final URL: $finalUrl");
+
       final directory = await _getDownloadDirectory();
       final safeFilename = _sanitizeFilename(filename);
       final savePath = '${directory.path}/$safeFilename';
 
-      LoggerService.log('Downloading to: $savePath');
+      LoggerService.log('Download directory: ${directory.path}');
+      LoggerService.log('Safe filename: $safeFilename');
+      LoggerService.log('Full save path: $savePath');
+
+      // Check if directory exists and is writable
+      if (!await directory.exists()) {
+        LoggerService.log("Creating download directory...");
+        await directory.create(recursive: true);
+      }
 
       // Show initial progress toast
       ToastServices.showProgressWithPercentage('Downloading $safeFilename', 0);
 
       // Start download
-      await _dio.download(
+      LoggerService.log("Starting Dio download...");
+      final response = await _dio.download(
         finalUrl.toString(),
         savePath,
         cancelToken: _cancelToken,
+        options: Options(
+          responseType: ResponseType.bytes,
+          followRedirects: true,
+          validateStatus: (status) => status! < 500,
+        ),
         onReceiveProgress: (received, total) {
+          LoggerService.log("Download progress: $received/$total bytes");
+          
           if (total > 0) {
             final progress = (received / total * 100).toInt();
             
@@ -488,24 +515,43 @@ class DownloadUtility {
                 progress
               );
               
-              LoggerService.log('Download progress: $progress% ($received/$total bytes)');
+              LoggerService.log('Download progress: $progress%');
               
               // Auto-dismiss progress toast when download reaches 100%
               if (progress >= 100) {
-                // Add a small delay to show 100% completion before dismissing
                 Future.delayed(const Duration(milliseconds: 500), () {
                   ToastServices.dismissProgress();
                 });
               }
             }
+          } else {
+            // Handle unknown total size
+            ToastServices.updateProgressWithPercentage('Downloading $safeFilename', -1);
           }
         },
       );
 
+      LoggerService.log("Download completed. Response status: ${response.statusCode}");
+
+      // Check response status
+      if (response.statusCode != 200) {
+        throw DioException(
+          requestOptions: response.requestOptions,
+          response: response,
+          message: 'Server returned status ${response.statusCode}',
+        );
+      }
+
       // Verify download
       final file = File(savePath);
-      if (await file.exists() && await file.length() > 0) {
-        // Ensure progress toast is dismissed (in case it wasn't dismissed in onReceiveProgress)
+      final exists = await file.exists();
+      final length = exists ? await file.length() : 0;
+      
+      LoggerService.log("File exists: $exists");
+      LoggerService.log("File length: $length bytes");
+
+      if (exists && length > 0) {
+        // Ensure progress toast is dismissed
         ToastServices.dismissProgress();
         
         // Show success message after a brief delay
@@ -513,23 +559,44 @@ class DownloadUtility {
           _handlePostDownload(savePath, safeFilename);
         });
         
+        LoggerService.log("=== DOWNLOAD SUCCESS ===");
         return true;
       } else {
-        throw Exception('Download verification failed');
+        throw Exception('Downloaded file is empty or doesn\'t exist');
       }
 
-    } catch (e) {
+    } on DioException catch (e) {
       ToastServices.dismissProgress();
       
-      if (e is DioException && e.type == DioExceptionType.cancel) {
+      LoggerService.log("DioException: ${e.type} - ${e.message}");
+      LoggerService.log("Response data: ${e.response?.data}");
+      LoggerService.log("Response status: ${e.response?.statusCode}");
+      
+      if (e.type == DioExceptionType.cancel) {
         ToastServices.info('Cancelled', 'Download was cancelled');
+      } else if (e.type == DioExceptionType.connectionTimeout) {
+        ToastServices.error('Timeout', 'Connection timed out. Please check your internet connection.');
+      } else if (e.type == DioExceptionType.receiveTimeout) {
+        ToastServices.error('Timeout', 'Download timed out. Please try again.');
+      } else if (e.response?.statusCode == 401) {
+        ToastServices.error('Unauthorized', 'Please login again and try downloading.');
+      } else if (e.response?.statusCode == 403) {
+        ToastServices.error('Forbidden', 'You don\'t have permission to download this file.');
+      } else if (e.response?.statusCode == 404) {
+        ToastServices.error('Not Found', 'The requested file was not found.');
       } else {
-        LoggerService.log('Download error: $e');
-        ToastServices.error('Download Failed', e.toString());
+        ToastServices.error('Download Failed', 'Network error: ${e.message}');
       }
       return false;
+      
+    } catch (e) {
+      ToastServices.dismissProgress();
+      LoggerService.log('Download error: $e');
+      ToastServices.error('Download Failed', e.toString());
+      return false;
     } finally {
-      _lastReportedProgress = -1; // Reset progress tracking
+      _lastReportedProgress = -1;
+      LoggerService.log("=== DOWNLOAD END ===");
     }
   }
 
@@ -537,45 +604,60 @@ class DownloadUtility {
   static void _configureDio(String token, Map<String, String>? additionalHeaders) {
     _dio.options = BaseOptions(
       connectTimeout: const Duration(seconds: 30),
-      receiveTimeout: const Duration(seconds: 60),
+      receiveTimeout: const Duration(minutes: 5), // Increased for large files
       sendTimeout: const Duration(seconds: 30),
       headers: {
         'Authorization': 'Bearer $token',
-        'Accept': 'application/pdf,application/octet-stream',
+        'Accept': 'application/pdf,application/octet-stream,*/*',
         'User-Agent': 'Flutter-Download-Client',
+        'Connection': 'keep-alive',
         ...?additionalHeaders,
       },
     );
+
+    LoggerService.log("Dio configured with headers: ${_dio.options.headers}");
   }
 
   /// Request storage permissions based on Android version
   static Future<bool> _requestPermissions() async {
-    if (!Platform.isAndroid) return true;
+    if (!Platform.isAndroid) {
+      LoggerService.log("iOS platform - no permissions needed");
+      return true;
+    }
 
     try {
       final deviceInfo = DeviceInfoPlugin();
       final androidInfo = await deviceInfo.androidInfo;
       
+      LoggerService.log("Android SDK version: ${androidInfo.version.sdkInt}");
+      
       // Android 13+ (API 33+) doesn't need storage permission for Downloads
       if (androidInfo.version.sdkInt >= 33) {
+        LoggerService.log("Android 13+ - no storage permission needed");
         return true;
       }
 
       // Android 11-12 (API 30-32) - try manage external storage first
       if (androidInfo.version.sdkInt >= 30) {
+        LoggerService.log("Android 11-12 - checking manage external storage permission");
         var status = await Permission.manageExternalStorage.status;
         if (!status.isGranted) {
           status = await Permission.manageExternalStorage.request();
         }
-        if (status.isGranted) return true;
+        if (status.isGranted) {
+          LoggerService.log("Manage external storage permission granted");
+          return true;
+        }
       }
 
       // Fallback to regular storage permission
+      LoggerService.log("Checking regular storage permission");
       var storageStatus = await Permission.storage.status;
       if (!storageStatus.isGranted) {
         storageStatus = await Permission.storage.request();
       }
       
+      LoggerService.log("Storage permission status: $storageStatus");
       return storageStatus.isGranted;
     } catch (e) {
       LoggerService.log('Permission request error: $e');
@@ -589,6 +671,7 @@ class DownloadUtility {
       // Try primary Downloads folder
       final downloadsDir = Directory('/storage/emulated/0/Download');
       if (await downloadsDir.exists()) {
+        LoggerService.log("Using Android Downloads directory: ${downloadsDir.path}");
         return downloadsDir;
       }
       
@@ -597,6 +680,7 @@ class DownloadUtility {
       if (externalDir != null) {
         final downloadPath = Directory('${externalDir.path}/Download');
         await downloadPath.create(recursive: true);
+        LoggerService.log("Using Android external storage: ${downloadPath.path}");
         return downloadPath;
       }
     } else if (Platform.isIOS) {
@@ -604,11 +688,14 @@ class DownloadUtility {
       final appSupportDir = await getApplicationSupportDirectory();
       final downloadPath = Directory('${appSupportDir.path}/Downloads');
       await downloadPath.create(recursive: true);
+      LoggerService.log("Using iOS app support directory: ${downloadPath.path}");
       return downloadPath;
     }
     
     // Fallback
-    return await getApplicationDocumentsDirectory();
+    final fallbackDir = await getApplicationDocumentsDirectory();
+    LoggerService.log("Using fallback directory: ${fallbackDir.path}");
+    return fallbackDir;
   }
 
   /// Sanitize filename for safe storage

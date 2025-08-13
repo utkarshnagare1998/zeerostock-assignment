@@ -17,6 +17,7 @@ import '../../../features/bottom_nav_bar/bottom_nav_bar_controller.dart';
 import '../../../utils/date_conversion.dart';
 import 'custom_leave_balance_card_widget.dart';
 import 'custom_leave_history_card_widget.dart';
+import 'custom_unpaid_leave_balance_card_widget.dart';
 
 class LeaveDashboardWidget extends StatelessWidget {
   const LeaveDashboardWidget({super.key});
@@ -75,8 +76,16 @@ class LeaveDashboardWidget extends StatelessWidget {
                 padding: EdgeInsets.zero,
                 physics: const BouncingScrollPhysics(),
                 scrollDirection: Axis.horizontal,
-                itemCount: leaveStatistics.length,
+                itemCount: leaveStatistics.length + 1, // +1 for Unpaid Leave card
                 itemBuilder: (context, index) {
+                  // Show Unpaid Leave card at the end
+                  if (index == leaveStatistics.length) {
+                    return CustomUnpaidLeaveBalanceCardWidget(
+                      title: "Unpaid Leave",
+                      unpaid: controller.leaveDataResponseCount?.leaveCount?.unpaid ?? 0,
+                    );
+                  }
+                  
                   final group = leaveStatistics[index];
 
                   if (group.leaveType == null || group.remaining == null) {

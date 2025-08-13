@@ -140,11 +140,11 @@ class NoticeScreen extends StatelessWidget with BackNavigationHandler {
             8.width,
             // _buildFilterChip('Expired', 'expired', controller),
             const Spacer(),
-            IconButton(
-              onPressed: () => _showSortOptions(controller),
-              icon: const Icon(Icons.sort,
-                  color: AppColors.parentBgColor, size: 20),
-            ),
+            // IconButton(
+            //   onPressed: () => _showSortOptions(controller),
+            //   icon: const Icon(Icons.sort,
+            //       color: AppColors.parentBgColor, size: 20),
+            // ),
           ],
         ),
       ),

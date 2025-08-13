@@ -37,6 +37,11 @@ class _CreateGatepassScreenState extends State<CreateGatepassScreen> {
   }
 
   @override
+  void dispose() {
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     return Scaffold(
       key: scaffoldKey,
@@ -87,19 +92,45 @@ class _CreateGatepassScreenState extends State<CreateGatepassScreen> {
                                   ),
                                 ),
                                 8.height,
-                                CustomTextField(
-                                  controller: controller.reasonController,
-                                  hintText: 'Enter reason for gatepass',
-                                  maxLines: 3,
-                                  validator: (value) {
-                                    if (value == null || value.trim().isEmpty) {
-                                      return 'Please enter reason';
-                                    }
-                                    if (value.trim().length < 3) {
-                                      return 'Reason must be at least 3 characters';
-                                    }
-                                    return null;
-                                  },
+                                Container(
+                                  constraints: const BoxConstraints(
+                                    minHeight: 10,
+                                    maxHeight: 80,
+                                  ),
+                                  decoration: const BoxDecoration(
+                                    border: Border(
+                                      bottom: BorderSide(
+                                        color: Colors.grey,
+                                        width: 1,
+                                      ),
+                                    ),
+                                  ),
+                                  child: TextFormField(
+                                    controller: controller.reasonController,
+                                    maxLines: null,
+                                    style: AppTextStyle.smallNormalText.copyWith(
+                                      color: AppColors.white,
+                                      fontSize: 18,
+                                    ),
+                                    decoration: InputDecoration(
+                                      hintText: 'Enter reason for gatepass',
+                                      hintStyle: AppTextStyle.smallNormalText.copyWith(
+                                        color: AppColors.textGreyColor,
+                                        fontSize: 15,
+                                      ),
+                                      border: InputBorder.none,
+                                      contentPadding: const EdgeInsets.symmetric(vertical: 16),
+                                    ),
+                                    validator: (value) {
+                                      if (value == null || value.trim().isEmpty) {
+                                        return 'Please enter reason';
+                                      }
+                                      if (value.trim().length < 3) {
+                                        return 'Reason must be at least 3 characters';
+                                      }
+                                      return null;
+                                    },
+                                  ),
                                 ),
                                 20.height,
 
