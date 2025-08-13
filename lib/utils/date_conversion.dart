@@ -159,7 +159,7 @@ class DateTimeConversion {
   static final DateTimeConversion _instance = DateTimeConversion._internal();
   factory DateTimeConversion() => _instance;
 
-  static String _dateFormat = 'yyyy-MM-dd'; // Default format
+  static String _dateFormat = 'dd-mm-yyyy'; // Default format
 
   /// ✅ Setter to update date format dynamically from API
   static set dateFormat(String value) {
@@ -173,7 +173,7 @@ class DateTimeConversion {
 
   /// Reset to default format
   static void resetToDefault() {
-    _dateFormat = 'yyyy-MM-dd';
+    _dateFormat = 'dd-yyyy';
   }
 
   static String formatDateString(String? dateStr) {

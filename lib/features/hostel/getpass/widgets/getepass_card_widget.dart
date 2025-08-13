@@ -39,7 +39,8 @@ class GatepassCardWidget extends StatelessWidget {
     final isOverdue = _isOverdue();
     return LayoutBuilder(
       builder: (context, constraints) {
-        final span = TextSpan(
+        // Calculate if the reason text overflows considering the status badge width
+        final reasonSpan = TextSpan(
           text: reason ?? 'Gatepass Request',
           style: AppTextStyle.smallNormalText.copyWith(
             fontWeight: FontWeight.bold,
@@ -48,15 +49,48 @@ class GatepassCardWidget extends StatelessWidget {
           ),
         );
 
-        final tp = TextPainter(
+        // Available width inside the header container (padding 16 on both sides)
+        const double headerHPadding = 16.0;
+        const double gapBetweenTextAndBadge = 16.0;
+        const double statusIconWidth = 16.0;
+        const double statusIconToTextGap = 6.0;
+        const double statusBadgeHPadding = 16.0; // left + right inside badge
+
+        final double headerContentMaxWidth =
+            constraints.maxWidth - (headerHPadding * 2);
+
+        // Measure status badge text width to approximate the badge width
+        final statusPainter = TextPainter(
+          maxLines: 1,
+          textAlign: TextAlign.left,
+          textDirection: TextDirection.ltr,
+          text: TextSpan(
+            text: statusText,
+            style: AppTextStyle.smallNormalText.copyWith(
+              color: AppColors.whiteColor,
+              fontWeight: FontWeight.bold,
+              fontSize: 12,
+            ),
+          ),
+        )..layout();
+
+        final double statusBadgeWidth = statusBadgeHPadding * 2 +
+            statusIconWidth +
+            statusIconToTextGap +
+            statusPainter.width;
+
+        final double availableWidthForReason =
+            (headerContentMaxWidth - gapBetweenTextAndBadge - statusBadgeWidth)
+                .clamp(0, double.infinity);
+
+        final reasonPainter = TextPainter(
           maxLines: 2,
           textAlign: TextAlign.left,
           textDirection: TextDirection.ltr,
-          text: span,
-        );
+          text: reasonSpan,
+        )..layout(maxWidth: availableWidthForReason as double);
 
-        tp.layout(maxWidth: constraints.maxWidth - 100);
-        final isOverflowing = tp.didExceedMaxLines;
+        final bool isOverflowing = reasonPainter.didExceedMaxLines;
 
         return Container(
           margin: const EdgeInsets.only(bottom: 16),
@@ -429,51 +463,61 @@ class GatepassCardWidget extends StatelessWidget {
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(16),
         ),
-        child: Container(
-          padding: const EdgeInsets.all(20),
-          decoration: BoxDecoration(
-            color: AppColors.bottomBarBackColor,
-            borderRadius: BorderRadius.circular(16),
-            boxShadow: [
-              BoxShadow(
-                color: AppColors.black.withOpacity(0.3),
-                blurRadius: 24,
-                offset: const Offset(0, 10),
-              ),
-            ],
+        child: ConstrainedBox(
+          constraints: BoxConstraints(
+            maxWidth: MediaQuery.of(context).size.width * 0.9,
+            maxHeight: MediaQuery.of(context).size.height * 0.7,
           ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                'Reason',
-                style: AppTextStyle.smallNormalText.copyWith(
-                  color: AppColors.white,
-                  fontSize: 20,
-                  fontWeight: FontWeight.bold,
+          child: Container(
+            padding: const EdgeInsets.all(20),
+            decoration: BoxDecoration(
+              color: AppColors.bottomBarBackColor,
+              borderRadius: BorderRadius.circular(16),
+              boxShadow: [
+                BoxShadow(
+                  color: AppColors.black.withOpacity(0.3),
+                  blurRadius: 24,
+                  offset: const Offset(0, 10),
                 ),
-              ),
-              20.height,
-              Text(
-                reason ?? 'No reason provided',
-                style: AppTextStyle.smallNormalText.copyWith(
-                  color: AppColors.white.withOpacity(0.8),
-                  fontSize: 16,
-                ),
-              ),
-              20.height,
-              Align(
-                alignment: Alignment.centerRight,
-                child: TextButton(
-                  onPressed: () => Navigator.pop(context),
-                  child: const Text(
-                    'Close',
-                    style: TextStyle(color: AppColors.white),
+              ],
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Reason',
+                  style: AppTextStyle.smallNormalText.copyWith(
+                    color: AppColors.white,
+                    fontSize: 20,
+                    fontWeight: FontWeight.bold,
                   ),
                 ),
-              ),
-            ],
+                20.height,
+                Expanded(
+                  child: SingleChildScrollView(
+                    child: Text(
+                      reason ?? 'No reason provided',
+                      style: AppTextStyle.smallNormalText.copyWith(
+                        color: AppColors.white.withOpacity(0.8),
+                        fontSize: 16,
+                      ),
+                    ),
+                  ),
+                ),
+                20.height,
+                Align(
+                  alignment: Alignment.centerRight,
+                  child: TextButton(
+                    onPressed: () => Navigator.pop(context),
+                    child: const Text(
+                      'Close',
+                      style: TextStyle(color: AppColors.white),
+                    ),
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ),
