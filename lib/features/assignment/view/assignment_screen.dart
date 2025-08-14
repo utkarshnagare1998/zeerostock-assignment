@@ -175,8 +175,8 @@ class AssignmentScreen extends StatelessWidget with BackNavigationHandler {
   },
 
 
-          child:  Icon(
-            Icons.calendar_month,
+          child:  const Icon(
+            Icons.calendar_today_outlined,
             color: AppColors.white,
           ),
         ),
