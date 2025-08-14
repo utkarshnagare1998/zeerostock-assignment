@@ -15,13 +15,16 @@ import '../../bottom_nav_bar/bottom_nav_bar_static.dart';
 import '../controller/forgot_controller.dart';
 
 class ForgotPasswordScreen extends StatelessWidget {
-  const ForgotPasswordScreen({super.key});
+    final String? isSetText;
+
+  const ForgotPasswordScreen({super.key,this.isSetText});
 
   @override
   Widget build(BuildContext context) {
     // Initialize the controller
     final ForgotPasswordController controller = Get.put(ForgotPasswordController());
     final GlobalKey<FormState> formKey = GlobalKey<FormState>();
+
 
     return Scaffold(
       resizeToAvoidBottomInset: false,
@@ -52,13 +55,15 @@ class ForgotPasswordScreen extends StatelessWidget {
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Text(
-                                    controller.getCurrentStepTitle(),
-                                    style: AppTextStyle.mediumNormalText.copyWith(
-                                      color: AppColors.whiteColor,
-                                      fontSize: 27,
-                                      fontWeight: FontWeight.bold,
-                                    ),
+                                  (isSetText != null && isSetText!.isNotEmpty)
+                                      ? isSetText!
+                                      : controller.getCurrentStepTitle(),
+                                  style: AppTextStyle.mediumNormalText.copyWith(
+                                    color: AppColors.whiteColor,
+                                    fontSize: 27,
+                                    fontWeight: FontWeight.bold,
                                   ),
+                                ),
                                   Text(
                                     controller.getCurrentStepSubtitle(),
                                     style: AppTextStyle.mediumNormalText.copyWith(
