@@ -32,6 +32,7 @@ class DashboardRepo implements IDashboardRepo {
     } catch (e) {
       log("Error in punchInOut: $e");
 
+      // ignore: deprecated_member_use
       if (e is DioError && e.response != null) {
         final responseData = e.response!.data;
         log("Error response: $responseData");

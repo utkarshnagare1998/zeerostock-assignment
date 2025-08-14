@@ -56,8 +56,8 @@ class IssuedBookCard extends StatelessWidget {
         returnedDate!.isAfter(returnDate!) &&
         !paidStatus;
 
-    final String fineStatusText = "Paid";
-    final Color fineStatusColor = Colors.green;
+    const String fineStatusText = "Paid";
+    const Color fineStatusColor = Colors.green;
 
     return Container(
       margin: const EdgeInsets.only(bottom: 12),

@@ -136,10 +136,8 @@ Future<String?> getDeviceToken() async {
 
 void firebaseInit(BuildContext context) {
   FirebaseMessaging.onMessage.listen((message) {
-    print("📩 Foreground message received: ${message.notification?.title}");
 
     if (kIsWeb) {
-              print("📩 Foreground message received: ${message.data}");
               String? title = message.notification?.title ?? message.data['title'];
               String? body = message.notification?.body ?? message.data['body'];
             final context = LocalStorageKeyStrings.appNavKey.currentContext;

@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
 import 'package:office_book_app/features/assignment/model/assignment_model.dart';
 import 'package:office_book_app/utils/extension/sized_box_extension.dart';
 
@@ -254,15 +253,15 @@ class AssignmentCard extends StatelessWidget {
     }
   }
 
-  String _formatDueDate() {
-    if (dueDate == null) return 'No due date';
-    try {
-      final date = DateTime.parse(dueDate.toString());
-      return DateFormat(DateTimeConversion.dateFormat).format(date);
-    } catch (e) {
-      return dueDate!.toString();
-    }
-  }
+  // String _formatDueDate() {
+  //   if (dueDate == null) return 'No due date';
+  //   try {
+  //     final date = DateTime.parse(dueDate.toString());
+  //     return DateFormat(DateTimeConversion.dateFormat).format(date);
+  //   } catch (e) {
+  //     return dueDate!.toString();
+  //   }
+  // }
 
   bool _isOverdue() {
     if (dueDate == null) return false;

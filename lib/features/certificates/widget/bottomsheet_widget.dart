@@ -92,10 +92,12 @@ class BottomsheetWidget extends StatelessWidget {
                   final isSelected = controller.isCertificateSelected(certId);
                   final bool isPaid = certificate.isPaid ?? false;
                   final int amount = certificate.fees ?? 0;
+                  final bool avalable = certificate.availableInApp == true;
 
                   return Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
+                      if(avalable)
                       Theme(
                         data: Theme.of(context).copyWith(
                           radioTheme: RadioThemeData(
@@ -211,7 +213,7 @@ class BottomsheetWidget extends StatelessWidget {
                             ),
                           ),
                         ),
-                      const Divider(color: Colors.white24, height: 1),
+                      const Divider(color: Colors.white, height: 0),
                     ],
                   );
                 },
