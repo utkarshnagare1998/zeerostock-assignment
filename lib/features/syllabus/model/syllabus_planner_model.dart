@@ -1,3 +1,12 @@
+// To parse this JSON data, do
+//
+//     final syllabusPlannerResponse = syllabusPlannerResponseFromJson(jsonString);
+
+import 'dart:convert';
+
+SyllabusPlannerResponse syllabusPlannerResponseFromJson(String str) => SyllabusPlannerResponse.fromJson(json.decode(str));
+
+String syllabusPlannerResponseToJson(SyllabusPlannerResponse data) => json.encode(data.toJson());
 
 class SyllabusPlannerResponse {
     bool? success;
@@ -43,12 +52,12 @@ class Chapter {
     String? teacher;
     String? academicSession;
     bool? isDeleted;
-    Status? status;
+    String? status;
     String? clientId;
     DateTime? startedAt;
     String? startedBy;
-    DateTime? completedAt;
-    String? completedBy;
+    dynamic completedAt;
+    dynamic completedBy;
     String? createdBy;
     String? updatedBy;
     DateTime? createdAt;
@@ -88,11 +97,11 @@ class Chapter {
         teacher: json["teacher"],
         academicSession: json["academic_session"],
         isDeleted: json["is_deleted"],
-        status: statusValues.map[json["status"]]!,
+        status: json["status"],
         clientId: json["client_id"],
         startedAt: json["started_at"] == null ? null : DateTime.parse(json["started_at"]),
         startedBy: json["started_by"],
-        completedAt: json["completed_at"] == null ? null : DateTime.parse(json["completed_at"]),
+        completedAt: json["completed_at"],
         completedBy: json["completed_by"],
         createdBy: json["created_by"],
         updatedBy: json["updated_by"],
@@ -111,11 +120,11 @@ class Chapter {
         "teacher": teacher,
         "academic_session": academicSession,
         "is_deleted": isDeleted,
-        "status": statusValues.reverse[status],
+        "status": status,
         "client_id": clientId,
         "started_at": startedAt?.toIso8601String(),
         "started_by": startedBy,
-        "completed_at": completedAt?.toIso8601String(),
+        "completed_at": completedAt,
         "completed_by": completedBy,
         "created_by": createdBy,
         "updated_by": updatedBy,
@@ -129,7 +138,7 @@ class Chapter {
 
 class AcademicSessions {
     String? id;
-    Session? session;
+    String? session;
 
     AcademicSessions({
         this.id,
@@ -138,34 +147,14 @@ class AcademicSessions {
 
     factory AcademicSessions.fromJson(Map<String, dynamic> json) => AcademicSessions(
         id: json["id"],
-        session: sessionValues.map[json["session"]]!,
+        session: json["session"],
     );
 
     Map<String, dynamic> toJson() => {
         "id": id,
-        "session": sessionValues.reverse[session],
+        "session": session,
     };
 }
-
-enum Session {
-    THE_202526
-}
-
-final sessionValues = EnumValues({
-    "2025-26": Session.THE_202526
-});
-
-enum Status {
-    C,
-    I,
-    P
-}
-
-final statusValues = EnumValues({
-    "C": Status.C,
-    "I": Status.I,
-    "P": Status.P
-});
 
 class Subjects {
     String? id;
@@ -273,9 +262,9 @@ class Divisions {
 
 class User {
     String? id;
-    FirstName? firstName;
-    LastName? lastName;
-    Email? email;
+    String? firstName;
+    String? lastName;
+    String? email;
 
     User({
         this.id,
@@ -286,51 +275,15 @@ class User {
 
     factory User.fromJson(Map<String, dynamic> json) => User(
         id: json["id"],
-        firstName: firstNameValues.map[json["first_name"]]!,
-        lastName: lastNameValues.map[json["last_name"]]!,
-        email: emailValues.map[json["email"]]!,
+        firstName: json["first_name"],
+        lastName: json["last_name"],
+        email: json["email"],
     );
 
     Map<String, dynamic> toJson() => {
         "id": id,
-        "first_name": firstNameValues.reverse[firstName],
-        "last_name": lastNameValues.reverse[lastName],
-        "email": emailValues.reverse[email],
+        "first_name": firstName,
+        "last_name": lastName,
+        "email": email,
     };
-}
-
-enum Email {
-    RAO_GHUGE_GMAIL_COM
-}
-
-final emailValues = EnumValues({
-    "rao.ghuge@gmail.com": Email.RAO_GHUGE_GMAIL_COM
-});
-
-enum FirstName {
-    RAO
-}
-
-final firstNameValues = EnumValues({
-    "Rao": FirstName.RAO
-});
-
-enum LastName {
-    GHUGE
-}
-
-final lastNameValues = EnumValues({
-    "Ghuge": LastName.GHUGE
-});
-
-class EnumValues<T> {
-    Map<String, T> map;
-    late Map<T, String> reverseMap;
-
-    EnumValues(this.map);
-
-    Map<T, String> get reverse {
-            reverseMap = map.map((k, v) => MapEntry(v, k));
-            return reverseMap;
-    }
 }

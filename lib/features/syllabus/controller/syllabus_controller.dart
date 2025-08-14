@@ -5,12 +5,16 @@ import 'package:office_book_app/features/syllabus/repo/syllabus_repo.dart';
 import 'package:office_book_app/utils/constants/local_storage_key_strings.dart';
 import 'package:office_book_app/utils/networks/toast_services/toast_services.dart';
 
+import '../../../utils/widgets/loader/show_loading_dialog.dart';
+
 class SyllabusController extends GetxController {
   // Widget Rebuild Keys
   final String syllabusKey = "SyllabusKey";
 
   // Loading States
   bool isLoading = true;
+
+  String chapterStatus = '';
 
   // Api Response
   SyllabusPlannerResponse? _syllabusPlannerResponse;
@@ -64,6 +68,59 @@ class SyllabusController extends GetxController {
       update([syllabusKey]);
       ToastServices.error(
           "Error", "Something went wrong. Please try again later!");
+    }
+  }
+
+  Future<void> updateChapterStatus(
+      String chapterId, String currentStatus) async {
+    String? newStatus;
+
+    if (currentStatus.toUpperCase() == 'P') {
+      newStatus = 'I';
+    } else if (currentStatus.toUpperCase() == 'I') {
+      newStatus = 'C';
+    } else {
+      return;
+    }
+
+    try {
+      showLoadingDialog();
+      isLoading = true;
+      update([syllabusKey]);
+      String? clientId = GetStorage().read(LocalStorageKeyStrings.clientId);
+
+      await syllabusRepo.getSyllabusStatus(
+        clientId: clientId,
+        chapterId: chapterId,
+        data: {"status": newStatus},
+      );
+
+      int index = allChapters.indexWhere((c) => c.chapterId == chapterId);
+      if (index != -1) {
+        allChapters[index].status = newStatus;
+      }
+      switch (newStatus) {
+        case 'I':
+          ToastServices.success(
+            "Success",
+            "Chapter has been successfully moved to In Progress",
+          );
+          break;
+        case 'C':
+          ToastServices.success(
+            "Success",
+            "Chapter has been successfully marked as Completed",
+          );
+          break;
+      }
+      isLoading = false;
+      update([syllabusKey]);
+    } catch (e) {
+      isLoading = false;
+      update([syllabusKey]);
+      ToastServices.error("Error", "Failed to update chapter status.");
+    } finally {
+      hideLoadingDialog();
     }
   }
 }

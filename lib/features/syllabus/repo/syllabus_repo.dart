@@ -1,6 +1,8 @@
+import 'package:dio/dio.dart';
 import 'package:office_book_app/features/syllabus/model/syllabus_planner_model.dart';
 
 import '../../../utils/dependency_locator.dart';
+import '../../../utils/logger_service.dart';
 import '../../../utils/networks/end_point.dart';
 import '../../../utils/networks/network_service.dart';
 
@@ -11,7 +13,11 @@ abstract class ISyllabusRepo {
     int? pageSize,
   });
 
-  /// see here page size
+  Future<bool> getSyllabusStatus({
+    Map<String, dynamic>? data,
+    String? clientId,
+    String? chapterId,
+  });
 }
 
 class SyllabusRepo implements ISyllabusRepo {
@@ -38,6 +44,24 @@ class SyllabusRepo implements ISyllabusRepo {
       return SyllabusPlannerResponse.fromJson(response);
     } catch (e) {
       return null;
+    }
+  }
+
+  @override
+  Future<bool> getSyllabusStatus(
+      {Map<String, dynamic>? data, String? clientId, String? chapterId}) async {
+    try {
+      await _service.putRequest(
+          "${EndPoint.syllabusPlannerUrl}$clientId/chapter/$chapterId/status",
+          body: data);
+      return true;
+    } on DioException catch (e) {
+      final errorMessage = e.response?.data['message'] ?? 'Unknown error';
+      LoggerService.error("Error fetching syllabus status: $e");
+      throw errorMessage;
+    } catch (e) {
+      LoggerService.error("Unexpected error: $e");
+      throw "An unexpected error occurred";
     }
   }
 }
