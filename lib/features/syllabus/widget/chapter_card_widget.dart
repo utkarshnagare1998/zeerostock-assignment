@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/widgets.dart';
+import 'package:get/get.dart';
+import 'package:office_book_app/features/syllabus/controller/syllabus_controller.dart';
 import 'package:office_book_app/utils/extension/sized_box_extension.dart';
 import 'package:office_book_app/utils/networks/toast_services/toast_services.dart';
 import '../../../utils/constants/app_colors.dart';
@@ -11,6 +13,7 @@ class ChapterCardWidget extends StatelessWidget {
   final DateTime? completed;
   final String? course;
   final String? className;
+  final String? division;
   final String? subject;
   final DateTime? startDate;
   final String? status;
@@ -26,7 +29,7 @@ class ChapterCardWidget extends StatelessWidget {
     this.startDate,
     this.status,
     this.buttonLabel,
-    this.onStatusChange,
+    this.onStatusChange, this.division,
   });
 
   @override
@@ -34,117 +37,217 @@ class ChapterCardWidget extends StatelessWidget {
     final String label = _getButtonLabel(status);
     final bool showButton = _showButton(status);
 
-    return LayoutBuilder(
-        builder: (BuildContext context, BoxConstraints constraints) {
-      return SizedBox(
-        width: constraints.maxWidth * 0.3,
-        child: Card(
-          color: AppColors.bottomBarBackColor,
-          elevation: 0,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(8),
-          ),
-          margin: const EdgeInsets.only(bottom: 12),
-          child: Padding(
-            padding: const EdgeInsets.all(10.0),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.start,
-              children: [
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+    return Card(
+      color: AppColors.bottomBarBackColor,
+      elevation: 0,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(8),
+      ),
+      margin: const EdgeInsets.only(bottom: 12),
+      child: Padding(
+        padding: const EdgeInsets.all(10.0),
+        child: Column(
+          children: [
+            Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          chapterName ?? '',
-                          style: AppTextStyle.smallNormalText.copyWith(
-                            fontWeight: FontWeight.bold,
-                            color: AppColors.white,
-                            fontSize: 16,
-                          ),
-                        ),
-                        15.height,
-                        _buildInfoRow(
-                            'Start Date  ',
-                            startDate != null
-                                ? DateTimeConversion.formatDateTime(startDate!)
-                                : '--'),
-                        5.height,
-                        _buildInfoRow(
-                            'Completed ',
-                            completed != null
-                                ? DateTimeConversion.formatDateTime(completed!)
-                                : '--'),
-                        5.height,
-                        _buildInfoRow(
-                          'Status ',
-                          _chapterStatus(status),
+                    Text(
+                      chapterName ?? '',
+                      style: AppTextStyle.smallNormalText.copyWith(
+                        fontWeight: FontWeight.bold,
+                        color: AppColors.white,
+                        fontSize: 16,
+                      ),
+                    ),
+                    15.height,
+                    _buildInfoRow(
+                        'Start Date  ',
+                        startDate != null
+                            ? DateTimeConversion.formatDateTime(startDate!)
+                            : '--'),
+                    5.height,
+                    _buildInfoRow(
+                        'Completed ',
+                        completed != null
+                            ? DateTimeConversion.formatDateTime(completed!)
+                            : '--'),
+                    5.height,
+                    _buildInfoRow(
+                      'Status ',
+                      _chapterStatus(status),
                           textColor:
                               _chapterStatusColor(_chapterStatus(status)),
-                        ),
-                      ],
                     ),
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        if (showButton)
-                          InkWell(
-                            onTap: onStatusChange,
-                            child: Container(
-                              padding: const EdgeInsets.symmetric(
-                                  horizontal: 35, vertical: 4),
-                              decoration: BoxDecoration(
-                                color: AppColors.parentBgColor,
-                                borderRadius: BorderRadius.circular(20),
+                  ],
+                ),
+              ),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                  showButton
+                    ?  InkWell(
+                        onTap: onStatusChange,
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 35, vertical: 4),
+                          decoration: BoxDecoration(
+                            color: AppColors.parentBgColor,
+                            borderRadius: BorderRadius.circular(20),
+                          ),
+                          child: Text(
+                            _getButtonLabel(status),
+                            style: AppTextStyle.mediumNormalText.copyWith(  
+                              color: AppColors.white,
+                              fontSize: 14,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                        ),
+                      )
+                       : 28.height,
+                    15.height,
+                    _buildInfoRow('Course ', course ?? '--'),
+                    5.height,
+                    _buildInfoRow('Class / Division ', "${className ?? '--'} / ${division ?? '--'}"),
+                    5.height,
+                    _buildInfoRow('Subject ', subject ?? '--'),
+                  ],
+                ),
+              ),
+            ]),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildInfoRow(String label, String value,
+      {double? maxWidth, Color? textColor}) {
+    final controller = Get.find<SyllabusController>();
+    final key = GlobalKey();
+    final LayerLink localLink = LayerLink();
+
+    return GetBuilder<SyllabusController>(
+      id: controller.syllabusTooltipKey,
+      builder: (_) {
+        return GestureDetector(
+          behavior: HitTestBehavior.translucent,
+          onTap: () {
+            if (controller.activeTooltipValue != null) {
+              controller.hidetooltip();
+            }
+          },
+          child: Container(
+            width: maxWidth,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  label,
+                  style: AppTextStyle.smallNormalText
+                      .copyWith(color: AppColors.white.withOpacity(0.7)),
+                  overflow: TextOverflow.ellipsis,
+                  maxLines: 1,
+                ),
+                LayoutBuilder(builder: (context, constraints) {
+                  final textPainter = TextPainter(
+                    text: TextSpan(
+                      text: value,
+                      style: AppTextStyle.smallNormalText.copyWith(
+                        color: textColor ?? AppColors.white,
+                      ),
+                    ),
+                    maxLines: 1,
+                    textDirection: TextDirection.ltr,
+                  );
+
+                  textPainter.layout(maxWidth: constraints.maxWidth);
+
+                  final isOverflowing = textPainter.didExceedMaxLines;
+
+                  return Stack(
+                    clipBehavior: Clip.none,
+                    children: [
+                      CompositedTransformTarget(
+                        link: localLink,
+                        child: GestureDetector(
+                          behavior: HitTestBehavior.translucent,
+                          onTap: () {
+                            if (isOverflowing) {
+                              final RenderBox box = key.currentContext!
+                                  .findRenderObject() as RenderBox;
+                              final Offset position =
+                                  box.localToGlobal(Offset.zero);
+
+                              controller.toggleTooltip(
+                                context: context,
+                                value: value,
+                                maxWidth: constraints.maxWidth,
+                                layerLink: localLink,
+                              );
+                            }
+                          },
+                          child: Container(
+                            key: key,
+                            width: maxWidth,
+                            alignment: Alignment.centerLeft,
+                            child: Text(
+                              value,
+                              style: AppTextStyle.smallNormalText.copyWith(
+                                color: textColor ?? AppColors.white,
                               ),
-                              child: Text(
-                                _getButtonLabel(status),
-                                style: AppTextStyle.mediumNormalText.copyWith(
-                                  color: AppColors.white,
-                                  fontSize: 14,
-                                  fontWeight: FontWeight.bold,
+                              overflow: isOverflowing
+                                  ? TextOverflow.ellipsis
+                                  : TextOverflow.visible,
+                              maxLines: 1,
+                              softWrap: false,
+                            ),
+                          ),
+                        ),
+                      ),
+                      if (isOverflowing &&
+                          controller.activeTooltipValue == value)
+                        Positioned(
+                          top: 21,
+                          left: 0,
+                          child: ConstrainedBox(
+                            constraints: BoxConstraints(
+                              maxWidth: maxWidth ??
+                                  MediaQuery.of(Get.context!).size.width * 0.8,
+                            ),
+                            child: Material(
+                              color: AppColors.textGreyColor.withOpacity(0.7),
+                              child: Container(
+                                padding: const EdgeInsets.symmetric(
+                                    horizontal: 7, vertical: 7),
+                                decoration: const BoxDecoration(
+                                  color: AppColors.backgroundColor,
+                                ),
+                                child: Text(
+                                  value,
+                                  style: AppTextStyle.smallNormalText.copyWith(
+                                    color: AppColors.white,
+                                    fontSize: 13,
+                                  ),
+                                  softWrap: true,
+                                  maxLines: 10,
+                                  overflow: TextOverflow.visible,
                                 ),
                               ),
                             ),
                           ),
-                        15.height,
-                        _buildInfoRow('Course ', course ?? '--'),
-                        5.height,
-                        _buildInfoRow('Class ', className ?? '--'),
-                        5.height,
-                        _buildInfoRow('Subject ', subject ?? '--'),
-                      ],
-                    ),
-                  ],
-                ),
+                        ),
+                    ],
+                  );
+                }),
               ],
             ),
           ),
-        ),
-      );
-    });
-  }
-
-  Widget _buildInfoRow(String label, String value, {Color? textColor}) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          label,
-          style: AppTextStyle.smallNormalText.copyWith(
-            color: AppColors.white.withOpacity(0.7),
-          ),
-        ),
-        Text(
-          value,
-          style: AppTextStyle.smallNormalText.copyWith(
-            color: textColor ?? AppColors.white,
-          ),
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-        ),
-      ],
+        );
+      },
     );
   }
 

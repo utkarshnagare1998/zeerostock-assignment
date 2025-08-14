@@ -100,6 +100,9 @@ class SyllabusScreen extends StatelessWidget with BackNavigationHandler {
                                           page: page, pageSize: pageSize),
                                   itemBuilder: (context, index) {
                                     final chapter = chapters[index];
+                                    final className =
+                                        chapter.subjects?.classes?.className;
+                                    final division = chapter.subjects?.divisions?.division;
                                     return ChapterCardWidget(
                                         chapterName: chapter.name,
                                         completed: chapter.completedAt != null
@@ -108,8 +111,8 @@ class SyllabusScreen extends StatelessWidget with BackNavigationHandler {
                                             : null,
                                         course: chapter
                                             .subjects?.courses?.courseName,
-                                        className: chapter
-                                            .subjects?.classes?.className,
+                                        className: className,
+                                        division: division,
                                         subject: chapter.subjects?.name,
                                         startDate: chapter.startedAt != null
                                             ? DateTime.parse(

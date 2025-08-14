@@ -1,3 +1,4 @@
+import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:office_book_app/features/syllabus/model/syllabus_planner_model.dart';
@@ -5,16 +6,21 @@ import 'package:office_book_app/features/syllabus/repo/syllabus_repo.dart';
 import 'package:office_book_app/utils/constants/local_storage_key_strings.dart';
 import 'package:office_book_app/utils/networks/toast_services/toast_services.dart';
 
+import '../../../utils/constants/app_colors.dart';
+import '../../../utils/themes/app_text_style.dart';
 import '../../../utils/widgets/loader/show_loading_dialog.dart';
 
 class SyllabusController extends GetxController {
   // Widget Rebuild Keys
   final String syllabusKey = "SyllabusKey";
+  final String syllabusTooltipKey = "syllabusTooltipKey";
 
   // Loading States
   bool isLoading = true;
 
+  String? activeTooltipValue;
   String chapterStatus = '';
+  OverlayEntry? _tooltipOverlay;
 
   // Api Response
   SyllabusPlannerResponse? _syllabusPlannerResponse;
@@ -122,5 +128,66 @@ class SyllabusController extends GetxController {
     } finally {
       hideLoadingDialog();
     }
+  }
+
+  void _showOverlayTooltip(BuildContext context, String value, double maxWidth,
+      LayerLink layerLink) {
+    hidetooltip();
+
+    _tooltipOverlay = OverlayEntry(
+      builder: (_) => Stack(
+        children: [
+          Positioned.fill(
+            child: GestureDetector(
+              onTap: hidetooltip,
+              behavior: HitTestBehavior.translucent,
+              child: Container(),
+            ),
+          ),
+          CompositedTransformFollower(
+            link: layerLink,
+            showWhenUnlinked: false,
+            offset: const Offset(0, 20),
+            child: Material(
+              color: AppColors.transparent,
+              child: Container(
+                constraints: BoxConstraints(maxWidth: maxWidth),
+                padding: const EdgeInsets.all(6),
+                decoration: BoxDecoration(
+                  color: AppColors.backgroundColor,
+                  borderRadius: BorderRadius.circular(4),
+                ),
+                child: Text(
+                  value,
+                  style: AppTextStyle.mediumHeader
+                      .copyWith(color: AppColors.white, fontSize: 13),
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+    Overlay.of(context).insert(_tooltipOverlay!);
+  }
+
+  void toggleTooltip({
+    required BuildContext context,
+    required String value,
+    required double maxWidth,
+    required LayerLink layerLink,
+  }) {
+    if (activeTooltipValue == value) {
+      hidetooltip();
+    } else {
+      activeTooltipValue = value;
+      _showOverlayTooltip(context, value, maxWidth, layerLink);
+    }
+  }
+
+  void hidetooltip() {
+    _tooltipOverlay?.remove();
+    _tooltipOverlay = null;
+    activeTooltipValue = null;
   }
 }
