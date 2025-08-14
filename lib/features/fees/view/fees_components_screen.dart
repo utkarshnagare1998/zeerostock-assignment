@@ -156,12 +156,12 @@ class _FeeComponentsWidgetState extends State<FeeComponentsWidget> {
                   color: AppColors.white,
                 ),
               ),
-              Text(
-                "Session: ${templates.academicSession?.session ?? 'N/A'}",
-                style: AppTextStyle.smallNormalText.copyWith(
-                  color: AppColors.white.withOpacity(0.8),
-                ),
-              ),
+              // Text(
+              //   "Session: ${templates.academicSession?.session ?? 'N/A'}",
+              //   style: AppTextStyle.smallNormalText.copyWith(
+              //     color: AppColors.white.withOpacity(0.8),
+              //   ),
+              // ),
             ],
           ),
         ),
