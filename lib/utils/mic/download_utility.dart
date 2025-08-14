@@ -323,7 +323,6 @@
 //   //       : await getExternalStorageDirectory(); //
 //   //   String rootPath = '';
 //   //   if (Platform.isIOS) {
-//   //     //TODO: FOR IOS
 //   //     await downloadFileWithDio(s3Url, fileName, externalPath!.path, context)
 //   //         .then((_) {
 //   //       SnackBarManager.showToastWithStatus(
@@ -411,6 +410,8 @@
 //   //   } catch (error) {}
 //   // }
 
+
+// ignore_for_file: deprecated_member_use
 
 import 'dart:io';
 

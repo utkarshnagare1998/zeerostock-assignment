@@ -318,12 +318,6 @@ class FeesPaymentHistoryScreen extends StatelessWidget {
                                 clientId: payment.clientId?.toString() ?? "",
                                 paymentId: payment.id.toString(),
                               );
-                              print(
-                                  "Payment Id ------------------------------------------------------------- `: ${payment.id}");
-                              print(
-                                  "admissionId Id ------------------------------------------------------------- `: ${GetStorage().read(LocalStorageKeyStrings.admissionId)}");
-                              print(
-                                  "clientId Id ------------------------------------------------------------- `: ${payment.clientId}");
                             },
                       child: Container(
                         padding: const EdgeInsets.symmetric(

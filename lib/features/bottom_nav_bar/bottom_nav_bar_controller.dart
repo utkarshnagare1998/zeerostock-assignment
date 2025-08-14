@@ -430,64 +430,64 @@ class BottomNavBarController extends GetxController {
   }
 
   // Navigate to no permission screen
-  void _navigateToNoPermissionScreen() {
-    // Set emergency navigation state
-    _setEmergencyNoPermissionNavigation();
+  // void _navigateToNoPermissionScreen() {
+  //   // Set emergency navigation state
+  //   _setEmergencyNoPermissionNavigation();
 
-    // Show appropriate message
-    String message = _getNoPermissionMessage();
+  //   // Show appropriate message
+  //   String message = _getNoPermissionMessage();
 
-    ToastServices.warning("Access Restricted", message);
+  //   ToastServices.warning("Access Restricted", message);
 
-    // Navigate to no permission screen after a short delay
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      Future.delayed(const Duration(milliseconds: 500), () {
-        try {
-          if (LocalStorageKeyStrings.appNavKey.currentContext != null) {
-            LocalStorageKeyStrings.appNavKey.currentContext!
-                .go(AppRoutes.permissioinDeniedScreen);
-          }
-        } catch (e) {
-          LoggerService.log("Error navigating to permission denied screen: $e");
-          // Fallback navigation
-          _setEmergencyNavigation();
-        }
-      });
-    });
-  }
+  //   // Navigate to no permission screen after a short delay
+  //   WidgetsBinding.instance.addPostFrameCallback((_) {
+  //     Future.delayed(const Duration(milliseconds: 500), () {
+  //       try {
+  //         if (LocalStorageKeyStrings.appNavKey.currentContext != null) {
+  //           LocalStorageKeyStrings.appNavKey.currentContext!
+  //               .go(AppRoutes.permissioinDeniedScreen);
+  //         }
+  //       } catch (e) {
+  //         LoggerService.log("Error navigating to permission denied screen: $e");
+  //         // Fallback navigation
+  //         _setEmergencyNavigation();
+  //       }
+  //     });
+  //   });
+  // }
 
   // Get appropriate message based on what data is missing
-  String _getNoPermissionMessage() {
-    if (_hasApiError) {
-      return "Unable to connect to server. Please check your internet connection.";
-    }
+  // String _getNoPermissionMessage() {
+  //   if (_hasApiError) {
+  //     return "Unable to connect to server. Please check your internet connection.";
+  //   }
 
-    if (_getUserModelResponse == null) {
-      return "Unable to load user modules. Please contact your administrator.";
-    }
+  //   if (_getUserModelResponse == null) {
+  //     return "Unable to load user modules. Please contact your administrator.";
+  //   }
 
-    if (_getUserModelResponse!.modules == null ||
-        _getUserModelResponse!.modules!.isEmpty) {
-      return "No modules assigned to your account. Please contact your administrator.";
-    }
+  //   if (_getUserModelResponse!.modules == null ||
+  //       _getUserModelResponse!.modules!.isEmpty) {
+  //     return "No modules assigned to your account. Please contact your administrator.";
+  //   }
 
-    if (_userPermissionResponseModel == null) {
-      return "Unable to load user permissions. Please contact your administrator.";
-    }
+  //   if (_userPermissionResponseModel == null) {
+  //     return "Unable to load user permissions. Please contact your administrator.";
+  //   }
 
-    if (_userPermissionResponseModel!.success == false) {
-      return "Permission request failed. Please contact your administrator.";
-    }
+  //   if (_userPermissionResponseModel!.success == false) {
+  //     return "Permission request failed. Please contact your administrator.";
+  //   }
 
-    if (_userPermissionResponseModel!.permissions == null ||
-        _userPermissionResponseModel!.permissions!.isEmpty ||
-        (_userPermissionResponseModel!.count != null &&
-            _userPermissionResponseModel!.count! <= 0)) {
-      return "No permissions assigned to your role. Please contact your administrator.";
-    }
+  //   if (_userPermissionResponseModel!.permissions == null ||
+  //       _userPermissionResponseModel!.permissions!.isEmpty ||
+  //       (_userPermissionResponseModel!.count != null &&
+  //           _userPermissionResponseModel!.count! <= 0)) {
+  //     return "No permissions assigned to your role. Please contact your administrator.";
+  //   }
 
-    return "Your account has limited access. Please contact your administrator for additional permissions.";
-  }
+  //   return "Your account has limited access. Please contact your administrator for additional permissions.";
+  // }
 
   // Enhanced error handling
   void _handleDataFetchError(dynamic error) {
@@ -681,35 +681,35 @@ class BottomNavBarController extends GetxController {
   }
 
   /// Set emergency navigation when user has no meaningful permissions
-  void _setEmergencyNoPermissionNavigation() {
-    // Clear existing navigation
-    _bottomNavIconPaths.clear();
-    _navigationRoutes.clear();
+  // void _setEmergencyNoPermissionNavigation() {
+  //   // Clear existing navigation
+  //   _bottomNavIconPaths.clear();
+  //   _navigationRoutes.clear();
 
-    // Add dashboard (always accessible)
-    if (AppImages.bottomNavIconPaths.isNotEmpty) {
-      _bottomNavIconPaths.add(AppImages.bottomNavIconPaths[0]);
-      _navigationRoutes.add(AppRoutes.dashboardScreen);
+  //   // Add dashboard (always accessible)
+  //   if (AppImages.bottomNavIconPaths.isNotEmpty) {
+  //     _bottomNavIconPaths.add(AppImages.bottomNavIconPaths[0]);
+  //     _navigationRoutes.add(AppRoutes.dashboardScreen);
 
-      // Add a "No Access" navigation item that leads to permission screen
-      if (AppImages.bottomNavIconPaths.length > 1) {
-        _bottomNavIconPaths
-            .add(AppImages.bottomNavIconPaths[1]); // Use any available icon
-        _navigationRoutes.add(AppRoutes.permissioinDeniedScreen);
-      }
-    } else {
-      // Fallback if icons are not available
-      _bottomNavIconPaths.add('default_icon');
-      _navigationRoutes.add(AppRoutes.dashboardScreen);
-    }
+  //     // Add a "No Access" navigation item that leads to permission screen
+  //     if (AppImages.bottomNavIconPaths.length > 1) {
+  //       _bottomNavIconPaths
+  //           .add(AppImages.bottomNavIconPaths[1]); // Use any available icon
+  //       _navigationRoutes.add(AppRoutes.permissioinDeniedScreen);
+  //     }
+  //   } else {
+  //     // Fallback if icons are not available
+  //     _bottomNavIconPaths.add('default_icon');
+  //     _navigationRoutes.add(AppRoutes.dashboardScreen);
+  //   }
 
-    _hasNoPermissions = true;
+  //   _hasNoPermissions = true;
 
-    LoggerService.log("=== EMERGENCY NAVIGATION SET ===");
-    LoggerService.log("Routes: $_navigationRoutes");
-    LoggerService.log("Icons: ${_bottomNavIconPaths.length}");
-    LoggerService.log("================================");
-  }
+  //   LoggerService.log("=== EMERGENCY NAVIGATION SET ===");
+  //   LoggerService.log("Routes: $_navigationRoutes");
+  //   LoggerService.log("Icons: ${_bottomNavIconPaths.length}");
+  //   LoggerService.log("================================");
+  // }
 
   /// Navigate to no permission screen
   void navigateToNoPermissionScreen() {
