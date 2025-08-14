@@ -12,7 +12,6 @@ import 'package:office_book_app/features/hostel/hoste_fees/view/hoste_fees_scree
 import 'package:office_book_app/features/login/controller/forgot_controller.dart';
 import 'package:office_book_app/features/login/view/forgot_password_screen.dart';
 import 'package:office_book_app/features/notice_board/view/notice_screen.dart';
-import 'package:office_book_app/features/syllabus/view/syllabus_controller.dart';
 import 'package:office_book_app/features/syllabus/view/syllabus_screen.dart';
 
 import '../../features/bottom_nav_bar/bottom_nav_bar.dart';
@@ -64,6 +63,7 @@ import '../../features/scanner/view/scanner_data_show_screen.dart';
 import '../../features/scanner/view/scanner_screen.dart';
 import '../../features/splash/controllers/splash_controller.dart';
 import '../../features/splash/view/splash_screen.dart';
+import '../../features/syllabus/controller/syllabus_controller.dart';
 import '../../features/trip/controller/current_trip_controller.dart';
 import '../../features/trip/controller/trip_controller.dart';
 import '../../features/trip/view/current_trip_screen.dart';

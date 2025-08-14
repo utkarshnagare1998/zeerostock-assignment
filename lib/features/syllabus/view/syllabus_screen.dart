@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:office_book_app/features/syllabus/view/syllabus_controller.dart';
+import 'package:office_book_app/features/syllabus/widget/chapter_card_widget.dart';
 import 'package:office_book_app/utils/extension/sized_box_extension.dart';
 import 'package:office_book_app/utils/logger_service.dart';
 import 'package:office_book_app/utils/pagination/pagination_widget.dart';
@@ -15,6 +15,7 @@ import '../../../utils/widgets/footer_widget.dart';
 import '../../../utils/widgets/user_header_widget.dart';
 import '../../bottom_nav_bar/bottom_nav_bar_controller.dart';
 import '../../bottom_nav_bar/bottom_navigation_handler.dart';
+import '../controller/syllabus_controller.dart';
 
 class SyllabusScreen extends StatelessWidget with BackNavigationHandler {
   const SyllabusScreen({super.key});
@@ -75,20 +76,20 @@ class SyllabusScreen extends StatelessWidget with BackNavigationHandler {
                               id: controller.syllabusKey,
                               builder: (controller) {
                                 final chapters = controller.allChapters;
-                                if (chapters == null || chapters.isEmpty) {
-                                  return ListView(
-                                    physics:
-                                        const AlwaysScrollableScrollPhysics(),
-                                    children: const [
-                                      Center(
-                                        child: SingleChildScrollView(
-                                          child: DataNotFoundButtonWidget(
-                                            title: "No chapters found",
-                                            buttonActive: false,
-                                          ),
-                                        ),
+                                if (controller.isLoading) {
+                                  const Center(
+                                      child: CircularProgressIndicator(
+                                    color: AppColors.parentBgColor,
+                                  ));
+                                }
+                                if (chapters.isEmpty) {
+                                  return const Center(
+                                    child: SingleChildScrollView(
+                                      child: DataNotFoundButtonWidget(
+                                        title: "No chapters found",
+                                        buttonActive: false,
                                       ),
-                                    ],
+                                    ),
                                   );
                                 }
                                 return PaginationWidget(
@@ -99,213 +100,33 @@ class SyllabusScreen extends StatelessWidget with BackNavigationHandler {
                                           page: page, pageSize: pageSize),
                                   itemBuilder: (context, index) {
                                     final chapter = chapters[index];
-                                    return Card(
-                                      color: AppColors.bottomBarBackColor,
-                                      elevation: 0,
-                                      shape: RoundedRectangleBorder(
-                                        borderRadius: BorderRadius.circular(8),
-                                      ),
-                                      margin: const EdgeInsets.only(bottom: 12),
-                                      child: Padding(
-                                        padding: const EdgeInsets.all(10.0),
-                                        child: Column(
-                                          crossAxisAlignment:
-                                              CrossAxisAlignment.start,
-                                          children: [
-                                            Row(
-                                              mainAxisAlignment:
-                                                  MainAxisAlignment
-                                                      .spaceBetween,
-                                              children: [
-                                                Text(
-                                                  chapter.name.toString(),
-                                                  style: AppTextStyle
-                                                      .smallNormalText
-                                                      .copyWith(
-                                                    fontWeight: FontWeight.bold,
-                                                    color: AppColors.white,
-                                                    fontSize: 16,
-                                                  ),
-                                                ),
-                                              ],
-                                            ),
-                                            7.height,
-                                            Row(
-                                              children: [
-                                                Text(
-                                                  'Start Date: ',
-                                                  style: AppTextStyle
-                                                      .smallNormalText
-                                                      .copyWith(
-                                                    color: AppColors.white
-                                                        .withOpacity(0.7),
-                                                  ),
-                                                ),
-                                                Expanded(
-                                                  child: Text(
-                                                    DateTimeConversion
-                                                        .formatDateTime(
-                                                            chapter.startedAt),
-                                                    style: AppTextStyle
-                                                        .smallNormalText
-                                                        .copyWith(
-                                                      color: AppColors.white,
-                                                    ),
-                                                    maxLines: 1,
-                                                    overflow:
-                                                        TextOverflow.ellipsis,
-                                                  ),
-                                                ),
-                                              ],
-                                            ),
-                                            4.height,
-                                            Row(
-                                              children: [
-                                                Text(
-                                                  'Completed At: ',
-                                                  style: AppTextStyle
-                                                      .smallNormalText
-                                                      .copyWith(
-                                                    color: AppColors.white
-                                                        .withOpacity(0.7),
-                                                  ),
-                                                ),
-                                                Expanded(
-                                                  child: Text(
-                                                    DateTimeConversion
-                                                        .formatDateTime(chapter
-                                                            .completedAt),
-                                                    style: AppTextStyle
-                                                        .smallNormalText
-                                                        .copyWith(
-                                                      color: AppColors.white,
-                                                    ),
-                                                    maxLines: 1,
-                                                    overflow:
-                                                        TextOverflow.ellipsis,
-                                                  ),
-                                                ),
-                                              ],
-                                            ),
-                                            4.height,
-                                            Row(
-                                              children: [
-                                                Text(
-                                                  'Course: ',
-                                                  style: AppTextStyle
-                                                      .smallNormalText
-                                                      .copyWith(
-                                                    color: AppColors.white
-                                                        .withOpacity(0.7),
-                                                  ),
-                                                ),
-                                                Expanded(
-                                                  child: Text(
-                                                    chapter.subjects?.courses
-                                                            ?.courseName
-                                                            .toString() ??
-                                                        'N/A',
-                                                    style: AppTextStyle
-                                                        .smallNormalText
-                                                        .copyWith(
-                                                      color: AppColors.white,
-                                                    ),
-                                                    maxLines: 1,
-                                                    overflow:
-                                                        TextOverflow.ellipsis,
-                                                  ),
-                                                ),
-                                              ],
-                                            ),
-                                            4.height,
-                                            Row(
-                                              children: [
-                                                Text(
-                                                  'Class: ',
-                                                  style: AppTextStyle
-                                                      .smallNormalText
-                                                      .copyWith(
-                                                    color: AppColors.white
-                                                        .withOpacity(0.7),
-                                                  ),
-                                                ),
-                                                Expanded(
-                                                  child: Text(
-                                                    chapter.subjects?.classes
-                                                            ?.className
-                                                            .toString() ??
-                                                        'N/A',
-                                                    style: AppTextStyle
-                                                        .smallNormalText
-                                                        .copyWith(
-                                                      color: AppColors.white,
-                                                    ),
-                                                    maxLines: 1,
-                                                    overflow:
-                                                        TextOverflow.ellipsis,
-                                                  ),
-                                                ),
-                                              ],
-                                            ),
-                                            4.height,
-                                            Row(
-                                              children: [
-                                                Text(
-                                                  'Subject: ',
-                                                  style: AppTextStyle
-                                                      .smallNormalText
-                                                      .copyWith(
-                                                    color: AppColors.white
-                                                        .withOpacity(0.7),
-                                                  ),
-                                                ),
-                                                Expanded(
-                                                  child: Text(
-                                                    chapter.subjects!.name
-                                                        .toString(),
-                                                    style: AppTextStyle
-                                                        .smallNormalText
-                                                        .copyWith(
-                                                      color: AppColors.white,
-                                                    ),
-                                                    maxLines: 1,
-                                                    overflow:
-                                                        TextOverflow.ellipsis,
-                                                  ),
-                                                ),
-                                              ],
-                                            ),
-                                            4.height,
-                                            Row(
-                                              children: [
-                                                Text(
-                                                  'Status: ',
-                                                  style: AppTextStyle
-                                                      .smallNormalText
-                                                      .copyWith(
-                                                    color: AppColors.white
-                                                        .withOpacity(0.7),
-                                                  ),
-                                                ),
-                                                Expanded(
-                                                  child: Text(
-                                                    chapter.status.toString(),
-                                                    style: AppTextStyle
-                                                        .smallNormalText
-                                                        .copyWith(
-                                                      color: AppColors.white,
-                                                    ),
-                                                    maxLines: 1,
-                                                    overflow:
-                                                        TextOverflow.ellipsis,
-                                                  ),
-                                                ),
-                                              ],
-                                            ),
-                                          ],
-                                        ),
-                                      ),
-                                    );
+                                    return ChapterCardWidget(
+                                        chapterName: chapter.name,
+                                        completed: chapter.completedAt != null
+                                            ? DateTime.parse(
+                                                chapter.completedAt)
+                                            : null,
+                                        course: chapter
+                                            .subjects?.courses?.courseName,
+                                        className: chapter
+                                            .subjects?.classes?.className,
+                                        subject: chapter.subjects?.name,
+                                        startDate: chapter.startedAt != null
+                                            ? DateTime.parse(
+                                                chapter.startedAt.toString())
+                                            : null,
+                                        status: chapter.status,
+                                        buttonLabel: chapter.status == 'P'
+                                            ? 'Start'
+                                            : chapter.status == 'I'
+                                                ? 'Complete'
+                                                : '',
+                                        onStatusChange: () {
+                                          controller.updateChapterStatus(
+                                            chapter.chapterId!,
+                                            chapter.status ?? '',
+                                          );
+                                        });
                                   },
                                   noResultFound:
                                       const DataNotFoundButtonWidget(),
