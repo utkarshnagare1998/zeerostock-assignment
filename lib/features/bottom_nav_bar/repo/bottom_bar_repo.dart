@@ -1,6 +1,4 @@
-import 'package:get_storage/get_storage.dart';
 import 'package:office_book_app/features/bottom_nav_bar/model/date_format_model.dart';
-import 'package:office_book_app/utils/constants/local_storage_key_strings.dart';
 import 'package:office_book_app/utils/mic/device_helper.dart';
 import '../../../utils/dependency_locator.dart';
 import '../../../utils/logger_service.dart';

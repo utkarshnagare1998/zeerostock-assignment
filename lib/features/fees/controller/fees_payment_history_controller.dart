@@ -42,8 +42,8 @@ class FeesPaymentHistoryController extends GetxController {
 
       String? clientId =
           GetStorage().read(LocalStorageKeyStrings.clientId.toString());
-      String? userId =
-          GetStorage().read(LocalStorageKeyStrings.loggedInUserId.toString());
+      // String? userId =
+      //     GetStorage().read(LocalStorageKeyStrings.loggedInUserId.toString());
           
       Map<String, dynamic> data = {"type": type};
 

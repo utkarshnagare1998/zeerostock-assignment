@@ -31,7 +31,7 @@ class ChapterCardWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final String label = _getButtonLabel(status);
+    // final String label = _getButtonLabel(status);
     final bool showButton = _showButton(status);
 
     return LayoutBuilder(

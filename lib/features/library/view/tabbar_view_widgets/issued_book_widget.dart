@@ -28,8 +28,8 @@ class IssuedBooksTabWidget extends StatelessWidget {
         bottomNavController.hasPermissionAction('IB', 'issue_book') ||
             bottomNavController.hasPermissionAction('BK', 'issue_book') ||
             bottomNavController.hasPermissionAction('BK', 'update');
-    final bool canProcessPayments =
-        bottomNavController.hasPermissionAction('FDS', 'Add Payment') ||
+    // final bool canProcessPayments =
+    //     bottomNavController.hasPermissionAction('FDS', 'Add Payment') ||
             bottomNavController.hasPermissionAction('FDS', 'Get Payment');
 
     return RefreshIndicator.adaptive(
@@ -64,7 +64,7 @@ class IssuedBooksTabWidget extends StatelessWidget {
             itemBuilder: (context, index) {
               final allotment = controller.issuedBooks[index];
               final isOverdue = controller.isBookOverdue(allotment);
-              final fineAmount = controller.calculateFine(allotment);
+              // final fineAmount = controller.calculateFine(allotment);
               final isPaid =
                   allotment.payment?.paymentStatus?.toLowerCase() == 'paid';
               final isReturned = allotment.returnedDate != null;

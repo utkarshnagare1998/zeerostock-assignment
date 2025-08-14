@@ -207,7 +207,7 @@ class BackgroundLocationService {
   /// Force refresh of auth token in service
   static Future<void> refreshAuthToken() async {
     try {
-      final token = GetStorage().read(LocalStorageKeyStrings.accessToken);
+      // final token = GetStorage().read(LocalStorageKeyStrings.accessToken);
       final clientId = GetStorage().read(LocalStorageKeyStrings.clientId.toString());
       final tripId = GetStorage().read(LocalStorageKeyStrings.tripsId.toString());
       

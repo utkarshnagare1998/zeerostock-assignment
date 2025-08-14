@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:go_router/go_router.dart';
-import 'package:http/http.dart';
 import 'package:office_book_app/features/assignment/controller/assignment_controller.dart';
 import 'package:office_book_app/features/assignment/view/assignment_screen.dart';
 import 'package:office_book_app/features/document/controller/document_controller.dart';
@@ -461,7 +460,7 @@ class AppRouter {
           pageBuilder: (context, state) {
             Get.lazyPut<SyllabusController>(() => SyllabusController());
              Get.lazyPut<BottomNavBarController>(() => BottomNavBarController());
-            return hcCustomTransitionPage( SyllabusScreen());
+            return hcCustomTransitionPage(const SyllabusScreen());
           }),
     ],
   );

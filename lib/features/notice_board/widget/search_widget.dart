@@ -25,6 +25,7 @@ class SearchTextField extends StatelessWidget {
       child: TextField(
         controller: controller,
         onChanged: onChanged,
+        cursorColor: AppColors.parentBgColor,
         style: const TextStyle(color: Colors.white),
         decoration: InputDecoration(
           hintText: hintText,
