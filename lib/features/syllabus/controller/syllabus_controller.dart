@@ -191,20 +191,14 @@ class SyllabusController extends GetxController {
       context,
       isStart ? "Start" : "Complete",
       () async {
-        isLoading = true;
-        update([syllabusKey]);
-
+        showLoadingDialog();
         await updateChapterStatus(chapterId, currentStatus);
-        isLoading = false;
-        update([syllabusKey]);
+        hideLoadingDialog();
       },
       () async {
-        isLoading = true;
-        update([syllabusKey]);
-
+        showLoadingDialog();
         await updateChapterStatus(chapterId, currentStatus);
-        isLoading = false;
-        update([syllabusKey]);
+        hideLoadingDialog();
       },
       () {
         hidetooltip();
