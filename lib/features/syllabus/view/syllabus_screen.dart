@@ -8,6 +8,7 @@ import 'package:office_book_app/utils/logger_service.dart';
 import 'package:office_book_app/utils/pagination/pagination_widget.dart';
 import '../../../utils/constants/app_colors.dart';
 import '../../../utils/constants/app_images.dart';
+import '../../../utils/networks/toast_services/toast_services.dart';
 import '../../../utils/widgets/backgourn_image_widget.dart';
 import '../../../utils/widgets/custom_drawer_widget.dart';
 import '../../../utils/widgets/data_not_found/data_not_found_button_widget.dart';
@@ -125,10 +126,10 @@ class SyllabusScreen extends StatelessWidget with BackNavigationHandler {
                                                 ? 'Complete'
                                                 : '',
                                         onStatusChange: () {
-                                          controller.updateChapterStatus(
-                                            chapter.chapterId!,
-                                            chapter.status ?? '',
-                                          );
+                                          controller.confirmAndUpdateStatus(
+                                              context,
+                                              chapter.chapterId!,
+                                              chapter.status ?? '');
                                         });
                                   },
                                   noResultFound:
