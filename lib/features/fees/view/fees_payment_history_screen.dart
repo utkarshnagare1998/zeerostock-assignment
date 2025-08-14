@@ -19,7 +19,7 @@ import 'package:go_router/go_router.dart';
 
 class FeesPaymentHistoryScreen extends StatelessWidget {
   String templeteType;
-   FeesPaymentHistoryScreen({super.key,required this.templeteType});
+  FeesPaymentHistoryScreen({super.key, required this.templeteType});
 
   @override
   Widget build(BuildContext context) {
@@ -120,16 +120,16 @@ class FeesPaymentHistoryScreen extends StatelessWidget {
           );
         }
 
-        if (controller.payments.isEmpty ) {
+        if (controller.payments.isEmpty) {
           return RefreshIndicator.adaptive(
             onRefresh: () async {
               controller.fetchPaymentHistory(templeteType);
             },
             color: AppColors.parentBgColor,
             backgroundColor: AppColors.cardBackgroundColor,
-            child:const Center(
+            child: const Center(
               child: SingleChildScrollView(
-                physics:  AlwaysScrollableScrollPhysics(),
+                physics: AlwaysScrollableScrollPhysics(),
                 child: DataNotFoundButtonWidget(
                   title: "No payment records found",
                   buttonActive: false,
@@ -141,7 +141,7 @@ class FeesPaymentHistoryScreen extends StatelessWidget {
 
         return RefreshIndicator.adaptive(
           onRefresh: () async {
-             controller.fetchPaymentHistory(templeteType);
+            controller.fetchPaymentHistory(templeteType);
           },
           color: AppColors.parentBgColor,
           backgroundColor: AppColors.cardBackgroundColor,
@@ -177,6 +177,7 @@ class FeesPaymentHistoryScreen extends StatelessWidget {
   }
 
 // Modified _buildPaymentItem method for FeesPaymentHistoryScreen
+  // Updated _buildPaymentItem method for FeesPaymentHistoryScreen
   Widget _buildPaymentItem(
       FeesPaymentHistoryController controller, Payment payment) {
     final bool isPaid = payment.status?.toLowerCase() == "paid";
@@ -197,7 +198,8 @@ class FeesPaymentHistoryScreen extends StatelessWidget {
               children: [
                 Expanded(
                   child: Text(
-                    DateTimeConversion.formatDateTime(payment.date ?? payment.createdAt),
+                    DateTimeConversion.formatDateTime(
+                        payment.date ?? payment.createdAt),
                     style: AppTextStyle.mediumNormalText.copyWith(
                       fontWeight: FontWeight.w600,
                       color: AppColors.white,
@@ -274,7 +276,7 @@ class FeesPaymentHistoryScreen extends StatelessWidget {
                 ),
               ],
             ),
-            if (payment.remarks != null && payment.remarks?.isNotEmpty)
+            if (payment.remarks != null && payment.remarks!.isNotEmpty)
               Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -285,9 +287,9 @@ class FeesPaymentHistoryScreen extends StatelessWidget {
                       color: AppColors.white.withOpacity(0.7),
                     ),
                   ),
-                 4.height,
+                  4.height,
                   Text(
-                    payment.remarks,
+                    payment.remarks!,
                     style: AppTextStyle.mediumNormalText.copyWith(
                       fontWeight: FontWeight.w400,
                       color: AppColors.white,
@@ -301,23 +303,40 @@ class FeesPaymentHistoryScreen extends StatelessWidget {
               Padding(
                 padding: const EdgeInsets.only(top: 16),
                 child: Obx(() => InkWell(
-                      onTap: controller.isPaymentDownloading(payment.id.toString())
+                      onTap: controller
+                              .isPaymentDownloading(payment.id.toString())
                           ? null
-                          : () => controller.downloadReceipt(
-                            admissionId: GetStorage().read(LocalStorageKeyStrings.admissionId),
-                                clientId: payment.clientId.toString(),
+                          : () {
+                              // Call downloadReceipt method with proper error handling
+
+                              controller.downloadReceipt(
+                                admissionId: templeteType == "academic"
+                                    ? GetStorage().read(
+                                        LocalStorageKeyStrings.admissionId)
+                                    : GetStorage().read(LocalStorageKeyStrings
+                                        .hostelAddmissionId),
+                                clientId: payment.clientId?.toString() ?? "",
                                 paymentId: payment.id.toString(),
-                              ),
+                              );
+                              print(
+                                  "Payment Id ------------------------------------------------------------- `: ${payment.id}");
+                              print(
+                                  "admissionId Id ------------------------------------------------------------- `: ${GetStorage().read(LocalStorageKeyStrings.admissionId)}");
+                              print(
+                                  "clientId Id ------------------------------------------------------------- `: ${payment.clientId}");
+                            },
                       child: Container(
                         padding: const EdgeInsets.symmetric(
                             vertical: 8, horizontal: 12),
                         decoration: BoxDecoration(
                           gradient: LinearGradient(
                             colors: [
-                              controller.isPaymentDownloading(payment.id.toString())
+                              controller.isPaymentDownloading(
+                                      payment.id.toString())
                                   ? AppColors.parentBgColor.withOpacity(0.7)
                                   : AppColors.parentBgColor,
-                              controller.isPaymentDownloading(payment.id.toString())
+                              controller.isPaymentDownloading(
+                                      payment.id.toString())
                                   ? AppColors.parentBgColor.withOpacity(0.7)
                                   : AppColors.parentBgColor,
                             ],
@@ -327,7 +346,8 @@ class FeesPaymentHistoryScreen extends StatelessWidget {
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            controller.isPaymentDownloading(payment.id.toString())
+                            controller
+                                    .isPaymentDownloading(payment.id.toString())
                                 ? const SizedBox(
                                     width: 16,
                                     height: 16,
@@ -343,7 +363,8 @@ class FeesPaymentHistoryScreen extends StatelessWidget {
                                   ),
                             const SizedBox(width: 6),
                             Text(
-                              controller.isPaymentDownloading(payment.id.toString())
+                              controller.isPaymentDownloading(
+                                      payment.id.toString())
                                   ? "Downloading..."
                                   : "Download Receipt",
                               style: AppTextStyle.mediumNormalText.copyWith(
