@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:office_book_app/features/notice_board/widget/search_widget.dart';
+import 'package:office_book_app/utils/date_conversion.dart';
 import 'package:office_book_app/utils/extension/sized_box_extension.dart';
 import '../../../../utils/constants/app_colors.dart';
 import '../../../../utils/constants/app_images.dart';
@@ -58,12 +59,12 @@ class NoticeScreen extends StatelessWidget with BackNavigationHandler {
                     child: Column(
                       children: [
                         SearchTextField(
-                          controller: controller.searchController, 
+                          controller: controller.searchController,
                           hintText: 'Search notices...',
-                          onChanged: controller.onSearchChanged, 
-                          // onClear: controller.clearSearch, 
+                          onChanged: controller.onSearchChanged,
+                          // onClear: controller.clearSearch,
                         ),
-                        12.height, 
+                        12.height,
                         _buildFilterSection(controller),
                         Expanded(child: _buildNoticeList(controller)),
                       ],
@@ -329,23 +330,23 @@ class NoticeScreen extends StatelessWidget with BackNavigationHandler {
                 ),
               ),
             ),
-            8.width,
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-              decoration: BoxDecoration(
-                color:
-                    controller.getStatusColor(notice.status).withOpacity(0.1),
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: Text(
-                notice.status,
-                style: AppTextStyle.mediumNormalText.copyWith(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w600,
-                  color: controller.getStatusColor(notice.status),
-                ),
-              ),
-            ),
+            // 8.width,
+            // Container(
+            //   padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+            //   decoration: BoxDecoration(
+            //     color:
+            //         controller.getStatusColor(notice.status).withOpacity(0.1),
+            //     borderRadius: BorderRadius.circular(12),
+            //   ),
+            //   child: Text(
+            //     notice.status,
+            //     style: AppTextStyle.mediumNormalText.copyWith(
+            //       fontSize: 12,
+            //       fontWeight: FontWeight.w600,
+            //       color: controller.getStatusColor(notice.status),
+            //     ),
+            //   ),
+            // ),
           ],
         ),
         20.height,
@@ -371,10 +372,11 @@ class NoticeScreen extends StatelessWidget with BackNavigationHandler {
         20.height,
 
         // Dates
-        _buildDetailRow('Created', controller.formatDateTime(notice.createdAt)),
-        8.height,
         _buildDetailRow(
-            'Valid Till', controller.formatDateTime(notice.validTill)),
+            'Created', DateTimeConversion.formatDateString(notice.createdAt)),
+        8.height,
+        _buildDetailRow('Valid Till',
+            DateTimeConversion.formatDateString(notice.validTill)),
 
         // Attachments
         // if (notice.attachments.isNotEmpty) ...[

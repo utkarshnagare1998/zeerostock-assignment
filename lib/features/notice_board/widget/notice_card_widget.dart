@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:office_book_app/utils/date_conversion.dart';
 import 'package:office_book_app/utils/themes/app_text_style.dart';
 import '../../../../utils/constants/app_colors.dart';
 import '../../../../utils/extension/sized_box_extension.dart';
@@ -27,7 +28,6 @@ class NoticeCardWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final bool isExpired = _isExpired(validTill);
     final bool isActive = status.toLowerCase() == 'active';
 
     return Container(
@@ -37,11 +37,9 @@ class NoticeCardWidget extends StatelessWidget {
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(12),
           side: BorderSide(
-            color: isExpired 
-                ? Colors.red.withOpacity(0.3)
-                : isActive 
-                    ? Colors.green.withOpacity(0.3)
-                    : Colors.grey.withOpacity(0.3),
+            color: isActive
+                ? Colors.green.withOpacity(0.3)
+                : Colors.grey.withOpacity(0.3),
             width: 1,
           ),
         ),
@@ -70,8 +68,8 @@ class NoticeCardWidget extends StatelessWidget {
                         overflow: TextOverflow.ellipsis,
                       ),
                     ),
-                    8.width,
-                    _buildStatusChip(status, isExpired),
+                    //8.width,
+                    //_buildStatusChip(status),
                   ],
                 ),
 
@@ -107,25 +105,22 @@ class NoticeCardWidget extends StatelessWidget {
                     ),
                     4.width,
                     Text(
-                      'Created: ${_formatDate(createdAt)}',
-                      style: AppTextStyle.mediumNormalText.copyWith(
+                      'Created: ${DateTimeConversion.formatDateString(createdAt)}',                      style: AppTextStyle.mediumNormalText.copyWith(
                         fontSize: 12,
                         color: AppColors.textGreyColor.withOpacity(0.8),
                       ),
                     ),
                     const Spacer(),
                     Icon(
-                      isExpired ? Icons.schedule : Icons.event,
+                      Icons.event,
                       size: 14,
-                      color: isExpired ? Colors.red : AppColors.textGreyColor.withOpacity(0.7),
+                      color: AppColors.textGreyColor.withOpacity(0.7),
                     ),
                     4.width,
                     Text(
-                      'Valid till: ${_formatDate(validTill)}',
-                      style: AppTextStyle.mediumNormalText.copyWith(
+          'Valid till: ${DateTimeConversion.formatDateString(validTill)}',                      style: AppTextStyle.mediumNormalText.copyWith(
                         fontSize: 12,
-                        color: isExpired ? Colors.red : AppColors.textGreyColor.withOpacity(0.8),
-                        fontWeight: isExpired ? FontWeight.w500 : FontWeight.normal,
+                        color: AppColors.textGreyColor.withOpacity(0.8),
                       ),
                     ),
                   ],
@@ -138,50 +133,44 @@ class NoticeCardWidget extends StatelessWidget {
     );
   }
 
-  Widget _buildStatusChip(String status, bool isExpired) {
-    Color chipColor;
-    Color textColor;
-    String displayStatus;
+  // Widget _buildStatusChip(String status) {
+  //   Color chipColor;
+  //   Color textColor;
+  //   String displayStatus;
 
-    if (isExpired) {
-      chipColor = Colors.red.withOpacity(0.1);
-      textColor = Colors.red;
-      displayStatus = 'Expired';
-    } else {
-      switch (status.toLowerCase()) {
-        case 'active':
-          chipColor = Colors.green.withOpacity(0.1);
-          textColor = Colors.green;
-          displayStatus = 'Active';
-          break;
-        case 'inactive':
-          chipColor = Colors.red.withOpacity(0.1);
-          textColor = Colors.red;
-          displayStatus = 'Inactive';
-          break;
-        default:
-          chipColor = Colors.orange.withOpacity(0.1);
-          textColor = Colors.orange;
-          displayStatus = status ?? status;
-      }
-    }
+  //   switch (status.toLowerCase()) {
+  //     case 'active':
+  //       chipColor = Colors.green.withOpacity(0.1);
+  //       textColor = Colors.green;
+  //       displayStatus = 'Active';
+  //       break;
+  //     case 'inactive':
+  //       chipColor = Colors.red.withOpacity(0.1);
+  //       textColor = Colors.red;
+  //       displayStatus = 'Inactive';
+  //       break;
+  //     default:
+  //       chipColor = Colors.orange.withOpacity(0.1);
+  //       textColor = Colors.orange;
+  //       displayStatus = status;
+  //   }
 
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-      decoration: BoxDecoration(
-        color: chipColor,
-        borderRadius: BorderRadius.circular(12),
-      ),
-      child: Text(
-        displayStatus,
-        style: AppTextStyle.mediumNormalText.copyWith(
-          fontSize: 11,
-          fontWeight: FontWeight.w600,
-          color: textColor,
-        ),
-      ),
-    );
-  }
+  //   return Container(
+  //     padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+  //     decoration: BoxDecoration(
+  //       color: chipColor,
+  //       borderRadius: BorderRadius.circular(12),
+  //     ),
+  //     child: Text(
+  //       displayStatus,
+  //       style: AppTextStyle.mediumNormalText.copyWith(
+  //         fontSize: 11,
+  //         fontWeight: FontWeight.w600,
+  //         color: textColor,
+  //       ),
+  //     ),
+  //   );
+  // }
 
   Widget _buildAttachmentSection() {
     return Container(
@@ -253,15 +242,6 @@ class NoticeCardWidget extends StatelessWidget {
         return Icons.description;
       default:
         return Icons.attach_file;
-    }
-  }
-
-  bool _isExpired(String validTill) {
-    try {
-      final expiryDate = DateTime.parse(validTill);
-      return DateTime.now().isAfter(expiryDate);
-    } catch (e) {
-      return false;
     }
   }
 

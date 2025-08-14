@@ -284,20 +284,20 @@ class LoginScreen extends StatelessWidget {
                                   ),
                                 ),
                               ),
-                                InkWell(
-                                  onTap: () {
-                                    LocalStorageKeyStrings.appNavKey.currentContext
-                                        ?.push(AppRoutes.forgotPasswordScreen);
-                                    loginController.resetPhoneOtp();
-                                  },
-                                  child: Text(
-                                    "Forgot password ?  ",
-                                    style: AppTextStyle.mediumNormalText.copyWith(
-                                      color: AppColors.parentBgColor,
-                                      fontSize: 16,
-                                    ),
-                                  ),
-                                ),
+                                // InkWell(
+                                //   onTap: () {
+                                //     LocalStorageKeyStrings.appNavKey.currentContext
+                                //         ?.push(AppRoutes.forgotPasswordScreen);
+                                //     loginController.resetPhoneOtp();
+                                //   },
+                                //   child: Text(
+                                //     "Forgot password ?  ",
+                                //     style: AppTextStyle.mediumNormalText.copyWith(
+                                //       color: AppColors.parentBgColor,
+                                //       fontSize: 16,
+                                //     ),
+                                //   ),
+                                // ),
                               ],
                           ),
                         ],
