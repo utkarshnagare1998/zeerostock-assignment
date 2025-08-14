@@ -1,5 +1,7 @@
+import 'package:dio/dio.dart';
 import 'package:office_book_app/features/bottom_nav_bar/model/date_format_model.dart';
 import 'package:office_book_app/utils/mic/device_helper.dart';
+import 'package:office_book_app/utils/networks/toast_services/toast_services.dart';
 import '../../../utils/dependency_locator.dart';
 import '../../../utils/logger_service.dart';
 import '../../../utils/networks/end_point.dart';
@@ -69,27 +71,41 @@ class BottomRepoImpl implements BottomRepo {
     }
   }
 
-  @override
-  Future<DateFormatDeviceCheck?> dateformatDeviceCheck(String? clientId)async {
-    try {
-      final deviceId = await DeviceHelper().getDeviceId();
-      if (deviceId == null) {
-        LoggerService.log("dateformatDeviceCheck failed: Device ID is null");
-        return null;
-      }
-
-      final endpoint = "${EndPoint.dateFormatDeviceCheck}$deviceId/setup";
-
-      final requestBody = {
-        "client_id": clientId,
-      };
-
-      final response = await _service.putRequest(endpoint, body: requestBody);
-      LoggerService.log("dateformatDeviceCheck success");
-      return DateFormatDeviceCheck.fromJson(response);
-    } catch (e, stackTrace) {
-      LoggerService.log("dateformatDeviceCheck failed: $e\n$stackTrace");
+@override
+Future<DateFormatDeviceCheck?> dateformatDeviceCheck(String? clientId) async {
+  try {
+    final deviceId = await DeviceHelper().getDeviceId();
+    if (deviceId == null) {
+      LoggerService.log("dateformatDeviceCheck failed: Device ID is null");
       return null;
     }
+
+    final endpoint = "${EndPoint.dateFormatDeviceCheck}$deviceId/setup";
+
+    final requestBody = {
+      "client_id": clientId,
+    };
+
+    final response = await _service.putRequest(endpoint, body: requestBody);
+    LoggerService.log("dateformatDeviceCheck success");
+    return DateFormatDeviceCheck.fromJson(response);
+  } on DioError catch (dioError) {
+    String errorMessage = "Something went wrong";
+
+    if (dioError.response != null &&
+        dioError.response?.data is Map<String, dynamic> &&
+        dioError.response?.data['message'] != null) {
+      errorMessage = dioError.response?.data['message'];
+    }
+
+    LoggerService.log("dateformatDeviceCheck failed: $errorMessage");
+    ToastServices.error("Error", errorMessage);
+    return null;
+  } catch (e, stackTrace) {
+    LoggerService.log("dateformatDeviceCheck failed: $e\n$stackTrace");
+    ToastServices.error("Error", "Unexpected error occurred");
+    return null;
   }
+}
+
 }

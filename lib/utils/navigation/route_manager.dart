@@ -450,8 +450,11 @@ class AppRouter {
            GoRoute(
           path: AppRoutes.forgotPasswordScreen,
           pageBuilder: (context, state) {
+                final extras = state.extra as Map?;
             Get.lazyPut<ForgotPasswordController>(() => ForgotPasswordController());
-            return hcCustomTransitionPage(const ForgotPasswordScreen());
+            return hcCustomTransitionPage( ForgotPasswordScreen(
+                      isSetText: extras?['isSet'],
+            ));
           }),
 
           // SYLLABUS SCREEN

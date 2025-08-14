@@ -199,8 +199,10 @@ Future<void> sendOtp() async {
       checkResult["message"] ?? "You haven't set a password yet. Please set your password before logging in."
     );
     Future.delayed(const Duration(milliseconds: 100), () {
-      LocalStorageKeyStrings.appNavKey.currentContext
-          ?.push(AppRoutes.forgotPasswordScreen);
+     LocalStorageKeyStrings.appNavKey.currentContext?.push(
+     AppRoutes.forgotPasswordScreen,
+        extra: {'isSet': 'Set Password'},
+      );
     });
     return;
   }
