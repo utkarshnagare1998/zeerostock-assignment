@@ -218,7 +218,7 @@ class ForgotPasswordScreen extends StatelessWidget {
                                               hintText: "Enter new password",
                                               keyboardType: TextInputType.text,
                                               controller: controller.newPasswordController,
-                                              focusNode: controller.newPasswordFocusNode,
+                                              focusNode: controller.newPasswordFocusNode,  
                                               inputFormatters: [
                                                 FilteringTextInputFormatter.allow(RegExp(r'[\S]')),
                                               ],
@@ -235,7 +235,7 @@ class ForgotPasswordScreen extends StatelessWidget {
                                                 if (value == null || value.isEmpty) {
                                                   return ValidatorErrorMsg.passwordRequired;
                                                 } else if (!regExp.hasMatch(value)) {
-                                                  return "Password must be at least 8 characters with letters, numbers & special characters";
+                                 return "Password must be at least 8 characters with letters,\n numbers & special characters";
                                                 }
                                                 return null;
                                               },
