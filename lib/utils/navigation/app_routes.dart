@@ -40,4 +40,5 @@ class AppRoutes {
   static const String noticeBoardScreen='/notice-screen';
   static const String forgotPasswordScreen='/forgot-password-screen';
   static const String syllabusScreen = '/syllabus-screen';
+  static const String timeTableScreen='/time-table-screen';
 }

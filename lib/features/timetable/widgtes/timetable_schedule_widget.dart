@@ -1,0 +1,77 @@
+import 'package:flutter/material.dart';
+import 'package:office_book_app/utils/extension/sized_box_extension.dart';
+import '../../../../utils/constants/app_colors.dart';
+import '../../../../utils/themes/app_text_style.dart';
+import '../controller/time_table_calendar_controller.dart';
+import 'timetable_schedule_card.dart';
+
+class TimetableScheduleWidget extends StatelessWidget {
+  final TimetableController controller;
+
+  const TimetableScheduleWidget({
+    super.key,
+    required this.controller,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final scheduleData = controller.getScheduleForSelectedDay();
+    
+    if (scheduleData.isEmpty) {
+      return _buildEmptySchedule();
+    }
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          "Today's Schedule",
+          style: AppTextStyle.mediumNormalText.copyWith(
+            fontSize: 20,
+            fontWeight: FontWeight.bold,
+            color: AppColors.textGreyColor,
+          ),
+        ),
+        15.height,
+        ...scheduleData.map((schedule) => TimetableScheduleCard(schedule: schedule)).toList(),
+      ],
+    );
+  }
+
+  Widget _buildEmptySchedule() {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(40),
+      decoration: BoxDecoration(
+        color: AppColors.cardBackgroundColor,
+        borderRadius: BorderRadius.circular(15),
+      ),
+      child: Column(
+        children: [
+          Icon(
+            Icons.event_busy,
+            size: 60,
+            color: AppColors.textGreyColor.withOpacity(0.5),
+          ),
+          15.height,
+          Text(
+            "No classes scheduled",
+            style: AppTextStyle.mediumNormalText.copyWith(
+              fontSize: 18,
+              fontWeight: FontWeight.w500,
+              color: AppColors.textGreyColor,
+            ),
+          ),
+          5.height,
+          Text(
+            "Enjoy your free day!",
+            style: AppTextStyle.mediumNormalText.copyWith(
+              fontSize: 14,
+              color: AppColors.textGreyColor.withOpacity(0.7),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
