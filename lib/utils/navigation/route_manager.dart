@@ -12,6 +12,8 @@ import 'package:office_book_app/features/login/controller/forgot_controller.dart
 import 'package:office_book_app/features/login/view/forgot_password_screen.dart';
 import 'package:office_book_app/features/notice_board/view/notice_screen.dart';
 import 'package:office_book_app/features/syllabus/view/syllabus_screen.dart';
+import 'package:office_book_app/features/timetable/controller/time_table_calendar_controller.dart';
+import 'package:office_book_app/features/timetable/view/time_table_screen.dart';
 
 import '../../features/bottom_nav_bar/bottom_nav_bar.dart';
 import '../../features/bottom_nav_bar/bottom_nav_bar_controller.dart';
@@ -464,6 +466,13 @@ class AppRouter {
             Get.lazyPut<SyllabusController>(() => SyllabusController());
              Get.lazyPut<BottomNavBarController>(() => BottomNavBarController());
             return hcCustomTransitionPage(const SyllabusScreen());
+          }),
+          // SYLLABUS SCREEN
+          GoRoute(
+          path: AppRoutes.timeTableScreen,
+          pageBuilder: (context, state) {
+            Get.lazyPut<TimetableController>(() => TimetableController());
+            return hcCustomTransitionPage(const TimetableScreen());
           }),
     ],
   );
