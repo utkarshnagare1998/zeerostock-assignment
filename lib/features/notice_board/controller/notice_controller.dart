@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:get_storage/get_storage.dart';
 import '../../../../utils/logger_service.dart';
 import '../../../../utils/constants/local_storage_key_strings.dart';
+import '../../../utils/mic/office_book_webluncher.dart';
 import '../model/notice_model.dart';
 import '../repo/notice_repo.dart';
 
@@ -18,7 +19,7 @@ class NoticeController extends GetxController {
 
   // State
   List<Notice> noticeList = [];
-  List<Notice> allNotices = []; 
+  List<Notice> allNotices = [];
   bool isLoading = false;
   bool hasError = false;
   String errorMessage = '';
@@ -33,7 +34,7 @@ class NoticeController extends GetxController {
   // Filter & Search
   String selectedFilter = 'all';
   String searchQuery = '';
-  
+
   // Search controller for the text field
   final TextEditingController searchController = TextEditingController();
 
@@ -70,7 +71,7 @@ class NoticeController extends GetxController {
 
       // ✅ First try with API search
       LoggerService.log("📡 Making API call with search: '$searchQuery', filter: '$selectedFilter'");
-      
+
       final response = await _noticeRepo.getAllGatepasses(
         clientId: clientId,
         page: currentPage,
@@ -81,7 +82,7 @@ class NoticeController extends GetxController {
 
       if (response?.success == true) {
         LoggerService.log("✅ API Response received: ${response!.data.notices.length} notices");
-        
+
         if (isRefresh) {
           allNotices = response.data.notices;
         } else {
@@ -97,7 +98,7 @@ class NoticeController extends GetxController {
 
         hasError = false;
         LoggerService.log("📊 Final filtered notices: ${noticeList.length}");
-        
+
         // ✅ Debug log the first few notice titles
         if (noticeList.isNotEmpty) {
           for (int i = 0; i < (noticeList.length > 3 ? 3 : noticeList.length); i++) {
@@ -120,18 +121,18 @@ class NoticeController extends GetxController {
   // ✅ Client-side filtering as backup
   void _applyClientSideFiltering() {
     List<Notice> filtered = List.from(allNotices);
-    
+
     // Apply search filter
     if (searchQuery.isNotEmpty) {
       LoggerService.log("🔍 Applying client-side search for: '$searchQuery'");
       filtered = filtered.where((notice) {
         final searchLower = searchQuery.toLowerCase();
         return notice.title.toLowerCase().contains(searchLower) ||
-               notice.message.toLowerCase().contains(searchLower);
+            notice.message.toLowerCase().contains(searchLower);
       }).toList();
       LoggerService.log("🔍 Client-side search result: ${filtered.length} notices");
     }
-    
+
     // Apply status filter
     if (selectedFilter != 'all') {
       LoggerService.log("📋 Applying status filter: $selectedFilter");
@@ -158,7 +159,7 @@ class NoticeController extends GetxController {
       }).toList();
       LoggerService.log("📋 Status filter result: ${filtered.length} notices");
     }
-    
+
     noticeList = filtered;
   }
 
@@ -204,19 +205,40 @@ class NoticeController extends GetxController {
   void onSearchChanged(String query) {
     final trimmedQuery = query.trim();
     LoggerService.log("🔍 Search query changed: '$query' -> '$trimmedQuery'");
-    
+
     searchQuery = trimmedQuery;
     currentPage = 1;
     noticeList.clear();
     allNotices.clear();
-    
+
     if (_searchDebounceTimer != null) {
       _searchDebounceTimer!.cancel();
     }
-    
+
     _searchDebounceTimer = Timer(const Duration(milliseconds: 500), () {
       getAllNotices(isRefresh: true);
     });
+  }
+
+  /// View Notice
+  Future viewNoticeDocument(String noticeKey) async {
+    LoggerService.log("Opening notice: $noticeKey");
+    try {
+      final presignedUrl =
+          await _noticeRepo.getPresignedUrl(noticeKey: noticeKey);
+
+      if (presignedUrl != null &&
+          presignedUrl is String &&
+          presignedUrl.isNotEmpty) {
+        LoggerService.log("Presigned URL to launch: $presignedUrl");
+        await launchWebUrl(presignedUrl);
+      } else {
+        LoggerService.log("Invalid or empty presigned URL");
+      }
+    } catch (e, stackTrace) {
+      LoggerService.log("Failed to open notice: $e");
+      LoggerService.log(stackTrace.toString());
+    }
   }
 
   Timer? _searchDebounceTimer;

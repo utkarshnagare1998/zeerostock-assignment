@@ -14,6 +14,7 @@ import '../../../../utils/widgets/data_not_found/data_not_found_button_widget.da
 import '../../../../utils/widgets/footer_widget.dart';
 import '../../../../utils/widgets/user_header_widget.dart';
 import '../../../../features/bottom_nav_bar/bottom_nav_bar_controller.dart';
+import '../../../utils/networks/toast_services/toast_services.dart';
 import '../../../utils/themes/app_text_style.dart';
 import '../../bottom_nav_bar/bottom_navigation_handler.dart';
 import '../controller/notice_controller.dart';
@@ -489,7 +490,7 @@ class NoticeScreen extends StatelessWidget with BackNavigationHandler {
             ),
           ),
           IconButton(
-            onPressed: () => _handleAttachmentAction(attachment),
+            onPressed: () => _handleAttachmentAction(attachment, controller),
             icon: const Icon(Icons.download,
                 color: AppColors.parentBgColor, size: 20),
           ),
@@ -533,8 +534,7 @@ class NoticeScreen extends StatelessWidget with BackNavigationHandler {
                 trailing:
                     const Icon(Icons.download, color: AppColors.parentBgColor),
                 onTap: () {
-                  Navigator.pop(context);
-                  _handleAttachmentAction(attachment);
+                  _handleAttachmentAction(attachment, controller);
                 },
               ),
             ),
@@ -548,7 +548,12 @@ class NoticeScreen extends StatelessWidget with BackNavigationHandler {
     // Implement sort options
   }
 
-  void _handleAttachmentAction(Attachment attachment) {
-    // Handle attachment download/view
+  void _handleAttachmentAction(
+      Attachment attachment, NoticeController noticeController) {
+    if (attachment.attachmentLink != null) {
+      noticeController.viewNoticeDocument(attachment.attachmentLink!);
+    } else {
+      ToastServices.error("Error", "No document link available");
+    }
   }
 }
