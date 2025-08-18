@@ -18,6 +18,7 @@ import 'package:go_router/go_router.dart';
 import '../../../utils/widgets/header_widget.dart';
 import '../../bottom_nav_bar/bottom_nav_bar_static.dart';
 import '../controller/login_controller.dart';
+import '../../../utils/input_formatters/phone_with_optional_plus_formatter.dart';
 
 class LoginScreen extends StatelessWidget {
   const LoginScreen({super.key});
@@ -66,6 +67,8 @@ class LoginScreen extends StatelessWidget {
                           20.height,
 
                           // Phone Number Field
+                          // In your LoginScreen widget, replace the phone number CustomTextField with this:
+
                           GetBuilder<LoginController>(
                             id: loginController.phoneValidationKey,
                             builder: (controller) {
@@ -77,23 +80,26 @@ class LoginScreen extends StatelessWidget {
                                 suffixIconPath: AppImages.coreArrowRight,
                                 cursorColor: AppColors.parentBgColor,
                                 keyboardType: TextInputType.phone,
-                                inputFormatters: [
-                                  LengthLimitingTextInputFormatter(10),
-                                  FilteringTextInputFormatter.digitsOnly
+                                inputFormatters: const [
+                                  PhoneWithOptionalPlusFormatter(),
                                 ],
                                 onChanged: (value) {
                                   controller.showLoginButton = false;
                                   controller
                                       .update([controller.buttonVisibilityKey]);
 
-                                  if (value.length == 10 &&
+                                  // Check if we have at least 10 digits (the base requirement)
+                                  String digitsOnly =
+                                      value.replaceAll(RegExp(r'[^0-9]'), '');
+
+                                  if (digitsOnly.length == 10 &&
                                       !controller.hasUnfocusedAfterPhone &&
                                       controller.phoneFocusNode.hasFocus) {
                                     controller.hasUnfocusedAfterPhone = true;
                                     FocusScope.of(LocalStorageKeyStrings
                                             .appNavKey.currentContext!)
                                         .unfocus();
-                                  } else if (value.length < 10 &&
+                                  } else if (digitsOnly.length < 10 &&
                                       controller.hasUnfocusedAfterPhone) {
                                     controller.hasUnfocusedAfterPhone = false;
                                   }
@@ -102,14 +108,34 @@ class LoginScreen extends StatelessWidget {
                                     ? AutovalidateMode.always
                                     : AutovalidateMode.onUserInteraction,
                                 validator: (value) {
-                                  const pattern = r'^[6-9]\d{9}$';
-                                  final regExp = RegExp(pattern);
-
                                   if (value == null || value.trim().isEmpty) {
                                     return ValidatorErrorMsg
                                         .phoneNumberRequired;
-                                  } else if (!regExp.hasMatch(value.trim())) {
+                                  }
+
+                                  // Extract the main phone number (first 10 digits)
+                                  String digitsOnly =
+                                      value.replaceAll(RegExp(r'[^0-9]'), '');
+
+                                  if (digitsOnly.length < 10) {
                                     return ValidatorErrorMsg.mobileValidMessage;
+                                  }
+
+                                  String mainPhone =
+                                      digitsOnly.substring(0, 10);
+                                  const pattern = r'^[6-9]\d{9}$';
+                                  final regExp = RegExp(pattern);
+
+                                  if (!regExp.hasMatch(mainPhone)) {
+                                    return ValidatorErrorMsg.mobileValidMessage;
+                                  }
+
+                                  // Validate the format: should be 10 digits optionally followed by '+' and more digits
+                                  const fullPattern = r'^[6-9]\d{9}(\+\d+)?$';
+                                  final fullRegExp = RegExp(fullPattern);
+
+                                  if (!fullRegExp.hasMatch(value.trim())) {
+                                    return "Invalid format. Use: 10-digit number optionally followed by '+' and digits";
                                   }
 
                                   return null;
@@ -268,11 +294,13 @@ class LoginScreen extends StatelessWidget {
                             },
                           ),
                           50.height,
-                          Row(mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
                               InkWell(
                                 onTap: () {
-                                  LocalStorageKeyStrings.appNavKey.currentContext
+                                  LocalStorageKeyStrings
+                                      .appNavKey.currentContext
                                       ?.push(AppRoutes.loginFields);
                                   loginController.resetPhoneOtp();
                                 },
@@ -284,21 +312,21 @@ class LoginScreen extends StatelessWidget {
                                   ),
                                 ),
                               ),
-                                // InkWell(
-                                //   onTap: () {
-                                //     LocalStorageKeyStrings.appNavKey.currentContext
-                                //         ?.push(AppRoutes.forgotPasswordScreen);
-                                //     loginController.resetPhoneOtp();
-                                //   },
-                                //   child: Text(
-                                //     "Forgot password ?  ",
-                                //     style: AppTextStyle.mediumNormalText.copyWith(
-                                //       color: AppColors.parentBgColor,
-                                //       fontSize: 16,
-                                //     ),
-                                //   ),
-                                // ),
-                              ],
+                              // InkWell(
+                              //   onTap: () {
+                              //     LocalStorageKeyStrings.appNavKey.currentContext
+                              //         ?.push(AppRoutes.forgotPasswordScreen);
+                              //     loginController.resetPhoneOtp();
+                              //   },
+                              //   child: Text(
+                              //     "Forgot password ?  ",
+                              //     style: AppTextStyle.mediumNormalText.copyWith(
+                              //       color: AppColors.parentBgColor,
+                              //       fontSize: 16,
+                              //     ),
+                              //   ),
+                              // ),
+                            ],
                           ),
                         ],
                       ),
