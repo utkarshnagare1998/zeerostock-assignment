@@ -88,9 +88,10 @@ class TimetableScreen extends StatelessWidget with BackNavigationHandler {
                               left: 20.0, right: 20.0,),
                           child: Column(
                             children: [
+                                if (controller.showCalendar)
                               TimetableCalendarWidget(controller: controller),
-                              20.height,
-                              TimetableDateInfoWidget(controller: controller),
+                               20.height,
+                               TimetableDateInfoWidget(controller: controller),
                               15.height,
                               TimetableScheduleWidget(controller: controller),
                             ],
@@ -131,28 +132,28 @@ class TimetableScreen extends StatelessWidget with BackNavigationHandler {
                           color: AppColors.white,
                         ),
                       ),
-                      GetBuilder<TimetableController>(
-                        builder: (_) {
-                          final bool canCreateSchedule = bottomNavController
-                              .hasPermissionAction('TT', 'create');
-                          return PrimaryElevatedButton(
-                            label: "View Schedule",
-                            onPressed: canCreateSchedule
-                                ? () => {
-                                      // Navigate to create/view screen
-                                      // LocalStorageKeyStrings
-                                      //     .appNavKey.currentContext
-                                      //     ?.push(AppRoutes.fullScheduleScreen)
-                                    }
-                                : null,
-                            buttonColor: canCreateSchedule
-                                ? AppColors.backgroundColor
-                                : AppColors.textGreyColor.withOpacity(0.5),
-                            fontSize: 14,
-                            borderRadius: 20,
-                          );
-                        },
-                      ),
+                      // GetBuilder<TimetableController>(  
+                      //   builder: (_) {
+                      //     final bool canCreateSchedule = bottomNavController
+                      //         .hasPermissionAction('TT', 'create');
+                      //     return PrimaryElevatedButton(
+                      //       label: "View Schedule",
+                      //       onPressed: canCreateSchedule
+                      //           ? () => {
+                      //                 // Navigate to create/view screen
+                      //                 // LocalStorageKeyStrings
+                      //                 //     .appNavKey.currentContext
+                      //                 //     ?.push(AppRoutes.fullScheduleScreen)
+                      //               }
+                      //           : null,
+                      //       buttonColor: canCreateSchedule
+                      //           ? AppColors.backgroundColor
+                      //           : AppColors.textGreyColor.withOpacity(0.5),
+                      //       fontSize: 14,
+                      //       borderRadius: 20,
+                      //     );
+                      //   },
+                      // ),
                     ],
                   ),
                 ],

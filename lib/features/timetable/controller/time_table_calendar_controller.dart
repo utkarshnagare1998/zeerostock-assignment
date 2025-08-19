@@ -6,6 +6,11 @@ class TimetableController extends GetxController {
   // Loading state
   bool _isLoading = false;
   bool get isLoading => _isLoading;
+  bool showCalendar = false;
+  void toggleCalendar() {
+    showCalendar = !showCalendar;
+    update(); // UI refresh karega
+  }
 
   // User type (teacher or student)
   bool _isTeacher = false;
@@ -146,6 +151,7 @@ class TimetableController extends GetxController {
     final now = DateTime.now();
     _studentTimetable.clear();
     _teacherTimetable.clear();
+     showCalendar = false;
 
     // Generate data for current week and next week
     for (int i = -7; i <= 14; i++) {

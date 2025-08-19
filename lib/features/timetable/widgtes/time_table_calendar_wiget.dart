@@ -78,9 +78,9 @@ class TimetableCalendarWidget extends StatelessWidget {
             color: AppColors.white,
           ),
         ),
-        eventLoader: (day) {
-          return controller.getEventsForDay(day);
-        },
+        // eventLoader: (day) {
+        //   return controller.getEventsForDay(day);
+        // },
       ),
     );
   }
