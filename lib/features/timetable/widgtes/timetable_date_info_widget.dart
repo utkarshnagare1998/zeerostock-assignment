@@ -62,18 +62,23 @@ class TimetableDateInfoWidget extends StatelessWidget {
               ),
             ],
           ),
-          Container(
-            padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(
-              color: AppColors.white.withOpacity(0.2),
-              borderRadius: BorderRadius.circular(12),
-            ),
-            child: const Icon(
-              Icons.school,
-              color: AppColors.white,
-              size: 28,
-            ),
-          ),
+        GestureDetector(
+      onTap: () {
+        controller.toggleCalendar();
+        },
+     child: Container(
+     padding: const EdgeInsets.all(12),
+     decoration: BoxDecoration(
+      color: AppColors.white.withOpacity(0.2),
+      borderRadius: BorderRadius.circular(12),
+    ),
+    child: const Icon(
+      Icons.calendar_month,
+      color: AppColors.white,
+      size: 28,
+       ),
+  ),
+),
         ],
       ),
     );

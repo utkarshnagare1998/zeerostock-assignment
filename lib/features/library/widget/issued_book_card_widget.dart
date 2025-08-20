@@ -18,6 +18,7 @@ class IssuedBookCard extends StatelessWidget {
   final int fineAmount;
   final bool isOverdue;
   final bool paidStatus;
+  final String? fineCancelReason;
   final VoidCallback? onPayFine;
   final VoidCallback? onDownload;
   final VoidCallback onTap;
@@ -40,6 +41,7 @@ class IssuedBookCard extends StatelessWidget {
     required this.fineAmount,
     required this.isOverdue,
     required this.paidStatus,
+    this.fineCancelReason,
     this.onPayFine,
     this.onDownload,
     required this.onTap,
@@ -54,7 +56,8 @@ class IssuedBookCard extends StatelessWidget {
         returnedDate != null &&
         returnDate != null &&
         returnedDate!.isAfter(returnDate!) &&
-        !paidStatus;
+        !paidStatus &&
+        fineCancelReason == null;
 
     const String fineStatusText = "Paid";
     const Color fineStatusColor = Colors.green;
@@ -117,7 +120,7 @@ class IssuedBookCard extends StatelessWidget {
               ),
               4.height,
 
-              // Dates
+              // Dates 
               Row(
                 children: [
                   Expanded(
@@ -125,7 +128,7 @@ class IssuedBookCard extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'Issued: ${DateTimeConversion.formatDateTime(issuedDate) ?? 'N/A'}' ,
+                          'Issued: ${DateTimeConversion.formatDateTime(issuedDate) ?? 'N/A'}',
                           style: AppTextStyle.smallNormalText.copyWith(
                             color: Colors.grey[600],
                             fontSize: 12,
@@ -136,8 +139,9 @@ class IssuedBookCard extends StatelessWidget {
                           style: AppTextStyle.smallNormalText.copyWith(
                             color: isOverdue ? Colors.red : Colors.grey[600],
                             fontSize: 12,
-                            fontWeight:
-                                isOverdue ? FontWeight.w500 : FontWeight.normal,
+                            fontWeight:isOverdue
+                                ? FontWeight.w500
+                                : FontWeight.normal,
                           ),
                         ),
                       ],
@@ -198,7 +202,21 @@ class IssuedBookCard extends StatelessWidget {
                         ],
                       ),
                     ),
-                    if (paidStatus)
+
+                    // agar fine cancel reason available hai to wahi show kare
+                    if (fineCancelReason != null)
+                      Expanded(
+                        child: Text(
+                          'Status: Fine Cancelled',
+                          style: AppTextStyle.smallNormalText.copyWith(
+                            color: Colors.orange,
+                            fontSize: 12,
+                            fontWeight: FontWeight.w600,
+                          ),
+                          textAlign: TextAlign.end,
+                        ),
+                      )
+                    else if (paidStatus)
                       Text(
                         'Status: $fineStatusText',
                         style: AppTextStyle.smallNormalText.copyWith(
@@ -209,7 +227,7 @@ class IssuedBookCard extends StatelessWidget {
                       ),
                   ],
                 ),
-              if (fineAmount > 0) 8.height,             
+              if (fineAmount > 0) 8.height,
               if (paidStatus)
                 SizedBox(
                   width: double.infinity,
@@ -236,7 +254,7 @@ class IssuedBookCard extends StatelessWidget {
                   ),
                 ),
               if (paidStatus) 8.height,
-
+          
               if (showFineButton)
                 SizedBox(
                   width: double.infinity,
@@ -260,7 +278,8 @@ class IssuedBookCard extends StatelessWidget {
                     ),
                   ),
                 ),
-            ],),
+            ],
+          ),
         ),
       ),
     );
