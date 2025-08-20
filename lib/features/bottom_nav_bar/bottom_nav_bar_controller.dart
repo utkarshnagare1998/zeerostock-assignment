@@ -59,7 +59,7 @@ class BottomNavBarController extends GetxController {
     NavigationItem(
       moduleName: 'My HRMS',
       iconIndex: 1,
-      route: AppRoutes.timeTableScreen,
+      route: AppRoutes.leave,
       permissionCode: 'LM',
     ),
     NavigationItem(
@@ -120,6 +120,11 @@ class BottomNavBarController extends GetxController {
         iconIndex: 13,
         route: AppRoutes.syllabusScreen,
         permissionCode: 'CP'),
+      NavigationItem(
+        moduleName: "Asset Management",
+        iconIndex: 13,
+        route: AppRoutes.assetManagmentScreen,
+        permissionCode: 'ASMD'),
         
     //    NavigationItem(
     //   moduleName: 'Library',
