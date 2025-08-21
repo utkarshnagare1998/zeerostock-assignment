@@ -74,7 +74,8 @@ class ForgotPasswordController extends GetxController {
   @override
   void onInit() {
     super.onInit();
-    
+    phoneController.clear(); // Clear the mobile number field on screen load
+
     // Add listeners
     phoneController.addListener(_checkPhoneValidity);
     otpController.addListener(_checkOtpValidity);

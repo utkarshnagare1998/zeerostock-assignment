@@ -101,37 +101,38 @@ class LoginFields extends StatelessWidget {
                           GetBuilder<LoginController>(
                             id: loginController.passValidationKey,
                             builder: (controller) {
-                              return CustomTextField(
-                                hintText: AppStrings.enterPassText,
-                                keyboardType: TextInputType.text,
-                                controller:
-                                    controller.passTextEditingController,
-                                inputFormatters: [
-                                  FilteringTextInputFormatter.allow(RegExp(
-                                      r'[\S]')), // Allows non-whitespace characters
-                                ],
-                                isPassword: true,
-                                obscureText: controller.isPasswordObscure,
-                                toggleObscureText:
-                                    controller.togglePassVisibility,
-                                autovalidateMode: controller.autovalidateModeOtp
-                                    ? AutovalidateMode.always
-                                    : AutovalidateMode.onUserInteraction,
-                                validator: (value) {
-                                  String pattern =
-                                      r'^(?=.*[A-Za-z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,}$';
-                                  // ignore: unused_local_variable
-                                  RegExp regExp = RegExp(pattern);
+                              return controller.isEmailValid
+                                  ? CustomTextField(
+                                      hintText: AppStrings.enterPassText,
+                                      keyboardType: TextInputType.text,
+                                      controller:
+                                          controller.passTextEditingController,
+                                      inputFormatters: [
+                                        FilteringTextInputFormatter.allow(RegExp(
+                                            r'[\S]')), // Allows non-whitespace characters
+                                      ],
+                                      isPassword: true,
+                                      obscureText: controller.isPasswordObscure,
+                                      toggleObscureText:
+                                          controller.togglePassVisibility,
+                                      autovalidateMode: controller.autovalidateModeOtp
+                                          ? AutovalidateMode.always
+                                          : AutovalidateMode.onUserInteraction,
+                                      validator: (value) {
+                                        String pattern =
+                                            r'^(?=.*[A-Za-z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,}$';
+                                        RegExp regExp = RegExp(pattern);
 
-                                  if (value == null || value.isEmpty) {
-                                    return ValidatorErrorMsg.passwordRequired;
-                                  }
-                                  return null;
-                                },
-                                onChanged: (value) {
-                                  controller.checkEmailPass();
-                                },
-                              );
+                                        if (value == null || value.isEmpty) {
+                                          return ValidatorErrorMsg.passwordRequired;
+                                        }
+                                        return null;
+                                      },
+                                      onChanged: (value) {
+                                        controller.checkEmailPass();
+                                      },
+                                    )
+                                  : const SizedBox();
                             },
                           ),
 

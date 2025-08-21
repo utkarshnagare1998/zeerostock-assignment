@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:office_book_app/utils/extension/sized_box_extension.dart';
+import 'package:office_book_app/utils/input_formatters/phone_with_optional_plus_formatter.dart';
 import '../../../utils/constants/app_colors.dart';
 import '../../../utils/constants/app_images.dart';
 import '../../../utils/constants/app_strings.dart';
@@ -21,8 +22,12 @@ class ForgotPasswordScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Initialize the controller
+    // Always create a new controller instance
     final ForgotPasswordController controller = Get.put(ForgotPasswordController());
+
+    // Clear the phone field every time the screen builds
+    controller.phoneController.clear();
+
     final GlobalKey<FormState> formKey = GlobalKey<FormState>();
 
 
@@ -92,25 +97,43 @@ class ForgotPasswordScreen extends StatelessWidget {
                                           suffixIconPath: AppImages.coreArrowRight,
                                           cursorColor: AppColors.parentBgColor,
                                           keyboardType: TextInputType.phone,
-                                          inputFormatters: [
-                                            LengthLimitingTextInputFormatter(10),
-                                            FilteringTextInputFormatter.digitsOnly
+                                          inputFormatters: const [
+                                            PhoneWithOptionalPlusFormatter(), // <-- Use your custom formatter
                                           ],
                                           onChanged: (value) {
-                                            // Validation is handled by listener
+                                            // You can add logic here if needed, similar to login screen
                                           },
                                           autovalidateMode: controller.autovalidateMode
                                               ? AutovalidateMode.always
                                               : AutovalidateMode.onUserInteraction,
                                           validator: (value) {
+                                            if (value == null || value.trim().isEmpty) {
+                                              return ValidatorErrorMsg.phoneNumberRequired;
+                                            }
+
+                                            // Extract the main phone number (first 10 digits)
+                                            String digitsOnly = value.replaceAll(RegExp(r'[^0-9]'), '');
+
+                                            if (digitsOnly.length < 10) {
+                                              return ValidatorErrorMsg.mobileValidMessage;
+                                            }
+
+                                            String mainPhone = digitsOnly.substring(0, 10);
                                             const pattern = r'^[6-9]\d{9}$';
                                             final regExp = RegExp(pattern);
 
-                                            if (value == null || value.trim().isEmpty) {
-                                              return ValidatorErrorMsg.phoneNumberRequired;
-                                            } else if (!regExp.hasMatch(value.trim())) {
+                                            if (!regExp.hasMatch(mainPhone)) {
                                               return ValidatorErrorMsg.mobileValidMessage;
                                             }
+
+                                            // Validate the format: should be 10 digits optionally followed by '+' and digits
+                                            const fullPattern = r'^[6-9]\d{9}(\+\d+)?$';
+                                            final fullRegExp = RegExp(fullPattern);
+
+                                            if (!fullRegExp.hasMatch(value.trim())) {
+                                              return "Invalid format. Use: 10-digit number optionally followed by '+' and digits";
+                                            }
+
                                             return null;
                                           },
                                           ontap: () {
