@@ -85,8 +85,10 @@ class LoginScreen extends StatelessWidget {
                                 ],
                                 onChanged: (value) {
                                   controller.showLoginButton = false;
-                                  controller
-                                      .update([controller.buttonVisibilityKey]);
+                                  controller.isPhoneValid = false; // Hide OTP field
+                                  controller.isOtpValid = false;   // Reset OTP validity
+                                  controller.passwordTextEditingController.clear(); // Clear OTP field
+                                  controller.update([controller.phoneValidationKey, controller.otpValidationKey, controller.buttonVisibilityKey]);
 
                                   // Check if we have at least 10 digits (the base requirement)
                                   String digitsOnly =

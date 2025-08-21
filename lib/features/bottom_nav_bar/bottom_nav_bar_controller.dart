@@ -37,6 +37,7 @@ class BottomNavBarController extends GetxController {
 
   // Track navigation history for sequential back navigation
   List<int> _navigationHistory = [0]; // Start with dashboard (index 0)
+  bool _isNavigating = false; // Add this flag
 
   void navigateToTabByRoute(String targetRoute) {
     final controller = Get.find<BottomNavBarController>();
@@ -70,7 +71,7 @@ class BottomNavBarController extends GetxController {
     ),
     NavigationItem(
       moduleName: 'Admission & Fees',
-      iconIndex: 5,
+      iconIndex: 5, 
       route: AppRoutes.feesDetailsScreen,
       permissionCode: 'MAD',
     ),
@@ -151,7 +152,10 @@ class BottomNavBarController extends GetxController {
   bool get hasNoPermissions => _hasNoPermissions;
   bool get hasApiError => _hasApiError; // Expose API error status
 
-  void updateBottomNavIndex(int newIndex) {
+  void updateBottomNavIndex(int newIndex) async {
+    if (_isNavigating) return; // Prevent rapid tab switching
+    _isNavigating = true;
+
     if (newIndex >= 0 && newIndex < _navigationRoutes.length) {
       // Remove index if it already exists to ensure uniqueness
       _navigationHistory.remove(newIndex);
@@ -176,6 +180,10 @@ class BottomNavBarController extends GetxController {
 
       update([bottomBarWidgetKey]);
     }
+
+    // Add a short delay before allowing another navigation
+    await Future.delayed(const Duration(milliseconds: 300));
+    _isNavigating = false;
   }
 
   /// Handle back button press with unique reverse navigation
