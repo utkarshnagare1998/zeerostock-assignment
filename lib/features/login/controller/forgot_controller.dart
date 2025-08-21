@@ -74,8 +74,6 @@ class ForgotPasswordController extends GetxController {
   @override
   void onInit() {
     super.onInit();
-    phoneController.clear(); // Clear the mobile number field on screen load
-
     // Add listeners
     phoneController.addListener(_checkPhoneValidity);
     otpController.addListener(_checkOtpValidity);
@@ -193,6 +191,10 @@ class ForgotPasswordController extends GetxController {
   }
 
   void resendOtp() {
+    if (phoneController.text.isEmpty) {
+      ToastServices.error("Error", "Phone number is required to resend OTP.");
+      return;
+    }
     canResendOtp = false;
     remainingSeconds = 30;
     update([otpTimerKey]);
@@ -378,7 +380,6 @@ Future<void> verifyOtp() async {
     update([stepKey, phoneValidationKey, otpValidationKey, passwordValidationKey, confirmPasswordValidationKey, buttonVisibilityKey]);
   }
 
-  // Back button functionality
   void goBack() {
     switch (currentStep) {
       case ForgotPasswordStep.sendOtp:
