@@ -115,7 +115,7 @@ class RegulationRequestScreen extends StatelessWidget {
                               padding: const EdgeInsets.only(bottom: 15.0),
                               child: RegulationWidget(
                                 employeeName:
-                                    request.reason ?? "Unknown Employee",
+                                    request.user?.name ?? "Unknown Employee",
                                 status: request.status?.capitalize ?? "Unknown",
                                 date: date,
                                 inTime: inTime,
