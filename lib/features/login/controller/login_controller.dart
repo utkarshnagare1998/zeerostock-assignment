@@ -267,13 +267,13 @@ Future<void> sendOtp() async {
 
   // Email Validation
   bool isValidEmail(String email) {
-    bool isValid =
-        (email.trim().isNotEmpty && RegexStrings.emailRegex.hasMatch(email));
-    return isValid;
+ bool isValid = (email.trim().isNotEmpty && RegexStrings.emailRegEx.hasMatch(email.trim()));
+  return isValid;
   }
 
   bool isValidPassword(String password) {
-    return (password.trim().isNotEmpty && password.length >= 2);
+      return (password.trim().isNotEmpty && password.trim().length >= 1);
+
   }
 
   bool isLoginValidated() {
@@ -364,33 +364,43 @@ void verifyEmailPassword() async {
   }
 }
 
-  void checkEmailPass() {
-    isEmailValid = isValidEmail(emailController.text);
-    isPassValid = isValidPassword(passTextEditingController.text);
+void checkEmailPass() {
+  String email = emailController.text.trim();
+  String pass = passTextEditingController.text.trim();
+  
+  isEmailValid = isValidEmail(email);
+  isPassValid = isValidPassword(pass);
 
-    if (isEmailValid && isPassValid) {
-      showLoginButton = true;
-    } else {
-      showLoginButton = false;
-    }
-    update([emailValidationKey, passValidationKey, emailPassVisibilityKey]);
+  // Only show login button if both email and password are valid
+  if (isEmailValid && isPassValid) {
+    showLoginButton = true;
+  } else {
+    showLoginButton = false;
   }
+  
+  update([emailValidationKey, passValidationKey, emailPassVisibilityKey]);
+}
 
-  void _checkEmailPasswordValidity() {
-    final String email = emailController.text;
-    final String pass = passTextEditingController.text;
-    isEmailValid = isValidEmail(email);
-    isPassValid = isValidPassword(pass);
-    showLoginButton = isEmailValid && isPassValid;
+ void _checkEmailPasswordValidity() {
+  final String email = emailController.text.trim();
+  final String pass = passTextEditingController.text.trim();
+  
+  isEmailValid = isValidEmail(email);
+  isPassValid = isValidPassword(pass);
+  showLoginButton = isEmailValid && isPassValid;
 
-    update([emailPassVisibilityKey]);
-  }
+  update([emailPassVisibilityKey]);
+}
 
   var isPasswordObscure = true;
   void togglePassVisibility() {
     isPasswordObscure = !isPasswordObscure;
     update([passValidationKey]);
   }
+
+
+
+
 
 Future<Map<String, dynamic>> checkPasswordExists(String phone) async {
   try {

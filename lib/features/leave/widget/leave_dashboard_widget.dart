@@ -28,6 +28,7 @@ class LeaveDashboardWidget extends StatelessWidget {
     final BottomNavBarController bottomNavController =
         Get.find<BottomNavBarController>();
     final ProfileController profileController = Get.put(ProfileController());
+    final LeaveController leaveController = Get.find<LeaveController>();
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -43,63 +44,117 @@ class LeaveDashboardWidget extends StatelessWidget {
         const SizedBox(height: 10),
         const Divider(color: AppColors.textGreyColor),
         const SizedBox(height: 10),
-        Text(
-          "2025-26",
-          style: AppTextStyle.mediumNormalText.copyWith(
-            color: AppColors.white,
-            fontSize: 18,
-            fontWeight: FontWeight.bold,
-          ),
+        GetBuilder<LeaveController>(
+          id: LeaveController.leaveCountWidgetKey,
+          builder: (controller) {
+            final leaveStatistics =
+                controller.leaveDataResponseCount?.leaveStatistics;
+            
+            return Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Text(
+                  "2025-26",
+                  style: AppTextStyle.mediumNormalText.copyWith(
+                    color: AppColors.white,
+                    fontSize: 18,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                if (leaveStatistics != null && leaveStatistics.length > 2)
+                  GestureDetector(
+                    onTap: () {
+                      controller.toggleLeaveTypesExpansion();
+                    },
+                    child: Text(
+                      controller.isLeaveTypesExpanded ? "View Less" : "View All",
+                      style: AppTextStyle.mediumNormalText.copyWith(
+                        color: AppColors.parentBgColor,
+                        fontSize: 15,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ),
+              ],
+            );
+          },
         ),
         10.height,
-        SizedBox(
-          height: 85,
-          child: GetBuilder<LeaveController>(
-            id: LeaveController.leaveCountWidgetKey,
-            builder: (controller) {
-              final leaveStatistics =
-                  controller.leaveDataResponseCount?.leaveStatistics;
-              if (leaveStatistics == null || leaveStatistics.isEmpty) {
-                return Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Text(
-                        "No Leave Type Available",
-                        style: AppTextStyle.mediumNormalText.copyWith(
-                            color: AppColors.textGreyColor,
-                            fontSize: 16,
-                            fontWeight: FontWeight.w500),
-                      ),
-                    ]);
-              }
-              return ListView.builder(
-                padding: EdgeInsets.zero,
-                physics: const BouncingScrollPhysics(),
-                scrollDirection: Axis.horizontal,
-                itemCount: leaveStatistics.length + 1, // +1 for Unpaid Leave card
-                itemBuilder: (context, index) {
-                  // Show Unpaid Leave card at the end
-                  if (index == leaveStatistics.length) {
-                    return CustomUnpaidLeaveBalanceCardWidget(
-                      title: "Unpaid Leave",
-                      unpaid: controller.leaveDataResponseCount?.leaveCount?.unpaid ?? 0,
-                    );
-                  }
-                  
-                  final group = leaveStatistics[index];
-
-                  if (group.leaveType == null || group.remaining == null) {
-                    return const SizedBox();
-                  }
-                  return CustomLeaveBalanceCardWidget(
-                    title: group.leaveType ?? "Unknown Leave",
-                    used: group.taken ?? 0,
-                    total: group.total ?? 0,
-                  );
-                },
+        GetBuilder<LeaveController>(
+          id: LeaveController.leaveCountWidgetKey,
+          builder: (controller) {
+            final leaveStatistics =
+                controller.leaveDataResponseCount?.leaveStatistics;
+            if (leaveStatistics == null || leaveStatistics.isEmpty) {
+              return Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Text(
+                    "No Leave Type Available",
+                    style: AppTextStyle.mediumNormalText.copyWith(
+                      color: AppColors.textGreyColor,
+                      fontSize: 16,
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                ],
               );
-            },
-          ),
+            }
+
+            if (controller.isLeaveTypesExpanded) {
+              return Wrap(
+                spacing: 10,
+                runSpacing: 10,
+                children: [
+                  ...leaveStatistics.map((group) {
+                    if (group.leaveType == null || group.remaining == null) {
+                      return const SizedBox();
+                    }
+                    return CustomLeaveBalanceCardWidget(
+                      title: group.leaveType ?? "Unknown Leave",
+                      used: group.taken ?? 0,
+                      total: group.total ?? 0,
+                    );
+                  }).toList(),
+                  
+                  CustomUnpaidLeaveBalanceCardWidget(
+                    title: "Unpaid Leave",
+                    unpaid: controller.leaveDataResponseCount?.leaveCount?.unpaid ?? 0,
+                  ),
+                ],
+              );
+            } else {
+              return SizedBox(
+                height: 85,
+                child: ListView.builder(
+                  padding: EdgeInsets.zero,
+                  physics: const BouncingScrollPhysics(),
+                  scrollDirection: Axis.horizontal,
+                  itemCount: leaveStatistics.length + 1, // +1 for Unpaid Leave card
+                  itemBuilder: (context, index) {
+                    // Show Unpaid Leave card at the end
+                    if (index == leaveStatistics.length) {
+                      return CustomUnpaidLeaveBalanceCardWidget(
+                        title: "Unpaid Leave",
+                        unpaid: controller.leaveDataResponseCount?.leaveCount?.unpaid ?? 0,
+                      );
+                    }
+                    
+                    final group = leaveStatistics[index];
+
+                    if (group.leaveType == null || group.remaining == null) {
+                      return const SizedBox();
+                    }
+                    return CustomLeaveBalanceCardWidget(
+                      title: group.leaveType ?? "Unknown Leave",
+                      used: group.taken ?? 0,
+                      total: group.total ?? 0,
+                    );
+                  },
+                ),
+              );
+            }
+          },
         ),
         const SizedBox(height: 20),
         Row(
