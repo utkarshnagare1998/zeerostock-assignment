@@ -173,61 +173,61 @@ class NoticeCardWidget extends StatelessWidget {
   // }
 
   Widget _buildAttachmentSection() {
-    return Container(
-      padding: const EdgeInsets.all(8),
-      decoration: BoxDecoration(
-        color: AppColors.parentBgColor.withOpacity(0.1),
-        borderRadius: BorderRadius.circular(8),
-      ),
-      child: Row(
-        children: [
-          const Icon(
-            Icons.attach_file,
-            size: 16,
-            color: AppColors.parentBgColor,
-          ),
-          6.width,
-          Expanded(
-            child: Text(
-              '${attachmentTypes.length} attachment${attachmentTypes.length > 1 ? 's' : ''}',
-              style: AppTextStyle.mediumNormalText.copyWith(
-                fontSize: 12,
-                color: AppColors.parentBgColor,
-                fontWeight: FontWeight.w500,
-              ),
-            ),
-          ),
-          ...attachmentTypes.take(3).map((type) => Padding(
-            padding: const EdgeInsets.only(left: 4),
-            child: Icon(
-              _getAttachmentIcon(type),
+    return GestureDetector(
+      onTap:onAttachmentTap,
+      child: Container(
+        padding: const EdgeInsets.all(8),
+        decoration: BoxDecoration(
+          color: AppColors.parentBgColor.withOpacity(0.1),
+          borderRadius: BorderRadius.circular(8),
+        ),
+        child: Row(
+          children: [
+            const Icon(
+              Icons.attach_file,
               size: 16,
-              color: AppColors.parentBgColor.withOpacity(0.8),
+              color: AppColors.parentBgColor,
             ),
-          )),
-          if (attachmentTypes.length > 3) ...[
-            4.width,
-            Text(
-              '+${attachmentTypes.length - 3}',
-              style: AppTextStyle.mediumNormalText.copyWith(
-                fontSize: 11,
-                color: AppColors.parentBgColor.withOpacity(0.8),
-                fontWeight: FontWeight.w500,
+            6.width,
+            Expanded(
+              child: Text(
+                '${attachmentTypes.length} attachment${attachmentTypes.length > 1 ? 's' : ''}',
+                style: AppTextStyle.mediumNormalText.copyWith(
+                  fontSize: 12,
+                  color: AppColors.parentBgColor,
+                  fontWeight: FontWeight.w500,
+                ),
               ),
             ),
-          ],
-          if (onAttachmentTap != null) ...[
-            8.width,
-            GestureDetector(
-              onTap: onAttachmentTap,
-              child: const Icon(
+            ...attachmentTypes.take(3).map((type) => Padding(
+              padding: const EdgeInsets.only(left: 4),
+              child: Icon(
+                _getAttachmentIcon(type),
+                size: 16,
+                color: AppColors.parentBgColor.withOpacity(0.8),
+              ),
+            )),
+            if (attachmentTypes.length > 3) ...[
+              4.width,
+              Text(
+                '+${attachmentTypes.length - 3}',
+                style: AppTextStyle.mediumNormalText.copyWith(
+                  fontSize: 11,
+                  color: AppColors.parentBgColor.withOpacity(0.8),
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
+            ],
+            if (onAttachmentTap != null) ...[
+              8.width,
+              const Icon(
                 Icons.open_in_new,
                 size: 14,
                 color: AppColors.parentBgColor,
               ),
-            ),
+            ],
           ],
-        ],
+        ),
       ),
     );
   }
