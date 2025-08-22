@@ -62,7 +62,7 @@ class NoticeScreen extends StatelessWidget with BackNavigationHandler {
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       Text(
-                        'Chapters',
+                        'Notices',
                         style: TextStyle(
                           fontSize: 24,
                           fontWeight: FontWeight.w600,
