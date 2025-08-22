@@ -22,14 +22,9 @@ class ForgotPasswordScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Always create a new controller instance
-    final ForgotPasswordController controller = Get.put(ForgotPasswordController());
-
-    // Clear the phone field every time the screen builds
-    controller.phoneController.clear();
+    final ForgotPasswordController controller = Get.put(ForgotPasswordController(), permanent: false);
 
     final GlobalKey<FormState> formKey = GlobalKey<FormState>();
-
 
     return Scaffold(
       resizeToAvoidBottomInset: false,
