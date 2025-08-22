@@ -56,6 +56,23 @@ class NoticeScreen extends StatelessWidget with BackNavigationHandler {
                   webHeight: 0.2,
                   imagePath: AppImages.dashboardScreenBgImage,
                 ),
+                const Padding(
+                  padding: EdgeInsets.symmetric(horizontal: 20),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text(
+                        'Chapters',
+                        style: TextStyle(
+                          fontSize: 24,
+                          fontWeight: FontWeight.w600,
+                          color: AppColors.white,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                10.height,
                 Expanded(
                   child: Padding(
                     padding: const EdgeInsets.only(left: 20, right: 20, top: 5),
@@ -96,34 +113,7 @@ class NoticeScreen extends StatelessWidget with BackNavigationHandler {
         children: [
           UserHeaderWidget(scaffoldKey: scaffoldKey),
           20.height,
-          const Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Text(
-                'Notices',
-                style: TextStyle(
-                  fontSize: 24,
-                  fontWeight: FontWeight.w600,
-                  color: AppColors.white,
-                ),
-              ),
-              // GetBuilder<NoticeController>(
-              //   id: NoticeController.createButtonId,
-              //   builder: (_) {
-              //     final canCreate = bottomController.hasPermissionAction('NT', 'create');
-              //     return PrimaryElevatedButton(
-              //       label: "Create Notice",
-              //       onPressed: canCreate ? () => _navigateToCreate() : null,
-              //       buttonColor: canCreate
-              //           ? AppColors.backgroundColor
-              //           : AppColors.textGreyColor.withOpacity(0.5),
-              //       fontSize: 16,
-              //       borderRadius: 20,
-              //     );
-              //   },
-              // ),
-            ],
-          ),
+          
         ],
       ),
     );
@@ -528,8 +518,11 @@ class NoticeScreen extends StatelessWidget with BackNavigationHandler {
                 ),
                 title: Text(
                   attachment.attachmentType,
-                  style: AppTextStyle.mediumNormalText
-                      .copyWith(fontSize: 14, fontWeight: FontWeight.w500),
+                  style: AppTextStyle.mediumNormalText.copyWith(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w500,
+                    color: AppColors.white,
+                  ),
                 ),
                 trailing:
                     const Icon(Icons.download, color: AppColors.parentBgColor),
