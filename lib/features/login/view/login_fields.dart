@@ -64,6 +64,8 @@ class LoginFields extends StatelessWidget {
                             ),
                           ),
                           20.height,
+                          
+                          // Email Field with Enhanced Validation
                           GetBuilder<LoginController>(
                             id: loginController.emailValidationKey,
                             builder: (controller) {
@@ -72,114 +74,137 @@ class LoginFields extends StatelessWidget {
                                 keyboardType: TextInputType.emailAddress,
                                 controller: controller.emailController,
                                 inputFormatters: [
-                                  FilteringTextInputFormatter.allow(
-                                      RegExp(r'\S'))
+                                  // Custom input formatter for enhanced validation with cursor preservation
+                                  TextInputFormatter.withFunction((oldValue, newValue) {
+                                    return controller.processEmailInput(oldValue, newValue);
+                                  }),
                                 ],
-                                autovalidateMode: controller.autovalidateModeOtp
+                                autovalidateMode: controller.autovalidateMode
                                     ? AutovalidateMode.always
                                     : AutovalidateMode.onUserInteraction,
                                 validator: (String? str) {
                                   if (str?.isEmpty ?? true) {
                                     return ValidatorErrorMsg.emailRequired;
-                                  } else if (!RegexStrings.emailRegEx
-                                      .hasMatch(str ?? '')) {
+                                  } else if (!controller.isValidEmail(str ?? '')) {
                                     return ValidatorErrorMsg.invalidEmail;
                                   }
                                   return null;
                                 },
                                 onChanged: (value) {
-                                  controller.checkEmailPass();
+                                  controller.onEmailChanged(value);
                                 },
                               );
                             },
                           ),
 
-                          40.height,
-
-                          // Password Field
-
+                          // Conditional spacing - only show if password field will appear
                           GetBuilder<LoginController>(
-                            id: loginController.passValidationKey,
+                            id: loginController.emailValidationKey,
                             builder: (controller) {
-                              return controller.isEmailValid
-                                  ? CustomTextField(
-                                      hintText: AppStrings.enterPassText,
-                                      keyboardType: TextInputType.text,
-                                      controller:
-                                          controller.passTextEditingController,
-                                      inputFormatters: [
-                                        FilteringTextInputFormatter.allow(RegExp(
-                                            r'[\S]')), // Allows non-whitespace characters
-                                      ],
-                                      isPassword: true,
-                                      obscureText: controller.isPasswordObscure,
-                                      toggleObscureText:
-                                          controller.togglePassVisibility,
-                                      autovalidateMode: controller.autovalidateModeOtp
-                                          ? AutovalidateMode.always
-                                          : AutovalidateMode.onUserInteraction,
-                                      validator: (value) {
-                                        String pattern =
-                                            r'^(?=.*[A-Za-z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,}$';
-                                        RegExp regExp = RegExp(pattern);
-
-                                        if (value == null || value.isEmpty) {
-                                          return ValidatorErrorMsg.passwordRequired;
-                                        }
-                                        return null;
-                                      },
-                                      onChanged: (value) {
-                                        controller.checkEmailPass();
-                                      },
-                                    )
-                                  : const SizedBox();
+                              return controller.isEmailValid ? 40.height : 20.height;
                             },
                           ),
 
-                          100.height,
+                          // Password Field - Only appears when email is valid
                           GetBuilder<LoginController>(
-                            id: loginController.passValidationKey,
+                            id: loginController.emailValidationKey,
                             builder: (controller) {
-                              return controller.showLoginButton
-                                  ? Row(
-                                      mainAxisAlignment: MainAxisAlignment.end,
-                                      children: [
-                                        PrimaryElevatedButton(
-                                          label: ButtonStrings.loginBtnText,
-                                          fontSize: 15,
-                                          buttonColor: AppColors.parentBgColor,
-                                          iconPath: AppImages.coreArrowRight,
-                                          showIcon: true,
-                                          onPressed: () {
-                                            if (formKey.currentState!
-                                                .validate()) {
-                                              controller.submitEmailPassForm();
-                                            }
-                                          },
-                                        ),
-                                      ],
-                                    )
-                                  : const SizedBox();
+                              return AnimatedContainer(
+                                duration: const Duration(milliseconds: 300),
+                                curve: Curves.easeInOut,
+                                child: controller.isEmailValid
+                                    ? GetBuilder<LoginController>(
+                                        id: controller.passValidationKey,
+                                        builder: (passController) {
+                                          return CustomTextField(
+                                            hintText: AppStrings.enterPassText,
+                                            keyboardType: TextInputType.text,
+                                            controller: controller.passTextEditingController,
+                                            inputFormatters: [
+                                              FilteringTextInputFormatter.allow(RegExp(
+                                                  r'[\S]')), // Allows non-whitespace characters
+                                            ],
+                                            isPassword: true,
+                                            obscureText: controller.isPasswordObscure,
+                                            toggleObscureText: controller.togglePassVisibility,
+                                            autovalidateMode: controller.autovalidateMode
+                                                ? AutovalidateMode.always
+                                                : AutovalidateMode.onUserInteraction,
+                                            validator: (value) {
+                                              if (value == null || value.isEmpty) {
+                                                return ValidatorErrorMsg.passwordRequired;
+                                              }
+                                              return null;
+                                            },
+                                            onChanged: (value) {
+                                              controller.checkEmailPass();
+                                            },
+                                          );
+                                        },
+                                      )
+                                    : const SizedBox.shrink(),
+                              );
                             },
                           ),
+
+                          // Dynamic spacing based on whether login button will show
+                          GetBuilder<LoginController>(
+                            id: loginController.emailPassVisibilityKey,
+                            builder: (controller) {
+                              return controller.showLoginButton ? 100.height : 200.height;
+                            },
+                          ),
+
+                          // Login Button - Only appears when both email and password are valid
+                          GetBuilder<LoginController>(
+                            id: loginController.emailPassVisibilityKey,
+                            builder: (controller) {
+                              return AnimatedContainer(
+                                duration: const Duration(milliseconds: 300),
+                                curve: Curves.easeInOut,
+                                child: controller.showLoginButton
+                                    ? Row(
+                                        mainAxisAlignment: MainAxisAlignment.end,
+                                        children: [
+                                          PrimaryElevatedButton(
+                                            label: ButtonStrings.loginBtnText,
+                                            fontSize: 15,
+                                            buttonColor: AppColors.parentBgColor,
+                                            iconPath: AppImages.coreArrowRight,
+                                            showIcon: true,
+                                            onPressed: () {
+                                              if (formKey.currentState!.validate()) {
+                                                controller.submitEmailPassForm();
+                                              }
+                                            },
+                                          ),
+                                        ],
+                                      )
+                                    : const SizedBox.shrink(),
+                              );
+                            },
+                          ),
+
                           50.height,
                           
-                          Row(mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          // Bottom navigation links
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
                               InkWell(
-                            onTap: () {
-                              LocalStorageKeyStrings.appNavKey.currentContext
-                                  ?.push(AppRoutes.login);
-                              loginController.resetEmailPassword();
-                            },
-                            child: Text(
-                              "Login via phone number",
-                              style: AppTextStyle.mediumNormalText.copyWith(
-                                color: AppColors.white,
-                                fontSize: 16,
+                                onTap: () {
+                                  LocalStorageKeyStrings.appNavKey.currentContext
+                                      ?.push(AppRoutes.login);
+                                  loginController.resetEmailPassword();
+                                },
+                                child: Text(
+                                  "Login via phone number",
+                                  style: AppTextStyle.mediumNormalText.copyWith(
+                                    color: AppColors.white,
+                                    fontSize: 16,
+                                  ),
+                                ),
                               ),
-                            ),
-                            ),
                               InkWell(
                                 onTap: () {
                                   LocalStorageKeyStrings.appNavKey.currentContext

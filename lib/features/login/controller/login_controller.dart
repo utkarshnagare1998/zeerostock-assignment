@@ -61,6 +61,14 @@ class LoginController extends GetxController {
   int remainingSeconds = 30;
   bool canResendOtp = false;
 
+  // Enhanced email validation properties
+  static const List<String> allowedDomainSuffixes = [
+    ".com", ".org", ".gov.in", ".co.in", ".net", ".edu.in", ".net.in"
+  ];
+  
+  static const String specialChars = "@._+";
+  static final RegExp allowedCharsRegex = RegExp(r'^[a-zA-Z0-9@._+]*$');
+
   @override
   void onInit() {
     super.onInit();
@@ -96,6 +104,102 @@ class LoginController extends GetxController {
     passTextEditingController.clear();
     isEmailValid = false;
     isPassValid = false;
+  }
+
+  TextEditingValue processEmailInput(TextEditingValue oldValue, TextEditingValue newValue) {
+    String value = newValue.text;
+    int cursorPosition = newValue.selection.baseOffset;
+    
+    // Check if all characters are allowed
+    if (!allowedCharsRegex.hasMatch(value)) {
+      return oldValue; // Return previous value if invalid chars
+    }
+    
+    // Don't allow special characters at the beginning
+    if (value.length == 1 && RegExp(r'^[.@_+]').hasMatch(value)) {
+      return const TextEditingValue(
+        text: "",
+        selection: TextSelection.collapsed(offset: 0),
+      );
+    }
+    
+    // Check for consecutive special characters
+    if (value.length >= 2) {
+      String lastChar = value[value.length - 1];
+      String secondLastChar = value[value.length - 2];
+      
+      if (specialChars.contains(lastChar) && specialChars.contains(secondLastChar)) {
+        return oldValue; // Return previous value
+      }
+    }
+    
+    String processedValue = value;
+    int adjustedCursorPosition = cursorPosition;
+    
+    // Handle domain suffix truncation
+    for (String suffix in allowedDomainSuffixes) {
+      int index = processedValue.indexOf(suffix);
+      if (index != -1 && processedValue.length > index + suffix.length) {
+        String truncatedValue = processedValue.substring(0, index + suffix.length);
+        
+        // Adjust cursor position if it was beyond the truncation point
+        if (cursorPosition > truncatedValue.length) {
+          adjustedCursorPosition = truncatedValue.length;
+        }
+        
+        processedValue = truncatedValue;
+        break;
+      }
+    }
+    
+    // Ensure cursor position is within bounds
+    adjustedCursorPosition = adjustedCursorPosition.clamp(0, processedValue.length);
+    
+    return TextEditingValue(
+      text: processedValue,
+      selection: TextSelection.collapsed(offset: adjustedCursorPosition),
+    );
+  }
+
+  // Enhanced email validation
+  bool isValidEmail(String email) {
+    String trimmedEmail = email.trim();
+    
+    if (trimmedEmail.isEmpty) return false;
+    
+    // Basic regex validation
+    if (!RegexStrings.emailRegEx.hasMatch(trimmedEmail)) return false;
+    
+    // Additional validation rules
+    // Must contain @ symbol
+    if (!trimmedEmail.contains('@')) return false;
+    
+    // Must have at least one character before @
+    if (trimmedEmail.startsWith('@')) return false;
+    
+    // Must have domain after @
+    List<String> parts = trimmedEmail.split('@');
+    if (parts.length != 2 || parts[0].isEmpty || parts[1].isEmpty) return false;
+    
+    // Domain must contain at least one dot
+    if (!parts[1].contains('.')) return false;
+    
+    // Check if domain ends with allowed suffixes
+    bool hasValidSuffix = false;
+    for (String suffix in allowedDomainSuffixes) {
+      if (trimmedEmail.toLowerCase().endsWith(suffix.toLowerCase())) {
+        hasValidSuffix = true;
+        break;
+      }
+    }
+    
+    return hasValidSuffix;
+  }
+
+  // Handle email input change with validation
+  void onEmailChanged(String value) {
+    // Just trigger validation - the TextInputFormatter handles the processing
+    checkEmailPass();
   }
 
   // OTP Timer methods
@@ -265,15 +369,8 @@ Future<void> sendOtp() async {
     }
   }
 
-  // Email Validation
-  bool isValidEmail(String email) {
- bool isValid = (email.trim().isNotEmpty && RegexStrings.emailRegEx.hasMatch(email.trim()));
-  return isValid;
-  }
-
   bool isValidPassword(String password) {
       return (password.trim().isNotEmpty && password.trim().length >= 1);
-
   }
 
   bool isLoginValidated() {
@@ -397,10 +494,6 @@ void checkEmailPass() {
     isPasswordObscure = !isPasswordObscure;
     update([passValidationKey]);
   }
-
-
-
-
 
 Future<Map<String, dynamic>> checkPasswordExists(String phone) async {
   try {
