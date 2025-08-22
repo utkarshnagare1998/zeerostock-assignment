@@ -18,7 +18,7 @@ import '../model/leave_request_response_model.dart';
 import '../repo/leave_repo.dart';
 
 class LeaveController extends GetxController {
-final ILeaveRepo _leaveRepo = LeaveRepo(); 
+  final ILeaveRepo _leaveRepo = LeaveRepo();
   // widget rebuild key
   final String leaveShimmerKey = 'calendarShimmerKey';
 
@@ -52,6 +52,15 @@ final ILeaveRepo _leaveRepo = LeaveRepo();
     });
   }
 
+  bool _isLeaveTypesExpanded = false;
+
+  bool get isLeaveTypesExpanded => _isLeaveTypesExpanded;
+
+  void toggleLeaveTypesExpansion() {
+    _isLeaveTypesExpanded = !_isLeaveTypesExpanded;
+    update([leaveCountWidgetKey]);
+  }
+
   Future<void> refreshData() async {
     // Reset ALL pagination state when refreshing
     currentPage = 1;
@@ -59,7 +68,7 @@ final ILeaveRepo _leaveRepo = LeaveRepo();
     paginatedLeaveRequests.clear();
     totalItems = 0;
     isFetchingMore = false;
-    
+
     getAllLeaveRequest(isInitial: true);
     getAllLeaveCount();
 
@@ -111,58 +120,60 @@ final ILeaveRepo _leaveRepo = LeaveRepo();
   List<LeaveRequest> paginatedLeaveRequests = [];
 
   Future<void> getAllLeaveRequest({bool isInitial = true}) async {
-  try {
-    if (isInitial) {
-      currentPage = 1;
-      lastFetchedPage = 0;
-      paginatedLeaveRequests.clear();
-      isFetchingMore = false;
-    } else {
-      int nextPage = (paginatedLeaveRequests.length ~/ pageSize) + 1;
-
-      // Avoid double fetch
-      if (isFetchingMore || nextPage <= lastFetchedPage || paginatedLeaveRequests.length >= totalItems) {
-        LoggerService.log("⛔ Skipping fetch: Already loading or no new data");
-        return;
-      }
-
-      currentPage = nextPage;
-      isFetchingMore = true;
-    }
-
-    update([LeaveController.leaveRequestWidgetKey]);
-
-    final response = await _leaveRepo.getLeaveRequest(data: {
-      "client_id": GetStorage().read(LocalStorageKeyStrings.clientId),
-      "page": currentPage.toString(),
-      "limit": pageSize.toString(),
-    });
-
-    if (response != null && response.leaveRequests != null) {
-      final newList = response.leaveRequests ?? [];
-
+    try {
       if (isInitial) {
-        paginatedLeaveRequests = List<LeaveRequest>.from(newList);
-        lastFetchedPage = 1;
+        currentPage = 1;
+        lastFetchedPage = 0;
+        paginatedLeaveRequests.clear();
+        isFetchingMore = false;
       } else {
-        final existingIds = paginatedLeaveRequests.map((e) => e.id).toSet();
-        final filtered = newList.where((item) => !existingIds.contains(item.id)).toList();
-        paginatedLeaveRequests.addAll(filtered);
-        lastFetchedPage = currentPage;
+        int nextPage = (paginatedLeaveRequests.length ~/ pageSize) + 1;
+
+        // Avoid double fetch
+        if (isFetchingMore ||
+            nextPage <= lastFetchedPage ||
+            paginatedLeaveRequests.length >= totalItems) {
+          LoggerService.log("⛔ Skipping fetch: Already loading or no new data");
+          return;
+        }
+
+        currentPage = nextPage;
+        isFetchingMore = true;
       }
 
-      totalItems = response.totalLeaveRequests ?? totalItems;
+      update([LeaveController.leaveRequestWidgetKey]);
+
+      final response = await _leaveRepo.getLeaveRequest(data: {
+        "client_id": GetStorage().read(LocalStorageKeyStrings.clientId),
+        "page": currentPage.toString(),
+        "limit": pageSize.toString(),
+      });
+
+      if (response != null && response.leaveRequests != null) {
+        final newList = response.leaveRequests ?? [];
+
+        if (isInitial) {
+          paginatedLeaveRequests = List<LeaveRequest>.from(newList);
+          lastFetchedPage = 1;
+        } else {
+          final existingIds = paginatedLeaveRequests.map((e) => e.id).toSet();
+          final filtered =
+              newList.where((item) => !existingIds.contains(item.id)).toList();
+          paginatedLeaveRequests.addAll(filtered);
+          lastFetchedPage = currentPage;
+        }
+
+        totalItems = response.totalLeaveRequests ?? totalItems;
+      }
+
+      isoading = false;
+      isFetchingMore = false;
+      update([LeaveController.leaveRequestWidgetKey]);
+    } catch (e) {
+      isFetchingMore = false;
+      LoggerService.log("❌ Fetch Error: $e");
     }
-
-    isoading = false;
-    isFetchingMore = false;
-    update([LeaveController.leaveRequestWidgetKey]);
-  } catch (e) {
-    isFetchingMore = false;
-    LoggerService.log("❌ Fetch Error: $e");
   }
-}
-
 
   // This method is called by PaginationWidget
   Future<void> loadMoreLeaveRequests() async {
@@ -171,7 +182,7 @@ final ILeaveRepo _leaveRepo = LeaveRepo();
       LoggerService.log("📝 No more data to load");
       return;
     }
-    
+
     await getAllLeaveRequest(isInitial: false);
   }
 
@@ -214,9 +225,7 @@ final ILeaveRepo _leaveRepo = LeaveRepo();
   Future<void> getAllManagerResponse() async {
     try {
       _managerResponseModelData = await _leaveRepo.getManagerResponse();
-      update([
-        managerDropdownKey
-      ]);
+      update([managerDropdownKey]);
     } catch (e) {
       ToastServices.error("Error", "$e");
     }
@@ -246,7 +255,7 @@ final ILeaveRepo _leaveRepo = LeaveRepo();
   DateTime? endDate;
   String? selectedManager;
   String? selectedManagerId;
-  
+
   // Half Day Implementation
   bool isHalfDay = false;
   double noOfDays = 1.0;
@@ -282,23 +291,23 @@ final ILeaveRepo _leaveRepo = LeaveRepo();
     update(['reason']);
   }
 
-void setStartDate(DateTime? date) {
-  startDate = date;
-  validateStartDate();  
-  if (endDate != null) validateEndDate();
-  update(['startDate', 'endDate']);
-}
+  void setStartDate(DateTime? date) {
+    startDate = date;
+    validateStartDate();
+    if (endDate != null) validateEndDate();
+    update(['startDate', 'endDate']);
+  }
 
-void setEndDate(DateTime? date) {
-  endDate = date;
-  validateEndDate();
-  update(['endDate']);
-}
+  void setEndDate(DateTime? date) {
+    endDate = date;
+    validateEndDate();
+    update(['endDate']);
+  }
 
-void setHalfDay(bool value) {
-  isHalfDay = value;  
-  update(['halfDay']);
-}
+  void setHalfDay(bool value) {
+    isHalfDay = value;
+    update(['halfDay']);
+  }
 
   void selectManager(String? managerName) {
     if (managerName != null && _managerResponseModelData?.data != null) {
@@ -353,23 +362,23 @@ void setHalfDay(bool value) {
     return true;
   }
 
-bool validateEndDate() {
-  if (endDate == null) {
-    endDateError = 'Please select an end date';
-    update(['endDateError']);
-    return false;
-  }
+  bool validateEndDate() {
+    if (endDate == null) {
+      endDateError = 'Please select an end date';
+      update(['endDateError']);
+      return false;
+    }
 
-  if (startDate != null && endDate!.isBefore(startDate!)) {
-    endDateError = 'End date cannot be before start date';
-    update(['endDateError']);
-    return false;
-  }
+    if (startDate != null && endDate!.isBefore(startDate!)) {
+      endDateError = 'End date cannot be before start date';
+      update(['endDateError']);
+      return false;
+    }
 
-  endDateError = '';
-  update(['endDateError']);
-  return true;
-}
+    endDateError = '';
+    update(['endDateError']);
+    return true;
+  }
 
   bool validateManager() {
     if (selectedManager == null) {
@@ -416,93 +425,102 @@ bool validateEndDate() {
     }
   }
 
-void leaveCreate() async {
-  if (hasSelfLeaveApproverPermission) {
-    searchManagerId = GetStorage().read(LocalStorageKeyStrings.loggedInUserId);
-  } else {
-    searchManagerId = GetStorage().read(LocalStorageKeyStrings.searchManagerId);
-  }
-  if (searchManagerId == null || searchManagerId!.isEmpty) {
-    ToastServices.error(
-        "Error", "No Approver Found, Please contact your Administrator.");
-    return;
-  }
-  showLoadingDialog();
-  try {
-    double calculatedDays = _calculateDays();
-    Map<String, dynamic> data = {
-      "leave_type": selectedLeaveTypeId.toString(),
-      "date_from": DateFormat('yyyy-MM-dd').format(startDate!).toString(),
-      "date_to": DateFormat('yyyy-MM-dd').format(endDate!).toString(),
-      "leave_reason": reason.toString(),
-      "search_approver_array": [
-        searchManagerId.toString()
-      ],
-      "client_id": GetStorage().read(LocalStorageKeyStrings.clientId).toString(),
-      "created_by": GetStorage().read(LocalStorageKeyStrings.loggedInUserId).toString(),
-      "isHalfDay": isHalfDay,
-      "no_of_days": calculatedDays, 
-    };
-    
-    LoggerService.log("payload data : $data");
-    LoggerService.log("Calculated days: $calculatedDays");
-    
-    final response = await _leaveRepo.applyLeave(data: data);
-    
-    if (response['success'] == true) {
-      ToastServices.success("Success", response['message'].toString());
-      LocalStorageKeyStrings.appNavKey.currentContext?.go(AppRoutes.leave);
-      // Reset ALL pagination state and refresh data
-      currentPage = 1;
-      lastFetchedPage = 0;
-      paginatedLeaveRequests.clear();
-      totalItems = 0;
-      isFetchingMore = false;
-      getAllLeaveRequest(isInitial: true);
-      clearFormData();
+  void leaveCreate() async {
+    if (hasSelfLeaveApproverPermission) {
+      searchManagerId =
+          GetStorage().read(LocalStorageKeyStrings.loggedInUserId);
     } else {
-      ToastServices.error("Error", response['message'].toString());
+      searchManagerId =
+          GetStorage().read(LocalStorageKeyStrings.searchManagerId);
     }
-  } catch (e) {
-    ToastServices.error(
-        "Error", "You already have a leave request for these dates.");
-  } finally {
-    hideLoadingDialog();  
-  }
-}
+    if (searchManagerId == null || searchManagerId!.isEmpty) {
+      ToastServices.error(
+          "Error", "No Approver Found, Please contact your Administrator.");
+      return;
+    }
+    showLoadingDialog();
+    try {
+      double calculatedDays = _calculateDays();
+      Map<String, dynamic> data = {
+        "leave_type": selectedLeaveTypeId.toString(),
+        "date_from": DateFormat('yyyy-MM-dd').format(startDate!).toString(),
+        "date_to": DateFormat('yyyy-MM-dd').format(endDate!).toString(),
+        "leave_reason": reason.toString(),
+        "search_approver_array": [searchManagerId.toString()],
+        "client_id":
+            GetStorage().read(LocalStorageKeyStrings.clientId).toString(),
+        "created_by":
+            GetStorage().read(LocalStorageKeyStrings.loggedInUserId).toString(),
+        "isHalfDay": isHalfDay,
+        "no_of_days": calculatedDays,
+      };
 
-double _calculateDays() {
-  if (startDate == null || endDate == null) return 1.0;
-  int daysDifference = endDate!.difference(startDate!).inDays + 1;
-  double baseDays = daysDifference.toDouble();
+      LoggerService.log("payload data : $data");
+      LoggerService.log("Calculated days: $calculatedDays");
+
+      final response = await _leaveRepo.applyLeave(data: data);
+
+      if (response['success'] == true) {
+        ToastServices.success("Success", response['message'].toString());
+        LocalStorageKeyStrings.appNavKey.currentContext?.go(AppRoutes.leave);
+        // Reset ALL pagination state and refresh data
+        currentPage = 1;
+        lastFetchedPage = 0;
+        paginatedLeaveRequests.clear();
+        totalItems = 0;
+        isFetchingMore = false;
+        getAllLeaveRequest(isInitial: true);
+        clearFormData();
+      } else {
+        ToastServices.error("Error", response['message'].toString());
+      }
+    } catch (e) {
+      ToastServices.error(
+          "Error", "You already have a leave request for these dates.");
+    } finally {
+      hideLoadingDialog();
+    }
+  }
+
+  double _calculateDays() {
+    if (startDate == null || endDate == null) return 1.0;
+    int daysDifference = endDate!.difference(startDate!).inDays + 1;
+    double baseDays = daysDifference.toDouble();
     if (isHalfDay) {
-    return baseDays - 0.5;
+      return baseDays - 0.5;
+    }
+    return baseDays;
   }
-  return baseDays;
-}
 
-void clearFormData() {
-  selectedLeaveType = null;
-  selectedLeaveTypeId = null;
-  reason = '';
-  startDate = null;
-  endDate = null;
-  selectedManager = null;
-  selectedManagerId = null;
-  selectedManagers = [];
-  searchManagerId = '';
-  selectedManagerId = '';
-  isHalfDay = false;
-  noOfDays = 1.0;
-  leaveTypeError = '';
-  reasonError = '';
-  startDateError = '';
-  endDateError = '';
-  managerError = '';
-  reasonController.clear();
+  void clearFormData() {
+    selectedLeaveType = null;
+    selectedLeaveTypeId = null;
+    reason = '';
+    startDate = null;
+    endDate = null;
+    selectedManager = null;
+    selectedManagerId = null;
+    selectedManagers = [];
+    searchManagerId = '';
+    selectedManagerId = '';
+    isHalfDay = false;
+    noOfDays = 1.0;
+    leaveTypeError = '';
+    reasonError = '';
+    startDateError = '';
+    endDateError = '';
+    managerError = '';
+    reasonController.clear();
 
-  update(['leaveType', 'reason', 'startDate', 'endDate', 'halfDay', managerDropdownKey]);
-}
+    update([
+      'leaveType',
+      'reason',
+      'startDate',
+      'endDate',
+      'halfDay',
+      managerDropdownKey
+    ]);
+  }
 
   static const String visitorImageId = 'visitor_image';
   static const String whomToMeetId = 'whom_to_meet';
