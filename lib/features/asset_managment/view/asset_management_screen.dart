@@ -3,7 +3,10 @@
 
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:go_router/go_router.dart';
+import 'package:office_book_app/utils/constants/local_storage_key_strings.dart';
 import 'package:office_book_app/utils/extension/sized_box_extension.dart';
+import 'package:office_book_app/utils/navigation/app_routes.dart';
 
 import '../../../../utils/constants/app_colors.dart';
 import '../../../../utils/constants/app_images.dart';
@@ -64,6 +67,21 @@ class AssetManagementScreen extends StatelessWidget with BackNavigationHandler {
                   mobileHeightFactor: 0.25,
                   webHeight: 0.2,
                   imagePath: AppImages.dashboardScreenBgImage,
+                ),
+                 const Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 20),
+                  child: Row(
+                    children: [
+                      Text(
+                        'Assets',
+                        style: TextStyle(
+                          fontSize: 24,
+                          fontWeight: FontWeight.w600,
+                          color: AppColors.white,
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
                 Expanded(
                   child: Padding(
@@ -165,12 +183,16 @@ class AssetManagementScreen extends StatelessWidget with BackNavigationHandler {
                         builder: (_) {
                           // Check if user has permission to manage assets
                           final bool canManageAssets = bottomNavController
-                              .hasPermissionAction('ASMD', 'create'); 
+                              .hasPermissionAction('ASMD', 'create');
                           return PrimaryElevatedButton(
                             label: "Assign Asset",
                             onPressed: canManageAssets
                                 ? () => {
-                                        Get.snackbar('Info', 'Assign Asset feature coming soon!')
+                                      LocalStorageKeyStrings
+                                          .appNavKey.currentContext
+                                          ?.push(AppRoutes.assignAssetScreen),
+                                          controller.loadAssetsForDropdown(),
+                                          controller.getAllAssetUsers(),
                                     }
                                 : null,
                             buttonColor: canManageAssets

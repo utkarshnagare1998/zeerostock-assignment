@@ -2,14 +2,28 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
+import 'package:intl/intl.dart';
+import 'package:office_book_app/features/asset_managment/model/asset_user_response_model.dart';
+import 'package:office_book_app/utils/logger_service.dart';
+import 'package:office_book_app/utils/networks/toast_services/toast_services.dart';
 import '../../../../utils/constants/local_storage_key_strings.dart';
+import '../../../utils/widgets/loader/show_loading_dialog.dart';
 import '../model/asset_response_model.dart';
 import '../repo/asset_managment_repo.dart';
+import 'package:go_router/go_router.dart';
 
 class AssetController extends GetxController {
   // Keys for GetBuilder
   final String assetListKey = 'assetListKey';
   final String createButtonKey = 'createButtonKey';
+  final String allocationKey = "allocationKey";
+  final String createAllocationKey = 'createAllocationKey';
+  final String applyButtonKey = 'applyButtonKey';
+
+  final TextEditingController serialNoController = TextEditingController();
+  final TextEditingController assignDateController = TextEditingController();
+  final TextEditingController returnDateController = TextEditingController();
+  final TextEditingController notesController = TextEditingController();
 
   // Loading states
   bool isLoading = false;
@@ -21,16 +35,75 @@ class AssetController extends GetxController {
   int pageSize = 10;
   int totalRecords = 0;
   bool hasMoreData = true;
+  String? selectedUser;
+  bool isCreating = false;
+  bool formSubmitted = false;
+  String? selectedAssetName;
+  bool isActive = true;
+  String? selectedAssetId;
+  String? selectedUserId;
+
+  DateTime? selectedAssignDate;
+  DateTime? selectedReturnDate;
 
   // Data
   List<AssetMapping> assetMappingList = [];
+  List<String> allocationUserNames = [];
+  List<String> assetNames = [];
+  Map<String, String> assetIdByName = {};
+  Map<String, String> userIdByName = {};
+
   AssetResponse? assetResponse;
 
   @override
   void onInit() {
     super.onInit();
     getAllAssetMappings();
+    getAllAssetUsers();
+    loadAssetsForDropdown();
+    update([assetListKey]);
   }
+
+  @override
+  void dispose() {
+    serialNoController.clear();
+    assignDateController.clear();
+    returnDateController.clear();
+    notesController.clear();
+    update([allocationKey]);
+    super.dispose();
+  }
+
+  AssetUserResponseModel? _assetUserResponseModel;
+  AssetUserResponseModel? get assetUserResponseModel => _assetUserResponseModel;
+
+  String formatDate(DateTime date) {
+    return DateFormat('dd-MM-yyyy').format(date);
+  }
+
+  void setAssignedDate(DateTime date) {
+    selectedAssignDate = date;
+    assignDateController.text = formatDate(date);
+
+    //Clear return date if it is before start date
+    if (selectedReturnDate != null && selectedReturnDate!.isBefore(date)) {
+      selectedReturnDate = null;
+      returnDateController.clear();
+    }
+    update([allocationKey]);
+  }
+
+  void setReturnDate(DateTime date) {
+    selectedReturnDate = date;
+    returnDateController.text = formatDate(date);
+    update([allocationKey]);
+  }
+
+  List<Map<String, String>> get assetDropdownItems =>
+      assetIdByName.entries.map((e) => {"id": e.key, "name": e.value}).toList();
+
+  List<Map<String, String>> get userDropdownItems =>
+      userIdByName.entries.map((e) => {"id": e.key, "name": e.value}).toList();
 
   final IAssetRepo _assetRepo = AssetRepo();
 
@@ -88,7 +161,7 @@ class AssetController extends GetxController {
         final newItems = response.data!.where((newItem) =>
             !assetMappingList.any((existing) => existing.id == newItem.id)
         ).toList();
-        
+
         if (newItems.isNotEmpty) {
           assetMappingList.addAll(newItems);
           currentPage = nextPage;
@@ -111,6 +184,177 @@ class AssetController extends GetxController {
     }
   }
 
+  Future<void> getAllAssetUsers() async {
+    try {
+      isLoading = true;
+      update([allocationKey]);
+      final clientId = GetStorage().read(LocalStorageKeyStrings.clientId);
+      _assetUserResponseModel =
+          await _assetRepo.getAllAssetUsers(clientId: clientId);
+
+      allocationUserNames = [];
+      userIdByName = {};
+
+      if (_assetUserResponseModel?.data != null) {
+        for (final user in _assetUserResponseModel!.data!) {
+          final fullName =
+              '${user.firstName ?? ''} ${user.lastName ?? ''}'.trim();
+          final userId = user.userMappings?.userId?.toString();
+
+          if (fullName.isNotEmpty && userId != null) {
+            allocationUserNames.add(fullName);
+            userIdByName[userId] = fullName; 
+          }
+        }
+      }
+    } catch (e) {
+      ToastServices.error("error", "error to fetching asset users");
+      allocationUserNames = [];
+    } finally {
+      isLoading = false;
+      update([allocationKey]);
+    }
+  }
+
+  Future<void> loadAssetsForDropdown() async {
+    try {
+      isLoading = true;
+      update([assetListKey]);
+
+      final clientId = GetStorage().read(LocalStorageKeyStrings.clientId);
+
+      final assetsResponse = await _assetRepo.fetchAssets({}, clientId);
+
+      assetNames = [];
+      assetIdByName = {};
+
+      for (final a in assetsResponse) {
+        final id = (a['id'] ?? a['asset_id'])?.toString();
+        final name = (a['asset_name'] ?? a['name'])?.toString();
+
+        if (id != null && name != null && name.isNotEmpty) {
+          assetNames.add(name);
+          assetIdByName[id] = name; 
+        }
+      }
+
+      update([assetListKey]);
+    } catch (e) {
+      ToastServices.error("Error", "Failed to load assets: $e");
+    } finally {
+      isLoading = false;
+      update([assetListKey]);
+    }
+  }
+
+  void allocationActive(bool value) {
+    isActive = value;
+    update([allocationKey]);
+  }
+
+  void selectUser(String? userId) {
+    selectedUserId = userId;
+    selectedUser = userId != null ? userIdByName[userId] : null;
+    update([allocationKey]);
+  }
+
+  void selectAsset(String? assetId) {
+    selectedAssetId = assetId;
+    selectedAssetName = assetId != null ? assetIdByName[assetId] : null;
+    update([assetListKey]);
+  }
+
+  Future<void> createAllocationRequest() async {
+    String clientId =
+        GetStorage().read(LocalStorageKeyStrings.clientId).toString();
+    try {
+      if (selectedAssetId == null) {
+        ToastServices.error('Error', 'Please Select a asset name');
+        return;
+      }
+      if (selectedUserId == null) {
+        ToastServices.error('Error', 'Please Select a User');
+        return;
+      }
+     
+      if (serialNoController.text.isEmpty) {
+        ToastServices.error('Error', 'Please enter serial number');
+        return;
+      }
+      if (selectedAssignDate == null) {
+        ToastServices.error('Error', 'Please select assign date');
+        return;
+      }
+      final isDuplicate = assetMappingList.any((allocation) =>
+          allocation.userId.toString() == selectedUserId &&
+          allocation.assetId.toString() == selectedAssetId);
+
+      if (isDuplicate) {
+        ToastServices.error("error", "This allocation already exists");
+        return;
+      }
+
+      showLoadingDialog();
+      isCreating = true;
+      update([applyButtonKey]);
+
+      final DateFormat dateFormatter = DateFormat('yyyy-MM-dd');
+
+      final Map<String, dynamic> allocationData = {
+        "client_id": clientId,
+        "user_id": selectedUserId,
+        "asset_id": selectedAssetId,
+        "assigned_date": dateFormatter.format(selectedAssignDate!),
+        "return_date": selectedReturnDate != null
+            ? dateFormatter.format(selectedReturnDate!)
+            : null,
+        "serial_number": serialNoController.text.trim(),
+        "is_active": isActive,
+        "notes": notesController.text ?? null,
+        "metadata": assetResponse!.data!.first.metadata,
+      };
+
+      LoggerService.log("Payload Data :$allocationData");
+      bool response =
+          await _assetRepo.createAllocation(allocationData, clientId);
+      if (response) {
+        ToastServices.success('Success', 'Allocation created successfully');
+        final newAllocation = AssetMapping.fromJson(allocationData);
+        assetMappingList.insert(0, newAllocation);
+        await getAllAssetMappings();
+        LocalStorageKeyStrings.appNavKey.currentContext?.pop();
+        clearFields();
+      } else {
+        ToastServices.error('Error', 'Failed to create allocation');
+      }
+    } catch (e) {
+      isCreating = false;
+      update([applyButtonKey]);
+      ToastServices.error(
+          'Error', 'This asset is already assigned to the selected user.');
+    } finally {
+      hideLoadingDialog();
+      isCreating = false;
+      update([applyButtonKey]);
+    }
+  }
+
+  void clearFields() {
+    isActive = true;
+    selectedUser = null;
+    selectedUserId = null;
+    selectedAssetName = null;
+    selectedAssetId = null;
+    serialNoController.clear();
+    assignDateController.clear();
+    returnDateController.clear();
+    notesController.clear();
+    formSubmitted = false;
+    selectedAssignDate = null;
+    selectedReturnDate = null;
+    update([allocationKey]);
+  }
+
   // Refresh data
   Future<void> refreshData() async {
     await getAllAssetMappings();
@@ -119,7 +363,7 @@ class AssetController extends GetxController {
   // Get status color based on asset status
   Color getAssetStatusColor(String? status) {
     if (status == null) return Colors.grey;
-    
+
     switch (status.toLowerCase()) {
       case 'available':
         return Colors.green;
@@ -137,7 +381,7 @@ class AssetController extends GetxController {
   // Get formatted asset status
   String getFormattedAssetStatus(String? status) {
     if (status == null) return 'Unknown';
-    
+
     switch (status.toLowerCase()) {
       case 'available':
         return 'Available';
