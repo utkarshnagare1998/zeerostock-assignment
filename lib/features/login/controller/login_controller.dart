@@ -5,6 +5,10 @@ import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
+import 'package:office_book_app/features/bottom_nav_bar/bottom_nav_bar_controller.dart';
+import 'package:office_book_app/features/group/controller/group_controller.dart';
+import 'package:office_book_app/features/login/controller/group_helper.dart';
+import 'package:office_book_app/features/profile/repo/profile_repo.dart';
 import '../../../utils/auth_storage_helper.dart';
 import '../../../utils/constants/local_storage_key_strings.dart';
 import '../../../utils/constants/regex_strings.dart';
@@ -334,40 +338,131 @@ Future<void> sendOtp() async {
   }
 }
 
-  Future<void> verifyOtp() async {
-    String? deviceId = await DeviceHelper().getDeviceId();
-    showLoadingDialog();
-    try {
-      Map<String, dynamic> data = {
-        "phone": phoneNumberEditingController.text,
-        "otp": passwordTextEditingController.text,
-        "device_id": deviceId ?? ""
-      };
-      // await _loginRepo.verifyOtp(data: data);
-        final resp = await _service.postRequest(EndPoint.verifyOtpUrl, body: data, unauthorizedFallback: true,)
-          .catchError((e) {
-        LoggerService.log("Line90: $e");
-      });
+ Future<void> verifyOtp() async {
+  String? deviceId = await DeviceHelper().getDeviceId();
+  showLoadingDialog();
+  try {
+    Map<String, dynamic> data = {
+      "phone": phoneNumberEditingController.text,
+      "otp": passwordTextEditingController.text,
+      "device_id": deviceId ?? ""
+    };
+    
+    final resp = await _service.postRequest(
+      EndPoint.verifyOtpUrl, 
+      body: data, 
+      unauthorizedFallback: true,
+    ).catchError((e) {
+      LoggerService.log("Line90: $e");
+    });
 
-      if (resp != null) {
-        ToastServices.success("Success", "Login successful.");
-        final LoginResponse loginResponse = LoginResponse.fromJson(resp);
-        AuthStorageHelper.saveTokenPreferences(loginResponse);
-        LocalStorageKeyStrings.appNavKey.currentContext?.go(AppRoutes.group);
-        phoneNumberEditingController.clear();
-        passwordTextEditingController.clear();
-        deviceId = null;
-      } else {
-        ToastServices.error(
-            "Error", "Invalid Phone or OTP. Please try again.");
-      }
-    } catch (e) {
-      LoggerService.log("Error verifying OTP: $e");
-      ToastServices.error("Error", "Invalid OTP. Please try again.");
-    } finally {
-      hideLoadingDialog();
+    if (resp != null) {
+      ToastServices.success("Success", "Login successful.");
+      final LoginResponse loginResponse = LoginResponse.fromJson(resp);
+      AuthStorageHelper.saveTokenPreferences(loginResponse);
+      
+      // After successful login, check available groups
+      await _handleGroupSelectionFlow();
+      
+      phoneNumberEditingController.clear();
+      passwordTextEditingController.clear();
+      deviceId = null;
+    } else {
+      ToastServices.error("Error", "Invalid Phone or OTP. Please try again.");
     }
+  } catch (e) {
+    LoggerService.log("Error verifying OTP: $e");
+    ToastServices.error("Error", "Invalid OTP. Please try again.");
+  } finally {
+    hideLoadingDialog();
   }
+}
+
+Future<void> _handleGroupSelectionFlow() async {
+  try {
+    // Get groups data using the same method as GroupScreen
+    final groupController = GroupController();
+    await groupController.getAllGroupData();
+    
+    final clients = groupController.groupDataResponse?.clients;
+    
+    if (clients == null || clients.isEmpty) {
+      ToastServices.error("Error", "No groups assigned to your account.");
+      return;
+    }
+    
+    final validClients = clients
+        .where((client) =>
+            client != null &&
+            client.orgnDetails != null &&
+            client.orgnDetails!.isNotEmpty &&
+            client.orgnDetails!.first.orgnName != null &&
+            client.orgnDetails!.first.orgnName!.isNotEmpty)
+        .toList();
+    
+    if (validClients.isEmpty) {
+      ToastServices.error("Error", "No valid organizations found.");
+      return;
+    }
+    
+    GroupHelper.saveUserGroups(validClients);
+    
+    if (validClients.length == 1) {
+      final group = validClients.first;
+      final orgnDetails = group.orgnDetails!.first;
+      await _autoSelectSingleGroup(group, orgnDetails);
+    } else {
+      LocalStorageKeyStrings.appNavKey.currentContext?.go(AppRoutes.group);
+    }
+  } catch (e) {
+    LoggerService.log("Error in group selection flow: $e");
+    LocalStorageKeyStrings.appNavKey.currentContext?.go(AppRoutes.group);
+  }
+}
+
+Future<void> _autoSelectSingleGroup(dynamic group, dynamic orgnDetails) async {
+  try {
+    showLoadingDialog();
+    
+    final ProfileRepo profileRepo = ProfileRepo();
+    final BottomNavBarController bottomNavBarController = BottomNavBarController();
+    
+    final String? clientId = group.id;
+    final userId = GetStorage().read(LocalStorageKeyStrings.loggedInUserId).toString();
+
+    final response = await profileRepo.getProfileUserData(clientId: clientId);
+    await profileRepo.getAdmissionUserData(
+      clientId: clientId,
+      userId: userId,
+    );
+
+    if (response != null) {
+      await bottomNavBarController.fetchBottomNavData();
+      
+      GetStorage().write(LocalStorageKeyStrings.clientId, clientId);
+      GetStorage().write(LocalStorageKeyStrings.clientName, orgnDetails.orgnName);
+      GetStorage().write(LocalStorageKeyStrings.isLogin, true);
+      
+      // Save selected group for future reference
+      GroupHelper.saveSelectedGroup(group);
+      
+      hideLoadingDialog();
+      LocalStorageKeyStrings.appNavKey.currentContext?.go(AppRoutes.dashboardScreen);
+    } else {
+      hideLoadingDialog();
+      ToastServices.error("Error", "Something went wrong, please try again later!");
+    }
+  } catch (e) {
+    hideLoadingDialog();
+    LoggerService.log("Error auto-selecting group: $e");
+    ToastServices.error("Error", "An unexpected error occurred.");
+    // Fallback to group screen
+    LocalStorageKeyStrings.appNavKey.currentContext?.go(AppRoutes.group);
+  }
+}
+
+
+
 
   bool isValidPassword(String password) {
       return (password.trim().isNotEmpty && password.trim().length >= 1);

@@ -209,11 +209,11 @@ class GroupScreen extends StatelessWidget {
                                     try {
                                       final String? clientId = group.id;
 
-                                      //  final bottomBarRepo = BottomRepoImpl();
-                                      //   final dateFormatResult =
-                                      //       await bottomBarRepo
-                                      //           .dateformatDeviceCheck(clientId);
-                                      // await controller.getCheckDeviceData(clientId: clientId);
+                                       final bottomBarRepo = BottomRepoImpl();
+                                        final dateFormatResult =
+                                            await bottomBarRepo
+                                                .dateformatDeviceCheck(clientId);
+                                      await controller.getCheckDeviceData(clientId: clientId);
 
                                       final userId = GetStorage()
                                           .read(LocalStorageKeyStrings.loggedInUserId)
@@ -225,7 +225,7 @@ class GroupScreen extends StatelessWidget {
                                         userId: userId,
                                       );
 
-                                      String? token = "";
+                                      String? token = await notificationService.getDeviceToken();
 
                                       if (response != null) {
                                         await bottomNavBarController.fetchBottomNavData();
