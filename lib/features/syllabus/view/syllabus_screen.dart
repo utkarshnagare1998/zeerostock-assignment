@@ -61,6 +61,22 @@ class SyllabusScreen extends StatelessWidget with BackNavigationHandler {
                   webHeight: 0.2,
                   imagePath: AppImages.dashboardScreenBgImage,
                 ),
+                   const Padding(
+                  padding: EdgeInsets.symmetric(horizontal: 20),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text(
+                        'Chapters',
+                        style: TextStyle(
+                          fontSize: 20,
+                          fontWeight: FontWeight.w600,
+                          color: AppColors.white,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
                 Expanded(
                   child: Padding(
                     padding: const EdgeInsets.all(20.0),
@@ -103,7 +119,8 @@ class SyllabusScreen extends StatelessWidget with BackNavigationHandler {
                                     final chapter = chapters[index];
                                     final className =
                                         chapter.subjects?.classes?.className;
-                                    final division = chapter.subjects?.divisions?.division;
+                                    final division =
+                                        chapter.subjects?.divisions?.division;
                                     return ChapterCardWidget(
                                         chapterName: chapter.name,
                                         completed: chapter.completedAt != null
@@ -171,20 +188,6 @@ class SyllabusScreen extends StatelessWidget with BackNavigationHandler {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           UserHeaderWidget(scaffoldKey: scaffoldKey),
-          20.height,
-          const Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Text(
-                'Chapters',
-                style: TextStyle(
-                  fontSize: 24,
-                  fontWeight: FontWeight.w600,
-                  color: AppColors.white,
-                ),
-              ),
-            ],
-          ),
         ],
       ),
     );

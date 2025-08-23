@@ -35,7 +35,8 @@ class ForgotPasswordController extends GetxController {
   final TextEditingController phoneController = TextEditingController();
   final TextEditingController otpController = TextEditingController();
   final TextEditingController newPasswordController = TextEditingController();
-  final TextEditingController confirmPasswordController = TextEditingController();
+  final TextEditingController confirmPasswordController =
+      TextEditingController();
 
   // Focus nodes
   final FocusNode phoneFocusNode = FocusNode();
@@ -95,22 +96,23 @@ class ForgotPasswordController extends GetxController {
     super.onClose();
   }
 
-  // Phone validation
-  void _checkPhoneValidity() {
-    final String phone = phoneController.text;
-    final RegExp regExp = RegExp(r'^[6-9]\d{9}$');
-    isPhoneValid = regExp.hasMatch(phone);
-    showNextButton = isPhoneValid && currentStep == ForgotPasswordStep.sendOtp;
-    
-    if (phone.length == 10 && !hasUnfocusedAfterPhone && phoneFocusNode.hasFocus) {
-      hasUnfocusedAfterPhone = true;
-      FocusScope.of(LocalStorageKeyStrings.appNavKey.currentContext!).unfocus();
-    } else if (phone.length < 10 && hasUnfocusedAfterPhone) {
-      hasUnfocusedAfterPhone = false;
-    }
-    
-    update([phoneValidationKey, buttonVisibilityKey]);
+
+void _checkPhoneValidity() {
+  final String phone = phoneController.text;
+  final RegExp regExp = RegExp(r'^[6-9]\d{9}(\+\d+)?$');
+  isPhoneValid = regExp.hasMatch(phone);
+  showNextButton = isPhoneValid && currentStep == ForgotPasswordStep.sendOtp;
+
+  String digitsOnly = phone.replaceAll(RegExp(r'[^0-9]'), '');
+  if (digitsOnly.length == 10 && !hasUnfocusedAfterPhone && phoneFocusNode.hasFocus) {
+    hasUnfocusedAfterPhone = true;
+    FocusScope.of(LocalStorageKeyStrings.appNavKey.currentContext!).unfocus();
+  } else if (digitsOnly.length < 10 && hasUnfocusedAfterPhone) {
+    hasUnfocusedAfterPhone = false;
   }
+
+  update([phoneValidationKey, buttonVisibilityKey]);
+}
 
   // OTP validation
   void _checkOtpValidity() {
@@ -118,14 +120,14 @@ class ForgotPasswordController extends GetxController {
     final RegExp regExp = RegExp(r'^\d{6}$');
     isOtpValid = regExp.hasMatch(otp);
     showNextButton = isOtpValid && currentStep == ForgotPasswordStep.verifyOtp;
-    
+
     if (otp.length == 6 && !hasUnfocusedAfterOtp && otpFocusNode.hasFocus) {
       hasUnfocusedAfterOtp = true;
       FocusScope.of(LocalStorageKeyStrings.appNavKey.currentContext!).unfocus();
     } else if (otp.length < 6 && hasUnfocusedAfterOtp) {
       hasUnfocusedAfterOtp = false;
     }
-    
+
     update([otpValidationKey, buttonVisibilityKey]);
   }
 
@@ -140,22 +142,22 @@ class ForgotPasswordController extends GetxController {
   // Confirm password validation
   void _checkConfirmPasswordValidity() {
     final String confirmPassword = confirmPasswordController.text;
-    isConfirmPasswordValid = _isValidPassword(confirmPassword) && 
+    isConfirmPasswordValid = _isValidPassword(confirmPassword) &&
         confirmPassword == newPasswordController.text;
     _checkAllPasswordFields();
     update([confirmPasswordValidationKey]);
   }
 
   void _checkAllPasswordFields() {
-    showNextButton = isNewPasswordValid && 
-        isConfirmPasswordValid && 
+    showNextButton = isNewPasswordValid &&
+        isConfirmPasswordValid &&
         currentStep == ForgotPasswordStep.resetPassword;
     update([buttonVisibilityKey]);
   }
 
   bool _isValidPassword(String password) {
-    // Password should be at least 8 characters with at least one letter, one digit, and one special character
-    String pattern = r'^(?=.*[A-Za-z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,}$';
+    String pattern =
+        r'^(?=.*[A-Za-z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,}$';
     RegExp regExp = RegExp(pattern);
     return regExp.hasMatch(password);
   }
@@ -177,11 +179,11 @@ class ForgotPasswordController extends GetxController {
     canResendOtp = false;
     _otpTimer?.cancel();
     update([otpTimerKey]);
-    
+
     _otpTimer = Timer.periodic(const Duration(seconds: 1), (timer) {
       remainingSeconds--;
       update([otpTimerKey]);
-      
+
       if (remainingSeconds <= 0) {
         canResendOtp = true;
         _otpTimer?.cancel();
@@ -202,21 +204,21 @@ class ForgotPasswordController extends GetxController {
   }
 
   // API Calls
-  
+
   // Step 1: Send OTP for forgot password
   Future<void> sendOtp() async {
     showLoadingDialog();
     try {
-      Map<String, dynamic> data = {
-        "phone": phoneController.text
-      };
-      
+      Map<String, dynamic> data = {"phone": phoneController.text};
+
       // You'll need to add this endpoint to your EndPoint class
-      final resp = await _service.postRequest(
-        EndPoint.sendOtpUrl ,
+      final resp = await _service
+          .postRequest(
+        EndPoint.sendOtpUrl,
         body: data,
         unauthorizedFallback: true,
-      ).catchError((e) {
+      )
+          .catchError((e) {
         LoggerService.log("Send OTP Error: $e");
         throw e;
       });
@@ -231,58 +233,62 @@ class ForgotPasswordController extends GetxController {
         ToastServices.error("Error", "Failed to send OTP. Please try again.");
       }
     } catch (e) {
-    String errorMessage;
-    if (e is DioException) {
-      errorMessage = e.response?.data?['message']?.toString() ?? "Something went wrong.";
-    } else {
-      errorMessage = e.toString().replaceFirst('Exception: ', '');
-    }
-    ToastServices.error("Error", errorMessage);
+      String errorMessage;
+      if (e is DioException) {
+        errorMessage =
+            e.response?.data?['message']?.toString() ?? "Something went wrong.";
+      } else {
+        errorMessage = e.toString().replaceFirst('Exception: ', '');
+      }
+      ToastServices.error("Error", errorMessage);
     } finally {
       hideLoadingDialog();
     }
   }
 
   // Step 2: Verify OTP for forgot password
-Future<void> verifyOtp() async {
-  showLoadingDialog();
-  try {
-    Map<String, dynamic> data = {
-      "phone": phoneController.text,
-      "otp": otpController.text
-    };
-    
-    final resp = await _service.postRequest(
-      EndPoint.forgotPasswordVerfityOtpUrl,
-      body: data,
-      unauthorizedFallback: true,
-    ).catchError((e) {
-      LoggerService.log("Verify OTP Error: $e");
-      throw e;
-    });
+  Future<void> verifyOtp() async {
+    showLoadingDialog();
+    try {
+      Map<String, dynamic> data = {
+        "phone": phoneController.text,
+        "otp": otpController.text
+      };
 
-    // Check for "reset_token" instead of "token"
-    if (resp != null && resp.containsKey('reset_token')) {
-      resetToken = resp['reset_token']; 
-      currentStep = ForgotPasswordStep.resetPassword;
-      update([stepKey, buttonVisibilityKey]);
-      ToastServices.success("Success", resp['message'] ?? "OTP verified successfully.");
-    } else {
-      ToastServices.error("Error", "Invalid OTP. Please try again.");
+      final resp = await _service
+          .postRequest(
+        EndPoint.forgotPasswordVerfityOtpUrl,
+        body: data,
+        unauthorizedFallback: true,
+      )
+          .catchError((e) {
+        LoggerService.log("Verify OTP Error: $e");
+        throw e;
+      });
+
+      // Check for "reset_token" instead of "token"
+      if (resp != null && resp.containsKey('reset_token')) {
+        resetToken = resp['reset_token'];
+        currentStep = ForgotPasswordStep.resetPassword;
+        update([stepKey, buttonVisibilityKey]);
+        ToastServices.success(
+            "Success", resp['message'] ?? "OTP verified successfully.");
+      } else {
+        ToastServices.error("Error", "Invalid OTP. Please try again.");
+      }
+    } catch (e) {
+      String errorMessage;
+      if (e is DioException) {
+        errorMessage =
+            e.response?.data?['error']?.toString() ?? "Something went wrong.";
+      } else {
+        errorMessage = e.toString().replaceFirst('Exception: ', '');
+      }
+      ToastServices.error("Error", errorMessage);
+    } finally {
+      hideLoadingDialog();
     }
-  } catch (e) {
-    String errorMessage;
-    if (e is DioException) {
-      errorMessage = e.response?.data?['error']?.toString() ?? "Something went wrong.";
-    } else {
-      errorMessage = e.toString().replaceFirst('Exception: ', '');
-    }
-    ToastServices.error("Error", errorMessage);
-  } finally {
-    hideLoadingDialog();
   }
-}
-
 
   // Step 3: Reset password
   Future<void> resetPassword() async {
@@ -298,12 +304,14 @@ Future<void> verifyOtp() async {
         "confirm_password": confirmPasswordController.text,
         "token": resetToken!
       };
-      
-      final resp = await _service.postRequest(
+
+      final resp = await _service
+          .postRequest(
         EndPoint.forgotPasswordResetUrl,
         body: data,
         unauthorizedFallback: true,
-      ).catchError((e) {
+      )
+          .catchError((e) {
         LoggerService.log("Reset Password Error: $e");
         throw e;
       });
@@ -313,16 +321,18 @@ Future<void> verifyOtp() async {
         LocalStorageKeyStrings.appNavKey.currentContext?.go(AppRoutes.login);
         _resetAllFields();
       } else {
-        ToastServices.error("Error", "Failed to reset password. Please try again.");
+        ToastServices.error(
+            "Error", "Failed to reset password. Please try again.");
       }
     } catch (e) {
-    String errorMessage;
-    if (e is DioException) {
-      errorMessage = e.response?.data?['error']?.toString() ?? "Something went wrong.";
-    } else {
-      errorMessage = e.toString().replaceFirst('Exception: ', '');
-    }
-    ToastServices.error("Error", errorMessage);
+      String errorMessage;
+      if (e is DioException) {
+        errorMessage =
+            e.response?.data?['error']?.toString() ?? "Something went wrong.";
+      } else {
+        errorMessage = e.toString().replaceFirst('Exception: ', '');
+      }
+      ToastServices.error("Error", errorMessage);
     } finally {
       hideLoadingDialog();
     }
@@ -377,7 +387,14 @@ Future<void> verifyOtp() async {
     showNextButton = false;
     resetToken = null;
     _otpTimer?.cancel();
-    update([stepKey, phoneValidationKey, otpValidationKey, passwordValidationKey, confirmPasswordValidationKey, buttonVisibilityKey]);
+    update([
+      stepKey,
+      phoneValidationKey,
+      otpValidationKey,
+      passwordValidationKey,
+      confirmPasswordValidationKey,
+      buttonVisibilityKey
+    ]);
   }
 
   void goBack() {
@@ -401,7 +418,12 @@ Future<void> verifyOtp() async {
         isNewPasswordValid = false;
         isConfirmPasswordValid = false;
         showNextButton = isOtpValid;
-        update([stepKey, passwordValidationKey, confirmPasswordValidationKey, buttonVisibilityKey]);
+        update([
+          stepKey,
+          passwordValidationKey,
+          confirmPasswordValidationKey,
+          buttonVisibilityKey
+        ]);
         break;
     }
   }

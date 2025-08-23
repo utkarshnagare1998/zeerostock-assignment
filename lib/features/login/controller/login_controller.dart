@@ -5,6 +5,10 @@ import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
+import 'package:office_book_app/features/bottom_nav_bar/bottom_nav_bar_controller.dart';
+import 'package:office_book_app/features/group/controller/group_controller.dart';
+import 'package:office_book_app/features/login/controller/group_helper.dart';
+import 'package:office_book_app/features/profile/repo/profile_repo.dart';
 import '../../../utils/auth_storage_helper.dart';
 import '../../../utils/constants/local_storage_key_strings.dart';
 import '../../../utils/constants/regex_strings.dart';
@@ -61,6 +65,14 @@ class LoginController extends GetxController {
   int remainingSeconds = 30;
   bool canResendOtp = false;
 
+  // Enhanced email validation properties
+  static const List<String> allowedDomainSuffixes = [
+    ".com", ".org", ".gov.in", ".co.in", ".net", ".edu.in", ".net.in"
+  ];
+  
+  static const String specialChars = "@._+";
+  static final RegExp allowedCharsRegex = RegExp(r'^[a-zA-Z0-9@._+]*$');
+
   @override
   void onInit() {
     super.onInit();
@@ -96,6 +108,102 @@ class LoginController extends GetxController {
     passTextEditingController.clear();
     isEmailValid = false;
     isPassValid = false;
+  }
+
+  TextEditingValue processEmailInput(TextEditingValue oldValue, TextEditingValue newValue) {
+    String value = newValue.text;
+    int cursorPosition = newValue.selection.baseOffset;
+    
+    // Check if all characters are allowed
+    if (!allowedCharsRegex.hasMatch(value)) {
+      return oldValue; // Return previous value if invalid chars
+    }
+    
+    // Don't allow special characters at the beginning
+    if (value.length == 1 && RegExp(r'^[.@_+]').hasMatch(value)) {
+      return const TextEditingValue(
+        text: "",
+        selection: TextSelection.collapsed(offset: 0),
+      );
+    }
+    
+    // Check for consecutive special characters
+    if (value.length >= 2) {
+      String lastChar = value[value.length - 1];
+      String secondLastChar = value[value.length - 2];
+      
+      if (specialChars.contains(lastChar) && specialChars.contains(secondLastChar)) {
+        return oldValue; // Return previous value
+      }
+    }
+    
+    String processedValue = value;
+    int adjustedCursorPosition = cursorPosition;
+    
+    // Handle domain suffix truncation
+    for (String suffix in allowedDomainSuffixes) {
+      int index = processedValue.indexOf(suffix);
+      if (index != -1 && processedValue.length > index + suffix.length) {
+        String truncatedValue = processedValue.substring(0, index + suffix.length);
+        
+        // Adjust cursor position if it was beyond the truncation point
+        if (cursorPosition > truncatedValue.length) {
+          adjustedCursorPosition = truncatedValue.length;
+        }
+        
+        processedValue = truncatedValue;
+        break;
+      }
+    }
+    
+    // Ensure cursor position is within bounds
+    adjustedCursorPosition = adjustedCursorPosition.clamp(0, processedValue.length);
+    
+    return TextEditingValue(
+      text: processedValue,
+      selection: TextSelection.collapsed(offset: adjustedCursorPosition),
+    );
+  }
+
+  // Enhanced email validation
+  bool isValidEmail(String email) {
+    String trimmedEmail = email.trim();
+    
+    if (trimmedEmail.isEmpty) return false;
+    
+    // Basic regex validation
+    if (!RegexStrings.emailRegEx.hasMatch(trimmedEmail)) return false;
+    
+    // Additional validation rules
+    // Must contain @ symbol
+    if (!trimmedEmail.contains('@')) return false;
+    
+    // Must have at least one character before @
+    if (trimmedEmail.startsWith('@')) return false;
+    
+    // Must have domain after @
+    List<String> parts = trimmedEmail.split('@');
+    if (parts.length != 2 || parts[0].isEmpty || parts[1].isEmpty) return false;
+    
+    // Domain must contain at least one dot
+    if (!parts[1].contains('.')) return false;
+    
+    // Check if domain ends with allowed suffixes
+    bool hasValidSuffix = false;
+    for (String suffix in allowedDomainSuffixes) {
+      if (trimmedEmail.toLowerCase().endsWith(suffix.toLowerCase())) {
+        hasValidSuffix = true;
+        break;
+      }
+    }
+    
+    return hasValidSuffix;
+  }
+
+  // Handle email input change with validation
+  void onEmailChanged(String value) {
+    // Just trigger validation - the TextInputFormatter handles the processing
+    checkEmailPass();
   }
 
   // OTP Timer methods
@@ -230,50 +338,134 @@ Future<void> sendOtp() async {
   }
 }
 
-  Future<void> verifyOtp() async {
-    String? deviceId = await DeviceHelper().getDeviceId();
-    showLoadingDialog();
-    try {
-      Map<String, dynamic> data = {
-        "phone": phoneNumberEditingController.text,
-        "otp": passwordTextEditingController.text,
-        "device_id": deviceId ?? ""
-      };
-      // await _loginRepo.verifyOtp(data: data);
-        final resp = await _service.postRequest(EndPoint.verifyOtpUrl, body: data, unauthorizedFallback: true,)
-          .catchError((e) {
-        LoggerService.log("Line90: $e");
-      });
+ Future<void> verifyOtp() async {
+  String? deviceId = await DeviceHelper().getDeviceId();
+  showLoadingDialog();
+  try {
+    Map<String, dynamic> data = {
+      "phone": phoneNumberEditingController.text,
+      "otp": passwordTextEditingController.text,
+      "device_id": deviceId ?? ""
+    };
+    
+    final resp = await _service.postRequest(
+      EndPoint.verifyOtpUrl, 
+      body: data, 
+      unauthorizedFallback: true,
+    ).catchError((e) {
+      LoggerService.log("Line90: $e");
+    });
 
-      if (resp != null) {
-        ToastServices.success("Success", "Login successful.");
-        final LoginResponse loginResponse = LoginResponse.fromJson(resp);
-        AuthStorageHelper.saveTokenPreferences(loginResponse);
-        LocalStorageKeyStrings.appNavKey.currentContext?.go(AppRoutes.group);
-        phoneNumberEditingController.clear();
-        passwordTextEditingController.clear();
-        deviceId = null;
-      } else {
-        ToastServices.error(
-            "Error", "Invalid Phone or OTP. Please try again.");
-      }
-    } catch (e) {
-      LoggerService.log("Error verifying OTP: $e");
-      ToastServices.error("Error", "Invalid OTP. Please try again.");
-    } finally {
-      hideLoadingDialog();
+    if (resp != null) {
+      ToastServices.success("Success", "Login successful.");
+      final LoginResponse loginResponse = LoginResponse.fromJson(resp);
+      AuthStorageHelper.saveTokenPreferences(loginResponse);
+      
+      // After successful login, check available groups
+      await _handleGroupSelectionFlow();
+      
+      phoneNumberEditingController.clear();
+      passwordTextEditingController.clear();
+      deviceId = null;
+    } else {
+      ToastServices.error("Error", "Invalid Phone or OTP. Please try again.");
     }
+  } catch (e) {
+    LoggerService.log("Error verifying OTP: $e");
+    ToastServices.error("Error", "Invalid OTP. Please try again.");
+  } finally {
+    hideLoadingDialog();
   }
+}
 
-  // Email Validation
-  bool isValidEmail(String email) {
- bool isValid = (email.trim().isNotEmpty && RegexStrings.emailRegEx.hasMatch(email.trim()));
-  return isValid;
+Future<void> _handleGroupSelectionFlow() async {
+  try {
+    // Get groups data using the same method as GroupScreen
+    final groupController = GroupController();
+    await groupController.getAllGroupData();
+    
+    final clients = groupController.groupDataResponse?.clients;
+    
+    if (clients == null || clients.isEmpty) {
+      ToastServices.error("Error", "No groups assigned to your account.");
+      return;
+    }
+    
+    final validClients = clients
+        .where((client) =>
+            client != null &&
+            client.orgnDetails != null &&
+            client.orgnDetails!.isNotEmpty &&
+            client.orgnDetails!.first.orgnName != null &&
+            client.orgnDetails!.first.orgnName!.isNotEmpty)
+        .toList();
+    
+    if (validClients.isEmpty) {
+      ToastServices.error("Error", "No valid organizations found.");
+      return;
+    }
+    
+    GroupHelper.saveUserGroups(validClients);
+    
+    if (validClients.length == 1) {
+      final group = validClients.first;
+      final orgnDetails = group.orgnDetails!.first;
+      await _autoSelectSingleGroup(group, orgnDetails);
+    } else {
+      LocalStorageKeyStrings.appNavKey.currentContext?.go(AppRoutes.group);
+    }
+  } catch (e) {
+    LoggerService.log("Error in group selection flow: $e");
+    LocalStorageKeyStrings.appNavKey.currentContext?.go(AppRoutes.group);
   }
+}
+
+Future<void> _autoSelectSingleGroup(dynamic group, dynamic orgnDetails) async {
+  try {
+    showLoadingDialog();
+    
+    final ProfileRepo profileRepo = ProfileRepo();
+    final BottomNavBarController bottomNavBarController = BottomNavBarController();
+    
+    final String? clientId = group.id;
+    final userId = GetStorage().read(LocalStorageKeyStrings.loggedInUserId).toString();
+
+    final response = await profileRepo.getProfileUserData(clientId: clientId);
+    await profileRepo.getAdmissionUserData(
+      clientId: clientId,
+      userId: userId,
+    );
+
+    if (response != null) {
+      await bottomNavBarController.fetchBottomNavData();
+      
+      GetStorage().write(LocalStorageKeyStrings.clientId, clientId);
+      GetStorage().write(LocalStorageKeyStrings.clientName, orgnDetails.orgnName);
+      GetStorage().write(LocalStorageKeyStrings.isLogin, true);
+      
+      // Save selected group for future reference
+      GroupHelper.saveSelectedGroup(group);
+      
+      hideLoadingDialog();
+      LocalStorageKeyStrings.appNavKey.currentContext?.go(AppRoutes.dashboardScreen);
+    } else {
+      hideLoadingDialog();
+      ToastServices.error("Error", "Something went wrong, please try again later!");
+    }
+  } catch (e) {
+    hideLoadingDialog();
+    LoggerService.log("Error auto-selecting group: $e");
+    ToastServices.error("Error", "An unexpected error occurred.");
+    // Fallback to group screen
+    LocalStorageKeyStrings.appNavKey.currentContext?.go(AppRoutes.group);
+  }
+}
+
+
+
 
   bool isValidPassword(String password) {
       return (password.trim().isNotEmpty && password.trim().length >= 1);
-
   }
 
   bool isLoginValidated() {
@@ -397,10 +589,6 @@ void checkEmailPass() {
     isPasswordObscure = !isPasswordObscure;
     update([passValidationKey]);
   }
-
-
-
-
 
 Future<Map<String, dynamic>> checkPasswordExists(String phone) async {
   try {

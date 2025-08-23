@@ -476,6 +476,8 @@ import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:go_router/go_router.dart';
 import 'package:office_book_app/features/bottom_nav_bar/bottom_nav_bar_controller.dart';
+import 'package:office_book_app/features/login/controller/group_helper.dart';
+import 'package:office_book_app/features/login/controller/login_controller.dart';
 import 'package:office_book_app/utils/extension/sized_box_extension.dart';
 import '../../features/visitor/controller/image_upload_controller.dart';
 import '../constants/app_colors.dart';
@@ -572,8 +574,8 @@ class CustomDrawer extends StatelessWidget {
                         //       _navigateAndPop(context, AppRoutes.leaveRequest);
                         //     },
                         //   ),
-                      if (_hasModule(logic, 'My HRMS'))
-                        EnhancedDrawerItem(
+                        if (_hasModule(logic, 'My HRMS'))
+                          EnhancedDrawerItem(
                             permissionCode: "AT",
                             title: "Profile",
                             icon: Icons.calendar_month_outlined,
@@ -581,7 +583,7 @@ class CustomDrawer extends StatelessWidget {
                               _navigateAndPop(context, AppRoutes.profileScreen);
                             },
                           ),
-                           if (_hasModule(logic, 'My HRMS'))
+                        if (_hasModule(logic, 'My HRMS'))
                           EnhancedDrawerItem(
                             permissionCode: 'LRT',
                             requiredActions: const ['read'],
@@ -654,83 +656,79 @@ class CustomDrawer extends StatelessWidget {
               child: _buildSectionHeader("Settings"),
             ),
 
-            _buildDrawerItem(
-              title: "Switch Group",
-              icon: Icons.group,
-              onTap: () {
-                if (GetStorage().read(LocalStorageKeyStrings.tripsId) == null) {
-                  LocalStorageKeyStrings.appNavKey.currentContext
-                      ?.go(AppRoutes.group);
-                } else {
-                  showDialog(
-                    context: context,
-                    builder: (BuildContext context) {
-                      return AlertDialog(
-                        backgroundColor: AppColors.backgroundColor,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(15),
-                        ),
-                        title: Container(
-                          padding: const EdgeInsets.symmetric(
-                              vertical: 8, horizontal: 12),
-                          decoration: BoxDecoration(
-                            color: AppColors.parentBgColor,
-                            borderRadius: BorderRadius.circular(8),
+            if (GroupHelper.hasMultipleGroups())
+              _buildDrawerItem(
+                title: "Switch Group",
+                icon: Icons.group,
+                onTap: () {
+                  if (GetStorage().read(LocalStorageKeyStrings.tripsId) ==
+                      null) {
+                    LocalStorageKeyStrings.appNavKey.currentContext
+                        ?.go(AppRoutes.group);
+                  } else {
+                    showDialog(
+                      context: context,
+                      builder: (BuildContext context) {
+                        return AlertDialog(
+                          backgroundColor: AppColors.backgroundColor,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(15),
                           ),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              const Icon(
-                                Icons.directions_car,
-                                color: Colors.white,
-                                size: 20,
+                          title: Container(
+                            padding: const EdgeInsets.symmetric(
+                                vertical: 8, horizontal: 12),
+                            decoration: BoxDecoration(
+                              color: AppColors.parentBgColor,
+                              borderRadius: BorderRadius.circular(8),
+                            ),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                const Icon(Icons.directions_car,
+                                    color: Colors.white, size: 20),
+                                8.width,
+                                Text(
+                                  "Trip in Progress",
+                                  style: AppTextStyle.largeHeader.copyWith(
+                                    color: Colors.white,
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          content: Text(
+                            "Your trip is not ended. Please end the trip then switch group.",
+                            style: AppTextStyle.mediumNormalText.copyWith(
+                              fontSize: 16,
+                              color: AppColors.white,
+                            ),
+                          ),
+                          actions: [
+                            TextButton(
+                              onPressed: () => Navigator.of(context).pop(),
+                              style: TextButton.styleFrom(
+                                backgroundColor: AppColors.parentBgColor,
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(8),
+                                ),
                               ),
-                              8.width,
-                              Text(
-                                "Trip in Progress",
-                                style: AppTextStyle.largeHeader.copyWith(
+                              child: Text(
+                                "OK",
+                                style: AppTextStyle.mediumNormalText.copyWith(
+                                  fontSize: 16,
                                   color: Colors.white,
                                   fontWeight: FontWeight.bold,
                                 ),
                               ),
-                            ],
-                          ),
-                        ),
-                        content: Text(
-                          "Your trip is not ended. Please end the trip then switch group.",
-                          style: AppTextStyle.mediumNormalText.copyWith(
-                            fontSize: 16,
-                            color: AppColors.white,
-                          ),
-                        ),
-                        actions: [
-                          TextButton(
-                            onPressed: () {
-                              Navigator.of(context).pop();
-                            },
-                            style: TextButton.styleFrom(
-                              backgroundColor: AppColors.parentBgColor,
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(8),
-                              ),
                             ),
-                            child: Text(
-                              "OK",
-                              style: AppTextStyle.mediumNormalText.copyWith(
-                                fontSize: 16,
-                                color: Colors.white,
-                                fontWeight: FontWeight.bold,
-                              ),
-                            ),
-                          ),
-                        ],
-                      );
-                    },
-                  );
-                }
-                // Add settings navigation
-              },
-            ),
+                          ],
+                        );
+                      },
+                    );
+                  }
+                },
+              ),
 
             _buildDrawerItem(
               title: "Logout",

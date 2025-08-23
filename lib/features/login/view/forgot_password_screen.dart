@@ -93,10 +93,13 @@ class ForgotPasswordScreen extends StatelessWidget {
                                           cursorColor: AppColors.parentBgColor,
                                           keyboardType: TextInputType.phone,
                                           inputFormatters: const [
-                                            PhoneWithOptionalPlusFormatter(), // <-- Use your custom formatter
+                                            PhoneWithOptionalPlusFormatter(),
                                           ],
                                           onChanged: (value) {
-                                            // You can add logic here if needed, similar to login screen
+                                            // Enable button if valid pattern
+                                            final match = RegExp(r'^[6-9]\d{9}(\+\d+)?$').hasMatch(value.trim());
+                                            controller.showNextButton = match;
+                                            controller.update([controller.buttonVisibilityKey]);
                                           },
                                           autovalidateMode: controller.autovalidateMode
                                               ? AutovalidateMode.always
@@ -105,34 +108,30 @@ class ForgotPasswordScreen extends StatelessWidget {
                                             if (value == null || value.trim().isEmpty) {
                                               return ValidatorErrorMsg.phoneNumberRequired;
                                             }
-
-                                            // Extract the main phone number (first 10 digits)
                                             String digitsOnly = value.replaceAll(RegExp(r'[^0-9]'), '');
-
                                             if (digitsOnly.length < 10) {
                                               return ValidatorErrorMsg.mobileValidMessage;
                                             }
-
                                             String mainPhone = digitsOnly.substring(0, 10);
                                             const pattern = r'^[6-9]\d{9}$';
                                             final regExp = RegExp(pattern);
-
                                             if (!regExp.hasMatch(mainPhone)) {
                                               return ValidatorErrorMsg.mobileValidMessage;
                                             }
-
-                                            // Validate the format: should be 10 digits optionally followed by '+' and digits
                                             const fullPattern = r'^[6-9]\d{9}(\+\d+)?$';
                                             final fullRegExp = RegExp(fullPattern);
-
                                             if (!fullRegExp.hasMatch(value.trim())) {
                                               return "Invalid format. Use: 10-digit number optionally followed by '+' and digits";
                                             }
-
                                             return null;
                                           },
                                           ontap: () {
-                                            if (formKey.currentState!.validate()) {
+                                            // Enable button if valid pattern
+                                            final value = controller.phoneController.text.trim();
+                                            final match = RegExp(r'^[6-9]\d{9}(\+\d+)?$').hasMatch(value);
+                                            controller.showNextButton = match;
+                                            controller.update([controller.buttonVisibilityKey]);
+                                            if (formKey.currentState!.validate() && match) {
                                               FocusScope.of(context).requestFocus(FocusNode());
                                               controller.handleNextButton();
                                             }
