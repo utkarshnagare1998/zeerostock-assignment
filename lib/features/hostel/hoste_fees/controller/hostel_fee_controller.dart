@@ -22,6 +22,7 @@ class InstallmentModel {
   final String status;
   final String paymentDate;
   final String totalAmount;
+  final String totalDiscountAmount;
 
   InstallmentModel({
     required this.id,
@@ -31,6 +32,7 @@ class InstallmentModel {
     required this.status,
     this.paymentDate = "",
     required this.totalAmount,
+    required this.totalDiscountAmount,
   });
 }
 
@@ -44,6 +46,7 @@ class FeeTemplateModel {
   final dynamic isFullyPaid;
   final List<InstallmentModel> installments;
   final bool hasPendingPayments;
+  final String totalDiscountAmount;
 
   FeeTemplateModel({
     required this.id,
@@ -55,6 +58,7 @@ class FeeTemplateModel {
     required this.isFullyPaid,
     required this.installments,
     required this.hasPendingPayments,
+    required this.totalDiscountAmount,
   });
 }
 class HostelFeeController extends GetxController 
@@ -270,7 +274,8 @@ Future getFeesTotalDetailsFromApi() async {
                 status: status,
                 paymentDate: paymentDate,
                 totalAmount: installment.totalAmount.toString(),
-              ),
+                totalDiscountAmount: installment.discount.toString(
+              ),)
             );
           }
 
@@ -286,6 +291,7 @@ Future getFeesTotalDetailsFromApi() async {
               installments: installments,
               hasPendingPayments: hasPendingPayments,
               templeteId: feesDetail.templateId.toString(),
+              totalDiscountAmount: feesDetail.totalDiscount.toString(),
             ),
           );
         }

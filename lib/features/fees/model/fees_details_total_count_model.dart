@@ -30,6 +30,7 @@ class Summary {
     int? totalPaidAmount;
     int? totalInstallmentAmount;
     int? totalRemainingAmount;
+    int? totalDiscountAmount;
 
     Summary({
         this.totalComponentAmount,
@@ -37,6 +38,7 @@ class Summary {
         this.totalPaidAmount,
         this.totalInstallmentAmount,
         this.totalRemainingAmount,
+        this.totalDiscountAmount,
     });
 
     factory Summary.fromJson(Map<String, dynamic> json) => Summary(
@@ -45,6 +47,7 @@ class Summary {
         totalPaidAmount: json["total_paid_amount"],
         totalInstallmentAmount: json["total_installment_amount"],
         totalRemainingAmount: json["total_remaining_amount"],
+        totalDiscountAmount: json["total_discount_amount"],
     );
 
     Map<String, dynamic> toJson() => {
@@ -53,5 +56,6 @@ class Summary {
         "total_paid_amount": totalPaidAmount,
         "total_installment_amount": totalInstallmentAmount,
         "total_remaining_amount": totalRemainingAmount,
+        "total_discount_amount": totalDiscountAmount,
     };
 }
