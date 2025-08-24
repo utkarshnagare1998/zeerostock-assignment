@@ -1,4 +1,6 @@
 // asset_repo.dart
+import 'package:dio/dio.dart';
+import 'package:office_book_app/features/asset_managment/model/asset_user_response_model.dart';
 import '../../../../utils/dependency_locator.dart';
 import '../../../../utils/logger_service.dart';
 import '../../../../utils/networks/network_service.dart';
@@ -10,6 +12,13 @@ abstract class IAssetRepo {
     int page = 1,
     int limit = 10,
   });
+
+  Future<AssetUserResponseModel?> getAllAssetUsers({
+    required String clientId,
+  });
+
+  Future<List<dynamic>> fetchAssets(Map<String, dynamic> data, String clientId);
+  Future<bool> createAllocation(Map<String, dynamic> data, String clientId);
 }
 
 class AssetRepo implements IAssetRepo {
@@ -40,6 +49,57 @@ class AssetRepo implements IAssetRepo {
     } catch (e) {
       LoggerService.error("Error fetching asset mappings: $e");
       return null;
+    }
+  }
+
+  @override
+  Future<AssetUserResponseModel?> getAllAssetUsers(
+      {required String clientId}) async {
+    try {
+      final response = await _service.getRequest(
+        "/auth/api/users/client/$clientId/users",
+      );
+      return AssetUserResponseModel.fromJson(response);
+    } catch (e) {
+      return null;
+    }
+  }
+
+
+  @override
+  Future<List<dynamic>> fetchAssets(
+      Map<String, dynamic> data, String clientId) async {
+    try {
+      final response = await _service.postRequest(
+        "/auth/api/asset/client/$clientId/assets",
+        body: data,
+      );
+
+      return response['assets'] ?? []; 
+    } on DioException catch (e) {
+      final errorMessage = e.response?.data['error'] ?? 'Something went wrong';
+      LoggerService.error("API Error: $errorMessage");
+      throw errorMessage;
+    } catch (e) {
+      LoggerService.error("Unexpected Error: $e");
+      throw 'Failed to fetch assets';
+    }
+  }
+
+  @override
+  Future<bool> createAllocation(
+      Map<String, dynamic> data, String clientId) async {
+    try {
+      await _service.postRequest("/auth/api/asset/client/$clientId/assign",
+          body: data);
+      return true;  
+    } on DioException catch (e) {
+      final errorMessage = e.response?.data['error'] ?? 'Something went wrong';
+      LoggerService.error("API Error: $errorMessage");
+      throw errorMessage;
+    } catch (e) {
+      LoggerService.error("Unexpected Error: $e");
+      throw 'Failed to create allocation';
     }
   }
 }
