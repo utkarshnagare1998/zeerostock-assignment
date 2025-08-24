@@ -431,6 +431,18 @@ class _FeesDetailsScreenState extends State<FeesDetailsScreen>
                 AppColors.parentBgColor,
                 flex: 1,
               ),
+                 Container(
+                height: 40,
+                width: 1,
+                color: AppColors.white,
+                margin: const EdgeInsets.symmetric(horizontal: 16),
+              ),
+              _buildSummaryItem(
+                "Discount",
+                 "₹${controller.feesDetailsTotalResponceModel?.summary?.totalDiscountAmount ?? 0}",
+                AppColors.parentBgColor,
+                flex: 1,
+              ),
             ],
           ),
         ],
@@ -471,7 +483,6 @@ class _FeesDetailsScreenState extends State<FeesDetailsScreen>
     final template = controller.feesTemplates[index];
     final String builderId =
         "${FeesDetailsController.templateExpansionId}_$index";
-
     return GetBuilder<FeesDetailsController>(
       init: FeesDetailsController(),
       id: builderId,
@@ -568,6 +579,12 @@ class _FeesDetailsScreenState extends State<FeesDetailsScreen>
                           child: Row(
                             mainAxisAlignment: MainAxisAlignment.end,
                             children: [
+                               Expanded(
+                            child: _buildTemplateDetailItem(
+                              "Discount",
+                              "₹${template.discountAmount}",
+                              AppColors.parentBgColor,
+                            ),),
                               const Icon(
                                 Icons.list_alt,
                                 color: AppColors.parentBgColor,
