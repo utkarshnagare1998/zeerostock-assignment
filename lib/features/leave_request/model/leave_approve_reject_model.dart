@@ -1,9 +1,19 @@
 
+// To parse this JSON data, do
+//
+//     final leaveApproveRejectModel = leaveApproveRejectModelFromJson(jsonString);
+
+import 'dart:convert';
+
+LeaveApproveRejectModel leaveApproveRejectModelFromJson(String str) => LeaveApproveRejectModel.fromJson(json.decode(str));
+
+String leaveApproveRejectModelToJson(LeaveApproveRejectModel data) => json.encode(data.toJson());
+
 class LeaveApproveRejectModel {
     bool? success;
     String? message;
     List<LeaveRequest>? leaveRequests;
-    int? totalLeaveRequests;
+    int? totalRecords;
     int? totalPages;
     int? currentPage;
 
@@ -11,7 +21,7 @@ class LeaveApproveRejectModel {
         this.success,
         this.message,
         this.leaveRequests,
-        this.totalLeaveRequests,
+        this.totalRecords,
         this.totalPages,
         this.currentPage,
     });
@@ -19,19 +29,19 @@ class LeaveApproveRejectModel {
     factory LeaveApproveRejectModel.fromJson(Map<String, dynamic> json) => LeaveApproveRejectModel(
         success: json["success"],
         message: json["message"],
-        leaveRequests: json["leaveRequests"] == null ? [] : List<LeaveRequest>.from(json["leaveRequests"]!.map((x) => LeaveRequest.fromJson(x))),
-        totalLeaveRequests: json["totalLeaveRequests"],
-        totalPages: json["totalPages"],
-        currentPage: json["currentPage"],
+        leaveRequests: json["leave_requests"] == null ? [] : List<LeaveRequest>.from(json["leave_requests"]!.map((x) => LeaveRequest.fromJson(x))),
+        totalRecords: json["total_records"],
+        totalPages: json["total_pages"],
+        currentPage: json["current_page"],
     );
 
     Map<String, dynamic> toJson() => {
         "success": success,
         "message": message,
-        "leaveRequests": leaveRequests == null ? [] : List<dynamic>.from(leaveRequests!.map((x) => x.toJson())),
-        "totalLeaveRequests": totalLeaveRequests,
-        "totalPages": totalPages,
-        "currentPage": currentPage,
+        "leave_requests": leaveRequests == null ? [] : List<dynamic>.from(leaveRequests!.map((x) => x.toJson())),
+        "total_records": totalRecords,
+        "total_pages": totalPages,
+        "current_page": currentPage,
     };
 }
 
@@ -41,16 +51,16 @@ class LeaveRequest {
     DateTime? dateFrom;
     DateTime? dateTo;
     String? leaveReason;
-    Status? status;
+    String? status;
     String? clientId;
     String? userId;
-    dynamic actionTakenBy;
+    String? actionTakenBy;
     String? createdBy;
-    dynamic updatedBy;
+    String? updatedBy;
     DateTime? createdAt;
     DateTime? updatedAt;
     User? user;
-    List<LeaveRequestElement>? leaveRequest;
+    ApprovedBy? approvedBy;
     int? noOfDays;
 
     LeaveRequest({
@@ -68,7 +78,7 @@ class LeaveRequest {
         this.createdAt,
         this.updatedAt,
         this.user,
-        this.leaveRequest,
+        this.approvedBy,
         this.noOfDays,
     });
 
@@ -78,7 +88,7 @@ class LeaveRequest {
         dateFrom: json["date_from"] == null ? null : DateTime.parse(json["date_from"]),
         dateTo: json["date_to"] == null ? null : DateTime.parse(json["date_to"]),
         leaveReason: json["leave_reason"],
-        status: statusValues.map[json["status"]]!,
+        status: json["status"],
         clientId: json["client_id"],
         userId: json["user_id"],
         actionTakenBy: json["action_taken_by"],
@@ -87,7 +97,7 @@ class LeaveRequest {
         createdAt: json["created_at"] == null ? null : DateTime.parse(json["created_at"]),
         updatedAt: json["updated_at"] == null ? null : DateTime.parse(json["updated_at"]),
         user: json["user"] == null ? null : User.fromJson(json["user"]),
-        leaveRequest: json["leave_request"] == null ? [] : List<LeaveRequestElement>.from(json["leave_request"]!.map((x) => LeaveRequestElement.fromJson(x))),
+        approvedBy: json["approved_by"] == null ? null : ApprovedBy.fromJson(json["approved_by"]),
         noOfDays: json["no_of_days"],
     );
 
@@ -97,7 +107,7 @@ class LeaveRequest {
         "date_from": "${dateFrom!.year.toString().padLeft(4, '0')}-${dateFrom!.month.toString().padLeft(2, '0')}-${dateFrom!.day.toString().padLeft(2, '0')}",
         "date_to": "${dateTo!.year.toString().padLeft(4, '0')}-${dateTo!.month.toString().padLeft(2, '0')}-${dateTo!.day.toString().padLeft(2, '0')}",
         "leave_reason": leaveReason,
-        "status": statusValues.reverse[status],
+        "status": status,
         "client_id": clientId,
         "user_id": userId,
         "action_taken_by": actionTakenBy,
@@ -106,111 +116,71 @@ class LeaveRequest {
         "created_at": createdAt?.toIso8601String(),
         "updated_at": updatedAt?.toIso8601String(),
         "user": user?.toJson(),
-        "leave_request": leaveRequest == null ? [] : List<dynamic>.from(leaveRequest!.map((x) => x.toJson())),
+        "approved_by": approvedBy?.toJson(),
         "no_of_days": noOfDays,
     };
 }
 
-class LeaveRequestElement {
-    String? id;
-    String? leaveRequestId;
-    String? approverId;
-    String? clientId;
-    String? createdBy;
-    String? updatedBy;
-    DateTime? createdAt;
-    DateTime? updatedAt;
+class ApprovedBy {
+    String? firstName;
+    String? lastName;
 
-    LeaveRequestElement({
-        this.id,
-        this.leaveRequestId,
-        this.approverId,
-        this.clientId,
-        this.createdBy,
-        this.updatedBy,
-        this.createdAt,
-        this.updatedAt,
+    ApprovedBy({
+        this.firstName,
+        this.lastName,
     });
 
-    factory LeaveRequestElement.fromJson(Map<String, dynamic> json) => LeaveRequestElement(
-        id: json["id"],
-        leaveRequestId: json["leave_request_id"],
-        approverId: json["approver_id"],
-        clientId: json["client_id"],
-        createdBy: json["created_by"],
-        updatedBy: json["updated_by"],
-        createdAt: json["created_at"] == null ? null : DateTime.parse(json["created_at"]),
-        updatedAt: json["updated_at"] == null ? null : DateTime.parse(json["updated_at"]),
+    factory ApprovedBy.fromJson(Map<String, dynamic> json) => ApprovedBy(
+        firstName: json["first_name"],
+        lastName: json["last_name"],
     );
 
     Map<String, dynamic> toJson() => {
-        "id": id,
-        "leave_request_id": leaveRequestId,
-        "approver_id": approverId,
-        "client_id": clientId,
-        "created_by": createdBy,
-        "updated_by": updatedBy,
-        "created_at": createdAt?.toIso8601String(),
-        "updated_at": updatedAt?.toIso8601String(),
+        "first_name": firstName,
+        "last_name": lastName,
     };
 }
 
-enum Status {
-    PENDING
-}
-
-final statusValues = EnumValues({
-    "pending": Status.PENDING
-});
-
 class User {
-    String? id;
     String? firstName;
-    String? middleName;
     String? lastName;
-    String? email;
-    String? phone;
-    String? profileImage;
+    dynamic profileImage;
+    List<UserMapping>? userMappings;
 
     User({
-        this.id,
         this.firstName,
-        this.middleName,
         this.lastName,
-        this.email,
-        this.phone,
         this.profileImage,
+        this.userMappings,
     });
 
     factory User.fromJson(Map<String, dynamic> json) => User(
-        id: json["id"],
         firstName: json["first_name"],
-        middleName: json["middle_name"],
         lastName: json["last_name"],
-        email: json["email"],
-        phone: json["phone"],
         profileImage: json["profile_image"],
+        userMappings: json["user_mappings"] == null ? [] : List<UserMapping>.from(json["user_mappings"]!.map((x) => UserMapping.fromJson(x))),
     );
 
     Map<String, dynamic> toJson() => {
-        "id": id,
         "first_name": firstName,
-        "middle_name": middleName,
         "last_name": lastName,
-        "email": email,
-        "phone": phone,
         "profile_image": profileImage,
+        "user_mappings": userMappings == null ? [] : List<dynamic>.from(userMappings!.map((x) => x.toJson())),
     };
 }
 
-class EnumValues<T> {
-    Map<String, T> map;
-    late Map<T, String> reverseMap;
+class UserMapping {
+    String? designation;
 
-    EnumValues(this.map);
+    UserMapping({
+        this.designation,
+    });
 
-    Map<T, String> get reverse {
-            reverseMap = map.map((k, v) => MapEntry(v, k));
-            return reverseMap;
-    }
+    factory UserMapping.fromJson(Map<String, dynamic> json) => UserMapping(
+        designation: json["designation"],
+    );
+
+    Map<String, dynamic> toJson() => {
+        "designation": designation,
+    };
 }

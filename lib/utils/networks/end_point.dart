@@ -29,8 +29,12 @@ class EndPoint {
   static const String leaveMasterUrl = '/auth/api/leave-config';
   static const String attendanceGetUrl = '/auth/api/attendance';
   static const String taskDetailsUrl = '/auth/api/task';
-  static const String leaveApproveRejectRequestsUrl =
-      '/auth/api/leave-management/pending-approvals';
+  // static const String leaveApproveRejectRequestsUrl =
+  //     '/auth/api/leave-management/pending-approvals';
+
+  static const String   leaveApproveRejectRequestsUrl =
+      '/auth/api/leave-management/client/';
+
   static const String leaveApproveRejectUrl =
       '/auth/api/leave-management/status';
   static const String getManagerResponseUrl = '/auth/api/users';

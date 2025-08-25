@@ -29,7 +29,7 @@ class LeaveRequestContainerWidget extends StatelessWidget {
     this.showApprovalButtons = true,
     this.isApproved = false,
     required this.firstname,
-    required this.lastname, 
+    required this.lastname,
     required this.status,
     required this.noOfDays,
   });
@@ -101,23 +101,42 @@ class LeaveRequestContainerWidget extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                              horizontal: 10, vertical: 5),
-                          decoration: BoxDecoration(
-                            color: AppColors.regularizationPendingColor,
-                            borderRadius: BorderRadius.circular(5),
-                          ),
-                          child: Text(
-                            status,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: AppTextStyle.largeHeader.copyWith(
-                              color: AppColors.orangeColor,
-                              fontSize: 14,
-                            ),
-                          ),
-                        ),
+                        status.toLowerCase() == "approved"
+                            ? MaterialButton(
+                                color: AppColors.parentBgColor,
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(5),
+                                ),
+                                onPressed: () {},
+                                child: Padding(
+                                  padding: const EdgeInsets.symmetric(
+                                      vertical: 5, horizontal: 12),
+                                  child: Text(
+                                    "Approved",
+                                    style: AppTextStyle.largeHeader.copyWith(
+                                      color: Colors.white,
+                                      fontSize: 14,
+                                    ),
+                                  ),
+                                ),
+                              )
+                            : Container(
+                                padding: const EdgeInsets.symmetric(
+                                    horizontal: 10, vertical: 5),
+                                decoration: BoxDecoration(
+                                  color: AppColors.regularizationPendingColor,
+                                  borderRadius: BorderRadius.circular(5),
+                                ),
+                                child: Text(
+                                  status,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: AppTextStyle.largeHeader.copyWith(
+                                    color: AppColors.orangeColor,
+                                    fontSize: 14,
+                                  ),
+                                ),
+                              ),
                         20.height,
                         Text(
                           "To Date",
@@ -158,28 +177,7 @@ class LeaveRequestContainerWidget extends StatelessWidget {
                                   context),
                             ],
                           )
-                        : Column(
-                            children: [
-                              MaterialButton(
-                                color: AppColors.parentBgColor,
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(5),
-                                ),
-                                onPressed: () {},
-                                child: Padding(
-                                  padding:
-                                      const EdgeInsets.symmetric(vertical: 5),
-                                  child: Text(
-                                    "Approved",
-                                    style: AppTextStyle.largeHeader.copyWith(
-                                      color: Colors.white,
-                                      fontSize: 14,
-                                    ),
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
+                        : const SizedBox.shrink(), // <-- Show nothing if not pending
                   ),
                 ],
               ),
@@ -232,9 +230,9 @@ class LeaveRequestContainerWidget extends StatelessWidget {
                       ],
                     ),
                   ),
-                   SizedBox(
+                  SizedBox(
                     width: constraints.maxWidth * 0.3,
-                   )
+                  )
                 ],
               ),
               10.height,

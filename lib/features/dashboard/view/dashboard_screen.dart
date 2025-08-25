@@ -26,6 +26,7 @@ class DashboardScreen extends StatelessWidget with BackNavigationHandler {
 
   @override
   Widget build(BuildContext context) {
+     
     final GlobalKey<ScaffoldState> scaffoldKey = GlobalKey<ScaffoldState>();
     final DashboardController dashboardController =
         Get.find<DashboardController>();
@@ -37,6 +38,7 @@ class DashboardScreen extends StatelessWidget with BackNavigationHandler {
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
       Future.delayed(const Duration(seconds: 1), () async {
+        ConfigurationController().getAllConfigurations();
         await bottomNavBarController.fetchBottomNavData();
         bottomNavBarController.updateBottomNavIndex(0);
         await calendarController.getAttendanceData();
@@ -46,7 +48,7 @@ class DashboardScreen extends StatelessWidget with BackNavigationHandler {
         calendarController.update([calendarController.calendarWidgetKey]);
         Get.find<DashboardController>()
             .update([DashboardController.punchInKey]);  
-            ConfigurationController().refreshData();  
+
       });
     });
 
