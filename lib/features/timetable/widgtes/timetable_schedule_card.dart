@@ -79,7 +79,7 @@ class TimetableScheduleCard extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          schedule['startTime'],
+          schedule['startTime'].toString(),
           style: AppTextStyle.mediumNormalText.copyWith(
             fontSize: 16,
             fontWeight: FontWeight.bold,
@@ -87,7 +87,7 @@ class TimetableScheduleCard extends StatelessWidget {
           ),
         ),
         Text(
-          schedule['endTime'],
+          schedule['endTime'].toString(),
           style: AppTextStyle.mediumNormalText.copyWith(
             fontSize: 12,
             color: AppColors.textGreyColor,
@@ -102,7 +102,7 @@ class TimetableScheduleCard extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          schedule['subject'],
+          schedule['subject'].toString(),
           style: AppTextStyle.mediumNormalText.copyWith(
             fontSize: 18,
             fontWeight: FontWeight.w600,
@@ -121,7 +121,7 @@ class TimetableScheduleCard extends StatelessWidget {
             ),
             5.width,
             Text(
-              schedule['room'],
+              schedule['room'].toString(),
               style: AppTextStyle.mediumNormalText.copyWith(
                 fontSize: 14,
                 color: AppColors.textGreyColor,
@@ -140,7 +140,7 @@ class TimetableScheduleCard extends StatelessWidget {
               ),
               5.width,
               Text(
-                schedule['teacher'],
+                schedule['teacher'].toString(),
                 style: AppTextStyle.mediumNormalText.copyWith(
                   fontSize: 14,
                   color: AppColors.textGreyColor,

@@ -1,0 +1,34 @@
+import 'package:office_book_app/features/timetable/model/get_all_time_tebal_model.dart';
+
+import '../../../utils/dependency_locator.dart';
+import '../../../utils/logger_service.dart';
+import '../../../utils/networks/end_point.dart';
+import '../../../utils/networks/network_service.dart';
+
+/// Abstract Class (Interface)
+abstract class ITimeTableRepo {
+  Future<TimeTableResponseModel?> getTimeTable({required String? clientId});
+}
+
+/// Repository Implementation
+class TimeTableRepo implements ITimeTableRepo {
+  static final _instance = TimeTableRepo._internal();
+  TimeTableRepo._internal();
+  factory TimeTableRepo() => _instance;
+
+  final NetworkService _service = getIt<NetworkService>();
+
+  /// Get TimeTable Data
+  @override
+  Future<TimeTableResponseModel?> getTimeTable({required String ?clientId}) async {
+    try {
+      final response = await _service.getRequest(
+       "${EndPoint.timeTableUrl}$clientId/myown",
+      );
+      return TimeTableResponseModel.fromJson(response);
+    } catch (e) {
+      LoggerService.log("Error in getTimeTable: $e");
+      return null;
+    }
+  }
+}
