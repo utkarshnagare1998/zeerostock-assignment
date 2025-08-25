@@ -96,23 +96,22 @@ class ForgotPasswordController extends GetxController {
     super.onClose();
   }
 
+  void _checkPhoneValidity() {
+    final String phone = phoneController.text;
+    final RegExp regExp = RegExp(r'^[6-9]\d{9}(\+\d+)?$');
+    isPhoneValid = regExp.hasMatch(phone);
+    showNextButton = isPhoneValid && currentStep == ForgotPasswordStep.sendOtp;
 
-void _checkPhoneValidity() {
-  final String phone = phoneController.text;
-  final RegExp regExp = RegExp(r'^[6-9]\d{9}(\+\d+)?$');
-  isPhoneValid = regExp.hasMatch(phone);
-  showNextButton = isPhoneValid && currentStep == ForgotPasswordStep.sendOtp;
+    String digitsOnly = phone.replaceAll(RegExp(r'[^0-9]'), '');
+    if (digitsOnly.length == 10 && !hasUnfocusedAfterPhone && phoneFocusNode.hasFocus) {
+      hasUnfocusedAfterPhone = true;
+      FocusScope.of(LocalStorageKeyStrings.appNavKey.currentContext!).unfocus();
+    } else if (digitsOnly.length < 10 && hasUnfocusedAfterPhone) {
+      hasUnfocusedAfterPhone = false;
+    }
 
-  String digitsOnly = phone.replaceAll(RegExp(r'[^0-9]'), '');
-  if (digitsOnly.length == 10 && !hasUnfocusedAfterPhone && phoneFocusNode.hasFocus) {
-    hasUnfocusedAfterPhone = true;
-    FocusScope.of(LocalStorageKeyStrings.appNavKey.currentContext!).unfocus();
-  } else if (digitsOnly.length < 10 && hasUnfocusedAfterPhone) {
-    hasUnfocusedAfterPhone = false;
+    update([phoneValidationKey, buttonVisibilityKey]);
   }
-
-  update([phoneValidationKey, buttonVisibilityKey]);
-}
 
   // OTP validation
   void _checkOtpValidity() {
@@ -162,6 +161,7 @@ void _checkPhoneValidity() {
     return regExp.hasMatch(password);
   }
 
+
   // Toggle password visibility
   void toggleNewPasswordVisibility() {
     isNewPasswordObscure = !isNewPasswordObscure;
@@ -199,7 +199,13 @@ void _checkPhoneValidity() {
     }
     canResendOtp = false;
     remainingSeconds = 30;
-    update([otpTimerKey]);
+    
+    otpController.clear();
+    isOtpValid = false;
+    showNextButton = false;
+    hasUnfocusedAfterOtp = false; // Reset focus tracking
+    
+    update([otpTimerKey, otpValidationKey, buttonVisibilityKey]);
     sendOtp();
   }
 
@@ -225,6 +231,10 @@ void _checkPhoneValidity() {
 
       if (resp != null) {
         otpController.clear();
+        isOtpValid = false;
+        showNextButton = false;
+        hasUnfocusedAfterOtp = false; // Reset focus tracking
+        
         currentStep = ForgotPasswordStep.verifyOtp;
         startOtpTimer();
         update([stepKey, otpValidationKey, buttonVisibilityKey]);
@@ -269,8 +279,16 @@ void _checkPhoneValidity() {
       // Check for "reset_token" instead of "token"
       if (resp != null && resp.containsKey('reset_token')) {
         resetToken = resp['reset_token'];
+        
+        // FIXED: Clear password fields and reset states when moving to reset password step
+        newPasswordController.clear();
+        confirmPasswordController.clear();
+        isNewPasswordValid = false;
+        isConfirmPasswordValid = false;
+        showNextButton = false;
+        
         currentStep = ForgotPasswordStep.resetPassword;
-        update([stepKey, buttonVisibilityKey]);
+        update([stepKey, passwordValidationKey, confirmPasswordValidationKey, buttonVisibilityKey]);
         ToastServices.success(
             "Success", resp['message'] ?? "OTP verified successfully.");
       } else {
@@ -374,33 +392,46 @@ void _checkPhoneValidity() {
     }
   }
 
+  // FIXED: Complete reset method
   void _resetAllFields() {
     phoneController.clear();
     otpController.clear();
     newPasswordController.clear();
     confirmPasswordController.clear();
+    
     currentStep = ForgotPasswordStep.sendOtp;
     isPhoneValid = false;
     isOtpValid = false;
     isNewPasswordValid = false;
     isConfirmPasswordValid = false;
     showNextButton = false;
+    autovalidateMode = false;
+    autovalidateModeOtp = false;
+    autovalidateModePassword = false;
+    autovalidateModeConfirmPassword = false;
+    hasUnfocusedAfterPhone = false;
+    hasUnfocusedAfterOtp = false;
     resetToken = null;
+    
     _otpTimer?.cancel();
+    remainingSeconds = 30;
+    canResendOtp = false;
+    
     update([
       stepKey,
       phoneValidationKey,
       otpValidationKey,
       passwordValidationKey,
       confirmPasswordValidationKey,
-      buttonVisibilityKey
+      buttonVisibilityKey,
+      otpTimerKey
     ]);
   }
 
   void goBack() {
     switch (currentStep) {
       case ForgotPasswordStep.sendOtp:
-        // Go back to login screen
+        _resetAllFields();
         LocalStorageKeyStrings.appNavKey.currentContext?.pop();
         break;
       case ForgotPasswordStep.verifyOtp:
@@ -408,8 +439,14 @@ void _checkPhoneValidity() {
         otpController.clear();
         isOtpValid = false;
         showNextButton = isPhoneValid;
+        autovalidateModeOtp = false;
+        hasUnfocusedAfterOtp = false;
+        
         _otpTimer?.cancel();
-        update([stepKey, otpValidationKey, buttonVisibilityKey]);
+        remainingSeconds = 30;
+        canResendOtp = false;
+        
+        update([stepKey, otpValidationKey, buttonVisibilityKey, otpTimerKey]);
         break;
       case ForgotPasswordStep.resetPassword:
         currentStep = ForgotPasswordStep.verifyOtp;
@@ -418,6 +455,14 @@ void _checkPhoneValidity() {
         isNewPasswordValid = false;
         isConfirmPasswordValid = false;
         showNextButton = isOtpValid;
+        autovalidateModePassword = false;
+        autovalidateModeConfirmPassword = false;
+        
+        // Restart OTP timer if needed
+        if (remainingSeconds <= 0) {
+          startOtpTimer();
+        }
+        
         update([
           stepKey,
           passwordValidationKey,

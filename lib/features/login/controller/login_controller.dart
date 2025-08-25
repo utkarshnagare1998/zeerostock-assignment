@@ -67,7 +67,7 @@ class LoginController extends GetxController {
 
   // Enhanced email validation properties
   static const List<String> allowedDomainSuffixes = [
-    ".com", ".org", ".gov.in", ".co.in", ".net", ".edu.in", ".net.in"
+    ".com", ".in", ".org.in", ".gov.in", ".co.in", ".net", ".edu.in", ".net.in"
   ];
   
   static const String specialChars = "@._+";
@@ -96,18 +96,38 @@ class LoginController extends GetxController {
     super.onClose();
   }
 
+  // FIXED: Complete reset method for phone/OTP flow
   void resetPhoneOtp() {
     phoneNumberEditingController.clear();
-    passTextEditingController.clear();
+    passwordTextEditingController.clear();
+    
     isPhoneValid = false;
     isOtpValid = false;
+    showLoginButton = false;
+    autovalidateMode = false;
+    autovalidateModeOtp = false;
+    hasUnfocusedAfterOtp = false;
+    hasUnfocusedAfterPhone = false;
+    
+    _otpTimer?.cancel();
+    remainingSeconds = 30;
+    canResendOtp = false;
+    
+    update([phoneValidationKey, otpValidationKey, buttonVisibilityKey, otpTimerKey]);
   }
 
   void resetEmailPassword() {
     emailController.clear();
     passTextEditingController.clear();
+    
+    // Reset all state variables
     isEmailValid = false;
     isPassValid = false;
+    showLoginButton = false;
+    autovalidateMode = false;
+    
+    // Update all relevant UI
+    update([emailValidationKey, passValidationKey, emailPassVisibilityKey]);
   }
 
   TextEditingValue processEmailInput(TextEditingValue oldValue, TextEditingValue newValue) {
@@ -237,8 +257,11 @@ class LoginController extends GetxController {
     // Reset timer values
     canResendOtp = false;
     remainingSeconds = 30;
+    passwordTextEditingController.clear();
+    isOtpValid = false;
+    showLoginButton = false;
     // Update UI to show initial timer state
-    update([otpTimerKey]);
+    update([otpTimerKey, otpValidationKey, buttonVisibilityKey]);
     // Send OTP again
     sendOtp();
     // Note: sendOtp() will call startOtpTimer() internally
@@ -315,18 +338,19 @@ Future<void> sendOtp() async {
     return;
   }
 
-
   showLoadingDialog();
   try {
     Map<String, dynamic> data = {"phone": phoneNumberEditingController.text};
     await _loginRepo.sendOtp(data: data);
 
+    // FIXED: Clear OTP field and reset states properly
     passwordTextEditingController.clear();
     isPhoneValid = true;
-    update([phoneValidationKey]);
     isOtpValid = false;
     showLoginButton = false;
-    update([otpValidationKey, buttonVisibilityKey]);
+    hasUnfocusedAfterOtp = false; // Reset focus tracking
+    
+    update([phoneValidationKey, otpValidationKey, buttonVisibilityKey]);
     startOtpTimer();
 
     ToastServices.success("Success", "OTP sent successfully.");
@@ -364,8 +388,7 @@ Future<void> sendOtp() async {
       // After successful login, check available groups
       await _handleGroupSelectionFlow();
       
-      phoneNumberEditingController.clear();
-      passwordTextEditingController.clear();
+      resetPhoneOtp();
       deviceId = null;
     } else {
       ToastServices.error("Error", "Invalid Phone or OTP. Please try again.");
@@ -461,9 +484,6 @@ Future<void> _autoSelectSingleGroup(dynamic group, dynamic orgnDetails) async {
   }
 }
 
-
-
-
   bool isValidPassword(String password) {
       return (password.trim().isNotEmpty && password.trim().length >= 1);
   }
@@ -542,8 +562,7 @@ void verifyEmailPassword() async {
       ToastServices.success("Success", "Login successful.");
 
       LocalStorageKeyStrings.appNavKey.currentContext?.go(AppRoutes.group);
-      emailController.clear();
-      passTextEditingController.clear();
+      
       resetEmailPassword();
     } else {
       ToastServices.error("Error", "Invalid email or password. Please try again.");
