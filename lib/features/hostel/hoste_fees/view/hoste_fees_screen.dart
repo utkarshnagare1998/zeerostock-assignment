@@ -426,6 +426,18 @@ class _HostelFeeDetailScreenState extends State<HostelFeeDetailScreen>
                 AppColors.parentBgColor,
                 flex: 1,
               ),
+               Container(
+                height: 40,
+                width: 1,
+                color: AppColors.white,
+                margin: const EdgeInsets.symmetric(horizontal: 16),
+              ),
+               _buildSummaryItem(
+                "Discount",
+                "₹${controllers.hostelFeesTotalResponceModel?.summary?.totalDiscountAmount ?? 0}",
+                AppColors.parentBgColor,
+                flex: 1,
+              ),
             ],
           ),
         ],
@@ -535,7 +547,7 @@ Widget _buildExpandableFeeTemplateCard(
                         ),
                       ],
                     ),
-                    16.height,
+                    16.height,                   
                     InkWell(
                       onTap: () {
                         if (template.id != null) {
@@ -563,6 +575,13 @@ Widget _buildExpandableFeeTemplateCard(
                         child: Row(
                           mainAxisAlignment: MainAxisAlignment.end,
                           children: [
+                             Expanded(
+                          child: _buildTemplateDetailItem(
+                            "Discount",
+                            "₹${template.totalDiscountAmount}",
+                            AppColors.parentBgColor,
+                          ),
+                        ),
                             const Icon(
                               Icons.list_alt,
                               color: AppColors.parentBgColor,

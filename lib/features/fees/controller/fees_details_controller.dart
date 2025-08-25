@@ -18,7 +18,7 @@ class InstallmentModel {
   final String status;
   final String paymentDate;
   final String totalAmount;
-
+  
   InstallmentModel({
     required this.id,
     required this.installmentNumber,
@@ -40,6 +40,7 @@ class FeeTemplateModel {
   final dynamic isFullyPaid;
   final List<InstallmentModel> installments;
   final bool hasPendingPayments;
+  final String? discountAmount;
 
   FeeTemplateModel({
     required this.id,
@@ -51,6 +52,7 @@ class FeeTemplateModel {
     required this.isFullyPaid,
     required this.installments,
     required this.hasPendingPayments,
+    required this.discountAmount,
   });
 }
 
@@ -284,6 +286,9 @@ class FeesDetailsController extends GetxController {
               installments: installments,
               hasPendingPayments: hasPendingPayments,
               templeteId: feesDetail.templateId.toString(),
+              discountAmount: feesDetail.installments!.isNotEmpty
+                  ? feesDetail.installments!.first.discount?.toString()
+                  : null,
             ),
           );
         }
