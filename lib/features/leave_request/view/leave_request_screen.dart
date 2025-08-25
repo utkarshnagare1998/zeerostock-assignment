@@ -121,14 +121,12 @@ class _LeaveRequestState extends State<LeaveRequest> {
                                       ? DateTimeConversion.formatDateString(
                                           request.dateTo.toString())
                                       : "N/A";
- 
-                                  final bool isApproved =
-                                      request.status?.name.toLowerCase() ==
-                                          "approved";
- 
-                                  final bool showApprovalButtons =
-                                      request.status?.name.toLowerCase() ==
-                                          "pending";
+
+
+                                  final String statusName = request.status?.toLowerCase() ?? "";
+                                  final bool isApproved = statusName == "approved";
+                                  final bool showApprovalButtons = statusName == "pending";
+                                  
                                   final bool canApprove = bottomNavController
                                           .hasPermissionAction(
                                               'LRT', 'read') ||
@@ -147,7 +145,7 @@ class _LeaveRequestState extends State<LeaveRequest> {
                                         "Unknown User",
                                     leaveType: request.leaveType ??
                                         "Unknown Leave Type",
-                                    status: request.status?.name ?? "",
+                                    status: request.status ?? "",
                                     fromDate: fromDate,
                                     toDate: toDate,
                                     reason: request.leaveReason ??
@@ -198,5 +196,3 @@ class _LeaveRequestState extends State<LeaveRequest> {
     );
   }
 }
- 
- 

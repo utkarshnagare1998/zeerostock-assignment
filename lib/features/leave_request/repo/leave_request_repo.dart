@@ -1,11 +1,13 @@
+import 'package:get_storage/get_storage.dart';
+import '../../../utils/constants/local_storage_key_strings.dart';
 import '../../../utils/dependency_locator.dart';
 import '../../../utils/networks/end_point.dart';
 import '../../../utils/networks/network_service.dart';
 import '../model/leave_approve_reject_model.dart';
 
 abstract class ILeaveRequestRepo {
-  Future<LeaveApproveRejectModel?> getLeaveRequestData({required Map<String, dynamic> data});
-  Future<bool> updateLeaveStatus({required Map<String, dynamic> data, required String clientId});
+  Future<LeaveApproveRejectModel?> getLeaveRequestData({required Map<String, String> data});
+  Future<bool> updateLeaveStatus({required Map<String, dynamic> data, required String leaveId});
 }
 
 class LeaveRequestRepo implements ILeaveRequestRepo {
@@ -18,24 +20,39 @@ class LeaveRequestRepo implements ILeaveRequestRepo {
   final NetworkService _service = getIt<NetworkService>();
 
   @override
-  Future<LeaveApproveRejectModel?> getLeaveRequestData({required Map<String, dynamic> data}) async {
+  Future<LeaveApproveRejectModel?> getLeaveRequestData({required Map<String, String> data}) async {
     try {
+      final clientId = GetStorage().read(LocalStorageKeyStrings.clientId.toString());
+      
+      if (clientId == null || clientId.toString().isEmpty) {
+        print("Error: Client ID not found in storage");
+        return null;
+      }
+      
+      // Create query parameters
+      Map<String, String> queryParams = {
+        'page': data['page'] ?? '1',
+        'limit': data['limit'] ?? '10',
+      };
+      
       final response = await _service.getRequest(
-        EndPoint.leaveApproveRejectRequestsUrl,
-        queryParameters: data,
+        "${EndPoint.leaveApproveRejectRequestsUrl}$clientId/myown",
+        queryParameters: queryParams,
       );
       return LeaveApproveRejectModel.fromJson(response);
     } catch (e) {
+      print("Error in getLeaveRequestData: $e");
       return null;
     }
   }
 
   @override
-  Future<bool> updateLeaveStatus({required Map<String, dynamic> data, required String clientId}) async {
+  Future<bool> updateLeaveStatus({required Map<String, dynamic> data, required String leaveId}) async {
     try {
-      await _service.putRequest("${EndPoint.leaveApproveRejectUrl}/$clientId", body: data);
+      await _service.putRequest("${EndPoint.leaveApproveRejectUrl}/$leaveId", body: data);
       return true;
     } catch (e) {
+      print("Error in updateLeaveStatus: $e");
       return false;
     }
   }

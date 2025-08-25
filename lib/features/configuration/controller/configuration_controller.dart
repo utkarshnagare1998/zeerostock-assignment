@@ -17,7 +17,7 @@ class ConfigurationController extends GetxController {
   ConfigurationsModel? get configurationsModel => _configurationsModel;
 
 
-  String _currentDateFormat = 'yyyy-MM-dd';
+  String _currentDateFormat = 'dd-MM-yyyy';
   String get currentDateFormat => _currentDateFormat;
 
 final IConfigurationRepo configurationRepo = getIt<IConfigurationRepo>();

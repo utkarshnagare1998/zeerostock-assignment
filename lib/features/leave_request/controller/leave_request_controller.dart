@@ -22,7 +22,7 @@ class LeaveRequestController extends GetxController {
   int _currentPage = 1;
   int _totalPages = 1;
   int _totalLeaveRequests = 0;
-  final int _pageSize = 10;
+  final int _pageSize = 20; // Updated to match your URL
 
   @override
   void onInit() {
@@ -39,7 +39,7 @@ class LeaveRequestController extends GetxController {
 
   LeaveApproveRejectModel? get leaveRequestResponse => _leaveRequestResponse;
   
-  // Getters for pagination
+  // Getters for pagination (matching your model property names)
   List<LeaveRequest> get allLeaveRequests => _allLeaveRequests;
   int get totalLeaveRequests => _totalLeaveRequests;
   int get currentPage => _currentPage;
@@ -121,10 +121,12 @@ class LeaveRequestController extends GetxController {
     
     try {     
        final response = await leaveRequestRepo.getLeaveRequestData(data: data);
+       
       if (response != null) {
         _safeUpdate(() {
           _leaveRequestResponse = response;
-          _totalLeaveRequests = response.totalLeaveRequests ?? 0;
+          // Using your model property names
+          _totalLeaveRequests = response.totalRecords ?? 0;
           _totalPages = response.totalPages ?? 1;
           _currentPage = response.currentPage ?? page;
           
@@ -132,10 +134,8 @@ class LeaveRequestController extends GetxController {
             if (page == 1) {
               _allLeaveRequests = List<LeaveRequest>.from(response.leaveRequests!);
             } else {
-              final oldCount = _allLeaveRequests.length;
               _allLeaveRequests.addAll(response.leaveRequests!);
             }
-          } else {
           }
           
           // Update the response model with all accumulated data for backward compatibility
@@ -143,7 +143,7 @@ class LeaveRequestController extends GetxController {
             success: response.success,
             message: response.message,
             leaveRequests: _allLeaveRequests,
-            totalLeaveRequests: _totalLeaveRequests,
+            totalRecords: _totalLeaveRequests,
             totalPages: _totalPages,
             currentPage: _currentPage,
           );
@@ -153,6 +153,7 @@ class LeaveRequestController extends GetxController {
         ToastServices.error("Error", "No data received from server");
       }
     } catch (e) {
+      print("Error in _fetchLeaveRequests: $e");
       rethrow;
     }
   }
@@ -179,7 +180,7 @@ class LeaveRequestController extends GetxController {
       }
       
       final response = await leaveRequestRepo.updateLeaveStatus(
-          data: data, clientId: leaveId.toString());
+          data: data, leaveId: leaveId.toString());
       
       if (response == true) {
         _safeUpdate(() {
@@ -191,6 +192,7 @@ class LeaveRequestController extends GetxController {
         ToastServices.error("Error", "Failed to $status leave");
       }
     } catch (e) {
+      print("Error in approveLeave: $e");
       ToastServices.error(
           "Error", "Something went wrong. Please try again later!");
     } finally {
