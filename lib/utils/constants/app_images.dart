@@ -27,6 +27,7 @@ class AppImages {
     "assets/images/assignment_icon.svg", 
     "assets/images/notice_board.svg",
     "assets/images/notice_board.svg",
+    "assets/images/library_icon.svg",
 
   ];
   // snackbar images,

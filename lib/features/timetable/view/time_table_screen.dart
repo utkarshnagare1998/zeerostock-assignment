@@ -93,7 +93,7 @@ class TimetableScreen extends StatelessWidget with BackNavigationHandler {
                                20.height,
                                TimetableDateInfoWidget(controller: controller),
                               15.height,
-                              TimetableScheduleWidget(controller: controller),
+                               TimetableScheduleWidget(controller: controller),
                             ],
                           ),
                         );

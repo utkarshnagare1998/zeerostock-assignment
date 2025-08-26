@@ -1,474 +1,247 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:get_storage/get_storage.dart';
 import 'package:intl/intl.dart';
+import 'package:office_book_app/features/timetable/model/get_all_time_tebal_model.dart';
+import 'package:office_book_app/features/timetable/service/get_all_time_tebal_repo.dart';
+import 'package:office_book_app/utils/constants/local_storage_key_strings.dart';
+import 'package:office_book_app/utils/networks/toast_services/toast_services.dart';
+import 'package:office_book_app/utils/widgets/loader/show_loading_dialog.dart';
+import 'package:go_router/go_router.dart';
 
 class TimetableController extends GetxController {
-  // Loading state
+  final _timeTableRepo = TimeTableRepo();
+
+  bool isLoaddingCount = true;
+  static const String timeTebalWidgetKey = 'timetable_count_widget_key';
   bool _isLoading = false;
   bool get isLoading => _isLoading;
   bool showCalendar = false;
+
+  TimeTableResponseModel? _timeTableResponseModel;
+  TimeTableResponseModel? get timetebalResponceModel => _timeTableResponseModel;
+
   void toggleCalendar() {
     showCalendar = !showCalendar;
-    update(); // UI refresh karega
+    update();
   }
 
-  // User type (teacher or student)
   bool _isTeacher = false;
   bool get isTeacher => _isTeacher;
 
-  // Calendar states
   DateTime _selectedDay = DateTime.now();
   DateTime _focusedDay = DateTime.now();
-  
+
   DateTime get selectedDay => _selectedDay;
   DateTime get focusedDay => _focusedDay;
 
-  // Sample timetable data - Replace with your API calls
-  Map<DateTime, List<Map<String, dynamic>>> _studentTimetable = {};
-  Map<DateTime, List<Map<String, dynamic>>> _teacherTimetable = {};
+  Map<DateTime, List<Map<String, dynamic>>> _apiTimetable = {};
 
   @override
   void onInit() {
     super.onInit();
-    _generateSampleData();
+    initializeTimetable();
   }
 
-  // Initialize timetable data
   void initializeTimetable() {
     _setLoading(true);
-    // Simulate API call
-    Future.delayed(const Duration(seconds: 1), () {
-      _generateSampleData();
-      _setLoading(false);
-    });
+    getAllTimeTebal();
   }
 
-  // Refresh timetable data
   Future<void> refreshTimetable() async {
-    await Future.delayed(const Duration(seconds: 1));
-    _generateSampleData();
+    await getAllTimeTebal();
     update();
   }
 
-  // Set loading state
   void _setLoading(bool value) {
     _isLoading = value;
     update();
   }
 
-  // Set user type (teacher/student)
   void setUserType(bool isTeacher) {
     _isTeacher = isTeacher;
     update();
   }
 
-  // Calendar day selection
   void onDaySelected(DateTime selectedDay, DateTime focusedDay) {
     _selectedDay = selectedDay;
     _focusedDay = focusedDay;
     update();
   }
 
-  // Calendar page changed
   void onPageChanged(DateTime focusedDay) {
     _focusedDay = focusedDay;
     update();
   }
 
-  // Get events for calendar display
-  List<dynamic> getEventsForDay(DateTime day) {
-    final timetable = _isTeacher ? _teacherTimetable : _studentTimetable;
-    return timetable[DateTime(day.year, day.month, day.day)] ?? [];
+  List<Map<String, dynamic>> getEventsForDay(DateTime day) {
+    final normalizedDay = DateTime(day.year, day.month, day.day);
+    return _apiTimetable[normalizedDay] ?? [];
   }
 
-  // Get formatted selected date
   String getFormattedSelectedDate() {
     return DateFormat('EEEE, MMMM d, yyyy').format(_selectedDay);
   }
 
-  // Get class count for selected day
   int getClassCountForSelectedDay() {
-    final events = getEventsForDay(_selectedDay);
-    return events.length;
+    return getEventsForDay(_selectedDay).length;
   }
 
-  // Get schedule for selected day with time status
   List<Map<String, dynamic>> getScheduleForSelectedDay() {
-    final events = getEventsForDay(_selectedDay);
-    final now = DateTime.now();
-    final today = DateTime(now.year, now.month, now.day);
-    final selectedDate = DateTime(_selectedDay.year, _selectedDay.month, _selectedDay.day);
-    
-    return events.map<Map<String, dynamic>>((event) {
-      final eventMap = event as Map<String, dynamic>;
-      
-      // Add time status if it's today
-      if (selectedDate.isAtSameMomentAs(today)) {
-        final startTime = _parseTime(eventMap['startTime']);
-        final endTime = _parseTime(eventMap['endTime']);
-        final currentTime = TimeOfDay.fromDateTime(now);
-        
-        eventMap['isPast'] = _isTimeBefore(endTime, currentTime);
-        eventMap['isCurrentTime'] = !eventMap['isPast'] && 
-            !_isTimeBefore(currentTime, startTime);
-      } else {
-        eventMap['isPast'] = selectedDate.isBefore(today);
-        eventMap['isCurrentTime'] = false;
-      }
-      
-      return eventMap;
-    }).toList();
+    return getEventsForDay(_selectedDay);
   }
 
-  // Parse time string to TimeOfDay
   TimeOfDay _parseTime(String timeString) {
     try {
       final parts = timeString.split(':');
-      int hour = int.parse(parts[0]);
-      int minute = int.parse(parts[1].split(' ')[0]);
-      
-      if (timeString.toLowerCase().contains('pm') && hour != 12) {
-        hour += 12;
-      } else if (timeString.toLowerCase().contains('am') && hour == 12) {
-        hour = 0;
-      }
-      
-      return TimeOfDay(hour: hour, minute: minute);
+      return TimeOfDay(hour: int.parse(parts[0]), minute: int.parse(parts[1]));
     } catch (e) {
       return const TimeOfDay(hour: 9, minute: 0);
     }
   }
 
-  // Check if time1 is before time2
-  bool _isTimeBefore(TimeOfDay time1, TimeOfDay time2) {
-    if (time1.hour < time2.hour) return true;
-    if (time1.hour > time2.hour) return false;
-    return time1.minute < time2.minute;
-  }
+  void _processApiData() {
+    _apiTimetable.clear();
 
-  // Generate sample timetable data
-  void _generateSampleData() {
-    final now = DateTime.now();
-    _studentTimetable.clear();
-    _teacherTimetable.clear();
-     showCalendar = false;
+    if (_timeTableResponseModel?.timetables != null) {
+      for (final timetable in _timeTableResponseModel!.timetables!) {
+        if (timetable.date != null && timetable.lectures != null) {
+          final normalizedDate = DateTime(
+            timetable.date!.year,
+            timetable.date!.month,
+            timetable.date!.day,
+          );
 
-    // Generate data for current week and next week
-    for (int i = -7; i <= 14; i++) {
-      final date = now.add(Duration(days: i));
-      final normalizedDate = DateTime(date.year, date.month, date.day);
-      
-      // Skip weekends
-      if (date.weekday == DateTime.saturday || date.weekday == DateTime.sunday) {
-        continue;
-      }
+          // If date already exists, append to existing list
+          final daySchedule =
+              _apiTimetable[normalizedDate] ?? <Map<String, dynamic>>[];
 
-      // Student timetable
-      _studentTimetable[normalizedDate] = _generateStudentSchedule(date.weekday);
-      
-      // Teacher timetable
-      _teacherTimetable[normalizedDate] = _generateStudentSchedule(date.weekday);
-    }
-  }
+          for (final lecture in timetable.lectures!) {
+            daySchedule.add({
+              'startTime': lecture.startTime ?? '00:00',
+              'endTime': lecture.endTime ?? '00:00',
+              'subject': lecture.subject?.name ?? 'Unknown Subject', // Direct string access
+              'teacher': {
+                'firstName': lecture.teacher?.firstName ?? '', // Direct string access
+                'lastName': lecture.teacher?.lastName ?? '', // Direct string access
+              },
+              'course': timetable.courses?.courseName ?? '', // Direct string access
+              'class': timetable.classes?.className ?? '', // Direct string access
+              'division': timetable.division?.division ?? '', // Direct string access
+              'lectureId': lecture.id,
+              'title': lecture.title,
+              'status': lecture.status ?? timetable.status ?? 'P', // Direct string access
+            });
+          }
 
-  // Generate student schedule based on weekday
-  List<Map<String, dynamic>> _generateStudentSchedule(int weekday) {
-    final schedules = <Map<String, dynamic>>[];
-    
-    switch (weekday) {
-      case DateTime.monday:
-        schedules.addAll([
-          {
-            'startTime': '9:00 AM',
-            'endTime': '10:30 AM',
-            'subject': 'Mathematics',
-            'room': 'Room 201',
-            'teacher': 'Dr. Sarah Johnson',
-          },
-          {
-            'startTime': '10:45 AM',
-            'endTime': '12:15 PM',
-            'subject': 'Physics',
-            'room': 'Lab 103',
-            'teacher': 'Prof. Michael Chen',
-          },
-          {
-            'startTime': '1:30 PM',
-            'endTime': '3:00 PM',
-            'subject': 'Computer Science',
-            'room': 'Room 301',
-            'teacher': 'Dr. Emily Davis',
-          },
-        ]);
-        break;
-        
-      case DateTime.tuesday:
-        schedules.addAll([
-          {
-            'startTime': '8:30 AM',
-            'endTime': '10:00 AM',
-            'subject': 'Grade 12 - Calculus',
-            'room': 'Room 203',
-            'teacher': null,
-          },
-          {
-            'startTime': '10:15 AM',
-            'endTime': '11:45 AM',
-            'subject': 'Grade 10 - Algebra',
-            'room': 'Room 201',
-            'teacher': null,
-          },
-          {
-            'startTime': '1:00 PM',
-            'endTime': '2:30 PM',
-            'subject': 'Grade 11 - Statistics',
-            'room': 'Room 202',
-            'teacher': null,
-          },
-          {
-            'startTime': '2:45 PM',
-            'endTime': '3:45 PM',
-            'subject': 'Office Hours',
-            'room': 'Room 201',
-            'teacher': null,
-          },
-        ]);
-        break;
-        
-      case DateTime.wednesday:
-        schedules.addAll([
-          {
-            'startTime': '9:00 AM',
-            'endTime': '10:30 AM',
-            'subject': 'Grade 9 - Introduction to Math',
-            'room': 'Room 201',
-            'teacher': null,
-          },
-          {
-            'startTime': '10:45 AM',
-            'endTime': '12:15 PM',
-            'subject': 'Grade 10 - Geometry',
-            'room': 'Room 202',
-            'teacher': null,
-          },
-          {
-            'startTime': '1:30 PM',
-            'endTime': '3:00 PM',
-            'subject': 'Grade 11 - Trigonometry',
-            'room': 'Room 201',
-            'teacher': null,
-          },
-        ]);
-        break;
-        
-      case DateTime.thursday:
-        schedules.addAll([
-          {
-            'startTime': '8:15 AM',
-            'endTime': '9:45 AM',
-            'subject': 'Grade 12 - Advanced Calculus',
-            'room': 'Room 203',
-            'teacher': null,
-          },
-          {
-            'startTime': '10:00 AM',
-            'endTime': '11:30 AM',
-            'subject': 'Grade 10 - Mathematics',
-            'room': 'Room 201',
-            'teacher': null,
-          },
-          {
-            'startTime': '12:45 PM',
-            'endTime': '2:15 PM',
-            'subject': 'Grade 9 - Math Fundamentals',
-            'room': 'Room 202',
-            'teacher': null,
-          },
-          {
-            'startTime': '2:30 PM',
-            'endTime': '4:00 PM',
-            'subject': 'Curriculum Planning',
-            'room': 'Office',
-            'teacher': null,
-          },
-        ]);
-        break;
-        
-      case DateTime.friday:
-        schedules.addAll([
-          {
-            'startTime': '8:45 AM',
-            'endTime': '10:15 AM',
-            'subject': 'Grade 11 - Mathematics',
-            'room': 'Room 201',
-            'teacher': null,
-          },
-          {
-            'startTime': '10:30 AM',
-            'endTime': '12:00 PM',
-            'subject': 'Grade 10 - Problem Solving',
-            'room': 'Room 202',
-            'teacher': null,
-          },
-          {
-            'startTime': '1:15 PM',
-            'endTime': '2:45 PM',
-            'subject': 'Math Club Supervision',
-            'room': 'Room 201',
-            'teacher': null,
-          },
-        ]);
-        break;
-    }
-    
-    return schedules;
-  }
-
-
-  
-  // Get upcoming classes (next 3 classes)
-  List<Map<String, dynamic>> getUpcomingClasses() {
-    final now = DateTime.now();
-    final today = DateTime(now.year, now.month, now.day);
-    final upcomingClasses = <Map<String, dynamic>>[];
-    
-    // Check today's remaining classes
-    final todaySchedule = getScheduleForSelectedDay();
-    final currentTime = TimeOfDay.fromDateTime(now);
-    
-    for (final schedule in todaySchedule) {
-      final startTime = _parseTime(schedule['startTime']);
-      if (!_isTimeBefore(startTime, currentTime)) {
-        upcomingClasses.add({
-          ...schedule,
-          'date': 'Today',
-          'isToday': true,
-        });
-      }
-    }
-    
-    // If we need more classes, check next few days
-    if (upcomingClasses.length < 3) {
-      for (int i = 1; i <= 7 && upcomingClasses.length < 3; i++) {
-        final futureDate = today.add(Duration(days: i));
-        final futureSchedule = getEventsForDay(futureDate);
-        
-        for (final schedule in futureSchedule) {
-          if (upcomingClasses.length >= 3) break;
-          upcomingClasses.add({
-            ...schedule as Map<String, dynamic>,
-            'date': DateFormat('MMM dd').format(futureDate),
-            'isToday': false,
-          });
+          // Assign back to map
+          _apiTimetable[normalizedDate] = daySchedule;
         }
       }
     }
-    
-    return upcomingClasses.take(3).toList();
-  }
-  
-  // Get weekly overview
-  Map<String, int> getWeeklyOverview() {
-    final now = DateTime.now();
-    final startOfWeek = now.subtract(Duration(days: now.weekday - 1));
-    final weeklyData = <String, int>{};
-    
-    for (int i = 0; i < 7; i++) {
-      final date = startOfWeek.add(Duration(days: i));
-      final dayName = DateFormat('E').format(date);
-      final classCount = getEventsForDay(date).length;
-      weeklyData[dayName] = classCount;
-    }
-    
-    return weeklyData;
-  }
-  
-  // Search classes by subject or teacher
-  List<Map<String, dynamic>> searchClasses(String query) {
-    final results = <Map<String, dynamic>>[];
-    final timetable = _isTeacher ? _teacherTimetable : _studentTimetable;
-    
-    timetable.forEach((date, classes) {
-      for (final classData in classes) {
-        final classMap = classData as Map<String, dynamic>;
-        final subject = classMap['subject']?.toString().toLowerCase() ?? '';
-        final teacher = classMap['teacher']?.toString().toLowerCase() ?? '';
-        final room = classMap['room']?.toString().toLowerCase() ?? '';
-        final searchQuery = query.toLowerCase();
-        
-        if (subject.contains(searchQuery) || 
-            teacher.contains(searchQuery) || 
-            room.contains(searchQuery)) {
-          results.add({
-            ...classMap,
-            'date': DateFormat('MMM dd, yyyy').format(date),
-            'searchDate': date,
-          });
-        }
-      }
-    });
-    
-    // Sort by date
-    results.sort((a, b) {
-      final dateA = a['searchDate'] as DateTime;
-      final dateB = b['searchDate'] as DateTime;
-      return dateA.compareTo(dateB);
-    });
-    
-    return results;
-  }
-  
-  // Get class statistics
-  Map<String, dynamic> getClassStatistics() {
-    final timetable = _isTeacher ? _teacherTimetable : _studentTimetable;
-    int totalClasses = 0;
-    final subjectCount = <String, int>{};
-    final timeSlots = <String, int>{};
-    
-    timetable.forEach((date, classes) {
-      totalClasses += classes.length;
-      
-      for (final classData in classes) {
-        final classMap = classData as Map<String, dynamic>;
-        final subject = classMap['subject']?.toString() ?? 'Unknown';
-        final startTime = classMap['startTime']?.toString() ?? '';
-        
-        // Count subjects
-        subjectCount[subject] = (subjectCount[subject] ?? 0) + 1;
-        
-        // Count time slots
-        if (startTime.isNotEmpty) {
-          final hour = startTime.split(':')[0];
-          final period = startTime.contains('AM') ? 'AM' : 'PM';
-          final timeSlot = '$hour $period';
-          timeSlots[timeSlot] = (timeSlots[timeSlot] ?? 0) + 1;
-        }
-      }
-    });
-    
-    return {
-      'totalClasses': totalClasses,
-      'subjectCount': subjectCount,
-      'timeSlots': timeSlots,
-      'averageClassesPerDay': totalClasses / (timetable.length > 0 ? timetable.length : 1),
-    };
-  }
-  
-  // Export timetable data (for future implementation)
-  Map<String, dynamic> exportTimetableData() {
-    final timetable = _isTeacher ? _teacherTimetable : _studentTimetable;
-    final exportData = <String, dynamic>{};
-    
-    timetable.forEach((date, classes) {
-      final dateKey = DateFormat('yyyy-MM-dd').format(date);
-      exportData[dateKey] = classes;
-    });
-    
-    return {
-      'userType': _isTeacher ? 'teacher' : 'student',
-      'exportDate': DateTime.now().toIso8601String(),
-      'timetable': exportData,
-    };
   }
 
+  Timetable? timeTableList;
+
+  Future<void> getAllTimeTebal() async {
+    try {
+      isLoaddingCount = true;
+      _setLoading(true);
+      update([timeTebalWidgetKey]);
+
+      String? clientId =
+          GetStorage().read(LocalStorageKeyStrings.clientId.toString());
+
+      _timeTableResponseModel =
+          await _timeTableRepo.getTimeTable(clientId: clientId);
+
+      if (_timeTableResponseModel != null) {
+        _processApiData();
+
+        if ((_timeTableResponseModel?.timetables ?? []).isNotEmpty) {
+          timeTableList = _timeTableResponseModel!.timetables!.first;
+        } else {
+          timeTableList = null;
         }
+
+        if (_apiTimetable.isNotEmpty) {
+          final availableDates = _apiTimetable.keys.toList()..sort();
+          if (availableDates.isNotEmpty) {
+            final today = DateTime.now();
+            final todayNormalized =
+                DateTime(today.year, today.month, today.day);
+
+            DateTime? nearestDate;
+            for (final date in availableDates) {
+              if (date.isAtSameMomentAs(todayNormalized) ||
+                  date.isAfter(todayNormalized)) {
+                nearestDate = date;
+                break;
+              }
+            }
+            nearestDate ??= availableDates.last;
+            _selectedDay = nearestDate;
+            _focusedDay = nearestDate;
+          }
+        }
+      } else {
+        ToastServices.error("Error", "No timetable data available");
+      }
+
+      isLoaddingCount = false;
+      _setLoading(false);
+      update([timeTebalWidgetKey]);
+      update();
+    } catch (e) {
+      ToastServices.error(
+          "Error", "Something went wrong. Please try after some time!");
+      isLoaddingCount = false;
+      _setLoading(false);
+      update([timeTebalWidgetKey]);
+      update();
+    }
+  }
+
+  Future<void> updateLectureStatuss(
+      {required String lectureId, required String status}) async {
+    try {
+      showLoadingDialog();
+      String? clientId =
+          GetStorage().read(LocalStorageKeyStrings.clientId.toString());
+
+      bool isSuccess = await _timeTableRepo.timeTableStatusUpdate(
+          data: {'status': status}, clientId: clientId, lectureId: lectureId);
+
+      if (isSuccess) {
+        if (status == 'I') {
+          ToastServices.success("Success", "Lecture started successfully");
+          getAllTimeTebal();
+          LocalStorageKeyStrings.appNavKey.currentContext?.pop();
+        } else if (status == 'C') {
+          ToastServices.success("Success", "Lecture completed successfully");
+          getAllTimeTebal();
+          LocalStorageKeyStrings.appNavKey.currentContext?.pop();
+        }
+      } else {
+        ToastServices.error("Error", "Failed to update lecture status");
+      }
+    } catch (e) {
+      ToastServices.error("Error", "Error updating lecture status: $e");
+    } finally {
+      hideLoadingDialog();
+    }
+  }
+
+  Map<String, String> lectureStatus = {}; // 'not_started', 'started', 'ended'
+
+  // Update lecture status
+  void updateLectureStatus(String lectureId, String status) {
+    lectureStatus[lectureId] = status;
+    update(); // Refresh GetBuilder
+  }
+
+  // Get lecture status
+  String getLectureStatus(String lectureId) {
+    return lectureStatus[lectureId] ?? 'not_started';
+  }
+}
