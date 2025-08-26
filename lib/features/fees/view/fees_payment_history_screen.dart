@@ -310,7 +310,7 @@ class FeesPaymentHistoryScreen extends StatelessWidget {
                               // Call downloadReceipt method with proper error handling
 
                               controller.downloadReceipt(
-                                admissionId: templeteType == "academic"
+                                admissionId: templeteType == "acdemic"
                                     ? GetStorage().read(
                                         LocalStorageKeyStrings.admissionId)
                                     : GetStorage().read(LocalStorageKeyStrings
