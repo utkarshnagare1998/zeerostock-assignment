@@ -174,7 +174,7 @@ class TimetableScheduleCard extends StatelessWidget {
                     );
                   },
                   icon: const Icon(Icons.play_arrow),
-                  label: const Text('Complete Lecture'),
+                  label: const Text('End Lecture'),
                   style: ElevatedButton.styleFrom(
                     backgroundColor: Colors.blue,
                     foregroundColor: Colors.white,
@@ -242,30 +242,6 @@ class TimetableScheduleCard extends StatelessWidget {
       ),
     );
   }
-
-  // void _startLecture(BuildContext context) {
-  //   // TODO: Implement API call to start lecture
-  //   // After successful API call, update the status in controller
-  //   Navigator.of(context).pop();
-  //   ScaffoldMessenger.of(context).showSnackBar(
-  //     const SnackBar(
-  //       content: Text('Lecture started successfully'),
-  //       backgroundColor: Colors.green,
-  //     ),
-  //   );
-  // }
-
-  // void _completeLecture(BuildContext context) {
-  //   // TODO: Implement API call to complete lecture
-  //   // After successful API call, update the status in controller
-  //   Navigator.of(context).pop();
-  //   ScaffoldMessenger.of(context).showSnackBar(
-  //     const SnackBar(
-  //       content: Text('Lecture completed successfully'),
-  //       backgroundColor: Colors.blue,
-  //     ),
-  //   );
-  // }
 
   String _getStatusText(String status) {
     switch (status.toUpperCase()) {
@@ -355,20 +331,19 @@ class TimetableScheduleCard extends StatelessWidget {
     if (timeString == null || timeString.isEmpty) return 'N/A';
 
     try {
-      // Handle 24-hour format like "10:00" or "17:00"
       final parts = timeString.split(':');
       if (parts.length >= 2) {
         final hour = int.parse(parts[0]);
         final minute = int.parse(parts[1]);
 
-        // Convert to 12-hour format
+        
         final period = hour >= 12 ? 'PM' : 'AM';
         final displayHour = hour == 0 ? 12 : (hour > 12 ? hour - 12 : hour);
 
         return '${displayHour.toString().padLeft(2, '0')}:${minute.toString().padLeft(2, '0')} $period';
       }
     } catch (e) {
-      // If parsing fails, return original string
+      
     }
 
     return timeString;
