@@ -1,3 +1,4 @@
+import 'package:dio/dio.dart';
 import 'package:office_book_app/features/timetable/model/get_all_time_tebal_model.dart';
 
 import '../../../utils/dependency_locator.dart';
@@ -8,6 +9,9 @@ import '../../../utils/networks/network_service.dart';
 /// Abstract Class (Interface)
 abstract class ITimeTableRepo {
   Future<TimeTableResponseModel?> getTimeTable({required String? clientId});
+  Future<bool> timeTableStatusUpdate(
+  {String? clientId, String? lectureId,required Map<String, dynamic> data}
+  );
 }
 
 /// Repository Implementation
@@ -20,15 +24,34 @@ class TimeTableRepo implements ITimeTableRepo {
 
   /// Get TimeTable Data
   @override
-  Future<TimeTableResponseModel?> getTimeTable({required String ?clientId}) async {
+  Future<TimeTableResponseModel?> getTimeTable(
+      {required String? clientId}) async {
     try {
       final response = await _service.getRequest(
-       "${EndPoint.timeTableUrl}$clientId/myown",
+        "${EndPoint.timeTableUrl}$clientId/myown",
       );
       return TimeTableResponseModel.fromJson(response);
     } catch (e) {
       LoggerService.log("Error in getTimeTable: $e");
       return null;
+    }
+  }
+
+  @override
+  Future<bool> timeTableStatusUpdate(
+      {String? clientId, String? lectureId,required Map<String, dynamic> data}) async {
+    try {
+      await _service.putRequest(
+          "${EndPoint.timeTableUrl}$clientId/lectures/$lectureId/status",body: data);
+          
+      return true;
+    } on DioException catch (e) {
+      final errorMessage = e.response?.data['error'] ?? 'Something went wrong';
+      LoggerService.error("API Error: $errorMessage");
+      throw errorMessage;
+    } catch (e) {
+      LoggerService.error("Unexpected Error: $e");
+      throw 'Failed to update lecture status. Please try again.';
     }
   }
 }
