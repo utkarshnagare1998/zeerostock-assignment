@@ -60,7 +60,7 @@ class BottomNavBarController extends GetxController {
     NavigationItem(
       moduleName: 'My HRMS',
       iconIndex: 1,
-      route: AppRoutes.timeTableScreen,
+      route: AppRoutes.leave,
       permissionCode: 'LM',
     ),
     NavigationItem(
