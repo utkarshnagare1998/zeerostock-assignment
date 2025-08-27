@@ -167,6 +167,10 @@ _assignmentResponseData = await _repo.getAssignmentData(
 
   Future<void> pickAndUploadFile() async {
     try {
+      if (isUploading) {
+        ToastServices.error("Wait", "A file is already uploading...");
+        return;
+      }
       final result = await FilePicker.platform.pickFiles(
         type: FileType.any,
         allowMultiple: false,
@@ -177,6 +181,17 @@ _assignmentResponseData = await _repo.getAssignmentData(
 
         if (file.size > 10 * 1024 * 1024) {
           ToastServices.error("Error", "File size should not exceed 10MB");
+          return;
+        }
+        final pickedName = file.name.trim().toLowerCase();
+        final pickedSize = file.size;
+
+        final alreadyExists = uploadedFiles.any((u) =>
+            (u.name.trim().toLowerCase() == pickedName) &&
+            (u.size == pickedSize));
+
+        if (alreadyExists) {
+          ToastServices.error("Error", "This file is already uploaded.");
           return;
         }
 

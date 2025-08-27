@@ -49,7 +49,7 @@ class LeaveDashboardWidget extends StatelessWidget {
           builder: (controller) {
             final leaveStatistics =
                 controller.leaveDataResponseCount?.leaveStatistics;
-            
+
             return Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
@@ -139,7 +139,7 @@ class LeaveDashboardWidget extends StatelessWidget {
                         unpaid: controller.leaveDataResponseCount?.leaveCount?.unpaid ?? 0,
                       );
                     }
-                    
+
                     final group = leaveStatistics[index];
 
                     if (group.leaveType == null || group.remaining == null) {
@@ -216,13 +216,16 @@ class LeaveDashboardWidget extends StatelessWidget {
                       ? DateTimeConversion.formatDateTime(leave.dateTo)
                       : "";
 
-                  return CustomLeaveHistoryCardWidget(
-                    title: leave.leaveType ?? '',
-                    days: leave.noOfDays?.toString() ?? '',
-                    dateRange: "$formattedDateFrom, $formattedDateTo",
-                    status: leave.status ?? '',
-                    reason: leave.leaveReason ?? '',
-                    index: index,
+                  return Padding(
+                    padding: const EdgeInsets.only(bottom: 10),
+                    child: CustomLeaveHistoryCardWidget(
+                      title: leave.leaveType ?? '',
+                      days: leave.noOfDays?.toString() ?? '',
+                      dateRange: "$formattedDateFrom, $formattedDateTo",
+                      status: leave.status ?? '',
+                      reason: leave.leaveReason ?? '',
+                      index: index,
+                    ),
                   );
                 },
                 shimmer: const Padding(
