@@ -18,6 +18,7 @@ abstract class ILeaveRepo {
   Future<dynamic> applyLeave({required Map<String, dynamic> data});
   Future<GetManagerResponseModel?> getManagerResponse();
   Future<LeaveCountResponseModel?> getLeaveRequestCount({required Map<String, dynamic> data});
+  Future<bool> updateLeaveStatus({required Map<String, dynamic> data, required String leaveId});
 }
 
 
@@ -81,6 +82,17 @@ class LeaveRepo implements ILeaveRepo {
       return LeaveCountResponseModel.fromJson(response);
     } catch (e) {
       return null;
+    }
+  }
+
+  @override
+  Future<bool> updateLeaveStatus({required Map<String, dynamic> data, required String leaveId}) async {
+    try {
+      await _service.putRequest("${EndPoint.leaveApproveRejectUrl}/$leaveId", body: data);
+      return true;
+    } catch (e) {
+      LoggerService.log("Error in updateLeaveStatus: $e");
+      return false;
     }
   }
 }

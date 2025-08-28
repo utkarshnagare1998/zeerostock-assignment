@@ -41,6 +41,7 @@ class FeeTemplateModel {
   final List<InstallmentModel> installments;
   final bool hasPendingPayments;
   final String? discountAmount;
+  final String? totalDiscount; 
 
   FeeTemplateModel({
     required this.id,
@@ -53,6 +54,7 @@ class FeeTemplateModel {
     required this.installments,
     required this.hasPendingPayments,
     required this.discountAmount,
+     this.totalDiscount,
   });
 }
 
@@ -289,6 +291,8 @@ class FeesDetailsController extends GetxController {
               discountAmount: feesDetail.installments!.isNotEmpty
                   ? feesDetail.installments!.first.discount?.toString()
                   : null,
+                      totalDiscount: feesDetail.totalDiscount?.toString() ?? "0", // <-- Add this line
+
             ),
           );
         }

@@ -606,6 +606,10 @@ class LeaveController extends GetxController {
         return Colors.orange;
       case 'rejected':
         return Colors.red;
+      case 'pending_for_cancel':
+        return Colors.amber;
+      case 'canceled':
+        return Colors.grey;
       default:
         return Colors.orange;
     }
@@ -619,8 +623,75 @@ class LeaveController extends GetxController {
         return "Pending";
       case 'rejected':
         return "Rejected";
+      case 'pending_for_cancel':
+        return "Pending Cancel";
+      case 'canceled':
+        return "Canceled";
       default:
         return "Empty";
     }
   }
+
+  Future<void> cancelLeave(String leaveId, String reason) async {
+    try {
+      showLoadingDialog();
+
+      String status;
+      String successMessage;
+
+      if (hasSelfLeaveApproverPermission) {
+        status = "canceled";
+        successMessage = "Leave cancelled successfully";
+      } else {
+        status = "pending_for_cancel";
+        successMessage = "Leave cancellation request submitted successfully";
+      }
+
+      Map<String, dynamic> data = {
+        "status": status,
+        "reason": reason,
+      };
+
+      final response = await _leaveRepo.updateLeaveStatus(
+        data: data,
+        leaveId: leaveId
+      );
+
+      if (response == true) {
+        ToastServices.success("Success", successMessage);
+        await refreshData();
+      } else {
+        ToastServices.error("Error", "Failed to submit cancellation request");
+      }
+    } catch (e) {
+      ToastServices.error("Error", "Something went wrong. Please try again later!");
+    } finally {
+      hideLoadingDialog();
+    }
+  }
+
+  bool shouldShowCancelButton(LeaveRequest leave) {
+    if (leave.status == null || leave.dateFrom == null) return false;
+
+    final status = leave.status!.toLowerCase();
+    final leaveDate = leave.dateFrom!;
+    final currentDate = DateTime.now();
+
+    if (status == 'canceled') return false;
+
+    final isCurrentOrFutureDate = leaveDate.isAfter(currentDate.subtract(const Duration(days: 1)));
+
+    if (status == 'pending') {
+      final isCurrentDate = leaveDate.year == currentDate.year &&
+                           leaveDate.month == currentDate.month &&
+                           leaveDate.day == currentDate.day;
+      return isCurrentDate;
+    } else if (status == 'approved') {
+      return isCurrentOrFutureDate;
+    }
+
+    return false;
+  }
+
+
 }
