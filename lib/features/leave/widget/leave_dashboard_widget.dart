@@ -216,16 +216,14 @@ class LeaveDashboardWidget extends StatelessWidget {
                       ? DateTimeConversion.formatDateTime(leave.dateTo)
                       : "";
 
-                  return Padding(
-                    padding: const EdgeInsets.only(bottom: 10),
-                    child: CustomLeaveHistoryCardWidget(
-                      title: leave.leaveType ?? '',
-                      days: leave.noOfDays?.toString() ?? '',
-                      dateRange: "$formattedDateFrom, $formattedDateTo",
-                      status: leave.status ?? '',
-                      reason: leave.leaveReason ?? '',
-                      index: index,
-                    ),
+                  return CustomLeaveHistoryCardWidget(
+                    title: leave.leaveType ?? '',
+                    days: leave.noOfDays?.toString() ?? '',
+                    dateRange: "$formattedDateFrom, $formattedDateTo",
+                    status: leave.status ?? '',
+                    reason: leave.leaveReason ?? '',
+                    index: index,
+                    leaveRequest: leave, 
                   );
                 },
                 shimmer: const Padding(

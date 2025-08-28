@@ -51,6 +51,7 @@ class LeaveRequest {
     DateTime? dateFrom;
     DateTime? dateTo;
     String? leaveReason;
+    String? cancelReason;
     String? status;
     String? clientId;
     String? userId;
@@ -69,6 +70,7 @@ class LeaveRequest {
         this.dateFrom,
         this.dateTo,
         this.leaveReason,
+        this.cancelReason,
         this.status,
         this.clientId,
         this.userId,
@@ -88,6 +90,7 @@ class LeaveRequest {
         dateFrom: json["date_from"] == null ? null : DateTime.parse(json["date_from"]),
         dateTo: json["date_to"] == null ? null : DateTime.parse(json["date_to"]),
         leaveReason: json["leave_reason"],
+        cancelReason: json["cancel_reason"],
         status: json["status"],
         clientId: json["client_id"],
         userId: json["user_id"],
@@ -107,6 +110,7 @@ class LeaveRequest {
         "date_from": "${dateFrom!.year.toString().padLeft(4, '0')}-${dateFrom!.month.toString().padLeft(2, '0')}-${dateFrom!.day.toString().padLeft(2, '0')}",
         "date_to": "${dateTo!.year.toString().padLeft(4, '0')}-${dateTo!.month.toString().padLeft(2, '0')}-${dateTo!.day.toString().padLeft(2, '0')}",
         "leave_reason": leaveReason,
+        "cancel_reason": cancelReason,
         "status": status,
         "client_id": clientId,
         "user_id": userId,

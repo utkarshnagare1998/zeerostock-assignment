@@ -200,6 +200,34 @@ class LeaveRequestController extends GetxController {
     }
   }
 
+  bool shouldShowManagerCancelButton(LeaveRequest leave) {
+    if (leave.status == null || leave.dateFrom == null) return false;
+
+    final status = leave.status!.toLowerCase();
+    final leaveDate = leave.dateFrom!;
+    final currentDate = DateTime.now();
+
+    if (status == 'canceled') return false;
+
+    final isCurrentOrFutureDate = leaveDate.isAfter(currentDate.subtract(const Duration(days: 1)));
+
+    return status == 'approved' && isCurrentOrFutureDate;
+  }
+
+  bool shouldShowCancelIcon(LeaveRequest leave) {
+    if (leave.status == null) return false;
+    return leave.status!.toLowerCase() == 'pending_for_cancel';
+  }
+
+  bool shouldShowAnyActionButtons(LeaveRequest leave) {
+    if (leave.status == null) return false;
+    final status = leave.status!.toLowerCase();
+
+    if (status == 'canceled') return false;
+
+    return true;
+  }
+
   @override
   void onClose() {
     _allLeaveRequests.clear();
