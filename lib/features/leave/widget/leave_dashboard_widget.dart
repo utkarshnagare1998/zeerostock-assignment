@@ -49,7 +49,7 @@ class LeaveDashboardWidget extends StatelessWidget {
           builder: (controller) {
             final leaveStatistics =
                 controller.leaveDataResponseCount?.leaveStatistics;
-            
+
             return Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
@@ -139,7 +139,7 @@ class LeaveDashboardWidget extends StatelessWidget {
                         unpaid: controller.leaveDataResponseCount?.leaveCount?.unpaid ?? 0,
                       );
                     }
-                    
+
                     final group = leaveStatistics[index];
 
                     if (group.leaveType == null || group.remaining == null) {

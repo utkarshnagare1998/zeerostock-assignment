@@ -71,7 +71,7 @@ class BottomNavBarController extends GetxController {
     ),
     NavigationItem(
       moduleName: 'Admission & Fees',
-      iconIndex: 5, 
+      iconIndex: 5,
       route: AppRoutes.feesDetailsScreen,
       permissionCode: 'MAD',
     ),
@@ -121,12 +121,18 @@ class BottomNavBarController extends GetxController {
         iconIndex: 13,
         route: AppRoutes.syllabusScreen,
         permissionCode: 'CP'),
-      NavigationItem(
+    NavigationItem(
         moduleName: "Asset Management",
         iconIndex: 13,
         route: AppRoutes.assetManagmentScreen,
         permissionCode: 'ASMD'),
-        
+
+    NavigationItem(
+        moduleName: "Timetable",
+        iconIndex: 14,
+        route: AppRoutes.timeTableScreen,
+        permissionCode: 'WT'),
+
     //    NavigationItem(
     //   moduleName: 'Library',
     //   iconIndex: 8,
