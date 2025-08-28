@@ -6,6 +6,7 @@ import '../../../utils/themes/app_text_style.dart';
 import '../controller/leave_controller.dart';
 import '../model/leave_request_response_model.dart';
 import 'enhanced_cancel_reason_sheet.dart';
+import 'reason_popup_dialog.dart';
 
 class CustomLeaveHistoryCardWidget extends StatelessWidget {
   final String title, days, dateRange, status;
@@ -89,11 +90,11 @@ class CustomLeaveHistoryCardWidget extends StatelessWidget {
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
                       decoration: BoxDecoration(
-                        color:controller.getStatusColor(status),
+                        color: controller.getStatusColor(status, cancelReason: leaveRequest?.cancelReason),
                         borderRadius: BorderRadius.circular(5),
                       ),
                       child: Text(
-                      controller.getStatusLable(status),
+                        controller.getStatusLable(status, cancelReason: leaveRequest?.cancelReason),
                         style: AppTextStyle.mediumNormalText.copyWith(
                           color: AppColors.white,
                           fontSize: 14,
@@ -126,18 +127,31 @@ class CustomLeaveHistoryCardWidget extends StatelessWidget {
                                 ),
                               ),
                               const SizedBox(height: 4),
-                              Text(
-                                reason.isNotEmpty ? reason : 'No reason provided',
-                                style: AppTextStyle.mediumNormalText.copyWith(
-                                  color: AppColors.white,
-                                  fontSize: 14,
+                              GestureDetector(
+                                onTap: () {
+                                  ReasonPopupDialog.show(
+                                    context: context,
+                                    title: 'Leave Reason',
+                                    reason: reason,
+                                  );
+                                },
+                                child: Text(
+                                  reason.isNotEmpty ? reason : 'No reason provided',
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: AppTextStyle.mediumNormalText.copyWith(
+                                    color: AppColors.white,
+                                    fontSize: 14,
+                                    decorationColor: AppColors.white,
+                                  ),
                                 ),
                               ),
                               if (leaveRequest != null &&
                                   leaveRequest!.cancelReason != null &&
                                   leaveRequest!.cancelReason!.isNotEmpty &&
                                   (leaveRequest!.status?.toLowerCase() == 'canceled' ||
-                                   leaveRequest!.status?.toLowerCase() == 'pending_for_cancel'))
+                                   leaveRequest!.status?.toLowerCase() == 'pending_for_cancel' ||
+                                   leaveRequest!.status?.toLowerCase() == 'pending'))
                                 Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
@@ -151,11 +165,23 @@ class CustomLeaveHistoryCardWidget extends StatelessWidget {
                                       ),
                                     ),
                                     const SizedBox(height: 4),
-                                    Text(
-                                      leaveRequest!.cancelReason!,
-                                      style: AppTextStyle.mediumNormalText.copyWith(
-                                        color: AppColors.white,
-                                        fontSize: 14,
+                                    GestureDetector(
+                                      onTap: () {
+                                        ReasonPopupDialog.show(
+                                          context: context,
+                                          title: 'Cancel Reason',
+                                          reason: leaveRequest!.cancelReason!,
+                                        );
+                                      },
+                                      child: Text(
+                                        leaveRequest!.cancelReason!,
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: AppTextStyle.mediumNormalText.copyWith(
+                                          color: AppColors.white,
+                                          fontSize: 14,
+                                          decorationColor: AppColors.white,
+                                        ),
                                       ),
                                     ),
                                   ],
