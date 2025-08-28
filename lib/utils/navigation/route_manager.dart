@@ -4,6 +4,7 @@ import 'package:get_storage/get_storage.dart';
 import 'package:go_router/go_router.dart';
 import 'package:office_book_app/features/asset_managment/controller/asset_management_controller.dart';
 import 'package:office_book_app/features/asset_managment/view/asset_management_screen.dart';
+import 'package:office_book_app/features/asset_managment/view/assets_requiest_screen.dart';
 import 'package:office_book_app/features/asset_managment/widget/assign_asset_widget.dart';
 import 'package:office_book_app/features/assignment/controller/assignment_controller.dart';
 import 'package:office_book_app/features/assignment/view/assignment_screen.dart';
@@ -410,6 +411,13 @@ class AppRouter {
             Get.lazyPut<GatepassRequestController>(
                 () => GatepassRequestController());
             return hcCustomTransitionPage(const GatePassRequestScreen());
+          }),
+                GoRoute(
+          path: AppRoutes.addAssetRequiestScreen,
+          pageBuilder: (context, state) {
+            Get.lazyPut<AssetController>(
+                () => AssetController());
+            return hcCustomTransitionPage(const AssetRequestScreen());
           }),
       GoRoute(
           path: AppRoutes.documentScreen,
