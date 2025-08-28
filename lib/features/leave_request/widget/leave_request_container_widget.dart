@@ -336,12 +336,12 @@ class LeaveRequestContainerWidget extends StatelessWidget {
       child: ElevatedButton(
         onPressed: onPressed,
         style: ElevatedButton.styleFrom(
-          backgroundColor: color.withValues(alpha: 0.9),
+          backgroundColor: AppColors.backgroundColor,
           elevation: 3,
           padding: const EdgeInsets.symmetric(vertical: 10),
           shape:
               RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-          shadowColor: Colors.black.withValues(alpha: 0.2),
+          shadowColor: AppColors.backgroundColor,
         ),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
