@@ -248,7 +248,10 @@ class DarkThemeWeekCalendarWidget extends StatelessWidget {
                     textColor = AppColors.yellowColor;
                   } else if (status.contains("holiday")) {
                     textColor = Colors.purple ;
-                  } else {
+                  }else if (status.contains("regularize")) {
+                    textColor = AppColors.parentBgColor;
+                  }
+                   else {
                     textColor = Colors.white;
                   }
                 }

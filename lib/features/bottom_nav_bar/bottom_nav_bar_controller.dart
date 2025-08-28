@@ -48,7 +48,7 @@ class BottomNavBarController extends GetxController {
       LocalStorageKeyStrings.appNavKey.currentContext?.push(targetRoute);
     }
   }
-
+  
   // Navigation configuration with permission codes from API
   final List<NavigationItem> _navigationConfig = [
     NavigationItem(
@@ -131,7 +131,8 @@ class BottomNavBarController extends GetxController {
         moduleName: "Timetable",
         iconIndex: 14,
         route: AppRoutes.timeTableScreen,
-        permissionCode: 'WT'),
+        permissionCode: 'WT',
+        permissionAction: 'read'), 
 
     //    NavigationItem(
     //   moduleName: 'Library',
@@ -599,31 +600,30 @@ class BottomNavBarController extends GetxController {
   }
 
   bool _shouldShowNavigationItem(NavigationItem navItem) {
-    // If we have API errors, only show basic navigation
-    if (_hasApiError) {
-      return navItem.permissionCode ==
-          null; // Only show items that don't require permissions
-    }
+ if (_hasApiError) {
+    return navItem.permissionCode == null;
+  }
 
-    // Check if module exists
-    bool moduleExists = _moduleExists(navItem.moduleName);
-    if (!moduleExists) {
-      LoggerService.log("Module '${navItem.moduleName}' does not exist");
-      return false;
-    }
+  // Check if module exists
+  bool moduleExists = _moduleExists(navItem.moduleName);
+  if (!moduleExists) {
+    LoggerService.log("Module '${navItem.moduleName}' does not exist");
+    return false;
+  }
 
-    // If no permission required, show the item
-    if (navItem.permissionCode == null) {
+  // If no permission required, show the item
+  if (navItem.permissionCode == null) {
       LoggerService.log(
           "No permission required for '${navItem.moduleName}' - showing");
-      return true;
-    }
+    return true;
+  }
 
-    // Check if user has the required permission
-    bool hasPermission = _hasPermission(navItem.permissionCode!);
-    LoggerService.log(
-        "Permission '${navItem.permissionCode}' for '${navItem.moduleName}': $hasPermission");
-    return hasPermission;
+  if (navItem.permissionCode == 'WT' && navItem.permissionAction != null) {
+    bool hasAction = hasPermissionAction(navItem.permissionCode!, navItem.permissionAction!);
+    LoggerService.log("Timetable action check: $hasAction");
+    return hasAction;
+  }
+  return _hasPermission(navItem.permissionCode!);
   }
 
   bool _moduleExists(String moduleName) {
@@ -982,11 +982,13 @@ class NavigationItem {
   final int iconIndex;
   final String route;
   final String? permissionCode;
+  final String? permissionAction;
 
   NavigationItem({
     required this.moduleName,
-    required this.iconIndex,
+    required this.iconIndex,  
     required this.route,
     this.permissionCode,
+    this.permissionAction,
   });
 }
