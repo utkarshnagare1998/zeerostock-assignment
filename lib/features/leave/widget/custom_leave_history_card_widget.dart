@@ -4,11 +4,14 @@ import 'package:get/get.dart';
 import '../../../utils/constants/app_colors.dart';
 import '../../../utils/themes/app_text_style.dart';
 import '../controller/leave_controller.dart';
+import '../model/leave_request_response_model.dart';
+import 'enhanced_cancel_reason_sheet.dart';
 
 class CustomLeaveHistoryCardWidget extends StatelessWidget {
   final String title, days, dateRange, status;
   final String reason;
   final int index; // Add index to identify which card this is
+  final LeaveRequest? leaveRequest; 
 
   const CustomLeaveHistoryCardWidget({
     super.key,
@@ -18,6 +21,7 @@ class CustomLeaveHistoryCardWidget extends StatelessWidget {
     required this.status,
     this.reason = '',
     required this.index,
+    this.leaveRequest,
   });
 
   @override
@@ -129,6 +133,69 @@ class CustomLeaveHistoryCardWidget extends StatelessWidget {
                                   fontSize: 14,
                                 ),
                               ),
+                              if (leaveRequest != null &&
+                                  leaveRequest!.cancelReason != null &&
+                                  leaveRequest!.cancelReason!.isNotEmpty &&
+                                  (leaveRequest!.status?.toLowerCase() == 'canceled' ||
+                                   leaveRequest!.status?.toLowerCase() == 'pending_for_cancel'))
+                                Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    const SizedBox(height: 12),
+                                    Text(
+                                      "Cancel Reason",
+                                      style: AppTextStyle.mediumNormalText.copyWith(
+                                        color: AppColors.textGreyColor,
+                                        fontSize: 12,
+                                        fontWeight: FontWeight.bold,
+                                      ),
+                                    ),
+                                    const SizedBox(height: 4),
+                                    Text(
+                                      leaveRequest!.cancelReason!,
+                                      style: AppTextStyle.mediumNormalText.copyWith(
+                                        color: AppColors.white,
+                                        fontSize: 14,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              if (leaveRequest != null && controller.shouldShowCancelButton(leaveRequest!))
+                                Column(
+                                  children: [
+                                    const SizedBox(height: 16),
+                                    SizedBox(
+                                      width: double.infinity,
+                                      child: ElevatedButton.icon(
+                                        onPressed: () {
+                                          if (controller.hasSelfLeaveApproverPermission) {
+                                            controller.cancelLeave(leaveRequest!.id!, "Self-cancelled");
+                                          } else {
+                                            EnhancedCancelReasonSheet.showCancelSheet(
+                                              leaveType: leaveRequest!.leaveType ?? "Leave",
+                                              leaveDate: leaveRequest!.dateFrom!,
+                                              addCallBack: (reason) async {
+                                                if (reason.isNotEmpty && leaveRequest?.id != null) {
+                                                  await controller.cancelLeave(leaveRequest!.id!, reason);
+                                                }
+                                              },
+                                            );
+                                          }
+                                        },
+                                        icon: const Icon(Icons.cancel, size: 18),
+                                        label: const Text('Cancel Leave'),
+                                        style: ElevatedButton.styleFrom(
+                                          backgroundColor: AppColors.redColorDark,
+                                          foregroundColor: AppColors.white,
+                                          padding: const EdgeInsets.symmetric(vertical: 12),
+                                          shape: RoundedRectangleBorder(
+                                            borderRadius: BorderRadius.circular(8),
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
                             ],
                           )
                         : const SizedBox.shrink(),

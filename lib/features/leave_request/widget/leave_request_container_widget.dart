@@ -3,6 +3,7 @@ import 'package:office_book_app/utils/extension/sized_box_extension.dart';
 
 import '../../../utils/constants/app_colors.dart';
 import '../../../utils/themes/app_text_style.dart';
+import '../model/leave_approve_reject_model.dart';
 
 class LeaveRequestContainerWidget extends StatelessWidget {
   final String firstname;
@@ -17,6 +18,11 @@ class LeaveRequestContainerWidget extends StatelessWidget {
   final VoidCallback? onReject;
   final String status;
   final String noOfDays;
+  final LeaveRequest? leaveRequest; 
+  final VoidCallback? onCancel; 
+  final bool showCancelButton; 
+  final bool showCancelIcon; 
+  final VoidCallback? onCancelIconPressed; 
 
   const LeaveRequestContainerWidget({
     super.key,
@@ -32,6 +38,11 @@ class LeaveRequestContainerWidget extends StatelessWidget {
     required this.lastname,
     required this.status,
     required this.noOfDays,
+    this.leaveRequest,
+    this.onCancel,
+    this.showCancelButton = false,
+    this.showCancelIcon = false,
+    this.onCancelIconPressed,
   });
 
   @override
@@ -101,42 +112,7 @@ class LeaveRequestContainerWidget extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        status.toLowerCase() == "approved"
-                            ? MaterialButton(
-                                color: AppColors.parentBgColor,
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(5),
-                                ),
-                                onPressed: () {},
-                                child: Padding(
-                                  padding: const EdgeInsets.symmetric(
-                                      vertical: 5, horizontal: 12),
-                                  child: Text(
-                                    "Approved",
-                                    style: AppTextStyle.largeHeader.copyWith(
-                                      color: Colors.white,
-                                      fontSize: 14,
-                                    ),
-                                  ),
-                                ),
-                              )
-                            : Container(
-                                padding: const EdgeInsets.symmetric(
-                                    horizontal: 10, vertical: 5),
-                                decoration: BoxDecoration(
-                                  color: AppColors.regularizationPendingColor,
-                                  borderRadius: BorderRadius.circular(5),
-                                ),
-                                child: Text(
-                                  status,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: AppTextStyle.largeHeader.copyWith(
-                                    color: AppColors.orangeColor,
-                                    fontSize: 14,
-                                  ),
-                                ),
-                              ),
+                        _buildStatusWidget(),
                         20.height,
                         Text(
                           "To Date",
@@ -159,25 +135,7 @@ class LeaveRequestContainerWidget extends StatelessWidget {
                   10.width,
                   SizedBox(
                     width: constraints.maxWidth * 0.3,
-                    child: showApprovalButtons
-                        ? Column(
-                            children: [
-                              _actionButton(
-                                  "Reject",
-                                  AppColors.buttonBackgroundColor,
-                                  AppColors.redColorDark,
-                                  onReject,
-                                  context),
-                              10.height,
-                              _actionButton(
-                                  "Approve",
-                                  AppColors.buttonBackgroundColor,
-                                  AppColors.parentBgColor,
-                                  onApprove,
-                                  context),
-                            ],
-                          )
-                        : const SizedBox.shrink(), // <-- Show nothing if not pending
+                    child: _buildActionButtons(context),
                   ),
                 ],
               ),
@@ -246,11 +204,129 @@ class LeaveRequestContainerWidget extends StatelessWidget {
                 style: AppTextStyle.largeHeader
                     .copyWith(color: Colors.white, fontSize: 16),
               ),
+              if (leaveRequest != null &&
+                  leaveRequest!.cancelReason != null &&
+                  leaveRequest!.cancelReason!.isNotEmpty &&
+                  (leaveRequest!.status?.toLowerCase() == 'canceled' ||
+                   leaveRequest!.status?.toLowerCase() == 'pending_for_cancel'))
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const SizedBox(height: 12),
+                    Text(
+                      "Cancel Reason",
+                      style: AppTextStyle.largeHeader
+                          .copyWith(color: AppColors.textGreyColor, fontSize: 13),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      leaveRequest!.cancelReason!,
+                      style: AppTextStyle.largeHeader
+                          .copyWith(color: Colors.white, fontSize: 16),
+                    ),
+                  ],
+                ),
             ],
           );
         },
       ),
     );
+  }
+
+  Widget _buildStatusWidget() {
+    Color statusColor;
+    String statusText = status;
+
+    switch (status.toLowerCase()) {
+      case 'approved':
+        statusColor = AppColors.parentBgColor;
+        statusText = "Approved";
+        break;
+      case 'pending':
+        statusColor = AppColors.regularizationPendingColor;
+        statusText = "Pending";
+        break;
+      case 'rejected':
+        statusColor = AppColors.redColorDark;
+        statusText = "Rejected";
+        break;
+      case 'pending_for_cancel':
+        statusColor = Colors.amber;
+        statusText = "Pending Cancel";
+        break;
+      case 'canceled':
+        statusColor = Colors.grey;
+        statusText = "Canceled";
+        break;
+      default:
+        statusColor = AppColors.regularizationPendingColor;
+        break;
+    }
+
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+      decoration: BoxDecoration(
+        color: statusColor,
+        borderRadius: BorderRadius.circular(5),
+      ),
+      child: Text(
+        statusText,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        style: AppTextStyle.largeHeader.copyWith(
+          color: Colors.white,
+          fontSize: 14,
+        ),
+      ),
+    );
+  }
+
+  Widget _buildActionButtons(BuildContext context) {
+    // Don't show any buttons for canceled status
+    if (status.toLowerCase() == 'canceled') {
+      return const SizedBox.shrink();
+    }
+
+    if (showCancelIcon) {
+      // Show cancel icon for pending_for_cancel status
+      return IconButton(
+        onPressed: onCancelIconPressed,
+        icon: const Icon(
+          Icons.cancel,
+          color: AppColors.redColorDark,
+          size: 28,
+        ),
+        tooltip: 'Cancel Leave Request',
+      );
+    } else if (showApprovalButtons) {
+      return Column(
+        children: [
+          _actionButton(
+              "Reject",
+              AppColors.buttonBackgroundColor,
+              AppColors.redColorDark,
+              onReject,
+              context),
+          10.height,
+          _actionButton(
+              "Approve",
+              AppColors.buttonBackgroundColor,
+              AppColors.parentBgColor,
+              onApprove,
+              context),
+        ],
+      );
+    } else if (showCancelButton) {
+      // Show cancel button for approved leaves
+      return _actionButton(
+          "Cancel",
+          AppColors.buttonBackgroundColor,
+          AppColors.redColorDark,
+          onCancel,
+          context);
+    }
+
+    return const SizedBox.shrink();
   }
 
   Widget _actionButton(String text, Color color, Color buttonTextColor,
@@ -260,12 +336,12 @@ class LeaveRequestContainerWidget extends StatelessWidget {
       child: ElevatedButton(
         onPressed: onPressed,
         style: ElevatedButton.styleFrom(
-          backgroundColor: color.withOpacity(0.9),
+          backgroundColor: color.withValues(alpha: 0.9),
           elevation: 3,
           padding: const EdgeInsets.symmetric(vertical: 10),
           shape:
               RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-          shadowColor: Colors.black.withOpacity(0.2),
+          shadowColor: Colors.black.withValues(alpha: 0.2),
         ),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,

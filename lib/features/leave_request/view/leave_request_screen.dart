@@ -16,6 +16,7 @@ import '../../leave_request/widget/leave_request_container_widget.dart';
 import '../../shimmer/leave_request_shimmer_lodder.dart';
 import '../controller/leave_request_controller.dart';
 import '../widget/comment_bottom_sheet_widget.dart';
+import '../../leave/widget/enhanced_cancel_reason_sheet.dart';
  
 class LeaveRequest extends StatefulWidget {
   const LeaveRequest({super.key});
@@ -125,8 +126,10 @@ class _LeaveRequestState extends State<LeaveRequest> {
 
                                   final String statusName = request.status?.toLowerCase() ?? "";
                                   final bool isApproved = statusName == "approved";
-                                  final bool showApprovalButtons = statusName == "pending";
-                                  
+                                  final bool showApprovalButtons = statusName == "pending" && controller.shouldShowAnyActionButtons(request);
+                                  final bool showCancelButton = controller.shouldShowManagerCancelButton(request);
+                                  final bool showCancelIcon = controller.shouldShowCancelIcon(request);
+
                                   final bool canApprove = bottomNavController
                                           .hasPermissionAction(
                                               'LRT', 'read') ||
@@ -163,8 +166,7 @@ class _LeaveRequestState extends State<LeaveRequest> {
                                         ? () {
                                             AddReasonSheet.showCommentSheet(
                                               addCallBack: (value) async {
-                                                if (value != null &&
-                                                    value.isNotEmpty) {
+                                                if (value.isNotEmpty) {
                                                   LoggerService.log(
                                                       "📝 Reject reason provided: $value");
                                                   controller.approveLeave(
@@ -175,7 +177,30 @@ class _LeaveRequestState extends State<LeaveRequest> {
                                             );
                                           }
                                         : () {},
-                                        noOfDays: request.noOfDays.toString(),
+                                    noOfDays: request.noOfDays.toString(),
+                                    leaveRequest: request,
+                                    showCancelButton: showCancelButton,
+                                    showCancelIcon: showCancelIcon,
+                                    onCancel: showCancelButton
+                                        ? () {
+                                            EnhancedCancelReasonSheet.showCancelSheet(
+                                              leaveType: request.leaveType ?? "Leave",
+                                              leaveDate: request.dateFrom!,
+                                              addCallBack: (reason) async {
+                                                if (reason.isNotEmpty && request.id != null) {
+                                                  // Manager cancellation - directly set status to canceled
+                                                  controller.approveLeave(request.id, "canceled", reason: reason);
+                                                }
+                                              },
+                                            );
+                                          }
+                                        : null,
+                                    onCancelIconPressed: showCancelIcon
+                                        ? () {
+                                            // Direct cancel for pending_for_cancel status
+                                            controller.approveLeave(request.id, "canceled");
+                                          }
+                                        : null,
                                   );
                                 },
                                 separatorBuilder: (context, index) => 10.height,

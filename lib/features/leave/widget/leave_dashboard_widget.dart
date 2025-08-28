@@ -223,6 +223,7 @@ class LeaveDashboardWidget extends StatelessWidget {
                     status: leave.status ?? '',
                     reason: leave.leaveReason ?? '',
                     index: index,
+                    leaveRequest: leave, 
                   );
                 },
                 shimmer: const Padding(
