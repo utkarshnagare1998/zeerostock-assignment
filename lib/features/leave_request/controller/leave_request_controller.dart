@@ -216,7 +216,11 @@ class LeaveRequestController extends GetxController {
 
   bool shouldShowCancelIcon(LeaveRequest leave) {
     if (leave.status == null) return false;
-    return leave.status!.toLowerCase() == 'pending_for_cancel';
+    // Show cancel icon for pending_for_cancel OR pending with cancelReason
+    return leave.status!.toLowerCase() == 'pending_for_cancel' ||
+           (leave.status!.toLowerCase() == 'pending' &&
+            leave.cancelReason != null &&
+            leave.cancelReason!.isNotEmpty);
   }
 
   bool shouldShowAnyActionButtons(LeaveRequest leave) {

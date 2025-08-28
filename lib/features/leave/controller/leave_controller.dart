@@ -598,11 +598,15 @@ class LeaveController extends GetxController {
     }
   }
 
-  Color getStatusColor(String status) {
+  Color getStatusColor(String status, {String? cancelReason}) {
     switch (status.toLowerCase()) {
       case 'approved':
         return Colors.green;
       case 'pending':
+        // If cancelReason exists, it's a cancellation request (amber color)
+        if (cancelReason != null && cancelReason.isNotEmpty) {
+          return Colors.amber;
+        }
         return Colors.orange;
       case 'rejected':
         return Colors.red;
@@ -615,11 +619,15 @@ class LeaveController extends GetxController {
     }
   }
 
-  String getStatusLable(String status) {
+  String getStatusLable(String status, {String? cancelReason}) {
     switch (status.toLowerCase()) {
       case 'approved':
         return "Approved";
       case 'pending':
+        // If cancelReason exists, it's a cancellation request
+        if (cancelReason != null && cancelReason.isNotEmpty) {
+          return "Pending Cancel";
+        }
         return "Pending";
       case 'rejected':
         return "Rejected";
@@ -643,7 +651,7 @@ class LeaveController extends GetxController {
         status = "canceled";
         successMessage = "Leave cancelled successfully";
       } else {
-        status = "pending_for_cancel";
+        status = "pending";
         successMessage = "Leave cancellation request submitted successfully";
       }
 
