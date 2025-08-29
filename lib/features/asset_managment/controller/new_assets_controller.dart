@@ -1,0 +1,299 @@
+import 'package:flutter/material.dart';
+import 'package:get/get.dart';
+import 'package:get_storage/get_storage.dart';
+import 'package:office_book_app/utils/logger_service.dart';
+import 'package:office_book_app/utils/networks/toast_services/toast_services.dart';
+import '../../../../utils/constants/local_storage_key_strings.dart';
+import '../../../utils/constants/app_colors.dart';
+import '../../../utils/widgets/loader/show_loading_dialog.dart';
+import 'package:go_router/go_router.dart';
+
+import '../model/asset_list_response.dart';
+import '../model/asset_request_response.dart';
+import '../repo/new_asset_management_repo.dart';
+
+class NewAssetsController extends GetxController {
+//keys
+  final String assetRequestKey = 'assetRequestKey';
+  final String createButtonKey = 'createButtonKey';
+  final String applyButtonKey = 'applyButtonKey';
+  final String listKey = 'listKey';
+
+// Loading states
+  bool isLoading = false;
+  bool isPaginating = false;
+  bool initialLoaded = false;
+
+  // Pagination properties
+  int currentPage = 1;
+  int pageSize = 10;
+  int totalRecords = 0;
+  bool hasMoreData = true;
+
+  bool formSubmitted = false;
+  String? selectedAssetId;
+  String? selectedAssetName;
+  bool isCreating = false;
+  String? resolutionNotes;
+  String? selectedPriority;
+
+  final TextEditingController descriptionController = TextEditingController();
+  final TextEditingController resolutionNotesController =
+      TextEditingController();
+
+  // Lists
+  List<Request> assetRequestList = [];
+  List<AssetCategory> assetCategoryList = [];
+  Map<String, String> assetsIdByName = {};
+  List<String> priorityList = ['Low', 'Medium', 'High', 'Urgent'];
+
+  @override
+  void onInit() {
+    getAllAssetCategories();
+    getAssetsNames();
+    super.onInit();
+  }
+
+  @override
+  void dispose() {
+    descriptionController.clear();
+    update([assetRequestKey]);
+    super.dispose();
+  }
+
+  AssetRequestResponse? assetRequestResponse;
+  AssetListResponse? assetListResponse;
+
+  final INewAssetManagementRepo _assetRepo = NewAssetManagementRepo();
+
+  List<Map<String, String>> get getAssetList => assetsIdByName.entries
+      .map((e) => {'id': e.key, 'name': e.value})
+      .toList();
+
+  // Select asset
+  void selectAsset(String? assetId) {
+    selectedAssetId = assetId;
+    selectedAssetName = assetId != null ? assetsIdByName[assetId] : null;
+    update([listKey]);
+  }
+
+  List<Map<String, String>> get priorityDropdownItems =>
+      priorityList.map((p) => {"id": p, "name": p}).toList();
+
+  Future<void> getAllAssetCategories() async {
+    try {
+      isLoading = true;
+      currentPage = 1;
+      assetRequestList.clear();
+      hasMoreData = true;
+      update([assetRequestKey]);
+
+      String clientId = GetStorage().read(LocalStorageKeyStrings.clientId);
+
+      final response = await _assetRepo.assetRequests(
+          clientId: clientId, page: currentPage, limit: pageSize);
+
+      if (response != null) {
+        assetRequestResponse = response;
+        assetRequestList = response.requests ?? [];
+        totalRecords = response.totalCount ?? 0;
+        hasMoreData = assetRequestList.length < totalRecords;
+      }
+
+      isLoading = false;
+      initialLoaded = true;
+
+      update([assetRequestKey]);
+    } catch (e) {
+      isLoading = false;
+      update([assetRequestKey]);
+      ToastServices.error("error", "error to fetching asset requests");
+    }
+  }
+
+  // fetching requests for pagination
+  Future<void> fetchAssetRequests(int page, int pageSize) async {
+    if (isPaginating || !hasMoreData) return;
+    try {
+      isPaginating = true;
+      final clientId = GetStorage().read(LocalStorageKeyStrings.clientId);
+      final nextPage = currentPage + 1;
+
+      final response = await _assetRepo.assetRequests(
+          clientId: clientId, page: nextPage, limit: pageSize);
+      if (response != null &&
+          response.requests != null &&
+          response.requests!.isNotEmpty) {
+        final newItems = response.requests!
+            .where(
+              (newItem) => !assetRequestList
+                  .any((req) => req.assetRequestId == newItem.assetRequestId),
+            )
+            .toList();
+
+        if (newItems.isNotEmpty) {
+          assetRequestList.addAll(newItems);
+          currentPage = nextPage;
+          totalRecords = response.totalCount ?? totalRecords;
+          hasMoreData = assetRequestList.length < totalRecords;
+        } else {
+          hasMoreData = false;
+        }
+      } else {
+        hasMoreData = false;
+      }
+      isPaginating = false;
+      update([assetRequestKey]);
+    } catch (e) {
+      isPaginating = false;
+      update([assetRequestKey]);
+      ToastServices.error("error", "Error to Fetch more asset Requests");
+    }
+  }
+
+  Future<void> refreshData() async {
+    await getAllAssetCategories();
+  }
+
+  Future<void> getAssetsNames() async {
+    try {
+      isLoading = true;
+      update([listKey]);
+      String clientId = GetStorage().read(LocalStorageKeyStrings.clientId);
+      final response = await _assetRepo.getAssetNames(clientId: clientId);
+
+      if (response != null && response.data != null) {
+        assetsIdByName.clear();
+
+        for (var asset in response.data!) {
+          assetsIdByName[asset.assetCategoryId ?? ""] = asset.name ?? '';
+        }
+      }
+
+      isLoading = false;
+      update([listKey]);
+    } catch (e) {
+      isLoading = false;
+      update([listKey]);
+      ToastServices.error("Error", "Failed to load asset names");
+    }
+  }
+
+  Future<void> createAssetRequest() async {
+    try {
+      String clientId = GetStorage().read(LocalStorageKeyStrings.clientId);
+      if (selectedAssetId == null) {
+        ToastServices.error('Error', 'Please Select a asset name');
+        return;
+      }
+
+      showLoadingDialog();
+      isCreating = true;
+      update([applyButtonKey]);
+
+      final Map<String, dynamic> assetRequest = {
+        'asset_category_id': selectedAssetId,
+        'client_id': clientId,
+        'description': descriptionController.text.trim(),
+        'priority': selectedPriority,
+        'resolution_notes': resolutionNotesController.text.trim().isEmpty
+            ? "N/A"
+            : resolutionNotesController.text.trim(),
+      };
+      LoggerService.log("Payload Data :$assetRequest");
+
+      final response = await _assetRepo.createRequest(
+          clientId: clientId, data: assetRequest);
+      if (response) {
+        ToastServices.success('Success', 'Asset request created successfully');
+        await getAllAssetCategories();
+        LocalStorageKeyStrings.appNavKey.currentContext?.pop();
+        clearData();
+      } else {
+        ToastServices.error(
+            'Error', 'The request for this asset is already in progress');
+      }
+    } catch (e) {
+      isCreating = false;
+      update([applyButtonKey]);
+      ToastServices.error("error", "Failed to create asset request");
+    } finally {
+      hideLoadingDialog();
+      isCreating = false;
+      update([applyButtonKey]);
+    }
+  }
+
+  void clearData() {
+    selectedAssetId = null;
+    selectedAssetName = null;
+
+    descriptionController.clear();
+    resolutionNotesController.clear();
+    formSubmitted = false;
+  }
+
+  Color getAssetStatusColor(String? status) {
+    if (status == null) return Colors.grey;
+
+    switch (status.toLowerCase()) {
+      case 'pending':
+        return AppColors.yellowColor;
+      case 'allocated':
+        return AppColors.greyTextColor;
+      case 'approved':
+        return AppColors.greenColor;
+      default:
+        return AppColors.lightGrey;
+    }
+  }
+
+  String getFormattedAssetStatus(String? status) {
+    if (status == null) return 'Unknown';
+
+    switch (status.toLowerCase()) {
+      case 'pending':
+        return 'Pending';
+      case 'allocated':
+        return 'Allocated';
+      case 'approved':
+        return 'Approved';
+      default:
+        return status.toUpperCase();
+    }
+  }
+
+  Color getCheckPriority(String? priority) {
+    if (priority == null) return Colors.grey;
+
+    switch (priority.toLowerCase()) {
+      case 'medium':
+        return AppColors.blueColor;
+      case 'high':
+        return AppColors.redColor;
+      case 'low':
+        return AppColors.yellowColor;
+      case 'urgent':
+        return AppColors.orangeColor;
+      default:
+        return AppColors.greyTextColor;
+    }
+  }
+
+  String getPriorityText(String? priority) {
+    if (priority == null) return 'Unknown';
+
+    switch (priority) {
+      case 'medium':
+        return 'MEDIUM';
+      case 'high':
+        return 'HIGH';
+      case 'low':
+        return 'LOW';
+      case 'urgent':
+        return 'URGENT';
+      default:
+        return priority.toUpperCase();
+    }
+  }
+}

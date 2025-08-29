@@ -16,7 +16,10 @@ class TimetableDateInfoWidget extends StatelessWidget {
   Widget build(BuildContext context) {
     final String formattedDate = controller.getFormattedSelectedDate();
     final int classCount = controller.getClassCountForSelectedDay();
-    
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      controller.hideCalendar();
+    });
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(16),
@@ -47,7 +50,7 @@ class TimetableDateInfoWidget extends StatelessWidget {
               Text(
                 formattedDate,
                 style: AppTextStyle.mediumNormalText.copyWith(
-                  fontSize: 20,
+                  fontSize: 16,
                   fontWeight: FontWeight.bold,
                   color: AppColors.white,
                 ),
@@ -62,23 +65,23 @@ class TimetableDateInfoWidget extends StatelessWidget {
               ),
             ],
           ),
-        GestureDetector(
-      onTap: () {
-        controller.toggleCalendar();
-        },
-     child: Container(
-     padding: const EdgeInsets.all(12),
-     decoration: BoxDecoration(
-      color: AppColors.white.withOpacity(0.2),
-      borderRadius: BorderRadius.circular(12),
-    ),
-    child: const Icon(
-      Icons.calendar_month,
-      color: AppColors.white,
-      size: 28,
-       ),
-  ),
-),
+          GestureDetector(
+            onTap: () {
+              controller.toggleCalendar();
+            },
+            child: Container(
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                color: AppColors.white.withOpacity(0.2),
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: const Icon(
+                Icons.calendar_month,
+                color: AppColors.white,
+                size: 28,
+              ),
+            ),
+          ),
         ],
       ),
     );
