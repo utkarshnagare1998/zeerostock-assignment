@@ -42,8 +42,8 @@ class TimetableCalendarWidget extends StatelessWidget {
         },
         calendarStyle: CalendarStyle(
           outsideDaysVisible: false,
-          weekendTextStyle: TextStyle(color: Colors.red[400]),
-          holidayTextStyle: TextStyle(color: Colors.red[400]),
+          weekendTextStyle:  AppTextStyle.hintStyle.copyWith(color: AppColors.white),
+          holidayTextStyle:  AppTextStyle.hintStyle.copyWith(color: AppColors.white),
           selectedDecoration: const BoxDecoration(
             color: AppColors.parentBgColor,
             shape: BoxShape.circle,
