@@ -121,6 +121,20 @@ class _CustomDateRangeCalenderState extends State<CustomDateRangeCalender> {
             daysOfWeekVisible: false,
             rangeStartDay: _startDate,
             rangeEndDay: _endDate,
+            enabledDayPredicate: (day) {
+              final now = DateTime.now();
+              final today = DateTime(now.year, now.month, now.day);
+
+              if (!day.isBefore(today)) {
+                return true;
+              }
+
+              if (day.year == now.year && day.month == now.month) {
+                return false;
+              }
+
+              return false;
+            },
             // onDaySelected: (selectedDay, focusedDay) {
             //   setState(() {
             //     _startDate = selectedDay;
