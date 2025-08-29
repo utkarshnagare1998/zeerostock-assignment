@@ -8,6 +8,7 @@ import 'package:office_book_app/features/asset_managment/widget/add_new_asset_ca
 import 'package:office_book_app/utils/constants/local_storage_key_strings.dart';
 import 'package:office_book_app/utils/extension/sized_box_extension.dart';
 import 'package:office_book_app/utils/navigation/app_routes.dart';
+import 'package:office_book_app/utils/themes/app_text_style.dart';
 import '../../../../utils/constants/app_colors.dart';
 import '../../../../utils/constants/app_images.dart';
 import '../../../../utils/logger_service.dart';
@@ -66,13 +67,13 @@ class NewAssetsScreen extends StatelessWidget with BackNavigationHandler {
                   webHeight: 0.2,
                   imagePath: AppImages.dashboardScreenBgImage,
                 ),
-                const Padding(
+                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 20),
                   child: Row(
                     children: [
                       Text(
                         'Assets',
-                        style: TextStyle(
+                        style: AppTextStyle.largeNormalText.copyWith(
                           fontSize: 24,
                           fontWeight: FontWeight.w600,
                           color: AppColors.white,

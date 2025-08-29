@@ -185,8 +185,8 @@ class TitleDropdown extends StatelessWidget {
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(8),
                   color: AppColors.bottomBarBackColor,
-                boxShadow: [
-                    BoxShadow(
+                boxShadow:const [
+                     BoxShadow(
                       color: Colors.black26,
                       blurRadius: 8,
                       offset: Offset(0, 2),
@@ -216,14 +216,14 @@ class TitleDropdown extends StatelessWidget {
                           maxLines: null,
                           controller: _searchController,
                           style: const TextStyle(color: Colors.white),
-                          decoration: const InputDecoration(
+                          decoration:  InputDecoration(
                             isDense: true,
                             contentPadding: EdgeInsets.symmetric(
                               horizontal: 8,
                               vertical: 18,
                             ),
                             hintText: 'Search',
-                            hintStyle: TextStyle(
+                            hintStyle: AppTextStyle.hintStyle.copyWith(
                               fontSize: 12,
                               color: AppColors.greyTextColor,
                             ),
