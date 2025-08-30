@@ -26,9 +26,9 @@ class TimetableController extends GetxController {
     update();
   }
 
-  void hideCalendar() {
-    showCalendar = false;
-  }
+  // void hideCalendar() {
+  //   showCalendar = false;
+  // }
 
   bool _isTeacher = false;
   bool get isTeacher => _isTeacher;
@@ -45,7 +45,7 @@ class TimetableController extends GetxController {
   void onInit() {
     super.onInit();
     initializeTimetable();
-    hideCalendar();
+    // hideCalendar();
   }
 
   void initializeTimetable() {

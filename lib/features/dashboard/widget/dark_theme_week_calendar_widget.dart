@@ -45,7 +45,7 @@ class DarkThemeWeekCalendarWidget extends StatelessWidget {
                     children: [
                       Flexible(
                         child: Text(
-                          DateTimeConversion.formatDateDynamic(controller.focusedDate.toString()),
+                          DateTimeConversion.formatCalendarHeader(controller.focusedDate),
                           style: AppTextStyle.mediumNormalText.copyWith(
                             color: Colors.white,
                             fontSize: 20,
