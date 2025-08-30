@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:get/get.dart';
+import 'package:office_book_app/features/profile/controller/profile_controller.dart';
 import 'package:office_book_app/utils/date_conversion.dart';
 import 'package:office_book_app/utils/extension/sized_box_extension.dart';
 
@@ -39,6 +40,7 @@ class CustomAttendanceLogWidget extends StatelessWidget {
         Get.find<DashboardController>();
     final CalendarController calendarController =
         Get.find<CalendarController>();
+        final ProfileController profileController= Get.put(ProfileController());
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -84,7 +86,7 @@ class CustomAttendanceLogWidget extends StatelessWidget {
 
                 return showRegularize
                     ? InkWell(
-                        onTap: () {
+                        onTap: ()async {
                           CommonBottomSheet.show(
                             body: AttendanceRegularizationBottomSheet(),
                             constraints: BoxConstraints(
@@ -95,6 +97,7 @@ class CustomAttendanceLogWidget extends StatelessWidget {
                             Get.find<AttendanceRegularizationController>()
                                 .resetForm();
                           });
+                         await profileController.getAllProfileUserData();
                         },
                         child: Text(
                           AppStrings.regularizeText,

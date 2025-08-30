@@ -661,6 +661,7 @@ class LeaveController extends GetxController {
             status = "canceled";
             successMessage = "Leave cancelled successfully";
           } else {
+            // For current date and past dates: send pending status (becomes pending_for_cancel)
             status = "pending";
             successMessage = "Leave cancellation request submitted successfully";
           }
@@ -702,22 +703,19 @@ class LeaveController extends GetxController {
 
     if (status == 'canceled') return false;
 
-    final isCurrentMonth = leaveDate.year == currentDate.year &&
-                          leaveDate.month == currentDate.month;
-    final isPastDateInCurrentMonth = isCurrentMonth &&
-                                    leaveDate.isBefore(DateTime(currentDate.year, currentDate.month, currentDate.day));
     final isCurrentDate = leaveDate.year == currentDate.year &&
                          leaveDate.month == currentDate.month &&
                          leaveDate.day == currentDate.day;
     final isFutureDate = leaveDate.isAfter(DateTime(currentDate.year, currentDate.month, currentDate.day));
 
     if (status == 'pending') {
-      if (isPastDateInCurrentMonth || isFutureDate) {
-        return false;
-      }
-      return isCurrentDate;
+      // For pending status: Only show cancel for future dates
+      // Current date and past dates: NO cancel button (wait for approval first)
+      return isFutureDate;
     } else if (status == 'approved') {
-      return isPastDateInCurrentMonth || isCurrentDate || isFutureDate;
+      // For approved status: Show cancel button for current date and future dates
+      // Past dates in current month require manager approval first
+      return isCurrentDate || isFutureDate;
     }
 
     return false;
