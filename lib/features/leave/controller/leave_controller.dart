@@ -598,11 +598,15 @@ class LeaveController extends GetxController {
     }
   }
 
-  Color getStatusColor(String status) {
+  Color getStatusColor(String status, {String? cancelReason}) {
     switch (status.toLowerCase()) {
       case 'approved':
         return Colors.green;
       case 'pending':
+        // If cancelReason exists, it's a cancellation request (amber color)
+        if (cancelReason != null && cancelReason.isNotEmpty) {
+          return Colors.amber;
+        }
         return Colors.orange;
       case 'rejected':
         return Colors.red;
@@ -615,11 +619,15 @@ class LeaveController extends GetxController {
     }
   }
 
-  String getStatusLable(String status) {
+  String getStatusLable(String status, {String? cancelReason}) {
     switch (status.toLowerCase()) {
       case 'approved':
         return "Approved";
       case 'pending':
+        // If cancelReason exists, it's a cancellation request
+        if (cancelReason != null && cancelReason.isNotEmpty) {
+          return "Pending Cancel";
+        }
         return "Pending";
       case 'rejected':
         return "Rejected";
@@ -632,7 +640,7 @@ class LeaveController extends GetxController {
     }
   }
 
-  Future<void> cancelLeave(String leaveId, String reason) async {
+  Future<void> cancelLeave(String leaveId, String reason, {LeaveRequest? leaveRequest}) async {
     try {
       showLoadingDialog();
 
@@ -643,8 +651,23 @@ class LeaveController extends GetxController {
         status = "canceled";
         successMessage = "Leave cancelled successfully";
       } else {
-        status = "pending_for_cancel";
-        successMessage = "Leave cancellation request submitted successfully";
+        if (leaveRequest != null && leaveRequest.dateFrom != null) {
+          final leaveDate = leaveRequest.dateFrom!;
+          final currentDate = DateTime.now();
+
+          final isFutureDate = leaveDate.isAfter(DateTime(currentDate.year, currentDate.month, currentDate.day));
+
+          if (isFutureDate) {
+            status = "canceled";
+            successMessage = "Leave cancelled successfully";
+          } else {
+            status = "pending";
+            successMessage = "Leave cancellation request submitted successfully";
+          }
+        } else {
+          status = "pending";
+          successMessage = "Leave cancellation request submitted successfully";
+        }
       }
 
       Map<String, dynamic> data = {
@@ -679,15 +702,24 @@ class LeaveController extends GetxController {
 
     if (status == 'canceled') return false;
 
-    final isCurrentOrFutureDate = leaveDate.isAfter(currentDate.subtract(const Duration(days: 1)));
+    final isCurrentMonth = leaveDate.year == currentDate.year &&
+                          leaveDate.month == currentDate.month;
+    final isPastDateInCurrentMonth = isCurrentMonth &&
+                                    leaveDate.isBefore(DateTime(currentDate.year, currentDate.month, currentDate.day));
+    final isCurrentDate = leaveDate.year == currentDate.year &&
+                         leaveDate.month == currentDate.month &&
+                         leaveDate.day == currentDate.day;
+    final isFutureDate = leaveDate.isAfter(DateTime(currentDate.year, currentDate.month, currentDate.day));
 
     if (status == 'pending') {
-      final isCurrentDate = leaveDate.year == currentDate.year &&
-                           leaveDate.month == currentDate.month &&
-                           leaveDate.day == currentDate.day;
-      return isCurrentDate;
+
+      if (isPastDateInCurrentMonth) {
+        return false; 
+      }
+      return isCurrentDate || isFutureDate;
     } else if (status == 'approved') {
-      return isCurrentOrFutureDate;
+
+      return isPastDateInCurrentMonth || isCurrentDate || isFutureDate;
     }
 
     return false;

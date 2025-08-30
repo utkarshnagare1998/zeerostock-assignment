@@ -60,8 +60,18 @@ class DatePickerField extends StatelessWidget {
                         firstDate: DateTime(2020),
                         lastDate: DateTime(2030),
                         selectableDayPredicate: (day) {
-                          return !day.isBefore(
-                              DateTime.now().subtract(const Duration(days: 1)));
+                          final now = DateTime.now();
+
+                          if (day.year == now.year && day.month == now.month) {
+                            return true;
+                          }
+
+                          if (day.year > now.year ||
+                              (day.year == now.year && day.month > now.month)) {
+                            return true;
+                          }
+
+                          return false;
                         },
                         builder: (BuildContext context, Widget? child) {
                           return Theme(
@@ -71,7 +81,9 @@ class DatePickerField extends StatelessWidget {
                                 surface: AppColors.bottomBarBackColor,
                                 onSurface: Colors.white,
                               ),
-                              dialogBackgroundColor: AppColors.backgroundColor,
+                              dialogTheme: const DialogThemeData(
+                                backgroundColor: AppColors.backgroundColor,
+                              ),
                             ),
                             child: child!,
                           );

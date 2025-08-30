@@ -4,6 +4,7 @@ import 'package:office_book_app/utils/extension/sized_box_extension.dart';
 import '../../../utils/constants/app_colors.dart';
 import '../../../utils/themes/app_text_style.dart';
 import '../model/leave_approve_reject_model.dart';
+import '../../leave/widget/reason_popup_dialog.dart';
 
 class LeaveRequestContainerWidget extends StatelessWidget {
   final String firstname;
@@ -199,16 +200,31 @@ class LeaveRequestContainerWidget extends StatelessWidget {
                 style: AppTextStyle.largeHeader
                     .copyWith(color: AppColors.textGreyColor, fontSize: 13),
               ),
-              Text(
-                reason,
-                style: AppTextStyle.largeHeader
-                    .copyWith(color: Colors.white, fontSize: 16),
+              GestureDetector(
+                onTap: () {
+                  ReasonPopupDialog.show(
+                    context: context,
+                    title: 'Leave Reason',
+                    reason: reason,
+                  );
+                },
+                child: Text(
+                  reason,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppTextStyle.largeHeader.copyWith(
+                    color: Colors.white,
+                    fontSize: 16,
+                    decorationColor: AppColors.white,
+                  ),
+                ),
               ),
               if (leaveRequest != null &&
                   leaveRequest!.cancelReason != null &&
                   leaveRequest!.cancelReason!.isNotEmpty &&
                   (leaveRequest!.status?.toLowerCase() == 'canceled' ||
-                   leaveRequest!.status?.toLowerCase() == 'pending_for_cancel'))
+                   leaveRequest!.status?.toLowerCase() == 'pending_for_cancel' ||
+                   leaveRequest!.status?.toLowerCase() == 'pending'))
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -219,10 +235,24 @@ class LeaveRequestContainerWidget extends StatelessWidget {
                           .copyWith(color: AppColors.textGreyColor, fontSize: 13),
                     ),
                     const SizedBox(height: 4),
-                    Text(
-                      leaveRequest!.cancelReason!,
-                      style: AppTextStyle.largeHeader
-                          .copyWith(color: Colors.white, fontSize: 16),
+                    GestureDetector(
+                      onTap: () {
+                        ReasonPopupDialog.show(
+                          context: context,
+                          title: 'Cancel Reason',
+                          reason: leaveRequest!.cancelReason!,
+                        );
+                      },
+                      child: Text(
+                        leaveRequest!.cancelReason!,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: AppTextStyle.largeHeader.copyWith(
+                          color: Colors.white,
+                          fontSize: 16,
+                          decorationColor: AppColors.white,
+                        ),
+                      ),
                     ),
                   ],
                 ),
@@ -243,8 +273,14 @@ class LeaveRequestContainerWidget extends StatelessWidget {
         statusText = "Approved";
         break;
       case 'pending':
-        statusColor = AppColors.regularizationPendingColor;
-        statusText = "Pending";
+        // Check if it's a cancellation request
+        if (leaveRequest?.cancelReason != null && leaveRequest!.cancelReason!.isNotEmpty) {
+          statusColor = Colors.amber;
+          statusText = "Pending Cancel";
+        } else {
+          statusColor = AppColors.regularizationPendingColor;
+          statusText = "Pending";
+        }
         break;
       case 'rejected':
         statusColor = AppColors.redColorDark;
@@ -336,12 +372,12 @@ class LeaveRequestContainerWidget extends StatelessWidget {
       child: ElevatedButton(
         onPressed: onPressed,
         style: ElevatedButton.styleFrom(
-          backgroundColor: color.withValues(alpha: 0.9),
+          backgroundColor: AppColors.backgroundColor,
           elevation: 3,
           padding: const EdgeInsets.symmetric(vertical: 10),
           shape:
               RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-          shadowColor: Colors.black.withValues(alpha: 0.2),
+          shadowColor: AppColors.backgroundColor,
         ),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,

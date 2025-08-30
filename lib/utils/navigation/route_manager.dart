@@ -19,6 +19,10 @@ import 'package:office_book_app/features/syllabus/view/syllabus_screen.dart';
 import 'package:office_book_app/features/timetable/controller/time_table_calendar_controller.dart';
 import 'package:office_book_app/features/timetable/view/time_table_screen.dart';
 
+import '../../features/asset_managment/controller/new_assets_controller.dart';
+import '../../features/asset_managment/view/new_assets_screen.dart';
+import '../../features/asset_managment/widget/add_new_asset_card.dart';
+import '../../features/asset_managment/widget/add_new_asset_widget.dart';
 import '../../features/bottom_nav_bar/bottom_nav_bar.dart';
 import '../../features/bottom_nav_bar/bottom_nav_bar_controller.dart';
 import '../../features/bottom_nav_bar/permission_denied_screen.dart';
@@ -488,14 +492,14 @@ class AppRouter {
           GoRoute(
           path: AppRoutes.assetManagmentScreen,
           pageBuilder: (context, state) {
-            Get.lazyPut<AssetController>(() => AssetController());
-            return hcCustomTransitionPage(const AssetManagementScreen());
+            Get.lazyPut<NewAssetsController>(() => NewAssetsController());
+            return hcCustomTransitionPage(const NewAssetsScreen());
           }),
           GoRoute(
         path: AppRoutes.assignAssetScreen,
         pageBuilder: (context, state) {
-          Get.lazyPut<AssetController>(() => AssetController());
-          return hcCustomTransitionPage(const AssignAssetWidget());
+          Get.lazyPut<NewAssetsController>(() => NewAssetsController());
+          return hcCustomTransitionPage(const AddNewAssetWidget());
         },
       ),
     ],

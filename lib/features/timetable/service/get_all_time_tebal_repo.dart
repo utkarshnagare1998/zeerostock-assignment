@@ -36,17 +36,25 @@ class TimeTableRepo implements ITimeTableRepo {
       return null;
     }
   }
-
+  
   @override
   Future<bool> timeTableStatusUpdate(
       {String? clientId, String? lectureId,required Map<String, dynamic> data}) async {
     try {
       await _service.putRequest(
           "${EndPoint.timeTableUrl}$clientId/lectures/$lectureId/status",body: data);
-          
+         
       return true;
     } on DioException catch (e) {
-      final errorMessage = e.response?.data['error'] ?? 'Something went wrong';
+      String errorMessage = 'Something went wrong';
+ 
+      if (e.response?.data != null) {
+        final responseData = e.response!.data;
+        if (responseData is Map<String, dynamic>) {
+          errorMessage = responseData['message'] ?? responseData['error'] ?? 'Something went wrong';
+        }
+      }
+ 
       LoggerService.error("API Error: $errorMessage");
       throw errorMessage;
     } catch (e) {
