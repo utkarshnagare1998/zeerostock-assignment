@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:get_storage/get_storage.dart';
+import 'package:office_book_app/features/profile/controller/profile_controller.dart';
 import 'package:office_book_app/utils/constants/local_storage_key_strings.dart';
 import 'package:office_book_app/utils/extension/sized_box_extension.dart';
 import 'package:office_book_app/utils/navigation/app_routes.dart';
@@ -10,6 +12,7 @@ import '../../../utils/date_conversion.dart';
 import '../../../utils/themes/app_text_style.dart';
 import '../../../utils/widgets/buttons/primary_elevated_button.dart';
 import '../../../utils/widgets/text_form_fields/title_text_form_field.dart';
+import '../../profile/model/profile_user_model.dart';
 import '../controller/attendance_regularization_controller.dart';
 import '../controller/calendar_controller.dart';
 import 'package:go_router/go_router.dart';
@@ -76,7 +79,40 @@ class AttendanceRegularizationBottomSheet extends StatelessWidget {
                 ),
               ),
               10.height,
-
+ GetBuilder<ProfileController>(
+                id: ProfileController.profileUserDataWidgetKey,
+                builder: (controller) {
+                  UserMapping? getCurrentUserMapping(
+                      String clientId, List<UserMapping> userMappings) {
+                    if (userMappings.isEmpty) return null;
+ 
+                    try {
+                      return userMappings.firstWhere(
+                        (mapping) => mapping.clientId == clientId,
+                      );
+                    } catch (e) {
+                      return userMappings.first;
+                    }
+                  }
+ 
+                  String clientId =
+                      GetStorage().read(LocalStorageKeyStrings.clientId);
+                  final data = controller.profileUserDataResponse;
+                  final currentMapping = getCurrentUserMapping(
+                      clientId, data?.user?.userMappings ?? []);
+                  return TitleTextFormField(
+                    readOnly: true,
+                    title: 'Manager Name',
+                    hintText: currentMapping?.managers != null
+                        ? "${currentMapping!.managers!.firstName?.toString() ?? ''} ${currentMapping.managers!.lastName ?? ''}"
+                            .trim()
+                        : 'Manager Not Assigned...',
+                    borderColor: AppColors.textGreyColor,
+                    hintTextColor: AppColors.white,
+                  );
+                },
+              ),
+ 
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
