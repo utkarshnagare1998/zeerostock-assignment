@@ -709,12 +709,10 @@ class LeaveController extends GetxController {
     final isFutureDate = leaveDate.isAfter(DateTime(currentDate.year, currentDate.month, currentDate.day));
 
     if (status == 'pending') {
-      // For pending status: Only show cancel for future dates
-      // Current date and past dates: NO cancel button (wait for approval first)
-      return isFutureDate;
+      // For pending status: NO cancel button for any date (wait for approval first)
+      return false;
     } else if (status == 'approved') {
       // For approved status: Show cancel button for current date and future dates
-      // Past dates in current month require manager approval first
       return isCurrentDate || isFutureDate;
     }
 
