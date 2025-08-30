@@ -129,6 +129,9 @@ class EndPoint {
 
   // TimeTable
   static const String timeTableUrl = '/auth/api/timetable/client/';
+  // Asset Management
+  static const String assetRequestUrl = '/auth/api/asset-request/client/';
+  static const String assetApprovedUrl = '/auth/api/asset-request-approver/client/';
 
   // Asset Management
   static const String assetCategories = '/auth/api/asset-categories/client/';
