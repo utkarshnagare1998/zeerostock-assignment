@@ -698,22 +698,15 @@ class LeaveController extends GetxController {
     if (leave.status == null || leave.dateFrom == null) return false;
 
     final status = leave.status!.toLowerCase();
-    final leaveDate = leave.dateFrom!;
-    final currentDate = DateTime.now();
 
     if (status == 'canceled') return false;
-
-    final isCurrentDate = leaveDate.year == currentDate.year &&
-                         leaveDate.month == currentDate.month &&
-                         leaveDate.day == currentDate.day;
-    final isFutureDate = leaveDate.isAfter(DateTime(currentDate.year, currentDate.month, currentDate.day));
 
     if (status == 'pending') {
       // For pending status: NO cancel button for any date (wait for approval first)
       return false;
     } else if (status == 'approved') {
-      // For approved status: Show cancel button for current date and future dates
-      return isCurrentDate || isFutureDate;
+      // For approved status: Show cancel button for all dates (past, current, future)
+      return true;
     }
 
     return false;
