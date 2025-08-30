@@ -712,13 +712,11 @@ class LeaveController extends GetxController {
     final isFutureDate = leaveDate.isAfter(DateTime(currentDate.year, currentDate.month, currentDate.day));
 
     if (status == 'pending') {
-
-      if (isPastDateInCurrentMonth) {
-        return false; 
+      if (isPastDateInCurrentMonth || isFutureDate) {
+        return false;
       }
-      return isCurrentDate || isFutureDate;
+      return isCurrentDate;
     } else if (status == 'approved') {
-
       return isPastDateInCurrentMonth || isCurrentDate || isFutureDate;
     }
 

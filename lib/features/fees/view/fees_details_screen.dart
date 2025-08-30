@@ -300,6 +300,7 @@ class _FeesDetailsScreenState extends State<FeesDetailsScreen>
                                   color: AppColors.white,
                                 ),
                                 borderRadius: BorderRadius.circular(12),
+                                menuMaxHeight: 200, 
                                 onChanged: (SessionData? newValue) {
                                   controller.changeAcademicSession(newValue);
                                 },
