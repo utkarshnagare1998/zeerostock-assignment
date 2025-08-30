@@ -206,6 +206,9 @@ class AppRouter {
           Get.lazyPut<CalendarController>(
             () => CalendarController(),
           );
+          Get.lazyPut<ProfileController>(
+            () => ProfileController(),
+          );
           Get.lazyPut<ImageUploadController>(() => ImageUploadController());
           return hcCustomTransitionPage(const DashboardScreen());
         },

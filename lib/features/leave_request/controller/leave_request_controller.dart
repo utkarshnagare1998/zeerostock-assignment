@@ -204,14 +204,11 @@ class LeaveRequestController extends GetxController {
     if (leave.status == null || leave.dateFrom == null) return false;
 
     final status = leave.status!.toLowerCase();
-    final leaveDate = leave.dateFrom!;
-    final currentDate = DateTime.now();
 
     if (status == 'canceled') return false;
 
-    final isCurrentOrFutureDate = leaveDate.isAfter(currentDate.subtract(const Duration(days: 1)));
-
-    return status == 'approved' && isCurrentOrFutureDate;
+    // Managers can cancel approved leaves regardless of date (past, current, or future)
+    return status == 'approved';
   }
 
   bool shouldShowCancelIcon(LeaveRequest leave) {

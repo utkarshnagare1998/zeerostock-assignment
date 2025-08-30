@@ -369,7 +369,7 @@ Future<void> sendOtp() async {
     Map<String, dynamic> data = {
       "phone": phoneNumberEditingController.text,
       "otp": passwordTextEditingController.text,
-      "device_id": deviceId ?? ""
+       "device_id": deviceId ?? ""
     };
     
     final resp = await _service.postRequest(
@@ -561,8 +561,8 @@ void verifyEmailPassword() async {
 
       ToastServices.success("Success", "Login successful.");
 
-      LocalStorageKeyStrings.appNavKey.currentContext?.go(AppRoutes.group);
-      
+      await _handleGroupSelectionFlow();
+
       resetEmailPassword();
     } else {
       ToastServices.error("Error", "Invalid email or password. Please try again.");

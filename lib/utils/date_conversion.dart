@@ -401,9 +401,18 @@ static String formatDateDynamic(String? dateStr, {String? outputFormat}) {
   }
 
   if (date == null) return '--';
-  // Use the provided output format, or default to 'd MMM yyyy'
-  final formatString = outputFormat ?? 'd MMM yyyy';
+  final formatString = outputFormat ?? _dateFormat;
+  LoggerService.log('📅 formatDateDynamic using format: $formatString for date: $dateStr');
   return DateFormat(formatString).format(date);
+}
+
+static String formatCalendarHeader(DateTime date) {
+  try {
+    return DateFormat('d MMM yyyy').format(date);
+  } catch (e) {
+    LoggerService.log('Error formatting calendar header date: $e');
+    return '--';
+  }
 }
 
 }
