@@ -26,6 +26,10 @@ class TimetableController extends GetxController {
     update();
   }
 
+  void hideCalendar() {
+    showCalendar = false;
+  }
+
   bool _isTeacher = false;
   bool get isTeacher => _isTeacher;
 
@@ -41,6 +45,7 @@ class TimetableController extends GetxController {
   void onInit() {
     super.onInit();
     initializeTimetable();
+    hideCalendar();
   }
 
   void initializeTimetable() {
@@ -226,7 +231,10 @@ class TimetableController extends GetxController {
         ToastServices.error("Error", "Failed to update lecture status");
       }
     } catch (e) {
-      ToastServices.error("Error", "Error updating lecture status: $e");
+      String errorMessage = e.toString();
+      ToastServices.error("Error", errorMessage);
+                LocalStorageKeyStrings.appNavKey.currentContext?.pop();
+
     } finally {
       hideLoadingDialog();
     }

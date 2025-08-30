@@ -1,0 +1,71 @@
+class  AllocatedAsset {
+  final String memberName;
+  final String assetType;
+  final String status;
+  final String priority;
+
+  AllocatedAsset({
+    required this.memberName,
+    required this.assetType,
+    required this.status,
+    required this.priority,
+  });
+
+  factory AllocatedAsset.fromJson(Map<String, dynamic> json) {
+    return AllocatedAsset(
+      memberName: json['memberName'] ?? '',
+      assetType: json['assetType'] ?? '',
+      status: json['status'] ?? '',
+      priority: json['priority'] ?? '',
+    );
+  }
+} 
+
+class  GetAllocatedAsset {
+  final String memberName;
+  final String assetType;
+  final String status;
+  final String priority;
+
+  GetAllocatedAsset({
+    required this.memberName,
+    required this.assetType,
+    required this.status,
+    required this.priority,
+  });
+
+  factory GetAllocatedAsset.fromJson(Map<String, dynamic> json) {
+    return GetAllocatedAsset(
+      memberName: json['memberName'] ?? '',
+      assetType: json['assetType'] ?? '',
+      status: json['status'] ?? '',
+      priority: json['priority'] ?? '',
+    );
+  }
+
+  
+} 
+class  GetAllRequiest {
+  final String memberName;
+  final String assetType;
+  final String status;
+  final String priority;
+
+  GetAllRequiest({
+    required this.memberName,
+    required this.assetType,
+    required this.status,
+    required this.priority,
+  });
+
+  factory GetAllRequiest.fromJson(Map<String, dynamic> json) {
+    return GetAllRequiest(
+      memberName: json['memberName'] ?? '',
+      assetType: json['assetType'] ?? '',
+      status: json['status'] ?? '',
+      priority: json['priority'] ?? '',
+    );
+  }
+
+  
+} 
