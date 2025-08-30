@@ -68,7 +68,8 @@ class CustomAttendanceLogWidget extends StatelessWidget {
                   'half_day',
                   'absent',
                   'holiday',
-                  'working'
+                  'working',
+                  'leave'
                 ];
 
                 final now = DateTime.now();
