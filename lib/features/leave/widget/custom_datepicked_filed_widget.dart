@@ -39,7 +39,9 @@ class DatePickerField extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Text(
-                    date != null ? DateTimeConversion.formatDateTime(date) : hint,
+                    date != null
+                        ? DateTimeConversion.formatDateTime(date)
+                        : hint,
                     style: date == null
                         ? AppTextStyle.hintStyle.copyWith(
                             color: AppColors.textGreyColor,
@@ -81,8 +83,7 @@ class DatePickerField extends StatelessWidget {
                                 surface: AppColors.bottomBarBackColor,
                                 onSurface: Colors.white,
                               ),
-                               dialogTheme: DialogTheme
-                               (
+                              dialogTheme: const DialogThemeData(
                                 backgroundColor: AppColors.backgroundColor,
                               ),
                             ),

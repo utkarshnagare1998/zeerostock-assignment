@@ -249,7 +249,7 @@ class BottomNavBarController extends GetxController {
     return _navigationHistory.reversed.join(' → ');
   }
 
-  Future<void> fetchBottomNavData() async {
+  Future<void> fetchBottomNavData({bool navigateAfterFetch = false}) async {
     try {
       _setLoading(true);
       _hasApiError = false;
@@ -327,6 +327,12 @@ class BottomNavBarController extends GetxController {
       } else {
         LoggerService.log("Setting up navigation");
         _setupNavigation();
+
+          if (navigateAfterFetch && !_shouldNavigateToNoPermissionScreen()) {
+          LoggerService.log("🔄 Group switch successful - navigating to dashboard");
+          LocalStorageKeyStrings.appNavKey.currentContext
+              ?.go(AppRoutes.dashboardScreen);
+        }
       }
 
       _setLoading(false);
@@ -674,6 +680,15 @@ class BottomNavBarController extends GetxController {
     _bottomNavIconPaths = [];
     _navigationRoutes = [];
     _hasNoPermissions = false;
+  }
+
+  void clearPermissionsData() {
+    LoggerService.log("🔄 Clearing permissions data for group switch");
+    _userPermissionResponseModel = null;
+    _hasApiError = false;
+    _hasNoPermissions = false;
+    _clearNavigationData();
+    update([bottomBarWidgetKey]);
   }
 
   void _setEmergencyNavigation() {

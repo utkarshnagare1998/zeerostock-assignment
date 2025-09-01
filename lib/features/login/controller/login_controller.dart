@@ -369,7 +369,7 @@ Future<void> sendOtp() async {
     Map<String, dynamic> data = {
       "phone": phoneNumberEditingController.text,
       "otp": passwordTextEditingController.text,
-       "device_id": deviceId ?? ""
+      "device_id": deviceId ?? ""
     };
     
     final resp = await _service.postRequest(
@@ -460,15 +460,17 @@ Future<void> _autoSelectSingleGroup(dynamic group, dynamic orgnDetails) async {
     );
 
     if (response != null) {
-      await bottomNavBarController.fetchBottomNavData();
-      
+      bottomNavBarController.clearPermissionsData();
+
       GetStorage().write(LocalStorageKeyStrings.clientId, clientId);
       GetStorage().write(LocalStorageKeyStrings.clientName, orgnDetails.orgnName);
       GetStorage().write(LocalStorageKeyStrings.isLogin, true);
-      
+
+      await bottomNavBarController.fetchBottomNavData();
+
       // Save selected group for future reference
       GroupHelper.saveSelectedGroup(group);
-      
+
       hideLoadingDialog();
       LocalStorageKeyStrings.appNavKey.currentContext?.go(AppRoutes.dashboardScreen);
     } else {

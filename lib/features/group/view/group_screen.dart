@@ -228,16 +228,18 @@ class GroupScreen extends StatelessWidget {
                                       String? token = await notificationService.getDeviceToken();
 
                                       if (response != null) {
-                                        await bottomNavBarController.fetchBottomNavData();
+                                        bottomNavBarController.clearPermissionsData();
 
                                         GetStorage().write(LocalStorageKeyStrings.clientId, clientId);
                                         GetStorage().write(
                                             LocalStorageKeyStrings.clientName, orgnDetails.orgnName);
                                         GetStorage().write(LocalStorageKeyStrings.isLogin, true);
+
+                                        await bottomNavBarController.fetchBottomNavData(navigateAfterFetch: true);
+
                                         await controller.saveFirebaseToken(token ?? "");
                                        hideLoadingDialog();
-                                        LocalStorageKeyStrings.appNavKey.currentContext
-                                            ?.go(AppRoutes.dashboardScreen);
+
                                       } else {
                                        hideLoadingDialog();
                                         ToastServices.error("Error", "Something went wrong, please try again later!");
