@@ -117,7 +117,7 @@ class TimetableScheduleCard extends StatelessWidget {
       context: context,
       builder: (BuildContext context) {
         return AlertDialog(
-          actionsAlignment: MainAxisAlignment.start,
+          actionsAlignment: MainAxisAlignment.spaceBetween,
           backgroundColor: AppColors.cardBackgroundColor,
           title: Text(
             schedule['subject']?.toString() ?? 'Class Details',
@@ -154,113 +154,87 @@ class TimetableScheduleCard extends StatelessWidget {
             ),
           ),
           actions: [
-            // Status P - Show Start Lecture button
-            if (bottomController.hasPermissionAction('WT', 'start_lecture'))
-              if (status == 'P') ...[
-              
-                ElevatedButton(
-               onPressed: () async {
-                    await controller.updateLectureStatuss(
-                      lectureId: schedule['lectureId'],
-                      status: 'I',
-                    );
-                  },
-                child: Text('Start Lecture',
-                    style: AppTextStyle.hintStyle.copyWith(
-                        color: AppColors.white, fontWeight: FontWeight.bold)),
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.green,
-                  foregroundColor: Colors.white,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(6),
-                  ),
-                  elevation: 3,
-                ),
-              ),
-              ] else ...[
-                const SizedBox.shrink(),
-              ],
+            Row(
+              children: [
+                // Status P - Show Start Lecture button
+                if (bottomController.hasPermissionAction('WT', 'start_lecture'))
+                  if (status == 'P' && controller.isToday(schedule['date'] as String?))
 
-            // Status I - Show Complete button
-            if (bottomController.hasPermissionAction('WT', 'start_lecture'))
-              if (status == 'I') ...[
-               
-                ElevatedButton(
-                onPressed: () async {
-                    await controller.updateLectureStatuss(
-                      lectureId: schedule['lectureId'],
-                      status: 'C',
-                    );
-                  },
-                child: Text('End Lecture',
-                    style: AppTextStyle.hintStyle.copyWith(
-                        color: AppColors.white, fontWeight: FontWeight.bold)),
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.blue,
-                  foregroundColor: Colors.white,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(6),
-                  ),
-                  elevation: 3,
-                ),
-              ),
-              ] else ...[
-                const SizedBox.shrink(),
-              ],
+                      ElevatedButton(
+                        onPressed: () async {
+                          await controller.updateLectureStatuss(
+                            lectureId: schedule['lectureId'],
+                            status: 'I',
+                          );
+                        },
+                        child: Text('Start Lecture',
+                            style: AppTextStyle.hintStyle.copyWith(
+                                color: AppColors.white,
+                                fontWeight: FontWeight.bold)),
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: Colors.green,
+                          foregroundColor: Colors.white,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(6),
+                          ),
+                          elevation: 3,
+                        ),
+                      ),
 
-            // Status C - Show Completed indicator (no action button)
-            if (status == 'C') ...[
-             
+                
 
-              ElevatedButton(
-                onPressed: () {},
-                child: Text('Lecture Completed',
-                    style: AppTextStyle.hintStyle.copyWith(
-                        color: AppColors.white, fontWeight: FontWeight.bold)),
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.green,
-                  foregroundColor: Colors.white,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(6),
-                  ),
-                  elevation: 3,
-                ),
-              ),
-            ],
-
-            Expanded(
-              child: Container(
-                margin: const EdgeInsets.only(right: 8),
-                child: TextButton(
+                // Status I - Show Complete button
+                if (bottomController.hasPermissionAction('WT', 'start_lecture'))
+                  if (status == 'I')
+                    ElevatedButton(
+                      onPressed: () async {
+                        await controller.updateLectureStatuss(
+                          lectureId: schedule['lectureId'],
+                          status: 'C',
+                        );
+                      },
+                      child: Text('End Lecture',
+                          style: AppTextStyle.hintStyle.copyWith(
+                              color: AppColors.white,
+                              fontWeight: FontWeight.bold)),
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: Colors.blue,
+                        foregroundColor: Colors.white,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(6),
+                        ),
+                        elevation: 3,
+                      ),
+                    ),
+                const Spacer(),
+                TextButton(
                   style: TextButton.styleFrom(
                     backgroundColor: Colors.white.withOpacity(0.2),
                     padding: const EdgeInsets.symmetric(
-                        horizontal: 16, vertical: 12),
+                      horizontal: 27,
+                    ),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(6),
                       side: const BorderSide(
                         color: AppColors.white,
-                        width: 1.5,
+                        width: 1.0,
                       ),
                     ),
                   ),
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 10),
-                    child: Text(
-                      'Cancel',
-                      style: AppTextStyle.hintStyle.copyWith(
-                        color: AppColors.white,
-                        fontWeight: FontWeight.w600,
-                        fontSize: 14,
-                      ),
+                  child: Text(
+                    'Cancel',
+                    style: AppTextStyle.hintStyle.copyWith(
+                      color: AppColors.white,
+                      fontWeight: FontWeight.w600,
+                      fontSize: 14,
                     ),
                   ),
                   onPressed: () {
                     Navigator.of(context).pop(false);
                   },
                 ),
-              ),
-            ),
+              ],
+            )
           ],
         );
       },

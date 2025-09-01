@@ -112,7 +112,7 @@ class AttendanceRegularizationBottomSheet extends StatelessWidget {
                   );
                 },
               ),
- 
+              15.height,
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [

@@ -581,6 +581,10 @@ void checkEmailPass() {
   
   isEmailValid = isValidEmail(email);
   isPassValid = isValidPassword(pass);
+   if (email.isEmpty) {
+      passTextEditingController.clear();
+      isPassValid = false;
+    }
 
   // Only show login button if both email and password are valid
   if (isEmailValid && isPassValid) {
@@ -598,6 +602,10 @@ void checkEmailPass() {
   
   isEmailValid = isValidEmail(email);
   isPassValid = isValidPassword(pass);
+   if (!isEmailValid) {
+      passTextEditingController.clear();
+      isPassValid = false;
+    }
   showLoginButton = isEmailValid && isPassValid;
 
   update([emailPassVisibilityKey]);

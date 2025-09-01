@@ -67,12 +67,6 @@ class TimetableScreen extends StatelessWidget with BackNavigationHandler {
                   imagePath: AppImages.dashboardScreenBgImage,
                 ),
                 Expanded(
-                  child: RefreshIndicator.adaptive(
-                    color: AppColors.parentBgColor,
-                    backgroundColor: AppColors.cardBackgroundColor,
-                    onRefresh: () async {
-                      await controller.refreshTimetable();
-                    },
                     child: GetBuilder<TimetableController>(
                       builder: (_) {
                         if (controller.isLoading) {
@@ -100,7 +94,6 @@ class TimetableScreen extends StatelessWidget with BackNavigationHandler {
                       },
                     ),
                   ),
-                ),
                 const Padding(
                   padding: EdgeInsets.only(left: 20.0, bottom: 20),
                   child: FooterWidget(

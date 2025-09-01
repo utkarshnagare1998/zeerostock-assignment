@@ -211,6 +211,7 @@ class TitleDropdown extends StatelessWidget {
                         height: 60,
                         padding: const EdgeInsets.symmetric(horizontal: 8),
                         child: TextFormField(
+                          scrollPadding: EdgeInsets.zero,
                           focusNode: searchFocusNode,
                           expands: false,
                           maxLines: null,

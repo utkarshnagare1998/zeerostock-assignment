@@ -33,7 +33,23 @@ class TimetableScheduleWidget extends StatelessWidget {
           ),
         ),
         15.height,
-        ...scheduleData.map((schedule) => TimetableScheduleCard(schedule: schedule)).toList(),
+         SizedBox(
+          height: 350,
+           child: RefreshIndicator.adaptive(
+             color: AppColors.parentBgColor,
+             backgroundColor: AppColors.cardBackgroundColor,
+             onRefresh: () async {
+               await controller.refreshTimetable();
+             },
+             child: ListView.builder(
+               itemCount: scheduleData.length,
+               itemBuilder: (context, index) {
+                 final schedule = scheduleData[index];
+                 return TimetableScheduleCard(schedule: schedule);
+               },
+             ),
+           ),
+         ),
       ],
     );
   }
