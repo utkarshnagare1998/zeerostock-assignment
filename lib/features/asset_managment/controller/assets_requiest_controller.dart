@@ -41,9 +41,6 @@ class AssetsController extends GetxController {
   @override
   void onInit() {
     super.onInit();
-    getPendingAssets();
-    getApprovedRequiest();
-    getAllRequiest();
   }
 
   /// Fetch Pending Assets
@@ -188,33 +185,30 @@ Future<void> approvedRequiest({
     Map<String, dynamic> data = {
       "request_id": requiestId,
       "status": status,
-      "remarks": remarks
+      "remarks": remarks,
     };
 
-    _getAllRequiersResponseModel = await _assetsRepo.approverdrequest(
+    final response = await _assetsRepo.approverdrequest(
       data: data,
       approverId: approvedId,
     );
-
-    // ✅ Success check
-    if (_getAllRequiersResponseModel != null &&
-        _getAllRequiersResponseModel!.message == true) {
+    if (response != null && 
+        response['message'] != null && 
+        response['message'].toString().isNotEmpty) {
+      ToastServices.success("Success", response['message']);
       await getPendingAssets();
-      LocalStorageKeyStrings.appNavKey.currentState?.pop();
     } else {
       ToastServices.error("Error", "Approval request failed!");
     }
 
-    isLoaddingCount = false;
-    update([assetsKey]);
   } catch (e) {
-    isLoaddingCount = false;
-    update([assetsKey]);
     ToastServices.error(
       "Error",
       "Something went wrong. Please try again later!",
     );
   } finally {
+    isLoaddingCount = false;
+    update([assetsKey]);
     hideLoadingDialog();
   }
 }
