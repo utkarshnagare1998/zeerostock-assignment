@@ -143,17 +143,27 @@ class _AssetRequestScreenState extends State<AssetRequestScreen>
                                                 onApprove: () async {
                                                   await controller
                                                       .approvedRequiest(
-
                                                     requiestId: controller
                                                         .pendingRequests[index]
                                                         .id
                                                         .toString(),
                                                         approvedId:  controller.pendingRequests[index]
                                                         .approverId.toString(),
-                                                    status: "approved",
+                                                        status: "approved",                
+                                                  );
+                                                },  
+                                                onReject: (value) async{
+                                                 await controller.approvedRequiest(
+                                                    requiestId: controller
+                                                        .pendingRequests[index]
+                                                        .id
+                                                        .toString(),
+                                                        approvedId:  controller.pendingRequests[index]
+                                                        .approverId.toString(),
+                                                    status: "rejected",
+                                                    remarks: value,
                                                   );
                                                 },
-                                                onReject: () {},
                                                 request: controller
                                                     .pendingRequests[index],
                                               );

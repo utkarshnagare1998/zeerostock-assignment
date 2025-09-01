@@ -228,37 +228,35 @@ class TimetableScheduleCard extends StatelessWidget {
               ),
             ],
 
-            Expanded(
-              child: Container(
-                margin: const EdgeInsets.only(right: 8),
-                child: TextButton(
-                  style: TextButton.styleFrom(
-                    backgroundColor: Colors.white.withOpacity(0.2),
-                    padding: const EdgeInsets.symmetric(
-                        horizontal: 16, vertical: 12),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(6),
-                      side: const BorderSide(
-                        color: AppColors.white,
-                        width: 1.5,
-                      ),
+            Container(
+              margin: const EdgeInsets.only(right: 8),
+              child: TextButton(
+                style: TextButton.styleFrom(
+                  backgroundColor: Colors.white.withOpacity(0.2),
+                  padding: const EdgeInsets.symmetric(
+                      horizontal: 16, vertical: 12),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(6),
+                    side: const BorderSide(
+                      color: AppColors.white,
+                      width: 1.5,
                     ),
                   ),
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 10),
-                    child: Text(
-                      'Cancel',
-                      style: AppTextStyle.hintStyle.copyWith(
-                        color: AppColors.white,
-                        fontWeight: FontWeight.w600,
-                        fontSize: 14,
-                      ),
-                    ),
-                  ),
-                  onPressed: () {
-                    Navigator.of(context).pop(false);
-                  },
                 ),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 10),
+                  child: Text(
+                    'Cancel',
+                    style: AppTextStyle.hintStyle.copyWith(
+                      color: AppColors.white,
+                      fontWeight: FontWeight.w600,
+                      fontSize: 14,
+                    ),
+                  ),
+                ),
+                onPressed: () {
+                  Navigator.of(context).pop(false);
+                },
               ),
             ),
           ],
