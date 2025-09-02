@@ -44,6 +44,7 @@ class _CreateGatepassScreenState extends State<CreateGatepassScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      resizeToAvoidBottomInset: false,
       key: scaffoldKey,
       drawer: const CustomDrawer(),
       backgroundColor: AppColors.backgroundColor,

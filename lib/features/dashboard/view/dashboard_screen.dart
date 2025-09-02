@@ -3,6 +3,7 @@ import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:intl/intl.dart';
 import 'package:office_book_app/features/configuration/controller/configuration_controller.dart';
+import 'package:office_book_app/features/profile/controller/profile_controller.dart';
 import '../../../utils/constants/app_colors.dart';
 import '../../../utils/constants/app_images.dart';
 import '../../../utils/constants/local_storage_key_strings.dart';
@@ -36,6 +37,8 @@ class DashboardScreen extends StatelessWidget with BackNavigationHandler {
     final BottomNavBarController bottomNavBarController =
         Get.find<BottomNavBarController>();
 
+    final ProfileController profileController = Get.find<ProfileController>();
+
     WidgetsBinding.instance.addPostFrameCallback((_) {
       Future.delayed(const Duration(seconds: 1), () async {
         ConfigurationController().getAllConfigurations();
@@ -47,8 +50,8 @@ class DashboardScreen extends StatelessWidget with BackNavigationHandler {
         }
         calendarController.update([calendarController.calendarWidgetKey]);
         Get.find<DashboardController>()
-            .update([DashboardController.punchInKey]);  
-
+            .update([DashboardController.punchInKey]);
+        await profileController.getAllProfileUserData();
       });
     });
 
@@ -179,30 +182,30 @@ class DashboardScreen extends StatelessWidget with BackNavigationHandler {
     }
 
     // For absent/holiday status
-  if (attendance.status == "absent" ||
-    attendance.status == "holiday" ||
-    attendance.status == "present" ||
-    attendance.status == "leave" ||
-    attendance.status == "regularize") {
+    if (attendance.status == "absent" ||
+        attendance.status == "holiday" ||
+        attendance.status == "present" ||
+        attendance.status == "leave" ||
+        attendance.status == "regularize") {
   final displayStatus = attendance.status == "regularize" ? "present" : attendance.status;
 
-  return [
-    HistoryLogModel(
-      buttonText: displayStatus!.capitalizeFirst ?? displayStatus,
-      location: "School",
-      time: "All Day",
-      buttonColor: displayStatus == "present"
-          ? AppColors.parentBgColor
-          : displayStatus == "leave"
-              ? AppColors.yellowColor
-              : displayStatus == "holiday"
-                  ? Colors.purple
-                  : Colors.red.withOpacity(0.7),
-      onTap: () {},
-      status: attendance.status ?? "",
-    )
-  ];
-}
+      return [
+        HistoryLogModel(
+          buttonText: displayStatus!.capitalizeFirst ?? displayStatus,
+          location: "School",
+          time: "All Day",
+          buttonColor: displayStatus == "present"
+              ? AppColors.parentBgColor
+              : displayStatus == "leave"
+                  ? AppColors.yellowColor
+                  : displayStatus == "holiday"
+                      ? Colors.purple
+                      : Colors.red.withOpacity(0.7),
+          onTap: () {},
+          status: attendance.status ?? "",
+        )
+      ];
+    }
 
     // Create a list of all events in chronological order
     List<Map<String, dynamic>> allEvents = [];

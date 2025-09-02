@@ -2,8 +2,10 @@ import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
+import 'package:googleapis_auth/auth_io.dart';
 import 'package:intl/intl.dart';
 import 'package:go_router/go_router.dart';
+import 'package:office_book_app/features/profile/controller/profile_controller.dart';
 import '../../../utils/constants/app_colors.dart';
 import '../../../utils/constants/local_storage_key_strings.dart';
 import '../../../utils/constants/app_strings.dart';
@@ -17,9 +19,10 @@ class AttendanceRegularizationController extends GetxController {
   final String timePickerWidgetKey = "timePicker";
   final String errorWidgetkey = 'error';
 
-final IDashboardRepo dashboardRepo = DashboardRepo();
+  final IDashboardRepo dashboardRepo = DashboardRepo();
   final TextEditingController reasonControllerr = TextEditingController();
   final CalendarController calencontroller = Get.find<CalendarController>();
+  final ProfileController profileController = Get.find<ProfileController>();
 
   TimeOfDay? startTime;
   TimeOfDay? endTime;
@@ -36,9 +39,17 @@ final IDashboardRepo dashboardRepo = DashboardRepo();
   }
 
   void validateFields() {
-    bool isValid = startTime != null &&
+ 
+    final clientId = GetStorage().read(LocalStorageKeyStrings.clientId);
+    final managerData = profileController.profileUserDataResponse;
+    final currentMapping = managerData?.user?.userMappings
+      ?.firstWhereOrNull((manager) => manager.clientId == clientId);
+
+    final hasManager = currentMapping?.managers != null;
+
+   bool isValid = startTime != null &&
         endTime != null &&
-        reasonControllerr.text.isNotEmpty;
+        reasonControllerr.text.isNotEmpty && hasManager;
     isSaveButtonEnable = isValid;
     update([timePickerWidgetKey, errorWidgetkey]);
   }
@@ -144,6 +155,17 @@ final IDashboardRepo dashboardRepo = DashboardRepo();
       return false;
     }
 
+    final clientId = GetStorage().read(LocalStorageKeyStrings.clientId);
+
+    final managerData = profileController.profileUserDataResponse;
+    final currentMapping = managerData?.user?.userMappings
+        ?.firstWhereOrNull((manager) => manager.clientId == clientId);
+
+    if (currentMapping?.managers == null) {
+      errorMessage = 'Manager Not Assign';
+      return false;
+    }
+
     errorMessage = "";
     update([errorWidgetkey]);
     return true;
@@ -155,24 +177,24 @@ final IDashboardRepo dashboardRepo = DashboardRepo();
   }
 
   // Helper method to format TimeOfDay to string (HH:MM)
-String formatTimeOfDayToUTC(TimeOfDay? time) {
-  if (time == null) return '';
+  String formatTimeOfDayToUTC(TimeOfDay? time) {
+    if (time == null) return '';
 
-  final now = DateTime.now();
-  final localDateTime = DateTime(
-    now.year,
-    now.month,
-    now.day,
-    time.hour,
-    time.minute,
-  );
+    final now = DateTime.now();
+    final localDateTime = DateTime(
+      now.year,
+      now.month,
+      now.day,
+      time.hour,
+      time.minute,
+    );
 
-  final utcDateTime = localDateTime.toUtc();
+    final utcDateTime = localDateTime.toUtc();
 
-  String hour = utcDateTime.hour.toString().padLeft(2, '0');
-  String minute = utcDateTime.minute.toString().padLeft(2, '0');
-  return '$hour:$minute';
-}
+    String hour = utcDateTime.hour.toString().padLeft(2, '0');
+    String minute = utcDateTime.minute.toString().padLeft(2, '0');
+    return '$hour:$minute';
+  }
 
   // Reset all form values
   void resetForm() {

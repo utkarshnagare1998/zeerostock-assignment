@@ -201,6 +201,7 @@ class _LeaveRequestState extends State<LeaveRequest> {
                                             controller.approveLeave(request.id, "canceled");
                                           }
                                         : null,
+                                        approvedBy: '${request.approvedBy?.firstName} ${request.approvedBy?.lastName}',
                                   );
                                 },
                                 separatorBuilder: (context, index) => 10.height,
