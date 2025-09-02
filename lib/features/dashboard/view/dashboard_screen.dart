@@ -37,7 +37,7 @@ class DashboardScreen extends StatelessWidget with BackNavigationHandler {
     final BottomNavBarController bottomNavBarController =
         Get.find<BottomNavBarController>();
 
-    final ProfileController profileController = Get.find<ProfileController>();
+    final ProfileController profileController = Get.put(ProfileController());
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
       Future.delayed(const Duration(seconds: 1), () async {
