@@ -17,9 +17,9 @@ class TimetableDateInfoWidget extends StatelessWidget {
     final String formattedDate = controller.getFormattedSelectedDate();
     final int classCount = controller.getClassCountForSelectedDay();
 
-    // WidgetsBinding.instance.addPostFrameCallback((_) {
-    //   controller.hideCalendar();
-    // });
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      controller.hideCalendar();
+    });
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(16),

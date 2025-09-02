@@ -26,9 +26,9 @@ class TimetableController extends GetxController {
     update();
   }
 
-  // void hideCalendar() {
-  //   showCalendar = false;
-  // }
+  void hideCalendar() {
+    showCalendar = false;
+  }
 
   bool _isTeacher = false;
   bool get isTeacher => _isTeacher;
@@ -45,7 +45,6 @@ class TimetableController extends GetxController {
   void onInit() {
     super.onInit();
     initializeTimetable();
-    // hideCalendar();
   }
 
   void initializeTimetable() {
@@ -76,8 +75,22 @@ class TimetableController extends GetxController {
 
   void onPageChanged(DateTime focusedDay) {
     _focusedDay = focusedDay;
-    update();
   }
+
+bool isToday(String? dateString) {
+  if (dateString == null || dateString.isEmpty) return false;
+
+  try {
+    final scheduleDate = DateTime.parse(dateString).toLocal();
+    final now = DateTime.now();
+
+    return scheduleDate.year == now.year &&
+        scheduleDate.month == now.month &&
+        scheduleDate.day == now.day;
+  } catch (e) {
+    return false;
+  }
+}
 
   List<Map<String, dynamic>> getEventsForDay(DateTime day) {
     final normalizedDay = DateTime(day.year, day.month, day.day);
@@ -136,6 +149,7 @@ class TimetableController extends GetxController {
               'lectureId': lecture.id,
               'title': lecture.title,
               'status': lecture.status ?? timetable.status ?? 'P', // Direct string access
+              'date': timetable.date?.toIso8601String(),
             });
           }
 
