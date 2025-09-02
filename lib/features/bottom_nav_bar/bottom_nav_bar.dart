@@ -36,6 +36,10 @@ class BottomNavBar extends StatelessWidget {
           );
         }
 
+        if (!logic.shouldShowBottomNavigation) {
+          return const SizedBox();
+        }
+
         if (logic.getBottomNavIconPaths.isEmpty) {
           return const SizedBox();
         }

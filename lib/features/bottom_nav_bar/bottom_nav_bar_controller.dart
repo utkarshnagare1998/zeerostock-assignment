@@ -691,6 +691,28 @@ class BottomNavBarController extends GetxController {
     update([bottomBarWidgetKey]);
   }
 
+  void refreshPermissionsUI() {
+    LoggerService.log("🔄 Refreshing permissions UI");
+    
+    _clearNavigationData();
+    
+    update([bottomBarWidgetKey]);
+    
+    LoggerService.log("✅ Permissions UI refreshed");
+  }
+
+  void handleGroupSwitch() {
+    LoggerService.log("🔄 Handling group switch");
+    
+    _clearNavigationData();
+    
+    _setLoading(true);
+    
+    update([bottomBarWidgetKey]);
+    
+    LoggerService.log("✅ Group switch handled - bottom nav hidden");
+  }
+
   void _setEmergencyNavigation() {
     _clearNavigationData();
 
@@ -762,6 +784,51 @@ class BottomNavBarController extends GetxController {
 
     // User should have at least one meaningful permission beyond basic access
     return _userPermissionResponseModel!.permissions!.length > 1;
+  }
+
+  bool get isOnPermissionDeniedScreen {
+    try {
+      final context = LocalStorageKeyStrings.appNavKey.currentContext;
+      if (context == null) return false;
+      
+      final route = GoRouterState.of(context).uri.path;
+      return route == AppRoutes.permissioinDeniedScreen;
+    } catch (e) {
+      LoggerService.log("Error checking current route: $e");
+      return false;
+    }
+  }
+
+  bool get shouldShowBottomNavigation {
+    LoggerService.log("=== BOTTOM NAV VISIBILITY CHECK ===");
+    LoggerService.log("Is on permission denied screen: $isOnPermissionDeniedScreen");
+    LoggerService.log("Has no permissions: $hasNoPermissions");
+    LoggerService.log("Is loading: $isLoading");
+    LoggerService.log("Navigation routes count: ${_navigationRoutes.length}");
+    
+    if (isOnPermissionDeniedScreen) {
+      LoggerService.log("❌ Hiding bottom nav: On permission denied screen");
+      return false;
+    }
+    
+    if (hasNoPermissions) {
+      LoggerService.log("❌ Hiding bottom nav: User has no permissions");
+      return false;
+    }
+    
+    if (isLoading) {
+      LoggerService.log("❌ Hiding bottom nav: Currently loading");
+      return false;
+    }
+    
+    if (_navigationRoutes.isEmpty) {
+      LoggerService.log("❌ Hiding bottom nav: No navigation routes available");
+      return false;
+    }
+    
+    LoggerService.log("✅ Showing bottom nav: All conditions met");
+    LoggerService.log("================================");
+    return true;
   }
 
   /// Get permission status message for user

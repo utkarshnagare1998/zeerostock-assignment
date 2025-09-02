@@ -228,7 +228,8 @@ class GroupScreen extends StatelessWidget {
                                       String? token = await notificationService.getDeviceToken();
 
                                       if (response != null) {
-                                        bottomNavBarController.clearPermissionsData();
+                                        
+                                        bottomNavBarController.handleGroupSwitch();
 
                                         GetStorage().write(LocalStorageKeyStrings.clientId, clientId);
                                         GetStorage().write(

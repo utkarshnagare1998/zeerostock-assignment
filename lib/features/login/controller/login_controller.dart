@@ -369,7 +369,7 @@ Future<void> sendOtp() async {
     Map<String, dynamic> data = {
       "phone": phoneNumberEditingController.text,
       "otp": passwordTextEditingController.text,
-      "device_id": deviceId ?? ""
+       "device_id": deviceId ?? ""
     };
     
     final resp = await _service.postRequest(
@@ -460,7 +460,7 @@ Future<void> _autoSelectSingleGroup(dynamic group, dynamic orgnDetails) async {
     );
 
     if (response != null) {
-      bottomNavBarController.clearPermissionsData();
+      bottomNavBarController.handleGroupSwitch();
 
       GetStorage().write(LocalStorageKeyStrings.clientId, clientId);
       GetStorage().write(LocalStorageKeyStrings.clientName, orgnDetails.orgnName);

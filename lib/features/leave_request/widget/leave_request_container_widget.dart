@@ -357,6 +357,8 @@ class LeaveRequestContainerWidget extends StatelessWidget {
       );
     } else if (showApprovalButtons) {
       return Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           _actionButton(
               "Reject",
@@ -364,7 +366,7 @@ class LeaveRequestContainerWidget extends StatelessWidget {
               AppColors.redColorDark,
               onReject,
               context),
-          10.height,
+          8.height,
           _actionButton(
               "Approve",
               AppColors.buttonBackgroundColor,
