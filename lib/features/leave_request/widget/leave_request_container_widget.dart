@@ -19,11 +19,12 @@ class LeaveRequestContainerWidget extends StatelessWidget {
   final VoidCallback? onReject;
   final String status;
   final String noOfDays;
-  final LeaveRequest? leaveRequest; 
-  final VoidCallback? onCancel; 
-  final bool showCancelButton; 
-  final bool showCancelIcon; 
-  final VoidCallback? onCancelIconPressed; 
+  final LeaveRequest? leaveRequest;
+  final VoidCallback? onCancel;
+  final bool showCancelButton;
+  final bool showCancelIcon;
+  final VoidCallback? onCancelIconPressed;
+  final String approvedBy;
 
   const LeaveRequestContainerWidget({
     super.key,
@@ -44,6 +45,7 @@ class LeaveRequestContainerWidget extends StatelessWidget {
     this.showCancelButton = false,
     this.showCancelIcon = false,
     this.onCancelIconPressed,
+    required this.approvedBy,
   });
 
   @override
@@ -224,7 +226,7 @@ class LeaveRequestContainerWidget extends StatelessWidget {
                   leaveRequest!.cancelReason!.isNotEmpty &&
                   (leaveRequest!.status?.toLowerCase() == 'canceled' ||
                    leaveRequest!.status?.toLowerCase() == 'pending_for_cancel' ||
-                   leaveRequest!.status?.toLowerCase() == 'pending'))
+                      leaveRequest!.status?.toLowerCase() == 'pending'))
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -256,6 +258,25 @@ class LeaveRequestContainerWidget extends StatelessWidget {
                     ),
                   ],
                 ),
+              10.height,
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    "Approved By",
+                    style: AppTextStyle.largeHeader
+                        .copyWith(color: AppColors.textGreyColor, fontSize: 13),
+                  ),
+                  Text(
+                    approvedBy ?? '---',
+                    style: AppTextStyle.largeHeader.copyWith(
+                      color: AppColors.parentBgColor,
+                      fontSize: 14,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ],
+              ),
             ],
           );
         },

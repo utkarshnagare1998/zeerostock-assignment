@@ -134,55 +134,57 @@ final IDashboardRepo dashboardRepo = DashboardRepo();
   /// Punch In/Out API Call
   /// -------------------------------
   Future<bool> puntchInOut(String mode, String action) async {
-    try {
-      showLoadingDialog();
+  try {
+    showLoadingDialog();
 
-      // Get current location
-      LocationData? locationData = await _getCurrentLocation();
-      String? shiftId = GetStorage().read(LocalStorageKeyStrings.shiftId);
-      final now = DateTime.now();
+    String? shiftId = GetStorage().read(LocalStorageKeyStrings.shiftId);
+    final now = DateTime.now();
       final isoFormattedTime =
           now.toUtc().toIso8601String(); // <-- this gives the correct format
-      Map<String, dynamic> data = {
+    Map<String, dynamic> data = {
         // mode: isoFormattedTime,
-        "client_id": GetStorage().read(LocalStorageKeyStrings.clientId),
-        "action": action,
-      };
+      "client_id": GetStorage().read(LocalStorageKeyStrings.clientId),
+      "action": action,
+    };
 
       // Add shift_id only if it's not null or empty
-      if (shiftId != null && shiftId.isNotEmpty) {
-        data["shift_id"] = shiftId;
-      }
-      // Add location data if available
-      if (locationData != null &&
-          locationData.latitude != null &&
-          locationData.longitude != null) {
-        data["latitude"] = locationData.latitude.toString();
-        data["longitude"] = locationData.longitude.toString();
-      }
+    if (shiftId != null && shiftId.isNotEmpty) {
+      data["shift_id"] = shiftId;
+    }
 
-      if (mode == "in_time") {
-        data["location_type"] = "office";
-        data["in_time"] = isoFormattedTime;
+    final bool isRemote = GetStorage().read(LocalStorageKeyStrings.isRemoteLocation) == true;
+    LocationData? locationData;
+
+    if (!isRemote) {
+      locationData = await _getCurrentLocation();
+      if (locationData != null) {
+        data["latitude"] = locationData.latitude?.toString();
+        data["longitude"] = locationData.longitude?.toString();
       }
-      final response = await dashboardRepo.puntchInOut(data: data);
-      if (response['success'] == true) {
-        ToastServices.success("Success", response['message'].toString());
-        await calendarController.getAttendanceData();
-        return true;
-      } else {
-        ToastServices.error("Error", response['message'].toString());
-        return false;
-      }
-    } catch (e) {
+    }
+
+    if (mode == "in_time") {
+      data["location_type"] = isRemote ? "remote" : "office";
+      data["in_time"] = isoFormattedTime;
+    }
+    final response = await dashboardRepo.puntchInOut(data: data);
+    if (response['success'] == true) {
+      ToastServices.success("Success", response['message'].toString());
+      await calendarController.getAttendanceData();
+      return true;
+    } else {
+      ToastServices.error("Error", response['message'].toString());
+      return false;
+    }
+  } catch (e) {
       ToastServices.error(
           "Error", "Oops! Something went wrong. Please try again.");
-      return false;
-    } finally {
-      hideLoadingDialog();
-      update([punchInKey]);
-    }
+    return false;
+  } finally {
+    hideLoadingDialog();
+    update([punchInKey]);
   }
+}
 
   void setPunchInState(bool isPunchedIn) {
     isPunchIn = isPunchedIn;

@@ -225,7 +225,7 @@ static String formatDateStringS(String? dateString) {
     if (isoTime == null || isoTime.isEmpty) return "--";
     try {
       final dateTime = DateTime.parse(isoTime).toLocal();
-      return DateFormat('h:mm a').format(dateTime);
+      return DateFormat('h:mm:ss a').format(dateTime);
     } catch (e) {
       LoggerService.log('Error formatting ISO time: $e');
       return "--";

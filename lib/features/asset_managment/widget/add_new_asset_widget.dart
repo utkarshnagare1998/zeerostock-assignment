@@ -36,6 +36,7 @@ class _AssignAssetWidgetState extends State<AddNewAssetWidget> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      resizeToAvoidBottomInset: false,
       key: scaffoldKey,
       drawer: const CustomDrawer(),
       backgroundColor: AppColors.backgroundColor,
@@ -192,25 +193,31 @@ class _AssignAssetWidgetState extends State<AddNewAssetWidget> {
                                 ),
                               ),
                               15.height,
-
-                              // Action Buttons
-                              Container(
-                                padding:
-                                    const EdgeInsets.only(top: 20, bottom: 20),
-                                child: Column(
-                                  children: [
-                                    SizedBox(
-                                      width: double.infinity,
-                                      child: GetBuilder<NewAssetsController>(
-                                        id: controller.applyButtonKey,
+                            ],
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              // Action Buttons
+              Container(
+                padding: const EdgeInsets.all(20),
+                child: Column(
+                  children: [
+                    SizedBox(
+                      width: double.infinity,
+                      child: GetBuilder<NewAssetsController>(
+                        id: controller.applyButtonKey,
                                         builder: (controller) =>
                                             PrimaryElevatedButton(
                                           label: controller.isCreating
                                               ? 'Applying...'
                                               : 'Apply',
-                                          onPressed: controller.isCreating
-                                              ? null
-                                              : () {
+                          onPressed: controller.isCreating
+                              ? null
+                              : () {
                                                   controller.formSubmitted =
                                                       true;
                                                   controller.update([
@@ -218,53 +225,45 @@ class _AssignAssetWidgetState extends State<AddNewAssetWidget> {
                                                   ]);
                                                   if (formKey.currentState
                                                           ?.validate() ??
-                                                      false) {
+                                      false) {
                                                     if (controller
                                                             .selectedAssetName ==
                                                         null) {
-                                                      ToastServices.error(
+                                      ToastServices.error(
                                                           'Error',
                                                           'Please select an asset');
-                                                      return;
-                                                    }
-                                                   
+                                      return;
+                                    }
+
                                                     controller
                                                         .createAssetRequest();
-                                                  }
-                                                  FocusScope.of(context)
+                                  }
+                                  FocusScope.of(context)
                                                       .requestFocus(
                                                           FocusNode());
-                                                },
-                                          buttonColor: AppColors.parentBgColor,
-                                          borderRadius: 10,
-                                          height: 50,
-                                        ),
-                                      ),
-                                    ),
-                                    16.height,
-                                    SizedBox(
-                                      width: double.infinity,
-                                      child: PrimaryOutlinedButton(
-                                        onPressed: () {
-                                          LocalStorageKeyStrings
-                                              .appNavKey.currentContext
-                                              ?.pop();
-                                        },
-                                        borderColor: AppColors.parentBgColor,
-                                        textColor: AppColors.parentBgColor,
-                                        label: 'Cancel',
-                                      ),
-                                    ),
-                                    20.height
-                                  ],
-                                ),
-                              ),
-                            ],
-                          ),
+                                },
+                          buttonColor: AppColors.parentBgColor,
+                          borderRadius: 10,
+                          height: 50,
                         ),
                       ),
-                    ],
-                  ),
+                    ),
+                    16.height,
+                    SizedBox(
+                      width: double.infinity,
+                      child: PrimaryOutlinedButton(
+                        onPressed: () {
+                                          LocalStorageKeyStrings
+                                              .appNavKey.currentContext
+                              ?.pop();
+                        },
+                        borderColor: AppColors.parentBgColor,
+                        textColor: AppColors.parentBgColor,
+                        label: 'Cancel',
+                      ),
+                    ),
+                    20.height
+                  ],
                 ),
               ),
             ],
