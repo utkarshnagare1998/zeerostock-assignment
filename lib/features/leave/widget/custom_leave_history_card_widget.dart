@@ -188,6 +188,43 @@ class CustomLeaveHistoryCardWidget extends StatelessWidget {
                                       ),
                                     ],
                                   ),
+                                if (leaveRequest != null &&
+                                    (leaveRequest!.status?.toLowerCase() == 'rejected') &&
+                                    (leaveRequest!.cancelReason != null && leaveRequest!.cancelReason!.isNotEmpty))
+                                  Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      const SizedBox(height: 12),
+                                      Text(
+                                        'Rejection Reason',
+                                        style: AppTextStyle.mediumNormalText.copyWith(
+                                          color: AppColors.textGreyColor,
+                                          fontSize: 12,
+                                          fontWeight: FontWeight.bold,
+                                        ),
+                                      ),
+                                      const SizedBox(height: 4),
+                                      GestureDetector(
+                                        onTap: () {
+                                          ReasonPopupDialog.show(
+                                            context: context,
+                                            title: 'Rejection Reason',
+                                            reason: leaveRequest!.cancelReason!,
+                                          );
+                                        },
+                                        child: Text(
+                                          leaveRequest!.cancelReason!,
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: AppTextStyle.mediumNormalText.copyWith(
+                                            color: AppColors.white,
+                                            fontSize: 14,
+                                            decorationColor: AppColors.white,
+                                          ),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
                                 if (leaveRequest != null && controller.shouldShowCancelButton(leaveRequest!))
                                   Column(
                                     children: [
