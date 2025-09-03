@@ -109,7 +109,7 @@ class _BottomSheetContentState extends State<BottomSheetContent> {
                   children: [
                     PrimaryOutlinedButton(
                       borderColor: AppColors.parentBgColor,
-                      label: 'Skip',
+                      label: 'Close',
                       textColor: AppColors.parentBgColor,
                       padding: const EdgeInsets.symmetric(
                           horizontal: 30, vertical: 5),
