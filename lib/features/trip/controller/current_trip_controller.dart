@@ -1,6 +1,7 @@
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:office_book_app/utils/widgets/loader/show_loading_dialog.dart';
+import 'package:location/location.dart';
 
 import '../../../utils/constants/local_storage_key_strings.dart';
 import '../../../utils/logger_service.dart';
@@ -12,7 +13,7 @@ import '../model/trip_participent_response_model.dart';
 import '../repo/trip_repo.dart';
 
 class CurrentTripController extends GetxController {
-    final ITripRepo tripRepo = TripRepo();
+  final ITripRepo tripRepo = TripRepo();
 
   // Widget keys for specific updates
   static const String getCurrentTripWidgetKey = 'getCurrentTripWidgetKey';
@@ -100,10 +101,12 @@ class CurrentTripController extends GetxController {
 
   void _loadCurrentStopIndexFromStorage() {
     try {
-      final savedIndex = GetStorage().read('${LocalStorageKeyStrings.currentRouteStopIndex}_${currentRouteId}');
+      final savedIndex = GetStorage().read(
+          '${LocalStorageKeyStrings.currentRouteStopIndex}_${currentRouteId}');
       if (savedIndex != null && savedIndex is int) {
         _currentStopIndex = savedIndex;
-        LoggerService.log("Loaded current stop index from storage: $_currentStopIndex");
+        LoggerService.log(
+            "Loaded current stop index from storage: $_currentStopIndex");
       } else {
         _currentStopIndex = 0;
         _saveCurrentStopIndexToStorage();
@@ -118,8 +121,11 @@ class CurrentTripController extends GetxController {
   void _saveCurrentStopIndexToStorage() {
     try {
       if (currentRouteId != null) {
-        GetStorage().write('${LocalStorageKeyStrings.currentRouteStopIndex}_${currentRouteId}', _currentStopIndex);
-        LoggerService.log("Saved current stop index to storage: $_currentStopIndex");
+        GetStorage().write(
+            '${LocalStorageKeyStrings.currentRouteStopIndex}_${currentRouteId}',
+            _currentStopIndex);
+        LoggerService.log(
+            "Saved current stop index to storage: $_currentStopIndex");
       }
     } catch (e) {
       LoggerService.log("Error saving stop index to storage: $e");
@@ -129,11 +135,14 @@ class CurrentTripController extends GetxController {
   void _clearStopIndexFromStorage() {
     try {
       if (currentRouteId != null) {
-        GetStorage().remove('${LocalStorageKeyStrings.currentRouteStopIndex}_${currentRouteId}');
-        LoggerService.log("Cleared stop index from storage for route: $currentRouteId");
+        GetStorage().remove(
+            '${LocalStorageKeyStrings.currentRouteStopIndex}_${currentRouteId}');
+        LoggerService.log(
+            "Cleared stop index from storage for route: $currentRouteId");
       }
     } catch (e) {
-      GetStorage().remove('${LocalStorageKeyStrings.currentRouteStopIndex}_${currentRouteId}');
+      GetStorage().remove(
+          '${LocalStorageKeyStrings.currentRouteStopIndex}_${currentRouteId}');
       LoggerService.log("Error clearing stop index from storage: $e");
     }
   }
@@ -174,7 +183,7 @@ class CurrentTripController extends GetxController {
         _fetchStatistics(clientId, routeId),
         _fetchParticipants(clientId, routeId),
       ]);
-          update([getCurrentTripWidgetKey]);
+      update([getCurrentTripWidgetKey]);
 
       _updateAllWidgets();
     } catch (e) {
@@ -205,8 +214,13 @@ class CurrentTripController extends GetxController {
 
   Future<void> _fetchNextStop(String clientId, String routeId) async {
     try {
-      _getNextStopModel =
-          await tripRepo.getNextStop(clientId: clientId, routeId: routeId, type: GetStorage().read(LocalStorageKeyStrings.tripType).toString().toLowerCase());
+      _getNextStopModel = await tripRepo.getNextStop(
+          clientId: clientId,
+          routeId: routeId,
+          type: GetStorage()
+              .read(LocalStorageKeyStrings.tripType)
+              .toString()
+              .toLowerCase());
     } catch (e) {
       LoggerService.log("Error fetching next stop: $e");
       rethrow;
@@ -282,26 +296,68 @@ class CurrentTripController extends GetxController {
   }
 
   Future<void> onbaardParticipents(
-      String boardingPointId, String routeParticipantId, String status) async {
+      String boardingPointId, String routeParticipantId, String status,
+      {String? droppingPointId}) async {
     showLoadingDialog();
     update([getCurrentTripWidgetKey]);
 
     try {
       String clientId = GetStorage().read(LocalStorageKeyStrings.clientId);
+
+      final participant = _tripParticipantsResponseModel?.data?.firstWhere(
+        (p) => p.id.toString() == routeParticipantId,
+        orElse: () => throw Exception("Participant not found"),
+      );
+
+      if (participant == null) {
+        throw Exception("Participant data not found");
+      }
+
+      final Location location = Location();
+      try {
+        bool serviceEnabled = await location.serviceEnabled();
+        if (!serviceEnabled) {
+          serviceEnabled = await location.requestService();
+        }
+        PermissionStatus permissionGranted = await location.hasPermission();
+        if (permissionGranted == PermissionStatus.denied) {
+          permissionGranted = await location.requestPermission();
+        }
+      } catch (_) {}
+      final currentLoc = await location.getLocation();
+      final double currentLat = (currentLoc.latitude ?? 0).toDouble();
+      final double currentLng = (currentLoc.longitude ?? 0).toDouble();
+
       Map<String, dynamic> data = {
-        "trips_id": GetStorage().read(LocalStorageKeyStrings.tripsId),
+        "trips_id":
+            GetStorage().read(LocalStorageKeyStrings.tripsId).toString(),
         "boarding_point_id": boardingPointId,
+        "dropping_point_id":
+            droppingPointId ?? participant.droppingPoint?.id ?? '',
         "route_participant_id": routeParticipantId,
-        "status": 'IN'
+        "boarding_coordinates": {
+          "latitude": currentLat,
+          "longitude": currentLng,
+        },
+        "dropping_coordinates": {
+          "latitude": currentLat,
+          "longitude": currentLng,
+        },
+        "status": "IN"
       };
-      LoggerService.log('onboard');
+
+      LoggerService.log('Onboard payload: $data');
+
       bool response = await tripRepo.onboard(data: data, clientId: clientId);
       if (response) {
         ToastServices.success("Success", "Participants onboarded!");
         // Refresh participants data for current stop
         await _fetchParticipants(clientId, currentRouteId.toString());
+      } else {
+        ToastServices.error("Error", "Failed to onboard participant!");
       }
     } catch (e) {
+      LoggerService.log("Error in onbaardParticipents: $e");
       ToastServices.error("Error", "Failed to onboard participants!");
       _handleError("Failed to onboard participants", e);
     } finally {
@@ -318,19 +374,59 @@ class CurrentTripController extends GetxController {
 
     try {
       String clientId = GetStorage().read(LocalStorageKeyStrings.clientId);
+
+      final participant = _tripParticipantsResponseModel?.data?.firstWhere(
+        (p) => p.tripMemberId.toString() == routeParticipantId,
+        orElse: () => throw Exception("Participant not found"),
+      );
+
+      if (participant == null) {
+        throw Exception("Participant data not found");
+      }
+
+      final Location location = Location();
+      try {
+        bool serviceEnabled = await location.serviceEnabled();
+        if (!serviceEnabled) {
+          serviceEnabled = await location.requestService();
+        }
+        PermissionStatus permissionGranted = await location.hasPermission();
+        if (permissionGranted == PermissionStatus.denied) {
+          permissionGranted = await location.requestPermission();
+        }
+      } catch (_) {}
+      final currentLoc = await location.getLocation();
+      final double currentLat = (currentLoc.latitude ?? 0).toDouble();
+      final double currentLng = (currentLoc.longitude ?? 0).toDouble();
+
       Map<String, dynamic> data = {
-        "dropping_point_id": droppingPointId,
-        "status": 'OUT'
+        "trips_id":
+            GetStorage().read(LocalStorageKeyStrings.tripsId).toString(),
+        "status": "OUT",
+        "boarding_coordinates": {
+          "latitude": currentLat,
+          "longitude": currentLng,
+        },
+        "dropping_coordinates": {
+          "latitude": currentLat,
+          "longitude": currentLng,
+        },
       };
-      LoggerService.log('offboarded');
+
+      LoggerService.log('Offboard payload: $data');
+
       bool response = await tripRepo.offBoardParticipents(
           data: data, clientId: clientId, participentId: routeParticipantId);
+
       if (response) {
         ToastServices.success("Success", "Participants offboarded!");
         // Refresh participants data for current stop
         await _fetchParticipants(clientId, currentRouteId.toString());
+      } else {
+        ToastServices.error("Error", "Failed to offboard participant!");
       }
     } catch (e) {
+      LoggerService.log("Error in offBaardParticipents: $e");
       ToastServices.error("Error", "Failed to offboard participants!");
       _handleError("Failed to offboard participants", e);
     } finally {
@@ -514,8 +610,7 @@ class CurrentTripController extends GetxController {
       ToastServices.success("Stop Updated",
           "Moved back to ${currentStop?.boardingPoint ?? 'previous stop'}");
     } else {
-      ToastServices.warning(
-          "First Stop", "You are already at the first stop!");
+      ToastServices.warning("First Stop", "You are already at the first stop!");
     }
   }
 
@@ -554,7 +649,8 @@ class CurrentTripController extends GetxController {
             await _fetchParticipants(clientId, currentRouteId!);
           }
         } catch (e) {
-          LoggerService.log("Error refreshing participants after jumping to last stop: $e");
+          LoggerService.log(
+              "Error refreshing participants after jumping to last stop: $e");
         }
       }
 
@@ -564,7 +660,9 @@ class CurrentTripController extends GetxController {
 
   // Method to jump to a specific stop
   void jumpToStop(int stopIndex) async {
-    if (stopIndex >= 0 && stopIndex < totalStops && stopIndex != _currentStopIndex) {
+    if (stopIndex >= 0 &&
+        stopIndex < totalStops &&
+        stopIndex != _currentStopIndex) {
       _currentStopIndex = stopIndex;
       _saveCurrentStopIndexToStorage(); // Save to localStorage
       update([getNextStopWidgetKey]);
@@ -615,7 +713,7 @@ class CurrentTripController extends GetxController {
     _isRefreshing = false;
     _isCardExpanded = false;
     _isTripsSectionExpanded = false;
-    
+
     _clearStopIndexFromStorage();
   }
 
@@ -631,56 +729,53 @@ class CurrentTripController extends GetxController {
     clearCurrentTripData();
   }
 
-void clearstoreRouteData() {
-  try {
-    LoggerService.log("Starting to clear all stored route data...");
-    
-    _clearStopIndexFromStorage();
-    
-    _clearAllRouteRelatedStorageData();
-    
-    // Reset all data models to null
-    _currentTripResponseModel = null;
-    _getTripStatisticsModel = null;
-    _getNextStopModel = null;
-    _tripParticipantsResponseModel = null;
-    
-    // Reset all state variables to initial values
-    _currentStopIndex = 0;
-    _isMainLoading = false;
-    _isRefreshing = false;
-    _isCardExpanded = false;
-    _isTripsSectionExpanded = false;
-    
-    _updateAllWidgets();
-    
-    LoggerService.log("Successfully cleared all stored route data and reset state");
-    
-  } catch (e) {
-    LoggerService.log("Error clearing stored route data: $e");
-  }
-}
-void _clearAllRouteRelatedStorageData() {
-  try {
-    final storage = GetStorage();
-    
-    if (currentRouteId != null) {
-      storage.remove('${LocalStorageKeyStrings.currentRouteStopIndex}_$currentRouteId');
-      LoggerService.log("Cleared stop index for route: $currentRouteId");
-    }
-    
-    final allKeys = storage.getKeys();
-    for (String key in allKeys) {
-      if (key.startsWith(LocalStorageKeyStrings.currentRouteStopIndex)) {
-        storage.remove(key);
-        LoggerService.log("Cleared stored key: $key");
-      }
-    }
-    
-    
-  } catch (e) {
-    LoggerService.log("Error clearing route-related storage data: $e");
-  }
-}
+  void clearstoreRouteData() {
+    try {
+      LoggerService.log("Starting to clear all stored route data...");
 
+      _clearStopIndexFromStorage();
+
+      _clearAllRouteRelatedStorageData();
+
+      _currentTripResponseModel = null;
+      _getTripStatisticsModel = null;
+      _getNextStopModel = null;
+      _tripParticipantsResponseModel = null;
+
+      _currentStopIndex = 0;
+      _isMainLoading = false;
+      _isRefreshing = false;
+      _isCardExpanded = false;
+      _isTripsSectionExpanded = false;
+
+      _updateAllWidgets();
+
+      LoggerService.log(
+          "Successfully cleared all stored route data and reset state");
+    } catch (e) {
+      LoggerService.log("Error clearing stored route data: $e");
+    }
+  }
+
+  void _clearAllRouteRelatedStorageData() {
+    try {
+      final storage = GetStorage();
+
+      if (currentRouteId != null) {
+        storage.remove(
+            '${LocalStorageKeyStrings.currentRouteStopIndex}_$currentRouteId');
+        LoggerService.log("Cleared stop index for route: $currentRouteId");
+      }
+
+      final allKeys = storage.getKeys();
+      for (String key in allKeys) {
+        if (key.startsWith(LocalStorageKeyStrings.currentRouteStopIndex)) {
+          storage.remove(key);
+          LoggerService.log("Cleared stored key: $key");
+        }
+      }
+    } catch (e) {
+      LoggerService.log("Error clearing route-related storage data: $e");
+    }
+  }
 }
