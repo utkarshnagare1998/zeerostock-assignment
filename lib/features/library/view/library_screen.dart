@@ -224,6 +224,7 @@ class _LibraryScreenState extends State<LibraryScreen>
             });
 
             return Scaffold(
+              resizeToAvoidBottomInset: false,
               key: scaffoldKey,
               backgroundColor: AppColors.backgroundColor,
               drawer: const CustomDrawer(),

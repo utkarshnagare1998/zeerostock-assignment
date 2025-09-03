@@ -429,9 +429,7 @@ class FeesDetailsController extends GetxController {
             LoggerService.log("Selected session: ${selectedAcademicSession?.session} (ID: ${selectedAcademicSession?.id})");
           }
         }
-      } else {
-        ToastServices.error("Error", "Failed to load academic sessions");
-      }
+      } 
 
       isLoadingAcademicSessions = false;
       update([academicSessionId]);

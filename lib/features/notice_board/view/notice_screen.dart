@@ -44,6 +44,7 @@ class NoticeScreen extends StatelessWidget with BackNavigationHandler {
         }
       },
       child: Scaffold(
+        resizeToAvoidBottomInset: false,
         key: scaffoldKey,
         drawer: const CustomDrawer(),
         backgroundColor: AppColors.backgroundColor,
