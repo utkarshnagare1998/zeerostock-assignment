@@ -1,5 +1,6 @@
 // ignore_for_file: deprecated_member_use
 
+import 'package:dropdown_button2/dropdown_button2.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:office_book_app/utils/date_conversion.dart';
@@ -287,60 +288,68 @@ class _FeesDetailsScreenState extends State<FeesDetailsScreen>
                                 borderRadius: BorderRadius.circular(8),
                               ),
                               padding:
-                                  const EdgeInsets.symmetric(horizontal: 12),
-                              child: DropdownButton<SessionData>(
+                                  const EdgeInsets.symmetric(horizontal: 3),
+                              child: DropdownButton2<SessionData>(
                                 value: controller.selectedAcademicSession,
-                                dropdownColor: AppColors.bottomBarBackColor,
+
                                 underline: Container(),
-                                icon: const Icon(
-                                  Icons.keyboard_arrow_down,
-                                  color: AppColors.white,
-                                ),
+                                
                                 style: AppTextStyle.mediumNormalText.copyWith(
                                   color: AppColors.white,
                                 ),
-                                borderRadius: BorderRadius.circular(12),
-                                menuMaxHeight: 200, 
+                                dropdownStyleData: const DropdownStyleData(
+                                  direction: DropdownDirection.left,
+                                  maxHeight: 200,
+                                  decoration: BoxDecoration(
+                                    color: AppColors.bottomBarBackColor,
+                                    borderRadius: BorderRadius.only(
+                                        bottomLeft: Radius.circular(12),
+                                        bottomRight: Radius.circular(12)),
+                                  ),
+                                ),
                                 onChanged: (SessionData? newValue) {
                                   controller.changeAcademicSession(newValue);
                                 },
                                 items: controller.academicSessions
                                     .map<DropdownMenuItem<SessionData>>(
-                                        (SessionData session) {
-                                  return DropdownMenuItem<SessionData>(
-                                    value: session,
-                                    child: Row(
-                                      children: [
-                                        session.isCurrent == true
-                                            ? Container(
-                                                width: 8,
-                                                height: 8,
-                                                margin: const EdgeInsets.only(
-                                                    right: 6),
-                                                decoration: const BoxDecoration(
-                                                  color:
-                                                      AppColors.parentBgColor,
-                                                  shape: BoxShape.circle,
-                                                ),
-                                              )
-                                            : const SizedBox(width: 14),
-                                        Text(
-                                          session.session ?? "Unknown Session",
-                                          style: TextStyle(
-                                            fontSize: 14,
-                                            color: AppColors.white,
-                                            fontWeight: session.id ==
-                                                    controller
-                                                        .selectedAcademicSession
-                                                        ?.id
-                                                ? FontWeight.bold
-                                                : FontWeight.normal,
+                                  (SessionData session) {
+                                    return DropdownMenuItem<SessionData>(
+                                      value: session,
+                                      child: Row(
+                                        children: [
+                                          session.isCurrent == true
+                                              ? Container(
+                                                  width: 8,
+                                                  height: 8,
+                                                  margin: const EdgeInsets.only(
+                                                      right: 6),
+                                                  decoration:
+                                                      const BoxDecoration(
+                                                    color:
+                                                        AppColors.parentBgColor,
+                                                    shape: BoxShape.circle,
+                                                  ),
+                                                )
+                                              :  14.width,
+                                          Text(
+                                            session.session ??
+                                                "Unknown Session",
+                                            style: AppTextStyle.mediumHeader.copyWith(
+                                              fontSize: 14,
+                                              color: AppColors.white,
+                                              fontWeight: session.id ==
+                                                      controller
+                                                          .selectedAcademicSession
+                                                          ?.id
+                                                  ? FontWeight.bold
+                                                  : FontWeight.normal,
+                                            ),
                                           ),
-                                        ),
-                                      ],
-                                    ),
-                                  );
-                                }).toList(),
+                                        ],
+                                      ),
+                                    );
+                                  },
+                                ).toList(),
                               ),
                             ),
                           ],

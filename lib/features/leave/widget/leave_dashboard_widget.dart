@@ -53,14 +53,6 @@ class LeaveDashboardWidget extends StatelessWidget {
             return Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text(
-                  "2025-26",
-                  style: AppTextStyle.mediumNormalText.copyWith(
-                    color: AppColors.white,
-                    fontSize: 18,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
                 if (leaveStatistics != null && leaveStatistics.length > 2)
                   GestureDetector(
                     onTap: () {
