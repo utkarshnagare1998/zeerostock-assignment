@@ -460,15 +460,17 @@ Future<void> _autoSelectSingleGroup(dynamic group, dynamic orgnDetails) async {
     );
 
     if (response != null) {
-      await bottomNavBarController.fetchBottomNavData();
-      
+      bottomNavBarController.handleGroupSwitch();
+
       GetStorage().write(LocalStorageKeyStrings.clientId, clientId);
       GetStorage().write(LocalStorageKeyStrings.clientName, orgnDetails.orgnName);
       GetStorage().write(LocalStorageKeyStrings.isLogin, true);
-      
+
+      await bottomNavBarController.fetchBottomNavData();
+
       // Save selected group for future reference
       GroupHelper.saveSelectedGroup(group);
-      
+
       hideLoadingDialog();
       LocalStorageKeyStrings.appNavKey.currentContext?.go(AppRoutes.dashboardScreen);
     } else {
