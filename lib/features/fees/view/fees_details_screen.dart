@@ -330,11 +330,11 @@ class _FeesDetailsScreenState extends State<FeesDetailsScreen>
                                                     shape: BoxShape.circle,
                                                   ),
                                                 )
-                                              : const SizedBox(width: 14),
+                                              :  14.width,
                                           Text(
                                             session.session ??
                                                 "Unknown Session",
-                                            style: TextStyle(
+                                            style: AppTextStyle.mediumHeader.copyWith(
                                               fontSize: 14,
                                               color: AppColors.white,
                                               fontWeight: session.id ==
