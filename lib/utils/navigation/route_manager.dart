@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:go_router/go_router.dart';
+import 'package:office_book_app/features/asset_managment/controller/add_allocation_controller.dart';
 import 'package:office_book_app/features/asset_managment/controller/asset_management_controller.dart';
+import 'package:office_book_app/features/asset_managment/view/add_allocation_screen.dart';
 import 'package:office_book_app/features/asset_managment/view/asset_management_screen.dart';
 import 'package:office_book_app/features/asset_managment/view/assets_requiest_screen.dart';
 import 'package:office_book_app/features/asset_managment/widget/assign_asset_widget.dart';
@@ -185,7 +187,7 @@ class AppRouter {
           Get.lazyPut<GroupController>(
             () => GroupController(),
           );
-           Get.lazyPut<LoginController>(() => LoginController());
+          Get.lazyPut<LoginController>(() => LoginController());
           return hcCustomTransitionPage(const GroupScreen());
         },
       ),
@@ -419,7 +421,7 @@ class AppRouter {
                 () => GatepassRequestController());
             return hcCustomTransitionPage(const GatePassRequestScreen());
           }),
-                GoRoute(
+      GoRoute(
           path: AppRoutes.addAssetRequiestScreen,
           pageBuilder: (context, state) {
             Get.lazyPut<AssetController>(
@@ -433,10 +435,10 @@ class AppRouter {
                 () => DocumentController());
             return hcCustomTransitionPage(const DocumentScreen());
           }),
-           GoRoute(
+      GoRoute(
           path: AppRoutes.noticeBoardScreen,
           pageBuilder: (context, state) {
-    Get.lazyPut<NoticeController>(() => NoticeController());
+            Get.lazyPut<NoticeController>(() => NoticeController());
             return hcCustomTransitionPage(const NoticeScreen());
           }),
       GoRoute(
@@ -467,42 +469,54 @@ class AppRouter {
             Get.lazyPut<AssignmentController>(() => AssignmentController());
             return hcCustomTransitionPage(const AssignmentScreen());
           }),
-           GoRoute(
+      GoRoute(
           path: AppRoutes.forgotPasswordScreen,
           pageBuilder: (context, state) {
-                final extras = state.extra as Map?;
+            final extras = state.extra as Map?;
             Get.lazyPut<ForgotPasswordController>(() => ForgotPasswordController());
             return hcCustomTransitionPage( ForgotPasswordScreen(
-                      isSetText: extras?['isSet'],
+              isSetText: extras?['isSet'],
             ));
           }),
 
-          // SYLLABUS SCREEN
-          GoRoute(
+      // SYLLABUS SCREEN
+      GoRoute(
           path: AppRoutes.syllabusScreen,
           pageBuilder: (context, state) {
             Get.lazyPut<SyllabusController>(() => SyllabusController());
-             Get.lazyPut<BottomNavBarController>(() => BottomNavBarController());
+            Get.lazyPut<BottomNavBarController>(() => BottomNavBarController());
             return hcCustomTransitionPage(const SyllabusScreen());
           }),
-          // SYLLABUS SCREEN
-          GoRoute(
+      // SYLLABUS SCREEN
+      GoRoute(
           path: AppRoutes.timeTableScreen,
           pageBuilder: (context, state) {
             Get.lazyPut<TimetableController>(() => TimetableController());
             return hcCustomTransitionPage(const TimetableScreen());
           }),
-          GoRoute(
+      GoRoute(
           path: AppRoutes.assetManagmentScreen,
           pageBuilder: (context, state) {
             Get.lazyPut<NewAssetsController>(() => NewAssetsController());
             return hcCustomTransitionPage(const NewAssetsScreen());
           }),
-          GoRoute(
+      GoRoute(
         path: AppRoutes.assignAssetScreen,
         pageBuilder: (context, state) {
           Get.lazyPut<NewAssetsController>(() => NewAssetsController());
           return hcCustomTransitionPage(const AddNewAssetWidget());
+        },
+      ),
+      GoRoute(
+        path: AppRoutes.addAllocationScreen,
+        pageBuilder: (context, state) {
+          final extra = state.extra as Map<String, dynamic>?;
+
+          final String memberName = extra?['memberName'];
+          final String? assetType = extra?['assetType'];
+          Get.lazyPut<AddAllocationController>(() => AddAllocationController());
+          return hcCustomTransitionPage(AddAllocationScreen(
+              memberName: memberName, assetType: assetType));
         },
       ),
     ],

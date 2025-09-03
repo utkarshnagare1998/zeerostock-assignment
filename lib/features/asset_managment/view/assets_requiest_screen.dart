@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:go_router/go_router.dart';
 import 'package:office_book_app/features/asset_managment/controller/assets_requiest_controller.dart';
 import 'package:office_book_app/features/asset_managment/widget/all_requiest_card.dart';
 import 'package:office_book_app/features/asset_managment/widget/allocated_asset_card.dart';
@@ -9,6 +10,8 @@ import 'package:office_book_app/utils/widgets/data_not_found/data_not_found_butt
 import 'package:office_book_app/utils/widgets/hc_normal_appbar_widget.dart';
 import '../../../utils/constants/app_colors.dart';
 import '../../../utils/constants/app_images.dart';
+import '../../../utils/constants/local_storage_key_strings.dart';
+import '../../../utils/navigation/app_routes.dart';
 import '../../../utils/themes/app_text_style.dart';
 import '../../../utils/widgets/backgourn_image_widget.dart';
 import '../../bottom_nav_bar/bottom_navigation_handler.dart';
@@ -38,7 +41,7 @@ class _AssetRequestScreenState extends State<AssetRequestScreen>
   Widget build(BuildContext context) {
     final List<Tab> tabs = [
       Tab(
-        child: Text('Pending',
+        child: Text('Pending',        
             style: AppTextStyle.mediumNormalText.copyWith(
               fontSize: 14,
               fontWeight: FontWeight.w600,
@@ -186,7 +189,15 @@ class _AssetRequestScreenState extends State<AssetRequestScreen>
                                           return AllocatedAssetCard(
                                             asset: controller
                                                 .allocatedAssets[index],
-                                            onAllocate: () {},
+                                            onAllocate: () {
+                                              LocalStorageKeyStrings
+                                                  .appNavKey.currentContext!
+                                                  .push(AppRoutes.addAllocationScreen,extra: {
+                                                    'memberName':controller.allocatedAssets[index].memberName,
+                                                    "assetType": controller.allocatedAssets[index].assetType,
+                                                  });
+
+                                            },
                                           );
                                         },
                                       ),
