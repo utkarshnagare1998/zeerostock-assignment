@@ -83,7 +83,7 @@ class DatePickerField extends StatelessWidget {
                                 surface: AppColors.bottomBarBackColor,
                                 onSurface: Colors.white,
                               ),
-                              dialogTheme: const DialogThemeData(
+                              dialogTheme: const DialogTheme(
                                 backgroundColor: AppColors.backgroundColor,
                               ),
                             ),
