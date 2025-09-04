@@ -258,18 +258,7 @@ class _FeesDetailsScreenState extends State<FeesDetailsScreen>
                         );
                       }
 
-                      if (controller.academicSessions.isEmpty) {
-                        return Padding(
-                          padding: const EdgeInsets.symmetric(vertical: 8.0),
-                          child: Text(
-                            "No academic sessions available",
-                            style: AppTextStyle.smallNormalText.copyWith(
-                              color: AppColors.white,
-                            ),
-                          ),
-                        );
-                      }
-
+                   
                       return Padding(
                         padding: const EdgeInsets.symmetric(vertical: 8.0),
                         child: Row(
@@ -293,7 +282,15 @@ class _FeesDetailsScreenState extends State<FeesDetailsScreen>
                                 value: controller.selectedAcademicSession,
 
                                 underline: Container(),
-                                
+                                hint: Text(
+                                  controller.academicSessions.isNotEmpty
+                                      ?  (controller.selectedAcademicSession?.session ?? "Unknown Session")
+                                      : "No sessions available",
+                                  style: AppTextStyle.mediumHeader.copyWith(
+                                    fontSize: 14,
+                                    color: AppColors.white,
+                                  ),
+                                ),
                                 style: AppTextStyle.mediumNormalText.copyWith(
                                   color: AppColors.white,
                                 ),
@@ -310,46 +307,57 @@ class _FeesDetailsScreenState extends State<FeesDetailsScreen>
                                 onChanged: (SessionData? newValue) {
                                   controller.changeAcademicSession(newValue);
                                 },
-                                items: controller.academicSessions
-                                    .map<DropdownMenuItem<SessionData>>(
-                                  (SessionData session) {
-                                    return DropdownMenuItem<SessionData>(
-                                      value: session,
-                                      child: Row(
-                                        children: [
-                                          session.isCurrent == true
-                                              ? Container(
-                                                  width: 8,
-                                                  height: 8,
+                                items: controller.academicSessions.isNotEmpty
+                                    ? controller.academicSessions
+                                        .map<DropdownMenuItem<SessionData>>(
+                                        (SessionData session) {
+                                          return DropdownMenuItem<SessionData>(
+                                            value: session,
+                                            child: Row(
+                                              children: [
+                                                session.isCurrent == true
+                                                    ? Container(
+                                                        width: 8,
+                                                        height: 8,
                                                   margin: const EdgeInsets.only(
                                                       right: 6),
-                                                  decoration:
-                                                      const BoxDecoration(
+                                                        decoration:
+                                                            const BoxDecoration(
                                                     color:
                                                         AppColors.parentBgColor,
                                                     shape: BoxShape.circle,
-                                                  ),
-                                                )
+                                                        ),
+                                                      )
                                               :  14.width,
-                                          Text(
-                                            session.session ??
-                                                "Unknown Session",
+                                                Text(
+                                                  session.session ??
+                                                      "Unknown Session",
                                             style: AppTextStyle.mediumHeader.copyWith(
-                                              fontSize: 14,
-                                              color: AppColors.white,
-                                              fontWeight: session.id ==
-                                                      controller
-                                                          .selectedAcademicSession
-                                                          ?.id
-                                                  ? FontWeight.bold
-                                                  : FontWeight.normal,
+                                                    fontSize: 14,
+                                                    color: AppColors.white,
+                                                    fontWeight: session.id ==
+                                                            controller
+                                                                .selectedAcademicSession
+                                                                ?.id
+                                                        ? FontWeight.bold
+                                                        : FontWeight.normal,
+                                                  ),
+                                                ),
+                                              ],
                                             ),
+                                          );
+                                        },
+                                      ).toList()
+                                    : [
+                                        const DropdownMenuItem<SessionData>(
+                                          enabled: false,
+                                          child: Text(
+                                            "No sessions available",
+                                            style:
+                                                TextStyle(color: Colors.grey),
                                           ),
-                                        ],
-                                      ),
-                                    );
-                                  },
-                                ).toList(),
+                                        ),
+                                      ],
                               ),
                             ),
                           ],
