@@ -121,7 +121,7 @@ android {
         applicationId "com.school.book.app"
         // minSdk 23 
         minSdk 21
-        targetSdk localProperties.getProperty('flutter.targetSdkVersion', '34').toInteger()
+        targetSdk 35
         versionCode flutterVersionCode
         versionName flutterVersionName
     }
