@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:office_book_app/utils/extension/sized_box_extension.dart';
+import 'package:office_book_app/utils/networks/toast_services/toast_services.dart';
 import '../../../utils/constants/app_colors.dart';
 import '../../../utils/constants/app_images.dart';
 import '../../../utils/constants/app_strings.dart';
@@ -74,7 +75,6 @@ class LoginFields extends StatelessWidget {
                                 keyboardType: TextInputType.emailAddress,
                                 controller: controller.emailController,
                                 inputFormatters: [
-                                  // Custom input formatter for enhanced validation with cursor preservation
                                   TextInputFormatter.withFunction((oldValue, newValue) {
                                     return controller.processEmailInput(oldValue, newValue);
                                   }),
@@ -93,6 +93,42 @@ class LoginFields extends StatelessWidget {
                                 onChanged: (value) {
                                   controller.onEmailChanged(value);
                                 },
+                                suffixIconPath: AppImages.coreArrowRight,
+                                ontap: () async {
+                                  final email = controller.emailController.text.trim();
+                                  if (!controller.isValidEmail(email)) {
+                                    controller.autovalidateMode = true;
+                                    controller.update([controller.emailValidationKey]);
+                                    return;
+                                  }
+
+                                  final checkResult = await controller.checkPasswordExists(email);
+                                  if (checkResult["exists"] == false && checkResult["message"] != "User not found.") {
+                                    ToastServices.error(
+                                      "Error",
+                                      checkResult["message"] ?? "You haven't set a password yet. Please set your password before logging in."
+                                    );
+                                    Future.delayed(const Duration(milliseconds: 100), () {
+                                      LocalStorageKeyStrings.appNavKey.currentContext?.push(
+                                        AppRoutes.forgotPasswordScreen,
+                                        extra: {'isSet': 'Set Password'},
+                                      );
+                                    });
+                                    return;
+                                  }
+
+                                  if ((controller.passTextEditingController.text).isEmpty) {
+                                    FocusScope.of(context).unfocus();
+                                    await Future.delayed(const Duration(milliseconds: 50));
+                                    FocusScope.of(context).requestFocus(controller.passwordFocusNode);
+                                    return;
+                                  }
+
+                                  if (formKey.currentState!.validate()) {
+                                    controller.submitEmailPassForm();
+                                  }
+                                },
+                                suffixIconHeight: 18,
                               );
                             },
                           ),

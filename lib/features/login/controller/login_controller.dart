@@ -504,7 +504,24 @@ Future<void> _autoSelectSingleGroup(dynamic group, dynamic orgnDetails) async {
     update([emailValidationKey]);
   }
 
-  void submitEmailPassForm() {
+  void submitEmailPassForm() async {
+    final String email = emailController.text.trim();
+
+    final checkResult = await checkPasswordExists(email);
+    if (checkResult["exists"] == false && checkResult["message"] != "User not found.") {
+      ToastServices.error(
+        "Error",
+        checkResult["message"] ?? "You haven't set a password yet. Please set your password before logging in."
+      );
+      Future.delayed(const Duration(milliseconds: 100), () {
+        LocalStorageKeyStrings.appNavKey.currentContext?.push(
+          AppRoutes.forgotPasswordScreen,
+          extra: {'isSet': 'Set Password'},
+        );
+      });
+      return;
+    }
+
     if (isEmailValid && isPassValid) {
       LoggerService.log("Email: ${emailController.text}");
       LoggerService.log("Password: ${passTextEditingController.text}");
@@ -524,7 +541,7 @@ Future<void> _autoSelectSingleGroup(dynamic group, dynamic orgnDetails) async {
 
 void verifyEmailPassword() async {
   String? deviceId = await DeviceHelper().getDeviceId();
-  final checkResult = await checkPasswordExists(phoneNumberEditingController.text.trim());
+  final checkResult = await checkPasswordExists(emailController.text.trim());
 
   // Navigate only if password not set
   if (checkResult["exists"] == false && checkResult["message"] != "User not found.") {
@@ -533,8 +550,10 @@ void verifyEmailPassword() async {
       checkResult["message"] ?? "You haven't set a password yet. Please set your password before logging in."
     );
     Future.delayed(const Duration(milliseconds: 100), () {
-      LocalStorageKeyStrings.appNavKey.currentContext
-          ?.push(AppRoutes.forgotPasswordScreen);
+      LocalStorageKeyStrings.appNavKey.currentContext?.push(
+        AppRoutes.forgotPasswordScreen,
+        extra: {'isSet': 'Set Password'},
+      );
     });
     return;
   }

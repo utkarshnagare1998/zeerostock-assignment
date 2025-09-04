@@ -332,17 +332,17 @@ class CurrentTripController extends GetxController {
         "trips_id":
             GetStorage().read(LocalStorageKeyStrings.tripsId).toString(),
         "boarding_point_id": boardingPointId,
-        "dropping_point_id":
-            droppingPointId ?? participant.droppingPoint?.id ?? '',
+        // "dropping_point_id":
+        //     droppingPointId ?? participant.droppingPoint?.id ?? '',
         "route_participant_id": routeParticipantId,
         "boarding_coordinates": {
           "latitude": currentLat,
           "longitude": currentLng,
         },
-        "dropping_coordinates": {
-          "latitude": currentLat,
-          "longitude": currentLng,
-        },
+        // "dropping_coordinates": {
+        //   "latitude": currentLat,
+        //   "longitude": currentLng,
+        // },
         "status": "IN"
       };
 
@@ -402,11 +402,14 @@ class CurrentTripController extends GetxController {
       Map<String, dynamic> data = {
         "trips_id":
             GetStorage().read(LocalStorageKeyStrings.tripsId).toString(),
+        "dropping_point_id":
+            droppingPointId ?? participant.droppingPoint?.id ?? '',
+
         "status": "OUT",
-        "boarding_coordinates": {
-          "latitude": currentLat,
-          "longitude": currentLng,
-        },
+        // "boarding_coordinates": {
+        //   "latitude": currentLat,
+        //   "longitude": currentLng,
+        // },
         "dropping_coordinates": {
           "latitude": currentLat,
           "longitude": currentLng,
