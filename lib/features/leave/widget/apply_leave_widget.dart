@@ -82,10 +82,15 @@ class _ApplyLeaveWidgetState extends State<ApplyLeaveWidget> {
                         GetBuilder<LeaveController>(
                           id: LeaveController.leaveCountWidgetKey,
                           builder: (controller) {
-                            if (controller.isLoaddingCount) {
-                              return const Center(
-                                child: CircularProgressIndicator(
-                                  color: AppColors.parentBgColor,
+                            if (controller.leaveTypeNames.isEmpty) {
+                              return Padding(
+                                padding: const EdgeInsets.symmetric(vertical: 8.0),
+                                child: Text(
+                                  'No leave types available',
+                                  style: AppTextStyle.mediumNormalText.copyWith(
+                                    color: AppColors.textGreyColor,
+                                    fontSize: 14,
+                                  ),
                                 ),
                               );
                             }

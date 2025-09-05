@@ -1,4 +1,5 @@
 import 'package:get/get.dart';
+import 'package:intl/intl.dart';
 import 'package:get_storage/get_storage.dart';
 import 'dart:async';
 
@@ -138,13 +139,15 @@ final IDashboardRepo dashboardRepo = DashboardRepo();
     showLoadingDialog();
 
     String? shiftId = GetStorage().read(LocalStorageKeyStrings.shiftId);
-    final now = DateTime.now();
-      final isoFormattedTime =
-          now.toUtc().toIso8601String(); // <-- this gives the correct format
+    final DateTime nowUtc = DateTime.now().toUtc();
+    final String isoFormattedTime = nowUtc.toIso8601String();
+    final String hhmmss = DateFormat('HH:mm:ss').format(nowUtc);
+    final String isoDate = DateFormat('yyyy-MM-dd').format(nowUtc);
     Map<String, dynamic> data = {
         // mode: isoFormattedTime,
       "client_id": GetStorage().read(LocalStorageKeyStrings.clientId),
       "action": action,
+      "date_in_iso_format": isoDate,
     };
 
       // Add shift_id only if it's not null or empty
@@ -163,9 +166,26 @@ final IDashboardRepo dashboardRepo = DashboardRepo();
       }
     }
 
-    if (mode == "in_time") {
-      data["location_type"] = isRemote ? "remote" : "office";
-      data["in_time"] = isoFormattedTime;
+    switch (action.toLowerCase().trim()) {
+      case 'punch_in':
+        data["location_type"] = isRemote ? "remote" : "office";
+        data["in_time"] = hhmmss;
+        break;
+      case 'break':
+        data["break_time"] = hhmmss;
+        break;
+      case 'resumed':
+        data["resume_time"] = hhmmss;
+        break;
+      case 'punch_out':
+        data["out_time"] = hhmmss;
+        break;
+      default:
+        if (mode == "in_time") {
+          data["location_type"] = isRemote ? "remote" : "office";
+          data["in_time"] = hhmmss;
+        }
+        break;
     }
     final response = await dashboardRepo.puntchInOut(data: data);
     if (response['success'] == true) {
