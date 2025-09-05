@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
+import 'package:get_storage/get_storage.dart';
 import 'package:office_book_app/utils/extension/sized_box_extension.dart';
 import 'package:office_book_app/utils/input_formatters/phone_with_optional_plus_formatter.dart';
 import '../../../utils/constants/app_colors.dart';
@@ -23,6 +24,15 @@ class ForgotPasswordScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final ForgotPasswordController controller = Get.put(ForgotPasswordController(), permanent: false);
+    final String? prefillPhone = GetStorage().read("prefillForgotPhone");
+    final bool isReadOnly = GetStorage().read("prefillForgotPhoneReadOnly") == true;
+    if ((prefillPhone?.isNotEmpty ?? false) && controller.phoneController.text.isEmpty) {
+      controller.phoneController.text = prefillPhone!;
+      controller.currentStep = ForgotPasswordStep.sendOtp;
+      controller.update([controller.stepKey, controller.phoneValidationKey]);
+      GetStorage().remove("prefillForgotPhone");
+      GetStorage().write("prefillForgotPhoneReadOnly", false);
+    }
 
     final GlobalKey<FormState> formKey = GlobalKey<FormState>();
 
@@ -95,6 +105,8 @@ class ForgotPasswordScreen extends StatelessWidget {
                                           inputFormatters: const [
                                             PhoneWithOptionalPlusFormatter(),
                                           ],
+                                          readOnly: isReadOnly,
+                                          enabled: !isReadOnly,
                                           onChanged: (value) {
                                             // Enable button if valid pattern
                                             final match = RegExp(r'^[6-9]\d{9}(\+\d+)?$').hasMatch(value.trim());

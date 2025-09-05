@@ -60,6 +60,7 @@ class LoginController extends GetxController {
   var autovalidateModeOtp = false;
   var isEmailValid = false;
   var isPassValid = false;
+  var proceedToPassword = false;
   // For OTP timer
   Timer? _otpTimer;
   int remainingSeconds = 30;
@@ -223,6 +224,9 @@ class LoginController extends GetxController {
   // Handle email input change with validation
   void onEmailChanged(String value) {
     // Just trigger validation - the TextInputFormatter handles the processing
+    if (proceedToPassword) {
+      proceedToPassword = false;
+    }
     checkEmailPass();
   }
 
@@ -322,16 +326,14 @@ class LoginController extends GetxController {
 
   // Send OTP API Call - Modified to start timer
 Future<void> sendOtp() async {
-  final checkResult = await checkPasswordExists(phoneNumberEditingController.text.trim());
- // Navigate only if password not set
+  final String enteredPhone = phoneNumberEditingController.text.trim();
+  final checkResult = await checkPasswordExists(enteredPhone);
   if (checkResult["exists"] == false && checkResult["message"] != "User not found.") {
-    ToastServices.error(
-      "Error",
-      checkResult["message"] ?? "You haven't set a password yet. Please set your password before logging in."
-    );
-    Future.delayed(const Duration(milliseconds: 100), () {
-     LocalStorageKeyStrings.appNavKey.currentContext?.push(
-     AppRoutes.forgotPasswordScreen,
+    GetStorage().write("prefillForgotPhone", enteredPhone);
+    GetStorage().write("prefillForgotPhoneReadOnly", true);
+    Future.delayed(const Duration(milliseconds: 50), () {
+      LocalStorageKeyStrings.appNavKey.currentContext?.push(
+        AppRoutes.forgotPasswordScreen,
         extra: {'isSet': 'Set Password'},
       );
     });
@@ -509,11 +511,9 @@ Future<void> _autoSelectSingleGroup(dynamic group, dynamic orgnDetails) async {
 
     final checkResult = await checkPasswordExists(email);
     if (checkResult["exists"] == false && checkResult["message"] != "User not found.") {
-      ToastServices.error(
-        "Error",
-        checkResult["message"] ?? "You haven't set a password yet. Please set your password before logging in."
-      );
-      Future.delayed(const Duration(milliseconds: 100), () {
+      GetStorage().remove("prefillForgotPhone");
+      GetStorage().write("prefillForgotPhoneReadOnly", false);
+      Future.delayed(const Duration(milliseconds: 50), () {
         LocalStorageKeyStrings.appNavKey.currentContext?.push(
           AppRoutes.forgotPasswordScreen,
           extra: {'isSet': 'Set Password'},
@@ -545,11 +545,9 @@ void verifyEmailPassword() async {
 
   // Navigate only if password not set
   if (checkResult["exists"] == false && checkResult["message"] != "User not found.") {
-    ToastServices.error(
-      "Error",
-      checkResult["message"] ?? "You haven't set a password yet. Please set your password before logging in."
-    );
-    Future.delayed(const Duration(milliseconds: 100), () {
+    GetStorage().remove("prefillForgotPhone");
+    GetStorage().write("prefillForgotPhoneReadOnly", false);
+    Future.delayed(const Duration(milliseconds: 50), () {
       LocalStorageKeyStrings.appNavKey.currentContext?.push(
         AppRoutes.forgotPasswordScreen,
         extra: {'isSet': 'Set Password'},
@@ -608,7 +606,7 @@ void checkEmailPass() {
     }
 
   // Only show login button if both email and password are valid
-  if (isEmailValid && isPassValid) {
+  if (proceedToPassword && isPassValid) {
     showLoginButton = true;
   } else {
     showLoginButton = false;
@@ -636,6 +634,12 @@ void checkEmailPass() {
   void togglePassVisibility() {
     isPasswordObscure = !isPasswordObscure;
     update([passValidationKey]);
+  }
+
+  void enablePasswordFieldAfterArrow() {
+    proceedToPassword = true;
+    checkEmailPass();
+    update([emailValidationKey, emailPassVisibilityKey, passValidationKey]);
   }
 
 Future<Map<String, dynamic>> checkPasswordExists(String phone) async {
