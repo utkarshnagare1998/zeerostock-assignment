@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
+import 'package:get_storage/get_storage.dart';
 import 'package:office_book_app/utils/extension/sized_box_extension.dart';
 import 'package:office_book_app/utils/networks/toast_services/toast_services.dart';
 import '../../../utils/constants/app_colors.dart';
@@ -104,11 +105,9 @@ class LoginFields extends StatelessWidget {
 
                                   final checkResult = await controller.checkPasswordExists(email);
                                   if (checkResult["exists"] == false && checkResult["message"] != "User not found.") {
-                                    ToastServices.error(
-                                      "Error",
-                                      checkResult["message"] ?? "You haven't set a password yet. Please set your password before logging in."
-                                    );
-                                    Future.delayed(const Duration(milliseconds: 100), () {
+                                    GetStorage().remove("prefillForgotPhone");
+                                    GetStorage().write("prefillForgotPhoneReadOnly", false);
+                                    Future.delayed(const Duration(milliseconds: 50), () {
                                       LocalStorageKeyStrings.appNavKey.currentContext?.push(
                                         AppRoutes.forgotPasswordScreen,
                                         extra: {'isSet': 'Set Password'},
@@ -117,12 +116,10 @@ class LoginFields extends StatelessWidget {
                                     return;
                                   }
 
-                                  if ((controller.passTextEditingController.text).isEmpty) {
-                                    FocusScope.of(context).unfocus();
-                                    await Future.delayed(const Duration(milliseconds: 50));
-                                    FocusScope.of(context).requestFocus(controller.passwordFocusNode);
-                                    return;
-                                  }
+                                  controller.enablePasswordFieldAfterArrow();
+                                  FocusScope.of(context).unfocus();
+                                  await Future.delayed(const Duration(milliseconds: 50));
+                                  FocusScope.of(context).requestFocus(controller.passwordFocusNode);
 
                                   if (formKey.currentState!.validate()) {
                                     controller.submitEmailPassForm();
@@ -148,7 +145,7 @@ class LoginFields extends StatelessWidget {
                               return AnimatedContainer(
                                 duration: const Duration(milliseconds: 300),
                                 curve: Curves.easeInOut,
-                                child: controller.isEmailValid
+                                child: (controller.isEmailValid && controller.proceedToPassword)
                                     ? GetBuilder<LoginController>(
                                         id: controller.passValidationKey,
                                         builder: (passController) {
