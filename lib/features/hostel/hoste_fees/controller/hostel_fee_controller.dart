@@ -102,7 +102,7 @@ static const String feeDetailsId = 'fees_details_id';
     _initApis();
   } 
   Future<void> _initApis() async {
-    await fetchAcademicSessions(); 
+    // await fetchAcademicSessions(); 
     await fetchFeesDetails();
     await fetchFeesTotalDetails();    
       }
@@ -123,7 +123,7 @@ static const String feeDetailsId = 'fees_details_id';
 
       // Refresh all data in parallel for better performance
       await Future.wait([
-        Future(() => fetchAcademicSessions()),
+        // Future(() => fetchAcademicSessions()),
          Future(()=>fetchFeesTotalDetails()),
         Future(() => fetchFeesDetails()),
       ]);
@@ -377,69 +377,69 @@ Future getFeesTotalDetailsFromApi() async {
   }
 
   // Fetch academic sessions
-  Future<void> fetchAcademicSessions() async {
-    try {
-      isLoadingAcademicSessions = true;
-      update([academicSessionId]);
+  // Future<void> fetchAcademicSessions() async {
+  //   try {
+  //     isLoadingAcademicSessions = true;
+  //     update([academicSessionId]);
 
-      String? clientId =
-          GetStorage().read(LocalStorageKeyStrings.clientId.toString());
-      if (clientId == null) {
-        ToastServices.error("Error", "Client ID not found");
-        isLoadingAcademicSessions = false;
-        update([academicSessionId]);
-        return;
-      }
+  //     String? clientId =
+  //         GetStorage().read(LocalStorageKeyStrings.clientId.toString());
+  //     if (clientId == null) {
+  //       ToastServices.error("Error", "Client ID not found");
+  //       isLoadingAcademicSessions = false;
+  //       update([academicSessionId]);
+  //       return;
+  //     }
 
-      final response = await feesRepo.getAcademicSessions(clientId: clientId);
+  //     final response = await feesRepo.getAcademicSessions(clientId: clientId);
 
-      if (response != null && response.academicSessions != null) {
-        // Clear and fill the list
-        academicSessions.clear();
-        academicSessions.addAll(response.academicSessions!);
+  //     if (response != null && response.academicSessions != null) {
+  //       // Clear and fill the list
+  //       academicSessions.clear();
+  //       academicSessions.addAll(response.academicSessions!);
 
-        LoggerService.log("Loaded ${academicSessions.length} academic sessions");
+  //       LoggerService.log("Loaded ${academicSessions.length} academic sessions");
 
-        // Set default selected session if available
-        if (academicSessions.isNotEmpty) {
-          // Find the active session or use the first one
-          SessionData? activeSession;
+  //       // Set default selected session if available
+  //       if (academicSessions.isNotEmpty) {
+  //         // Find the active session or use the first one
+  //         SessionData? activeSession;
 
-          // Try to find current session
-          for (final session in academicSessions) {
-            if (session.isCurrent == true) {
-              activeSession = session;
-              break;
-            }
-          }
+  //         // Try to find current session
+  //         for (final session in academicSessions) {
+  //           if (session.isCurrent == true) {
+  //             activeSession = session;
+  //             break;
+  //           }
+  //         }
 
-          // If no current session found, use the first one
-          if (activeSession == null && academicSessions.isNotEmpty) {
-            activeSession = academicSessions.first;
-          }
+  //         // If no current session found, use the first one
+  //         if (activeSession == null && academicSessions.isNotEmpty) {
+  //           activeSession = academicSessions.first;
+  //         }
 
-          if (activeSession != null) {
-            selectedAcademicSession = activeSession;
-            academicSessionIdValue = activeSession.id;
+  //         if (activeSession != null) {
+  //           selectedAcademicSession = activeSession;
+  //           academicSessionIdValue = activeSession.id;
 
-            // Log selected session details
-            LoggerService.log("Selected session: ${selectedAcademicSession?.session} (ID: ${selectedAcademicSession?.id})");
-          }
-        }
-      } else {
-        ToastServices.error("Error", "Failed to load academic sessions");
-      }
+  //           // Log selected session details
+  //           LoggerService.log("Selected session: ${selectedAcademicSession?.session} (ID: ${selectedAcademicSession?.id})");
+  //         }
+  //       }
+  //     } else {
+  //       // ToastServices.error("Error", "Failed to load academic sessions");
+  //     }
 
-      isLoadingAcademicSessions = false;
-      update([academicSessionId]);
-    } catch (e) {
-      LoggerService.log("Error in fetchAcademicSessions: $e");
-      isLoadingAcademicSessions = false;
-      ToastServices.error(
-          "Error", "Failed to load academic sessions: ${e.toString()}");
-      update([academicSessionId]);
-    }
-  }
+  //     isLoadingAcademicSessions = false;
+  //     update([academicSessionId]);
+  //   } catch (e) {
+  //     LoggerService.log("Error in fetchAcademicSessions: $e");
+  //     isLoadingAcademicSessions = false;
+  //     ToastServices.error(
+  //         "Error", "Failed to load academic sessions: ${e.toString()}");
+  //     update([academicSessionId]);
+  //   }
+  // }
 
   // Session selection method
   void changeAcademicSession(SessionData? newSession) {

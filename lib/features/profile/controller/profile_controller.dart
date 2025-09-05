@@ -159,7 +159,6 @@ class ProfileController extends GetxController {
         update([editProfileWidgetKey]);
       } else {
         isImageUploading = true;
-        // Only update the image widget, not the entire edit profile screen
         update([imageUploadWidgetKey]);
       }
  
@@ -200,7 +199,11 @@ class ProfileController extends GetxController {
      
       isEditing = false;
       update([editProfileWidgetKey, profileUserDataWidgetKey]);
-      ToastServices.success("Success", "Profile updated successfully!");
+      if (isFromSaveButton) {
+        ToastServices.success("Success", "Profile updated successfully!");
+      } else {
+        ToastServices.success("Success", "Image uploaded successfully!");
+      }
      
     } catch (e) {
       ToastServices.error("Error", "Failed to update profile. Please try again.");
@@ -272,22 +275,18 @@ class ProfileController extends GetxController {
   Future<void> _pickAndUpdateImage(ImageSource source, String uuid,
       ImageUploadController imageUploadController) async {
     try {
-      // Don't show full screen loader, just set image uploading state
+   
       isImageUploading = true;
-      update([imageUploadWidgetKey]); // Only update image widget
+      update([imageUploadWidgetKey]); 
  
-      // Pick image using the updated method signature
       final XFile? pickedFile = await imageUploadController.pickImage(source);
  
       if (pickedFile != null) {
-        // Wait for the image to be uploaded and get the network URL
         String? uploadedUrl = imageUploadController.uploadedImageUrl;
  
         if (uploadedUrl.isNotEmpty) {
-          // Pass false to indicate this is NOT from Save Changes button
           await updateProfileData(uuid, uploadedUrl, false);
  
-          // Update the profile data to reflect the new image
           _profileUserResponseData?.user?.profileImage = uploadedUrl;
           update([profileUserDataWidgetKey]);
         } else {
@@ -300,7 +299,7 @@ class ProfileController extends GetxController {
           "Error", "Failed to update profile image. Please try again.");
     } finally {
       isImageUploading = false;
-      update([imageUploadWidgetKey]); // Only update image widget
+      update([imageUploadWidgetKey]); 
     }
   }
  

@@ -75,14 +75,14 @@ class AssignmentDetailScreen extends StatelessWidget {
     return _buildCard(
       title: "Assignment Information",
       children: [
-        _buildInfoRow("Title", assignment.title ?? "N/A"),
-        _buildInfoRow("Description", assignment.description ?? "N/A"),
-        _buildInfoRow("Type", assignment.assignmentType ?? "N/A"),
+        _buildInfoRow("Title", assignment.title ?? "-"),
+        _buildInfoRow("Description", assignment.description ?? "-"),
+        _buildInfoRow("Type", assignment.assignmentType ?? "-"),
         _buildInfoRow(
           "Due Date",
           assignment.dueDate != null
               ? DateTimeConversion.formatDateTime(assignment.dueDate!)
-              : "N/A",
+              : "-",
          ),
         _buildInfoRow(
           "Status",
