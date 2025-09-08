@@ -19,6 +19,8 @@ class RegulationController extends GetxController {
   bool hasMoreData = true;
   bool isPaginationLoading = false;
 
+  String selectedType = 'regularization';
+
   final List<RegularizationRequest> allregularizationrequests = [];
 
 final IRegulationRepo _regulationRepo = RegulationRepo();
@@ -36,12 +38,12 @@ final IRegulationRepo _regulationRepo = RegulationRepo();
 
       String? clientId =
           GetStorage().read(LocalStorageKeyStrings.clientId.toString());
-      Map<String, dynamic> data = {"client_id": clientId};
-
       Map<String, dynamic> queryParams = {
         "status": "pending",
         "page": page.toString(),
         "limit": pageSize.toString(),
+        "client_id": clientId,
+        "type": selectedType,
       };
 
       final response =
@@ -83,6 +85,15 @@ final IRegulationRepo _regulationRepo = RegulationRepo();
       ToastServices.error(
           'Error', 'Failed to fetch more regularize requests: $e');
     }
+  }
+
+  // Change selected type and refresh list
+  void setSelectedType(String type) {
+    if (selectedType == type) return;
+    selectedType = type;
+    currentPage = 1;
+    hasMoreData = true;
+    getAllRegulizationRequest(page: 1, pageSize: pageSize);
   }
 
   // Add approve leave functionality

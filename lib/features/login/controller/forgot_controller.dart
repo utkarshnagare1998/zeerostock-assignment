@@ -505,7 +505,7 @@ class ForgotPasswordController extends GetxController {
       case ForgotPasswordStep.verifyOtp:
         return "Verify OTP";
       case ForgotPasswordStep.resetPassword:
-        return "Reset Password";
+        return "Save Password";
     }
   }
 }
