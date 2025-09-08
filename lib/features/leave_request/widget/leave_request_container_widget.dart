@@ -295,8 +295,9 @@ class LeaveRequestContainerWidget extends StatelessWidget {
         break;
       case 'pending':
         // Check if it's a cancellation request
-        if (leaveRequest?.cancelReason != null && leaveRequest!.cancelReason!.isNotEmpty) {
-          statusColor = Colors.amber;
+        if (leaveRequest?.cancelReason != null &&
+            leaveRequest!.cancelReason!.isNotEmpty) {
+          statusColor = AppColors.orangeColor;
           statusText = "Pending Cancel";
         } else {
           statusColor = AppColors.regularizationPendingColor;
@@ -339,13 +340,12 @@ class LeaveRequestContainerWidget extends StatelessWidget {
   }
 
   Widget _buildActionButtons(BuildContext context) {
-    // Don't show any buttons for canceled status
     if (status.toLowerCase() == 'canceled') {
       return const SizedBox.shrink();
     }
 
     if (showCancelIcon) {
-      // Show cancel icon for pending_for_cancel status
+    // Show cancel icon for pending_for_cancel status
       return IconButton(
         onPressed: onCancelIconPressed,
         icon: const Icon(
@@ -361,27 +361,33 @@ class LeaveRequestContainerWidget extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           _actionButton(
-              "Reject",
-              AppColors.buttonBackgroundColor,
-              AppColors.redColorDark,
-              onReject,
-              context),
-          8.height,
-          _actionButton(
-              "Approve",
-              AppColors.buttonBackgroundColor,
-              AppColors.parentBgColor,
-              onApprove,
-              context),
+            "Reject",
+            AppColors.backgroundColor,
+            AppColors.redColorDark,
+            onReject,
+            context,
+          ),
+          10.height,
+          ElevatedButton(
+                  onPressed: onApprove,
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: Colors.green,
+                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+                    minimumSize: Size.zero,
+                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                    shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(8)),
+                  ),
+                  child:Text("Approve", style:  AppTextStyle.largeHeader.copyWith(fontSize: 12,color: AppColors.white)),
+                ),
         ],
       );
     } else if (showCancelButton) {
-      // Show cancel button for approved leaves
       return _actionButton(
-          "Cancel",
-          AppColors.buttonBackgroundColor,
-          AppColors.redColorDark,
-          onCancel,
+        "Cancel",
+        AppColors.backgroundColor,
+        AppColors.redColorDark,
+        onCancel,
           context);
     }
 
@@ -390,31 +396,25 @@ class LeaveRequestContainerWidget extends StatelessWidget {
 
   Widget _actionButton(String text, Color color, Color buttonTextColor,
       VoidCallback? onPressed, BuildContext context) {
-    return SizedBox(
-      width: MediaQuery.of(context).size.width * 0.3,
-      child: ElevatedButton(
-        onPressed: onPressed,
-        style: ElevatedButton.styleFrom(
-          backgroundColor: AppColors.backgroundColor,
-          elevation: 3,
-          padding: const EdgeInsets.symmetric(vertical: 10),
-          shape:
-              RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-          shadowColor: AppColors.backgroundColor,
+    return OutlinedButton(
+      onPressed: onPressed,
+      style: OutlinedButton.styleFrom(
+        backgroundColor: AppColors.backgroundColor,
+        foregroundColor: buttonTextColor,
+        side: BorderSide(color: buttonTextColor, ),
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+        minimumSize: const Size(60, 32), 
+        tapTargetSize: MaterialTapTargetSize.shrinkWrap, 
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(8),
         ),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Text(
-              text,
-              style: AppTextStyle.mediumNormalText.copyWith(
-                color: buttonTextColor,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-            const SizedBox(width: 5),
-            Icon(Icons.arrow_forward, color: buttonTextColor, size: 16),
-          ],
+      ),
+      child: Text(
+        text,
+        style: AppTextStyle.largeHeader.copyWith(
+          fontSize: 12,
+          fontWeight: FontWeight.bold,
+          color: buttonTextColor,
         ),
       ),
     );

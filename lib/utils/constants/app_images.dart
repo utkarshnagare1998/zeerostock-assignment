@@ -1,5 +1,5 @@
 class AppImages {
-    const AppImages._();
+  const AppImages._();
   static const String natureImages = "assets/images/nature.png";
   static const String hirehqicon = "assets/images/hirehq-logo.svg";
   static const String googleimage = "assets/images/googleimage.png";
@@ -24,11 +24,10 @@ class AppImages {
     "assets/images/Icon core-bus-alt.svg",
     "assets/images/document_icon.svg",
     "assets/images/hostel_fees_icon.svg",
-    "assets/images/assignment_icon.svg", 
-    "assets/images/notice_board.svg",
-    "assets/images/notice_board.svg",
+    "assets/images/assignment_icon.svg",
     "assets/images/library_icon.svg",
-
+    "assets/images/asset_management.svg",
+    "assets/images/timetable_icon.svg",
   ];
   // snackbar images,
   static const String unionCancleIcon = "assets/images/union_cancle_icon.svg";
