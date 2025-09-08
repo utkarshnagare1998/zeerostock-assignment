@@ -22,6 +22,8 @@ class RegulationRequestScreen extends StatelessWidget {
     final RegulationController controller = Get.find<RegulationController>();
     final BottomNavBarController bottomNavController =
         Get.find<BottomNavBarController>();
+    final double screenHeight = MediaQuery.of(context).size.height;
+    final double headerHeight = screenHeight * 0.17;
 
     // Call API once when screen loads
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -44,122 +46,161 @@ class RegulationRequestScreen extends StatelessWidget {
           ),
           Padding(
             padding: const EdgeInsets.only(top: 20, left: 20, right: 20),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                HcNormalAppbarWidget(title: 'Regularization'),
-                20.height,
-                Text(
-                  "REQUESTS",
-                  style: AppTextStyle.mediumHeader.copyWith(
-                    fontSize: 15,
-                    color: AppColors.white,
-                  ),
-                ),
-                20.height,
-                GetBuilder<RegulationController>(
-                  id: controller.uiUpdate,
-                  builder: (controller) {
-                    final requests = controller
-                        .regulationResponseData?.regularizationRequest;
-
-                    if (requests == null || requests.isEmpty) {
-                      return const Expanded(
-                        child: DataNotFoundButtonWidget(),
-                      );
-                    }
-                    final totalrecords = controller.totalRequests;
-                    final allrequests = controller.allregularizationrequests;
-
-                    return Expanded(
-                      child: RefreshIndicator(
+            child: DefaultTabController(
+              length: 2,
+              initialIndex: controller.selectedType == 'regularization' ? 0 : 1,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  HcNormalAppbarWidget(title: 'Regularization'),
+                  SizedBox(height: headerHeight - 20),
+                  Container(
+                    height: 44,
+                    decoration: BoxDecoration(
+                      color: AppColors.cardBackgroundColor,
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(
+                        color: AppColors.white.withOpacity(0.15),
+                      ),
+                    ),
+                    child: TabBar(
+                      isScrollable: false,
+                      indicatorSize: TabBarIndicatorSize.tab,
+                      indicator: BoxDecoration(
                         color: AppColors.parentBgColor,
-                        backgroundColor: AppColors.cardBackgroundColor,
-                        onRefresh: () async {
-                          await controller.getAllRegulizationRequest(
-                              page: 1, pageSize: controller.pageSize);
-                        },
-                        
-                        child: PaginationWidget(
-                          totalRecords: totalrecords,
-                          itemCount: allrequests.length,
-                          fetchData: controller.fetchRegularizationRequests,
-                          itemBuilder: (context, index) {
-                            final request = allrequests[index];
-                            final date = request.date != null
-                                ? DateFormat('dd/MM/yyyy').format(request.date!)
-                                : "--";
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                      labelColor: AppColors.white,
+                      unselectedLabelColor:
+                          AppColors.white.withOpacity(0.75),
+                      labelStyle:
+                          AppTextStyle.mediumHeader.copyWith(fontSize: 13),
+                      unselectedLabelStyle:
+                          AppTextStyle.mediumHeader.copyWith(fontSize: 13),
+                      dividerColor: Colors.transparent,
+                      overlayColor: MaterialStatePropertyAll(Colors.transparent),
+                      onTap: (index) {
+                        if (index == 0) {
+                          controller.setSelectedType('regularization');
+                        } else {
+                          controller.setSelectedType('comp-off');
+                        }
+                      },
+                      tabs: const [
+                        Tab(text: 'Regularization'),
+                        Tab(text: 'Compensatory Off'),
+                      ],
+                    ),
+                  ),
+                  12.height,
+                  Text(
+                    "REQUESTS",
+                    style: AppTextStyle.mediumHeader.copyWith(
+                      fontSize: 15,
+                      color: AppColors.white,
+                    ),
+                  ),
+                  Expanded(
+                    child: GetBuilder<RegulationController>(
+                      id: controller.uiUpdate,
+                      builder: (controller) {
+                        final requests = controller
+                            .regulationResponseData?.regularizationRequest;
 
-                            final inTime = request.inTime != null
-                                ? DateFormat('HH:mm')
-                                    .format(request.inTime!.toLocal())
-                                : "--";
+                        if (requests == null || requests.isEmpty) {
+                          return const DataNotFoundButtonWidget();
+                        }
+                        final totalrecords = controller.totalRequests;
+                        final allrequests = controller.allregularizationrequests;
 
-                            final outTime = request.outTime != null
-                                ? DateFormat('HH:mm')
-                                    .format(request.outTime!.toLocal())
-                                : "--";
-
-                            final isApproved =
-                                request.status?.toLowerCase() == "approved";
-                            final isPending =
-                                request.status?.toLowerCase() == "pending";
-
-                            // Check permissions for approve/reject actions
-                            final bool canApprove = bottomNavController
-                                .hasPermissionAction('RR', 'Approve');
-                            final bool canReject = bottomNavController
-                                .hasPermissionAction('RR', 'Reject');
-
-                            return Padding(
-                              padding: const EdgeInsets.only(bottom: 15.0),
-                              child: RegulationWidget(
-                                employeeName:
-                                    request.user?.name ?? "Unknown Employee",
-                                status: request.status?.capitalize ?? "Unknown",
-                                date: date,
-                                inTime: inTime,
-                                outTime: outTime,
-                                reason: request.reason ?? "No reason provided",
-                                isApproved: isApproved,
-                                onApprove: (isPending && canApprove)
-                                    ? () async {
-                                        await controller
-                                            .updateRegulizationRequest(
-                                                request.id, "approved",
-                                                reason: "");
-                                      }
-                                    : null,
-                                onReject: (isPending && canReject)
-                                    ? () {
-                                        AddReasonSheet.showCommentSheet(
-                                          addCallBack: (value) async {
-                                            if (value != null &&
-                                                value.isNotEmpty) {
-                                              await controller
-                                                  .updateRegulizationRequest(
-                                                      request.id, "rejected",
-                                                      reason: value);
-                                            }
-                                          },
-                                        );
-                                      }
-                                    : null,
-                              ),
-                            );
+                        return RefreshIndicator(
+                          color: AppColors.parentBgColor,
+                          backgroundColor: AppColors.cardBackgroundColor,
+                          onRefresh: () async {
+                            await controller.getAllRegulizationRequest(
+                                page: 1, pageSize: controller.pageSize);
                           },
-                          noResultFound: const DataNotFoundButtonWidget(),
-                          shimmer: const Center(
-                            child: CircularProgressIndicator(
-                              color: AppColors.parentBgColor,
+                          child: PaginationWidget(
+                            totalRecords: totalrecords,
+                            itemCount: allrequests.length,
+                            fetchData: controller.fetchRegularizationRequests,
+                            itemBuilder: (context, index) {
+                              final request = allrequests[index];
+                              final date = request.date != null
+                                  ? DateFormat('dd/MM/yyyy').format(request.date!)
+                                  : "--";
+
+                              final inTime = request.inTime != null
+                                  ? DateFormat('HH:mm')
+                                      .format(request.inTime!.toLocal())
+                                  : "--";
+
+                              final outTime = request.outTime != null
+                                  ? DateFormat('HH:mm')
+                                      .format(request.outTime!.toLocal())
+                                  : "--";
+
+                              final isApproved =
+                                  request.status?.toLowerCase() == "approved";
+                              final isPending =
+                                  request.status?.toLowerCase() == "pending";
+
+                              // Check permissions for approve/reject actions
+                              final bool canApprove = bottomNavController
+                                  .hasPermissionAction('RR', 'Approve');
+                              final bool canReject = bottomNavController
+                                  .hasPermissionAction('RR', 'Reject');
+
+                              return Padding(
+                                padding: const EdgeInsets.only(bottom: 15.0),
+                                child: RegulationWidget(
+                                  employeeName:
+                                      request.user?.name ?? "Unknown Employee",
+                                  status: request.status?.capitalize ?? "Unknown",
+                                  date: date,
+                                  inTime: inTime,
+                                  outTime: outTime,
+                                  reason: request.reason ?? "No reason provided",
+                                  isApproved: isApproved,
+                                  onApprove: (isPending && canApprove)
+                                      ? () async {
+                                          await controller
+                                              .updateRegulizationRequest(
+                                                  request.id, "approved",
+                                                  reason: "");
+                                        }
+                                      : null,
+                                  onReject: (isPending && canReject)
+                                      ? () {
+                                          AddReasonSheet.showCommentSheet(
+                                            addCallBack: (value) async {
+                                              if (value != null &&
+                                                  value.isNotEmpty) {
+                                                await controller
+                                                    .updateRegulizationRequest(
+                                                        request.id, "rejected",
+                                                        reason: value);
+                                              }
+                                            },
+                                          );
+                                        }
+                                      : null,
+                                ),
+                              );
+                            },
+                            noResultFound: const DataNotFoundButtonWidget(),
+                            shimmer: const Center(
+                              child: CircularProgressIndicator(
+                                color: AppColors.parentBgColor,
+                              ),
                             ),
                           ),
-                        ),
-                      ),
-                    );
-                  },
-                ),
-              ],
+                        );
+                      },
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
         ],
