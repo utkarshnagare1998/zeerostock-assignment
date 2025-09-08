@@ -130,8 +130,9 @@ class _AssignAssetWidgetState extends State<AddNewAssetWidget> {
                                     items: controller.priorityDropdownItems,
                                     selectedValue: controller.selectedPriority,
                                     onChanged: (value) {
-                                      controller
-                                          .getPriorityText(value.toString());
+                                      controller.selectedPriority =
+                                          value.toString();
+                                      controller.update([controller.listKey]);
                                     },
                                     hintTextColor: AppColors.white,
                                     isSearchable: true,

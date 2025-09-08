@@ -615,16 +615,16 @@ class CustomDrawer extends StatelessWidget {
                                   context, AppRoutes.gatepassRequestScreen);
                             },
                           ),
-                          //   EnhancedDrawerItem(
-                          //   permissionCode: 'HGA',
-                          //   requiredActions: const ['read'],
-                          //   title: "Assets Request",
-                          //   icon: Icons.door_front_door_outlined,
-                          //   onTap: () {
-                          //     _navigateAndPop(
-                          //         context, AppRoutes.addAssetRequiestScreen);
-                          //   },
-                          // ),
+                            EnhancedDrawerItem(
+                            permissionCode: 'HGA',
+                            requiredActions: const ['read'],
+                            title: "Assets Request",
+                            icon: Icons.door_front_door_outlined,
+                            onTap: () {
+                              _navigateAndPop(
+                                  context, AppRoutes.addAssetRequiestScreen);
+                            },
+                          ),
 
                         // Add spacing between sections
                         // 24.height,

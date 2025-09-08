@@ -8,7 +8,7 @@ class CustomDropdown extends StatefulWidget {
   final String id;
   final String hint;
   final List<String> items;
-  final Function(String?) onChanged;
+  final dynamic Function(String?) onChanged;
   final LeaveController controller;
 
   const CustomDropdown({

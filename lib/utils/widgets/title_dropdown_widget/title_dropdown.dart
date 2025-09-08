@@ -9,7 +9,7 @@ class TitleDropdown extends StatelessWidget {
   final String? title;
   final TextStyle? textStyle;
   final bool? isTitleRequired;
-  final List<Map<String, String>> items;
+  final List<Map<String, dynamic>> items;
   final String? hintText;
   final String? selectedValue;
   final void Function(String?)? onChanged;
@@ -104,13 +104,16 @@ class TitleDropdown extends StatelessWidget {
                       ),
                     )
                   : null,
-              items: items.map((entry) {
+              items: items.asMap().entries.map((entry) {
+                final index = entry.key;
+                final item = entry.value;
                 return DropdownMenuItem<String>(
-                  value: entry["id"],
+                  enabled:  item["enable"] ?? true,
+                  value: item["id"]?.toString() ?? "INDEX_$index",
                   child: Align(
                     alignment: Alignment.centerLeft,
                     child: Text(
-                      entry["name"] ?? "",
+                      item["name"] ?? "",
                       style: AppTextStyle.largeNormalText.copyWith(
                         fontWeight: FontWeight.w400,
                         color: Colors.white,
@@ -186,7 +189,7 @@ class TitleDropdown extends StatelessWidget {
                   borderRadius: BorderRadius.circular(8),
                   color: AppColors.bottomBarBackColor,
                 boxShadow:const [
-                     BoxShadow(
+                    BoxShadow(
                       color: Colors.black26,
                       blurRadius: 8,
                       offset: Offset(0, 2),

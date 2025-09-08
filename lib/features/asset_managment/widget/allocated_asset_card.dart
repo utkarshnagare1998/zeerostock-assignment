@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:office_book_app/features/asset_managment/widget/assets_alloketed.dart';
 import 'package:office_book_app/utils/constants/app_colors.dart';
+import 'package:office_book_app/utils/extension/sized_box_extension.dart';
+import 'package:office_book_app/utils/networks/network_service.dart';
 
+import '../../../utils/themes/app_text_style.dart';
 
 class AllocatedAssetCard extends StatelessWidget {
   final AllocatedAsset asset;
@@ -32,15 +35,12 @@ class AllocatedAssetCard extends StatelessWidget {
             // Header with Asset Name + Allocate button
             Row(
               children: [
-                const Icon(Icons.laptop, color: Colors.blueAccent, size: 18),
-                const SizedBox(width: 6),
                 Expanded(
                   child: Text(
                     asset.assetType,
-                    
-                    style: const TextStyle(
+                    style:  AppTextStyle.largeHeader.copyWith(
                       color: AppColors.white,
-                      fontSize: 14,
+                      fontSize: 19,
                       fontWeight: FontWeight.w600,
                     ),
                   ),
@@ -56,7 +56,7 @@ class AllocatedAssetCard extends StatelessWidget {
                     shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(8)),
                   ),
-                  child: const Text("Allocate", style: TextStyle(fontSize: 12)),
+                  child: Text("Allocate", style: AppTextStyle.largeNormalText.copyWith(fontSize: 12,color: AppColors.whiteColor)),
                 ),
               ],
             ),
@@ -81,20 +81,21 @@ class AllocatedAssetCard extends StatelessWidget {
       padding: const EdgeInsets.symmetric(vertical: 2),
       child: Row(
         children: [
-          Icon(icon, size: 16, color: Colors.grey[700]),
-          const SizedBox(width: 6),
           Text(
             "$title: ",
-            style: const TextStyle(
-               color: AppColors.white,
+            style:  AppTextStyle.largeNormalText.copyWith(
+              color: AppColors.white,
               fontWeight: FontWeight.w500,
-              fontSize: 13,
+              fontSize: 15,
             ),
           ),
           Expanded(
             child: Text(
               value,
-              style: const TextStyle(fontSize: 13,  color: AppColors.drawerBgColor,),
+              style:  AppTextStyle.largeNormalText.copyWith(
+                fontSize: 13,
+                color: AppColors.textGreyColor,
+              ),
               overflow: TextOverflow.ellipsis,
             ),
           ),
@@ -110,7 +111,7 @@ class AllocatedAssetCard extends StatelessWidget {
     switch (status.toLowerCase()) {
       case 'approved':
         bgColor = Colors.green.shade100;
-        textColor = Colors.green.shade800;
+        textColor = AppColors.greenColor;
         break;
       case 'pending':
         bgColor = Colors.orange.shade100;
@@ -129,30 +130,20 @@ class AllocatedAssetCard extends StatelessWidget {
       padding: const EdgeInsets.symmetric(vertical: 2),
       child: Row(
         children: [
-          const Icon(Icons.info, size: 16, color: Colors.grey),
-          const SizedBox(width: 6),
-          const Text(
+           Text(
             "Status: ",
-            style: TextStyle(
-               color: AppColors.white,
+            style:  AppTextStyle.largeNormalText.copyWith(
+              color: AppColors.white,
               fontWeight: FontWeight.w500,
-              fontSize: 13,
+              fontSize: 15,
             ),
           ),
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-            decoration: BoxDecoration(
-              color: bgColor,
-              borderRadius: BorderRadius.circular(12),
-            ),
-            child: Text(
-              status,
-              style: TextStyle(
-                
-                fontSize: 12,
-                color: textColor,
-                fontWeight: FontWeight.w600,
-              ),
+          Text(
+            status.capitalizeFirst(),
+            style:  AppTextStyle.largeNormalText.copyWith(
+              fontSize: 14,
+              color: textColor,
+              fontWeight: FontWeight.bold
             ),
           ),
         ],
@@ -171,6 +162,11 @@ class AllocatedAssetCard extends StatelessWidget {
         break;
       case 'low':
         textColor = Colors.yellow;
+
+        break;
+         case 'urgent':
+        textColor = AppColors.orange;
+        
         break;
       default:
         textColor = Colors.black87;
@@ -180,19 +176,17 @@ class AllocatedAssetCard extends StatelessWidget {
       padding: const EdgeInsets.symmetric(vertical: 2),
       child: Row(
         children: [
-          const Icon(Icons.priority_high, size: 16, color: Colors.grey),
-          const SizedBox(width: 6),
-          const Text(
+           Text(
             "Priority: ",
-            style: TextStyle(
-               color: AppColors.white,
+            style:  AppTextStyle.largeNormalText.copyWith(
+              color: AppColors.white,
               fontWeight: FontWeight.w500,
-              fontSize: 13,
+              fontSize: 15,
             ),
           ),
           Text(
-            priority,
-            style: TextStyle(fontSize: 13, color: textColor),
+            priority.toUpperCase(),
+            style:  AppTextStyle.largeNormalText.copyWith(fontSize: 13, color: textColor,fontWeight: FontWeight.bold),
           ),
         ],
       ),

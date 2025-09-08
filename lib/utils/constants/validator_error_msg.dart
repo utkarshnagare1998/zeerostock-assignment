@@ -1,5 +1,5 @@
 class ValidatorErrorMsg {
-      const ValidatorErrorMsg._();
+  const ValidatorErrorMsg._();
   static const String emailRequired = "Email is required.";
   static const String invalidEmail = "Please Enter valid email.";
   static const String phoneNumberRequired = "Phone number is required";
@@ -11,4 +11,5 @@ class ValidatorErrorMsg {
   static const String nameRequired = "Please Enter Your Name";
   static const String lastNameRequired = "Please Enter Your Last Name";
   static const String lettersAllow = "Only letters are allowed";
+  static const String assetType = 'Please select asset type';
 }

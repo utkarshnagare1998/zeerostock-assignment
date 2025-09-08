@@ -12,9 +12,9 @@ import '../../../utils/networks/network_service.dart';
 
 /// Abstract repo
 abstract class IAssetRequestRepo {
-  Future<dynamic> assetsRequiestPending({required Map<String, dynamic> data});
-  Future<dynamic> assetsRequiestApproved({required Map<String, dynamic> data});
-  Future<dynamic> getAllRequiest({required Map<String, dynamic> data});
+  Future<dynamic> assetsRequiestPending({ Map<String, dynamic>? data , int page =1, int limit=10});
+  Future<dynamic> assetsRequiestApproved({Map<String, dynamic>? data ,  int page =1, int limit=10});
+  Future<dynamic> getAllRequiest({ Map<String, dynamic> data , int page =1, int limit=10});
   Future<dynamic> approverdrequest({required Map<String, dynamic> data, String? approverId});
 }
 
@@ -28,14 +28,16 @@ class AssetRequestRepo implements IAssetRequestRepo {
 
   /// Get all asset requests
   @override
-  Future<AssetsPendingRequiersResponseModel?> assetsRequiestPending({required Map<String, dynamic> data}) async {
+  Future<AssetsPendingRequiersResponseModel?> assetsRequiestPending({ Map<String, dynamic>? data,  int page =1, int limit=10}) async {
     try {
       String? clientId = GetStorage().read(LocalStorageKeyStrings.clientId.toString());
 
       final response = await _service.postRequest(
        "${ EndPoint.assetRequestUrl}$clientId/requests",
         body: {
-          ...data,
+          ...data!,
+          'page': page,
+        'limit': limit,
         },
       );
 
@@ -46,14 +48,15 @@ class AssetRequestRepo implements IAssetRequestRepo {
     }
   }
   @override
-  Future<AssetsApprovedRequiersResponseModel?> assetsRequiestApproved({required Map<String, dynamic> data}) async {
+  Future<AssetsApprovedRequiersResponseModel?> assetsRequiestApproved({ Map<String, dynamic>? data , int page =1, int limit=10}) async {
     try {
       String? clientId = GetStorage().read(LocalStorageKeyStrings.clientId.toString());
 
       final response = await _service.postRequest(
        "${ EndPoint.assetRequestUrl}$clientId/requests",
         body: {
-          ...data,
+          ...data!, 'page': page,
+        'limit': limit,
         },
       );
 
@@ -65,14 +68,19 @@ class AssetRequestRepo implements IAssetRequestRepo {
   }
 
   @override
-  Future<GetAllRequiersResponseModel?> getAllRequiest({required Map<String, dynamic> data}) async {
+  Future<GetAllRequiersResponseModel?> getAllRequiest({ Map<String, dynamic>? data,int page  = 1, int limit =10}) async {
     try {
       String? clientId = GetStorage().read(LocalStorageKeyStrings.clientId.toString());
+      Map<String, dynamic> requestData = {
+        ...data!,
+        'page': page,
+        'limit': limit,
+      };
 
       final response = await _service.postRequest(
        "${ EndPoint.assetRequestUrl}$clientId/requests",
         body: {
-          ...data,
+          ...requestData,
         },
       );
 

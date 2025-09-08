@@ -51,7 +51,12 @@ class AssetController extends GetxController {
   List<String> allocationUserNames = [];
   List<String> assetNames = [];
   Map<String, String> assetIdByName = {};
+  Map<String, String> assetCategoryIdByAssetId = {};
   Map<String, String> userIdByName = {};
+
+  // Serials dropdown for selected asset type
+  List<Map<String, String>> serialDropdownItems = [];
+  String? selectedSerialAssetId;
 
   AssetResponse? assetResponse;
 
@@ -227,14 +232,19 @@ class AssetController extends GetxController {
 
       assetNames = [];
       assetIdByName = {};
+      assetCategoryIdByAssetId = {};
 
       for (final a in assetsResponse) {
         final id = (a['id'] ?? a['asset_id'])?.toString();
         final name = (a['asset_name'] ?? a['name'])?.toString();
+        final categoryId = (a['asset_category_id'])?.toString();
 
         if (id != null && name != null && name.isNotEmpty) {
           assetNames.add(name);
-          assetIdByName[id] = name; 
+          assetIdByName[id] = name;
+          if (categoryId != null && categoryId.isNotEmpty) {
+            assetCategoryIdByAssetId[id] = categoryId;
+          }
         }
       }
 
@@ -261,7 +271,59 @@ class AssetController extends GetxController {
   void selectAsset(String? assetId) {
     selectedAssetId = assetId;
     selectedAssetName = assetId != null ? assetIdByName[assetId] : null;
-    update([assetListKey]);
+    selectedSerialAssetId = null;
+    serialDropdownItems = [];
+    if (assetId != null) {
+      final categoryId = assetCategoryIdByAssetId[assetId];
+      if (categoryId != null && categoryId.isNotEmpty) {
+        loadSerialsForAssetCategory(categoryId);
+      } else {
+        update([allocationKey, assetListKey]);
+      }
+    } else {
+      update([allocationKey, assetListKey]);
+    }
+  }
+
+  void selectSerialAsset(String? serialAssetId, String? serialNumber) {
+    selectedSerialAssetId = serialAssetId;
+    serialNoController.text = serialNumber ?? '';
+    update([allocationKey]);
+  }
+
+  Future<void> loadSerialsForAssetCategory(String categoryId) async {
+    try {
+      isLoading = true;
+      update([allocationKey]);
+
+      final clientId = GetStorage().read(LocalStorageKeyStrings.clientId);
+      final payload = {
+        'asset_category_id': categoryId,
+        'status': 'available',
+        'is_active': true,
+      };
+
+      final assets = await _assetRepo.fetchAssets(payload, clientId);
+
+      serialDropdownItems = [];
+      for (final a in assets) {
+        final id = a['id']?.toString();
+        final serial = a['serial_number']?.toString() ?? '';
+        if (id != null && serial.isNotEmpty) {
+          serialDropdownItems.add({
+            'id': id,
+            'name': serial,
+          });
+        }
+      }
+
+      update([allocationKey]);
+    } catch (e) {
+      ToastServices.error('Error', 'Failed to load serial numbers: $e');
+    } finally {
+      isLoading = false;
+      update([allocationKey]);
+    }
   }
 
   Future<void> createAllocationRequest() async {

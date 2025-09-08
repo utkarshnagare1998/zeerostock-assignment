@@ -1,11 +1,13 @@
 import 'package:get/get.dart';
-import 'package:office_book_app/features/asset_managment/model/assets_approved_requiest_model.dart';
-import 'package:office_book_app/features/asset_managment/model/assets_pending_requiest_model.dart';
-import 'package:office_book_app/features/asset_managment/model/get_all_requiest_model.dart';
+import 'package:office_book_app/features/asset_managment/model/assets_approved_requiest_model.dart'
+    as approved;
+import 'package:office_book_app/features/asset_managment/model/assets_pending_requiest_model.dart'
+    as pending;
+import 'package:office_book_app/features/asset_managment/model/get_all_requiest_model.dart'
+    as all;
 import 'package:office_book_app/features/asset_managment/repo/assets_requiest_repo.dart';
 import 'package:office_book_app/features/asset_managment/widget/assets_alloketed.dart';
 import 'package:office_book_app/features/asset_managment/widget/assets_pending.dart';
-import 'package:office_book_app/utils/constants/local_storage_key_strings.dart';
 import 'package:office_book_app/utils/networks/toast_services/toast_services.dart';
 import 'package:office_book_app/utils/widgets/loader/show_loading_dialog.dart';
 
@@ -22,21 +24,47 @@ class AssetsController extends GetxController {
   static const String assetsKey = 'assets_key';
 
   /// Models
-  AssetsPendingRequiersResponseModel? _assetsPendingRequiersResponseModel;
-  AssetsPendingRequiersResponseModel? get assetsPendingRequiersResponseModel =>
+  pending.AssetsPendingRequiersResponseModel?
       _assetsPendingRequiersResponseModel;
+  pending.AssetsPendingRequiersResponseModel?
+      get assetsPendingRequiersResponseModel =>
+          _assetsPendingRequiersResponseModel;
 
-  AssetsApprovedRequiersResponseModel? _assetsApprovedRequiersResponseModel;
-  AssetsApprovedRequiersResponseModel? get assetsApprovedRequiersResponseModel =>
+  approved.AssetsApprovedRequiersResponseModel?
       _assetsApprovedRequiersResponseModel;
+  approved.AssetsApprovedRequiersResponseModel?
+      get assetsApprovedRequiersResponseModel =>
+          _assetsApprovedRequiersResponseModel;
 
-  GetAllRequiersResponseModel? _getAllRequiersResponseModel;
-  GetAllRequiersResponseModel? get getAllRequiersResponseModel =>
+  all.GetAllRequiersResponseModel? _getAllRequiersResponseModel;
+  all.GetAllRequiersResponseModel? get getAllRequiersResponseModel =>
       _getAllRequiersResponseModel;
 
   /// State
   bool isLoaddingCount = true;
   String? errorMessage;
+
+  int pageSize = 10;
+
+  int totalPendingRecords = 0;
+  int totalApprovedRecords = 0;
+  int totalAllRecords = 0;
+
+  int pendingPage = 1;
+  int approvedPage = 1;
+  int allPage = 1;
+
+  bool isPendingPaginating = false;
+  bool isApprovedPaginating = false;
+  bool isAllPaginating = false;
+
+  bool hasMorePending = true;
+  bool hasMoreApproved = true;
+  bool hasMoreAll = true;
+
+  List<approved.Request> approvedRequests = [];
+  List<pending.Request> allPendingRequests = [];
+  List<all.Request> allAllocatedRequests = [];
 
   @override
   void onInit() {
@@ -47,15 +75,22 @@ class AssetsController extends GetxController {
   Future<void> getPendingAssets() async {
     try {
       isLoaddingCount = true;
+      pendingPage = 1;
+      hasMorePending = true;
+      pendingRequests.clear();
       update([assetsKey]);
 
       Map<String, dynamic> data = {
         "type": "approver",
-        "status": "pending"
+        "status": "pending",
       };
 
       _assetsPendingRequiersResponseModel =
-          await _assetsRepo.assetsRequiestPending(data: data);
+          await _assetsRepo.assetsRequiestPending(
+        data: data,
+        page: pendingPage,
+        limit: pageSize,
+      );
 
       pendingRequests.value =
           _assetsPendingRequiersResponseModel?.requests?.map((req) {
@@ -63,8 +98,8 @@ class AssetsController extends GetxController {
                   id: req.assetRequestId ?? '',
                   approverId: (req.approvers != null &&
                           req.approvers!.isNotEmpty)
-                      ? (req.approvers!.first.id ?? '')
-                      : '',
+                          ? (req.approvers!.first.id ?? '')
+                          : '',
                   memberName:
                       "${req.user?.firstName ?? ''} ${req.user?.lastName ?? ''}",
                   assetType: req.assetCategory?.name ?? '',
@@ -73,6 +108,9 @@ class AssetsController extends GetxController {
                 );
               }).toList() ??
               [];
+      totalPendingRecords =
+          _assetsPendingRequiersResponseModel!.totalCount ?? 0;
+      hasMorePending = pendingRequests.length < totalPendingRecords;
 
       isLoaddingCount = false;
       update([assetsKey]);
@@ -86,10 +124,69 @@ class AssetsController extends GetxController {
     }
   }
 
+// fetch pending requests for pagination
+  Future<void> fetchPendingRequests(int page, int pageSize) async {
+    if (isPendingPaginating || !hasMorePending) return;
+
+    try {
+      isPendingPaginating = true;
+      update([assetsKey]);
+
+      _assetsPendingRequiersResponseModel =
+          await _assetsRepo.assetsRequiestPending(
+        data: {
+          "type": "approver",
+          "status": "pending",
+        },
+        page: page,
+        limit: pageSize,
+      );
+
+      if (_assetsPendingRequiersResponseModel != null &&
+          _assetsPendingRequiersResponseModel!.requests != null &&
+          _assetsPendingRequiersResponseModel!.requests!.isNotEmpty) {
+        final newItems = _assetsPendingRequiersResponseModel!.requests!
+            .map((req) => AssetRequest(
+                  id: req.assetRequestId ?? '',
+                  approverId:
+                      (req.approvers != null && req.approvers!.isNotEmpty)
+                          ? (req.approvers!.first.id ?? '')
+                          : '',
+                  memberName:
+                      "${req.user?.firstName ?? ''} ${req.user?.lastName ?? ''}",
+                  assetType: req.assetCategory?.name ?? '',
+                  status: req.status ?? '',
+                  priority: req.priority ?? '',
+                ))
+            .toList();
+
+        pendingRequests.addAll(newItems);
+
+        pendingPage = page;
+        totalPendingRecords =
+            _assetsPendingRequiersResponseModel!.totalCount ?? 0;
+        hasMorePending = pendingRequests.length < totalPendingRecords;
+      } else {
+        hasMorePending = false;
+      }
+
+      isPendingPaginating = false;
+      update([assetsKey]);
+    } catch (e) {
+      isPendingPaginating = false;
+      update([assetsKey]);
+      ToastServices.error("Error", "Failed to load pending requests!");
+    }
+  }
+
   /// Fetch Approved / Allocated Assets
   Future<void> getApprovedRequiest() async {
     try {
       isLoaddingCount = true;
+      approvedPage = 1;
+      hasMoreApproved = true;
+      allocatedAssets.clear();
+
       errorMessage = null;
       update([assetsKey]);
 
@@ -99,7 +196,11 @@ class AssetsController extends GetxController {
       };
 
       _assetsApprovedRequiersResponseModel =
-          await _assetsRepo.assetsRequiestApproved(data: data);
+          await _assetsRepo.assetsRequiestApproved(
+        data: data,
+        page: approvedPage,
+        limit: pageSize,
+      );
 
       if (_assetsApprovedRequiersResponseModel?.requests == null ||
           _assetsApprovedRequiersResponseModel!.requests!.isEmpty) {
@@ -113,8 +214,13 @@ class AssetsController extends GetxController {
                 "${req.user?.firstName ?? ''} ${req.user?.lastName ?? ''}",
             status: req.status ?? '',
             priority: req.priority ?? '',
+            id: req.assetCategoryId ?? "",
+            assetRequestId: req.assetRequestId ?? '',
           );
         }).toList();
+        totalApprovedRecords =
+            _assetsApprovedRequiersResponseModel!.totalCount ?? 0;
+        hasMoreApproved = allocatedAssets.length < totalApprovedRecords;
       }
 
       isLoaddingCount = false;
@@ -129,11 +235,63 @@ class AssetsController extends GetxController {
       );
     }
   }
+  // fetch approved requests for pagination
+
+  Future<void> fetchApprovedRequests(int page, int pageSize) async {
+    if (isApprovedPaginating || !hasMoreApproved) return;
+
+    try {
+      isApprovedPaginating = true;
+      update([assetsKey]);
+
+      _assetsApprovedRequiersResponseModel =
+          await _assetsRepo.assetsRequiestApproved(data: {
+        "type": "approver",
+        "status": "approved",
+      }, page: page, limit: pageSize);
+
+      if (_assetsApprovedRequiersResponseModel != null &&
+          _assetsApprovedRequiersResponseModel!.requests != null &&
+          _assetsApprovedRequiersResponseModel!.requests!.isNotEmpty) {
+        final newItems = _assetsApprovedRequiersResponseModel!.requests!
+            .map((req) => AllocatedAsset(
+                  assetType: req.assetCategory?.name ?? '',
+                  memberName:
+                      "${req.user?.firstName ?? ''} ${req.user?.lastName ?? ''}",
+                  status: req.status ?? '',
+                  priority: req.priority ?? '',
+                  id: req.assetCategoryId ?? "",
+                  assetRequestId: req.assetRequestId ?? '',
+                ))
+            .toList();
+
+        allocatedAssets.addAll(newItems);
+
+        approvedPage = page;
+        totalApprovedRecords =
+            _assetsApprovedRequiersResponseModel!.totalCount ?? 0;
+        hasMoreApproved = allocatedAssets.length < totalApprovedRecords;
+      } else {
+        hasMoreApproved = false;
+      }
+
+      isApprovedPaginating = false;
+      update([assetsKey]);
+    } catch (e) {
+      isApprovedPaginating = false;
+      update([assetsKey]);
+      ToastServices.error("Error", "Failed to load approved requests!");
+    }
+  }
 
   /// Fetch All Requests (exclude pending & approved)
   Future<void> getAllRequiest() async {
     try {
       isLoaddingCount = true;
+      allPage = 1;
+      hasMoreAll = true;
+      allRequests.clear();
+
       errorMessage = null;
       update([assetsKey]);
 
@@ -142,20 +300,25 @@ class AssetsController extends GetxController {
         "type": "approver"
       };
 
-      _getAllRequiersResponseModel =
-          await _assetsRepo.getAllRequiest(data: data);
+      _getAllRequiersResponseModel = await _assetsRepo.getAllRequiest(
+        data: data,
+        page: allPage,
+        limit: pageSize,
+      );
 
       allRequests.value =
           _getAllRequiersResponseModel?.requests?.map((req) {
-                return GetAllocatedAsset(
-                  memberName:
-                      "${req.user?.firstName ?? ''} ${req.user?.lastName ?? ''}",
-                  assetType: req.assetCategory?.name ?? '',
-                  status: req.status ?? '',
-                  priority: req.priority ?? '',
-                );
-              }).toList() ??
-              [];
+            return GetAllocatedAsset(
+              memberName:
+                  "${req.user?.firstName ?? ''} ${req.user?.lastName ?? ''}",
+              assetType: req.assetCategory?.name ?? '',
+              status: req.status ?? '',
+              priority: req.priority ?? '',
+            );
+          }).toList() ??
+          [];
+      totalAllRecords = _getAllRequiersResponseModel!.totalCount ?? 0;
+      hasMoreAll = allRequests.length < totalAllRecords;
 
       isLoaddingCount = false;
       update([assetsKey]);
@@ -169,48 +332,91 @@ class AssetsController extends GetxController {
     }
   }
 
-  /// Approve/Reject Request
-Future<void> approvedRequiest({
-  required String requiestId,
-  required String? status,
-  String? remarks,
-  String? approvedId,
-}) async {
-  try {
-    showLoadingDialog();
-    isLoaddingCount = true;
-    errorMessage = null;
-    update([assetsKey]);
+  Future<void> fetchAllRequests(int page, int pageSize) async {
+    if (isAllPaginating || !hasMoreAll) return;
 
-    Map<String, dynamic> data = {
-      "request_id": requiestId,
-      "status": status,
-      "remarks": remarks,
-    };
+    try {
+      isAllPaginating = true;
+      update([assetsKey]);
 
-    final response = await _assetsRepo.approverdrequest(
-      data: data,
-      approverId: approvedId,
-    );
-    if (response != null && 
-        response['message'] != null && 
-        response['message'].toString().isNotEmpty) {
-      ToastServices.success("Success", response['message']);
-      await getPendingAssets();
-    } else {
-      ToastServices.error("Error", "Approval request failed!");
+      _getAllRequiersResponseModel = await _assetsRepo.getAllRequiest(data: {
+        "exclude_status": ["pending", "approved"],
+        "type": "approver",
+      }, page: page, limit: pageSize);
+
+      if (_getAllRequiersResponseModel != null &&
+          _getAllRequiersResponseModel!.requests != null &&
+          _getAllRequiersResponseModel!.requests!.isNotEmpty) {
+        final newItems = _getAllRequiersResponseModel!.requests!
+            .map((req) => GetAllocatedAsset(
+                  memberName:
+                      "${req.user?.firstName ?? ''} ${req.user?.lastName ?? ''}",
+                  assetType: req.assetCategory?.name ?? '',
+                  status: req.status ?? '',
+                  priority: req.priority ?? '',
+                ))
+            .toList();
+
+        allRequests.addAll(newItems);
+
+        allPage = page;
+        totalAllRecords = _getAllRequiersResponseModel!.totalCount ?? 0;
+        hasMoreAll = allRequests.length < totalAllRecords;
+      } else {
+        hasMoreAll = false;
+      }
+
+      isAllPaginating = false;
+      update([assetsKey]);
+    } catch (e) {
+      isAllPaginating = false;
+      update([assetsKey]);
+      ToastServices.error("Error", "Failed to load allocated requests!");
     }
-
-  } catch (e) {
-    ToastServices.error(
-      "Error",
-      "Something went wrong. Please try again later!",
-    );
-  } finally {
-    isLoaddingCount = false;
-    update([assetsKey]);
-    hideLoadingDialog();
   }
-}
+
+  /// Approve/Reject Request
+  Future<void> approvedRequiest({
+    required String requiestId,
+    required String? status,
+    String? remarks,
+    String? approvedId,
+  }) async {
+    try {
+      showLoadingDialog();
+      isLoaddingCount = true;
+      errorMessage = null;
+      update([assetsKey]);
+
+      Map<String, dynamic> data = {
+        "request_id": requiestId,
+        "status": status,
+        "remarks": remarks,
+      };
+
+      final response = await _assetsRepo.approverdrequest(
+        data: data,
+        approverId: approvedId,
+      );
+      if (response != null &&
+          response['message'] != null &&
+          response['message'].toString().isNotEmpty) {
+        ToastServices.success("Success", response['message']);
+        await getPendingAssets();
+      } else {
+        ToastServices.error("Error", "Approval request failed!");
+      }
+
+    } catch (e) {
+      ToastServices.error(
+        "Error",
+        "Something went wrong. Please try again later!",
+      );
+    } finally {
+      isLoaddingCount = false;
+      update([assetsKey]);
+      hideLoadingDialog();
+    }
+  }
 
 }
