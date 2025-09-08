@@ -1,27 +1,34 @@
-class  AllocatedAsset {
+class AllocatedAsset {
   final String memberName;
   final String assetType;
   final String status;
   final String priority;
+  final String id;
+  final String assetRequestId;
 
   AllocatedAsset({
     required this.memberName,
     required this.assetType,
     required this.status,
     required this.priority,
+    required this.id,
+    required this.assetRequestId,
   });
 
   factory AllocatedAsset.fromJson(Map<String, dynamic> json) {
     return AllocatedAsset(
-      memberName: json['memberName'] ?? '',
-      assetType: json['assetType'] ?? '',
-      status: json['status'] ?? '',
-      priority: json['priority'] ?? '',
-    );
+        memberName: json['memberName'] ?? '',
+        assetType: json['assetType'] ?? '',
+        status: json['status'] ?? '',
+        priority: json['priority'] ?? '',
+        id: json['id'] ?? '',
+        assetRequestId: json['assetRequestId'] ?? '',
+        );
+        
   }
-} 
+}
 
-class  GetAllocatedAsset {
+class GetAllocatedAsset {
   final String memberName;
   final String assetType;
   final String status;
@@ -42,10 +49,9 @@ class  GetAllocatedAsset {
       priority: json['priority'] ?? '',
     );
   }
+}
 
-  
-} 
-class  GetAllRequiest {
+class GetAllRequiest {
   final String memberName;
   final String assetType;
   final String status;
@@ -66,6 +72,4 @@ class  GetAllRequiest {
       priority: json['priority'] ?? '',
     );
   }
-
-  
-} 
+}

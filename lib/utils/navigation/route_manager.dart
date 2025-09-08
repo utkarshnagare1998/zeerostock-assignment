@@ -4,6 +4,7 @@ import 'package:get_storage/get_storage.dart';
 import 'package:go_router/go_router.dart';
 import 'package:office_book_app/features/asset_managment/controller/add_allocation_controller.dart';
 import 'package:office_book_app/features/asset_managment/controller/asset_management_controller.dart';
+import 'package:office_book_app/features/asset_managment/controller/assets_requiest_controller.dart';
 import 'package:office_book_app/features/asset_managment/view/add_allocation_screen.dart';
 import 'package:office_book_app/features/asset_managment/view/asset_management_screen.dart';
 import 'package:office_book_app/features/asset_managment/view/assets_requiest_screen.dart';
@@ -424,8 +425,9 @@ class AppRouter {
       GoRoute(
           path: AppRoutes.addAssetRequiestScreen,
           pageBuilder: (context, state) {
-            Get.lazyPut<AssetController>(
-                () => AssetController());
+            Get.lazyPut<AssetController>(() => AssetController());
+            Get.lazyPut<AddAllocationController>(
+                () => AddAllocationController());
             return hcCustomTransitionPage(const AssetRequestScreen());
           }),
       GoRoute(
@@ -512,11 +514,17 @@ class AppRouter {
         pageBuilder: (context, state) {
           final extra = state.extra as Map<String, dynamic>?;
 
-          final String memberName = extra?['memberName'];
+          final String? memberName = extra?['memberName'];
           final String? assetType = extra?['assetType'];
+          final String? assetRequestId = extra?['assetRequestId'];
           Get.lazyPut<AddAllocationController>(() => AddAllocationController());
+          Get.lazyPut<AssetsController>(() => AssetsController());
+
           return hcCustomTransitionPage(AddAllocationScreen(
-              memberName: memberName, assetType: assetType));
+            memberName: memberName,
+            assetType: assetType,
+            assetRequestId: assetRequestId,
+          ));
         },
       ),
     ],

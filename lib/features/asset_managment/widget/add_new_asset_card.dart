@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:office_book_app/features/asset_managment/controller/new_assets_controller.dart';
+import 'package:office_book_app/utils/constants/app_colors.dart';
 import 'package:office_book_app/utils/extension/sized_box_extension.dart';
-import 'package:office_book_app/utils/themes/app_text_style.dart';
-import '../../../../utils/constants/app_colors.dart';
+import '../../../utils/themes/app_text_style.dart';
+import '../controller/new_assets_controller.dart';
+
+
 
 class AddNewAssetCard extends StatelessWidget {
   final String assetName;
@@ -48,9 +50,9 @@ class AddNewAssetCard extends StatelessWidget {
                 Text(
                   assetName,
                   style: AppTextStyle.mediumNormalText.copyWith(
-                    fontSize: 18,
+                    fontSize: 19,
                     fontWeight: FontWeight.bold,
-                    color: AppColors.textGreyColor,
+                    color: AppColors.white,
                   ),
                 ),
                 Container(
@@ -94,14 +96,15 @@ class AddNewAssetCard extends StatelessWidget {
                 'Description :',
                 style: AppTextStyle.mediumNormalText.copyWith(
                   fontSize: 15,
-                  color: AppColors.greyTextColor,
+                  color: AppColors.white,
                 ),
               ),
               Text(
                 description!,
                 style: AppTextStyle.mediumNormalText.copyWith(
                   fontSize: 13,
-                  color: AppColors.white,
+                  color: AppColors.textGreyColor,
+                  overflow: TextOverflow.ellipsis
                 ),
               ),
             ]

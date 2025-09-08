@@ -7,7 +7,7 @@ import 'package:office_book_app/utils/themes/app_text_style.dart';
 class AssetRequestCard extends StatelessWidget {
   final AssetRequest request;
   final VoidCallback onApprove;
-  final ValueChanged<String> onReject; 
+  final ValueChanged<String> onReject;
 
   const AssetRequestCard({
     Key? key,
@@ -27,7 +27,7 @@ class AssetRequestCard extends StatelessWidget {
       shadowColor: Colors.black12,
       color: AppColors.bottomBarBackColor,
       child: Padding(
-        padding: const EdgeInsets.all(12.0),
+        padding: const EdgeInsets.all(14.0),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           mainAxisSize: MainAxisSize.min,
@@ -35,41 +35,47 @@ class AssetRequestCard extends StatelessWidget {
             // Header: Member + Status
             Row(
               children: [
-                const Icon(Icons.person, color: AppColors.blueColor, size: 18),
-                6.width,
                 Expanded(
                   child: Text(
                     request.memberName,
-                   style: AppTextStyle.largeHeader.copyWith(
-                      fontSize: 14,
+                    style: AppTextStyle.largeHeader.copyWith(
+                      fontSize: 19,
                       fontWeight: FontWeight.w600,
                       color: AppColors.white,
                     ),
                   ),
                 ),
                 Container(
-                  padding: EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                   decoration: BoxDecoration(
-                    color: _getStatusColor(request.status),
-                    borderRadius: BorderRadius.circular(12),
+                    color:
+                          _getStatusColor(request.status).withOpacity(0.1),
+                    borderRadius: BorderRadius.circular(20),
+                    border: Border.all(
+                      color:_getStatusColor(request.status),
+                      width: 1,
+                    ),
                   ),
                   child: Text(
                     request.status.toUpperCase(),
                     style:  AppTextStyle.largeHeader.copyWith(
                       fontSize: 11,
-                      color: AppColors.white,
+                      color: AppColors.orange,
                       fontWeight: FontWeight.w600,
                     ),
                   ),
                 ),
               ],
             ),
-          8.height,
+            8.height,
 
             // Asset Info
-            _buildInfoRow(Icons.laptop, "Asset", request.assetType),
-            const SizedBox(height: 4),
-            _buildInfoRow(Icons.priority_high, "Priority", request.priority),
+            _buildInfoRow(
+               "Asset", request.assetType),
+            4.height,
+            _buildInfoRow(
+              "Priority", request.priority),
 
             const SizedBox(height: 10),
 
@@ -83,8 +89,9 @@ class AssetRequestCard extends StatelessWidget {
                   },
                   style: OutlinedButton.styleFrom(
                     foregroundColor: Colors.red,
-                    side: const BorderSide(color: Colors.red, width: 1),
-                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                    side: const BorderSide(color: AppColors.redColor, width: 1),
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
                     minimumSize: Size.zero,
                     tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                     shape: RoundedRectangleBorder(
@@ -92,7 +99,7 @@ class AssetRequestCard extends StatelessWidget {
                   ),
                   child:  Text("Reject", style:  AppTextStyle.largeHeader.copyWith(fontSize: 12,color: AppColors.redColor)),
                 ),
-                8.width,
+                13.width,
                 ElevatedButton(
                   onPressed: onApprove,
                   style: ElevatedButton.styleFrom(
@@ -112,132 +119,147 @@ class AssetRequestCard extends StatelessWidget {
       ),
     );
   }
-void _showRejectDialog(BuildContext context) {
-  final TextEditingController _remarksController = TextEditingController();
-  final ValueNotifier<String?> errorText = ValueNotifier(null);
+  void _showRejectDialog(BuildContext context) {
+    final TextEditingController _remarksController = TextEditingController();
+    final ValueNotifier<String?> errorText = ValueNotifier(null);
 
-  showDialog(
-    context: context,
-    builder: (ctx) => AlertDialog(
-      backgroundColor: AppColors.cardBackgroundColor,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+    showDialog(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: AppColors.cardBackgroundColor,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       title:  Text(
-        "Reject Request",
+          "Reject Request",
         style:  AppTextStyle.largeHeader.copyWith(color: AppColors.white),
-      ),
-      content: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.start,
+        ),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Row(
+              mainAxisAlignment: MainAxisAlignment.start,
             children:  [
-              Text(
-                "Reason for Rejection",
-                style:  AppTextStyle.largeHeader.copyWith(color: AppColors.white),
+                Text(
+                  "Reason for Rejection",
+                  style:
+                      AppTextStyle.hintStyle.copyWith(color: AppColors.white),
+                ),
+              ],
+            ),
+            13.height,
+            ValueListenableBuilder<String?>(
+              valueListenable: errorText,
+              builder: (context, error, _) {
+                return TextField(
+                  controller: _remarksController,
+                style:  AppTextStyle.largeHeader.copyWith(
+                    color: AppColors.white,
+                  ),
+                  decoration: InputDecoration(
+                  hintStyle:   AppTextStyle.largeHeader.copyWith(color: AppColors.hintTextColor),
+                    hintText: "Enter reason...",
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    focusedBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(8),
+                      borderSide: const BorderSide(
+                        color: Colors.grey,
+                      ),
+                    ),
+                    errorText: error,
+                  ),
+                  maxLines: 3,
+                );
+              },
+            ),
+          ],
+        ),
+        actions: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+               OutlinedButton(
+                  onPressed: (){
+                    Navigator.of(ctx).pop();
+                  },
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: Colors.white,
+                    side: const BorderSide(color: Colors.white, width: 1),
+                    padding: const EdgeInsets.symmetric(horizontal: 27, vertical: 8),
+                    minimumSize: Size.zero,
+                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                    shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(8)),
+                  ),
+                  child:  Text("Cancle", style:  AppTextStyle.largeHeader.copyWith(color: AppColors.white)),
+                ),
+              ElevatedButton(
+              style: ElevatedButton.styleFrom(
+                    backgroundColor: AppColors.redColor,
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 27, vertical: 8),
+                    minimumSize: Size.zero,
+                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                    shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(8)),
+                  ),
+                onPressed: () {
+                  if (_remarksController.text.trim().isEmpty) {
+                    errorText.value = "Reason are required!";
+                    return;
+                  }
+
+                  errorText.value = null;
+                  Navigator.of(ctx).pop();
+                  onReject(_remarksController.text.trim());
+                },
+          child:  Text(
+                  "Reject",
+            style:  AppTextStyle.largeHeader.copyWith(color: AppColors.white),
+                ),
               ),
             ],
-          ),
-          10.height,
-
-          ValueListenableBuilder<String?>(
-            valueListenable: errorText,
-            builder: (context, error, _) {
-              return TextField(
-                controller: _remarksController,
-                style:  AppTextStyle.largeHeader.copyWith(
-                  color: AppColors.white,
-                ),
-                decoration: InputDecoration(
-                  hintStyle:   AppTextStyle.largeHeader.copyWith(color: AppColors.hintTextColor),
-                  hintText: "Enter reason...",
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                  focusedBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(8),
-                    borderSide: const BorderSide(
-                      color: Colors.grey,
-                    ),
-                  ),
-                  errorText: error,
-                ),
-                maxLines: 3,
-              );
-            },
-          ),
+          )
         ],
       ),
-      actions: [
-        TextButton(
-          onPressed: () {
-            Navigator.of(ctx).pop();
-          },
-          child: Text(
-            "Cancel",
-            style:  AppTextStyle.largeHeader.copyWith(color: AppColors.white),
-          ),
-        ),
-        ElevatedButton(
-          style: ElevatedButton.styleFrom(backgroundColor: AppColors.redColor),
-          onPressed: () {
-            if (_remarksController.text.trim().isEmpty) {
-              errorText.value = "Reason are required!";
-              return;
-            }
+    );
+  }
 
-            errorText.value = null;
-            Navigator.of(ctx).pop();
-            onReject(_remarksController.text.trim());
-          },
-          child:  Text(
-            "Reject",
-            style:  AppTextStyle.largeHeader.copyWith(color: AppColors.white),
-          ),
-        ),
-      ],
-    ),
-  );
-}
-
-
-
-  Widget _buildInfoRow(IconData icon, String title, String value) {
-    Color textColor = Colors.white;
+  Widget _buildInfoRow(
+   // IconData icon, 
+    String title, String value) {
+    Color textColor = AppColors.textGreyColor;
     if (title.toLowerCase() == "priority") {
       if (value.toLowerCase() == "high") {
         textColor = Colors.red.shade400;
       } else if (value.toLowerCase() == "medium") {
-        textColor = Colors.orange.shade400;
+        textColor = AppColors.blueColor;
       } else if (value.toLowerCase() == "low") {
-        textColor = Colors.green.shade400;
+        textColor = AppColors.yellowColor;
       } else if (value.toLowerCase() == "urgent") {
         textColor = Colors.orange.shade400;
       }
     }
 
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 2),
-      child: Row(
-        children: [
-          Icon(icon, size: 16, color: Colors.grey[400]),
-          6.width,
-          Text(
-            "$title: ",
-            style: AppTextStyle.largeHeader.copyWith(
-              fontWeight: FontWeight.w500,
-              fontSize: 13,
-              color: AppColors.white,
-            ),
+    return Row(
+      children: [
+        Text(
+          "$title: ",
+          style: AppTextStyle.hintStyle.copyWith(
+            fontWeight: FontWeight.w500,
+            fontSize: 15,
+            color: AppColors.white,
           ),
-          Expanded(
-            child: Text(
-              value,
-              style:  AppTextStyle.largeHeader.copyWith(fontSize: 13, color: textColor),
-              overflow: TextOverflow.ellipsis,
-            ),
+        ),
+        Expanded(
+          child: Text(
+            value,
+            style: AppTextStyle.largeNormalText
+          .copyWith(fontSize: 14, color: textColor),
+            overflow: TextOverflow.ellipsis,
           ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 

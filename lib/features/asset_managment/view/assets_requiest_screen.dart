@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:go_router/go_router.dart';
+import 'package:office_book_app/features/asset_managment/controller/add_allocation_controller.dart';
 import 'package:office_book_app/features/asset_managment/controller/assets_requiest_controller.dart';
 import 'package:office_book_app/features/asset_managment/widget/all_requiest_card.dart';
 import 'package:office_book_app/features/asset_managment/widget/allocated_asset_card.dart';
 import 'package:office_book_app/features/asset_managment/widget/assets_requiest_pending_widget.dart';
 import 'package:office_book_app/features/library/widget/library_shimmer_loader.dart';
+import 'package:office_book_app/utils/pagination/pagination_widget.dart';
 import 'package:office_book_app/utils/widgets/data_not_found/data_not_found_button_widget.dart';
 import 'package:office_book_app/utils/widgets/hc_normal_appbar_widget.dart';
 import '../../../utils/constants/app_colors.dart';
@@ -17,7 +19,7 @@ import '../../../utils/widgets/backgourn_image_widget.dart';
 import '../../bottom_nav_bar/bottom_navigation_handler.dart';
 
 class AssetRequestScreen extends StatefulWidget with BackNavigationHandler {
-const AssetRequestScreen({super.key});
+  const AssetRequestScreen({super.key});
 
   @override
   State<AssetRequestScreen> createState() => _AssetRequestScreenState();
@@ -27,6 +29,8 @@ class _AssetRequestScreenState extends State<AssetRequestScreen>
     with TickerProviderStateMixin {
   late TabController _tabController;
   final AssetsController controller = Get.put(AssetsController());
+  final AddAllocationController addAllocationController =
+      Get.find<AddAllocationController>();
 
   @override
   void initState() {
@@ -41,7 +45,7 @@ class _AssetRequestScreenState extends State<AssetRequestScreen>
   Widget build(BuildContext context) {
     final List<Tab> tabs = [
       Tab(
-        child: Text('Pending',        
+        child: Text('Pending',
             style: AppTextStyle.mediumNormalText.copyWith(
               fontSize: 14,
               fontWeight: FontWeight.w600,
@@ -137,90 +141,198 @@ class _AssetRequestScreenState extends State<AssetRequestScreen>
                                               buttonActive: false,
                                             ),
                                           )
-                                        : ListView.builder(
-                                            padding: const EdgeInsets.all(12),
-                                            itemCount: controller
-                                                .pendingRequests.length,
-                                            itemBuilder: (context, index) {
-                                              return AssetRequestCard(
-                                                onApprove: () async {
-                                                  await controller
-                                                      .approvedRequiest(
-                                                    requiestId: controller
-                                                        .pendingRequests[index]
-                                                        .id
-                                                        .toString(),
-                                                        approvedId:  controller.pendingRequests[index]
-                                                        .approverId.toString(),
-                                                        status: "approved",                
-                                                  );
-                                                },  
-                                                onReject: (value) async{
-                                                 await controller.approvedRequiest(
-                                                    requiestId: controller
-                                                        .pendingRequests[index]
-                                                        .id
-                                                        .toString(),
-                                                        approvedId:  controller.pendingRequests[index]
-                                                        .approverId.toString(),
-                                                    status: "rejected",
-                                                    remarks: value,
-                                                  );
-                                                },
-                                                request: controller
-                                                    .pendingRequests[index],
-                                              );
+                                        : RefreshIndicator.adaptive(
+                                            color: AppColors.parentBgColor,
+                                            backgroundColor:
+                                                AppColors.cardBackgroundColor,
+                                            onRefresh: () {
+                                              return controller
+                                                  .getPendingAssets();
                                             },
+                                            child: PaginationWidget(
+                                              totalRecords: controller
+                                                  .totalPendingRecords,
+                                              fetchData: controller
+                                                  .fetchPendingRequests,
+                                              itemBuilder: (context, index) {
+                                                return AssetRequestCard(
+                                                  onApprove: () async {
+                                                    await controller
+                                                        .approvedRequiest(
+                                                      requiestId: controller
+                                                          .pendingRequests[
+                                                              index]
+                                                          .id
+                                                          .toString(),
+                                                      approvedId: controller
+                                                          .pendingRequests[
+                                                              index]
+                                                          .approverId
+                                                          .toString(),
+                                                      status: "approved",
+                                                    );
+                                                  },
+                                                  onReject: (value) async {
+                                                    await controller
+                                                        .approvedRequiest(
+                                                      requiestId: controller
+                                                          .pendingRequests[
+                                                              index]
+                                                          .id
+                                                          .toString(),
+                                                      approvedId: controller
+                                                          .pendingRequests[
+                                                              index]
+                                                          .approverId
+                                                          .toString(),
+                                                      status: "rejected",
+                                                      remarks: value,
+                                                    );
+                                                  },
+                                                  request: controller
+                                                      .pendingRequests[index],
+                                                );
+                                              },
+                                              itemCount: controller
+                                                  .pendingRequests.length,
+                                              noResultFound:
+                                                  const DataNotFoundButtonWidget(),
+                                              shimmer: const Center(
+                                                child:
+                                                    CircularProgressIndicator(
+                                                  color:
+                                                      AppColors.parentBgColor,
+                                                ),
+                                              ),
+                                            ),
                                           ),
 
                                 // Approved (Allocated Assets)
-                                controller.allocatedAssets.isEmpty
-                                    ? const SingleChildScrollView(
-                                        child: DataNotFoundButtonWidget(
-                                          title: "No Allocated Assets",
-                                          buttonActive: false,
+
+                                controller.isLoaddingCount
+                                    ? const Center(
+                                        child: CircularProgressIndicator(
+                                          color: AppColors.parentBgColor,
                                         ),
                                       )
-                                    : ListView.builder(
-                                        padding: const EdgeInsets.all(12),
-                                        itemCount:
-                                            controller.allocatedAssets.length,
-                                        itemBuilder: (context, index) {
-                                          return AllocatedAssetCard(
-                                            asset: controller
-                                                .allocatedAssets[index],
-                                            onAllocate: () {
-                                              LocalStorageKeyStrings
-                                                  .appNavKey.currentContext!
-                                                  .push(AppRoutes.addAllocationScreen,extra: {
-                                                    'memberName':controller.allocatedAssets[index].memberName,
-                                                    "assetType": controller.allocatedAssets[index].assetType,
-                                                  });
-
+                                    : controller.allocatedAssets.isEmpty
+                                        ? const SingleChildScrollView(
+                                            child: DataNotFoundButtonWidget(
+                                              title: "No Allocated Assets",
+                                              buttonActive: false,
+                                            ),
+                                          )
+                                        : RefreshIndicator.adaptive(
+                                            color: AppColors.parentBgColor,
+                                            backgroundColor:
+                                                AppColors.cardBackgroundColor,
+                                            onRefresh: () {
+                                              return controller
+                                                  .getApprovedRequiest();
                                             },
-                                          );
-                                        },
-                                      ),
+                                            child: PaginationWidget(
+                                              totalRecords: controller
+                                                  .totalApprovedRecords,
+                                              fetchData: controller
+                                                  .fetchApprovedRequests,
+                                              itemBuilder: (context, index) {
+                                                return AllocatedAssetCard(
+                                                  asset: controller
+                                                      .allocatedAssets[index],
+                                                  onAllocate: () async {
+                                                    LocalStorageKeyStrings
+                                                        .appNavKey
+                                                        .currentContext!
+                                                        .push(
+                                                            AppRoutes
+                                                                .addAllocationScreen,
+                                                            extra: {
+                                                          'memberName': controller
+                                                              .allocatedAssets[
+                                                                  index]
+                                                              .memberName,
+                                                          "assetType": controller
+                                                              .allocatedAssets[
+                                                                  index]
+                                                              .assetType,
+                                                          "assetRequestId":
+                                                              controller
+                                                                  .allocatedAssets[
+                                                                      index]
+                                                                  .assetRequestId
+                                                        });
+                                                    await addAllocationController
+                                                        .allocateAssetSerialNo(
+                                                      assetCategoryId:
+                                                          controller
+                                                              .allocatedAssets[
+                                                                  index]
+                                                              .id,
+                                                    );
+                                                  },
+                                                );
+                                              },
+                                              itemCount: controller
+                                                  .allocatedAssets.length,
+                                              noResultFound:
+                                                  const DataNotFoundButtonWidget(),
+                                              shimmer: const Center(
+                                                child:
+                                                    CircularProgressIndicator(
+                                                  color:
+                                                      AppColors.parentBgColor,
+                                                ),
+                                              ),
+                                            ),
+                                          ),
 
                                 // All Requests
-                                controller.allRequests.isEmpty
-                                    ? const SingleChildScrollView(
-                                        child: DataNotFoundButtonWidget(
-                                          title: "No Requests Found",
-                                          buttonActive: false,
+
+                                controller.isLoaddingCount
+                                    ? const Center(
+                                        child: CircularProgressIndicator(
+                                          color: AppColors.parentBgColor,
                                         ),
                                       )
-                                    : ListView.builder(
-                                        padding: const EdgeInsets.all(12),
-                                        itemCount:
-                                            controller.allRequests.length,
-                                        itemBuilder: (context, index) {
-                                          return GetAllAssetCard(
-                                            asset:
-                                                controller.allRequests[index],
-                                          );
-                                        },
-                                      ),
+                                    : controller.allRequests.isEmpty
+                                        ? const SingleChildScrollView(
+                                            child: DataNotFoundButtonWidget(
+                                              title: "No Requests Found",
+                                              buttonActive: false,
+                                            ),
+                                          )
+                                        : RefreshIndicator.adaptive(
+                                            color: AppColors.parentBgColor,
+                                            backgroundColor:
+                                                AppColors.cardBackgroundColor,
+                                            onRefresh: () {
+                                              return controller
+                                                  .getAllRequiest();
+                                            },
+                                            child: PaginationWidget(
+                                              totalRecords:
+                                                  controller.totalAllRecords,
+                                              fetchData:
+                                                  controller.fetchAllRequests,
+                                              itemBuilder: (context, index) {
+                                                return GetAllAssetCard(
+                                                  asset: controller
+                                                      .allRequests[index],
+                                                );
+                                              },
+                                              itemCount:
+                                                  controller.allRequests.length,
+                                              noResultFound:
+                                                  const DataNotFoundButtonWidget(),
+                                              shimmer: const Center(
+                                                child:
+                                                    CircularProgressIndicator(
+                                                  color:
+                                                      AppColors.parentBgColor,
+                                                ),
+                                              ),
+                                            ),
+                                          ),
                               ],
                             ),
                           ),

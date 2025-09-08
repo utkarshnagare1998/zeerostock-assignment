@@ -17,7 +17,7 @@ abstract class INewAssetManagementRepo {
   });
 
   Future<AssetListResponse?> getAssetNames({required String clientId});
-  Future<bool> createRequest(
+  Future<Map<String, dynamic>> createRequest(
       {Map<String, dynamic> data, required String clientId});
 }
 
@@ -60,26 +60,30 @@ class NewAssetManagementRepo implements INewAssetManagementRepo {
     }
   }
 
-  @override
-  Future<bool> createRequest({
-    Map<String, dynamic>? data,
-    required String clientId,
-  }) async {
-    try {
-      final response = await _service.postRequest(
-        "/auth/api/asset-request/client/$clientId",
-        body: data,
-      );
-      LoggerService.log("Create Request API Response: $response");
-      return true;
-    } on DioException catch (e) {
-      final errorMessage =
-          e.response?.data ?? e.message ?? 'Something went wrong';
-      LoggerService.error("API Error: $errorMessage");
-      return false;
-    } catch (e) {
-      LoggerService.error("Unexpected Error: $e");
-      return false;
-    }
+ @override
+Future<Map<String, dynamic>> createRequest({
+  Map<String, dynamic>? data,
+  required String clientId,
+}) async {
+  try {
+    final response = await _service.postRequest(
+      "/auth/api/asset-request/client/$clientId",
+      body: data,
+    );
+    LoggerService.log("Create Request API Response: $response");
+    return {
+      "success": true,
+      "message": response["message"] ?? "Request created successfully",
+    };
+  } on DioException catch (e) {
+    final errorMessage =
+        e.response?.data["message"] ?? e.message ?? 'Something went wrong';
+    LoggerService.error("API Error: $errorMessage");
+    return {"success": false, "message": errorMessage};
+  } catch (e) {
+    LoggerService.error("Unexpected Error: $e");
+    return {"success": false, "message": e.toString()};
   }
+}
+
 }

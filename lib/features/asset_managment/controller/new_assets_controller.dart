@@ -45,7 +45,7 @@ class NewAssetsController extends GetxController {
   List<Request> assetRequestList = [];
   List<AssetCategory> assetCategoryList = [];
   Map<String, String> assetsIdByName = {};
-  List<String> priorityList = ['Low', 'Medium', 'High', 'Urgent'];
+  List<String> priorityList = ['low', 'medium', 'high', 'urgent'];
 
   @override
   void onInit() {
@@ -203,15 +203,17 @@ class NewAssetsController extends GetxController {
       LoggerService.log("Payload Data :$assetRequest");
 
       final response = await _assetRepo.createRequest(
-          clientId: clientId, data: assetRequest);
-      if (response) {
-        ToastServices.success('Success', 'Asset request created successfully');
+        clientId: clientId,
+        data: assetRequest,
+      );
+
+      if (response["success"] == true) {
+        ToastServices.success("Success", response["message"]);
         await getAllAssetCategories();
         LocalStorageKeyStrings.appNavKey.currentContext?.pop();
         clearData();
       } else {
-        ToastServices.error(
-            'Error', 'The request for this asset is already in progress');
+        ToastServices.error("Error", response["message"]);
       }
     } catch (e) {
       isCreating = false;
@@ -230,6 +232,7 @@ class NewAssetsController extends GetxController {
 
     descriptionController.clear();
     resolutionNotesController.clear();
+    selectedPriority = null;
     formSubmitted = false;
   }
 
@@ -240,9 +243,11 @@ class NewAssetsController extends GetxController {
       case 'pending':
         return AppColors.yellowColor;
       case 'allocated':
-        return AppColors.greyTextColor;
+        return AppColors.blueColor;
       case 'approved':
         return AppColors.greenColor;
+      case 'rejected':
+        return AppColors.redColor;
       default:
         return AppColors.lightGrey;
     }
@@ -258,6 +263,8 @@ class NewAssetsController extends GetxController {
         return 'Allocated';
       case 'approved':
         return 'Approved';
+      case 'rejected':
+        return 'Rejected';
       default:
         return status.toUpperCase();
     }

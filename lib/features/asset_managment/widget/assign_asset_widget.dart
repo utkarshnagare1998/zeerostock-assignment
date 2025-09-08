@@ -140,64 +140,42 @@ class _AssignAssetWidgetState extends State<AssignAssetWidget> {
                               ),
                               17.height,
 
-                              // Serial number field
-                              Text(
-                                'Serial Number *',
-                                style: AppTextStyle.smallNormalText.copyWith(
-                                  fontSize: 16,
-                                  fontWeight: FontWeight.w500,
-                                  color: AppColors.white,
-                                ),
-                              ),
-                              Container(
-                                constraints: const BoxConstraints(
-                                  minHeight: 10,
-                                  maxHeight: 80,
-                                ),
-                                child: TextFormField(
-                                  controller: controller.serialNoController,
-                                  maxLines: 1,
-                                  style: AppTextStyle.smallNormalText.copyWith(
-                                    color: AppColors.white,
-                                    fontSize: 18,
-                                  ),
-                                  inputFormatters: [
-                                    FilteringTextInputFormatter.allow(
-                                        RegExp(r'[a-zA-Z0-9 ]')),
-                                  ],
-                                  decoration: InputDecoration(
-                                    hintText: 'Enter Serial Number',
-                                    hintStyle:
-                                        AppTextStyle.smallNormalText.copyWith(
-                                      color: AppColors.textGreyColor,
-                                      fontSize: 15,
-                                    ),
-                                    enabledBorder: const UnderlineInputBorder(
-                                      borderSide:
-                                          BorderSide(color: Colors.grey),
-                                    ),
-                                    focusedBorder: const UnderlineInputBorder(
-                                      borderSide:
-                                          BorderSide(color: Colors.grey),
-                                    ),
-                                    errorBorder: const UnderlineInputBorder(
-                                      borderSide: BorderSide(color: Colors.red),
-                                    ),
-                                    focusedErrorBorder:
-                                        const UnderlineInputBorder(
-                                      borderSide: BorderSide(
-                                          color: Colors.red, width: 2),
-                                    ),
-                                  ),
-                                  validator: (value) {
-                                    if (value == null || value.trim().isEmpty) {
-                                      return 'Please enter Serial Number';
-                                    }
-                                    return null;
-                                  },
-                                  autovalidateMode:
-                                      AutovalidateMode.onUserInteraction,
-                                ),
+                              // Serial number dropdown (filtered by selected asset type)
+                              GetBuilder<AssetController>(
+                                id: controller.allocationKey,
+                                builder: (controller) {
+                                  return TitleDropdown(
+                                    isDence: true,
+                                    title: "Serial Number *",
+                                    textStyle: AppTextStyle.largeNormalText
+                                        .copyWith(color: AppColors.white),
+                                    items: controller.serialDropdownItems,
+                                    selectedValue:
+                                        controller.selectedSerialAssetId,
+                                    onChanged: (value) {
+                                      final selected = controller
+                                          .serialDropdownItems
+                                          .firstWhere(
+                                              (e) => e['id'] == value,
+                                              orElse: () => {});
+                                      controller.selectSerialAsset(
+                                        value?.toString(),
+                                        selected['name'],
+                                      );
+                                    },
+                                    hintTextColor: AppColors.white,
+                                    isSearchable: true,
+                                    hintText: "Select serial number",
+                                    validator: (value) {
+                                      if (value == null) {
+                                        return "Serial number is required";
+                                      }
+                                      return null;
+                                    },
+                                    autovalidateMode:
+                                        AutovalidateMode.onUserInteraction,
+                                  );
+                                },
                               ),
 
                               20.height,

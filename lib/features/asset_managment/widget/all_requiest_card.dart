@@ -1,6 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:office_book_app/features/asset_managment/view/add_allocation_screen.dart';
 import 'package:office_book_app/features/asset_managment/widget/assets_alloketed.dart';
 import 'package:office_book_app/utils/constants/app_colors.dart';
+import 'package:office_book_app/utils/extension/sized_box_extension.dart';
+
+import '../../../utils/themes/app_text_style.dart';
 
 class GetAllAssetCard extends StatelessWidget {
   final GetAllocatedAsset asset;
@@ -28,50 +32,49 @@ class GetAllAssetCard extends StatelessWidget {
             // Asset Name
             Row(
               children: [
-                const Icon(Icons.laptop, color: Colors.blueAccent, size: 20),
-                const SizedBox(width: 8),
                 Expanded(
                   child: Text(
                     asset.assetType,
-                    style: const TextStyle(
+                    style: AppTextStyle.largeNormalText.copyWith(
                       color: AppColors.white,
-                      fontSize: 16,
+                      fontSize: 19,
                       fontWeight: FontWeight.bold,
                     ),
                   ),
                 ),
+                _buildStatusRow(asset.status),
               ],
             ),
-            const SizedBox(height: 8),
-
+            10.height,
             // Member Name
-            _buildInfoRow(Icons.person, asset.memberName),
-
-            const SizedBox(height: 4),
-
-            // Status Badge
-            _buildStatusRow(asset.status),
+            _buildInfoRow(Icons.person, asset.memberName, "Member"),
 
             const SizedBox(height: 4),
 
             // Priority
-            _buildPriorityRow(asset.priority),
+            _buildPriorityRow(asset.priority, "Priority"),
           ],
         ),
       ),
     );
   }
 
-  Widget _buildInfoRow(IconData icon, String value) {
+  Widget _buildInfoRow(IconData icon, String value, String title) {
     return Row(
       children: [
-        Icon(icon, size: 18, color: Colors.grey[400]),
-        const SizedBox(width: 6),
+        Text(
+          "$title: ",
+          style: AppTextStyle.largeNormalText.copyWith(
+            color: AppColors.white,
+            fontWeight: FontWeight.w500,
+            fontSize: 15,
+          ),
+        ),
         Expanded(
           child: Text(
             value,
-            style: const TextStyle(
-              color: AppColors.white,
+            style: AppTextStyle.largeNormalText.copyWith(
+              color: AppColors.textGreyColor,
               fontSize: 14,
               fontWeight: FontWeight.w500,
             ),
@@ -81,17 +84,16 @@ class GetAllAssetCard extends StatelessWidget {
     );
   }
 
-  Widget _buildStatusRow(String status) {
+  Widget _buildStatusRow(
+    String status,
+  ) {
     Color bgColor;
 
-    switch (status.toLowerCase()) {
-      case 'approved':
-        bgColor = Colors.green.shade600;
+    switch (status.toUpperCase()) {
+      case 'ALLOCATED':
+        bgColor = AppColors.blue;
         break;
-      case 'pending':
-        bgColor = Colors.orange.shade600;
-        break;
-      case 'rejected':
+      case 'REJECTED':
         bgColor = Colors.red.shade600;
         break;
       default:
@@ -100,18 +102,20 @@ class GetAllAssetCard extends StatelessWidget {
 
     return Row(
       children: [
-        const Icon(Icons.info, size: 18, color: Colors.grey),
-        const SizedBox(width: 6),
         Container(
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
           decoration: BoxDecoration(
-            color: bgColor,
-            borderRadius: BorderRadius.circular(12),
+            color: bgColor.withOpacity(0.1),
+            borderRadius: BorderRadius.circular(20),
+            border: Border.all(
+              color: bgColor,
+              width: 1,
+            ),
           ),
           child: Text(
             status.toUpperCase(),
-            style: const TextStyle(
-              color: AppColors.white,
+            style: AppTextStyle.largeNormalText.copyWith(
+              color: bgColor,
               fontSize: 12,
               fontWeight: FontWeight.bold,
             ),
@@ -121,7 +125,7 @@ class GetAllAssetCard extends StatelessWidget {
     );
   }
 
-  Widget _buildPriorityRow(String priority) {
+  Widget _buildPriorityRow(String priority, String title) {
     Color priorityColor;
 
     switch (priority.toLowerCase()) {
@@ -132,7 +136,10 @@ class GetAllAssetCard extends StatelessWidget {
         priorityColor = Colors.blue.shade600;
         break;
       case 'low':
-        priorityColor = Colors.green.shade600;
+        priorityColor = AppColors.yellowColor;
+        break;
+          case 'urgent':
+        priorityColor = AppColors.orange;
         break;
       default:
         priorityColor = Colors.grey.shade400;
@@ -140,14 +147,22 @@ class GetAllAssetCard extends StatelessWidget {
 
     return Row(
       children: [
-        const Icon(Icons.priority_high, size: 18, color: Colors.grey),
-        const SizedBox(width: 6),
         Text(
-          priority.toUpperCase(),
-          style: TextStyle(
-            color: priorityColor,
-            fontSize: 13,
-            fontWeight: FontWeight.bold,
+          "$title: ",
+          style: AppTextStyle.largeNormalText.copyWith(
+            color: AppColors.white,
+            fontWeight: FontWeight.w500,
+            fontSize: 15,
+          ),
+        ),
+        Expanded(
+          child: Text(
+            priority.toUpperCase(),
+            style: AppTextStyle.largeNormalText.copyWith(
+              color: priorityColor,
+              fontSize: 13,
+              fontWeight: FontWeight.bold,
+            ),
           ),
         ),
       ],
