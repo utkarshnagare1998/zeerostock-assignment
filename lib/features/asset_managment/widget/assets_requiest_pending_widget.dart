@@ -110,7 +110,7 @@ class AssetRequestCard extends StatelessWidget {
                     shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(8)),
                   ),
-                  child:Text("Approve", style:  AppTextStyle.largeHeader.copyWith(fontSize: 12)),
+                  child:Text("Approve", style:  AppTextStyle.largeHeader.copyWith(fontSize: 12,color: AppColors.white)),
                 ),
               ],
             ),

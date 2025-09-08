@@ -121,18 +121,18 @@ class BottomNavBarController extends GetxController {
         iconIndex: 13,
         route: AppRoutes.syllabusScreen,
         permissionCode: 'CP'),
-    // NavigationItem(
-    //     moduleName: "Asset Management",
-    //     iconIndex: 13,
-    //     route: AppRoutes.assetManagmentScreen,
-    //     permissionCode: 'ASMD'),
+    NavigationItem(
+        moduleName: "Asset Management",
+        iconIndex: 13,
+        route: AppRoutes.assetManagmentScreen,
+        permissionCode: 'ASMD'),
 
-    // NavigationItem(
-    //     moduleName: "Timetable",
-    //     iconIndex: 14,
-    //     route: AppRoutes.timeTableScreen,
-    //     permissionCode: 'WT',
-    //     permissionAction: 'read'), 
+    NavigationItem(
+        moduleName: "Timetable",
+        iconIndex: 14,
+        route: AppRoutes.timeTableScreen,
+        permissionCode: 'WT',
+        permissionAction: 'read'), 
 
     //    NavigationItem(
     //   moduleName: 'Library',
