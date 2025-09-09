@@ -97,9 +97,8 @@ class FeesRepo implements IFeesRepo {
     try {
       LoggerService.log("appi calling");
       final response = await _service.getRequest(
-        EndPoint.academicSectionUrl,
+       "${ EndPoint.academicSectionUrl}/client/$clientId",
         queryParameters: {
-          'client_id': clientId,
           'page': page.toString(),
           'limit': limit.toString(),
         },
