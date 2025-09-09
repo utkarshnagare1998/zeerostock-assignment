@@ -43,6 +43,7 @@ class EndPoint {
       '/auth/api/regularizations/pending/regularization';
   static const String regulizationApproveRejectUrl =
       '/auth/api/regularizations/approve/regularization/';
+  static const String compOffUrl = '/auth/api/compensatory-off';
   static const String profileUserUrl = '/auth/api/users/';
   static const String sendOtpUrl = '/auth/api/auth/request-otp';
   static const String verifyOtpUrl = '/auth/api/auth/verify-otp';
