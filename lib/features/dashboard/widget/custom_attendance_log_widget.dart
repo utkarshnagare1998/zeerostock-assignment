@@ -16,6 +16,7 @@ import '../controller/calendar_controller.dart';
 import '../controller/dashboard_controller.dart';
 import '../model/history_log_model.dart';
 import 'attendance_regulization_bottomsheet_widget.dart';
+import '../../comp_off/widget/comp_off_apply_sheet.dart';
 import 'custom_in_out_row_history_widget.dart';
 import 'custom_time_tracker_widget.dart';
 
@@ -40,7 +41,7 @@ class CustomAttendanceLogWidget extends StatelessWidget {
         Get.find<DashboardController>();
     final CalendarController calendarController =
         Get.find<CalendarController>();
-        final ProfileController profileController= Get.put(ProfileController());
+    final ProfileController profileController = Get.put(ProfileController());
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -169,12 +170,33 @@ class CustomAttendanceLogWidget extends StatelessWidget {
               }),
         ),
         40.height,
-        Text(
-          AppStrings.historyText,
-          style: AppTextStyle.mediumNormalText.copyWith(
-              color: AppColors.white,
-              fontSize: 15,
-              fontWeight: FontWeight.bold),
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Text(
+              AppStrings.historyText,
+              style: AppTextStyle.mediumNormalText.copyWith(
+                  color: AppColors.white,
+                  fontSize: 15,
+                  fontWeight: FontWeight.bold),
+            ),
+            InkWell(
+              onTap: () {
+                CommonBottomSheet.show(
+                  body: const CompOffApplySheet(),
+                  constraints: BoxConstraints(
+                    maxWidth: MediaQuery.of(context).size.width,
+                    maxHeight: MediaQuery.of(context).size.height,
+                  ),
+                );
+              },
+              child: Text('COMP OF',
+                  style: AppTextStyle.mediumNormalText.copyWith(
+                      color: AppColors.white,
+                      fontSize: 15,
+                      fontWeight: FontWeight.bold)),
+            ),
+          ],
         ),
         const Row(
           children: [
@@ -205,3 +227,5 @@ class CustomAttendanceLogWidget extends StatelessWidget {
     );
   }
 }
+
+// Comp Off sheet moved to features/comp_off/widget/comp_off_apply_sheet.dart

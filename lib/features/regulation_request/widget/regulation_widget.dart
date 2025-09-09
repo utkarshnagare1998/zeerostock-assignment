@@ -96,14 +96,51 @@ class RegulationWidget extends StatelessWidget {
             ),
           ),
           4.height,
-          Text(
-            reason,
-            style: AppTextStyle.mediumNormalText.copyWith(
-              fontSize: 14,
-              color: Colors.white,
+          InkWell(
+            onTap: () {
+              showDialog(
+                context: context,
+                builder: (context) {
+                  return AlertDialog(
+                    backgroundColor: AppColors.bottomBarBackColor,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    title: Text(
+                      'Reason',
+                      style: AppTextStyle.mediumNormalText.copyWith(
+                        color: AppColors.white,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    content: SingleChildScrollView(
+                      child: Text(
+                        reason,
+                        style: AppTextStyle.mediumNormalText.copyWith(
+                          color: AppColors.white,
+                          fontSize: 14,
+                        ),
+                      ),
+                    ),
+                    actions: [
+                      TextButton(
+                        onPressed: () => Navigator.of(context).pop(),
+                        child: const Text('Close'),
+                      ),
+                    ],
+                  );
+                },
+              );
+            },
+            child: Text(
+              reason,
+              style: AppTextStyle.mediumNormalText.copyWith(
+                fontSize: 14,
+                color: Colors.white,
+              ),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
             ),
-            maxLines: 4, // Limit to 4 lines
-            overflow: TextOverflow.ellipsis,
           ),
           12.height,
 

@@ -12,6 +12,7 @@
   Future<Map<String, dynamic>> puntchInOut({required Map<String, dynamic> data});
   Future<AttendenaceResponseModel?> getAttendanceData({required Map<String, dynamic> data});
   Future<bool> regulationalRequest({required Map<String, dynamic> data});
+  Future<bool> applyCompOff({required Map<String, dynamic> data});
 }
 
 
@@ -65,6 +66,18 @@ class DashboardRepo implements IDashboardRepo {
   Future<bool> regulationalRequest({required Map<String, dynamic> data}) async {
     try {
       await _service.postRequest(EndPoint.regulizationRequestUrl, body: data);
+      return true;
+    } on DioException catch (dioError) {
+      throw dioError;
+    } catch (e) {
+      throw Exception("Unknown error: $e");
+    }
+  }
+
+  @override
+  Future<bool> applyCompOff({required Map<String, dynamic> data}) async {
+    try {
+      await _service.postRequest(EndPoint.compOffUrl, body: data);
       return true;
     } on DioException catch (dioError) {
       throw dioError;
