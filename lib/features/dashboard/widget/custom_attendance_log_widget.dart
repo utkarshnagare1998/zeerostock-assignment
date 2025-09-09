@@ -62,57 +62,56 @@ class CustomAttendanceLogWidget extends StatelessWidget {
               ),
             ),
             const Spacer(),
-            Builder(
-              builder: (context) {
-                final attendance = calendarController.selectedDateAttendance;
-                final validStatuses = [
-                  'half_day',
-                  'absent',
-                  'holiday',
-                  'working',
-                  'leave'
-                ];
+           Builder(
+  builder: (context) {
+    final attendance = calendarController.selectedDateAttendance;
+    final validStatuses = [
+      'half_day',
+      'absent',
+      'holiday',
+      'working',
+      'leave'
+    ];
 
-                final now = DateTime.now();
-                final today = DateTime(now.year, now.month, now.day);
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
 
-                final selected = calendarController.selectedDate;
-                final selectedDate =
-                    DateTime(selected.year, selected.month, selected.day);
+    final selected = calendarController.selectedDate;
+    final selectedDate = DateTime(selected.year, selected.month, selected.day);
 
-                final isToday = selectedDate == today;
+    final isPastDate = selectedDate.isBefore(today);
+    final isLate = attendance?.isLate == true;
+   
+    final showRegularize = attendance != null &&
+        (validStatuses.contains(attendance.status?.toLowerCase()) || isLate) &&
+        (isPastDate || isLate);
 
-                final showRegularize = attendance != null &&
-                    validStatuses.contains(attendance.status?.toLowerCase()) &&
-                    !isToday;
-
-                return showRegularize
-                    ? InkWell(
-                        onTap: () async {
-                          CommonBottomSheet.show(
-                            body: AttendanceRegularizationBottomSheet(),
-                            constraints: BoxConstraints(
-                              maxWidth: MediaQuery.of(context).size.width,
-                              maxHeight: MediaQuery.of(context).size.height,
-                            ),
-                          ).whenComplete(() {
-                            Get.find<AttendanceRegularizationController>()
-                                .resetForm();
-                          });
-                          await profileController.getAllProfileUserData();
-                        },
-                        child: Text(
-                          AppStrings.regularizeText,
-                          style: AppTextStyle.mediumNormalText.copyWith(
-                            color: AppColors.parentBgColor,
-                            fontSize: 15,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                      )
-                    : const SizedBox.shrink();
-              },
+    return showRegularize
+        ? InkWell(
+            onTap: ()async {
+              CommonBottomSheet.show(
+                body: AttendanceRegularizationBottomSheet(),
+                constraints: BoxConstraints(
+                  maxWidth: MediaQuery.of(context).size.width,
+                  maxHeight: MediaQuery.of(context).size.height,
+                ),
+              ).whenComplete(() {
+                Get.find<AttendanceRegularizationController>().resetForm();
+              });
+              await profileController.getAllProfileUserData();
+            },
+            child: Text(
+              AppStrings.regularizeText,
+              style: AppTextStyle.mediumNormalText.copyWith(
+                color: AppColors.parentBgColor,
+                fontSize: 15,
+                fontWeight: FontWeight.bold,
+              ),
             ),
+          )
+        : const SizedBox.shrink();
+  },
+),
           ],
         ),
         10.height,
