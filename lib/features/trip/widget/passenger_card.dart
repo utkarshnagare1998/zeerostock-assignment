@@ -52,7 +52,7 @@ class PassengerTileWidget extends StatelessWidget {
           width: 1,
         ),
       ),
-      padding: const EdgeInsets.symmetric(vertical: 16),
+      padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 6),
       child: Row(
         children: [
           // Profile Image with improved styling

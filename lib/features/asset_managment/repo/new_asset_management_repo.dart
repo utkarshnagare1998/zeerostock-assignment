@@ -12,11 +12,12 @@ abstract class INewAssetManagementRepo {
   Future<AssetRequestResponse?> assetRequests({
     required String clientId,
     Map<String, dynamic> data,
-    int page = 1,
-    int limit = 10,
+   required int page ,required int limit ,
+    String? type,
   });
 
-  Future<AssetListResponse?> getAssetNames({required String clientId});
+  Future<AssetListResponse?> getAssetNames(
+      {required String clientId,required int page ,required int limit });
   Future<Map<String, dynamic>> createRequest(
       {Map<String, dynamic> data, required String clientId});
 }
@@ -34,12 +35,13 @@ class NewAssetManagementRepo implements INewAssetManagementRepo {
     Map<String, dynamic>? data,
     int page = 1,
     int limit = 10,
+    String? type,
   }) async {
     try {
-      Map<String, dynamic> data = {'page': page, 'limit': limit};
+      Map<String, dynamic> requestData = {'page': page, 'limit': limit,  if (data != null) ...data,};
       final response = await _service.postRequest(
           '${EndPoint.assetRequests}$clientId/requests',
-          body: data);
+          body: requestData);
       return AssetRequestResponse.fromJson(response);
     } catch (e) {
       ToastServices.error("error", "Error to Fetching asset Requests");
@@ -48,10 +50,12 @@ class NewAssetManagementRepo implements INewAssetManagementRepo {
   }
 
   @override
-  Future<AssetListResponse?> getAssetNames({required String clientId}) async {
+  Future<AssetListResponse?> getAssetNames(
+      {required String clientId,required int page ,required int limit }) async {
     try {
+      Map<String, dynamic> data = {'page': page, 'limit': limit};
       final response = await _service.postRequest(
-        '${EndPoint.assetCategories}$clientId/list',
+        '${EndPoint.assetCategories}$clientId/list',body: data
       );
       return AssetListResponse.fromJson(response);
     } catch (e) {
@@ -60,30 +64,30 @@ class NewAssetManagementRepo implements INewAssetManagementRepo {
     }
   }
 
- @override
-Future<Map<String, dynamic>> createRequest({
-  Map<String, dynamic>? data,
-  required String clientId,
-}) async {
-  try {
-    final response = await _service.postRequest(
-      "/auth/api/asset-request/client/$clientId",
-      body: data,
-    );
-    LoggerService.log("Create Request API Response: $response");
-    return {
-      "success": true,
-      "message": response["message"] ?? "Request created successfully",
-    };
-  } on DioException catch (e) {
-    final errorMessage =
-        e.response?.data["message"] ?? e.message ?? 'Something went wrong';
-    LoggerService.error("API Error: $errorMessage");
-    return {"success": false, "message": errorMessage};
-  } catch (e) {
-    LoggerService.error("Unexpected Error: $e");
-    return {"success": false, "message": e.toString()};
+  @override
+  Future<Map<String, dynamic>> createRequest({
+    Map<String, dynamic>? data,
+    required String clientId,
+  }) async {
+    try {
+      final response = await _service.postRequest(
+        "/auth/api/asset-request/client/$clientId",
+        body: data,
+      );
+      LoggerService.log("Create Request API Response: $response");
+      return {
+        "success": true,
+        "message": response["message"] ?? "Request created successfully",
+      };
+    } on DioException catch (e) {
+      final errorMessage =
+          e.response?.data["message"] ?? e.message ?? 'Something went wrong';
+      LoggerService.error("API Error: $errorMessage");
+      return {"success": false, "message": errorMessage};
+    } catch (e) {
+      LoggerService.error("Unexpected Error: $e");
+      return {"success": false, "message": e.toString()};
+    }
   }
-}
 
 }

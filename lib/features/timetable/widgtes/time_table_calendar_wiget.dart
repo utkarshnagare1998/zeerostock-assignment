@@ -61,6 +61,14 @@ class TimetableCalendarWidget extends StatelessWidget {
             color: AppColors.white,
           ),
         ),
+        daysOfWeekStyle: DaysOfWeekStyle(
+          weekdayStyle: AppTextStyle.mediumNormalText.copyWith(
+            color: AppColors.textGreyColor,
+          ),
+          weekendStyle: AppTextStyle.mediumNormalText.copyWith(
+            color: AppColors.textGreyColor,
+          ),
+        ),
         headerStyle: const HeaderStyle(
           formatButtonVisible: false,
           titleCentered: true,

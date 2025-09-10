@@ -186,7 +186,7 @@ class NewAssetsScreen extends StatelessWidget with BackNavigationHandler {
                             onPressed: () => {
                               LocalStorageKeyStrings.appNavKey.currentContext
                                   ?.push(AppRoutes.assignAssetScreen),
-                             controller.getAssetsNames(),
+                             controller.getAssetsNames(controller.currentPage,controller.pageAssetSize,isRefresh: true),
                             },
                             buttonColor: AppColors.backgroundColor,
                             fontSize: 14,

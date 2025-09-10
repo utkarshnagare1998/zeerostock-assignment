@@ -9,6 +9,8 @@ import 'package:office_book_app/utils/networks/toast_services/toast_services.dar
 import 'package:office_book_app/utils/widgets/loader/show_loading_dialog.dart';
 import 'package:go_router/go_router.dart';
 
+import '../model/time_table_lecture_data.dart';
+
 class TimetableController extends GetxController {
   final _timeTableRepo = TimeTableRepo();
 
@@ -20,6 +22,9 @@ class TimetableController extends GetxController {
 
   TimeTableResponseModel? _timeTableResponseModel;
   TimeTableResponseModel? get timetebalResponceModel => _timeTableResponseModel;
+
+  TimeTableLectureData? _timeTableLectureData;
+  TimeTableLectureData? get timeTableLectureData => _timeTableLectureData;
 
   void toggleCalendar() {
     showCalendar = !showCalendar;
@@ -77,20 +82,20 @@ class TimetableController extends GetxController {
     _focusedDay = focusedDay;
   }
 
-bool isToday(String? dateString) {
-  if (dateString == null || dateString.isEmpty) return false;
+  bool isToday(String? dateString) {
+    if (dateString == null || dateString.isEmpty) return false;
 
-  try {
-    final scheduleDate = DateTime.parse(dateString).toLocal();
-    final now = DateTime.now();
+    try {
+      final scheduleDate = DateTime.parse(dateString).toLocal();
+      final now = DateTime.now();
 
-    return scheduleDate.year == now.year &&
-        scheduleDate.month == now.month &&
-        scheduleDate.day == now.day;
-  } catch (e) {
-    return false;
+      return scheduleDate.year == now.year &&
+          scheduleDate.month == now.month &&
+          scheduleDate.day == now.day;
+    } catch (e) {
+      return false;
+    }
   }
-}
 
   List<Map<String, dynamic>> getEventsForDay(DateTime day) {
     final normalizedDay = DateTime(day.year, day.month, day.day);
@@ -99,6 +104,17 @@ bool isToday(String? dateString) {
 
   String getFormattedSelectedDate() {
     return DateFormat('EEEE, MMMM d, yyyy').format(_selectedDay);
+  }
+
+  String formatDate(String? dateString) {
+    if (dateString == null || dateString.isEmpty) return 'N/A';
+
+    try {
+      final date = DateTime.parse(dateString);
+      return DateFormat('yyyy-MM-dd').format(date);
+    } catch (e) {
+      return dateString;
+    }
   }
 
   int getClassCountForSelectedDay() {
@@ -185,22 +201,13 @@ bool isToday(String? dateString) {
 
         if (_apiTimetable.isNotEmpty) {
           final availableDates = _apiTimetable.keys.toList()..sort();
-          if (availableDates.isNotEmpty) {
+          if (_apiTimetable.isNotEmpty) {
             final today = DateTime.now();
             final todayNormalized =
                 DateTime(today.year, today.month, today.day);
 
-            DateTime? nearestDate;
-            for (final date in availableDates) {
-              if (date.isAtSameMomentAs(todayNormalized) ||
-                  date.isAfter(todayNormalized)) {
-                nearestDate = date;
-                break;
-              }
-            }
-            nearestDate ??= availableDates.last;
-            _selectedDay = nearestDate;
-            _focusedDay = nearestDate;
+            _selectedDay = todayNormalized;
+            _focusedDay = todayNormalized;
           }
         }
       } else {
@@ -247,10 +254,62 @@ bool isToday(String? dateString) {
     } catch (e) {
       String errorMessage = e.toString();
       ToastServices.error("Error", errorMessage);
-                LocalStorageKeyStrings.appNavKey.currentContext?.pop();
+      LocalStorageKeyStrings.appNavKey.currentContext?.pop();
 
     } finally {
       hideLoadingDialog();
+    }
+  }
+
+  Future<void> getLectureDetails(String lectureId) async {
+    try {
+      String? clientId =
+          GetStorage().read(LocalStorageKeyStrings.clientId.toString());
+
+      final data = await _timeTableRepo.getLectureData(
+        clientId: clientId,
+        lectureId: lectureId,
+      );
+
+      if (data?.lecture != null && data!.lecture!.lectureDuration == null) {
+        data.lecture!.lectureDuration =
+            (data.toJson()['lecture']?['lecture_duration'])?.toString();
+      }
+
+      _timeTableLectureData = data;
+      update();
+
+      update();
+    } catch (e) {
+      ToastServices.error("Error", e.toString());
+    } 
+  }
+
+  String lectureDuration(String? duration) {
+    if (duration == null || duration.isEmpty) return '--';
+
+    if (duration.startsWith('0 hr')) {
+      return duration.replaceFirst('0 hr ', '');
+    }
+
+    return duration;
+  }
+
+  bool isLectureStartTimeReached(String? startTime) {
+    if (startTime == null || startTime.isEmpty) return false;
+    try {
+      final now = DateTime.now();
+      final parts = startTime.split(':');
+      final lectureTime = DateTime(
+        now.year,
+        now.month,
+        now.day,
+        int.parse(parts[0]),
+        int.parse(parts[1]),
+      );
+      return now.isAfter(lectureTime) || now.isAtSameMomentAs(lectureTime);
+    } catch (e) {
+      return false;
     }
   }
 
