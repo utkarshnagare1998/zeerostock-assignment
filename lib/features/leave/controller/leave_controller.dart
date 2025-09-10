@@ -259,6 +259,8 @@ class LeaveController extends GetxController {
   // Half Day Implementation
   bool isHalfDay = false;
   double noOfDays = 1.0;
+  String? halfDayType; // 'F' or 'S'
+  String halfDayTypeError = '';
 
   List<String> selectedManagers = [];
   String leaveTypeError = '';
@@ -306,7 +308,33 @@ class LeaveController extends GetxController {
 
   void setHalfDay(bool value) {
     isHalfDay = value;
-    update(['halfDay']);
+    if (!isHalfDay) {
+      halfDayType = null;
+      halfDayTypeError = '';
+      update(['halfDay', 'halfDayType', 'halfDayTypeError']);
+    } else {
+      update(['halfDay', 'halfDayType']);
+    }
+  }
+
+  void setHalfDayType(String? value) {
+    if (value == null) return;
+    // Map UI label to API code
+    if (value.toLowerCase().contains('first')) {
+      halfDayType = 'F';
+    } else if (value.toLowerCase().contains('second')) {
+      halfDayType = 'S';
+    } else {
+      halfDayType = null;
+    }
+    validateHalfDayType();
+    update(['halfDay', 'halfDayType', 'halfDayTypeError']);
+  }
+
+  bool validateHalfDayType() {
+    halfDayTypeError = '';
+    update(['halfDayTypeError']);
+    return true;
   }
 
   void selectManager(String? managerName) {
@@ -396,6 +424,7 @@ class LeaveController extends GetxController {
     bool reasonValid = validateReason();
     bool startDateValid = validateStartDate();
     bool endDateValid = validateEndDate();
+    validateHalfDayType();
 
     return leaveTypeValid && reasonValid && startDateValid && endDateValid;
   }
@@ -455,6 +484,10 @@ class LeaveController extends GetxController {
         "no_of_days": calculatedDays,
       };
 
+      if (isHalfDay && halfDayType != null) {
+        data["half_day_type"] = halfDayType;
+      }
+
       LoggerService.log("payload data : $data");
       LoggerService.log("Calculated days: $calculatedDays");
 
@@ -505,6 +538,8 @@ class LeaveController extends GetxController {
     selectedManagerId = '';
     isHalfDay = false;
     noOfDays = 1.0;
+    halfDayType = null;
+    halfDayTypeError = '';
     leaveTypeError = '';
     reasonError = '';
     startDateError = '';
@@ -518,6 +553,8 @@ class LeaveController extends GetxController {
       'startDate',
       'endDate',
       'halfDay',
+      'halfDayType',
+      'halfDayTypeError',
       managerDropdownKey
     ]);
   }
@@ -711,6 +748,4 @@ class LeaveController extends GetxController {
 
     return false;
   }
-
-
 }
