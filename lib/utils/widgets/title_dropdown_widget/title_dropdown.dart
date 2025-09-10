@@ -58,6 +58,14 @@ class TitleDropdown extends StatelessWidget {
           if (isDropdownOnly ?? false)
             Row(
               children: [
+                
+                Text(
+                  title ?? "",
+                  style: textStyle ??
+                      AppTextStyle.largeNormalText.copyWith(
+                        fontSize: 14,
+                      ),
+                ),
                 if (isTitleRequired ?? false)
                   Text(
                     "* ",
@@ -67,13 +75,6 @@ class TitleDropdown extends StatelessWidget {
                       fontSize: textStyle?.fontSize ?? 14,
                     ),
                   ),
-                Text(
-                  title ?? "",
-                  style: textStyle ??
-                      AppTextStyle.largeNormalText.copyWith(
-                        fontSize: 14,
-                      ),
-                ),
                 const SizedBox(width: 4),
                 if (isOptional ?? false)
                   Text(
@@ -90,7 +91,7 @@ class TitleDropdown extends StatelessWidget {
             width: width ?? double.infinity,
             constraints: const BoxConstraints(minHeight: 48),
             child: DropdownButtonFormField2<String>(
-              isExpanded: false,
+              isExpanded: true,
               isDense: true,
               alignment: Alignment.centerLeft,
               hint: hintText != null
@@ -112,13 +113,18 @@ class TitleDropdown extends StatelessWidget {
                   value: item["id"]?.toString() ?? "INDEX_$index",
                   child: Align(
                     alignment: Alignment.centerLeft,
-                    child: Text(
-                      item["name"] ?? "",
-                      style: AppTextStyle.largeNormalText.copyWith(
-                        fontWeight: FontWeight.w400,
-                        color: Colors.white,
+                    child: SizedBox(
+                      width: MediaQuery.of(context).size.width * 0.8,
+                      child: Text(
+                        item["name"] ?? "",
+                        style: AppTextStyle.largeNormalText.copyWith(
+                          fontWeight: FontWeight.w400,
+                          color: Colors.white,
+                        ),
+                        overflow: TextOverflow.ellipsis,
+                        maxLines: 2,
+                        softWrap: true,
                       ),
-                      overflow: TextOverflow.ellipsis,
                     ),
                   ),
                 );
@@ -142,7 +148,7 @@ class TitleDropdown extends StatelessWidget {
                         fontWeight: FontWeight.w400,
                         color: Colors.white,
                       ),
-                      overflow: TextOverflow.ellipsis,
+                      overflow: TextOverflow.ellipsis, 
                       maxLines: 1,
                     ),
                   );

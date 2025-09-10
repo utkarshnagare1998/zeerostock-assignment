@@ -94,7 +94,7 @@ class _AssignAssetWidgetState extends State<AddNewAssetWidget> {
                                 builder: (controller) {
                                   return TitleDropdown(
                                     isDence: true,
-                                    title: "Select Asset *",
+                                    title: "Select Asset ",
                                     textStyle: AppTextStyle.largeNormalText
                                         .copyWith(color: AppColors.white),
                                     items: controller.getAssetList,
@@ -102,6 +102,7 @@ class _AssignAssetWidgetState extends State<AddNewAssetWidget> {
                                     onChanged: (value) {
                                       controller.selectAsset(value.toString());
                                     },
+                                    isTitleRequired: true,
                                     hintTextColor: AppColors.white,
                                     isSearchable: true,
                                     hintText: "Select asset",
@@ -123,7 +124,7 @@ class _AssignAssetWidgetState extends State<AddNewAssetWidget> {
                                 id: controller.listKey,
                                 builder: (controller) {
                                   return TitleDropdown(
-                                    title: "Priority *",
+                                    title: "Priority ",
                                     isDence: true,
                                     textStyle: AppTextStyle.largeNormalText
                                         .copyWith(color: AppColors.white),
@@ -134,6 +135,8 @@ class _AssignAssetWidgetState extends State<AddNewAssetWidget> {
                                           value.toString();
                                       controller.update([controller.listKey]);
                                     },
+                                    isTitleRequired: true,
+
                                     hintTextColor: AppColors.white,
                                     isSearchable: true,
                                     hintText: "Select priority",
