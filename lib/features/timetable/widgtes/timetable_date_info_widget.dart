@@ -57,7 +57,7 @@ class TimetableDateInfoWidget extends StatelessWidget {
               ),
               5.height,
               Text(
-                "$classCount Classes scheduled",
+                "$classCount Lectures scheduled",
                 style: AppTextStyle.mediumNormalText.copyWith(
                   fontSize: 14,
                   color: AppColors.white.withOpacity(0.9),

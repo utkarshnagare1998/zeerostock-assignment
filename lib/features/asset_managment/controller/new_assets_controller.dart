@@ -27,6 +27,7 @@ class NewAssetsController extends GetxController {
   // Pagination properties
   int currentPage = 1;
   int pageSize = 10;
+  int pageAssetSize = 50;
   int totalRecords = 0;
   bool hasMoreData = true;
 
@@ -50,7 +51,7 @@ class NewAssetsController extends GetxController {
   @override
   void onInit() {
     getAllAssetCategories();
-    getAssetsNames();
+    getAssetsNames(currentPage, pageAssetSize, isRefresh: true);
     super.onInit();
   }
 
@@ -89,9 +90,10 @@ class NewAssetsController extends GetxController {
       update([assetRequestKey]);
 
       String clientId = GetStorage().read(LocalStorageKeyStrings.clientId);
+      final Map<String,dynamic> myOwnData = {'type': 'myown'};
 
       final response = await _assetRepo.assetRequests(
-          clientId: clientId, page: currentPage, limit: pageSize);
+          clientId: clientId, page: currentPage, limit: pageSize, data: myOwnData);
 
       if (response != null) {
         assetRequestResponse = response;
@@ -155,16 +157,20 @@ class NewAssetsController extends GetxController {
     await getAllAssetCategories();
   }
 
-  Future<void> getAssetsNames() async {
+  Future<void> getAssetsNames(int page, int pageSize,
+      {bool isRefresh = false}) async {
     try {
+      if (isRefresh) {
+        assetsIdByName.clear();
+        currentPage = 1;
+      }
       isLoading = true;
       update([listKey]);
       String clientId = GetStorage().read(LocalStorageKeyStrings.clientId);
-      final response = await _assetRepo.getAssetNames(clientId: clientId);
+      final response = await _assetRepo.getAssetNames(
+          clientId: clientId, page: page, limit: pageAssetSize);
 
       if (response != null && response.data != null) {
-        assetsIdByName.clear();
-
         for (var asset in response.data!) {
           assetsIdByName[asset.assetCategoryId ?? ""] = asset.name ?? '';
         }
@@ -209,7 +215,7 @@ class NewAssetsController extends GetxController {
 
       if (response["success"] == true) {
         ToastServices.success("Success", response["message"]);
-        await getAllAssetCategories();
+         await getAllAssetCategories();
         LocalStorageKeyStrings.appNavKey.currentContext?.pop();
         clearData();
       } else {

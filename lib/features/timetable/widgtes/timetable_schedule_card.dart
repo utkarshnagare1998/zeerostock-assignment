@@ -73,7 +73,11 @@ class TimetableScheduleCard extends StatelessWidget {
     final String lectureStatus = getLectureStatus();
 
     return GestureDetector(
-      onTap: () => _showScheduleDetails(context, controller , bottomNavBarController),
+      onTap: () async {
+        _showScheduleDetails(context, controller, bottomNavBarController);
+        await controller
+            .getLectureDetails(schedule['lectureId']?.toString() ?? '--');
+      },
       child: Container(
         margin: const EdgeInsets.only(bottom: 12),
         decoration: BoxDecoration(
@@ -101,7 +105,6 @@ class TimetableScheduleCard extends StatelessWidget {
               _buildTimeSection(),
               20.width,
               Expanded(child: _buildClassDetails(isPast)),
-              _buildStatusIndicator(lectureStatus),
             ],
           ),
         ),
@@ -135,20 +138,46 @@ class TimetableScheduleCard extends StatelessWidget {
                     textColor: AppColors.white),
                 _buildDetailRow('Class', schedule['class']?.toString(),
                     textColor: AppColors.white),
-                _buildDetailRow('Division', schedule['division']?.toString(),
-                    textColor: AppColors.white),
-                _buildDetailRow('Subject', schedule['subject']?.toString(),
+                (schedule['division'] != null &&
+                        schedule['division'].toString().isNotEmpty)
+                    ? _buildDetailRow(
+                        'Division',
+                        schedule['division'].toString(),
+                        textColor: AppColors.white,
+                      )
+                    : const SizedBox.shrink(),
+
+                _buildDetailRow(
+                    'Date', controller.formatDate(schedule['date']?.toString()),
                     textColor: AppColors.white),
                 _buildDetailRow('Teacher', getTeacherFullName(schedule),
                     textColor: AppColors.white),
-                _buildDetailRow('Start Time', schedule['startTime']?.toString(),
+                _buildDetailRow('Start Time',
+                    _formatTime(schedule['startTime']?.toString()),
                     textColor: AppColors.white),
-                _buildDetailRow('End Time', schedule['endTime']?.toString(),
+                _buildDetailRow(
+                    'End Time', _formatTime(schedule['endTime']?.toString()),
                     textColor: AppColors.white),
                 _buildDetailRow(
                   'Status',
                   _getStatusText(status),
                   textColor: _getStatusColor(_getStatusText(status)),
+                ),
+                GetBuilder<TimetableController>(
+                  builder: (controller) {
+                    final duration = controller
+                        .timeTableLectureData?.lecture?.lectureDuration;
+
+                    if (duration == null || duration.isEmpty) {
+                      return const SizedBox.shrink();
+                    }
+
+                    return _buildDetailRow(
+                      'Duration',
+                      controller.lectureDuration(duration),
+                      textColor: AppColors.white,
+                    );
+                  },
                 ),
               ],
             ),
@@ -158,28 +187,29 @@ class TimetableScheduleCard extends StatelessWidget {
               children: [
                 // Status P - Show Start Lecture button
                 if (bottomController.hasPermissionAction('WT', 'start_lecture'))
-                  if (status == 'P' && controller.isToday(schedule['date'] as String?))
-
-                      ElevatedButton(
-                        onPressed: () async {
-                          await controller.updateLectureStatuss(
-                            lectureId: schedule['lectureId'],
-                            status: 'I',
-                          );
-                        },
-                        child: Text('Start Lecture',
-                            style: AppTextStyle.hintStyle.copyWith(
-                                color: AppColors.white,
-                                fontWeight: FontWeight.bold)),
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: Colors.green,
-                          foregroundColor: Colors.white,
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(6),
-                          ),
-                          elevation: 3,
+                  if (status == 'P' &&
+                      controller.isLectureStartTimeReached(
+                          schedule['startTime']?.toString()))
+                    ElevatedButton(
+                      onPressed: () async {
+                        await controller.updateLectureStatuss(
+                          lectureId: schedule['lectureId'],
+                          status: 'I',
+                        );
+                      },
+                      child: Text('Start Lecture',
+                          style: AppTextStyle.hintStyle.copyWith(
+                              color: AppColors.white,
+                              fontWeight: FontWeight.bold)),
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: AppColors.whiteLight,
+                        foregroundColor: Colors.white,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(6),
                         ),
+                        elevation: 3,
                       ),
+                    ),
 
                 
 
@@ -198,7 +228,7 @@ class TimetableScheduleCard extends StatelessWidget {
                               color: AppColors.white,
                               fontWeight: FontWeight.bold)),
                       style: ElevatedButton.styleFrom(
-                        backgroundColor:AppColors.redColor,
+                        backgroundColor: AppColors.whiteLight,
                         foregroundColor: AppColors.white,
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(6),
@@ -290,15 +320,15 @@ class TimetableScheduleCard extends StatelessWidget {
     switch (status.toUpperCase()) {
       case 'P':
       case 'PENDING':
-        return Colors.orange;
+        return AppColors.whiteLight;
 
       case 'I':
       case 'IN PROGRESS':
-        return Colors.green;
+        return AppColors.outButtonColor;
 
       case 'C':
       case 'COMPLETED':
-        return Colors.blue;
+        return AppColors.parentBgColor;
 
       default:
         return Colors.grey;
@@ -375,21 +405,28 @@ class TimetableScheduleCard extends StatelessWidget {
 
   Widget _buildClassDetails(bool isPast) {
     final teacherFullName = getTeacherFullName(schedule);
+    final String lectureStatus = getLectureStatus();
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          schedule['subject']?.toString() ?? 'Unknown Subject',
-          style: AppTextStyle.mediumNormalText.copyWith(
-            fontSize: 18,
-            fontWeight: FontWeight.w600,
-            color: isPast
-                ? AppColors.textGreyColor.withOpacity(0.6)
-                : AppColors.textGreyColor,
-          ),
-          maxLines: 2,
-          overflow: TextOverflow.ellipsis,
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Text(
+              schedule['subject']?.toString() ?? 'Unknown Subject',
+              style: AppTextStyle.mediumNormalText.copyWith(
+                fontSize: 18,
+                fontWeight: FontWeight.w600,
+                color: isPast
+                    ? AppColors.textGreyColor.withOpacity(0.6)
+                    : AppColors.textGreyColor,
+              ),
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+            ),
+            _buildStatusIndicator(lectureStatus),
+          ],
         ),
         5.height,
         if (schedule['course'] != null &&
@@ -401,7 +438,8 @@ class TimetableScheduleCard extends StatelessWidget {
               5.width,
               Expanded(
                 child: Text(
-                  '${schedule['course']} - ${schedule['class'] ?? 'N/A'} (${schedule['division'] ?? 'N/A'})',
+                  '${schedule['course']} - ${schedule['class'] ?? 'N/A'}'
+                  '${schedule['division'] != null && schedule['division'].toString().isNotEmpty ? ' (${schedule['division']})' : ''}',
                   style: AppTextStyle.mediumNormalText.copyWith(
                     fontSize: 13,
                     color: AppColors.textGreyColor,

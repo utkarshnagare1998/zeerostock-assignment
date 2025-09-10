@@ -16,40 +16,47 @@ class TimetableScheduleWidget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheduleData = controller.getScheduleForSelectedDay();
-    
-    if (scheduleData.isEmpty) {
-      return _buildEmptySchedule();
-    }
+    final selectedDate = controller.selectedDay;
+    final today = DateTime.now();
+    final isToday = selectedDate.year == today.year &&
+        selectedDate.month == today.month &&
+        selectedDate.day == today.day;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          "Today's Schedule",
-          style: AppTextStyle.mediumNormalText.copyWith(
-            fontSize: 20,
-            fontWeight: FontWeight.bold,
-            color: AppColors.textGreyColor,
-          ),
-        ),
-        15.height,
-         SizedBox(
-          height: 350,
-           child: RefreshIndicator.adaptive(
-             color: AppColors.parentBgColor,
-             backgroundColor: AppColors.cardBackgroundColor,
-             onRefresh: () async {
-               await controller.refreshTimetable();
-             },
-             child: ListView.builder(
-               itemCount: scheduleData.length,
-               itemBuilder: (context, index) {
-                 final schedule = scheduleData[index];
-                 return TimetableScheduleCard(schedule: schedule);
-               },
-             ),
-           ),
-         ),
+        if (isToday)
+             Align(
+                alignment: Alignment.centerLeft,
+                child: Text(
+                  "Today's Schedule",
+                  style: AppTextStyle.mediumNormalText.copyWith(
+                    fontSize: 20,
+                    fontWeight: FontWeight.bold,
+                    color: AppColors.textGreyColor,
+                  ),
+                ),
+              ),
+              10.height,
+              if (scheduleData.isEmpty)
+        _buildEmptySchedule()
+            else SizedBox(
+              height: MediaQuery.of(context).size.height * 0.5,
+                child: RefreshIndicator.adaptive(
+                  color: AppColors.parentBgColor,
+                  backgroundColor: AppColors.cardBackgroundColor,
+                  onRefresh: () async {
+                    await controller.refreshTimetable();
+                  },
+                  child: ListView.builder(
+                    itemCount: scheduleData.length,
+                    itemBuilder: (context, index) {
+                      final schedule = scheduleData[index];
+                      return TimetableScheduleCard(schedule: schedule);
+                    },
+                  ),
+                ),
+              ),
       ],
     );
   }
