@@ -333,12 +333,12 @@ class _HalfChip extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             if (selected) ...[
-              Icon(
+           const Icon(
                 Icons.check_circle,
                 color: Colors.black,
                 size: 16,
               ),
-              const SizedBox(width: 6),
+              6.width,
             ],
             Text(
               label,
