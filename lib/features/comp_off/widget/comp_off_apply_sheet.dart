@@ -63,7 +63,7 @@ class CompOffApplySheet extends StatelessWidget {
                         surface: AppColors.bottomBarBackColor,
                         onSurface: Colors.white,
                       ),
-                      dialogTheme: const DialogTheme(
+                      dialogTheme: const DialogThemeData(
                         backgroundColor: AppColors.backgroundColor,
                       ),
                     ),
