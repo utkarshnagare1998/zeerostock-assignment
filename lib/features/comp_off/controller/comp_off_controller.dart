@@ -14,9 +14,20 @@ class CompOffController extends GetxController {
   final ICompOffRepo _repo = CompOffRepo();
 
   final String uiKey = 'compOffUi';
+  static const String reasonErrorKey = 'reasonError';
+  static const String managerErrorKey = 'managerError';
 
   DateTime selectedDate = DateTime.now();
   final TextEditingController reasonController = TextEditingController();
+
+  String reasonError = '';
+  String managerError = '';
+
+  @override
+  void onInit() {
+    super.onInit();
+    resetForm();
+  }
 
   @override
   void onClose() {
@@ -34,15 +45,38 @@ class CompOffController extends GetxController {
       GetStorage().read(LocalStorageKeyStrings.clientId);
 
   bool validate() {
+    bool isValid = true;
     if (reasonController.text.trim().isEmpty) {
-      ToastServices.error('Error', 'Please enter reason');
-      return false;
+      reasonError = 'Please enter reason';
+      isValid = false;
+    } else {
+      reasonError = '';
     }
+
     if ((managerId ?? '').isEmpty) {
-      ToastServices.error('Error', 'Manager not assigned');
-      return false;
+      managerError = 'Manager not assigned';
+      isValid = false;
+    } else {
+      managerError = '';
     }
-    return true;
+
+    update([reasonErrorKey, managerErrorKey]);
+    return isValid;
+  }
+
+  void clearReasonError() {
+    if (reasonError.isNotEmpty) {
+      reasonError = '';
+      update([reasonErrorKey]);
+    }
+  }
+
+  void resetForm() {
+    selectedDate = DateTime.now();
+    reasonController.clear();
+    reasonError = '';
+    managerError = '';
+    update([uiKey, reasonErrorKey, managerErrorKey]);
   }
 
   Future<void> submit() async {

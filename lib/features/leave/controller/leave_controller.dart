@@ -332,6 +332,11 @@ class LeaveController extends GetxController {
   }
 
   bool validateHalfDayType() {
+    if (isHalfDay && (halfDayType == null || halfDayType!.isEmpty)) {
+      halfDayTypeError = 'Please select half day type';
+      update(['halfDayTypeError']);
+      return false;
+    }
     halfDayTypeError = '';
     update(['halfDayTypeError']);
     return true;
@@ -424,9 +429,9 @@ class LeaveController extends GetxController {
     bool reasonValid = validateReason();
     bool startDateValid = validateStartDate();
     bool endDateValid = validateEndDate();
-    validateHalfDayType();
+    bool halfTypeValid = validateHalfDayType();
 
-    return leaveTypeValid && reasonValid && startDateValid && endDateValid;
+    return leaveTypeValid && reasonValid && startDateValid && endDateValid && halfTypeValid;
   }
 
   bool get hasSelfLeaveApproverPermission {
@@ -748,4 +753,6 @@ class LeaveController extends GetxController {
 
     return false;
   }
+
+
 }

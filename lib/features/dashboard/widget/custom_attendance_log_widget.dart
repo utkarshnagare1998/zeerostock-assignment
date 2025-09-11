@@ -124,12 +124,42 @@ class CustomAttendanceLogWidget extends StatelessWidget {
           ],
         ),
         10.height,
-        Text(
-          DateTimeConversion.formatDateDynamic(date),
-          style: AppTextStyle.mediumNormalText.copyWith(
-              color: AppColors.white,
-              fontSize: 18,
-              fontWeight: FontWeight.bold),
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Text(
+              DateTimeConversion.formatDateDynamic(date),
+              style: AppTextStyle.mediumNormalText.copyWith(
+                  color: AppColors.white,
+                  fontSize: 18,
+                  fontWeight: FontWeight.bold),
+            ),
+            GetBuilder<CalendarController>(
+              id: calendarController.calendarWidgetKey,
+              builder: (_) {
+                final String rawStatus = calendarController.getShiftStatus(calendarController.selectedDate);
+                final String displayStatus = rawStatus.isNotEmpty
+                    ? (rawStatus[0].toUpperCase() + (rawStatus.length > 1 ? rawStatus.substring(1) : ''))
+                    : '--';
+                return Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                  decoration: BoxDecoration(
+                    color: Colors.transparent,
+                    borderRadius: BorderRadius.circular(20),
+                    border: Border.all(color: AppColors.textGreyColor, width: 1),
+                  ),
+                  child: Text(
+                    displayStatus,
+                    style: AppTextStyle.mediumNormalText.copyWith(
+                      color: AppColors.white,
+                      fontSize: 14,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                );
+              },
+            )
+          ],
         ),
         10.height,
         SingleChildScrollView(

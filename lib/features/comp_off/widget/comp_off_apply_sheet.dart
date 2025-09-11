@@ -11,8 +11,17 @@ class CompOffApplySheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (Get.isRegistered<CompOffController>()) {
+      Get.delete<CompOffController>(force: true);
+    }
     final controller = Get.put(CompOffController());
-    return Padding(
+    controller.resetForm();
+    return AnimatedPadding(
+      padding: EdgeInsets.only(bottom: MediaQuery.of(context).viewInsets.bottom),
+      duration: const Duration(milliseconds: 200),
+      curve: Curves.decelerate,
+      child: SingleChildScrollView(
+      keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
       padding: const EdgeInsets.all(16.0),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -92,6 +101,7 @@ class CompOffApplySheet extends StatelessWidget {
             ),
             child: TextField(
               controller: controller.reasonController,
+              onChanged: (_) => controller.clearReasonError(),
               maxLines: 4,
               decoration: InputDecoration(
                 hintText: 'Enter reason',
@@ -103,6 +113,18 @@ class CompOffApplySheet extends StatelessWidget {
               ),
               style: AppTextStyle.mediumNormalText.copyWith(color: AppColors.white),
             ),
+          ),
+          GetBuilder<CompOffController>(
+            id: CompOffController.reasonErrorKey,
+            builder: (_) => controller.reasonError.isNotEmpty
+                ? Padding(
+                    padding: const EdgeInsets.only(top: 6.0),
+                    child: Text(
+                      controller.reasonError,
+                      style: AppTextStyle.hintStyle.copyWith(color: AppColors.redColor),
+                    ),
+                  )
+                : const SizedBox.shrink(),
           ),
           16.height,
           Text('Manager *',
@@ -120,6 +142,18 @@ class CompOffApplySheet extends StatelessWidget {
                   fontSize: 14,
                   fontWeight: FontWeight.w600,
                 )),
+          ),
+          GetBuilder<CompOffController>(
+            id: CompOffController.managerErrorKey,
+            builder: (_) => controller.managerError.isNotEmpty
+                ? Padding(
+                    padding: const EdgeInsets.only(top: 6.0),
+                    child: Text(
+                      controller.managerError,
+                      style: AppTextStyle.hintStyle.copyWith(color: AppColors.redColor),
+                    ),
+                  )
+                : const SizedBox.shrink(),
           ),
           20.height,
           Row(
@@ -146,6 +180,7 @@ class CompOffApplySheet extends StatelessWidget {
           ),
         ],
       ),
+    ),
     );
   }
 }
