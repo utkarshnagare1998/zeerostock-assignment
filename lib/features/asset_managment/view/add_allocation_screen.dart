@@ -41,7 +41,7 @@ class _AddAllocationScreenState extends State<AddAllocationScreen> {
   final GlobalKey<ScaffoldState> scaffoldKey = GlobalKey<ScaffoldState>();
   final AddAllocationController addAllocationController =
       Get.find<AddAllocationController>();
-  final AssetsController assetsController = Get.put(AssetsController());
+  final AssetsController assetsController = Get.find<AssetsController>();
 
   @override
   void initState() {
