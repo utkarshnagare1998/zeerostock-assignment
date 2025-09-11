@@ -181,13 +181,15 @@ class DashboardScreen extends StatelessWidget with BackNavigationHandler {
       return [];
     }
 
-    // For absent/holiday status
-    if (attendance.status == "absent" ||
+    // Show single all-day card ONLY if no detailed records exist
+    final bool hasWorkPeriods = attendance.workPeriods != null && attendance.workPeriods!.isNotEmpty;
+    final bool hasBreaks = attendance.breaks != null && attendance.breaks!.isNotEmpty;
+    if ((attendance.status == "absent" ||
         attendance.status == "holiday" ||
-        attendance.status == "present" ||
         attendance.status == "leave" ||
-        attendance.status == "regularize") {
-  final displayStatus = attendance.status == "regularize" ? "present" : attendance.status;
+        attendance.status == "regularize") &&
+        !hasWorkPeriods && !hasBreaks) {
+      final displayStatus = attendance.status == "regularize" ? "present" : attendance.status;
 
       return [
         HistoryLogModel(
@@ -210,19 +212,9 @@ class DashboardScreen extends StatelessWidget with BackNavigationHandler {
     // Create a list of all events in chronological order
     List<Map<String, dynamic>> allEvents = [];
 
-    // 1. First check-in (always show first)
-    if (attendance.inTime != null) {
-      allEvents.add({
-        'time': attendance.inTime,
-        'buttonText': "In",
-        'displayText': "Initial Check In",
-        'color': AppColors.parentBgColor,
-        'status': "in",
-        'statusIndex': 1, // Always index 1 for initial check in
-      });
-    }
+    // Do not add the separate initial "In" row; rely solely on work_periods punch_in_time entries
 
-    // 2. Add all work periods with clear labels and indices
+    // 2. Add all work periods with clear labels and indices (do not skip first In or final Out)
     if (attendance.workPeriods != null) {
       // Track punch in and punch out counts separately
       int punchInCount = 0;
@@ -231,9 +223,8 @@ class DashboardScreen extends StatelessWidget with BackNavigationHandler {
       for (var i = 0; i < attendance.workPeriods!.length; i++) {
         final period = attendance.workPeriods![i];
 
-        // Skip the first punch-in if it matches the initial check-in
-        if (period.punchInTime != null &&
-            period.punchInTime != attendance.inTime) {
+        // Always include punch in
+        if (period.punchInTime != null) {
           punchInCount++;
           allEvents.add({
             'time': period.punchInTime,
@@ -245,9 +236,8 @@ class DashboardScreen extends StatelessWidget with BackNavigationHandler {
           });
         }
 
-        // Skip the last punch-out if it matches the final check-out
-        if (period.punchOutTime != null &&
-            period.punchOutTime != attendance.outTime) {
+        // Always include punch out
+        if (period.punchOutTime != null) {
           punchOutCount++;
           allEvents.add({
             'time': period.punchOutTime,
