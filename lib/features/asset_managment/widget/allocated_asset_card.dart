@@ -34,15 +34,14 @@ class AllocatedAssetCard extends StatelessWidget {
           children: [
             // Header with Asset Name + Allocate button
             Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Expanded(
-                  child: Text(
-                    asset.assetType,
-                    style:  AppTextStyle.largeHeader.copyWith(
-                      color: AppColors.white,
-                      fontSize: 19,
-                      fontWeight: FontWeight.w600,
-                    ),
+                Text(
+                  asset.assetType,
+                  style:  AppTextStyle.largeHeader.copyWith(
+                    color: AppColors.white,
+                    fontSize: 19,
+                    fontWeight: FontWeight.w600,
                   ),
                 ),
                 ElevatedButton(
@@ -89,15 +88,13 @@ class AllocatedAssetCard extends StatelessWidget {
               fontSize: 15,
             ),
           ),
-          Expanded(
-            child: Text(
-              value,
-              style:  AppTextStyle.largeNormalText.copyWith(
-                fontSize: 13,
-                color: AppColors.textGreyColor,
-              ),
-              overflow: TextOverflow.ellipsis,
+          Text(
+            value,
+            style:  AppTextStyle.largeNormalText.copyWith(
+              fontSize: 13,
+              color: AppColors.textGreyColor,
             ),
+            overflow: TextOverflow.ellipsis,
           ),
         ],
       ),

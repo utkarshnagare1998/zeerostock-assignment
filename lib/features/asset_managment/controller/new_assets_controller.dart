@@ -67,9 +67,17 @@ class NewAssetsController extends GetxController {
 
   final INewAssetManagementRepo _assetRepo = NewAssetManagementRepo();
 
-  List<Map<String, String>> get getAssetList => assetsIdByName.entries
+List<Map<String, String>> get getAssetList {
+  if (assetsIdByName.isEmpty) {
+    return [
+      {"id": "NA", "name": "No assets available"}
+    ];
+  }
+  return assetsIdByName.entries
       .map((e) => {'id': e.key, 'name': e.value})
       .toList();
+}
+
 
   // Select asset
   void selectAsset(String? assetId) {

@@ -26,37 +26,37 @@ class TimetableScheduleWidget extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         if (isToday)
-             Align(
-                alignment: Alignment.centerLeft,
-                child: Text(
-                  "Today's Schedule",
-                  style: AppTextStyle.mediumNormalText.copyWith(
-                    fontSize: 20,
-                    fontWeight: FontWeight.bold,
-                    color: AppColors.textGreyColor,
-                  ),
-                ),
+          Align(
+            alignment: Alignment.centerLeft,
+            child: Text(
+              "Today's Schedule",
+              style: AppTextStyle.mediumNormalText.copyWith(
+                fontSize: 20,
+                fontWeight: FontWeight.bold,
+                color: AppColors.textGreyColor,
               ),
-              10.height,
-              if (scheduleData.isEmpty)
-        _buildEmptySchedule()
+            ),
+          ),
+        10.height,
+        if (scheduleData.isEmpty)
+          _buildEmptySchedule()
             else SizedBox(
-              height: MediaQuery.of(context).size.height * 0.5,
-                child: RefreshIndicator.adaptive(
-                  color: AppColors.parentBgColor,
-                  backgroundColor: AppColors.cardBackgroundColor,
-                  onRefresh: () async {
-                    await controller.refreshTimetable();
-                  },
-                  child: ListView.builder(
-                    itemCount: scheduleData.length,
-                    itemBuilder: (context, index) {
-                      final schedule = scheduleData[index];
-                      return TimetableScheduleCard(schedule: schedule);
-                    },
-                  ),
-                ),
+            height: MediaQuery.of(context).size.height * 0.5,
+            child: RefreshIndicator.adaptive(
+              color: AppColors.parentBgColor,
+              backgroundColor: AppColors.cardBackgroundColor,
+              onRefresh: () async {
+                await controller.refreshTimetable();
+              },
+              child: ListView.builder(
+                itemCount: scheduleData.length,
+                itemBuilder: (context, index) {
+                  final schedule = scheduleData[index];
+                  return TimetableScheduleCard(schedule: schedule);
+                },
               ),
+            ),
+          ),
       ],
     );
   }
@@ -78,7 +78,7 @@ class TimetableScheduleWidget extends StatelessWidget {
           ),
           15.height,
           Text(
-            "No classes scheduled",
+            "No lectures scheduled",
             style: AppTextStyle.mediumNormalText.copyWith(
               fontSize: 18,
               fontWeight: FontWeight.w500,

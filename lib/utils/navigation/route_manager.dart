@@ -426,8 +426,11 @@ class AppRouter {
           path: AppRoutes.addAssetRequiestScreen,
           pageBuilder: (context, state) {
             Get.lazyPut<AssetController>(() => AssetController());
+              Get.lazyPut<AssetsController>(() => AssetsController());
             Get.lazyPut<AddAllocationController>(
                 () => AddAllocationController());
+                   Get.lazyPut<BottomNavBarController>(
+                () => BottomNavBarController());
             return hcCustomTransitionPage(const AssetRequestScreen());
           }),
       GoRoute(

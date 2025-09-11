@@ -187,9 +187,9 @@ class TimetableScheduleCard extends StatelessWidget {
               children: [
                 // Status P - Show Start Lecture button
                 if (bottomController.hasPermissionAction('WT', 'start_lecture'))
-                  if (status == 'P' &&
-                      controller.isLectureStartTimeReached(
-                          schedule['startTime']?.toString()))
+                 if (status == 'P' &&
+      controller.isLectureStartTimeReached(schedule['startTime']?.toString()) &&
+      controller.isToday(schedule['date']?.toString())) 
                     ElevatedButton(
                       onPressed: () async {
                         await controller.updateLectureStatuss(

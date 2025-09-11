@@ -36,7 +36,7 @@ class _AssignAssetWidgetState extends State<AddNewAssetWidget> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      resizeToAvoidBottomInset: false,
+      resizeToAvoidBottomInset: true,
       key: scaffoldKey,
       drawer: const CustomDrawer(),
       backgroundColor: AppColors.backgroundColor,
@@ -78,196 +78,196 @@ class _AssignAssetWidgetState extends State<AddNewAssetWidget> {
                   autovalidateMode: controller.formSubmitted
                       ? AutovalidateMode.always
                       : AutovalidateMode.disabled,
-                  child: Column(
-                    children: [
-                      Expanded(
-                        child: SingleChildScrollView(
-                          padding: const EdgeInsets.symmetric(horizontal: 20),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              25.height,
+                  child: SingleChildScrollView(
+                    padding: const EdgeInsets.symmetric(horizontal: 20),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        25.height,
 
-                              // select asset
-                              GetBuilder<NewAssetsController>(
-                                id: controller.listKey,
-                                builder: (controller) {
-                                  return TitleDropdown(
-                                    isDence: true,
-                                    title: "Select Asset ",
-                                    textStyle: AppTextStyle.largeNormalText
-                                        .copyWith(color: AppColors.white),
-                                    items: controller.getAssetList,
-                                    selectedValue: controller.selectedAssetId,
-                                    onChanged: (value) {
-                                      controller.selectAsset(value.toString());
-                                    },
-                                    isTitleRequired: true,
-                                    hintTextColor: AppColors.white,
-                                    isSearchable: true,
-                                    hintText: "Select asset",
-                                    validator: (value) {
-                                      if (value == null) {
-                                        return "Asset Selection is required";
-                                      }
-                                      return null;
-                                    },
-                                    autovalidateMode:
-                                        AutovalidateMode.onUserInteraction,
-                                  );
-                                },
-                              ),
-                              20.height,
+                        // select asset
+                        GetBuilder<NewAssetsController>(
+                          id: controller.listKey,
+                          builder: (controller) {
+                            final dropdownItems = controller.getAssetList;
 
-                              // select priority
-                              GetBuilder<NewAssetsController>(
-                                id: controller.listKey,
-                                builder: (controller) {
-                                  return TitleDropdown(
-                                    title: "Priority ",
-                                    isDence: true,
-                                    textStyle: AppTextStyle.largeNormalText
-                                        .copyWith(color: AppColors.white),
-                                    items: controller.priorityDropdownItems,
-                                    selectedValue: controller.selectedPriority,
-                                    onChanged: (value) {
+                            final selectedValue = dropdownItems.any((e) =>
+                                    e["id"] == controller.selectedAssetId)
+                                ? controller.selectedAssetId
+                                : null;
+
+                            return TitleDropdown(
+                              isDence: true,
+                              title: "Select Asset ",
+                              textStyle: AppTextStyle.largeNormalText
+                                  .copyWith(color: AppColors.white),
+                              items: controller.getAssetList,
+                              selectedValue: selectedValue,
+                              onChanged: (value) {
+                                if (value == "NA") return;
+                                controller.selectAsset(value.toString());
+                              },
+                              isTitleRequired: true,
+                              hintTextColor: AppColors.white,
+                              isSearchable: true,
+                              hintText: "Select asset",
+                              validator: (value) {
+                                if (value == null) {
+                                  return "Asset Selection is required";
+                                }
+                                return null;
+                              },
+                              autovalidateMode:
+                                  AutovalidateMode.onUserInteraction,
+                            );
+                          },
+                        ),
+                        20.height,
+
+                        // select priority
+                        GetBuilder<NewAssetsController>(
+                          id: controller.listKey,
+                          builder: (controller) {
+                            return TitleDropdown(
+                              title: "Priority ",
+                              isDence: true,
+                              textStyle: AppTextStyle.largeNormalText
+                                  .copyWith(color: AppColors.white),
+                              items: controller.priorityDropdownItems,
+                              selectedValue: controller.selectedPriority,
+                              onChanged: (value) {
                                       controller.selectedPriority =
                                           value.toString();
-                                      controller.update([controller.listKey]);
-                                    },
-                                    isTitleRequired: true,
+                                controller.update([controller.listKey]);
+                              },
+                              isTitleRequired: true,
 
-                                    hintTextColor: AppColors.white,
-                                    isSearchable: true,
-                                    hintText: "Select priority",
-                                    validator: (value) {
-                                      if (value == null) {
-                                        return "priority selection is required";
-                                      }
-                                      return null;
-                                    },
-                                    autovalidateMode:
-                                        AutovalidateMode.onUserInteraction,
-                                  );
-                                },
-                              ),
+                              hintTextColor: AppColors.white,
+                              isSearchable: true,
+                              hintText: "Select priority",
+                              validator: (value) {
+                                if (value == null) {
+                                  return "priority selection is required";
+                                }
+                                return null;
+                              },
+                              autovalidateMode:
+                                  AutovalidateMode.onUserInteraction,
+                            );
+                          },
+                        ),
 
-                              17.height,
-                              Text(
-                                'Description',
-                                style: AppTextStyle.smallNormalText.copyWith(
-                                  fontSize: 16,
-                                  fontWeight: FontWeight.w500,
-                                  color: AppColors.white,
-                                ),
-                              ),
-                              Container(
-                                constraints: const BoxConstraints(
-                                  minHeight: 10,
-                                  maxHeight: 80,
-                                ),
-                                decoration: const BoxDecoration(
-                                  border: Border(
-                                    bottom: BorderSide(
-                                      color: Colors.grey,
-                                      width: 1,
-                                    ),
-                                  ),
-                                ),
-                                child: TextFormField(
-                                  controller: controller.descriptionController,
-                                  maxLines: 5,
-                                  style: AppTextStyle.smallNormalText.copyWith(
-                                    color: AppColors.white,
-                                    fontSize: 18,
-                                  ),
-                                  decoration: InputDecoration(
-                                    hintText: 'Enter Description',
-                                    hintStyle:
-                                        AppTextStyle.smallNormalText.copyWith(
-                                      color: AppColors.textGreyColor,
-                                      fontSize: 15,
-                                    ),
-                                    border: InputBorder.none,
-                                    contentPadding: const EdgeInsets.symmetric(
-                                        vertical: 16),
-                                  ),
-                                  autovalidateMode:
-                                      AutovalidateMode.onUserInteraction,
-                                ),
-                              ),
-                              15.height,
-                            ],
+                        17.height,
+                        Text(
+                          'Description',
+                          style: AppTextStyle.smallNormalText.copyWith(
+                            fontSize: 16,
+                            fontWeight: FontWeight.w500,
+                            color: AppColors.white,
                           ),
                         ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-              // Action Buttons
-              Container(
-                padding: const EdgeInsets.all(20),
-                child: Column(
-                  children: [
-                    SizedBox(
-                      width: double.infinity,
-                      child: GetBuilder<NewAssetsController>(
-                        id: controller.applyButtonKey,
-                                        builder: (controller) =>
-                                            PrimaryElevatedButton(
-                                          label: controller.isCreating
-                                              ? 'Applying...'
-                                              : 'Apply',
-                          onPressed: controller.isCreating
-                              ? null
-                              : () {
-                                                  controller.formSubmitted =
-                                                      true;
-                                                  controller.update([
-                                                    controller.assetRequestKey
-                                                  ]);
-                                                  if (formKey.currentState
-                                                          ?.validate() ??
-                                      false) {
-                                                    if (controller
-                                                            .selectedAssetName ==
-                                                        null) {
+                        Container(
+                          constraints: const BoxConstraints(
+                            minHeight: 10,
+                            maxHeight: 80,
+                          ),
+                          decoration: const BoxDecoration(
+                            border: Border(
+                              bottom: BorderSide(
+                                color: Colors.grey,
+                                width: 1,
+                              ),
+                            ),
+                          ),
+                          child: TextFormField(
+                            controller: controller.descriptionController,
+                            maxLines: 5,
+                            style: AppTextStyle.smallNormalText.copyWith(
+                              color: AppColors.white,
+                              fontSize: 18,
+                            ),
+                            decoration: InputDecoration(
+                              hintText: 'Enter Description',
+                                    hintStyle:
+                                        AppTextStyle.smallNormalText.copyWith(
+                                color: AppColors.textGreyColor,
+                                fontSize: 15,
+                              ),
+                              border: InputBorder.none,
+                                    contentPadding: const EdgeInsets.symmetric(
+                                        vertical: 16),
+                            ),
+                            autovalidateMode:
+                                AutovalidateMode.onUserInteraction,
+                          ),
+                        ),
+                        25.height,
+
+                        Container(
+                          padding: const EdgeInsets.symmetric(vertical: 15),
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              SizedBox(
+                                width: double.infinity,
+                                child: GetBuilder<NewAssetsController>(
+                                  id: controller.applyButtonKey,
+                                  builder: (controller) =>
+                                      PrimaryElevatedButton(
+                                    label: controller.isCreating
+                                        ? 'Applying...'
+                                        : 'Apply',
+                                    onPressed: controller.isCreating
+                                        ? null
+                                        : () {
+                                            FocusScope.of(context).unfocus();
+
+                                            controller.formSubmitted = true;
+                                            controller.update(
+                                                [controller.assetRequestKey]);
+                                            if (formKey.currentState
+                                                    ?.validate() ??
+                                                false) {
+                                              if (controller
+                                                      .selectedAssetName ==
+                                                  null) {
                                       ToastServices.error(
                                                           'Error',
-                                                          'Please select an asset');
-                                      return;
-                                    }
+                                                    'Please select an asset');
+                                                return;
+                                              }
 
                                                     controller
                                                         .createAssetRequest();
-                                  }
-                                  FocusScope.of(context)
-                                                      .requestFocus(
-                                                          FocusNode());
-                                },
-                          buttonColor: AppColors.parentBgColor,
-                          borderRadius: 10,
-                          height: 50,
+                                            }
+                                          },
+                                    buttonColor: AppColors.parentBgColor,
+                                    borderRadius: 10,
+                                    height: 50,
+                                  ),
+                                ),
+                              ),
+                              16.height,
+                              SizedBox(
+                                width: double.infinity,
+                                child: PrimaryOutlinedButton(
+                                  onPressed: () {
+                                    LocalStorageKeyStrings
+                                        .appNavKey.currentContext
+                                        ?.pop();
+                                  },
+                                  borderColor: AppColors.parentBgColor,
+                                  textColor: AppColors.parentBgColor,
+                                  label: 'Cancel',
+                                ),
+                              ),
+                              20.height,
+                            ],
+                          ),
                         ),
-                      ),
+                      ],
                     ),
-                    16.height,
-                    SizedBox(
-                      width: double.infinity,
-                      child: PrimaryOutlinedButton(
-                        onPressed: () {
-                                          LocalStorageKeyStrings
-                                              .appNavKey.currentContext
-                              ?.pop();
-                        },
-                        borderColor: AppColors.parentBgColor,
-                        textColor: AppColors.parentBgColor,
-                        label: 'Cancel',
-                      ),
-                    ),
-                    20.height
-                  ],
+                  ),
                 ),
               ),
             ],

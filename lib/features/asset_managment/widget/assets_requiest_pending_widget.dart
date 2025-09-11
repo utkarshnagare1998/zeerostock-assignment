@@ -1,8 +1,15 @@
 import 'package:flutter/material.dart';
+import 'package:get/instance_manager.dart';
+import 'package:get/route_manager.dart';
+import 'package:get/state_manager.dart';
 import 'package:office_book_app/features/asset_managment/widget/assets_pending.dart';
 import 'package:office_book_app/utils/constants/app_colors.dart';
 import 'package:office_book_app/utils/extension/sized_box_extension.dart';
 import 'package:office_book_app/utils/themes/app_text_style.dart';
+
+import '../../bottom_nav_bar/bottom_nav_bar_controller.dart';
+import '../controller/asset_management_controller.dart';
+import '../controller/assets_requiest_controller.dart';
 
 class AssetRequestCard extends StatelessWidget {
   final AssetRequest request;
@@ -18,6 +25,9 @@ class AssetRequestCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final BottomNavBarController bottomNavController =
+        Get.find<BottomNavBarController>();
+    final AssetsController assetController = Get.find<AssetsController>();
     return Card(
       margin: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
       shape: RoundedRectangleBorder(
@@ -83,35 +93,59 @@ class AssetRequestCard extends StatelessWidget {
             Row(
               mainAxisAlignment: MainAxisAlignment.end,
               children: [
-                OutlinedButton(
-                  onPressed: (){
-                    _showRejectDialog(context);
-                  },
-                  style: OutlinedButton.styleFrom(
-                    foregroundColor: Colors.red,
+                GetBuilder<AssetsController>(
+                  id: assetController.assetsKey,
+                  builder: (controller) {
+                    if (bottomNavController.hasPermissionAction(
+                        'ASRT', 'reject')) {
+                      return OutlinedButton(
+                        onPressed: () {
+                          _showRejectDialog(context);
+                        },
+                        style: OutlinedButton.styleFrom(
+                          foregroundColor: Colors.red,
                     side: const BorderSide(color: AppColors.redColor, width: 1),
                     padding:
                         const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
-                    minimumSize: Size.zero,
-                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                    shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(8)),
-                  ),
-                  child:  Text("Reject", style:  AppTextStyle.largeHeader.copyWith(fontSize: 12,color: AppColors.redColor)),
+                          minimumSize: Size.zero,
+                          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                          shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(8)),
+                        ),
+                        child: Text("Reject",
+                            style: AppTextStyle.largeHeader.copyWith(
+                                fontSize: 12, color: AppColors.redColor)),
+                      );
+                    } else {
+                      return const SizedBox.shrink();
+                    }
+                  },
                 ),
                 13.width,
-                ElevatedButton(
-                  onPressed: onApprove,
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: Colors.green,
+                GetBuilder<AssetsController>(
+                  id: assetController.assetsKey,
+                  builder: (controller) {
+
+                  if (bottomNavController.hasPermissionAction(
+                      'ASRT', 'approve')) {
+                    return ElevatedButton(
+                      onPressed: onApprove,
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: Colors.green,
                     padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
-                    minimumSize: Size.zero,
-                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                    shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(8)),
-                  ),
-                  child:Text("Approve", style:  AppTextStyle.largeHeader.copyWith(fontSize: 12,color: AppColors.white)),
-                ),
+                        minimumSize: Size.zero,
+                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                        shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(8)),
+                      ),
+                      child: Text("Approve",
+                          style: AppTextStyle.largeHeader
+                              .copyWith(fontSize: 12, color: AppColors.white)),
+                    );
+                  } else {
+                    return const SizedBox.shrink();
+                  }
+                }),
               ],
             ),
           ],
@@ -178,31 +212,31 @@ class AssetRequestCard extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-               OutlinedButton(
+              OutlinedButton(
                   onPressed: (){
-                    Navigator.of(ctx).pop();
-                  },
-                  style: OutlinedButton.styleFrom(
-                    foregroundColor: Colors.white,
-                    side: const BorderSide(color: Colors.white, width: 1),
+                  Navigator.of(ctx).pop();
+                },
+                style: OutlinedButton.styleFrom(
+                  foregroundColor: Colors.white,
+                  side: const BorderSide(color: Colors.white, width: 1),
                     padding: const EdgeInsets.symmetric(horizontal: 27, vertical: 8),
-                    minimumSize: Size.zero,
-                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                    shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(8)),
-                  ),
-                  child:  Text("Cancle", style:  AppTextStyle.largeHeader.copyWith(color: AppColors.white)),
+                  minimumSize: Size.zero,
+                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                  shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(8)),
                 ),
+                  child:  Text("Cancle", style:  AppTextStyle.largeHeader.copyWith(color: AppColors.white)),
+              ),
               ElevatedButton(
-              style: ElevatedButton.styleFrom(
-                    backgroundColor: AppColors.redColor,
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 27, vertical: 8),
-                    minimumSize: Size.zero,
-                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                    shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(8)),
-                  ),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: AppColors.redColor,
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 27, vertical: 8),
+                  minimumSize: Size.zero,
+                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                  shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(8)),
+                ),
                 onPressed: () {
                   if (_remarksController.text.trim().isEmpty) {
                     errorText.value = "Reason are required!";
@@ -226,7 +260,7 @@ class AssetRequestCard extends StatelessWidget {
   }
 
   Widget _buildInfoRow(
-   // IconData icon, 
+      // IconData icon,
     String title, String value) {
     Color textColor = AppColors.textGreyColor;
     if (title.toLowerCase() == "priority") {
@@ -255,7 +289,7 @@ class AssetRequestCard extends StatelessWidget {
           child: Text(
             value,
             style: AppTextStyle.largeNormalText
-          .copyWith(fontSize: 14, color: textColor),
+                .copyWith(fontSize: 14, color: textColor),
             overflow: TextOverflow.ellipsis,
           ),
         ),
