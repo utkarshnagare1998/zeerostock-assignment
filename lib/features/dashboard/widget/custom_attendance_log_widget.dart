@@ -43,7 +43,7 @@ class CustomAttendanceLogWidget extends StatelessWidget {
     final CalendarController calendarController =
         Get.find<CalendarController>();
     final ProfileController profileController = Get.put(ProfileController());
-     final BottomNavBarController bottomNavController =
+    final BottomNavBarController bottomNavController =
         Get.find<BottomNavBarController>();
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -211,25 +211,37 @@ class CustomAttendanceLogWidget extends StatelessWidget {
                   fontWeight: FontWeight.bold),
             ),
             bottomNavController.hasPermissionAction('COR', 'read')
-    ? InkWell(
-        onTap: () {
-          CommonBottomSheet.show(
+                ? InkWell(
+                    onTap: () {
+                      CommonBottomSheet.show(
             body:  CompOffApplySheet(selectedDate: calendarController.selectedDate),
-            constraints: BoxConstraints(
-              maxWidth: MediaQuery.of(context).size.width,
-              maxHeight: MediaQuery.of(context).size.height,
-            ),
-          );
-        },
-              child: Text('COMP OF',
-          style: AppTextStyle.mediumNormalText.copyWith(
-            color: AppColors.white,
-            fontSize: 15,
-            fontWeight: FontWeight.bold,
-          ),
-        ),
-      )
-    : const SizedBox.shrink(),
+                        constraints: BoxConstraints(
+                          maxWidth: MediaQuery.of(context).size.width,
+                          maxHeight: MediaQuery.of(context).size.height,
+                        ),
+                      );
+                    },
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 8, vertical: 4),
+                      decoration: BoxDecoration(
+                        border: Border.all(
+                          color: AppColors.textGreyColor,
+                          width: 0.3,
+                        ),
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      child: Text(
+                        'COMP OF',
+                        style: AppTextStyle.mediumNormalText.copyWith(
+                          color: AppColors.white,
+                          fontSize: 15,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ),
+                  )
+                : const SizedBox.shrink(),
           ],
         ),
         const Row(
