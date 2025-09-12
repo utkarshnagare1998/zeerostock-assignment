@@ -111,31 +111,27 @@ class DarkThemeWeekCalendarWidget extends StatelessWidget {
     final List<Map<String, dynamic>> statusList = [
       {
         'label': 'Present',
-        'color': AppColors.parentBgColor,
+        'color': Color(0xff28A745),
       },
       {
         'label': 'Absent',
-        'color': AppColors.redColorDark.withOpacity(0.7),
+        'color': Color(0xffDC3545),
       },
       {
         'label': 'Late Mark',
-        'color': const Color(0xff6610f2),
+        'color': Color(0xffCEDC2A)
       },
       {
         'label': 'Holiday',
-        'color': Colors.purple,
+        'color': Color(0xff17A2B8),
       },
       {
         'label': 'Leave',
-        'color': AppColors.yellowColor,
-      },
-      {
-        'label': 'Half Day',
-        'color': Colors.amber.shade700,
-      },
+        'color': Color(0xffFFC107),
+      },  
       {
         'label': 'Pending',
-        'color': AppColors.pendingColor,
+        'color':Color(0xff20C997),
       },
     ];
 
@@ -233,23 +229,23 @@ class DarkThemeWeekCalendarWidget extends StatelessWidget {
                   final status = attendanceStatus.toLowerCase();
 
                   if (status.contains("absent")) {
-                    textColor = AppColors.redColorDark.withOpacity(0.7);
+                    textColor = Color(0xffDC3545);
                   } else if (status.contains("late-mark")) {
-                    textColor = const Color(0xff6610f2);
+                    textColor = const Color(0xffCEDC2A);
                   } else if (status.contains("Present")) {
-                    textColor = Colors.indigo.shade600;
+                    textColor = Color(0xff28A745);
                   } else if (status.contains("pending")) {
-                    textColor = AppColors.pendingColor;
+                    textColor = Color(0xff20C997);
                   } else if (status.contains("half_day")) {
                     textColor = Colors.amber.shade700;
                   } else if (status.contains("present")) {
-                    textColor = AppColors.parentBgColor;
+                    textColor = Color(0xff28A745);
                   } else if (status.contains("leave")) {
-                    textColor = AppColors.yellowColor;
+                    textColor = Color(0xffFFC107);
                   } else if (status.contains("holiday")) {
-                    textColor = Colors.purple ;
+                    textColor = Color(0xff17A2B8) ;
                   }else if (status.contains("regularize")) {
-                    textColor = AppColors.parentBgColor;
+                    textColor = Color(0xff28A745);
                   }
                    else {
                     textColor = Colors.white;

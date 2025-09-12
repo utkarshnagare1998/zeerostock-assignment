@@ -192,20 +192,21 @@ class DashboardScreen extends StatelessWidget with BackNavigationHandler {
       final displayStatus = attendance.status == "regularize" ? "present" : attendance.status;
 
       return [
-        HistoryLogModel(
-          buttonText: displayStatus!.capitalizeFirst ?? displayStatus,
-          location: "School",
-          time: "All Day",
-          buttonColor: displayStatus == "present"
-              ? AppColors.parentBgColor
-              : displayStatus == "leave"
-                  ? AppColors.yellowColor
-                  : displayStatus == "holiday"
-                      ? Colors.purple
-                      : Colors.red.withOpacity(0.7),
-          onTap: () {},
-          status: attendance.status ?? "",
-        )
+      HistoryLogModel(
+  buttonText: displayStatus!.capitalizeFirst ?? displayStatus,
+  location: "School",
+  time: "All Day",
+  buttonColor: displayStatus == "present"
+      ? const Color(0xFF28A745)  // Late-Mark color
+      : displayStatus == "leave"
+          ? const Color(0xffFFC107)
+          : displayStatus == "holiday"
+              ?const Color(0xff17A2B8)
+              : Color(0xffDC3545),  // Fallback color for "absent" or others
+  onTap: () {},
+  status: attendance.status ?? "",
+)
+
       ];
     }
 
