@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:get/get.dart';
+import 'package:office_book_app/features/bottom_nav_bar/bottom_nav_bar_controller.dart';
 import 'package:office_book_app/features/profile/controller/profile_controller.dart';
 import 'package:office_book_app/utils/date_conversion.dart';
 import 'package:office_book_app/utils/extension/sized_box_extension.dart';
@@ -42,6 +43,8 @@ class CustomAttendanceLogWidget extends StatelessWidget {
     final CalendarController calendarController =
         Get.find<CalendarController>();
     final ProfileController profileController = Get.put(ProfileController());
+    final BottomNavBarController bottomNavController =
+        Get.find<BottomNavBarController>();
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -62,56 +65,51 @@ class CustomAttendanceLogWidget extends StatelessWidget {
               ),
             ),
             const Spacer(),
-           Builder(
-  builder: (context) {
-    final attendance = calendarController.selectedDateAttendance;
-    final validStatuses = [
-      'half_day',
-      'absent',
-      'holiday',
-      'working',
-      'leave'
-    ];
+            Builder(
+              builder: (context) {
+                final attendance = calendarController.selectedDateAttendance;
+                final validStatuses = ['HFD', 'A', 'H', 'W', 'L'];
 
-    final now = DateTime.now();
-    final today = DateTime(now.year, now.month, now.day);
+                final now = DateTime.now();
+                final today = DateTime(now.year, now.month, now.day);
 
-    final selected = calendarController.selectedDate;
+                final selected = calendarController.selectedDate;
     final selectedDate = DateTime(selected.year, selected.month, selected.day);
 
-    final isPastDate = selectedDate.isBefore(today);
-    final isLate = attendance?.isLate == true;
-   
-    final showRegularize = attendance != null &&
-        (validStatuses.contains(attendance.status?.toLowerCase()) || isLate) &&
-        (isPastDate || isLate);
+                final isPastDate = selectedDate.isBefore(today);
+                final isLate = attendance?.isLate == true;
 
-    return showRegularize
-        ? InkWell(
+                final showRegularize = attendance != null &&
+                    (validStatuses.contains(attendance.status?.toUpperCase()) ||
+                        isLate) &&
+                    (isPastDate || isLate);
+
+                return showRegularize
+                    ? InkWell(
             onTap: ()async {
-              CommonBottomSheet.show(
-                body: AttendanceRegularizationBottomSheet(),
-                constraints: BoxConstraints(
-                  maxWidth: MediaQuery.of(context).size.width,
-                  maxHeight: MediaQuery.of(context).size.height,
-                ),
-              ).whenComplete(() {
+                          CommonBottomSheet.show(
+                            body: AttendanceRegularizationBottomSheet(),
+                            constraints: BoxConstraints(
+                              maxWidth: MediaQuery.of(context).size.width,
+                              maxHeight: MediaQuery.of(context).size.height,
+                            ),
+                          ).whenComplete(() {
                 Get.find<AttendanceRegularizationController>().resetForm();
-              });
-              await profileController.getAllProfileUserData();
-            },
-            child: Text(
-              AppStrings.regularizeText,
-              style: AppTextStyle.mediumNormalText.copyWith(
-                color: AppColors.parentBgColor,
-                fontSize: 15,
-                fontWeight: FontWeight.bold,
-              ),
+                          });
+                          await profileController.getAllProfileUserData();
+                        },
+                        child: Text(
+                          AppStrings.regularizeText,
+                          style: AppTextStyle.mediumNormalText.copyWith(
+                            color: AppColors.parentBgColor,
+                            fontSize: 15,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                      )
+                    : const SizedBox.shrink();
+              },
             ),
-          )
-        : const SizedBox.shrink();
-  },
-),
           ],
         ),
         10.height,
@@ -137,9 +135,11 @@ class CustomAttendanceLogWidget extends StatelessWidget {
             GetBuilder<CalendarController>(
               id: calendarController.calendarWidgetKey,
               builder: (_) {
-                final String rawStatus = calendarController.getShiftStatus(calendarController.selectedDate);
-                final String displayStatus = rawStatus.isNotEmpty
-                    ? (rawStatus[0].toUpperCase() + (rawStatus.length > 1 ? rawStatus.substring(1) : ''))
+                final String rawStatus = calendarController
+                    .getShiftStatus(calendarController.selectedDate);
+                final String displayStatus = rawStatus.isNotEmpty &&
+                        calendarController.shiftStatusMap.containsKey(rawStatus)
+                    ? calendarController.shiftStatusMap[rawStatus]!
                     : '--';
                 return Container(
                   padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
@@ -210,22 +210,38 @@ class CustomAttendanceLogWidget extends StatelessWidget {
                   fontSize: 15,
                   fontWeight: FontWeight.bold),
             ),
-            InkWell(
-              onTap: () {
-                CommonBottomSheet.show(
-                  body: const CompOffApplySheet(),
-                  constraints: BoxConstraints(
-                    maxWidth: MediaQuery.of(context).size.width,
-                    maxHeight: MediaQuery.of(context).size.height,
-                  ),
-                );
-              },
-              child: Text('COMP OF',
-                  style: AppTextStyle.mediumNormalText.copyWith(
-                      color: AppColors.white,
-                      fontSize: 15,
-                      fontWeight: FontWeight.bold)),
-            ),
+            bottomNavController.hasPermissionAction('COR', 'read')
+                ? InkWell(
+                    onTap: () {
+                      CommonBottomSheet.show(
+            body:  CompOffApplySheet(selectedDate: calendarController.selectedDate),
+                        constraints: BoxConstraints(
+                          maxWidth: MediaQuery.of(context).size.width,
+                          maxHeight: MediaQuery.of(context).size.height,
+                        ),
+                      );
+                    },
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 8, vertical: 4),
+                      decoration: BoxDecoration(
+                        border: Border.all(
+                          color: AppColors.textGreyColor,
+                          width: 0.3,
+                        ),
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      child: Text(
+                        'Compensatory',
+                        style: AppTextStyle.mediumNormalText.copyWith(
+                          color: AppColors.white,
+                          fontSize: 15,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ),
+                  )
+                : const SizedBox.shrink(),
           ],
         ),
         const Row(
@@ -258,4 +274,3 @@ class CustomAttendanceLogWidget extends StatelessWidget {
   }
 }
 
-// Comp Off sheet moved to features/comp_off/widget/comp_off_apply_sheet.dart

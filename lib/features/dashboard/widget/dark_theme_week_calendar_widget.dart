@@ -53,7 +53,7 @@ class DarkThemeWeekCalendarWidget extends StatelessWidget {
                           ),
                           overflow: TextOverflow.ellipsis,
                         ),
-                      ),  
+                      ),
                     ],
                   ),
                 ),
@@ -111,27 +111,28 @@ class DarkThemeWeekCalendarWidget extends StatelessWidget {
     final List<Map<String, dynamic>> statusList = [
       {
         'label': 'Present',
-        'color': Color(0xff28A745),
+        'color': Color(0xff3fe817),
       },
       {
         'label': 'Absent',
         'color': Color(0xffDC3545),
       },
-      {
-        'label': 'Late Mark',
-        'color': Color(0xffCEDC2A)
-      },
+      {'label': 'Late Mark', 'color': Color(0xffc8ff00)},
       {
         'label': 'Holiday',
-        'color': Color(0xff17A2B8),
+        'color': Color(0xff4fc3f7),
       },
       {
         'label': 'Leave',
         'color': Color(0xffFFC107),
-      },  
+      },
       {
         'label': 'Pending',
-        'color':Color(0xff20C997),
+        'color': Color(0xff6dffde),
+      },
+      {
+        'label': 'Comp Off',
+        'color': Color(0xff7c4dff),
       },
     ];
 
@@ -160,7 +161,7 @@ class DarkThemeWeekCalendarWidget extends StatelessWidget {
                       shape: BoxShape.circle,
                     ),
                   ),
-                 4.width,
+                  4.width,
                   Text(
                     status['label'],
                     style: AppTextStyle.mediumNormalText.copyWith(
@@ -215,7 +216,7 @@ class DarkThemeWeekCalendarWidget extends StatelessWidget {
               final isToday = controller.isToday(date);
 
               final attendanceStatus = controller.getShiftStatus(date);
-              
+
               final attendanceData = controller.getAttendanceForDate(date);
               final isLate = attendanceData?.isLate ?? false;
 
@@ -224,28 +225,31 @@ class DarkThemeWeekCalendarWidget extends StatelessWidget {
                 textColor = Colors.white;
               } else {
                 if (isLate) {
-                  textColor = const Color(0xff6610f2); 
+                  textColor = const Color(0xffCEDC2A);
                 } else {
-                  final status = attendanceStatus.toLowerCase();
+                  final status = attendanceStatus.toString();
 
-                  if (status.contains("absent")) {
+                  if (status.contains("A")) {
                     textColor = Color(0xffDC3545);
                   } else if (status.contains("late-mark")) {
-                    textColor = const Color(0xffCEDC2A);
-                  } else if (status.contains("Present")) {
-                    textColor = Color(0xff28A745);
+                    textColor = const Color(0xffc8ff00);
+                  } else if (status.contains("P")) {
+                    textColor = Color(0xff3fe817);
                   } else if (status.contains("pending")) {
-                    textColor = Color(0xff20C997);
-                  } else if (status.contains("half_day")) {
+                    textColor = Color(0xff6dffde);
+                  } else if (status.contains("HFD")) {
                     textColor = Colors.amber.shade700;
-                  } else if (status.contains("present")) {
+                  } else if (status.contains("P")) {
                     textColor = Color(0xff28A745);
-                  } else if (status.contains("leave")) {
+                  } else if (status.contains("L")) {
                     textColor = Color(0xffFFC107);
-                  } else if (status.contains("holiday")) {
-                    textColor = Color(0xff17A2B8) ;
-                  }else if (status.contains("regularize")) {
+                  } else if (status.contains("H")) {
+                    textColor = Color(0xff4fc3f7);
+                  } else if (status.contains("RR")) {
                     textColor = Color(0xff28A745);
+                  } 
+                  else if (status.contains("CO")) {
+                    textColor = Color(0xff7c4dff);
                   }
                    else {
                     textColor = Colors.white;

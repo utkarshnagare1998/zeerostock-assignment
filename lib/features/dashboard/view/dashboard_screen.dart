@@ -184,24 +184,29 @@ class DashboardScreen extends StatelessWidget with BackNavigationHandler {
     // Show single all-day card ONLY if no detailed records exist
     final bool hasWorkPeriods = attendance.workPeriods != null && attendance.workPeriods!.isNotEmpty;
     final bool hasBreaks = attendance.breaks != null && attendance.breaks!.isNotEmpty;
-    if ((attendance.status == "absent" ||
-        attendance.status == "holiday" ||
-        attendance.status == "leave" ||
-        attendance.status == "regularize") &&
+    if ((attendance.status == "A" ||
+        attendance.status == "H" ||
+        attendance.status == "L" ||
+        attendance.status == "RR" ||  attendance.status == "CO") &&
         !hasWorkPeriods && !hasBreaks) {
-      final displayStatus = attendance.status == "regularize" ? "present" : attendance.status;
+      final displayStatus = attendance.status == "RR" ? "P" : attendance.status;
+
+      final fullName = calendarController.shiftStatusMap[displayStatus] ?? displayStatus ?? '--';
 
       return [
       HistoryLogModel(
-  buttonText: displayStatus!.capitalizeFirst ?? displayStatus,
+  //buttonText: displayStatus!.capitalizeFirst ?? displayStatus,
+  buttonText: fullName,
   location: "School",
   time: "All Day",
-  buttonColor: displayStatus == "present"
-      ? const Color(0xFF28A745)  // Late-Mark color
-      : displayStatus == "leave"
+  buttonColor: displayStatus == "P"
+      ? const Color(0xFF3fe817)  // Late-Mark color
+      : displayStatus == "L"
           ? const Color(0xffFFC107)
-          : displayStatus == "holiday"
-              ?const Color(0xff17A2B8)
+          : displayStatus == "H"
+              ?const Color(0xff4fc3f7)
+              : displayStatus == "CO"
+                  ? Color(0xff7c4dff)
               : Color(0xffDC3545),  // Fallback color for "absent" or others
   onTap: () {},
   status: attendance.status ?? "",

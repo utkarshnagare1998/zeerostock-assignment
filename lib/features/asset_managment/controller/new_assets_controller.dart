@@ -67,10 +67,10 @@ class NewAssetsController extends GetxController {
 
   final INewAssetManagementRepo _assetRepo = NewAssetManagementRepo();
 
-List<Map<String, String>> get getAssetList {
+List<Map<String, dynamic>> get getAssetList {
   if (assetsIdByName.isEmpty) {
     return [
-      {"id": "NA", "name": "No assets available"}
+      {"id": "NA", "name": "No assets available", "enable": false}
     ];
   }
   return assetsIdByName.entries
