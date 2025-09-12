@@ -21,7 +21,7 @@ class AppStrings {
   static const String leaveHistoryText = "LEAVE HISTORY";
   static const String attendanceText = "ATTENDENCE";
   static const String lnTimeText = "In time";
-  static const String regularizeText = "Regularize?";
+  static const String regularizeText = "Regularize";
   static const String inOfficeText = "In Office";
   static const String outTimeText = "Out time";
   static const String totalTimeText = "Total Time";
