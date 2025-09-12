@@ -232,7 +232,7 @@ class CustomAttendanceLogWidget extends StatelessWidget {
                         borderRadius: BorderRadius.circular(8),
                       ),
                       child: Text(
-                        'COMP OF',
+                        'Compensatory',
                         style: AppTextStyle.mediumNormalText.copyWith(
                           color: AppColors.white,
                           fontSize: 15,
