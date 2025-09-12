@@ -18,14 +18,19 @@ class CalendarHelper {
       context: LocalStorageKeyStrings.appNavKey.currentContext!,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
-      builder: (context) => CustomCalendarWidget(
-        initialDate: initialDate,
-        firstDate: firstDate,
-        lastDate: lastDate,
-        title: title,
-        onDateSelected: (date) {
-          selectedDate = date;
-        },
+      builder: (context) => Padding(
+        padding: EdgeInsets.only(
+          bottom: MediaQuery.of(context).viewInsets.bottom,
+        ),
+        child: CustomCalendarWidget(
+          initialDate: initialDate,
+          firstDate: firstDate,
+          lastDate: lastDate,
+          title: title,
+          onDateSelected: (date) {
+            selectedDate = date;
+          },
+        ),
       ),
     );
 

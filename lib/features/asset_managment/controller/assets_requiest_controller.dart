@@ -21,7 +21,7 @@ class AssetsController extends GetxController {
   final IAssetRequestRepo _assetsRepo = AssetRequestRepo();
 
   /// Keys
-  static const String assetsKey = 'assets_key';
+  final String assetsKey = 'assets_key';
 
   /// Models
   pending.AssetsPendingRequiersResponseModel?

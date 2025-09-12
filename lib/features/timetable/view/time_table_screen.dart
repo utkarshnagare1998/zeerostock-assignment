@@ -60,40 +60,52 @@ class TimetableScreen extends StatelessWidget with BackNavigationHandler {
         body: Stack(
           children: [
             Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 const BackgroundImageWidget(
                   mobileHeightFactor: 0.25,
                   webHeight: 0.2,
                   imagePath: AppImages.dashboardScreenBgImage,
                 ),
+                 Padding(
+                   padding: const EdgeInsets.only(left: 20),
+                   child: Text(
+                          "Timetable",
+                          style: AppTextStyle.mediumNormalText.copyWith(
+                            fontSize: 24,
+                            fontWeight: FontWeight.bold,
+                            color: AppColors.white,
+                          ),
+                        ),
+                 ),
                 Expanded(
-                    child: GetBuilder<TimetableController>(
-                      builder: (_) {
-                        if (controller.isLoading) {
-                          return const Center(
-                            child: CircularProgressIndicator(
-                              color: AppColors.parentBgColor,
-                            ),
-                          );
-                        }
-
-                        return SingleChildScrollView(
-                          padding: const EdgeInsets.only(
-                              left: 20.0, right: 20.0,),
-                          child: Column(
-                            children: [
-                                if (controller.showCalendar)
-                              TimetableCalendarWidget(controller: controller),
-                               20.height,
-                               TimetableDateInfoWidget(controller: controller),
-                              15.height,
-                               TimetableScheduleWidget(controller: controller),
-                            ],
+                  child: GetBuilder<TimetableController>(
+                    builder: (_) {
+                      if (controller.isLoading) {
+                        return const Center(
+                          child: CircularProgressIndicator(
+                            color: AppColors.parentBgColor,
                           ),
                         );
-                      },
-                    ),
+                      }
+
+                      return SingleChildScrollView(
+                        padding: const EdgeInsets.only(
+                              left: 20.0, right: 20.0,),
+                        child: Column(
+                          children: [
+                            if (controller.showCalendar)
+                              TimetableCalendarWidget(controller: controller),
+                            20.height,
+                            TimetableDateInfoWidget(controller: controller),
+                            15.height,
+                            TimetableScheduleWidget(controller: controller),
+                          ],
+                        ),
+                      );
+                    },
                   ),
+                ),
                 const Padding(
                   padding: EdgeInsets.only(left: 20.0, bottom: 20),
                   child: FooterWidget(
@@ -103,7 +115,7 @@ class TimetableScreen extends StatelessWidget with BackNavigationHandler {
                 ),
               ],
             ),
-            
+
             // Header
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
@@ -114,18 +126,11 @@ class TimetableScreen extends StatelessWidget with BackNavigationHandler {
                     scaffoldKey: scaffoldKey,
                   ),
                   20.height,
-                  Row(
+                  const Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Text(
-                        "Timetable",
-                        style: AppTextStyle.mediumNormalText.copyWith(
-                          fontSize: 24,
-                          fontWeight: FontWeight.bold,
-                          color: AppColors.white,
-                        ),
-                      ),
-                      // GetBuilder<TimetableController>(  
+                    
+                      // GetBuilder<TimetableController>(
                       //   builder: (_) {
                       //     final bool canCreateSchedule = bottomNavController
                       //         .hasPermissionAction('TT', 'create');

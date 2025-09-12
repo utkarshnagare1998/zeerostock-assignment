@@ -50,8 +50,9 @@ class LoginController extends GetxController {
       TextEditingController();
 
   // Add focus nodes for the text fields
-  final FocusNode phoneFocusNode = FocusNode();
-  final FocusNode passwordFocusNode = FocusNode();
+  FocusNode phoneFocusNode = FocusNode();
+  FocusNode passwordFocusNode = FocusNode();
+  FocusNode emailFocusNode = FocusNode();
 
   var isPhoneValid = false;
   var isOtpValid = false;
@@ -70,7 +71,7 @@ class LoginController extends GetxController {
   static const List<String> allowedDomainSuffixes = [
     ".com", ".in", ".org.in", ".gov.in", ".co.in", ".net", ".edu.in", ".net.in"
   ];
-  
+
   static const String specialChars = "@._+";
   static final RegExp allowedCharsRegex = RegExp(r'^[a-zA-Z0-9@._+]*$');
 
@@ -101,7 +102,7 @@ class LoginController extends GetxController {
   void resetPhoneOtp() {
     phoneNumberEditingController.clear();
     passwordTextEditingController.clear();
-    
+
     isPhoneValid = false;
     isOtpValid = false;
     showLoginButton = false;
@@ -109,11 +110,11 @@ class LoginController extends GetxController {
     autovalidateModeOtp = false;
     hasUnfocusedAfterOtp = false;
     hasUnfocusedAfterPhone = false;
-    
+
     _otpTimer?.cancel();
     remainingSeconds = 30;
     canResendOtp = false;
-    
+
     update([phoneValidationKey, otpValidationKey, buttonVisibilityKey, otpTimerKey]);
   }
 
@@ -123,23 +124,27 @@ class LoginController extends GetxController {
     
     // Reset all state variables
     isEmailValid = false;
-    isPassValid = false;
+    proceedToPassword = false;
     showLoginButton = false;
-    autovalidateMode = false;
-    
-    // Update all relevant UI
-    update([emailValidationKey, passValidationKey, emailPassVisibilityKey]);
+
+    if (passwordFocusNode.hasFocus) {
+      passwordFocusNode.unfocus();
+    }
+    passwordFocusNode = FocusNode(); // Create a new instance
+    emailFocusNode = FocusNode();
+
+    update([emailValidationKey, emailPassVisibilityKey, passValidationKey]);
   }
 
   TextEditingValue processEmailInput(TextEditingValue oldValue, TextEditingValue newValue) {
     String value = newValue.text;
     int cursorPosition = newValue.selection.baseOffset;
-    
+
     // Check if all characters are allowed
     if (!allowedCharsRegex.hasMatch(value)) {
       return oldValue; // Return previous value if invalid chars
     }
-    
+
     // Don't allow special characters at the beginning
     if (value.length == 1 && RegExp(r'^[.@_+]').hasMatch(value)) {
       return const TextEditingValue(
@@ -147,39 +152,39 @@ class LoginController extends GetxController {
         selection: TextSelection.collapsed(offset: 0),
       );
     }
-    
+
     // Check for consecutive special characters
     if (value.length >= 2) {
       String lastChar = value[value.length - 1];
       String secondLastChar = value[value.length - 2];
-      
+
       if (specialChars.contains(lastChar) && specialChars.contains(secondLastChar)) {
         return oldValue; // Return previous value
       }
     }
-    
+
     String processedValue = value;
     int adjustedCursorPosition = cursorPosition;
-    
+
     // Handle domain suffix truncation
     for (String suffix in allowedDomainSuffixes) {
       int index = processedValue.indexOf(suffix);
       if (index != -1 && processedValue.length > index + suffix.length) {
         String truncatedValue = processedValue.substring(0, index + suffix.length);
-        
+
         // Adjust cursor position if it was beyond the truncation point
         if (cursorPosition > truncatedValue.length) {
           adjustedCursorPosition = truncatedValue.length;
         }
-        
+
         processedValue = truncatedValue;
         break;
       }
     }
-    
+
     // Ensure cursor position is within bounds
     adjustedCursorPosition = adjustedCursorPosition.clamp(0, processedValue.length);
-    
+
     return TextEditingValue(
       text: processedValue,
       selection: TextSelection.collapsed(offset: adjustedCursorPosition),
@@ -189,26 +194,26 @@ class LoginController extends GetxController {
   // Enhanced email validation
   bool isValidEmail(String email) {
     String trimmedEmail = email.trim();
-    
+
     if (trimmedEmail.isEmpty) return false;
-    
+
     // Basic regex validation
     if (!RegexStrings.emailRegEx.hasMatch(trimmedEmail)) return false;
-    
+
     // Additional validation rules
     // Must contain @ symbol
     if (!trimmedEmail.contains('@')) return false;
-    
+
     // Must have at least one character before @
     if (trimmedEmail.startsWith('@')) return false;
-    
+
     // Must have domain after @
     List<String> parts = trimmedEmail.split('@');
     if (parts.length != 2 || parts[0].isEmpty || parts[1].isEmpty) return false;
-    
+
     // Domain must contain at least one dot
     if (!parts[1].contains('.')) return false;
-    
+
     // Check if domain ends with allowed suffixes
     bool hasValidSuffix = false;
     for (String suffix in allowedDomainSuffixes) {
@@ -217,7 +222,7 @@ class LoginController extends GetxController {
         break;
       }
     }
-    
+
     return hasValidSuffix;
   }
 
@@ -325,171 +330,171 @@ class LoginController extends GetxController {
   }
 
   // Send OTP API Call - Modified to start timer
-Future<void> sendOtp() async {
-  final String enteredPhone = phoneNumberEditingController.text.trim();
-  final checkResult = await checkPasswordExists(enteredPhone);
+  Future<void> sendOtp() async {
+    final String enteredPhone = phoneNumberEditingController.text.trim();
+    final checkResult = await checkPasswordExists(enteredPhone);
   if (checkResult["exists"] == false && checkResult["message"] != "User not found.") {
-    GetStorage().write("prefillForgotPhone", enteredPhone);
-    GetStorage().write("prefillForgotPhoneReadOnly", true);
-    Future.delayed(const Duration(milliseconds: 50), () {
-      LocalStorageKeyStrings.appNavKey.currentContext?.push(
-        AppRoutes.forgotPasswordScreen,
-        extra: {'isSet': 'Set Password'},
-      );
-    });
-    return;
+      GetStorage().write("prefillForgotPhone", enteredPhone);
+      GetStorage().write("prefillForgotPhoneReadOnly", true);
+      Future.delayed(const Duration(milliseconds: 50), () {
+        LocalStorageKeyStrings.appNavKey.currentContext?.push(
+          AppRoutes.forgotPasswordScreen,
+          extra: {'isSet': 'Set Password'},
+        );
+      });
+      return;
+    }
+
+    showLoadingDialog();
+    try {
+      Map<String, dynamic> data = {"phone": phoneNumberEditingController.text};
+      await _loginRepo.sendOtp(data: data);
+
+      // FIXED: Clear OTP field and reset states properly
+      passwordTextEditingController.clear();
+      isPhoneValid = true;
+      isOtpValid = false;
+      showLoginButton = false;
+      hasUnfocusedAfterOtp = false; // Reset focus tracking
+
+      update([phoneValidationKey, otpValidationKey, buttonVisibilityKey]);
+      startOtpTimer();
+
+      ToastServices.success("Success", "OTP sent successfully.");
+    } catch (e) {
+      String errorMessage = e.toString().replaceFirst('Exception: ', '');
+      ToastServices.error("Error", errorMessage);
+    } finally {
+      hideLoadingDialog();
+    }
   }
 
-  showLoadingDialog();
-  try {
-    Map<String, dynamic> data = {"phone": phoneNumberEditingController.text};
-    await _loginRepo.sendOtp(data: data);
+  Future<void> verifyOtp() async {
+    String? deviceId = await DeviceHelper().getDeviceId();
+    showLoadingDialog();
+    try {
+      Map<String, dynamic> data = {
+        "phone": phoneNumberEditingController.text,
+        "otp": passwordTextEditingController.text,
+        "device_id": deviceId ?? ""
+      };
 
-    // FIXED: Clear OTP field and reset states properly
-    passwordTextEditingController.clear();
-    isPhoneValid = true;
-    isOtpValid = false;
-    showLoginButton = false;
-    hasUnfocusedAfterOtp = false; // Reset focus tracking
-    
-    update([phoneValidationKey, otpValidationKey, buttonVisibilityKey]);
-    startOtpTimer();
-
-    ToastServices.success("Success", "OTP sent successfully.");
-  } catch (e) {
-    String errorMessage = e.toString().replaceFirst('Exception: ', '');
-    ToastServices.error("Error", errorMessage);
-  } finally {
-    hideLoadingDialog();
-  }
-}
-
- Future<void> verifyOtp() async {
-  String? deviceId = await DeviceHelper().getDeviceId();
-  showLoadingDialog();
-  try {
-    Map<String, dynamic> data = {
-      "phone": phoneNumberEditingController.text,
-      "otp": passwordTextEditingController.text,
-       "device_id": deviceId ?? ""
-    };
-    
     final resp = await _service.postRequest(
-      EndPoint.verifyOtpUrl, 
-      body: data, 
-      unauthorizedFallback: true,
+        EndPoint.verifyOtpUrl,
+        body: data,
+        unauthorizedFallback: true,
     ).catchError((e) {
-      LoggerService.log("Line90: $e");
-    });
+        LoggerService.log("Line90: $e");
+      });
 
-    if (resp != null) {
-      ToastServices.success("Success", "Login successful.");
-      final LoginResponse loginResponse = LoginResponse.fromJson(resp);
-      AuthStorageHelper.saveTokenPreferences(loginResponse);
-      
-      // After successful login, check available groups
-      await _handleGroupSelectionFlow();
-      
-      resetPhoneOtp();
-      deviceId = null;
-    } else {
-      ToastServices.error("Error", "Invalid Phone or OTP. Please try again.");
+      if (resp != null) {
+        ToastServices.success("Success", "Login successful.");
+        final LoginResponse loginResponse = LoginResponse.fromJson(resp);
+        AuthStorageHelper.saveTokenPreferences(loginResponse);
+
+        // After successful login, check available groups
+        await _handleGroupSelectionFlow();
+
+        resetPhoneOtp();
+        deviceId = null;
+      } else {
+        ToastServices.error("Error", "Invalid Phone or OTP. Please try again.");
+      }
+    } catch (e) {
+      LoggerService.log("Error verifying OTP: $e");
+      ToastServices.error("Error", "Invalid OTP. Please try again.");
+    } finally {
+      hideLoadingDialog();
     }
-  } catch (e) {
-    LoggerService.log("Error verifying OTP: $e");
-    ToastServices.error("Error", "Invalid OTP. Please try again.");
-  } finally {
-    hideLoadingDialog();
   }
-}
 
-Future<void> _handleGroupSelectionFlow() async {
-  try {
-    // Get groups data using the same method as GroupScreen
-    final groupController = GroupController();
-    await groupController.getAllGroupData();
-    
-    final clients = groupController.groupDataResponse?.clients;
-    
-    if (clients == null || clients.isEmpty) {
-      ToastServices.error("Error", "No groups assigned to your account.");
-      return;
-    }
-    
-    final validClients = clients
-        .where((client) =>
-            client != null &&
-            client.orgnDetails != null &&
-            client.orgnDetails!.isNotEmpty &&
-            client.orgnDetails!.first.orgnName != null &&
-            client.orgnDetails!.first.orgnName!.isNotEmpty)
-        .toList();
-    
-    if (validClients.isEmpty) {
-      ToastServices.error("Error", "No valid organizations found.");
-      return;
-    }
-    
-    GroupHelper.saveUserGroups(validClients);
-    
-    if (validClients.length == 1) {
-      final group = validClients.first;
-      final orgnDetails = group.orgnDetails!.first;
-      await _autoSelectSingleGroup(group, orgnDetails);
-    } else {
+  Future<void> _handleGroupSelectionFlow() async {
+    try {
+      // Get groups data using the same method as GroupScreen
+      final groupController = GroupController();
+      await groupController.getAllGroupData();
+
+      final clients = groupController.groupDataResponse?.clients;
+
+      if (clients == null || clients.isEmpty) {
+        ToastServices.error("Error", "No groups assigned to your account.");
+        return;
+      }
+
+      final validClients = clients
+          .where((client) =>
+              client != null &&
+              client.orgnDetails != null &&
+              client.orgnDetails!.isNotEmpty &&
+              client.orgnDetails!.first.orgnName != null &&
+              client.orgnDetails!.first.orgnName!.isNotEmpty)
+          .toList();
+
+      if (validClients.isEmpty) {
+        ToastServices.error("Error", "No valid organizations found.");
+        return;
+      }
+
+      GroupHelper.saveUserGroups(validClients);
+
+      if (validClients.length == 1) {
+        final group = validClients.first;
+        final orgnDetails = group.orgnDetails!.first;
+        await _autoSelectSingleGroup(group, orgnDetails);
+      } else {
+        LocalStorageKeyStrings.appNavKey.currentContext?.go(AppRoutes.group);
+      }
+    } catch (e) {
+      LoggerService.log("Error in group selection flow: $e");
       LocalStorageKeyStrings.appNavKey.currentContext?.go(AppRoutes.group);
     }
-  } catch (e) {
-    LoggerService.log("Error in group selection flow: $e");
-    LocalStorageKeyStrings.appNavKey.currentContext?.go(AppRoutes.group);
   }
-}
 
 Future<void> _autoSelectSingleGroup(dynamic group, dynamic orgnDetails) async {
-  try {
-    showLoadingDialog();
-    
-    final ProfileRepo profileRepo = ProfileRepo();
+    try {
+      showLoadingDialog();
+
+      final ProfileRepo profileRepo = ProfileRepo();
     final BottomNavBarController bottomNavBarController = BottomNavBarController();
-    
-    final String? clientId = group.id;
+
+      final String? clientId = group.id;
     final userId = GetStorage().read(LocalStorageKeyStrings.loggedInUserId).toString();
 
-    final response = await profileRepo.getProfileUserData(clientId: clientId);
-    await profileRepo.getAdmissionUserData(
-      clientId: clientId,
-      userId: userId,
-    );
+      final response = await profileRepo.getProfileUserData(clientId: clientId);
+      await profileRepo.getAdmissionUserData(
+        clientId: clientId,
+        userId: userId,
+      );
 
-    if (response != null) {
-      bottomNavBarController.handleGroupSwitch();
+      if (response != null) {
+        bottomNavBarController.handleGroupSwitch();
 
-      GetStorage().write(LocalStorageKeyStrings.clientId, clientId);
+        GetStorage().write(LocalStorageKeyStrings.clientId, clientId);
       GetStorage().write(LocalStorageKeyStrings.clientName, orgnDetails.orgnName);
-      GetStorage().write(LocalStorageKeyStrings.isLogin, true);
+        GetStorage().write(LocalStorageKeyStrings.isLogin, true);
 
-      await bottomNavBarController.fetchBottomNavData();
+        await bottomNavBarController.fetchBottomNavData();
 
-      // Save selected group for future reference
-      GroupHelper.saveSelectedGroup(group);
+        // Save selected group for future reference
+        GroupHelper.saveSelectedGroup(group);
 
-      hideLoadingDialog();
+        hideLoadingDialog();
       LocalStorageKeyStrings.appNavKey.currentContext?.go(AppRoutes.dashboardScreen);
-    } else {
-      hideLoadingDialog();
+      } else {
+        hideLoadingDialog();
       ToastServices.error("Error", "Something went wrong, please try again later!");
+      }
+    } catch (e) {
+      hideLoadingDialog();
+      LoggerService.log("Error auto-selecting group: $e");
+      ToastServices.error("Error", "An unexpected error occurred.");
+      // Fallback to group screen
+      LocalStorageKeyStrings.appNavKey.currentContext?.go(AppRoutes.group);
     }
-  } catch (e) {
-    hideLoadingDialog();
-    LoggerService.log("Error auto-selecting group: $e");
-    ToastServices.error("Error", "An unexpected error occurred.");
-    // Fallback to group screen
-    LocalStorageKeyStrings.appNavKey.currentContext?.go(AppRoutes.group);
   }
-}
 
   bool isValidPassword(String password) {
-      return (password.trim().isNotEmpty && password.trim().length >= 1);
+    return (password.trim().isNotEmpty && password.trim().length >= 1);
   }
 
   bool isLoginValidated() {
@@ -539,96 +544,96 @@ Future<void> _autoSelectSingleGroup(dynamic group, dynamic orgnDetails) async {
     }
   }
 
-void verifyEmailPassword() async {
-  String? deviceId = await DeviceHelper().getDeviceId();
-  final checkResult = await checkPasswordExists(emailController.text.trim());
+  void verifyEmailPassword() async {
+    String? deviceId = await DeviceHelper().getDeviceId();
+    final checkResult = await checkPasswordExists(emailController.text.trim());
 
-  // Navigate only if password not set
+    // Navigate only if password not set
   if (checkResult["exists"] == false && checkResult["message"] != "User not found.") {
-    GetStorage().remove("prefillForgotPhone");
-    GetStorage().write("prefillForgotPhoneReadOnly", false);
-    Future.delayed(const Duration(milliseconds: 50), () {
-      LocalStorageKeyStrings.appNavKey.currentContext?.push(
-        AppRoutes.forgotPasswordScreen,
-        extra: {'isSet': 'Set Password'},
-      );
-    });
-    return;
-  }
+      GetStorage().remove("prefillForgotPhone");
+      GetStorage().write("prefillForgotPhoneReadOnly", false);
+      Future.delayed(const Duration(milliseconds: 50), () {
+        LocalStorageKeyStrings.appNavKey.currentContext?.push(
+          AppRoutes.forgotPasswordScreen,
+          extra: {'isSet': 'Set Password'},
+        );
+      });
+      return;
+    }
 
-  showLoadingDialog();
-  try {
-    Map<String, dynamic> data = {
-      "email": emailController.text.trim(),
-      "password": passTextEditingController.text.trim(),
-      "device_id": deviceId ?? ""
-    };
+    showLoadingDialog();
+    try {
+      Map<String, dynamic> data = {
+        "email": emailController.text.trim(),
+        "password": passTextEditingController.text.trim(),
+        "device_id": deviceId ?? ""
+      };
 
     final resp = await _service.postRequest(
       EndPoint.loginUrl,
       body: data,
       unauthorizedFallback: true
     ).catchError((e) {
-      LoggerService.log("Line90: $e");
-      return null;
-    });
+        LoggerService.log("Line90: $e");
+        return null;
+      });
 
     if (resp != null && resp is Map<String, dynamic> && resp.containsKey("access_token")) {
-      final LoginResponse loginResponse = LoginResponse.fromJson(resp);
-      AuthStorageHelper.saveTokenPreferences(loginResponse);
-      GetStorage().write(LocalStorageKeyStrings.isLogin, true);
+        final LoginResponse loginResponse = LoginResponse.fromJson(resp);
+        AuthStorageHelper.saveTokenPreferences(loginResponse);
+        GetStorage().write(LocalStorageKeyStrings.isLogin, true);
 
-      ToastServices.success("Success", "Login successful.");
+        ToastServices.success("Success", "Login successful.");
 
-      await _handleGroupSelectionFlow();
+        await _handleGroupSelectionFlow();
 
-      resetEmailPassword();
-    } else {
+        resetEmailPassword();
+      } else {
       ToastServices.error("Error", "Invalid email or password. Please try again.");
+      }
+    } catch (err) {
+      log("Error verifying email/password: $err");
+      ToastServices.error("Error", "Something went wrong. Please try again.");
+    } finally {
+      hideLoadingDialog();
     }
-  } catch (err) {
-    log("Error verifying email/password: $err");
-    ToastServices.error("Error", "Something went wrong. Please try again.");
-  } finally {
-    hideLoadingDialog();
   }
-}
 
-void checkEmailPass() {
-  String email = emailController.text.trim();
-  String pass = passTextEditingController.text.trim();
-  
-  isEmailValid = isValidEmail(email);
-  isPassValid = isValidPassword(pass);
-   if (email.isEmpty) {
+  void checkEmailPass() {
+    String email = emailController.text.trim();
+    String pass = passTextEditingController.text.trim();
+
+    isEmailValid = isValidEmail(email);
+    isPassValid = isValidPassword(pass);
+    if (email.isEmpty) {
       passTextEditingController.clear();
       isPassValid = false;
     }
 
-  // Only show login button if both email and password are valid
-  if (proceedToPassword && isPassValid) {
-    showLoginButton = true;
-  } else {
-    showLoginButton = false;
-  }
-  
-  update([emailValidationKey, passValidationKey, emailPassVisibilityKey]);
-}
-
- void _checkEmailPasswordValidity() {
-  final String email = emailController.text.trim();
-  final String pass = passTextEditingController.text.trim();
-  
-  isEmailValid = isValidEmail(email);
-  isPassValid = isValidPassword(pass);
-   if (!isEmailValid) {
-      passTextEditingController.clear();
-      isPassValid = false;
+    // Only show login button if both email and password are valid
+    if (proceedToPassword && isPassValid) {
+      showLoginButton = true;
+    } else {
+      showLoginButton = false;
     }
-  showLoginButton = isEmailValid && isPassValid;
 
-  update([emailPassVisibilityKey]);
-}
+    update([emailValidationKey, passValidationKey, emailPassVisibilityKey]);
+  }
+
+  void _checkEmailPasswordValidity() {
+    final String email = emailController.text.trim();
+    final String pass = passTextEditingController.text.trim();
+
+    isEmailValid = isValidEmail(email);
+    isPassValid = isValidPassword(pass);
+     if (!isEmailValid) {
+        passTextEditingController.clear();
+        isPassValid = false;
+      }
+    showLoginButton = isEmailValid && isPassValid;
+
+    update([emailPassVisibilityKey]);
+  }
 
   var isPasswordObscure = true;
   void togglePassVisibility() {
@@ -642,47 +647,47 @@ void checkEmailPass() {
     update([emailValidationKey, emailPassVisibilityKey, passValidationKey]);
   }
 
-Future<Map<String, dynamic>> checkPasswordExists(String phone) async {
-  try {
+  Future<Map<String, dynamic>> checkPasswordExists(String phone) async {
+    try {
     Map<String, dynamic> data = {
       "username": phone
     };
 
-    final resp = await _service.postRequest(
-      EndPoint.passwordCheckpasswordUrl,
-      body: data,
-      unauthorizedFallback: true,
-    );
+      final resp = await _service.postRequest(
+        EndPoint.passwordCheckpasswordUrl,
+        body: data,
+        unauthorizedFallback: true,
+      );
 
-    if (resp != null) {
-      return {
-        "exists": resp['passwordExists'] ?? false,
-        "message": resp['message'] ?? "No message from server"
-      };
-    } else {
+      if (resp != null) {
+        return {
+          "exists": resp['passwordExists'] ?? false,
+          "message": resp['message'] ?? "No message from server"
+        };
+      } else {
+        return {
+          "exists": false,
+          "message": "Unable to verify user. Please try again."
+        };
+      }
+    } on DioException catch (e) {
+      if (e.response != null && e.response?.data is Map<String, dynamic>) {
+        final respData = e.response?.data as Map<String, dynamic>;
+        return {
+          "exists": respData['passwordExists'] ?? false,
+          "message": respData['message'] ?? "No message from server"
+        };
+      }
       return {
         "exists": false,
-        "message": "Unable to verify user. Please try again."
+        "message": "Something went wrong. Please try again."
       };
-    }
-  } on DioException catch (e) {
-    if (e.response != null && e.response?.data is Map<String, dynamic>) {
-      final respData = e.response?.data as Map<String, dynamic>;
+    } catch (e) {
+      LoggerService.log("Error checking password: $e");
       return {
-        "exists": respData['passwordExists'] ?? false,
-        "message": respData['message'] ?? "No message from server"
+        "exists": false,
+        "message": "Something went wrong. Please try again."
       };
     }
-    return {
-      "exists": false,
-      "message": "Something went wrong. Please try again."
-    };
-  } catch (e) {
-    LoggerService.log("Error checking password: $e");
-    return {
-      "exists": false,
-      "message": "Something went wrong. Please try again."
-    };
   }
-}
 }

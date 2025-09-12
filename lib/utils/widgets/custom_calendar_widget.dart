@@ -269,6 +269,7 @@ class _CustomCalendarWidgetState extends State<CustomCalendarWidget> {
                     ),
                   ),
                 ),
+                20.height
               ],
             ),
           ),

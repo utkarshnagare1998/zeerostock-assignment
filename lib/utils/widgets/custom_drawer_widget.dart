@@ -616,10 +616,10 @@ class CustomDrawer extends StatelessWidget {
                             },
                           ),
                             EnhancedDrawerItem(
-                            permissionCode: 'HGA',
+                            permissionCode: 'ASRT',
                             requiredActions: const ['read'],
                             title: "Assets Request",
-                            icon: Icons.door_front_door_outlined,
+                            icon: Icons.laptop_mac_outlined,
                             onTap: () {
                               _navigateAndPop(
                                   context, AppRoutes.addAssetRequiestScreen);

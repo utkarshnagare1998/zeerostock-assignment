@@ -216,6 +216,7 @@ class AddAllocationController extends GetxController {
         ToastServices.success('Success', "Asset assigned to user successfully");
         await assetsController.getAllRequiest();
         LocalStorageKeyStrings.appNavKey.currentContext?.pop();
+        await assetsController.getApprovedRequiest();
         clearData();
       } else {
         ToastServices.error('Error', 'Failed to assign asset');

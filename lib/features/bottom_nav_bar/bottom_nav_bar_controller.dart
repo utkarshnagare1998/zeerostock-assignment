@@ -125,7 +125,8 @@ class BottomNavBarController extends GetxController {
         moduleName: "Asset Management",
         iconIndex: 13,
         route: AppRoutes.assetManagmentScreen,
-        permissionCode: 'ASMD'),
+        permissionCode: 'MAR',
+        ),
 
     NavigationItem(
         moduleName: "Timetable",

@@ -35,10 +35,22 @@ class _AssetRequestScreenState extends State<AssetRequestScreen>
   @override
   void initState() {
     super.initState();
-    controller.getPendingAssets();
-    controller.getApprovedRequiest();
-    controller.getAllRequiest();
     _tabController = TabController(length: 3, vsync: this);
+    _tabController.addListener(() {
+      if (_tabController.indexIsChanging) return;
+      switch (_tabController.index) {
+        case 0:
+          controller.getPendingAssets();
+          break;
+        case 1:
+          controller.getApprovedRequiest();
+          break;
+        case 2:
+          controller.getAllRequiest();
+          break;
+      }
+    });
+    controller.getPendingAssets();
   }
 
   @override
@@ -71,7 +83,7 @@ class _AssetRequestScreenState extends State<AssetRequestScreen>
     ];
 
     return GetBuilder<AssetsController>(
-      id: AssetsController.assetsKey,
+      id:controller.assetsKey,
       builder: (controller) {
         return PopScope(
           canPop: false,
