@@ -66,8 +66,7 @@ class LeaveRepo implements ILeaveRepo {
     try {
       String? clientId = GetStorage().read(LocalStorageKeyStrings.clientId.toString());
       final response = await _service.getRequest(
-        EndPoint.getManagerResponseUrl,
-        queryParameters: {'client_id': clientId},
+        "${EndPoint.getManagerResponseUrl}/client/$clientId",
       );
       return GetManagerResponseModel.fromJson(response);
     } catch (e) {

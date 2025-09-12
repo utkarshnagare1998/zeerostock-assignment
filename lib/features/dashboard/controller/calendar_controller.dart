@@ -21,7 +21,7 @@ class CalendarController extends GetxController {
   late DateTime selectedDate;
   late DateTime focusedDate;
   late List<DateTime> visibleDates;
-  
+
   // Track the current month and year for API calls
   late String currentApiMonth;
   late String currentApiYear;
@@ -31,7 +31,7 @@ class CalendarController extends GetxController {
 
   Map<String, AttendenaceResponseModel> _attendanceDataCache = {};
   AttendenaceResponseModel? get attendanceResponse => _getCurrentMonthAttendance();
-  
+
   List<dynamic> attendances = [];
 
   @override
@@ -40,11 +40,11 @@ class CalendarController extends GetxController {
     final now = DateTime.now();
     selectedDate = now;
     focusedDate = now;
-    
+
     // Initialize the current API month and year
     currentApiMonth = now.month.toString().padLeft(2, '0');
     currentApiYear = now.year.toString();
-    
+
     pageController = PageController(initialPage: 0);
     _generateVisibleDates();
     getAttendanceData();
@@ -60,10 +60,10 @@ class CalendarController extends GetxController {
     final DateTime startOfWeek = _findFirstDateOfTheWeek(focusedDate);
     visibleDates =
         List.generate(7, (index) => startOfWeek.add(Duration(days: index)));
-    
+
     // Check if month has changed and update API call if needed
     _checkAndUpdateMonthData();
-    
+
     update([calendarWidgetKey]);
   }
 
@@ -76,24 +76,24 @@ class CalendarController extends GetxController {
   void _checkAndUpdateMonthData() {
     String newMonth = focusedDate.month.toString().padLeft(2, '0');
     String newYear = focusedDate.year.toString();
-    
+
     // If month or year has changed, fetch new data
     if (newMonth != currentApiMonth || newYear != currentApiYear) {
       currentApiMonth = newMonth;
       currentApiYear = newYear;
       getAttendanceData();
     }
-        _checkAndFetchAdjacentMonthsData();
+    _checkAndFetchAdjacentMonthsData();
   }
 
   void _checkAndFetchAdjacentMonthsData() {
     Set<String> monthsNeeded = {};
-    
+
     for (DateTime date in visibleDates) {
       String monthKey = "${date.year}-${date.month.toString().padLeft(2, '0')}";
       monthsNeeded.add(monthKey);
     }
-    
+
     for (String monthKey in monthsNeeded) {
       if (!_attendanceDataCache.containsKey(monthKey)) {
         List<String> parts = monthKey.split('-');
@@ -138,7 +138,7 @@ class CalendarController extends GetxController {
       (attendance) => attendance.dateInIsoFormat == formattedDate,
       orElse: () => Attendance(),
     );
-    
+
     if (_selectedDateAttendance?.dateInIsoFormat != null) {
       LoggerService.log("=== Attendance for $formattedDate ===");
       LoggerService.log("ID: ${_selectedDateAttendance?.id ?? 'N/A'}");
@@ -152,7 +152,7 @@ class CalendarController extends GetxController {
       LoggerService.log("Approver By: ${_selectedDateAttendance?.approverBy ?? 'N/A'}");
       LoggerService.log("Created At: ${_selectedDateAttendance?.createdAt?.toString() ?? 'N/A'}");
       LoggerService.log("Updated At: ${_selectedDateAttendance?.updatedAt?.toString() ?? 'N/A'}");
-      
+
       // debugPrint breaks information if available
       if (_selectedDateAttendance?.breaks != null && (_selectedDateAttendance?.breaks?.isNotEmpty ?? false)) {
         LoggerService.log("Breaks:");
@@ -167,7 +167,7 @@ class CalendarController extends GetxController {
     } else {
       LoggerService.log("No attendance data for $formattedDate");
     }
-    
+
     update([calendarWidgetKey]);
   }
   // Navigate to previous week
@@ -197,10 +197,29 @@ class CalendarController extends GetxController {
         date.day == selectedDate.day;
   }
 
+  final Map<String, String> shiftStatusMap = {
+    "L": "Leave",
+    "H": "Holiday",
+    "HFD": "Half Day",
+    "PL": "Paid Leave",
+    "UL": "Unpaid Leave",
+    "A": "Absent",
+    "P": "Present",
+    "W": "Working",
+    "out": "Out",
+    "O": "Out",
+    "RR": "Regularize",
+    "CO": "Comp Off",
+    "OB": "On Break",
+    "R": "Resumed",
+    "pending": "Pending",
+    "working":"Working"
+  };
+
   String getShiftStatus(DateTime date) {
     String monthKey = "${date.year}-${date.month.toString().padLeft(2, '0')}";
     AttendenaceResponseModel? monthAttendance = _attendanceDataCache[monthKey];
-    
+
     if (monthAttendance == null || monthAttendance.attendances == null) {
       return "unavailable"; // Default status if no data is available
     }
@@ -221,13 +240,13 @@ class CalendarController extends GetxController {
   Attendance? getAttendanceForDate(DateTime date) {
     String monthKey = "${date.year}-${date.month.toString().padLeft(2, '0')}";
     AttendenaceResponseModel? monthAttendance = _attendanceDataCache[monthKey];
-    
+
     if (monthAttendance == null || monthAttendance.attendances == null) {
       return null;
     }
 
     String formattedDate = DateFormat('yyyy-MM-dd').format(date);
-    
+
     try {
       return monthAttendance.attendances!.firstWhere(
         (attendance) => attendance.dateInIsoFormat == formattedDate,
@@ -316,16 +335,16 @@ class CalendarController extends GetxController {
 
   void selectMonth(int month) {
     currentMonth = month;
-    
+
     // When month is manually selected from picker, update immediately
     final DateTime newDate = DateTime(currentYear, currentMonth, 1);
-    
+
     // Update the focused date
     focusedDate = newDate;
-    
+
     // Generate visible dates and check if API call is needed
     _generateVisibleDates();
-    
+
     update([monthYearPickerKey]);
   }
 
@@ -350,22 +369,22 @@ class CalendarController extends GetxController {
       };
 
       log("Fetching attendance data for Month: $month, Year: $year");
-      
+
       AttendenaceResponseModel? attendanceData =
           await dashboardRepo.getAttendanceData(data: data);
 
       if (attendanceData != null) {
         String cacheKey = "$year-$month";
         _attendanceDataCache[cacheKey] = attendanceData;
-        
+
         debugPrint("Cached attendance data for: $cacheKey");
-        
+
         // If this is for the currently selected date, update the UI
-        if (selectedDate.year.toString() == year && 
+        if (selectedDate.year.toString() == year &&
             selectedDate.month.toString().padLeft(2, '0') == month) {
           debugPrintAttendanceForDate(selectedDate);
         }
-        
+
         update([calendarWidgetKey]);
       }
     } catch (e) {
@@ -378,14 +397,14 @@ class CalendarController extends GetxController {
     final now = DateTime.now();
     selectedDate = now;
     focusedDate = now;
-    
+
     currentApiMonth = now.month.toString().padLeft(2, '0');
     currentApiYear = now.year.toString();
-    
+
     _generateVisibleDates();
-    
+
     debugPrintAttendanceForDate(now);
-    
+
     update([calendarWidgetKey]);
   }
   void clearAttendanceCache() {

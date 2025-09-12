@@ -7,7 +7,8 @@ import '../../../utils/themes/app_text_style.dart';
 import '../controller/comp_off_controller.dart';
 
 class CompOffApplySheet extends StatelessWidget {
-  const CompOffApplySheet({super.key});
+    final DateTime selectedDate;
+  const CompOffApplySheet({super.key, required this.selectedDate});
 
   @override
   Widget build(BuildContext context) {
@@ -15,7 +16,9 @@ class CompOffApplySheet extends StatelessWidget {
       Get.delete<CompOffController>(force: true);
     }
     final controller = Get.put(CompOffController());
-    controller.resetForm();
+    controller.selectedDate = selectedDate;
+    controller.update([controller.uiKey]);
+    //controller.resetForm();
     return AnimatedPadding(
       padding: EdgeInsets.only(bottom: MediaQuery.of(context).viewInsets.bottom),
       duration: const Duration(milliseconds: 200),
@@ -51,40 +54,15 @@ class CompOffApplySheet extends StatelessWidget {
                 fontWeight: FontWeight.bold,
               )),
           8.height,
-          _DateField(
-            date: controller.selectedDate,
-            onTap: () async {
-              final now = DateTime.now();
-              final firstOfMonth = DateTime(now.year, now.month, 1);
-              final picked = await showDatePicker(
-                context: context,
-                initialDate: controller.selectedDate,
-                firstDate: firstOfMonth,
-                lastDate: now,
-                selectableDayPredicate: (day) =>
-                    day.isAfter(firstOfMonth.subtract(const Duration(days: 1))) &&
-                    day.isBefore(now.add(const Duration(days: 1))),
-                builder: (context, child) {
-                  return Theme(
-                    data: ThemeData.dark().copyWith(
-                      colorScheme: const ColorScheme.dark(
-                        primary: AppColors.parentBgColor,
-                        surface: AppColors.bottomBarBackColor,
-                        onSurface: Colors.white,
-                      ),
-                      dialogTheme: const DialogTheme(
-                        backgroundColor: AppColors.backgroundColor,
-                      ),
-                    ),
-                    child: child!,
-                  );
-                },
-              );
-              if (picked != null) {
-                controller.selectedDate = picked;
-                controller.update([controller.uiKey]);
-              }
-            },
+          GetBuilder<CompOffController>(
+             id: controller.uiKey,
+            builder: (controller) =>  _DateField(
+              date: controller.selectedDate,
+
+              onTap: () async {
+               
+              },
+            ),
           ),
           16.height,
           Text('Reason *',
@@ -204,7 +182,6 @@ class _DateField extends StatelessWidget {
           style:
               AppTextStyle.mediumNormalText.copyWith(color: AppColors.white),
         ),
-        trailing: const Icon(Icons.close, color: AppColors.textGreyColor),
       ),
     );
   }
