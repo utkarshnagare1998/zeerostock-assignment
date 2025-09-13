@@ -84,6 +84,14 @@ class LoginController extends GetxController {
     // Email/Password listeners
     emailController.addListener(_checkEmailPasswordValidity);
     passTextEditingController.addListener(_checkEmailPasswordValidity);
+    
+    emailController.addListener(() {
+    passTextEditingController.clear();
+    isPassValid = false;
+    showLoginButton = false;
+
+    update([emailPassVisibilityKey, passValidationKey]);
+  });
     checkEmailPass();
   }
 

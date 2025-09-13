@@ -100,6 +100,7 @@ class RegulationRequestScreen extends StatelessWidget {
                       color: AppColors.white,
                     ),
                   ),
+                  10.height,
                   Expanded(
                     child: GetBuilder<RegulationController>(
                       id: controller.uiUpdate,
@@ -160,6 +161,7 @@ class RegulationRequestScreen extends StatelessWidget {
                                   date: date,
                                   inTime: inTime,
                                   outTime: outTime,
+                                  showInAndOutTime: controller.selectedType == 'regularization',
                                   reason: request.reason ?? "No reason provided",
                                   isApproved: isApproved,
                                   onApprove: (isPending && canApprove)
