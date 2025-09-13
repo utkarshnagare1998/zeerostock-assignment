@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:go_router/go_router.dart';
+import 'package:office_book_app/utils/constants/local_storage_key_strings.dart';
 import '../controller/payment_controller.dart';
 import '../model/payment_credential_model.dart';
 
@@ -104,7 +106,7 @@ class PaymentBottomSheet extends StatelessWidget {
           ),
         ),
         IconButton(
-          onPressed: () => Get.back(),
+          onPressed: () => LocalStorageKeyStrings.appNavKey.currentContext?.pop,
           icon: const Icon(Icons.close),
         ),
       ],
@@ -301,10 +303,6 @@ class PaymentBottomSheet extends StatelessWidget {
       final isSelected = controller.selectedCredential?.paymentCredential.id == 
                        credential.paymentCredential.id;
       
-      // Check if this provider is supported
-      final providerName = credential.paymentCredential.provider.providerName.toLowerCase();
-      final isSupported = PaymentController.supportedProviders.contains(providerName);
-      
       return Container(
         margin: const EdgeInsets.only(bottom: 8),
         child: InkWell(
@@ -339,34 +337,12 @@ class PaymentBottomSheet extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Row(
-                        children: [
-                          Expanded(
-                            child: Text(
-                              credential.paymentCredential.name,
-                              style: TextStyle(
-                                fontWeight: FontWeight.bold,
-                                color: isSelected ? Colors.blue[800] : Colors.grey[800],
-                              ),
-                            ),
-                          ),
-                          if (!isSupported)
-                            Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                              decoration: BoxDecoration(
-                                color: Colors.orange.withOpacity(0.2),
-                                borderRadius: BorderRadius.circular(8),
-                              ),
-                              child: Text(
-                                'Limited',
-                                style: TextStyle(
-                                  fontSize: 10,
-                                  fontWeight: FontWeight.bold,
-                                  color: Colors.orange[800],
-                                ),
-                              ),
-                            ),
-                        ],
+                      Text(
+                        credential.paymentCredential.name,
+                        style: TextStyle(
+                          fontWeight: FontWeight.bold,
+                          color: isSelected ? Colors.blue[800] : Colors.grey[800],
+                        ),
                       ),
                       const SizedBox(height: 4),
                       Text(
@@ -376,18 +352,6 @@ class PaymentBottomSheet extends StatelessWidget {
                           color: isSelected ? Colors.blue[600] : Colors.grey[600],
                         ),
                       ),
-                      if (!isSupported)
-                        Padding(
-                          padding: const EdgeInsets.only(top: 4),
-                          child: Text(
-                            'Alternative payment methods available',
-                            style: TextStyle(
-                              fontSize: 11,
-                              color: Colors.orange[700],
-                              fontStyle: FontStyle.italic,
-                            ),
-                          ),
-                        ),
                     ],
                   ),
                 ),
@@ -454,6 +418,7 @@ class PaymentBottomSheet extends StatelessWidget {
   }
 
   Future<void> _handlePaymentProcess(PaymentController controller) async {
+    LocalStorageKeyStrings.appNavKey.currentContext?.pop();
     await controller.processPayment(
       feesDetailsId: feesDetailsId,
       installmentId: installmentId,
@@ -463,10 +428,10 @@ class PaymentBottomSheet extends StatelessWidget {
       referenceId: referenceId,
       userId: userId,
       receivedBy: receivedBy,
-      returnUrl: returnUrl,
+      returnUrl: returnUrl, installment: null, template: null,
     );
 
-    // Handle different payment states
+    // Close bottom sheet after successful payment initiation
     if (controller.paymentState == PaymentState.paymentLinkGenerated) {
       Get.back();
       
@@ -479,8 +444,6 @@ class PaymentBottomSheet extends StatelessWidget {
         snackPosition: SnackPosition.TOP,
         duration: const Duration(seconds: 3),
       );
-    } else if (controller.paymentState == PaymentState.unsupportedProvider) {
-      // The dialog is already shown by the controller, just keep the bottom sheet open
     } else if (controller.hasError) {
       // Show error message
       Get.snackbar(
@@ -529,5 +492,4 @@ class PaymentBottomSheet extends StatelessWidget {
         template: template,
       ),
     );
-  }
-}
+  }}

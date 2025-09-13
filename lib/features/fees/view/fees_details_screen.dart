@@ -404,7 +404,7 @@ void _handlePayNowClick(dynamic installment, dynamic template) {
     userId: GetStorage().read(LocalStorageKeyStrings.loggedInUserId),
     receivedBy: GetStorage().read(LocalStorageKeyStrings.loggedInUserId),
     returnUrl: "",
-    installment: installment,
+    installment: installment, 
     template: template,
   );
 }

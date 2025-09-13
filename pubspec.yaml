@@ -44,7 +44,7 @@ dependencies:
   path_provider: ^2.1.5
   logger: ^2.5.0
   share_plus: ^11.0.0
-  webview_flutter: ^4.10.0
+  webview_flutter: any
   connectivity_plus: ^6.1.4
   file_picker: ^10.2.0
 
