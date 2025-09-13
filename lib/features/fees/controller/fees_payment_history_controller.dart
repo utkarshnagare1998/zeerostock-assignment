@@ -8,6 +8,7 @@ import '../../../utils/constants/local_storage_key_strings.dart';
 import '../../../utils/mic/download_utility.dart';
 import '../../../utils/networks/end_point.dart';
 import '../../../utils/networks/toast_services/toast_services.dart';
+import '../../../utils/logger_service.dart';
 import '../model/fees_payment_history_model.dart';
 import '../repo/fees_repo.dart';
 
@@ -94,10 +95,32 @@ class FeesPaymentHistoryController extends GetxController {
     return "₹$amount";
   }
 
-  // Helper method to format date
+  // Helper method to format date with IST conversion
   String formatDate(DateTime? date) {
     if (date == null) return "-";
-    return "${date.day} ${_getMonthName(date.month)} ${date.year}";
+    
+    // Convert UTC to IST (UTC + 5:30)
+    final istDate = date.toUtc().add(const Duration(hours: 5, minutes: 30));
+    
+    return "${istDate.day} ${_getMonthName(istDate.month)} ${istDate.year}";
+  }
+
+  // Helper method to format date string from backend with IST conversion
+  String formatDateString(String? dateStr) {
+    if (dateStr == null || dateStr.isEmpty) return "-";
+    
+    try {
+      // Parse the date string (assuming it's in UTC from backend)
+      final utcDate = DateTime.parse(dateStr);
+      
+      // Convert to IST (UTC + 5:30)
+      final istDate = utcDate.toUtc().add(const Duration(hours: 5, minutes: 30));
+      
+      return "${istDate.day} ${_getMonthName(istDate.month)} ${istDate.year}";
+    } catch (e) {
+      LoggerService.log('Error formatting date string in fees payment history: $e');
+      return dateStr; // Return original string if parsing fails
+    }
   }
 
   // Helper method to get month name

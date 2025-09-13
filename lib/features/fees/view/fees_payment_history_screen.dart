@@ -198,7 +198,7 @@ class FeesPaymentHistoryScreen extends StatelessWidget {
               children: [
                 Expanded(
                   child: Text(
-                    DateTimeConversion.formatDateTime(
+                    DateTimeConversion.formatDateTimeWithIST(
                         payment.date ?? payment.createdAt),
                     style: AppTextStyle.mediumNormalText.copyWith(
                       fontWeight: FontWeight.w600,
