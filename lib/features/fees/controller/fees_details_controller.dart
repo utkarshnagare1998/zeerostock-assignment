@@ -69,6 +69,7 @@ class FeesDetailsController extends GetxController {
   final List<FeeTemplateModel> feesTemplates = <FeeTemplateModel>[];
   final List<bool> expandedTemplates = <bool>[];
   bool isLoading = true;
+  bool hasLoadedData = false;
 
   // Repository instance
   final IFeesRepo feesRepo = FeesRepo(); 
@@ -78,6 +79,7 @@ class FeesDetailsController extends GetxController {
   FeesDetailsTotalResponceModel? _feesDetailsTotalResponceModel;
  
   // Academic Session properties
+  bool isLoadingFees = true;
   bool isLoadingAcademicSessions = true;
   List<SessionData> academicSessions = <SessionData>[];
   SessionData? selectedAcademicSession;
@@ -98,6 +100,7 @@ class FeesDetailsController extends GetxController {
   }
   
   Future<void> _initApis() async {
+    if (hasLoadedData) return;
      await fetchAcademicSessions(); 
      await fetchFeesTotalDetails();
      await fetchFeesDetails();
@@ -146,6 +149,7 @@ class FeesDetailsController extends GetxController {
   Future<void> fetchFeesDetails() async {
     try {
       isLoading = true;
+       isLoadingFees = true;
       update([feeDetailsId]);
 
       await getFeesDetailsFromApi();
@@ -160,10 +164,10 @@ class FeesDetailsController extends GetxController {
       }
 
       // Update UI
-      isLoading = false;
+      isLoadingFees = true;
       update([feeDetailsId]);
     } catch (e) {
-      isLoading = false;
+       isLoadingFees = true;
       // Get.snackbar('Error', 'Failed to load fees details: ${e.toString()}');
       update([feeDetailsId]);
     }

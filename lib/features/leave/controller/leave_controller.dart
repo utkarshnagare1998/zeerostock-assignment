@@ -513,8 +513,7 @@ class LeaveController extends GetxController {
         ToastServices.error("Error", response['message'].toString());
       }
     } catch (e) {
-      ToastServices.error(
-          "Error", "You already have a leave request for these dates.");
+        ToastServices.error("Error", e.toString());
     } finally {
       hideLoadingDialog();
     }

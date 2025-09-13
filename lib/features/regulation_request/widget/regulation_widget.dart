@@ -14,6 +14,7 @@ class RegulationWidget extends StatelessWidget {
   final bool isApproved;
   final VoidCallback? onApprove;
   final VoidCallback? onReject;
+  final bool showInAndOutTime;
 
   const RegulationWidget({
     super.key,
@@ -25,7 +26,7 @@ class RegulationWidget extends StatelessWidget {
     required this.reason,
     required this.isApproved,
     this.onApprove,
-    this.onReject,
+    this.onReject, required this.showInAndOutTime,
   });
 
   @override
@@ -77,6 +78,7 @@ class RegulationWidget extends StatelessWidget {
           10.height,
 
           // Date, In, Out Row
+          if(showInAndOutTime)
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
@@ -84,7 +86,9 @@ class RegulationWidget extends StatelessWidget {
               _buildTimeColumn("In", inTime),
               _buildTimeColumn("Out", outTime),
             ],
-          ),
+          )
+           else
+            _buildTimeColumn("Date", date), 
           12.height,
 
           // Reason Section - single reason section only
@@ -125,7 +129,7 @@ class RegulationWidget extends StatelessWidget {
                     actions: [
                       TextButton(
                         onPressed: () => Navigator.of(context).pop(),
-                        child: const Text('Close'),
+                        child:  Text('Close',style: AppTextStyle.hintStyle.copyWith(color: AppColors.redColorDark),),
                       ),
                     ],
                   );

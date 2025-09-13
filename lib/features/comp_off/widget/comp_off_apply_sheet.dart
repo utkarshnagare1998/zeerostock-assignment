@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:office_book_app/features/profile/controller/profile_controller.dart';
 import 'package:office_book_app/utils/date_conversion.dart';
 import 'package:office_book_app/utils/extension/sized_box_extension.dart';
 import '../../../utils/constants/app_colors.dart';
@@ -18,7 +19,6 @@ class CompOffApplySheet extends StatelessWidget {
     final controller = Get.put(CompOffController());
     controller.selectedDate = selectedDate;
     controller.update([controller.uiKey]);
-    //controller.resetForm();
     return AnimatedPadding(
       padding: EdgeInsets.only(bottom: MediaQuery.of(context).viewInsets.bottom),
       duration: const Duration(milliseconds: 200),
@@ -110,16 +110,24 @@ class CompOffApplySheet extends StatelessWidget {
                 color: AppColors.white,
                 fontSize: 13,
                 fontWeight: FontWeight.bold,
-              )),
+              )),    
           6.height,
           GetBuilder<CompOffController>(
             id: 'manager',
-            builder: (_) => Text(controller.managerName ?? 'Manager not Assigned..',
-                style: AppTextStyle.mediumNormalText.copyWith(
-                  color: AppColors.white,
-                  fontSize: 14,
-                  fontWeight: FontWeight.w600,
-                )),
+            builder: (_) => Container(
+              width: double.infinity,
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
+              decoration: BoxDecoration(
+                color: const Color(0xFF383A40),
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child: Text(controller.managerName ?? 'Manager not Assigned..',
+                  style: AppTextStyle.mediumNormalText.copyWith(
+                    color: AppColors.white,
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600,
+                  )),
+            ),
           ),
           GetBuilder<CompOffController>(
             id: CompOffController.managerErrorKey,
@@ -150,7 +158,7 @@ class CompOffApplySheet extends StatelessWidget {
                 icon: const Icon(Icons.cancel, size: 18, color: Colors.white),
                 label: const Text('Cancel'),
                 style: OutlinedButton.styleFrom(
-                  side: const BorderSide(color: AppColors.textGreyColor),
+                  side: const BorderSide(color: AppColors.redColor),
                   foregroundColor: Colors.white,
                 ),
               ),

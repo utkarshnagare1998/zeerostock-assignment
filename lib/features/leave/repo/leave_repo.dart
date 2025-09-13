@@ -1,4 +1,5 @@
 
+import 'package:dio/dio.dart';
 import 'package:get_storage/get_storage.dart';
 
 import '../../../utils/constants/local_storage_key_strings.dart';
@@ -49,17 +50,35 @@ class LeaveRepo implements ILeaveRepo {
     }
   }
 
-  @override
-  Future applyLeave({required Map<String, dynamic> data}) async {
-    try {
+ @override
+Future applyLeave({required Map<String, dynamic> data}) async {
+  try {
       final response = await _service.postRequest(EndPoint.leaveUrl, body: data);
       LoggerService.log("Apply Leave Response: $response");
-      return response;
-    } catch (e) {
-      LoggerService.log("Error in applyLeave: $e");
-      throw (e.toString());
+    return response;
+  } on DioException catch (e) {
+    String errorMessage = 'Something went wrong';
+
+    if (e.response?.data != null) {
+      final responseData = e.response!.data;
+      if (responseData is Map<String, dynamic>) {
+        errorMessage = responseData['message'] ??
+                       responseData['error'] ??
+                       'Something went wrong';
+      } else {
+        errorMessage = responseData.toString();
+      }
+    } else {
+      errorMessage = e.message ?? 'Unknown network error';
     }
+
+    LoggerService.error(" API Error (applyLeave): $errorMessage");
+    throw errorMessage;
+  } catch (e) {
+    LoggerService.error(" Unexpected Error (applyLeave): $e");
+    throw 'Failed to apply leave. Please try again.';
   }
+}
 
   @override
   Future<GetManagerResponseModel?> getManagerResponse() async {

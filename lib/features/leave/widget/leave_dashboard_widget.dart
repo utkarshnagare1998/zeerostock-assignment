@@ -174,7 +174,7 @@ class LeaveDashboardWidget extends StatelessWidget {
         const Divider(color: AppColors.textGreyColor),
         const SizedBox(height: 10),
         SizedBox(
-          height: MediaQuery.of(context).size.height * 0.4,
+          height: MediaQuery.of(context).size.height * 0.6,
           child: GetBuilder<LeaveController>(
             id: LeaveController.leaveRequestWidgetKey,
             builder: (controller) {
