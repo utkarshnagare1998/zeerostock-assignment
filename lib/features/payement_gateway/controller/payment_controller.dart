@@ -112,7 +112,7 @@ class PaymentController extends GetxController {
     required dynamic installment,
     required dynamic template,
     String remarks = '',
-    String type = 'academic',
+    String type = 'academic', // Can be 'academic' or 'hostel'
     String? returnUrl,
   }) async {
     try {

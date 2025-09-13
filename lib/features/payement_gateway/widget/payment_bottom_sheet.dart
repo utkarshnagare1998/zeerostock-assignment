@@ -18,6 +18,7 @@ class PaymentBottomSheet extends StatelessWidget {
   final String? returnUrl;
   final dynamic installment;
   final dynamic template;
+  final String type; // 'academic' or 'hostel'
 
   const PaymentBottomSheet({
     Key? key,
@@ -33,6 +34,7 @@ class PaymentBottomSheet extends StatelessWidget {
     this.returnUrl,
     required this.installment,
     required this.template,
+    this.type = 'academic',
   }) : super(key: key);
 
   @override
@@ -428,7 +430,8 @@ class PaymentBottomSheet extends StatelessWidget {
       referenceId: referenceId,
       userId: userId,
       receivedBy: receivedBy,
-      returnUrl: returnUrl, installment: null, template: null,
+      returnUrl: returnUrl,
+      type: type, installment: null, template: null,
     );
 
     // Close bottom sheet after successful payment initiation
@@ -472,6 +475,7 @@ class PaymentBottomSheet extends StatelessWidget {
     String? returnUrl,
     required dynamic installment,
     required dynamic template,
+    String type = 'academic',
   }) async {
     return showModalBottomSheet(
       context: context,
@@ -490,6 +494,7 @@ class PaymentBottomSheet extends StatelessWidget {
         returnUrl: returnUrl,
         installment: installment,
         template: template,
+        type: type,
       ),
     );
   }}
