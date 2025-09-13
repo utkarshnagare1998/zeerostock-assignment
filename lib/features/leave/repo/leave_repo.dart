@@ -10,6 +10,8 @@ import '../model/get_count_response_model.dart';
 import '../model/get_manager_response_model.dart';
 import '../model/leave_master_model.dart';
 import '../model/leave_request_response_model.dart';
+import '../model/regularization_response_model.dart';
+import '../model/compensatory_off_response_model.dart';
 
 
 abstract class ILeaveRepo {
@@ -19,6 +21,8 @@ abstract class ILeaveRepo {
   Future<GetManagerResponseModel?> getManagerResponse();
   Future<LeaveCountResponseModel?> getLeaveRequestCount({required Map<String, dynamic> data});
   Future<bool> updateLeaveStatus({required Map<String, dynamic> data, required String leaveId});
+  Future<RegularizationResponseModel?> getRegularizationData({required Map<String, dynamic> data});
+  Future<CompensatoryOffResponseModel?> getCompensatoryOffData({required Map<String, dynamic> data});
 }
 
 
@@ -92,6 +96,36 @@ class LeaveRepo implements ILeaveRepo {
     } catch (e) {
       LoggerService.log("Error in updateLeaveStatus: $e");
       return false;
+    }
+  }
+
+  @override
+  Future<RegularizationResponseModel?> getRegularizationData({required Map<String, dynamic> data}) async {
+    try {
+      String? clientId = GetStorage().read(LocalStorageKeyStrings.clientId.toString());
+      final response = await _service.getRequest(
+        "${EndPoint.regulizationRequestUrl}/client/$clientId/myown",
+        queryParameters: data,
+      );
+      return RegularizationResponseModel.fromJson(response);
+    } catch (e) {
+      LoggerService.log("Error in getRegularizationData: $e");
+      return null;
+    }
+  }
+
+  @override
+  Future<CompensatoryOffResponseModel?> getCompensatoryOffData({required Map<String, dynamic> data}) async {
+    try {
+      String? clientId = GetStorage().read(LocalStorageKeyStrings.clientId.toString());
+      final response = await _service.getRequest(
+        "${EndPoint.regulizationRequestUrl}/client/$clientId/myown",
+        queryParameters: data,
+      );
+      return CompensatoryOffResponseModel.fromJson(response);
+    } catch (e) {
+      LoggerService.log("Error in getCompensatoryOffData: $e");
+      return null;
     }
   }
 }

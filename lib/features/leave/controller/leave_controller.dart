@@ -15,6 +15,8 @@ import '../../bottom_nav_bar/bottom_nav_bar_controller.dart';
 import '../model/get_count_response_model.dart';
 import '../model/get_manager_response_model.dart';
 import '../model/leave_request_response_model.dart';
+import '../model/regularization_response_model.dart';
+import '../model/compensatory_off_response_model.dart';
 import '../repo/leave_repo.dart';
 
 class LeaveController extends GetxController {
@@ -27,6 +29,8 @@ class LeaveController extends GetxController {
   static const String leaveRequestWidgetKey = 'leaveRequestWidgetKey';
   static const String leaveCountWidgetKey = 'leaveCountWidgetKey';
   static const String managerDropdownKey = 'manager';
+  static const String regularizationWidgetKey = 'regularizationWidgetKey';
+  static const String compensatoryOffWidgetKey = 'compensatoryOffWidgetKey';
 
   final TextEditingController reasonController = TextEditingController();
 
@@ -34,6 +38,25 @@ class LeaveController extends GetxController {
   bool isLoaddingCount = true;
   String? searchManagerId;
   bool enableApplyButton = false;
+
+  // Tab management
+  int selectedTabIndex = 0;
+  
+  // Regularization data
+  List<RegularizationData> regularizationData = [];
+  bool isLoadingRegularization = false;
+  int regularizationTotalItems = 0;
+  int regularizationCurrentPage = 1;
+  int regularizationLastFetchedPage = 0;
+  bool isFetchingMoreRegularization = false;
+  
+  // Compensatory Off data
+  List<CompensatoryOffData> compensatoryOffData = [];
+  bool isLoadingCompensatoryOff = false;
+  int compensatoryOffTotalItems = 0;
+  int compensatoryOffCurrentPage = 1;
+  int compensatoryOffLastFetchedPage = 0;
+  bool isFetchingMoreCompensatoryOff = false;
 
   @override
   void onInit() {
@@ -754,5 +777,151 @@ class LeaveController extends GetxController {
     return false;
   }
 
+  // Tab management methods
+  void selectTab(int index) {
+    selectedTabIndex = index;
+    update([leaveRequestWidgetKey, regularizationWidgetKey, compensatoryOffWidgetKey]);
+    
+    // Fetch data based on selected tab
+    switch (index) {
+      case 0: // Leave
+        if (paginatedLeaveRequests.isEmpty) {
+          getAllLeaveRequest(isInitial: true);
+        }
+        break;
+      case 1: // Regularization
+        if (regularizationData.isEmpty) {
+          getRegularizationData(isInitial: true);
+        }
+        break;
+      case 2: // Compensatory Off
+        if (compensatoryOffData.isEmpty) {
+          getCompensatoryOffData(isInitial: true);
+        }
+        break;
+    }
+  }
+
+  // Regularization methods
+  Future<void> getRegularizationData({bool isInitial = false}) async {
+    if (isInitial) {
+      regularizationCurrentPage = 1;
+      regularizationLastFetchedPage = 0;
+      regularizationData.clear();
+      regularizationTotalItems = 0;
+      isFetchingMoreRegularization = false;
+    }
+
+    if (isFetchingMoreRegularization) return;
+
+    isFetchingMoreRegularization = true;
+    isLoadingRegularization = isInitial;
+    update([regularizationWidgetKey]);
+
+    try {
+      String? clientId = GetStorage().read(LocalStorageKeyStrings.clientId.toString());
+      if (clientId == null || clientId.isEmpty) {
+        ToastServices.error("Error", "Client ID not found");
+        return;
+      }
+
+      Map<String, dynamic> data = {
+        "type": "regularization",
+        "page": regularizationCurrentPage.toString(),
+        "limit": pageSize.toString(),
+      };
+
+      final response = await _leaveRepo.getRegularizationData(data: data);
+
+      if (response != null && response.success == true) {
+        if (response.data != null) {
+          regularizationData.addAll(response.data!);
+          regularizationTotalItems = response.pagination?.totalItems ?? 0;
+          regularizationLastFetchedPage = regularizationCurrentPage;
+          regularizationCurrentPage++;
+        }
+      } else {
+        if (isInitial) {
+          ToastServices.error("Error", "Failed to load regularization data");
+        }
+      }
+    } catch (e) {
+      LoggerService.log("Error in getRegularizationData: $e");
+      if (isInitial) {
+        ToastServices.error("Error", "Something went wrong while loading regularization data");
+      }
+    } finally {
+      isLoadingRegularization = false;
+      isFetchingMoreRegularization = false;
+      update([regularizationWidgetKey]);
+    }
+  }
+
+  Future<void> loadMoreRegularizationData() async {
+    if (regularizationData.length < regularizationTotalItems) {
+      await getRegularizationData();
+    }
+  }
+
+  // Compensatory Off methods
+  Future<void> getCompensatoryOffData({bool isInitial = false}) async {
+    if (isInitial) {
+      compensatoryOffCurrentPage = 1;
+      compensatoryOffLastFetchedPage = 0;
+      compensatoryOffData.clear();
+      compensatoryOffTotalItems = 0;
+      isFetchingMoreCompensatoryOff = false;
+    }
+
+    if (isFetchingMoreCompensatoryOff) return;
+
+    isFetchingMoreCompensatoryOff = true;
+    isLoadingCompensatoryOff = isInitial;
+    update([compensatoryOffWidgetKey]);
+
+    try {
+      String? clientId = GetStorage().read(LocalStorageKeyStrings.clientId.toString());
+      if (clientId == null || clientId.isEmpty) {
+        ToastServices.error("Error", "Client ID not found");
+        return;
+      }
+
+      Map<String, dynamic> data = {
+        "type": "comp-off",
+        "page": compensatoryOffCurrentPage.toString(),
+        "limit": pageSize.toString(),
+      };
+
+      final response = await _leaveRepo.getCompensatoryOffData(data: data);
+
+      if (response != null && response.success == true) {
+        if (response.data != null) {
+          compensatoryOffData.addAll(response.data!);
+          compensatoryOffTotalItems = response.pagination?.totalItems ?? 0;
+          compensatoryOffLastFetchedPage = compensatoryOffCurrentPage;
+          compensatoryOffCurrentPage++;
+        }
+      } else {
+        if (isInitial) {
+          ToastServices.error("Error", "Failed to load compensatory off data");
+        }
+      }
+    } catch (e) {
+      LoggerService.log("Error in getCompensatoryOffData: $e");
+      if (isInitial) {
+        ToastServices.error("Error", "Something went wrong while loading compensatory off data");
+      }
+    } finally {
+      isLoadingCompensatoryOff = false;
+      isFetchingMoreCompensatoryOff = false;
+      update([compensatoryOffWidgetKey]);
+    }
+  }
+
+  Future<void> loadMoreCompensatoryOffData() async {
+    if (compensatoryOffData.length < compensatoryOffTotalItems) {
+      await getCompensatoryOffData();
+    }
+  }
 
 }
