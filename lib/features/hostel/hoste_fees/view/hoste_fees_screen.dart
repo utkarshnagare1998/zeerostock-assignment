@@ -21,6 +21,8 @@ import 'package:office_book_app/utils/widgets/custom_drawer_widget.dart';
 import 'package:office_book_app/utils/widgets/data_not_found/data_not_found_button_widget.dart';
 import 'package:office_book_app/utils/widgets/footer_widget.dart';
 import 'package:office_book_app/utils/widgets/user_header_widget.dart';
+import 'package:office_book_app/features/payement_gateway/widget/payment_bottom_sheet.dart';
+import 'package:get_storage/get_storage.dart';
 
 import '../../../../utils/logger_service.dart';
 
@@ -347,7 +349,7 @@ class _HostelFeeDetailScreenState extends State<HostelFeeDetailScreen>
     );
   }
 
-  // Handle Pay Now button click - Only LoggerService.logs the details
+  // Handle Pay Now button click - Show payment bottom sheet
   void _handlePayNowClick(dynamic installment, dynamic template) {
     LoggerService.log("=== PAY NOW BUTTON CLICKED ===");
     LoggerService.log("Template Name: ${template.templateName}");
@@ -361,16 +363,53 @@ class _HostelFeeDetailScreenState extends State<HostelFeeDetailScreen>
     LoggerService.log("Status: ${installment.status}");
     LoggerService.log("==============================");
 
-    DialogHelper.showCustomDialog(
+    // Get required data from storage
+    String? clientId = GetStorage().read(LocalStorageKeyStrings.clientId.toString());
+    String? userId = GetStorage().read(LocalStorageKeyStrings.loggedInUserId.toString());
+    String? admissionId = GetStorage().read(LocalStorageKeyStrings.hostelAddmissionId.toString());
+
+    // Validate required data
+    if (clientId == null || clientId.isEmpty) {
+      ToastServices.error("Error", "Client ID not found. Please try again.");
+      return;
+    }
+
+    if (userId == null || userId.isEmpty) {
+      ToastServices.error("Error", "User ID not found. Please try again.");
+      return;
+    }
+
+    if (admissionId == null || admissionId.isEmpty) {
+      ToastServices.error("Error", "Admission ID not found. Please try again.");
+      return;
+    }
+
+    // Convert amount to double
+    double amount = double.tryParse(installment.amount.toString()) ?? 0.0;
+    if (amount <= 0) {
+      ToastServices.error("Error", "Invalid amount. Please try again.");
+      return;
+    }
+
+    // Show payment bottom sheet
+    PaymentBottomSheet.show(
       context: context,
-      title: 'Payment Under Development',
-      subtitle:
-          'The Payment processing feature is currently under development.',
-      icon: Icons.construction,
-      iconColor: AppColors.parentBgColor,
-      buttonText: 'OK',
-      showInfoBox: true,
-      infoText: 'Please try again later or contact support for assistance.',
+      clientId: clientId,
+      templateId: template.templeteId ?? template.id ?? "",
+      feesDetailsId: template.id ?? "",
+      installmentId: installment.id ?? "",
+      academicSessionId: controller.academicSessionIds ?? "",
+      amount: amount,
+      referenceId: admissionId,
+      userId: userId,
+      receivedBy: userId, // Using userId as receivedBy for hostel fees
+      returnUrl: "https://platform-qa.baap.market/edit-admission/hostel-fees"
+                 "?client_id=$clientId"
+                 "&templateId=${template.templeteId ?? template.id}"
+                 "&admissionId=$admissionId",
+      installment: installment,
+      template: template,
+      type: 'hostel', // Specify this is for hostel fees
     );
   }
 
@@ -773,7 +812,7 @@ Widget _buildExpandableFeeTemplateCard(
                                         ),
                                         4.height,
                                         Text(
-                                          DateTimeConversion.formatDateStrings(installment.dueDate),
+                                          DateTimeConversion.formatDateStringsWithIST(installment.dueDate),
                                           style: AppTextStyle.mediumNormalText.copyWith(
                                             fontSize: 15,
                                             fontWeight: FontWeight.w600,
@@ -803,7 +842,7 @@ Widget _buildExpandableFeeTemplateCard(
                                         ),
                                       ),
                                       Text(
-                                        DateTimeConversion.formatDateStrings(installment.paymentDate),
+                                        DateTimeConversion.formatDateStringsWithIST(installment.paymentDate),
                                         style: AppTextStyle.largeNormalText.copyWith(
                                           fontSize: 14,
                                           fontWeight: FontWeight.w500,

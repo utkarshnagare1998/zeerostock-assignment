@@ -822,7 +822,7 @@ void _handlePayNowClick(dynamic installment, dynamic template) {
                                           4.height,
                                           Text(
                                             DateTimeConversion
-                                                .formatDateStrings(
+                                                .formatDateStringsWithIST(
                                                     installment.dueDate),
                                             style: TextStyle(
                                               fontSize: 14,
@@ -853,7 +853,7 @@ void _handlePayNowClick(dynamic installment, dynamic template) {
                                           ),
                                         ),
                                         Text(
-                                          DateTimeConversion.formatDateStrings(
+                                          DateTimeConversion.formatDateStringsWithIST(
                                               installment.paymentDate),
                                           style: AppTextStyle.largeNormalText
                                               .copyWith(

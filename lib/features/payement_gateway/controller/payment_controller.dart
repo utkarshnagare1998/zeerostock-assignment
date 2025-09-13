@@ -99,7 +99,7 @@ class PaymentController extends GetxController {
     required String userId,
     required String receivedBy,
     String remarks = '',
-    String type = 'academic',
+    String type = 'academic', // Can be 'academic' or 'hostel'
     String? returnUrl,
   }) async {
     try {

@@ -350,6 +350,71 @@ static String formatDateStrings(String? dateStr) {
   return DateFormat(_dateFormat).format(date);
 }
 
+static String formatDateStringsWithIST(String? dateStr) {
+  if (dateStr == null || dateStr.isEmpty) return '--';
+  DateTime? date;
+  
+  try {
+    date = DateTime.parse(dateStr);
+  } catch (_) {
+    final formats = [
+      DateFormat('dd MMM yyyy'),   
+      DateFormat('yyyy-MM-dd'),    
+      DateFormat('yyyy/MM/dd'),    
+      DateFormat('yyyy MMM dd'),   
+      DateFormat('yyyy MMMM dd'),  
+      DateFormat('dd-MM-yyyy'),    
+      DateFormat('dd/MM/yyyy'),    
+    ];
+    for (final format in formats) {
+      try {
+        date = format.parse(dateStr);
+        break;
+      } catch (_) {}
+    }
+  }
+  
+  if (date == null) {
+    LoggerService.log('Error formatting date string: Could not parse $dateStr');
+    return '--';
+  }
+  
+  final istDate = date.toUtc().add(const Duration(hours: 5, minutes: 30));
+  
+  return DateFormat(_dateFormat).format(istDate);
+}
+
+static String formatDateTimeWithIST(DateTime? date) {
+  if (date == null) return '--';
+  
+  final istDate = date.toUtc().add(const Duration(hours: 5, minutes: 30));
+  
+  return DateFormat(_dateFormat).format(istDate);
+}
+
+static DateTime convertUTCToIST(DateTime utcDate) {
+  return utcDate.toUtc().add(const Duration(hours: 5, minutes: 30));
+}
+
+
+static String formatBackendDateWithIST(String? dateStr) {
+  if (dateStr == null || dateStr.isEmpty) return '--';
+  
+  try {
+    // Parse the date string (assuming it's in UTC from backend)
+    final utcDate = DateTime.parse(dateStr);
+    
+    // Convert to IST
+    final istDate = convertUTCToIST(utcDate);
+    
+    // Format using the current date format
+    return DateFormat(_dateFormat).format(istDate);
+  } catch (e) {
+    LoggerService.log('Error formatting backend date with IST: $e');
+    return '--';
+  }
+}
+
 
 static String formatDateDynamic(String? dateStr, {String? outputFormat}) {
   if (dateStr == null || dateStr.isEmpty) return '--';
