@@ -17,6 +17,8 @@ import '../../../features/bottom_nav_bar/bottom_nav_bar_controller.dart';
 import '../../../utils/date_conversion.dart';
 import 'custom_leave_balance_card_widget.dart';
 import 'custom_leave_history_card_widget.dart';
+import 'custom_regularization_card_widget.dart';
+import 'custom_compensatory_off_card_widget.dart';
 
 class LeaveDashboardWidget extends StatelessWidget {
   const LeaveDashboardWidget({super.key});
@@ -32,12 +34,40 @@ class LeaveDashboardWidget extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          AppStrings.leaveManagementText,
-          style: AppTextStyle.mediumNormalText.copyWith(
-            color: AppColors.white,
-            fontSize: 15,
-            fontWeight: FontWeight.bold,
+        Padding(
+          padding: const EdgeInsets.only(top: 5),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text(
+                AppStrings.leaveManagementText,
+                style: AppTextStyle.mediumNormalText.copyWith(
+                  color: AppColors.white,
+                  fontSize: 15,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+              if (bottomNavController.hasPermissionAction('LM', 'Apply Leave'))
+                PrimaryElevatedButton(
+                  label: ButtonStrings.applyLeaveText,
+                  onPressed: () async {
+                    await profileController.getAllProfileUserData();
+                    GoRouter.of(context).push(AppRoutes.leaveApplyScreen);
+                  },
+                  buttonColor: AppColors.parentBgColor,
+                  showIcon: true,
+                  iconPath: AppImages.coreArrowRight,
+                )
+              else
+                // Show disabled button or nothing if no permission
+                const PrimaryElevatedButton(
+                  label: ButtonStrings.applyLeaveText,
+                  onPressed: null, // Disabled
+                  buttonColor: AppColors.textGreyColor,
+                  showIcon: true,
+                  iconPath: AppImages.coreArrowRight,
+                ),
+            ],
           ),
         ),
         const SizedBox(height: 10),
@@ -58,7 +88,9 @@ class LeaveDashboardWidget extends StatelessWidget {
                       controller.toggleLeaveTypesExpansion();
                     },
                     child: Text(
-                      controller.isLeaveTypesExpanded ? "View Less" : "View All",
+                      controller.isLeaveTypesExpanded
+                          ? "View Less"
+                          : "View All",
                       style: AppTextStyle.mediumNormalText.copyWith(
                         color: AppColors.parentBgColor,
                         fontSize: 15,
@@ -107,7 +139,6 @@ class LeaveDashboardWidget extends StatelessWidget {
                       total: group.total ?? 0,
                     );
                   }).toList(),
-                  
                 ],
               );
             } else {
@@ -136,94 +167,241 @@ class LeaveDashboardWidget extends StatelessWidget {
           },
         ),
         const SizedBox(height: 20),
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Text(
-              AppStrings.leaveHistoryText,
-              style: AppTextStyle.mediumNormalText.copyWith(
-                color: AppColors.white,
-                fontSize: 15,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-            // Apply Leave Button with Permission Check
-            if (bottomNavController.hasPermissionAction('LM', 'Apply Leave'))
-              PrimaryElevatedButton(
-                label: ButtonStrings.applyLeaveText,
-                onPressed: () async {
-                  await profileController.getAllProfileUserData();
-                  GoRouter.of(context).push(AppRoutes.leaveApplyScreen);
-                },
-                buttonColor: AppColors.parentBgColor,
-                showIcon: true,
-                iconPath: AppImages.coreArrowRight,
-              )
-            else
-              // Show disabled button or nothing if no permission
-              const PrimaryElevatedButton(
-                label: ButtonStrings.applyLeaveText,
-                onPressed: null, // Disabled
-                buttonColor: AppColors.textGreyColor,
-                showIcon: true,
-                iconPath: AppImages.coreArrowRight,
-              ),
-          ],
+        
+        // Tab Bar
+        GetBuilder<LeaveController>(
+          id: LeaveController.leaveRequestWidgetKey,
+          builder: (controller) {
+            return Column(
+              children: [
+                // Tab Headers
+                Row(
+                  children: [
+                    Expanded(
+                      child: _buildTabButton(
+                        "Leave",
+                        0,
+                        controller.selectedTabIndex,
+                        controller.selectTab,
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: _buildTabButton(
+                        "Regularize",
+                        1,
+                        controller.selectedTabIndex,
+                        controller.selectTab,
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: _buildTabButton(
+                        "CompOf",
+                        2,
+                        controller.selectedTabIndex,
+                        controller.selectTab,
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 10),
+                const Divider(color: AppColors.textGreyColor),
+                const SizedBox(height: 10),
+              ],
+            );
+          },
         ),
-        const SizedBox(height: 10),
-        const Divider(color: AppColors.textGreyColor),
-        const SizedBox(height: 10),
         SizedBox(
           height: MediaQuery.of(context).size.height * 0.4,
           child: GetBuilder<LeaveController>(
             id: LeaveController.leaveRequestWidgetKey,
             builder: (controller) {
-              return PaginationWidget(
-                totalRecords: controller.totalItems,
-                itemCount: controller.paginatedLeaveRequests.length,
-                pageSize: controller.pageSize,
-                fetchData: (page, limit) async {
-                  // Do not call getAllLeaveRequest here; call the dedicated loader
-                  await controller.loadMoreLeaveRequests();
-                },
-                itemBuilder: (context, index) {
-                  final leave = controller.paginatedLeaveRequests[index];
-                  final formattedDateFrom = leave.dateFrom != null
-                      ? DateTimeConversion.formatDateTime(leave.dateFrom)
-                      : "";
-                  final formattedDateTo = leave.dateTo != null
-                      ? DateTimeConversion.formatDateTime(leave.dateTo)
-                      : "";
-
-                  return CustomLeaveHistoryCardWidget(
-                    title: leave.leaveType ?? '',
-                    days: leave.noOfDays?.toString() ?? '',
-                    dateRange: "$formattedDateFrom, $formattedDateTo",
-                    status: leave.status ?? '',
-                    reason: leave.leaveReason ?? '',
-                    index: index,
-                    leaveRequest: leave, 
-                  );
-                },
-                shimmer: const Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 16),
-                  child: SizedBox(
-                    height: 90,
-                    child: Center(
-                      child: CircularProgressIndicator(
-                          color: AppColors.parentBgColor),
-                    ),
-                  ),
-                ),
-                noResultFound: const SingleChildScrollView(
-                  child: DataNotFoundButtonWidget(buttonActive: false),
-                ),
-                shrinkWrap: true,
-              );
+              return _buildTabContent(controller);
             },
           ),
         ),
       ],
+    );
+  }
+
+  Widget _buildTabButton(String title, int index, int selectedIndex, Function(int) onTap) {
+    final isSelected = selectedIndex == index;
+    
+    return GestureDetector(
+      onTap: () => onTap(index),
+      child: Container(
+        padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 16),
+        decoration: BoxDecoration(
+          color: isSelected ? AppColors.parentBgColor : AppColors.cardBackgroundColor,
+          borderRadius: BorderRadius.circular(8),
+          border: Border.all(
+            color: isSelected ? AppColors.parentBgColor : AppColors.textGreyColor,
+            width: 1,
+          ),
+        ),
+        child: Text(
+          title,
+          style: AppTextStyle.mediumNormalText.copyWith(
+            color: isSelected ? AppColors.white : AppColors.white.withOpacity(0.7),
+            fontSize: 14,
+            fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
+          ),
+          textAlign: TextAlign.center,
+        ),
+      ),
+    );
+  }
+
+  Widget _buildTabContent(LeaveController controller) {
+    switch (controller.selectedTabIndex) {
+      case 0: // Leave
+        return _buildLeaveContent(controller);
+      case 1: // Regularization
+        return _buildRegularizationContent(controller);
+      case 2: // Compensatory Off
+        return _buildCompensatoryOffContent(controller);
+      default:
+        return _buildLeaveContent(controller);
+    }
+  }
+
+  Widget _buildLeaveContent(LeaveController controller) {
+    return PaginationWidget(
+      totalRecords: controller.totalItems,
+      itemCount: controller.paginatedLeaveRequests.length,
+      pageSize: controller.pageSize,
+      fetchData: (page, limit) async {
+        await controller.loadMoreLeaveRequests();
+      },
+      itemBuilder: (context, index) {
+        final leave = controller.paginatedLeaveRequests[index];
+        final formattedDateFrom = leave.dateFrom != null
+            ? DateTimeConversion.formatDateTimeWithIST(leave.dateFrom)
+            : "";
+        final formattedDateTo = leave.dateTo != null
+            ? DateTimeConversion.formatDateTimeWithIST(leave.dateTo)
+            : "";
+
+        return CustomLeaveHistoryCardWidget(
+          title: leave.leaveType ?? '',
+          days: leave.noOfDays?.toString() ?? '',
+          dateRange: "$formattedDateFrom, $formattedDateTo",
+          status: leave.status ?? '',
+          reason: leave.leaveReason ?? '',
+          index: index,
+          leaveRequest: leave,
+        );
+      },
+      shimmer: const Padding(
+        padding: EdgeInsets.symmetric(horizontal: 16),
+        child: SizedBox(
+          height: 90,
+          child: Center(
+            child: CircularProgressIndicator(color: AppColors.parentBgColor),
+          ),
+        ),
+      ),
+      noResultFound: const SingleChildScrollView(
+        child: DataNotFoundButtonWidget(buttonActive: false),
+      ),
+      shrinkWrap: true,
+    );
+  }
+
+  Widget _buildRegularizationContent(LeaveController controller) {
+    return GetBuilder<LeaveController>(
+      id: LeaveController.regularizationWidgetKey,
+      builder: (controller) {
+        if (controller.isLoadingRegularization) {
+          return const Center(
+            child: CircularProgressIndicator(color: AppColors.parentBgColor),
+          );
+        }
+
+        if (controller.regularizationData.isEmpty) {
+          return const SingleChildScrollView(
+            child: DataNotFoundButtonWidget(buttonActive: false),
+          );
+        }
+
+        return PaginationWidget(
+          totalRecords: controller.regularizationTotalItems,
+          itemCount: controller.regularizationData.length,
+          pageSize: controller.pageSize,
+          fetchData: (page, limit) async {
+            await controller.loadMoreRegularizationData();
+          },
+          itemBuilder: (context, index) {
+            final regularization = controller.regularizationData[index];
+            return CustomRegularizationCardWidget(
+              regularizationData: regularization,
+              index: index,
+            );
+          },
+          shimmer: const Padding(
+            padding: EdgeInsets.symmetric(horizontal: 16),
+            child: SizedBox(
+              height: 90,
+              child: Center(
+                child: CircularProgressIndicator(color: AppColors.parentBgColor),
+              ),
+            ),
+          ),
+          noResultFound: const SingleChildScrollView(
+            child: DataNotFoundButtonWidget(buttonActive: false),
+          ),
+          shrinkWrap: true,
+        );
+      },
+    );
+  }
+
+  Widget _buildCompensatoryOffContent(LeaveController controller) {
+    return GetBuilder<LeaveController>(
+      id: LeaveController.compensatoryOffWidgetKey,
+      builder: (controller) {
+        if (controller.isLoadingCompensatoryOff) {
+          return const Center(
+            child: CircularProgressIndicator(color: AppColors.parentBgColor),
+          );
+        }
+
+        if (controller.compensatoryOffData.isEmpty) {
+          return const SingleChildScrollView(
+            child: DataNotFoundButtonWidget(buttonActive: false),
+          );
+        }
+
+        return PaginationWidget(
+          totalRecords: controller.compensatoryOffTotalItems,
+          itemCount: controller.compensatoryOffData.length,
+          pageSize: controller.pageSize,
+          fetchData: (page, limit) async {
+            await controller.loadMoreCompensatoryOffData();
+          },
+          itemBuilder: (context, index) {
+            final compensatoryOff = controller.compensatoryOffData[index];
+            return CustomCompensatoryOffCardWidget(
+              compensatoryOffData: compensatoryOff,
+              index: index,
+            );
+          },
+          shimmer: const Padding(
+            padding: EdgeInsets.symmetric(horizontal: 16),
+            child: SizedBox(
+              height: 90,
+              child: Center(
+                child: CircularProgressIndicator(color: AppColors.parentBgColor),
+              ),
+            ),
+          ),
+          noResultFound: const SingleChildScrollView(
+            child: DataNotFoundButtonWidget(buttonActive: false),
+          ),
+          shrinkWrap: true,
+        );
+      },
     );
   }
 }
