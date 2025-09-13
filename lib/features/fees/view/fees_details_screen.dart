@@ -3,6 +3,7 @@
 import 'package:dropdown_button2/dropdown_button2.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:get_storage/get_storage.dart';
 import 'package:office_book_app/utils/date_conversion.dart';
 import 'package:office_book_app/utils/extension/sized_box_extension.dart';
 import '../../../utils/constants/app_colors.dart';
@@ -10,7 +11,6 @@ import '../../../utils/constants/app_images.dart';
 import '../../../utils/constants/app_strings.dart';
 import '../../../utils/constants/local_storage_key_strings.dart';
 import '../../../utils/logger_service.dart';
-import '../../../utils/mic/dailog_box_helper.dart';
 import '../../../utils/navigation/app_routes.dart';
 import '../../../utils/networks/toast_services/toast_services.dart';
 import '../../../utils/themes/app_text_style.dart';
@@ -20,6 +20,7 @@ import '../../../utils/widgets/data_not_found/data_not_found_button_widget.dart'
 import '../../../utils/widgets/footer_widget.dart';
 import '../../../utils/widgets/user_header_widget.dart';
 import '../../bottom_nav_bar/bottom_navigation_handler.dart';
+import '../../payement_gateway/widget/payment_bottom_sheet.dart';
 import '../controller/fees_details_controller.dart';
 import '../model/admission_seation_model.dart';
 import 'package:go_router/go_router.dart';
@@ -375,31 +376,38 @@ class _FeesDetailsScreenState extends State<FeesDetailsScreen>
   }
 
   // Handle Pay Now button click - Only LoggerService.logs the details
-  void _handlePayNowClick(dynamic installment, dynamic template) {
-    LoggerService.log("=== PAY NOW BUTTON CLICKED ===");
-    LoggerService.log("Template Name: ${template.templateName}");
-    LoggerService.log("Template ID: ${template.id}");
-    LoggerService.log("Template ID (alternate): ${template.templeteId}");
-    LoggerService.log("Installment Number: ${installment.installmentNumber}");
-    LoggerService.log("Installment ID: ${installment.id}");
-    LoggerService.log("Amount to Pay: ₹${installment.amount}");
-    LoggerService.log("Total Amount: ₹${installment.totalAmount}");
-    LoggerService.log("Due Date: ${installment.dueDate}");
-    LoggerService.log("Status: ${installment.status}");
-    LoggerService.log("==============================");
+ 
+// Updated _handlePayNowClick method
+void _handlePayNowClick(dynamic installment, dynamic template) {
+  LoggerService.log("=== PAY NOW BUTTON CLICKED ===");
+  LoggerService.log("Template Name: ${template.templateName}");
+  LoggerService.log("Template ID: ${template.id}");
+  LoggerService.log("Template ID (alternate): ${template.templeteId}");
+  LoggerService.log("Installment Number: ${installment.installmentNumber}");
+  LoggerService.log("Installment ID: ${installment.id}");
+  LoggerService.log("Amount to Pay: ₹${installment.amount}");
+  LoggerService.log("Total Amount: ₹${installment.totalAmount}");
+  LoggerService.log("Due Date: ${installment.dueDate}");
+  LoggerService.log("Status: ${installment.status}");
+  LoggerService.log("Fees Details ID: ${installment.feesDetailsId}");
+  LoggerService.log("==============================");
 
-    DialogHelper.showCustomDialog(
-      context: context,
-      title: 'Payment Under Development',
-      subtitle:
-          'The Payment processing feature is currently under development.',
-      icon: Icons.construction,
-      iconColor: AppColors.parentBgColor,
-      buttonText: 'OK',
-      showInfoBox: true,
-      infoText: 'Please try again later or contact support for assistance.',
-    );
-  }
+  PaymentBottomSheet.show(
+    context: context,
+    clientId: GetStorage().read(LocalStorageKeyStrings.clientId),
+    templateId:template.templeteId,
+    feesDetailsId: installment.feesDetailsId ?? "", 
+    installmentId: installment.id,
+    academicSessionId: controller.selectedAcademicSession!.id.toString(),
+    amount: double.tryParse(installment.amount.toString()) ?? 0.0,
+    referenceId: GetStorage().read(LocalStorageKeyStrings.admissionId),
+    userId: GetStorage().read(LocalStorageKeyStrings.loggedInUserId),
+    receivedBy: GetStorage().read(LocalStorageKeyStrings.loggedInUserId),
+    returnUrl: "",
+    installment: installment,
+    template: template,
+  );
+}
 
   Widget _buildSummaryCard(FeesDetailsController controller) {
     return Container(
