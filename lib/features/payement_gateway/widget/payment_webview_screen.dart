@@ -1,3 +1,5 @@
+import 'dart:async' show Timer;
+
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:office_book_app/utils/constants/app_colors.dart';
@@ -161,49 +163,90 @@ class _PaymentWebViewScreenState extends State<PaymentWebViewScreen> {
     
     return false;
   }
-
 void _analyzeUrlForCompletion(String url) {
   LoggerService.log("=== ANALYZING URL FOR COMPLETION ===");
   LoggerService.log("URL: $url");
 
   final uri = Uri.parse(url);
 
-  // Case 1: Deep link handled by processors
+  // Case 1: Check for retry count parameter - Close WebView immediately
+  if (uri.queryParameters.containsKey('retry_count')) {
+    final retryCount = uri.queryParameters['retry_count'];
+    LoggerService.log("=== RETRY COUNT DETECTED: $retryCount ===");
+    LoggerService.log("=== CLOSING WEBVIEW DUE TO RETRY ===");
+    
+    _handlePaymentFailure(url, reason: "Payment failed after $retryCount retries");
+    return;
+  }
+
+  // Case 2: Deep link handled by processors
   if (uri.toString().contains("payment-return")) {
     _handlePaymentCompletion(uri.toString());
     return;
   }
 
-  // Case 2: Bank confirmation page (HDFC SmartGateway etc.)
-  if (uri.path.contains("/confirmation/")) {
-    // Here you can decide success/failure by parsing query params or path
-    // For now, assume success if it hits confirmation
-    _handlePaymentCompletion(uri.toString(), isTimeout: false);
+  // Case 3: Bank confirmation page (HDFC SmartGateway etc.)
+  if (uri.path.contains("/confirmation/") || uri.host.contains("smartgateway")) {
+    LoggerService.log("=== CONFIRMATION PAGE DETECTED ===");
+    // Just detect the confirmation page, don't handle completion yet
+    // The actual closing will be handled by the 5-second delay in _handlePaymentCompletion
     return;
   }
 }
 
 void _handlePaymentCompletion(String url, {bool isTimeout = false}) {
   if (paymentCompleted) return;
-  paymentCompleted = true;
 
   LoggerService.log("=== HANDLING PAYMENT COMPLETION ===");
   LoggerService.log("Completion URL: $url");
 
-  // Close WebView and navigate back
-  if (mounted) {
-    Navigator.of(context).pop(); // Close the WebView screen
+  // Check if this is a confirmation page
+  final isConfirmationPage = url.contains("confirmation") || url.contains("smartgateway");
+  
+  if (isConfirmationPage) {
+    LoggerService.log("=== CONFIRMATION PAGE - SHOWING FOR 5 SECONDS ===");
+    paymentCompleted = true;
+    
+    // Show confirmation page for 5 seconds, then close
+    Timer(const Duration(seconds: 5), () {
+      if (mounted) {
+        LoggerService.log("=== AUTO-CLOSING WEBVIEW AFTER 5 SECONDS ===");
+        Navigator.of(context).pop(); // Close the WebView screen
+        ToastServices.success("Payment", "Payment processed successfully");
+      }
+    });
+    return;
   }
 
-  // Show success/failure toast
-  if (url.contains("confirmation")) {
-    ToastServices.success("Payment", "Payment processed successfully");
-  } else if (isTimeout) {
+  // For other completion types, close immediately
+  paymentCompleted = true;
+  if (mounted) {
+    LocalStorageKeyStrings.appNavKey.currentContext?.pop();
+  }
+
+  // Show appropriate toast message
+  if (isTimeout) {
     ToastServices.error("Payment", "Payment timed out");
   } else {
     ToastServices.error("Payment", "Payment failed or cancelled");
   }
 }
+
+// New method to handle payment failure specifically for retry scenarios
+void _handlePaymentFailure(String url, {required String reason}) {
+  if (paymentCompleted) return;
+  
+  LoggerService.log("=== HANDLING PAYMENT FAILURE ===");
+  LoggerService.log("Failure reason: $reason");
+  
+  paymentCompleted = true;
+  
+  if (mounted) {
+    Navigator.of(context).pop(); // Close the WebView screen
+  }
+}
+
+
 
   Map<String, String?> _extractPaymentResult(String url, bool isTimeout) {
     String status = 'unknown';
@@ -657,45 +700,48 @@ void _handlePaymentCompletion(String url, {bool isTimeout = false}) {
     return '${date.day}/${date.month}/${date.year}';
   }
 
-void _showExitConfirmationDialog() {
-  showDialog(
-    context: LocalStorageKeyStrings.appNavKey.currentContext!,
-    builder: (context) {
-      return AlertDialog(
-        title: const Text('Cancel Payment?'),
-        content: const Text('Are you sure you want to cancel the payment process?'),
-        actions: [
-          TextButton(
-            onPressed: () {
-              // Close only the dialog
-              Navigator.of(context).pop();
-            },
-            child: const Text('Continue Payment'),
-          ),
-          ElevatedButton(
-            onPressed: () {
-              // Close dialog first
-              Navigator.of(context).pop();
-              // Then close the Payment WebView screen
-              LocalStorageKeyStrings.appNavKey.currentState?.pop("Payment Cancelled");
-            },
-            style: ElevatedButton.styleFrom(
-              backgroundColor: Colors.red,
-              foregroundColor: Colors.white,
-            ),
-            child: const Text('Cancel Payment'),
-          ),
-        ],
-      );
-    },
-  );
-}
+// void _showExitConfirmationDialog() {
+//   showDialog(
+//     context: LocalStorageKeyStrings.appNavKey.currentContext!,
+//     builder: (context) {
+//       return AlertDialog(
+//         title: const Text('Cancel Payment?'),
+//         content: const Text('Are you sure you want to cancel the payment process?'),
+//         actions: [
+//           TextButton(
+//             onPressed: () {
+//               // Close only the dialog
+//               Navigator.of(context).pop();
+//             },
+//             child: const Text('Continue Payment'),
+//           ),
+//           ElevatedButton(
+//             onPressed: () {
+//               // Close dialog first
+//               Navigator.of(context).pop();
+//               // Then close the Payment WebView screen
+//               LocalStorageKeyStrings.appNavKey.currentState?.pop("Payment Cancelled");
+//             },
+//             style: ElevatedButton.styleFrom(
+//               backgroundColor: Colors.red,
+//               foregroundColor: Colors.white,
+//             ),
+//             child: const Text('Cancel Payment'),
+//           ),
+//         ],
+//       );
+//     },
+//   );
+// }
 
   @override
   Widget build(BuildContext context) {
     return WillPopScope(
       onWillPop: () async {
-        _showExitConfirmationDialog();
+              Navigator.of(context).pop();
+              // Then close the Payment WebView screen
+              LocalStorageKeyStrings.appNavKey.currentState?.pop("Payment Cancelled");
+
         return false;
       },
       child: Scaffold(
@@ -705,7 +751,12 @@ void _showExitConfirmationDialog() {
           foregroundColor: AppColors.white,
           leading: IconButton(
             icon: const Icon(Icons.close),
-            onPressed: _showExitConfirmationDialog,
+            onPressed: (){
+                            Navigator.of(context).pop();
+              // Then close the Payment WebView screen
+              LocalStorageKeyStrings.appNavKey.currentState?.pop("Payment Cancelled");
+
+            },
           ),
           bottom: isLoading
               ? PreferredSize(
