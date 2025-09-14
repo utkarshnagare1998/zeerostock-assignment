@@ -16,6 +16,7 @@ class TimetableController extends GetxController {
 
   bool isLoaddingCount = true;
   static const String timeTebalWidgetKey = 'timetable_count_widget_key';
+  static const String timeTebalchapterKey = 'timetebal_chaper_key';
   bool _isLoading = false;
   bool get isLoading => _isLoading;
   bool showCalendar = false;
@@ -25,6 +26,14 @@ class TimetableController extends GetxController {
 
   TimeTableLectureData? _timeTableLectureData;
   TimeTableLectureData? get timeTableLectureData => _timeTableLectureData;
+
+  List<Map<String, dynamic>> assetList = [];
+
+  String? selectedAsset;
+  void selectAsset(String value) {
+    selectedAsset = value;
+    update([timeTebalchapterKey]);
+  }
 
   void toggleCalendar() {
     showCalendar = !showCalendar;
@@ -154,17 +163,25 @@ class TimetableController extends GetxController {
             daySchedule.add({
               'startTime': lecture.startTime ?? '00:00',
               'endTime': lecture.endTime ?? '00:00',
-              'subject': lecture.subject?.name ?? 'Unknown Subject', // Direct string access
+              'subject': lecture.subject?.name ??
+                  'Unknown Subject', // Direct string access
               'teacher': {
-                'firstName': lecture.teacher?.firstName ?? '', // Direct string access
-                'lastName': lecture.teacher?.lastName ?? '', // Direct string access
+                'firstName':
+                    lecture.teacher?.firstName ?? '', // Direct string access
+                'lastName':
+                    lecture.teacher?.lastName ?? '', // Direct string access
               },
-              'course': timetable.courses?.courseName ?? '', // Direct string access
-              'class': timetable.classes?.className ?? '', // Direct string access
-              'division': timetable.division?.division ?? '', // Direct string access
+              'course':
+                  timetable.courses?.courseName ?? '', // Direct string access
+              'class':
+                  timetable.classes?.className ?? '', // Direct string access
+              'division':
+                  timetable.division?.division ?? '', // Direct string access
               'lectureId': lecture.id,
               'title': lecture.title,
-              'status': lecture.status ?? timetable.status ?? 'P', // Direct string access
+              'status': lecture.status ??
+                  timetable.status ??
+                  'P', // Direct string access
               'date': timetable.date?.toIso8601String(),
             });
           }
@@ -228,15 +245,25 @@ class TimetableController extends GetxController {
     }
   }
 
-  Future<void> updateLectureStatuss(
-      {required String lectureId, required String status}) async {
+  Future<void> updateLectureStatuss({
+    required String lectureId,
+    required String status,
+    String? selectedChapterId, // Add selected chapter id here
+  }) async {
     try {
       showLoadingDialog();
+
       String? clientId =
           GetStorage().read(LocalStorageKeyStrings.clientId.toString());
 
+      // Include selectedChapterId in the API request data if needed
+      Map<String, dynamic> requestData = {
+        'status': status,
+        'chapter_id': selectedChapterId, // Send chapter id to API
+      };
+
       bool isSuccess = await _timeTableRepo.timeTableStatusUpdate(
-          data: {'status': status}, clientId: clientId, lectureId: lectureId);
+          data: requestData, clientId: clientId, lectureId: lectureId);
 
       if (isSuccess) {
         if (status == 'I') {
@@ -247,17 +274,20 @@ class TimetableController extends GetxController {
           ToastServices.success("Success", "Lecture completed successfully");
           getAllTimeTebal();
           LocalStorageKeyStrings.appNavKey.currentContext?.pop();
+          selectedAsset = null;
         }
       } else {
         ToastServices.error("Error", "Failed to update lecture status");
+        selectedAsset = null;
       }
     } catch (e) {
       String errorMessage = e.toString();
       ToastServices.error("Error", errorMessage);
       LocalStorageKeyStrings.appNavKey.currentContext?.pop();
-
+      selectedAsset = null;
     } finally {
       hideLoadingDialog();
+      selectedAsset = null;
     }
   }
 
@@ -277,12 +307,36 @@ class TimetableController extends GetxController {
       }
 
       _timeTableLectureData = data;
-      update();
+      update([timeTebalWidgetKey]);
 
       update();
     } catch (e) {
       ToastServices.error("Error", e.toString());
-    } 
+    }
+  }
+
+  ////
+  Future<void> getChapterDetails(String chapterName) async {
+    try {
+      final data = await _timeTableRepo.getChapterData(
+        ChapterName: chapterName,
+      );
+
+      if (data != null && data.chapter != null) {
+        assetList = data.chapter!
+            .map((chapter) => {
+                  "id": chapter.chapterId ?? '',
+                  "name": chapter.name ?? 'Unknown Chapter',
+                })
+            .toList();
+      } else {
+        assetList = [];
+      }
+
+      update([timeTebalchapterKey]);
+    } catch (e) {
+      ToastServices.error("Error", e.toString());
+    }
   }
 
   String lectureDuration(String? duration) {
@@ -294,6 +348,28 @@ class TimetableController extends GetxController {
 
     return duration;
   }
+String formatStartAtTime(String? startAt) {
+  if (startAt == null || startAt.isEmpty) return '--';
+
+  try {
+    // Parse the input time (assuming format "HH:mm")
+    final parts = startAt.split(':');
+    if (parts.length != 2) return startAt;
+
+    int hour = int.parse(parts[0]);
+    int minute = int.parse(parts[1]);
+
+    String period = hour >= 12 ? 'PM' : 'AM';
+    int hour12 = hour % 12;
+    if (hour12 == 0) hour12 = 12;
+
+    String minuteStr = minute.toString().padLeft(2, '0');
+
+    return '$hour12:$minuteStr $period';
+  } catch (e) {
+    return startAt; // fallback to original value if parsing fails
+  }
+}
 
   bool isLectureStartTimeReached(String? startTime) {
     if (startTime == null || startTime.isEmpty) return false;
