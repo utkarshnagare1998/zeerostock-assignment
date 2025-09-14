@@ -60,6 +60,9 @@ class LeaveController extends GetxController {
 
   @override
   void onInit() {
+    // Reset tab selection to default (Leave tab)
+    selectedTabIndex = 0;
+    
     getAllLeaveRequest();
     getAllManagerResponse();
     getAllLeaveCount();
@@ -799,6 +802,12 @@ class LeaveController extends GetxController {
         }
         break;
     }
+  }
+
+  // Reset tab selection to default (Leave tab)
+  void resetToDefaultTab() {
+    selectedTabIndex = 0;
+    update([leaveRequestWidgetKey, regularizationWidgetKey, compensatoryOffWidgetKey]);
   }
 
   // Regularization methods
