@@ -62,6 +62,7 @@ class LoginController extends GetxController {
   var isEmailValid = false;
   var isPassValid = false;
   var proceedToPassword = false;
+  String _previousEmail = '';
   // For OTP timer
   Timer? _otpTimer;
   int remainingSeconds = 30;
@@ -84,14 +85,7 @@ class LoginController extends GetxController {
     // Email/Password listeners
     emailController.addListener(_checkEmailPasswordValidity);
     passTextEditingController.addListener(_checkEmailPasswordValidity);
-    
-    emailController.addListener(() {
-    passTextEditingController.clear();
-    isPassValid = false;
-    showLoginButton = false;
 
-    update([emailPassVisibilityKey, passValidationKey]);
-  });
     checkEmailPass();
   }
 
@@ -129,7 +123,7 @@ class LoginController extends GetxController {
   void resetEmailPassword() {
     emailController.clear();
     passTextEditingController.clear();
-    
+
     // Reset all state variables
     isEmailValid = false;
     proceedToPassword = false;
@@ -634,10 +628,13 @@ Future<void> _autoSelectSingleGroup(dynamic group, dynamic orgnDetails) async {
 
     isEmailValid = isValidEmail(email);
     isPassValid = isValidPassword(pass);
-     if (!isEmailValid) {
+    if (_previousEmail != email) {
+      if (!isEmailValid) {
         passTextEditingController.clear();
         isPassValid = false;
       }
+      _previousEmail = email;
+    }
     showLoginButton = isEmailValid && isPassValid;
 
     update([emailPassVisibilityKey]);
