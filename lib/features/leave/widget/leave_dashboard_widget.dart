@@ -167,7 +167,7 @@ class LeaveDashboardWidget extends StatelessWidget {
           },
         ),
         const SizedBox(height: 20),
-        
+
         // Tab Bar
         GetBuilder<LeaveController>(
           id: LeaveController.leaveRequestWidgetKey,
@@ -213,7 +213,7 @@ class LeaveDashboardWidget extends StatelessWidget {
           },
         ),
         SizedBox(
-          height: MediaQuery.of(context).size.height * 0.6,
+          height: MediaQuery.of(context).size.height * 0.3,
           child: GetBuilder<LeaveController>(
             id: LeaveController.leaveRequestWidgetKey,
             builder: (controller) {
@@ -227,7 +227,7 @@ class LeaveDashboardWidget extends StatelessWidget {
 
   Widget _buildTabButton(String title, int index, int selectedIndex, Function(int) onTap) {
     final isSelected = selectedIndex == index;
-    
+
     return GestureDetector(
       onTap: () => onTap(index),
       child: Container(
