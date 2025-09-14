@@ -23,6 +23,7 @@ class LeaveScreen extends StatelessWidget with BackNavigationHandler {
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
       controller.refreshData();
+      controller.resetToDefaultTab();
     });
 
     // Use PopScope instead of WillPopScope for better compatibility
