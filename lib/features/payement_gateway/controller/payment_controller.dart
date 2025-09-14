@@ -5,6 +5,7 @@ import '../../../utils/logger_service.dart';
 import '../model/payment_credential_model.dart';
 import '../repo/payment_repo.dart';
 import '../widget/payment_webview_screen.dart';
+import 'package:go_router/go_router.dart';
 
 enum PaymentState {
   initial,
@@ -235,6 +236,7 @@ class PaymentController extends GetxController {
   void _handleWebViewClosed(dynamic result) {
     LoggerService.log("=== WEBVIEW CLOSED ===");
     LoggerService.log("Result: $result");
+    LocalStorageKeyStrings.appNavKey.currentContext?.pop();
 
     // Reset payment state if no specific result
     if (result == null) {

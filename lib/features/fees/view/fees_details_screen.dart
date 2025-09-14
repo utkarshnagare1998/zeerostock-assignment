@@ -406,7 +406,9 @@ void _handlePayNowClick(dynamic installment, dynamic template) {
     returnUrl: "",
     installment: installment, 
     template: template,
-  );
+  ).then((_) {
+    controller.refreshData();
+  });
 }
 
   Widget _buildSummaryCard(FeesDetailsController controller) {
