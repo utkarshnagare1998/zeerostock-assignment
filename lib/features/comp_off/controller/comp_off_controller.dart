@@ -4,46 +4,46 @@ import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
-
+ 
 import '../../../utils/constants/local_storage_key_strings.dart';
 import '../../../utils/networks/toast_services/toast_services.dart';
 import '../../../utils/widgets/loader/show_loading_dialog.dart';
 import '../repo/comp_off_repo.dart';
-
+ 
 class CompOffController extends GetxController {
   final ICompOffRepo _repo = CompOffRepo();
-
+ 
   final String uiKey = 'compOffUi';
   static const String reasonErrorKey = 'reasonError';
   static const String managerErrorKey = 'managerError';
-
+ 
   DateTime selectedDate = DateTime.now();
   final TextEditingController reasonController = TextEditingController();
-
+ 
   String reasonError = '';
   String managerError = '';
-
+ 
   @override
   void onInit() {
     super.onInit();
-    resetForm();
+    // Don't auto-reset form on init to allow reuse of controller
   }
-
+ 
   @override
   void onClose() {
-    reasonController.dispose();
+    // Don't dispose reasonController here as it will be disposed by widget
     super.onClose();
   }
-
+ 
   String? get managerName =>
       GetStorage().read(LocalStorageKeyStrings.searchManagerName);
-
+ 
   String? get managerId =>
       GetStorage().read(LocalStorageKeyStrings.searchManagerId);
-
+ 
   String? get clientId =>
       GetStorage().read(LocalStorageKeyStrings.clientId);
-
+ 
   bool validate() {
     bool isValid = true;
     if (reasonController.text.trim().isEmpty) {
@@ -52,25 +52,26 @@ class CompOffController extends GetxController {
     } else {
       reasonError = '';
     }
-
+ 
     if ((managerId ?? '').isEmpty) {
       managerError = 'Manager not assigned';
       isValid = false;
     } else {
       managerError = '';
     }
-
+ 
     update([reasonErrorKey, managerErrorKey]);
     return isValid;
   }
-
+ 
   void clearReasonError() {
     if (reasonError.isNotEmpty) {
       reasonError = '';
       update([reasonErrorKey]);
     }
   }
-
+ 
+  // Reset form - called when bottom sheet is dismissed
   void resetForm() {
     selectedDate = DateTime.now();
     reasonController.clear();
@@ -78,9 +79,10 @@ class CompOffController extends GetxController {
     managerError = '';
     update([uiKey, reasonErrorKey, managerErrorKey]);
   }
-
+ 
   Future<void> submit() async {
     if (!validate()) return;
+   
     final payload = {
       'client_id': clientId,
       'approver_by': [managerId],
@@ -88,29 +90,28 @@ class CompOffController extends GetxController {
       'type': 'comp-off',
       'reason': reasonController.text.trim(),
     };
-
+ 
     showLoadingDialog();
     try {
       final ok = await _repo.applyCompOff(data: payload);
+      hideLoadingDialog();
+     
       if (ok) {
+        // Close the bottom sheet first
         LocalStorageKeyStrings.appNavKey.currentContext?.pop();
+        // Form will be cleared by dispose() method when sheet closes
         ToastServices.success('Success', 'Comp Off requested');
       } else {
-        LocalStorageKeyStrings.appNavKey.currentContext?.pop();
         ToastServices.error('Error', 'Failed to submit');
       }
     } on DioException catch (dioError) {
+      hideLoadingDialog();
       final data = dioError.response?.data;
-      LocalStorageKeyStrings.appNavKey.currentContext?.pop();
       ToastServices.error(
           'Error', data?['message'] ?? dioError.message ?? 'Failed');
     } catch (_) {
-      LocalStorageKeyStrings.appNavKey.currentContext?.pop();
-      ToastServices.error('Error', 'Something went wrong');
-    } finally {
       hideLoadingDialog();
+      ToastServices.error('Error', 'Something went wrong');
     }
   }
 }
-
-
