@@ -69,7 +69,7 @@ class LoginController extends GetxController {
 
   // Enhanced email validation properties
   static const List<String> allowedDomainSuffixes = [
-    ".com", ".in", ".org.in", ".gov.in", ".co.in", ".net", ".edu.in", ".net.in"
+    ".com", ".org.in", ".gov.in", ".co.in", ".net", ".edu.in", ".net.in"
   ];
 
   static const String specialChars = "@._+";
