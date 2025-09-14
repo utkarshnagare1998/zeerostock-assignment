@@ -923,4 +923,58 @@ class LeaveController extends GetxController {
     }
   }
 
+  // Refresh methods for each tab
+  Future<void> refreshCurrentTab() async {
+    switch (selectedTabIndex) {
+      case 0: // Leave
+        await refreshLeaveData();
+        break;
+      case 1: // Regularization
+        await refreshRegularizationData();
+        break;
+      case 2: // Compensatory Off
+        await refreshCompensatoryOffData();
+        break;
+    }
+  }
+
+  Future<void> refreshLeaveData() async {
+    // Reset pagination state
+    currentPage = 1;
+    lastFetchedPage = 0;
+    paginatedLeaveRequests.clear();
+    totalItems = 0;
+    isFetchingMore = false;
+
+    // Fetch fresh data
+    await getAllLeaveRequest(isInitial: true);
+    update([leaveRequestWidgetKey]);
+  }
+
+  Future<void> refreshRegularizationData() async {
+    // Reset pagination state
+    regularizationCurrentPage = 1;
+    regularizationLastFetchedPage = 0;
+    regularizationData.clear();
+    regularizationTotalItems = 0;
+    isFetchingMoreRegularization = false;
+
+    // Fetch fresh data
+    await getRegularizationData(isInitial: true);
+    update([regularizationWidgetKey]);
+  }
+
+  Future<void> refreshCompensatoryOffData() async {
+    // Reset pagination state
+    compensatoryOffCurrentPage = 1;
+    compensatoryOffLastFetchedPage = 0;
+    compensatoryOffData.clear();
+    compensatoryOffTotalItems = 0;
+    isFetchingMoreCompensatoryOff = false;
+
+    // Fetch fresh data
+    await getCompensatoryOffData(isInitial: true);
+    update([compensatoryOffWidgetKey]);
+  }
+
 }

@@ -176,10 +176,10 @@ class LeaveDashboardWidget extends StatelessWidget {
               children: [
                 // Tab Headers
                 Row(
-                  children: [
+          children: [
                     Expanded(
                       child: _buildTabButton(
-                        "Leave",
+              "Leave",
                         0,
                         controller.selectedTabIndex,
                         controller.selectTab,
@@ -203,11 +203,11 @@ class LeaveDashboardWidget extends StatelessWidget {
                         controller.selectTab,
                       ),
                     ),
-                  ],
-                ),
-                const SizedBox(height: 10),
-                const Divider(color: AppColors.textGreyColor),
-                const SizedBox(height: 10),
+          ],
+        ),
+        const SizedBox(height: 10),
+        const Divider(color: AppColors.textGreyColor),
+        const SizedBox(height: 10),
               ],
             );
           },
@@ -267,39 +267,42 @@ class LeaveDashboardWidget extends StatelessWidget {
   }
 
   Widget _buildLeaveContent(LeaveController controller) {
-    return Padding(
-          padding: const EdgeInsets.only(bottom: 30),
+    return RefreshIndicator(
+      onRefresh: () async {
+        await controller.refreshLeaveData();
+      },
+      color: AppColors.parentBgColor,
       child: PaginationWidget(
-        totalRecords: controller.totalItems,
-        itemCount: controller.paginatedLeaveRequests.length,
-        pageSize: controller.pageSize,
-        fetchData: (page, limit) async {
-          await controller.loadMoreLeaveRequests();
-        },
-        itemBuilder: (context, index) {
-          final leave = controller.paginatedLeaveRequests[index];
-          final formattedDateFrom = leave.dateFrom != null
+                totalRecords: controller.totalItems,
+                itemCount: controller.paginatedLeaveRequests.length,
+                pageSize: controller.pageSize,
+                fetchData: (page, limit) async {
+                  await controller.loadMoreLeaveRequests();
+                },
+                itemBuilder: (context, index) {
+                  final leave = controller.paginatedLeaveRequests[index];
+                  final formattedDateFrom = leave.dateFrom != null
               ? DateTimeConversion.formatDateTimeWithIST(leave.dateFrom)
-              : "";
-          final formattedDateTo = leave.dateTo != null
+                      : "";
+                  final formattedDateTo = leave.dateTo != null
               ? DateTimeConversion.formatDateTimeWithIST(leave.dateTo)
-              : "";
-      
-          return CustomLeaveHistoryCardWidget(
-            title: leave.leaveType ?? '',
-            days: leave.noOfDays?.toString() ?? '',
-            dateRange: "$formattedDateFrom, $formattedDateTo",
-            status: leave.status ?? '',
-            reason: leave.leaveReason ?? '',
-            index: index,
-            leaveRequest: leave,
-          );
-        },
-        shimmer: const Padding(
-          padding: EdgeInsets.symmetric(horizontal: 16),
-          child: SizedBox(
-            height: 90,
-            child: Center(
+                      : "";
+
+                  return CustomLeaveHistoryCardWidget(
+                    title: leave.leaveType ?? '',
+                    days: leave.noOfDays?.toString() ?? '',
+                    dateRange: "$formattedDateFrom, $formattedDateTo",
+                    status: leave.status ?? '',
+                    reason: leave.leaveReason ?? '',
+                    index: index,
+                    leaveRequest: leave,
+                  );
+                },
+                shimmer: const Padding(
+                  padding: EdgeInsets.symmetric(horizontal: 16),
+                  child: SizedBox(
+                    height: 90,
+                    child: Center(
               child: CircularProgressIndicator(color: AppColors.parentBgColor),
             ),
           ),
@@ -323,13 +326,23 @@ class LeaveDashboardWidget extends StatelessWidget {
         }
 
         if (controller.regularizationData.isEmpty) {
-          return const SingleChildScrollView(
-            child: DataNotFoundButtonWidget(buttonActive: false),
+          return RefreshIndicator(
+            onRefresh: () async {
+              await controller.refreshRegularizationData();
+            },
+            color: AppColors.parentBgColor,
+            child: const SingleChildScrollView(
+              physics: AlwaysScrollableScrollPhysics(),
+              child: DataNotFoundButtonWidget(buttonActive: false),
+            ),
           );
         }
 
-        return Padding(
-          padding: const EdgeInsets.only(bottom: 30),
+        return RefreshIndicator(
+          onRefresh: () async {
+            await controller.refreshRegularizationData();
+          },
+          color: AppColors.parentBgColor,
           child: PaginationWidget(
             totalRecords: controller.regularizationTotalItems,
             itemCount: controller.regularizationData.length,
@@ -349,7 +362,7 @@ class LeaveDashboardWidget extends StatelessWidget {
               child: SizedBox(
                 height: 90,
                 child: Center(
-                child: CircularProgressIndicator(color: AppColors.parentBgColor),
+                  child: CircularProgressIndicator(color: AppColors.parentBgColor),
                 ),
               ),
             ),
@@ -359,7 +372,7 @@ class LeaveDashboardWidget extends StatelessWidget {
             shrinkWrap: true,
           ),
         );
-      },
+            },
     );
   }
 
@@ -374,13 +387,23 @@ class LeaveDashboardWidget extends StatelessWidget {
         }
 
         if (controller.compensatoryOffData.isEmpty) {
-          return const SingleChildScrollView(
-            child: DataNotFoundButtonWidget(buttonActive: false),
+          return RefreshIndicator(
+            onRefresh: () async {
+              await controller.refreshCompensatoryOffData();
+            },
+            color: AppColors.parentBgColor,
+            child: const SingleChildScrollView(
+              physics: AlwaysScrollableScrollPhysics(),
+              child: DataNotFoundButtonWidget(buttonActive: false),
+            ),
           );
         }
 
-        return Padding(
-          padding: const EdgeInsets.only(bottom: 30),
+        return RefreshIndicator(
+          onRefresh: () async {
+            await controller.refreshCompensatoryOffData();
+          },
+          color: AppColors.parentBgColor,
           child: PaginationWidget(
             totalRecords: controller.compensatoryOffTotalItems,
             itemCount: controller.compensatoryOffData.length,
@@ -400,7 +423,7 @@ class LeaveDashboardWidget extends StatelessWidget {
               child: SizedBox(
                 height: 90,
                 child: Center(
-                child: CircularProgressIndicator(color: AppColors.parentBgColor),
+                  child: CircularProgressIndicator(color: AppColors.parentBgColor),
                 ),
               ),
             ),
