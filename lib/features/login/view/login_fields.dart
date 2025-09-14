@@ -91,6 +91,7 @@ class LoginFields extends StatelessWidget {
                                   }
                                   return null;
                                 },
+                                focusNode: controller.emailFocusNode,
                                 onChanged: (value) {
                                   controller.onEmailChanged(value);
                                 },
@@ -117,13 +118,8 @@ class LoginFields extends StatelessWidget {
                                   }
 
                                   controller.enablePasswordFieldAfterArrow();
-                                  FocusScope.of(context).unfocus();
                                   await Future.delayed(const Duration(milliseconds: 50));
                                   FocusScope.of(context).requestFocus(controller.passwordFocusNode);
-
-                                  if (formKey.currentState!.validate()) {
-                                    controller.submitEmailPassForm();
-                                  }
                                 },
                                 suffixIconHeight: 18,
                               );
@@ -158,6 +154,7 @@ class LoginFields extends StatelessWidget {
                                                   r'[\S]')), // Allows non-whitespace characters
                                             ],
                                             isPassword: true,
+                                            focusNode: controller.passwordFocusNode,
                                             obscureText: controller.isPasswordObscure,
                                             toggleObscureText: controller.togglePassVisibility,
                                             autovalidateMode: controller.autovalidateMode
