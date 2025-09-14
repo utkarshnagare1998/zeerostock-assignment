@@ -480,4 +480,39 @@ static String formatCalendarHeader(DateTime date) {
   }
 }
 
+/// Convert UTC time string to IST and format as 12-hour time (e.g., "09:30 AM", "09:20 PM")
+static String formatTimeStringWithIST(String? timeStr) {
+  if (timeStr == null || timeStr.isEmpty) return 'N/A';
+  try {
+    // Parse the time string as UTC (assuming format like "09:30:00" or "21:20:00")
+    DateTime utcTime;
+    if (timeStr.contains('T')) {
+      // Full datetime string
+      utcTime = DateTime.parse(timeStr);
+    } else {
+      // Just time string, create a date with it
+      utcTime = DateTime.parse("2023-01-01 $timeStr");
+    }
+    // Convert to IST (add 5:30 hours)
+    final istTime = utcTime.add(const Duration(hours: 5, minutes: 30));
+    // Format as 12-hour time
+    return DateFormat('hh:mm a').format(istTime);
+  } catch (e) {
+    LoggerService.log('Error formatting time string with IST: $e');
+    return timeStr; // Return original if parsing fails
+  }
+}
+
+/// Convert UTC DateTime to IST and format as 12-hour time
+static String formatTimeWithIST(DateTime? time) {
+  if (time == null) return 'N/A';
+  try {
+    final istTime = time.toUtc().add(const Duration(hours: 5, minutes: 30));
+    return DateFormat('hh:mm a').format(istTime);
+  } catch (e) {
+    LoggerService.log('Error formatting time with IST: $e');
+    return 'N/A';
+  }
+}
+
 }

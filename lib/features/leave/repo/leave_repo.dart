@@ -1,4 +1,5 @@
 
+import 'package:dio/dio.dart';
 import 'package:get_storage/get_storage.dart';
 
 import '../../../utils/constants/local_storage_key_strings.dart';
@@ -10,6 +11,8 @@ import '../model/get_count_response_model.dart';
 import '../model/get_manager_response_model.dart';
 import '../model/leave_master_model.dart';
 import '../model/leave_request_response_model.dart';
+import '../model/regularization_response_model.dart';
+import '../model/compensatory_off_response_model.dart';
 
 
 abstract class ILeaveRepo {
@@ -19,6 +22,8 @@ abstract class ILeaveRepo {
   Future<GetManagerResponseModel?> getManagerResponse();
   Future<LeaveCountResponseModel?> getLeaveRequestCount({required Map<String, dynamic> data});
   Future<bool> updateLeaveStatus({required Map<String, dynamic> data, required String leaveId});
+  Future<RegularizationResponseModel?> getRegularizationData({required Map<String, dynamic> data});
+  Future<CompensatoryOffResponseModel?> getCompensatoryOffData({required Map<String, dynamic> data});
 }
 
 
@@ -49,17 +54,35 @@ class LeaveRepo implements ILeaveRepo {
     }
   }
 
-  @override
-  Future applyLeave({required Map<String, dynamic> data}) async {
-    try {
+ @override
+Future applyLeave({required Map<String, dynamic> data}) async {
+  try {
       final response = await _service.postRequest(EndPoint.leaveUrl, body: data);
       LoggerService.log("Apply Leave Response: $response");
-      return response;
-    } catch (e) {
-      LoggerService.log("Error in applyLeave: $e");
-      throw (e.toString());
+    return response;
+  } on DioException catch (e) {
+    String errorMessage = 'Something went wrong';
+
+    if (e.response?.data != null) {
+      final responseData = e.response!.data;
+      if (responseData is Map<String, dynamic>) {
+        errorMessage = responseData['message'] ??
+                       responseData['error'] ??
+                       'Something went wrong';
+      } else {
+        errorMessage = responseData.toString();
+      }
+    } else {
+      errorMessage = e.message ?? 'Unknown network error';
     }
+
+    LoggerService.error(" API Error (applyLeave): $errorMessage");
+    throw errorMessage;
+  } catch (e) {
+    LoggerService.error(" Unexpected Error (applyLeave): $e");
+    throw 'Failed to apply leave. Please try again.';
   }
+}
 
   @override
   Future<GetManagerResponseModel?> getManagerResponse() async {
@@ -92,6 +115,36 @@ class LeaveRepo implements ILeaveRepo {
     } catch (e) {
       LoggerService.log("Error in updateLeaveStatus: $e");
       return false;
+    }
+  }
+
+  @override
+  Future<RegularizationResponseModel?> getRegularizationData({required Map<String, dynamic> data}) async {
+    try {
+      String? clientId = GetStorage().read(LocalStorageKeyStrings.clientId.toString());
+      final response = await _service.getRequest(
+        "${EndPoint.regulizationRequestUrl}/client/$clientId/myown",
+        queryParameters: data,
+      );
+      return RegularizationResponseModel.fromJson(response);
+    } catch (e) {
+      LoggerService.log("Error in getRegularizationData: $e");
+      return null;
+    }
+  }
+
+  @override
+  Future<CompensatoryOffResponseModel?> getCompensatoryOffData({required Map<String, dynamic> data}) async {
+    try {
+      String? clientId = GetStorage().read(LocalStorageKeyStrings.clientId.toString());
+      final response = await _service.getRequest(
+        "${EndPoint.regulizationRequestUrl}/client/$clientId/myown",
+        queryParameters: data,
+      );
+      return CompensatoryOffResponseModel.fromJson(response);
+    } catch (e) {
+      LoggerService.log("Error in getCompensatoryOffData: $e");
+      return null;
     }
   }
 }

@@ -54,6 +54,9 @@ class TimetableController extends GetxController {
 
   void initializeTimetable() {
     _setLoading(true);
+    final today = DateTime.now();
+  _selectedDay = DateTime(today.year, today.month, today.day);
+  _focusedDay = _selectedDay;
     getAllTimeTebal();
   }
 
@@ -77,6 +80,15 @@ class TimetableController extends GetxController {
     _focusedDay = focusedDay;
     update();
   }
+  
+  @override
+void onClose() {
+  super.onClose();
+  final today = DateTime.now();
+  _selectedDay = DateTime(today.year, today.month, today.day);
+  _focusedDay = _selectedDay;
+}
+
 
   void onPageChanged(DateTime focusedDay) {
     _focusedDay = focusedDay;

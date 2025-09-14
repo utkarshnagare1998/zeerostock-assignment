@@ -100,10 +100,10 @@ class BottomNavBarController extends GetxController {
       permissionCode: 'D',
     ),
     NavigationItem(
-      moduleName: 'hostel_fees_template',
+      moduleName: 'hostel_fees_details',
       iconIndex: 10,
       route: AppRoutes.hostelFess,
-      permissionCode: 'HFT',
+      permissionCode: 'HFD',
     ),
     NavigationItem(
       moduleName: 'my_assignment',

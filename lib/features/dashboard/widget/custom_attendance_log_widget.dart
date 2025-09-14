@@ -210,38 +210,48 @@ class CustomAttendanceLogWidget extends StatelessWidget {
                   fontSize: 15,
                   fontWeight: FontWeight.bold),
             ),
-            bottomNavController.hasPermissionAction('COR', 'read')
-                ? InkWell(
-                    onTap: () {
-                      CommonBottomSheet.show(
-            body:  CompOffApplySheet(selectedDate: calendarController.selectedDate),
-                        constraints: BoxConstraints(
-                          maxWidth: MediaQuery.of(context).size.width,
-                          maxHeight: MediaQuery.of(context).size.height,
-                        ),
-                      );
-                    },
-                    child: Container(
+            GetBuilder<CalendarController>(
+              builder: (controller) {
+                 final status =
+            calendarController.getShiftStatus(calendarController.selectedDate);
+    if (bottomNavController.hasPermissionAction('COR', 'read') &&
+            status != 'CO') {
+          return InkWell(
+            onTap: () {
+              CommonBottomSheet.show(
+                body: CompOffApplySheet(
+                    selectedDate: calendarController.selectedDate),
+                constraints: BoxConstraints(
+                  maxWidth: MediaQuery.of(context).size.width,
+                  maxHeight: MediaQuery.of(context).size.height,
+                ),
+              );
+            },
+            child: Container(
                       padding: const EdgeInsets.symmetric(
                           horizontal: 8, vertical: 4),
-                      decoration: BoxDecoration(
-                        border: Border.all(
-                          color: AppColors.textGreyColor,
-                          width: 0.3,
-                        ),
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                      child: Text(
-                        'Compensatory',
-                        style: AppTextStyle.mediumNormalText.copyWith(
-                          color: AppColors.white,
-                          fontSize: 15,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                    ),
-                  )
-                : const SizedBox.shrink(),
+              decoration: BoxDecoration(
+                border: Border.all(
+                  color: AppColors.textGreyColor,
+                  width: 0.3,
+                ),
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child: Text(
+                'Compensatory',
+                style: AppTextStyle.mediumNormalText.copyWith(
+                  color: AppColors.white,
+                  fontSize: 15,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+            ),
+          );
+        } else {
+          return const SizedBox.shrink(); 
+        }
+              },
+            ),
           ],
         ),
         const Row(
