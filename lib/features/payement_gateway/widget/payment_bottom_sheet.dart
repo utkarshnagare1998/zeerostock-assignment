@@ -171,6 +171,7 @@ class PaymentBottomSheet extends StatelessWidget {
                     color: darkBackground,
                     fontSize: 12,
                     fontWeight: FontWeight.bold,
+                    
                   ),
                 ),
               ),
