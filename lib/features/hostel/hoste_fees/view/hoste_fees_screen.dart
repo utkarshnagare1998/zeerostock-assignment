@@ -403,14 +403,13 @@ class _HostelFeeDetailScreenState extends State<HostelFeeDetailScreen>
       referenceId: admissionId,
       userId: userId,
       receivedBy: userId, // Using userId as receivedBy for hostel fees
-      returnUrl: "https://platform-qa.baap.market/edit-admission/hostel-fees"
-                 "?client_id=$clientId"
-                 "&templateId=${template.templeteId ?? template.id}"
-                 "&admissionId=$admissionId",
+      returnUrl: "",
       installment: installment,
       template: template,
       type: 'hostel', // Specify this is for hostel fees
-    );
+    ).then((_){
+controller.refreshData();
+    });
   }
 
   Widget _buildSummaryCard(HostelFeeController controllers) {

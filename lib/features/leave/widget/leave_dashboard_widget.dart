@@ -197,7 +197,7 @@ class LeaveDashboardWidget extends StatelessWidget {
                     const SizedBox(width: 8),
                     Expanded(
                       child: _buildTabButton(
-                        "CompOf",
+                        "Comp off",
                         2,
                         controller.selectedTabIndex,
                         controller.selectTab,
@@ -213,7 +213,7 @@ class LeaveDashboardWidget extends StatelessWidget {
           },
         ),
         SizedBox(
-          height: MediaQuery.of(context).size.height * 0.3,
+          height: MediaQuery.of(context).size.height * 0.4,
           child: GetBuilder<LeaveController>(
             id: LeaveController.leaveRequestWidgetKey,
             builder: (controller) {

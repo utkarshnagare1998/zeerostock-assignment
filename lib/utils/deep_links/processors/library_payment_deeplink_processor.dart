@@ -14,7 +14,7 @@ class LibraryPaymentDeepLinkProcessor implements DeepLinkProcessor {
   static const _processedLibraryPaymentKey = 'processed_library_payment_ids';
   static const _processedLibraryPayloadKey = 'processed_library_payloads';
   static const _lastProcessedUrlKey = 'last_processed_library_url';
-  static const _lastProcessedTimeKey = 'last_processed_library_time';
+  static const _lastProcessedTimeKey = 'last_processed_analyzeUrlForCompletion_library_time';
 
   /// Check if this URI is a library payment return deep link
   @override

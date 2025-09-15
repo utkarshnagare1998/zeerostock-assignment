@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:office_book_app/utils/extension/sized_box_extension.dart';
-
+ 
 import '../../../utils/constants/app_colors.dart';
 import '../../../utils/constants/app_images.dart';
 import '../../../utils/themes/app_text_style.dart';
@@ -12,41 +12,40 @@ import '../../../utils/widgets/hc_normal_appbar_widget.dart';
 import '../controller/leave_controller.dart';
 import 'custom_datepicked_filed_widget.dart';
 import 'custom_dropdown_widget.dart';
-
+ 
 class ApplyLeaveWidget extends StatefulWidget {
   const ApplyLeaveWidget({super.key});
-
+ 
   @override
   State<ApplyLeaveWidget> createState() => _ApplyLeaveWidgetState();
 }
-
+ 
 class _ApplyLeaveWidgetState extends State<ApplyLeaveWidget> {
   final LeaveController controller = Get.find<LeaveController>();
-
+ 
   @override
   void initState() {
     super.initState();
-
-    if (controller.leaveDataResponseCount == null ||
-        controller.leaveDataResponseCount!.leaveStatistics == null ||
-        controller.leaveDataResponseCount!.leaveStatistics!.isEmpty) {
+ 
+    final leaveStatistics = controller.leaveDataResponseCount?.leaveStatistics;
+    if (leaveStatistics == null || leaveStatistics.isEmpty) {
       controller.getAllLeaveCount();
     }
   }
-
+ 
   @override
   void dispose() {
     controller.clearFormData();
     controller.update(['reason']);
     super.dispose();
   }
-
+ 
   @override
   Widget build(BuildContext context) {
     // Get manager name based on permission
     String? managerName = controller.getManagerName;
     String displayText = managerName ?? "Manager not Assigned..";
-
+ 
     return Scaffold(
       resizeToAvoidBottomInset: false,
       backgroundColor: AppColors.backgroundColor,
@@ -94,7 +93,7 @@ class _ApplyLeaveWidgetState extends State<ApplyLeaveWidget> {
                                 ),
                               );
                             }
-
+ 
                             return CustomDropdown(
                               id: 'leaveType',
                               hint: 'Leave Type',
@@ -203,7 +202,7 @@ class _ApplyLeaveWidgetState extends State<ApplyLeaveWidget> {
                       },
                     ),
                     10.height,
-
+ 
                     // 20.height,
                         Text(
                             controller.hasSelfLeaveApproverPermission
@@ -299,13 +298,13 @@ class _ApplyLeaveWidgetState extends State<ApplyLeaveWidget> {
     );
   }
 }
-
+ 
 class _HalfChip extends StatelessWidget {
   final String label;
   final bool selected;
   final VoidCallback onTap;
   const _HalfChip({required this.label, required this.selected, required this.onTap});
-
+ 
   @override
   Widget build(BuildContext context) {
     return InkWell(
