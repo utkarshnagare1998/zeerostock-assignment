@@ -66,20 +66,17 @@ class BottomNavBar extends StatelessWidget {
       });
     }
 
-    return SafeArea(
-      bottom: true,
-      child: Align(
-        alignment: Alignment.centerLeft,
-        child: SingleChildScrollView(
-          controller: scrollController,
-          scrollDirection: Axis.horizontal,
-          physics: const BouncingScrollPhysics(),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.start,
-            children: List.generate(
-              logic.getBottomNavIconPaths.length,
-              (i) => _buildNavItem(logic, i),
-            ),
+    return Align(
+      alignment: Alignment.centerLeft,
+      child: SingleChildScrollView(
+        controller: scrollController,
+        scrollDirection: Axis.horizontal,
+        physics: const BouncingScrollPhysics(),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.start,
+          children: List.generate(
+            logic.getBottomNavIconPaths.length,
+            (i) => _buildNavItem(logic, i),
           ),
         ),
       ),

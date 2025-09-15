@@ -97,116 +97,121 @@ class _LeaveRequestState extends State<LeaveRequest> {
                             }
  
                             return Expanded(
-                              child: PaginationWidget(
-                                totalRecords: controller.totalLeaveRequests,
-                                itemCount: controller.allLeaveRequests.length,
-                                pageSize: controller.pageSize,
-                                fetchData: controller.fetchLeaveRequestsForPagination,
-                                shimmer:const Center(child: CircularProgressIndicator(color: AppColors.parentBgColor,)),
-                                noResultFound: const DataNotFoundButtonWidget(),
-                                shrinkWrap: false,
-                                itemBuilder: (context, index) {
-                                  if (index >=
-                                      controller.allLeaveRequests.length) {
-                                    return const SizedBox.shrink();
-                                  }
- 
-                                  final request =
-                                      controller.allLeaveRequests[index];
- 
-                                  final fromDate = request.dateFrom != null
-                                      ? DateTimeConversion.formatDateString(
-                                          request.dateFrom.toString())
-                                      : "N/A";
-                                  final toDate = request.dateTo != null
-                                      ? DateTimeConversion.formatDateString(
-                                          request.dateTo.toString())
-                                      : "N/A";
+                              child: SafeArea(
+                                bottom: true,
+                                child: PaginationWidget(
+                                  totalRecords: controller.totalLeaveRequests,
+                                  itemCount: controller.allLeaveRequests.length,
+                                  pageSize: controller.pageSize,
+                                  fetchData: controller.fetchLeaveRequestsForPagination,
+                                  shimmer:const Center(child: CircularProgressIndicator(color: AppColors.parentBgColor,)),
+                                  noResultFound: const DataNotFoundButtonWidget(),
+                                  shrinkWrap: false,
+                                  itemBuilder: (context, index) {
+                                    if (index >=
+                                        controller.allLeaveRequests.length) {
+                                      return const SizedBox.shrink();
+                                    }
+
+                                    final request =
+                                        controller.allLeaveRequests[index];
+
+                                    final fromDate = request.dateFrom != null
+                                        ? DateTimeConversion.formatDateString(
+                                            request.dateFrom.toString())
+                                        : "N/A";
+                                    final toDate = request.dateTo != null
+                                        ? DateTimeConversion.formatDateString(
+                                            request.dateTo.toString())
+                                        : "N/A";
 
 
-                                  final String statusName = request.status?.toLowerCase() ?? "";
-                                  final bool isApproved = statusName == "approved";
-                                  final bool showApprovalButtons = statusName == "pending" && controller.shouldShowAnyActionButtons(request);
-                                  final bool showCancelButton = controller.shouldShowManagerCancelButton(request);
-                                  final bool showCancelIcon = controller.shouldShowCancelIcon(request);
+                                    final String statusName = request.status?.toLowerCase() ?? "";
+                                    final bool isApproved = statusName == "approved";
+                                    final bool showApprovalButtons = statusName == "pending" && controller.shouldShowAnyActionButtons(request);
+                                    final bool showCancelButton = controller.shouldShowManagerCancelButton(request);
+                                    final bool showCancelIcon = controller.shouldShowCancelIcon(request);
 
-                                  final bool canApprove = bottomNavController
-                                          .hasPermissionAction(
-                                              'LRT', 'read') ||
-                                      bottomNavController.hasPermissionAction(
-                                          'LRT', 'approve');
-                                  final bool canReject = bottomNavController
-                                          .hasPermissionAction(
-                                              'LRT', 'read') ||
-                                      bottomNavController.hasPermissionAction(
-                                          'LRT', 'reject');
- 
-                                  return LeaveRequestContainerWidget(
-                                    firstname: request.user?.firstName ??
-                                        "Unknown User",
-                                    lastname: request.user?.lastName ??
-                                        "Unknown User",
-                                    leaveType: request.leaveType ??
-                                        "Unknown Leave Type",
-                                    status: request.status ?? "",
-                                    fromDate: fromDate,
-                                    toDate: toDate,
-                                    reason: request.leaveReason ??
-                                        "No reason provided",
-                                    showApprovalButtons: showApprovalButtons &&
-                                        (canApprove || canReject),
-                                    isApproved: isApproved,
-                                    onApprove: canApprove
-                                        ? () {
-                                            controller.approveLeave(
-                                                request.id, "approved");
-                                          }
-                                        : () {},
-                                    onReject: canReject
-                                        ? () {
-                                            AddReasonSheet.showCommentSheet(
-                                              addCallBack: (value) async {
-                                                if (value.isNotEmpty) {
-                                                  LoggerService.log(
-                                                      "📝 Reject reason provided: $value");
-                                                  controller.approveLeave(
-                                                      request.id, "rejected",
-                                                      reason: value);
-                                                }
-                                              },
-                                            );
-                                          }
-                                        : () {},
-                                    noOfDays: request.noOfDays.toString(),
-                                    leaveRequest: request,
-                                    showCancelButton: showCancelButton,
-                                    showCancelIcon: showCancelIcon,
-                                    onCancel: showCancelButton
-                                        ? () {
-                                            EnhancedCancelReasonSheet.showCancelSheet(
-                                              leaveType: request.leaveType ?? "Leave",
-                                              leaveDate: request.dateFrom!,
-                                              addCallBack: (reason) async {
-                                                if (reason.isNotEmpty && request.id != null) {
-                                                  // Manager cancellation - directly set status to canceled
-                                                  controller.approveLeave(request.id, "canceled", reason: reason);
-                                                }
-                                              },
-                                            );
-                                          }
-                                        : null,
-                                    onCancelIconPressed: showCancelIcon
-                                        ? () {
-                                            // Direct cancel for pending_for_cancel status
-                                            controller.approveLeave(request.id, "canceled");
-                                          }
-                                        : null,
-                                        approvedBy: '${request.approvedBy?.firstName} ${request.approvedBy?.lastName}',
-                                  );
-                                },
-                                separatorBuilder: (context, index) => 10.height,
+                                    final bool canApprove = bottomNavController
+                                            .hasPermissionAction(
+                                                'LRT', 'read') ||
+                                        bottomNavController.hasPermissionAction(
+                                            'LRT', 'approve');
+                                    final bool canReject = bottomNavController
+                                            .hasPermissionAction(
+                                                'LRT', 'read') ||
+                                        bottomNavController.hasPermissionAction(
+                                            'LRT', 'reject');
+
+                                    return Padding(
+                                      padding: const EdgeInsets.only(bottom: 16),
+                                      child: LeaveRequestContainerWidget(
+                                        firstname: request.user?.firstName ??
+                                            "Unknown User",
+                                        lastname: request.user?.lastName ??
+                                            "Unknown User",
+                                        leaveType: request.leaveType ??
+                                            "Unknown Leave Type",
+                                        status: request.status ?? "",
+                                        fromDate: fromDate,
+                                        toDate: toDate,
+                                        reason: request.leaveReason ??
+                                            "No reason provided",
+                                        showApprovalButtons: showApprovalButtons &&
+                                            (canApprove || canReject),
+                                        isApproved: isApproved,
+                                        onApprove: canApprove
+                                            ? () {
+                                                controller.approveLeave(
+                                                    request.id, "approved");
+                                              }
+                                            : () {},
+                                        onReject: canReject
+                                            ? () {
+                                                AddReasonSheet.showCommentSheet(
+                                                  addCallBack: (value) async {
+                                                    if (value.isNotEmpty) {
+                                                      LoggerService.log(
+                                                          "📝 Reject reason provided: $value");
+                                                      controller.approveLeave(
+                                                          request.id, "rejected",
+                                                          reason: value);
+                                                    }
+                                                  },
+                                                );
+                                              }
+                                            : () {},
+                                        noOfDays: request.noOfDays.toString(),
+                                        leaveRequest: request,
+                                        showCancelButton: showCancelButton,
+                                        showCancelIcon: showCancelIcon,
+                                        onCancel: showCancelButton
+                                            ? () {
+                                                EnhancedCancelReasonSheet.showCancelSheet(
+                                                  leaveType: request.leaveType ?? "Leave",
+                                                  leaveDate: request.dateFrom!,
+                                                  addCallBack: (reason) async {
+                                                    if (reason.isNotEmpty && request.id != null) {
+                                                      // Manager cancellation - directly set status to canceled
+                                                      controller.approveLeave(request.id, "canceled", reason: reason);
+                                                    }
+                                                  },
+                                                );
+                                              }
+                                            : null,
+                                        onCancelIconPressed: showCancelIcon
+                                            ? () {
+                                                // Direct cancel for pending_for_cancel status
+                                                controller.approveLeave(request.id, "canceled");
+                                              }
+                                            : null,
+                                            approvedBy: '${request.approvedBy?.firstName} ${request.approvedBy?.lastName}',
+                                      ),
+                                    );
+                                  },
+                                  separatorBuilder: (context, index) => 10.height,
+                                ),
                               ),
-                             
                             );
                           },
                         ),

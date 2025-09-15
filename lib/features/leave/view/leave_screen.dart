@@ -31,7 +31,7 @@ class LeaveScreen extends StatelessWidget with BackNavigationHandler {
       canPop: false,
       onPopInvoked: (bool didPop) async {
         if (didPop) return;
-        
+
         bool shouldExit = await handleBackPress(context);
         if (shouldExit && context.mounted) {
           Navigator.of(context).pop();
@@ -60,23 +60,16 @@ class LeaveScreen extends StatelessWidget with BackNavigationHandler {
                           onRefresh: () async {
                             await controller.refreshData();
                           },
-                          child: ListView(
-                            physics: const AlwaysScrollableScrollPhysics(),
+                          child: Padding(
                             padding: const EdgeInsets.symmetric(horizontal: 20),
-                            children: [
-                              GetBuilder<LeaveController>(
-                                id: LeaveController().leaveShimmerKey,
-                                builder: (controller) {
-                                  return controller.isLoading
-                                      ? const LeaveShimmerLoader()
-                                      : const Column(
-                                          children: [
-                                            LeaveDashboardWidget(),
-                                          ],
-                                        );
-                                },
-                              ),
-                            ],
+                            child: GetBuilder<LeaveController>(
+                              id: LeaveController().leaveShimmerKey,
+                              builder: (controller) {
+                                return controller.isLoading
+                                    ? const LeaveShimmerLoader()
+                                    : const LeaveDashboardWidget();
+                              },
+                            ),
                           ),
                         ),
                       ),
