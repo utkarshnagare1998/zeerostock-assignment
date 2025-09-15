@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:office_book_app/utils/extension/sized_box_extension.dart';
-
+ 
 import '../../../utils/constants/app_colors.dart';
 import '../../../utils/constants/app_images.dart';
 import '../../../utils/themes/app_text_style.dart';
@@ -12,39 +12,40 @@ import '../../../utils/widgets/hc_normal_appbar_widget.dart';
 import '../controller/leave_controller.dart';
 import 'custom_datepicked_filed_widget.dart';
 import 'custom_dropdown_widget.dart';
-
+ 
 class ApplyLeaveWidget extends StatefulWidget {
   const ApplyLeaveWidget({super.key});
-
+ 
   @override
   State<ApplyLeaveWidget> createState() => _ApplyLeaveWidgetState();
 }
-
+ 
 class _ApplyLeaveWidgetState extends State<ApplyLeaveWidget> {
   final LeaveController controller = Get.find<LeaveController>();
-
+ 
   @override
   void initState() {
     super.initState();
-
+ 
     final leaveStatistics = controller.leaveDataResponseCount?.leaveStatistics;
     if (leaveStatistics == null || leaveStatistics.isEmpty) {
       controller.getAllLeaveCount();
     }
   }
-
+ 
   @override
   void dispose() {
     controller.clearFormData();
     controller.update(['reason']);
     super.dispose();
   }
-
+ 
   @override
   Widget build(BuildContext context) {
+    // Get manager name based on permission
     String? managerName = controller.getManagerName;
     String displayText = managerName ?? "Manager not Assigned..";
-
+ 
     return Scaffold(
       resizeToAvoidBottomInset: false,
       backgroundColor: AppColors.backgroundColor,
@@ -79,7 +80,7 @@ class _ApplyLeaveWidgetState extends State<ApplyLeaveWidget> {
                         20.height,
                         GetBuilder<LeaveController>(
                           id: LeaveController.leaveCountWidgetKey,
-                          builder: (_) {
+                          builder: (controller) {
                             if (controller.leaveTypeNames.isEmpty) {
                               return Padding(
                                 padding: const EdgeInsets.symmetric(vertical: 8.0),
@@ -92,7 +93,7 @@ class _ApplyLeaveWidgetState extends State<ApplyLeaveWidget> {
                                 ),
                               );
                             }
-
+ 
                             return CustomDropdown(
                               id: 'leaveType',
                               hint: 'Leave Type',
@@ -105,7 +106,7 @@ class _ApplyLeaveWidgetState extends State<ApplyLeaveWidget> {
                         20.height,
                         GetBuilder<LeaveController>(
                           id: 'reason',
-                          builder: (_) => CustomTextField(
+                          builder: (controller) => CustomTextField(
                             hintText: 'Reason',
                             controller: controller.reasonController,
                             onChanged: controller.setReason,
@@ -127,90 +128,90 @@ class _ApplyLeaveWidgetState extends State<ApplyLeaveWidget> {
                           controller: controller,
                         ),
                         20.height,
-                        GetBuilder<LeaveController>(
-                          id: 'halfDay',
-                          builder: (_) => Row(
-                            mainAxisAlignment: MainAxisAlignment.end,
-                            children: [
-                              Text(
-                                "Half Day Leave",
-                                style: AppTextStyle.mediumNormalText.copyWith(
-                                  color: AppColors.textGreyColor,
-                                  fontSize: 14,
-                                  fontWeight: FontWeight.w500,
-                                ),
-                              ),
-                              Checkbox(
-                                value: controller.isHalfDay,
-                                onChanged: (value) {
-                                  controller.setHalfDay(value ?? false);
-                                },
-                                activeColor: AppColors.parentBgColor,
-                                checkColor: AppColors.white,
-                              ),
-                            ],
-                          ),
-                        ),
-                        GetBuilder<LeaveController>(
-                          id: 'halfDay',
-                          builder: (_) {
-                            if (!controller.isHalfDay) return const SizedBox.shrink();
-                            final String? selected = controller.halfDayType;
-                            return Column(
-                              crossAxisAlignment: CrossAxisAlignment.end,
-                              children: [
-                                const SizedBox(height: 6),
-                                Container(
-                                  padding: const EdgeInsets.all(4),
-                                  decoration: BoxDecoration(
-                                    color: const Color(0xFF383A40),
-                                    borderRadius: BorderRadius.circular(12),
-                                  ),
-                                  child: Row(
-                                    mainAxisSize: MainAxisSize.min,
-                                    children: [
-                                      _HalfChip(
-                                        label: 'First Half',
-                                        selected: selected == 'F',
-                                        onTap: () => controller.setHalfDayType('F'),
-                                      ),
-                                      const SizedBox(width: 8),
-                                      _HalfChip(
-                                        label: 'Second Half',
-                                        selected: selected == 'S',
-                                        onTap: () => controller.setHalfDayType('S'),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                                GetBuilder<LeaveController>(
-                                  id: 'halfDayTypeError',
-                                  builder: (_) => controller.halfDayTypeError.isNotEmpty
-                                      ? Padding(
-                                          padding: const EdgeInsets.only(top: 6.0),
-                                          child: Text(
-                                            controller.halfDayTypeError,
-                                            style: AppTextStyle.hintStyle.copyWith(
-                                              color: AppColors.redColor,
-                                            ),
-                                          ),
-                                        )
-                                      : const SizedBox.shrink(),
-                                ),
-                              ],
-                            );
-                          },
-                        ),
-                        10.height,
-                        Text(
-                          controller.hasSelfLeaveApproverPermission
-                              ? "Self Approval"
-                              : "Manager Name",
-                          style: AppTextStyle.mediumNormalText.copyWith(
+                    // 20.height,
+                    GetBuilder<LeaveController>(
+                      id: 'halfDay',
+                      builder: (controller) => Row(
+                        mainAxisAlignment: MainAxisAlignment.end, // This moves content to the right
+                        children: [
+                          Text(
+                            "Half Day Leave",
+                            style: AppTextStyle.mediumNormalText.copyWith(
                               color: AppColors.textGreyColor,
-                              fontSize: 15,
-                              fontWeight: FontWeight.bold),
-                        ),
+                              fontSize: 14,
+                              fontWeight: FontWeight.w500,
+                            ),
+                          ),
+                          Checkbox(
+                            value: controller.isHalfDay,
+                            onChanged: (value) {
+                              controller.setHalfDay(value ?? false);
+                            },
+                            activeColor: AppColors.parentBgColor,
+                            checkColor: AppColors.white,
+                          ),
+                        ],
+                      ),
+                    ),
+                    GetBuilder<LeaveController>(
+                      id: 'halfDay',
+                      builder: (controller) {
+                        if (!controller.isHalfDay) return const SizedBox.shrink();
+                        final String? selected = controller.halfDayType; // 'F' or 'S'
+                        return Column(
+                          crossAxisAlignment: CrossAxisAlignment.end,
+                          children: [
+                            const SizedBox(height: 6),
+                            Container(
+                              padding: const EdgeInsets.all(4),
+                              decoration: BoxDecoration(
+                                color: const Color(0xFF383A40),
+                                borderRadius: BorderRadius.circular(12),
+                              ),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  _HalfChip(
+                                    label: 'First Half',
+                                    selected: selected == 'F',
+                                    onTap: () => controller.setHalfDayType('First Half'),
+                                  ),
+                                  const SizedBox(width: 8),
+                                  _HalfChip(
+                                    label: 'Second Half',
+                                    selected: selected == 'S',
+                                    onTap: () => controller.setHalfDayType('Second Half'),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            GetBuilder<LeaveController>(
+                              id: 'halfDayTypeError',
+                              builder: (_) => controller.halfDayTypeError.isNotEmpty
+                                  ? Padding(
+                                      padding: const EdgeInsets.only(top: 6.0),
+                                      child: Text(
+                                        controller.halfDayTypeError,
+                                        style: AppTextStyle.hintStyle.copyWith(color: AppColors.redColor),
+                                      ),
+                                    )
+                                  : const SizedBox.shrink(),
+                            ),
+                          ],
+                        );
+                      },
+                    ),
+                    10.height,
+ 
+                    // 20.height,
+                        Text(
+                            controller.hasSelfLeaveApproverPermission
+                                ? "Self Approval"
+                                : "Manager Name",
+                            style: AppTextStyle.mediumNormalText.copyWith(
+                                color: AppColors.textGreyColor,
+                                fontSize: 15,
+                                fontWeight: FontWeight.bold)),
                         5.height,
                         TextField(
                           controller: TextEditingController(text: displayText),
@@ -223,24 +224,27 @@ class _ApplyLeaveWidgetState extends State<ApplyLeaveWidget> {
                             border: InputBorder.none,
                             enabledBorder: OutlineInputBorder(
                               borderSide: BorderSide(
-                                  color: controller.hasSelfLeaveApproverPermission
-                                      ? AppColors.parentBgColor
-                                      : AppColors.bottomBarBackColor,
+                                  color:
+                                      controller.hasSelfLeaveApproverPermission
+                                          ? AppColors.parentBgColor
+                                          : AppColors.bottomBarBackColor,
                                   width: 2),
                             ),
                             focusedBorder: OutlineInputBorder(
                               borderSide: BorderSide(
-                                  color: controller.hasSelfLeaveApproverPermission
-                                      ? AppColors.parentBgColor
-                                      : AppColors.bottomBarBackColor,
+                                  color:
+                                      controller.hasSelfLeaveApproverPermission
+                                          ? AppColors.parentBgColor
+                                          : AppColors.bottomBarBackColor,
                                   width: 2),
                             ),
                             contentPadding: const EdgeInsets.symmetric(
                                 horizontal: 12, vertical: 8),
-                            suffixIcon: controller.hasSelfLeaveApproverPermission
-                                ? const Icon(Icons.verified_user,
-                                    color: AppColors.parentBgColor)
-                                : null,
+                            suffixIcon:
+                                controller.hasSelfLeaveApproverPermission
+                                    ? const Icon(Icons.verified_user,
+                                        color: AppColors.parentBgColor)
+                                    : null,
                           ),
                         ),
                         if (controller.hasSelfLeaveApproverPermission)
@@ -249,8 +253,7 @@ class _ApplyLeaveWidgetState extends State<ApplyLeaveWidget> {
                             child: Text(
                               "You have self-approval permission",
                               style: AppTextStyle.smallNormalText.copyWith(
-                                  color: AppColors.parentBgColor,
-                                  fontSize: 12),
+                                  color: AppColors.parentBgColor, fontSize: 12),
                             ),
                           ),
                         70.height,
@@ -259,12 +262,13 @@ class _ApplyLeaveWidgetState extends State<ApplyLeaveWidget> {
                           children: [
                             GetBuilder<LeaveController>(
                               id: LeaveController.leaveRequestWidgetKey,
-                              builder: (_) => PrimaryElevatedButton(
+                              builder: (controller) => PrimaryElevatedButton(
                                 borderColor: AppColors.parentBgColor,
                                 label: "Apply",
                                 onPressed: () {
                                   controller.submitApplication();
-                                  FocusScope.of(context).unfocus();
+                                  FocusScope.of(context)
+                                      .requestFocus(FocusNode());
                                 },
                                 buttonColor: AppColors.parentBgColor,
                                 showIcon: true,
@@ -294,18 +298,13 @@ class _ApplyLeaveWidgetState extends State<ApplyLeaveWidget> {
     );
   }
 }
-
+ 
 class _HalfChip extends StatelessWidget {
   final String label;
   final bool selected;
   final VoidCallback onTap;
-
-  const _HalfChip({
-    required this.label,
-    required this.selected,
-    required this.onTap,
-  });
-
+  const _HalfChip({required this.label, required this.selected, required this.onTap});
+ 
   @override
   Widget build(BuildContext context) {
     return InkWell(
@@ -321,21 +320,19 @@ class _HalfChip extends StatelessWidget {
             color: selected ? AppColors.parentBgColor : Colors.white.withOpacity(0.3),
             width: selected ? 2 : 1,
           ),
-          boxShadow: selected
-              ? [
-                  BoxShadow(
-                    color: AppColors.parentBgColor.withOpacity(0.3),
-                    blurRadius: 8,
-                    offset: const Offset(0, 2),
-                  ),
-                ]
-              : null,
+          boxShadow: selected ? [
+            BoxShadow(
+              color: AppColors.parentBgColor.withOpacity(0.3),
+              blurRadius: 8,
+              offset: const Offset(0, 2),
+            ),
+          ] : null,
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
             if (selected) ...[
-              const Icon(
+           const Icon(
                 Icons.check_circle,
                 color: Colors.black,
                 size: 16,
