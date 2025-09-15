@@ -108,6 +108,7 @@ class PaymentGatewayRequest {
   final String userId;
   final String receivedBy;
   final String type;
+  final String? requestedBy; // for certificate payload compatibility
 
   PaymentGatewayRequest({
     required this.feesDetailsId,
@@ -126,6 +127,7 @@ class PaymentGatewayRequest {
     required this.userId,
     required this.receivedBy,
     required this.type,
+    this.requestedBy,
   });
 
   Map<String, dynamic> toJson() {
@@ -146,6 +148,7 @@ class PaymentGatewayRequest {
       'user_id': userId,
       'received_by': receivedBy,
       'type': type,
+      if (requestedBy != null && requestedBy!.isNotEmpty) 'requested_by': requestedBy,
     };
   }
 }

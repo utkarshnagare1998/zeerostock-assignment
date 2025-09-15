@@ -21,6 +21,7 @@ class PaymentBottomSheet extends StatelessWidget {
   final dynamic installment;
   final dynamic template;
   final String type; // 'academic' or 'hostel'
+  final String? requestedBy;
  
   const PaymentBottomSheet({
     Key? key,
@@ -37,6 +38,7 @@ class PaymentBottomSheet extends StatelessWidget {
     required this.installment,
     required this.template,
     this.type = 'academic',
+    this.requestedBy,
   }) : super(key: key);
  
   // Define theme colors to match your app
@@ -461,7 +463,10 @@ class PaymentBottomSheet extends StatelessWidget {
       userId: userId,
       receivedBy: receivedBy,
       returnUrl: returnUrl,
-      type: type, installment: null, template: null,
+      type: type,
+      requestedBy: requestedBy,
+      installment: null,
+      template: null,
     );
     // Close bottom sheet after successful payment initiation
     if (controller.paymentState == PaymentState.paymentLinkGenerated) {
@@ -495,6 +500,7 @@ class PaymentBottomSheet extends StatelessWidget {
     required dynamic installment,
     required dynamic template,
     String type = 'academic',
+    String? requestedBy,
   }) async {
     return showModalBottomSheet(
       context: context,
@@ -514,6 +520,7 @@ class PaymentBottomSheet extends StatelessWidget {
         installment: installment,
         template: template,
         type: type,
+        requestedBy: requestedBy,
       ),
     );
   }}
