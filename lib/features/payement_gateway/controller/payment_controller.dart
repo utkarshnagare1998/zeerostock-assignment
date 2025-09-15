@@ -115,6 +115,7 @@ class PaymentController extends GetxController {
     String remarks = '',
     String type = 'academic', // Can be 'academic' or 'hostel'
     String? returnUrl,
+    String? requestedBy,
   }) async {
     try {
       if (_selectedCredential.value == null) {
@@ -161,6 +162,7 @@ class PaymentController extends GetxController {
         userId: userId,
         receivedBy: receivedBy,
         type: type,
+        requestedBy: requestedBy,
       );
 
       LoggerService.log("=== PROCESSING PAYMENT ===");

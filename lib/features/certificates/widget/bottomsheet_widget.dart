@@ -377,6 +377,7 @@ class BottomsheetWidget extends StatelessWidget {
                                     controller.selectedCertificate?.name ?? 'Certificate',
                                   ),
                                   type: 'certificate',
+                                  requestedBy: userId,
                                 );
                               } else {
                                 // Process free certificates normally
