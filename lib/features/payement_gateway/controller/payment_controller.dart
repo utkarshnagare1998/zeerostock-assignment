@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:url_launcher/url_launcher.dart';
+import 'package:office_book_app/utils/constants/local_storage_key_strings.dart';
 import '../../../utils/logger_service.dart';
 import '../model/payment_credential_model.dart';
 import '../repo/payment_repo.dart';
+import '../widget/payment_webview_screen.dart';
+import 'package:go_router/go_router.dart';
 
 enum PaymentState {
   initial,
@@ -11,6 +13,9 @@ enum PaymentState {
   credentialsLoaded,
   loadingPayment,
   paymentLinkGenerated,
+  paymentCompleted,
+  paymentFailed,
+  paymentCancelled,
   unsupportedProvider,
   error,
 }
@@ -24,11 +29,17 @@ class PaymentController extends GetxController {
   final Rx<PaymentCredentialData?> _selectedCredential = Rx<PaymentCredentialData?>(null);
   final RxString _errorMessage = ''.obs;
   final Rx<PaymentGatewayResponse?> _paymentResponse = Rx<PaymentGatewayResponse?>(null);
+  final RxString _currentPaymentId = ''.obs;
 
-  // Supported payment providers (add more as needed)
+  // Supported payment providers
   static const List<String> supportedProviders = [
     'hdfc_smart_gateway',
-    // Add other supported providers here
+    'payu',
+    'razorpay',
+    'ccavenue',
+    'instamojo',
+    'atom',
+    // Add more supported providers
   ];
 
   // Getters
@@ -41,6 +52,7 @@ class PaymentController extends GetxController {
   bool get isLoadingPayment => _paymentState.value == PaymentState.loadingPayment;
   bool get hasError => _paymentState.value == PaymentState.error;
   bool get isUnsupportedProvider => _paymentState.value == PaymentState.unsupportedProvider;
+  String get currentPaymentId => _currentPaymentId.value;
 
   /// Fetch payment credentials for a template
   Future<void> fetchPaymentCredentials({
@@ -88,7 +100,7 @@ class PaymentController extends GetxController {
     return supportedProviders.contains(providerName.toLowerCase());
   }
 
-  /// Generate payment gateway link and launch payment
+  /// Generate payment gateway link and launch WebView
   Future<void> processPayment({
     required String feesDetailsId,
     required String installmentId,
@@ -98,6 +110,8 @@ class PaymentController extends GetxController {
     required String referenceId,
     required String userId,
     required String receivedBy,
+    required dynamic installment,
+    required dynamic template,
     String remarks = '',
     String type = 'academic', // Can be 'academic' or 'hostel'
     String? returnUrl,
@@ -125,7 +139,11 @@ class PaymentController extends GetxController {
       _paymentState.value = PaymentState.loadingPayment;
       _errorMessage.value = '';
 
-      // Create payment request
+      // Generate unique payment ID for tracking
+      final paymentId = 'pay_${DateTime.now().millisecondsSinceEpoch}_${referenceId}';
+      _currentPaymentId.value = paymentId;
+
+      // Create payment request with proper return URL
       final paymentRequest = PaymentGatewayRequest(
         feesDetailsId: feesDetailsId,
         installmentId: installmentId,
@@ -149,6 +167,7 @@ class PaymentController extends GetxController {
       LoggerService.log("Amount: ₹$amount");
       LoggerService.log("Gateway: ${credential.paymentCredential.name}");
       LoggerService.log("Provider: ${credential.paymentCredential.provider.providerName}");
+      LoggerService.log("Payment ID: $paymentId");
 
       final response = await _paymentRepo.generatePaymentGatewayLink(
         clientId: clientId,
@@ -164,8 +183,12 @@ class PaymentController extends GetxController {
         LoggerService.log("Payment ID: ${response.paymentId}");
         LoggerService.log("Payment URL: ${response.paymentUrl}");
 
-        // Launch payment URL based on provider
-        await _handleProviderSpecificLaunch(providerName, response.paymentUrl);
+        // Launch payment WebView
+        await _launchPaymentWebView(
+          paymentUrl: response.paymentUrl,
+          installment: installment,
+          template: template,
+        );
       } else {
         _handleError(response?.message ?? "Failed to generate payment link");
       }
@@ -174,40 +197,50 @@ class PaymentController extends GetxController {
     }
   }
 
-  /// Handle provider-specific URL launching
-  Future<void> _handleProviderSpecificLaunch(String providerName, String paymentUrl) async {
-    switch (providerName.toLowerCase()) {
-      case 'hdfc_smart_gateway':
-        await _launchPaymentUrl(paymentUrl);
-        break;
-      default:
-        _showUnsupportedPaymentDialog();
+  /// Launch payment WebView
+  Future<void> _launchPaymentWebView({
+    required String paymentUrl,
+    required dynamic installment,
+    required dynamic template,
+  }) async {
+    try {
+      LoggerService.log("=== LAUNCHING PAYMENT WEBVIEW ===");
+      LoggerService.log("URL: $paymentUrl");
+
+      // Navigate to WebView screen
+      final result = await LocalStorageKeyStrings.appNavKey.currentState?.push(
+        MaterialPageRoute(
+          builder: (_) => PaymentWebViewScreen(
+            paymentUrl: paymentUrl,
+            paymentId: _currentPaymentId.value,
+            amount: _paymentResponse.value?.fineAmount ?? 0.0,
+            installmentNumber: 'Installment ${installment?.installmentNumber ?? 'N/A'}',
+            templateName: template?.templateName ?? 'N/A',
+          ),
+        ),
+      );
+
+
+      LoggerService.log("WebView closed, result: $result");
+
+      // Handle the result when WebView is closed
+      _handleWebViewClosed(result);
+
+    } catch (e) {
+      LoggerService.log("Error launching payment WebView: $e");
+      _handleError("Failed to launch payment gateway: $e");
     }
   }
 
-  /// Launch payment URL using url_launcher
-  Future<void> _launchPaymentUrl(String paymentUrl) async {
-    try {
-      LoggerService.log("=== LAUNCHING PAYMENT URL ===");
-      LoggerService.log("URL: $paymentUrl");
+  /// Handle WebView closed event
+  void _handleWebViewClosed(dynamic result) {
+    LoggerService.log("=== WEBVIEW CLOSED ===");
+    LoggerService.log("Result: $result");
+    LocalStorageKeyStrings.appNavKey.currentContext?.pop();
 
-      final Uri uri = Uri.parse(paymentUrl);
-      
-      if (await canLaunchUrl(uri)) {
-        await launchUrl(
-          uri,
-          mode: LaunchMode.externalApplication,
-          webViewConfiguration: const WebViewConfiguration(
-            enableJavaScript: true,
-          ),
-        );
-        LoggerService.log("Payment URL launched successfully");
-      } else {
-        throw 'Could not launch payment URL: $paymentUrl';
-      }
-    } catch (e) {
-      LoggerService.log("Error launching payment URL: $e");
-      _handleError("Failed to launch payment gateway: $e");
+    // Reset payment state if no specific result
+    if (result == null) {
+      _paymentState.value = PaymentState.initial;
     }
   }
 
@@ -215,6 +248,7 @@ class PaymentController extends GetxController {
   void _showUnsupportedPaymentDialog() {
     Get.dialog(
       AlertDialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
         title: const Row(
           children: [
             Icon(Icons.warning_amber, color: Colors.orange, size: 28),
@@ -227,10 +261,10 @@ class PaymentController extends GetxController {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             const Text(
-              'Unable to process payment with the selected gateway.',
+              'Unable to process payment with the selected gateway at this time.',
               style: TextStyle(fontSize: 16),
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: 16),
             Container(
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
@@ -249,9 +283,10 @@ class PaymentController extends GetxController {
                     ),
                   ),
                   const SizedBox(height: 8),
-                  const Text('• Visit the school office'),
+                  const Text('• Visit the school office for cash payment'),
                   const Text('• Call the accounts department'),
-                  const Text('• Use online banking transfer'),
+                  const Text('• Use direct bank transfer'),
+                  const Text('• Try a different payment gateway'),
                   const SizedBox(height: 8),
                   if (_selectedCredential.value != null)
                     Text(
@@ -268,11 +303,14 @@ class PaymentController extends GetxController {
           ],
         ),
         actions: [
-          TextButton(
+          OutlinedButton(
             onPressed: () {
               Get.back(); // Close dialog
               resetPaymentState();
             },
+            style: OutlinedButton.styleFrom(
+              side: const BorderSide(color: Colors.grey),
+            ),
             child: const Text('Try Different Gateway'),
           ),
           ElevatedButton(
@@ -292,12 +330,14 @@ class PaymentController extends GetxController {
     );
   }
 
-  /// Get default return URL
+  /// Get default return URL for payment gateway
   String _getDefaultReturnUrl(String clientId, String feesDetailsId, String referenceId) {
-    return "https://platform-qa.baap.market/edit-admission/fees-details"
+    // This should be a URL that your backend can handle
+    return "https://platform-qa.baap.market/payment-return"
            "?client_id=$clientId"
-           "&templateId=$feesDetailsId"
-           "&admissionId=$referenceId";
+           "&fees_details_id=$feesDetailsId"
+           "&reference_id=$referenceId"
+           "&payment_id=${_currentPaymentId.value}";
   }
 
   /// Handle errors
@@ -314,13 +354,103 @@ class PaymentController extends GetxController {
     _selectedCredential.value = null;
     _errorMessage.value = '';
     _paymentResponse.value = null;
+    _currentPaymentId.value = '';
+    LoggerService.log("Payment state reset");
   }
 
-  /// Retry payment process
-  Future<void> retryPayment() async {
-    if (_paymentResponse.value != null) {
-      await _launchPaymentUrl(_paymentResponse.value!.paymentUrl);
+  /// Refresh fees data after successful payment
+  void refreshFeesData() {
+    try {
+      // Emit an event or call a refresh method on your fees controller
+      LoggerService.log("Triggering fees data refresh");
+      
+      // Example: If you have a FeesController, refresh it
+      // Get.find<FeesController>().refreshData();
+      
+      // Or you can use GetX's update method to trigger UI updates
+      update();
+      
+    } catch (e) {
+      LoggerService.log("Error refreshing fees data: $e");
     }
+  }
+
+  /// Check payment status (optional - for polling)
+  Future<void> checkPaymentStatus(String paymentId) async {
+    try {
+      LoggerService.log("=== CHECKING PAYMENT STATUS ===");
+      LoggerService.log("Payment ID: $paymentId");
+
+      // If you have an API endpoint to check payment status
+      // final status = await _paymentRepo.checkPaymentStatus(paymentId);
+      // Handle status accordingly
+
+    } catch (e) {
+      LoggerService.log("Error checking payment status: $e");
+    }
+  }
+
+  /// Retry payment with same credentials
+  Future<void> retryPayment({
+    required String feesDetailsId,
+    required String installmentId,
+    required String academicSessionId,
+    required String clientId,
+    required double amount,
+    required String referenceId,
+    required String userId,
+    required String receivedBy,
+    required dynamic installment,
+    required dynamic template,
+  }) async {
+    LoggerService.log("=== RETRYING PAYMENT ===");
+    
+    // Reset error state
+    _errorMessage.value = '';
+    
+    // Process payment again
+    await processPayment(
+      feesDetailsId: feesDetailsId,
+      installmentId: installmentId,
+      academicSessionId: academicSessionId,
+      clientId: clientId,
+      amount: amount,
+      referenceId: referenceId,
+      userId: userId,
+      receivedBy: receivedBy,
+      installment: installment,
+      template: template,
+    );
+  }
+
+  /// Get payment gateway fee (if any)
+  double getPaymentGatewayFee(double amount) {
+    if (_selectedCredential.value == null) return 0.0;
+    
+    final credential = _selectedCredential.value!;
+    final provider = credential.paymentCredential.provider.providerName.toLowerCase();
+    
+    // Calculate fees based on provider (example calculation)
+    switch (provider) {
+      case 'hdfc_smart_gateway':
+        return amount * 0.02; // 2% fee
+      case 'payu':
+        return amount * 0.018; // 1.8% fee
+      case 'razorpay':
+        return amount * 0.02; // 2% fee
+      default:
+        return 0.0;
+    }
+  }
+
+  /// Get total amount including gateway fees
+  double getTotalAmountWithFees(double baseAmount) {
+    return baseAmount + getPaymentGatewayFee(baseAmount);
+  }
+
+  /// Check if payment gateway charges extra fees
+  bool hasPaymentGatewayFees() {
+    return getPaymentGatewayFee(100) > 0; // Check with sample amount
   }
 
   @override
