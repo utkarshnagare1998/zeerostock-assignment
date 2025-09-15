@@ -1,12 +1,3 @@
-// To parse this JSON data, do
-//
-//     final leaveCountResponseModel = leaveCountResponseModelFromJson(jsonString);
-
-import 'dart:convert';
-
-LeaveCountResponseModel leaveCountResponseModelFromJson(String str) => LeaveCountResponseModel.fromJson(json.decode(str));
-
-String leaveCountResponseModelToJson(LeaveCountResponseModel data) => json.encode(data.toJson());
 
 class LeaveCountResponseModel {
     bool? success;
@@ -62,9 +53,9 @@ class LeaveCount {
 
 class LeaveStatistic {
     String? leaveType;
-    int? total;
+    double? total;
     int? taken;
-    int? remaining;
+    double? remaining;
 
     LeaveStatistic({
         this.leaveType,
@@ -75,9 +66,9 @@ class LeaveStatistic {
 
     factory LeaveStatistic.fromJson(Map<String, dynamic> json) => LeaveStatistic(
         leaveType: json["leave_type"],
-        total: json["total"],
+        total: json["total"]?.toDouble(),
         taken: json["taken"],
-        remaining: json["remaining"],
+        remaining: json["remaining"]?.toDouble(),
     );
 
     Map<String, dynamic> toJson() => {
