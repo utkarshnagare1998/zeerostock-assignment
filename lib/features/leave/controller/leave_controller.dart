@@ -122,16 +122,13 @@ class LeaveController extends GetxController {
     return [];
   }
 
-  List<String> get leaveTypeNames {
-    if (_leaveResponseDataCount!.leaveStatistics != null &&
-        _leaveResponseDataCount!.leaveStatistics!.isNotEmpty) {
-      return _leaveResponseDataCount!.leaveStatistics!
-          .map((leaveConfig) => leaveConfig.leaveType ?? '')
+ List<String> get leaveTypeNames {
+  return _leaveResponseDataCount?.leaveStatistics
+          ?.map((leaveConfig) => leaveConfig.leaveType ?? '')
           .where((name) => name.isNotEmpty)
-          .toList();
-    }
-    return [];
-  }
+          .toList() ??
+      [];
+}
 
   LeaveRequestResponseModel? _leaveRequestResponse;
 
@@ -295,23 +292,23 @@ class LeaveController extends GetxController {
   String endDateError = '';
   String managerError = '';
 
-  void selectLeaveType(String? type) {
-    selectedLeaveType = type;
+void selectLeaveType(String? type) {
+  selectedLeaveType = type;
 
-    if (type != null && _leaveResponseDataCount!.leaveStatistics != null) {
-      final matchingConfig =
-          _leaveResponseDataCount!.leaveStatistics!.firstWhere(
-        (config) => config.leaveType == type,
-        orElse: () => LeaveStatistic(),
-      );
-      selectedLeaveTypeId = matchingConfig.leaveType;
-    } else {
-      selectedLeaveTypeId = null;
-    }
+  if (type != null && _leaveResponseDataCount?.leaveStatistics != null) {
+    final matchingConfig = _leaveResponseDataCount!.leaveStatistics!.firstWhere(
+      (config) => config.leaveType == type,
+      orElse: () => LeaveStatistic(leaveType: null),
+    );
 
-    validateLeaveType();
-    update(['leaveType']);
+    selectedLeaveTypeId = matchingConfig.leaveType;
+  } else {
+    selectedLeaveTypeId = null;
   }
+
+  validateLeaveType();
+  update(['leaveType']);
+}
 
   void setReason(String value) {
     reason = value;
