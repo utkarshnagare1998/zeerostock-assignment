@@ -1,5 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:go_router/go_router.dart';
+import 'package:office_book_app/utils/constants/app_colors.dart';
+import 'package:office_book_app/utils/constants/local_storage_key_strings.dart';
+import 'package:office_book_app/utils/networks/toast_services/toast_services.dart';
+import 'package:office_book_app/utils/themes/app_text_style.dart';
 import '../controller/payment_controller.dart';
 import '../model/payment_credential_model.dart';
 
@@ -35,6 +40,13 @@ class PaymentBottomSheet extends StatelessWidget {
     this.type = 'academic',
   }) : super(key: key);
 
+  // Define theme colors to match your app
+  static const Color darkBackground = Color(0xFF1A1B23);
+  static const Color cardBackground = Color(0xFF252631);
+  static const Color textPrimary = Colors.white;
+  static const Color textSecondary = Color(0xFFB0B0B0);
+  static const Color borderColor = Color(0xFF3A3B47);
+
   @override
   Widget build(BuildContext context) {
     return GetBuilder<PaymentController>(
@@ -53,7 +65,7 @@ class PaymentBottomSheet extends StatelessWidget {
         return Container(
           padding: const EdgeInsets.all(20),
           decoration: const BoxDecoration(
-            color: Colors.white,
+            color: darkBackground,
             borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
           ),
           child: Column(
@@ -89,25 +101,37 @@ class PaymentBottomSheet extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
+               Text(
                 'Payment Gateway',
-                style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                style: AppTextStyle.mediumNormalText.copyWith(
+                  fontSize: 22,
                   fontWeight: FontWeight.bold,
+                  color: textPrimary,
                 ),
               ),
               const SizedBox(height: 4),
-              Text(
+               Text(
                 'Select your preferred payment method',
-                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                  color: Colors.grey[600],
+                style: AppTextStyle.mediumNormalText.copyWith(
+                  fontSize: 14,
+                  color: textSecondary,
                 ),
               ),
             ],
           ),
         ),
-        IconButton(
-          onPressed: () => Get.back(),
-          icon: const Icon(Icons.close),
+        Container(
+          decoration: BoxDecoration(
+            color: cardBackground,
+            borderRadius: BorderRadius.circular(8),
+          ),
+          child: IconButton(
+            onPressed: () => LocalStorageKeyStrings.appNavKey.currentContext?.pop,
+            icon: const Icon(
+              Icons.close,
+              color: textSecondary,
+            ),
+          ),
         ),
       ],
     );
@@ -117,9 +141,9 @@ class PaymentBottomSheet extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: Colors.blue.withOpacity(0.1),
+        color: cardBackground,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: Colors.blue.withOpacity(0.3)),
+        border: Border.all(color: borderColor),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -127,31 +151,33 @@ class PaymentBottomSheet extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(
+               Text(
                 'Payment Details',
-                style: TextStyle(
+                style: AppTextStyle.mediumNormalText.copyWith(
                   fontWeight: FontWeight.bold,
-                  color: Colors.blue[800],
+                  color: textPrimary,
+                  fontSize: 16,
                 ),
               ),
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                padding:  EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                 decoration: BoxDecoration(
-                  color: Colors.green,
+                  color: AppColors.parentBgColor,
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: Text(
                   installment?.status ?? 'PENDING',
-                  style: const TextStyle(
-                    color: Colors.white,
+                  style: AppTextStyle.mediumNormalText.copyWith(
+                    color: darkBackground,
                     fontSize: 12,
                     fontWeight: FontWeight.bold,
+                    
                   ),
                 ),
               ),
             ],
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: 16),
           _buildDetailRow('Template', template?.templateName ?? 'N/A'),
           _buildDetailRow('Installment', 'Installment ${installment?.installmentNumber ?? 'N/A'}'),
           _buildDetailRow('Amount', '₹${amount.toStringAsFixed(2)}'),
@@ -163,22 +189,23 @@ class PaymentBottomSheet extends StatelessWidget {
 
   Widget _buildDetailRow(String label, String value) {
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 2),
+      padding: const EdgeInsets.symmetric(vertical: 6),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
           Text(
             label,
-            style: const TextStyle(
-              color: Colors.grey,
+            style: AppTextStyle.mediumNormalText.copyWith(
+              color: textSecondary,
               fontSize: 14,
             ),
           ),
           Text(
             value,
-            style: const TextStyle(
+            style:AppTextStyle.mediumNormalText.copyWith (
               fontWeight: FontWeight.w500,
               fontSize: 14,
+              color: textPrimary,
             ),
           ),
         ],
@@ -192,7 +219,9 @@ class PaymentBottomSheet extends StatelessWidget {
         return const Center(
           child: Padding(
             padding: EdgeInsets.all(20),
-            child: CircularProgressIndicator(),
+            child: CircularProgressIndicator(
+              valueColor: AlwaysStoppedAnimation<Color>(AppColors.parentBgColor),
+            ),
           ),
         );
       }
@@ -201,30 +230,30 @@ class PaymentBottomSheet extends StatelessWidget {
         return Container(
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
-            color: Colors.red.withOpacity(0.1),
+            color: cardBackground,
             borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: Colors.red.withOpacity(0.3)),
+            border: Border.all(color: Colors.red.withOpacity(0.5)),
           ),
           child: Column(
             children: [
-              Icon(
+              const Icon(
                 Icons.error_outline,
-                color: Colors.red[700],
+                color: Colors.redAccent,
                 size: 32,
               ),
               const SizedBox(height: 8),
-              Text(
+               Text(
                 'Error Loading Payment Gateways',
-                style: TextStyle(
+                style: AppTextStyle.mediumNormalText.copyWith(
                   fontWeight: FontWeight.bold,
-                  color: Colors.red[800],
+                  color: textPrimary,
                 ),
               ),
               const SizedBox(height: 4),
               Text(
                 controller.errorMessage,
-                style: TextStyle(
-                  color: Colors.red[600],
+                style: AppTextStyle.mediumNormalText.copyWith(
+                  color: textSecondary,
                   fontSize: 12,
                 ),
                 textAlign: TextAlign.center,
@@ -238,7 +267,7 @@ class PaymentBottomSheet extends StatelessWidget {
                 icon: const Icon(Icons.refresh),
                 label: const Text('Retry'),
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.red,
+                  backgroundColor: Colors.redAccent,
                   foregroundColor: Colors.white,
                 ),
               ),
@@ -250,26 +279,26 @@ class PaymentBottomSheet extends StatelessWidget {
       if (controller.paymentCredentials.isEmpty) {
         return Container(
           padding: const EdgeInsets.all(20),
-          child: Column(
+          child:  Column(
             children: [
               Icon(
                 Icons.payment_outlined,
                 size: 48,
-                color: Colors.grey[400],
+                color: textSecondary,
               ),
-              const SizedBox(height: 12),
+              SizedBox(height: 12),
               Text(
                 'No Payment Gateways Available',
-                style: TextStyle(
+                style: AppTextStyle.mediumNormalText.copyWith(
                   fontWeight: FontWeight.bold,
-                  color: Colors.grey[600],
+                  color: textPrimary,
                 ),
               ),
-              const SizedBox(height: 4),
+              SizedBox(height: 4),
               Text(
                 'Please contact support for assistance',
-                style: TextStyle(
-                  color: Colors.grey[500],
+                style: AppTextStyle.mediumNormalText.copyWith(
+                  color: textSecondary,
                   fontSize: 12,
                 ),
               ),
@@ -281,12 +310,12 @@ class PaymentBottomSheet extends StatelessWidget {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
+           Text(
             'Select Payment Gateway',
-            style: TextStyle(
+            style: AppTextStyle.mediumNormalText.copyWith(
               fontWeight: FontWeight.bold,
               fontSize: 16,
-              color: Colors.grey[800],
+              color: textPrimary,
             ),
           ),
           const SizedBox(height: 12),
@@ -303,10 +332,6 @@ class PaymentBottomSheet extends StatelessWidget {
       final isSelected = controller.selectedCredential?.paymentCredential.id == 
                        credential.paymentCredential.id;
       
-      // Check if this provider is supported
-      final providerName = credential.paymentCredential.provider.providerName.toLowerCase();
-      final isSupported = PaymentController.supportedProviders.contains(providerName);
-      
       return Container(
         margin: const EdgeInsets.only(bottom: 8),
         child: InkWell(
@@ -317,22 +342,22 @@ class PaymentBottomSheet extends StatelessWidget {
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(12),
               border: Border.all(
-                color: isSelected ? Colors.blue : Colors.grey[300]!,
+                color: isSelected ? AppColors.parentBgColor : borderColor,
                 width: isSelected ? 2 : 1,
               ),
-              color: isSelected ? Colors.blue.withOpacity(0.1) : Colors.white,
+              color: isSelected ? AppColors.parentBgColor.withOpacity(0.1) : cardBackground,
             ),
             child: Row(
               children: [
                 Container(
                   padding: const EdgeInsets.all(8),
                   decoration: BoxDecoration(
-                    color: isSelected ? Colors.blue : Colors.grey[100],
+                    color: isSelected ? AppColors.parentBgColor : borderColor,
                     borderRadius: BorderRadius.circular(8),
                   ),
                   child: Icon(
                     Icons.account_balance,
-                    color: isSelected ? Colors.white : Colors.grey[600],
+                    color: isSelected ? darkBackground : textSecondary,
                     size: 24,
                   ),
                 ),
@@ -341,62 +366,28 @@ class PaymentBottomSheet extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Row(
-                        children: [
-                          Expanded(
-                            child: Text(
-                              credential.paymentCredential.name,
-                              style: TextStyle(
-                                fontWeight: FontWeight.bold,
-                                color: isSelected ? Colors.blue[800] : Colors.grey[800],
-                              ),
-                            ),
-                          ),
-                          if (!isSupported)
-                            Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                              decoration: BoxDecoration(
-                                color: Colors.orange.withOpacity(0.2),
-                                borderRadius: BorderRadius.circular(8),
-                              ),
-                              child: Text(
-                                'Limited',
-                                style: TextStyle(
-                                  fontSize: 10,
-                                  fontWeight: FontWeight.bold,
-                                  color: Colors.orange[800],
-                                ),
-                              ),
-                            ),
-                        ],
+                      Text(
+                        credential.paymentCredential.name,
+                        style: AppTextStyle.mediumNormalText.copyWith(
+                          fontWeight: FontWeight.bold,
+                          color: isSelected ? AppColors.parentBgColor : textPrimary,
+                        ),
                       ),
                       const SizedBox(height: 4),
                       Text(
                         credential.paymentCredential.provider.description,
-                        style: TextStyle(
+                        style: AppTextStyle.mediumNormalText.copyWith(
                           fontSize: 12,
-                          color: isSelected ? Colors.blue[600] : Colors.grey[600],
+                          color: textSecondary,
                         ),
                       ),
-                      if (!isSupported)
-                        Padding(
-                          padding: const EdgeInsets.only(top: 4),
-                          child: Text(
-                            'Alternative payment methods available',
-                            style: TextStyle(
-                              fontSize: 11,
-                              color: Colors.orange[700],
-                              fontStyle: FontStyle.italic,
-                            ),
-                          ),
-                        ),
                     ],
                   ),
                 ),
                 if (isSelected)
-                  Icon(
+                  const Icon(
                     Icons.check_circle,
-                    color: Colors.blue[600],
+                    color: AppColors.parentBgColor,
                   ),
               ],
             ),
@@ -415,7 +406,8 @@ class PaymentBottomSheet extends StatelessWidget {
               onPressed: controller.isLoadingPayment ? null : () => Get.back(),
               style: OutlinedButton.styleFrom(
                 padding: const EdgeInsets.symmetric(vertical: 16),
-                side: BorderSide(color: Colors.grey[400]!),
+                side: const BorderSide(color: borderColor),
+                foregroundColor: textSecondary,
               ),
               child: const Text('Cancel'),
             ),
@@ -429,8 +421,9 @@ class PaymentBottomSheet extends StatelessWidget {
                   : null,
               style: ElevatedButton.styleFrom(
                 padding: const EdgeInsets.symmetric(vertical: 16),
-                backgroundColor: Colors.blue,
-                foregroundColor: Colors.white,
+                backgroundColor: AppColors.parentBgColor,
+                foregroundColor: darkBackground,
+                disabledBackgroundColor: borderColor,
               ),
               child: controller.isLoadingPayment
                   ? const SizedBox(
@@ -438,12 +431,12 @@ class PaymentBottomSheet extends StatelessWidget {
                       width: 20,
                       child: CircularProgressIndicator(
                         strokeWidth: 2,
-                        valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+                        valueColor: AlwaysStoppedAnimation<Color>(darkBackground),
                       ),
                     )
-                  : const Text(
+                  :  Text(
                       'Pay Now',
-                      style: TextStyle(
+                      style: AppTextStyle.mediumNormalText.copyWith(
                         fontWeight: FontWeight.bold,
                         fontSize: 16,
                       ),
@@ -466,34 +459,21 @@ class PaymentBottomSheet extends StatelessWidget {
       userId: userId,
       receivedBy: receivedBy,
       returnUrl: returnUrl,
-      type: type,
+      type: type, installment: null, template: null,
     );
-
-    // Handle different payment states
+    // Close bottom sheet after successful payment initiation
     if (controller.paymentState == PaymentState.paymentLinkGenerated) {
-      Get.back();
-      
       // Show success message
-      Get.snackbar(
+      ToastServices.success(
         'Payment Initiated',
         'Redirecting to payment gateway...',
-        backgroundColor: Colors.green,
-        colorText: Colors.white,
-        snackPosition: SnackPosition.TOP,
-        duration: const Duration(seconds: 3),
       );
-    } else if (controller.paymentState == PaymentState.unsupportedProvider) {
-      // The dialog is already shown by the controller, just keep the bottom sheet open
     } else if (controller.hasError) {
       // Show error message
-      Get.snackbar(
-        'Payment Error',
-        controller.errorMessage,
-        backgroundColor: Colors.red,
-        colorText: Colors.white,
-        snackPosition: SnackPosition.TOP,
-        duration: const Duration(seconds: 5),
-      );
+      // ToastServices.error(
+      //   'Payment Error',
+      //   controller.errorMessage,
+      // );
     }
   }
 
@@ -534,5 +514,4 @@ class PaymentBottomSheet extends StatelessWidget {
         type: type,
       ),
     );
-  }
-}
+  }}
