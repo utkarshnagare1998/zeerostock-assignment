@@ -60,6 +60,9 @@ class LeaveController extends GetxController {
 
   @override
   void onInit() {
+    // Reset tab selection to default (Leave tab)
+    selectedTabIndex = 0;
+    
     getAllLeaveRequest();
     getAllManagerResponse();
     getAllLeaveCount();
@@ -119,16 +122,13 @@ class LeaveController extends GetxController {
     return [];
   }
 
-  List<String> get leaveTypeNames {
-    if (_leaveResponseDataCount!.leaveStatistics != null &&
-        _leaveResponseDataCount!.leaveStatistics!.isNotEmpty) {
-      return _leaveResponseDataCount!.leaveStatistics!
-          .map((leaveConfig) => leaveConfig.leaveType ?? '')
+ List<String> get leaveTypeNames {
+  return _leaveResponseDataCount?.leaveStatistics
+          ?.map((leaveConfig) => leaveConfig.leaveType ?? '')
           .where((name) => name.isNotEmpty)
-          .toList();
-    }
-    return [];
-  }
+          .toList() ??
+      [];
+}
 
   LeaveRequestResponseModel? _leaveRequestResponse;
 
@@ -292,23 +292,23 @@ class LeaveController extends GetxController {
   String endDateError = '';
   String managerError = '';
 
-  void selectLeaveType(String? type) {
-    selectedLeaveType = type;
+void selectLeaveType(String? type) {
+  selectedLeaveType = type;
 
-    if (type != null && _leaveResponseDataCount!.leaveStatistics != null) {
-      final matchingConfig =
-          _leaveResponseDataCount!.leaveStatistics!.firstWhere(
-        (config) => config.leaveType == type,
-        orElse: () => LeaveStatistic(),
-      );
-      selectedLeaveTypeId = matchingConfig.leaveType;
-    } else {
-      selectedLeaveTypeId = null;
-    }
+  if (type != null && _leaveResponseDataCount?.leaveStatistics != null) {
+    final matchingConfig = _leaveResponseDataCount!.leaveStatistics!.firstWhere(
+      (config) => config.leaveType == type,
+      orElse: () => LeaveStatistic(leaveType: null),
+    );
 
-    validateLeaveType();
-    update(['leaveType']);
+    selectedLeaveTypeId = matchingConfig.leaveType;
+  } else {
+    selectedLeaveTypeId = null;
   }
+
+  validateLeaveType();
+  update(['leaveType']);
+}
 
   void setReason(String value) {
     reason = value;
@@ -801,6 +801,12 @@ class LeaveController extends GetxController {
     }
   }
 
+  // Reset tab selection to default (Leave tab)
+  void resetToDefaultTab() {
+    selectedTabIndex = 0;
+    update([leaveRequestWidgetKey, regularizationWidgetKey, compensatoryOffWidgetKey]);
+  }
+
   // Regularization methods
   Future<void> getRegularizationData({bool isInitial = false}) async {
     if (isInitial) {
@@ -921,6 +927,60 @@ class LeaveController extends GetxController {
     if (compensatoryOffData.length < compensatoryOffTotalItems) {
       await getCompensatoryOffData();
     }
+  }
+
+  // Refresh methods for each tab
+  Future<void> refreshCurrentTab() async {
+    switch (selectedTabIndex) {
+      case 0: // Leave
+        await refreshLeaveData();
+        break;
+      case 1: // Regularization
+        await refreshRegularizationData();
+        break;
+      case 2: // Compensatory Off
+        await refreshCompensatoryOffData();
+        break;
+    }
+  }
+
+  Future<void> refreshLeaveData() async {
+    // Reset pagination state
+    currentPage = 1;
+    lastFetchedPage = 0;
+    paginatedLeaveRequests.clear();
+    totalItems = 0;
+    isFetchingMore = false;
+
+    // Fetch fresh data
+    await getAllLeaveRequest(isInitial: true);
+    update([leaveRequestWidgetKey]);
+  }
+
+  Future<void> refreshRegularizationData() async {
+    // Reset pagination state
+    regularizationCurrentPage = 1;
+    regularizationLastFetchedPage = 0;
+    regularizationData.clear();
+    regularizationTotalItems = 0;
+    isFetchingMoreRegularization = false;
+
+    // Fetch fresh data
+    await getRegularizationData(isInitial: true);
+    update([regularizationWidgetKey]);
+  }
+
+  Future<void> refreshCompensatoryOffData() async {
+    // Reset pagination state
+    compensatoryOffCurrentPage = 1;
+    compensatoryOffLastFetchedPage = 0;
+    compensatoryOffData.clear();
+    compensatoryOffTotalItems = 0;
+    isFetchingMoreCompensatoryOff = false;
+
+    // Fetch fresh data
+    await getCompensatoryOffData(isInitial: true);
+    update([compensatoryOffWidgetKey]);
   }
 
 }

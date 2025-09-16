@@ -31,7 +31,9 @@ class CertificateScreen extends StatelessWidget with BackNavigationHandler {
     final CertificatesController controller =
         Get.find<CertificatesController>();
     final BottomNavBarController bottomNavController =
-        Get.find<BottomNavBarController>();
+        Get.isRegistered<BottomNavBarController>()
+            ? Get.find<BottomNavBarController>()
+            : Get.put(BottomNavBarController());
     WidgetsBinding.instance.addPostFrameCallback((_) {
       controller.getAllCertificates();
     });

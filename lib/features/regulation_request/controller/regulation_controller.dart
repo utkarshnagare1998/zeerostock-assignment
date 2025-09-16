@@ -23,6 +23,13 @@ class RegulationController extends GetxController {
 
   final List<RegularizationRequest> allregularizationrequests = [];
 
+  @override
+  void onInit() {
+    // Reset tab selection to default (Regularization tab)
+    selectedType = 'regularization';
+    super.onInit();
+  }
+
 final IRegulationRepo _regulationRepo = RegulationRepo();
   RegulationRequestResponseModel? _requestResponseModelData;
 
@@ -94,6 +101,16 @@ final IRegulationRepo _regulationRepo = RegulationRepo();
     currentPage = 1;
     hasMoreData = true;
     getAllRegulizationRequest(page: 1, pageSize: pageSize);
+  }
+
+  // Reset tab selection to default (Regularization tab)
+  void resetToDefaultTab() {
+    selectedType = 'regularization';
+    currentPage = 1;
+    hasMoreData = true;
+    allregularizationrequests.clear();
+    totalRequests = 0;
+    update([uiUpdate]);
   }
 
   // Add approve leave functionality

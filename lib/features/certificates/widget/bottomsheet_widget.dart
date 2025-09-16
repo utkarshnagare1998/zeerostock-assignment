@@ -3,12 +3,21 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:office_book_app/utils/extension/sized_box_extension.dart';
+import 'package:get_storage/get_storage.dart';
 
 import '../../../utils/constants/app_colors.dart';
 import '../../../utils/mic/dailog_box_helper.dart';
 import '../../../utils/themes/app_text_style.dart';
 import '../../../utils/widgets/buttons/primary_elevated_button.dart';
 import '../controller/certificate_controller.dart';
+import '../../../utils/constants/local_storage_key_strings.dart';
+import '../../payement_gateway/widget/payment_bottom_sheet.dart';
+
+// Helper model to satisfy PaymentBottomSheet's expected `template.templateName`
+class _PaymentTemplateModel {
+  final String templateName;
+  _PaymentTemplateModel(this.templateName);
+}
 
 class BottomsheetWidget extends StatelessWidget {
   const BottomsheetWidget({super.key});
@@ -200,7 +209,7 @@ class BottomsheetWidget extends StatelessWidget {
                                 8.width,
                                 Expanded(
                                   child: Text(
-                                    'Payment required: ₹${amount.toStringAsFixed(2)} - Payment feature is under development',
+                                    'Payment required: ₹${amount.toStringAsFixed(2)}',
                                     style:
                                         AppTextStyle.smallNormalText.copyWith(
                                       color: Colors.orange,
@@ -317,10 +326,59 @@ class BottomsheetWidget extends StatelessWidget {
                           : 'Submit Request',
                       onPressed: enableButton
                           ? () async {
-                              // Show development dialog for paid certificates
-                              if (controller.selectedCertificate?.isPaid ==
-                                  true) {
-                                showPaymentUnderDevelopmentDialog(context);
+                              if (controller.selectedCertificate?.isPaid == true) {
+                                final String? clientId = GetStorage().read(LocalStorageKeyStrings.clientId.toString());
+                                final String? userId = GetStorage().read(LocalStorageKeyStrings.loggedInUserId.toString());
+
+                                if (clientId == null || clientId.isEmpty || userId == null || userId.isEmpty) {
+                                  DialogHelper.showCustomDialog(
+                                    context: context,
+                                    title: 'Missing Info',
+                                    subtitle: 'Unable to initiate payment. Please try again later.',
+                                    icon: Icons.error_outline,
+                                    iconColor: Colors.red,
+                                    buttonText: 'OK',
+                                  );
+                                  return;
+                                }
+
+                                final amount = (controller.selectedCertificate?.amount ?? 0).toDouble();
+                                final referenceId = controller.selectedCertificate?.id ?? '';
+
+                                if (referenceId.isEmpty || amount <= 0) {
+                                  DialogHelper.showCustomDialog(
+                                    context: context,
+                                    title: 'Invalid Amount',
+                                    subtitle: 'Invalid certificate amount or reference. Please try again later.',
+                                    icon: Icons.error_outline,
+                                    iconColor: Colors.red,
+                                    buttonText: 'OK',
+                                  );
+                                  return;
+                                }
+
+                                // Return URL as per requirement
+                                final String returnUrl ="";
+
+                                await PaymentBottomSheet.show(
+                                  context: context,
+                                  clientId: clientId,
+                                  templateId: referenceId, 
+                                  feesDetailsId: "", 
+                                  installmentId: '', 
+                                  academicSessionId: '', 
+                                  amount: amount,
+                                  referenceId: referenceId,
+                                  userId: userId,
+                                  receivedBy: userId, 
+                                  returnUrl: returnUrl,
+                                  installment: null,
+                                  template: _PaymentTemplateModel(
+                                    controller.selectedCertificate?.name ?? 'Certificate',
+                                  ),
+                                  type: 'certificate',
+                                  requestedBy: userId,
+                                );
                               } else {
                                 // Process free certificates normally
                                 await controller.submitCertificateRequest();

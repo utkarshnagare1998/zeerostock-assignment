@@ -27,6 +27,7 @@ class RegulationRequestScreen extends StatelessWidget {
 
     // Call API once when screen loads
     WidgetsBinding.instance.addPostFrameCallback((_) {
+      controller.resetToDefaultTab();
       controller.getAllRegulizationRequest(
           page: 1, pageSize: controller.pageSize);
     });

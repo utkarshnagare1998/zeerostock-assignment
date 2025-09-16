@@ -136,7 +136,7 @@ class LeaveDashboardWidget extends StatelessWidget {
                     return CustomLeaveBalanceCardWidget(
                       title: group.leaveType ?? "Unknown Leave",
                       used: group.taken ?? 0,
-                      total: group.total ?? 0,
+                      total: group.total?.toInt()?? 0,
                     );
                   }).toList(),
                 ],
@@ -158,7 +158,7 @@ class LeaveDashboardWidget extends StatelessWidget {
                     return CustomLeaveBalanceCardWidget(
                       title: group.leaveType ?? "Unknown Leave",
                       used: group.taken ?? 0,
-                      total: group.total ?? 0,
+                      total: group.total?.toInt() ?? 0,
                     );
                   },
                 ),
@@ -167,7 +167,7 @@ class LeaveDashboardWidget extends StatelessWidget {
           },
         ),
         const SizedBox(height: 20),
-        
+
         // Tab Bar
         GetBuilder<LeaveController>(
           id: LeaveController.leaveRequestWidgetKey,
@@ -176,10 +176,10 @@ class LeaveDashboardWidget extends StatelessWidget {
               children: [
                 // Tab Headers
                 Row(
-                  children: [
+          children: [
                     Expanded(
                       child: _buildTabButton(
-                        "Leave",
+              "Leave",
                         0,
                         controller.selectedTabIndex,
                         controller.selectTab,
@@ -197,23 +197,21 @@ class LeaveDashboardWidget extends StatelessWidget {
                     const SizedBox(width: 8),
                     Expanded(
                       child: _buildTabButton(
-                        "CompOf",
+                        "Comp off",
                         2,
                         controller.selectedTabIndex,
                         controller.selectTab,
                       ),
                     ),
-                  ],
-                ),
-                const SizedBox(height: 10),
-                const Divider(color: AppColors.textGreyColor),
-                const SizedBox(height: 10),
+          ],
+        ),
+        const SizedBox(height: 10),
+        const Divider(color: AppColors.textGreyColor),
               ],
             );
           },
         ),
-        SizedBox(
-          height: MediaQuery.of(context).size.height * 0.6,
+        Expanded(
           child: GetBuilder<LeaveController>(
             id: LeaveController.leaveRequestWidgetKey,
             builder: (controller) {
@@ -227,7 +225,7 @@ class LeaveDashboardWidget extends StatelessWidget {
 
   Widget _buildTabButton(String title, int index, int selectedIndex, Function(int) onTap) {
     final isSelected = selectedIndex == index;
-    
+
     return GestureDetector(
       onTap: () => onTap(index),
       child: Container(
@@ -267,45 +265,50 @@ class LeaveDashboardWidget extends StatelessWidget {
   }
 
   Widget _buildLeaveContent(LeaveController controller) {
-    return PaginationWidget(
-      totalRecords: controller.totalItems,
-      itemCount: controller.paginatedLeaveRequests.length,
-      pageSize: controller.pageSize,
-      fetchData: (page, limit) async {
-        await controller.loadMoreLeaveRequests();
+    return RefreshIndicator(
+      onRefresh: () async {
+        await controller.refreshLeaveData();
       },
-      itemBuilder: (context, index) {
-        final leave = controller.paginatedLeaveRequests[index];
-        final formattedDateFrom = leave.dateFrom != null
-            ? DateTimeConversion.formatDateTimeWithIST(leave.dateFrom)
-            : "";
-        final formattedDateTo = leave.dateTo != null
-            ? DateTimeConversion.formatDateTimeWithIST(leave.dateTo)
-            : "";
+      color: AppColors.parentBgColor,
+      child: PaginationWidget(
+                totalRecords: controller.totalItems,
+                itemCount: controller.paginatedLeaveRequests.length,
+                pageSize: controller.pageSize,
+                fetchData: (page, limit) async {
+                  await controller.loadMoreLeaveRequests();
+                },
+                itemBuilder: (context, index) {
+                  final leave = controller.paginatedLeaveRequests[index];
+                  final formattedDateFrom = leave.dateFrom != null
+              ? DateTimeConversion.formatDateTimeWithIST(leave.dateFrom)
+                      : "";
+                  final formattedDateTo = leave.dateTo != null
+              ? DateTimeConversion.formatDateTimeWithIST(leave.dateTo)
+                      : "";
 
-        return CustomLeaveHistoryCardWidget(
-          title: leave.leaveType ?? '',
-          days: leave.noOfDays?.toString() ?? '',
-          dateRange: "$formattedDateFrom, $formattedDateTo",
-          status: leave.status ?? '',
-          reason: leave.leaveReason ?? '',
-          index: index,
-          leaveRequest: leave,
-        );
-      },
-      shimmer: const Padding(
-        padding: EdgeInsets.symmetric(horizontal: 16),
-        child: SizedBox(
-          height: 90,
-          child: Center(
-            child: CircularProgressIndicator(color: AppColors.parentBgColor),
+                  return CustomLeaveHistoryCardWidget(
+                    title: leave.leaveType ?? '',
+                    days: leave.noOfDays?.toString() ?? '',
+                    dateRange: "$formattedDateFrom, $formattedDateTo",
+                    status: leave.status ?? '',
+                    reason: leave.leaveReason ?? '',
+                    index: index,
+                    leaveRequest: leave,
+                  );
+                },
+                shimmer: const Padding(
+                  padding: EdgeInsets.symmetric(horizontal: 16),
+                  child: SizedBox(
+                    height: 90,
+                    child: Center(
+              child: CircularProgressIndicator(color: AppColors.parentBgColor),
+            ),
           ),
         ),
+        noResultFound: const SingleChildScrollView(
+          child: DataNotFoundButtonWidget(buttonActive: false),
+        ),
       ),
-      noResultFound: const SingleChildScrollView(
-        child: DataNotFoundButtonWidget(buttonActive: false),
-      ),
-      shrinkWrap: true,
     );
   }
 
@@ -320,40 +323,53 @@ class LeaveDashboardWidget extends StatelessWidget {
         }
 
         if (controller.regularizationData.isEmpty) {
-          return const SingleChildScrollView(
-            child: DataNotFoundButtonWidget(buttonActive: false),
+          return RefreshIndicator(
+            onRefresh: () async {
+              await controller.refreshRegularizationData();
+            },
+            color: AppColors.parentBgColor,
+            child: const SingleChildScrollView(
+              physics: AlwaysScrollableScrollPhysics(),
+              child: DataNotFoundButtonWidget(buttonActive: false),
+            ),
           );
         }
 
-        return PaginationWidget(
-          totalRecords: controller.regularizationTotalItems,
-          itemCount: controller.regularizationData.length,
-          pageSize: controller.pageSize,
-          fetchData: (page, limit) async {
-            await controller.loadMoreRegularizationData();
+        return RefreshIndicator(
+          onRefresh: () async {
+            await controller.refreshRegularizationData();
           },
-          itemBuilder: (context, index) {
-            final regularization = controller.regularizationData[index];
-            return CustomRegularizationCardWidget(
-              regularizationData: regularization,
-              index: index,
-            );
-          },
-          shimmer: const Padding(
-            padding: EdgeInsets.symmetric(horizontal: 16),
-            child: SizedBox(
-              height: 90,
-              child: Center(
-                child: CircularProgressIndicator(color: AppColors.parentBgColor),
+          color: AppColors.parentBgColor,
+          child: PaginationWidget(
+            totalRecords: controller.regularizationTotalItems,
+            itemCount: controller.regularizationData.length,
+            pageSize: controller.pageSize,
+            fetchData: (page, limit) async {
+              await controller.loadMoreRegularizationData();
+            },
+            itemBuilder: (context, index) {
+              final regularization = controller.regularizationData[index];
+              return CustomRegularizationCardWidget(
+                regularizationData: regularization,
+                index: index,
+              );
+            },
+            shimmer: const Padding(
+              padding: EdgeInsets.symmetric(horizontal: 16),
+              child: SizedBox(
+                height: 90,
+                child: Center(
+                  child: CircularProgressIndicator(color: AppColors.parentBgColor),
+                ),
               ),
             ),
+            noResultFound: const SingleChildScrollView(
+              child: DataNotFoundButtonWidget(buttonActive: false),
+            ),
+            shrinkWrap: true,
           ),
-          noResultFound: const SingleChildScrollView(
-            child: DataNotFoundButtonWidget(buttonActive: false),
-          ),
-          shrinkWrap: true,
         );
-      },
+            },
     );
   }
 
@@ -368,38 +384,51 @@ class LeaveDashboardWidget extends StatelessWidget {
         }
 
         if (controller.compensatoryOffData.isEmpty) {
-          return const SingleChildScrollView(
-            child: DataNotFoundButtonWidget(buttonActive: false),
+          return RefreshIndicator(
+            onRefresh: () async {
+              await controller.refreshCompensatoryOffData();
+            },
+            color: AppColors.parentBgColor,
+            child: const SingleChildScrollView(
+              physics: AlwaysScrollableScrollPhysics(),
+              child: DataNotFoundButtonWidget(buttonActive: false),
+            ),
           );
         }
 
-        return PaginationWidget(
-          totalRecords: controller.compensatoryOffTotalItems,
-          itemCount: controller.compensatoryOffData.length,
-          pageSize: controller.pageSize,
-          fetchData: (page, limit) async {
-            await controller.loadMoreCompensatoryOffData();
+        return RefreshIndicator(
+          onRefresh: () async {
+            await controller.refreshCompensatoryOffData();
           },
-          itemBuilder: (context, index) {
-            final compensatoryOff = controller.compensatoryOffData[index];
-            return CustomCompensatoryOffCardWidget(
-              compensatoryOffData: compensatoryOff,
-              index: index,
-            );
-          },
-          shimmer: const Padding(
-            padding: EdgeInsets.symmetric(horizontal: 16),
-            child: SizedBox(
-              height: 90,
-              child: Center(
-                child: CircularProgressIndicator(color: AppColors.parentBgColor),
+          color: AppColors.parentBgColor,
+          child: PaginationWidget(
+            totalRecords: controller.compensatoryOffTotalItems,
+            itemCount: controller.compensatoryOffData.length,
+            pageSize: controller.pageSize,
+            fetchData: (page, limit) async {
+              await controller.loadMoreCompensatoryOffData();
+            },
+            itemBuilder: (context, index) {
+              final compensatoryOff = controller.compensatoryOffData[index];
+              return CustomCompensatoryOffCardWidget(
+                compensatoryOffData: compensatoryOff,
+                index: index,
+              );
+            },
+            shimmer: const Padding(
+              padding: EdgeInsets.symmetric(horizontal: 16),
+              child: SizedBox(
+                height: 90,
+                child: Center(
+                  child: CircularProgressIndicator(color: AppColors.parentBgColor),
+                ),
               ),
             ),
+            noResultFound: const SingleChildScrollView(
+              child: DataNotFoundButtonWidget(buttonActive: false),
+            ),
+            shrinkWrap: true,
           ),
-          noResultFound: const SingleChildScrollView(
-            child: DataNotFoundButtonWidget(buttonActive: false),
-          ),
-          shrinkWrap: true,
         );
       },
     );
