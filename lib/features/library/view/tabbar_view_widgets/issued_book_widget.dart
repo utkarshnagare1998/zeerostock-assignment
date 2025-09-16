@@ -26,89 +26,98 @@ class IssuedBooksTabWidget extends StatelessWidget {
     // Check permissions for book actions
     final bool canReturnBooks =
         bottomNavController.hasPermissionAction('IB', 'issue_book') ||
-            bottomNavController.hasPermissionAction('BK', 'issue_book') ||
-            bottomNavController.hasPermissionAction('BK', 'update');
+        bottomNavController.hasPermissionAction('BK', 'issue_book') ||
+        bottomNavController.hasPermissionAction('BK', 'update');
     // final bool canProcessPayments =
     //     bottomNavController.hasPermissionAction('FDS', 'Add Payment') ||
             bottomNavController.hasPermissionAction('FDS', 'Get Payment');
 
-    return RefreshIndicator.adaptive(
-      color: AppColors.parentBgColor,
-      backgroundColor: AppColors.cardBackgroundColor,
-      onRefresh: () async {
-        if (controller.searchQuery.isNotEmpty) {
-          await controller.searchIssuedBooks(controller.searchQuery);
-        } else {
-          await controller.getAllIshuBooks();
-        }
-      },
-      child: GetBuilder<LibraryController>(
-        id: LibraryController.libraryShimmerKey,
-        builder: (_) {
-          if (controller.isLoading) {
-            return const LibraryShimmerLoader();
-          } else if (controller.issuedBooks.isEmpty) {
-            return   const SingleChildScrollView(
-                                          child: DataNotFoundButtonWidget(
-                                            title: "No Issued Books found",
-                                            buttonActive: false,
-                                          ),
-                                        );
-                                     
-          }
-
-          return ListView.builder(
-            physics: const AlwaysScrollableScrollPhysics(),
-            padding: const EdgeInsets.symmetric(horizontal: 20),
-            itemCount: controller.issuedBooks.length,
-            itemBuilder: (context, index) {
-              final allotment = controller.issuedBooks[index];
-              final isOverdue = controller.isBookOverdue(allotment);
+    return GetBuilder<LibraryController>(
+      id: LibraryController.libraryShimmerKey,
+      builder: (_) {
+        return RefreshIndicator.adaptive(
+          color: AppColors.parentBgColor,
+          backgroundColor: AppColors.cardBackgroundColor,
+          onRefresh: () async {
+            if (controller.searchQuery.isNotEmpty) {
+              await controller.searchIssuedBooks(controller.searchQuery);
+            } else {
+              await controller.getAllIshuBooks();
+            }
+          },
+          child: controller.isLoading
+              ? const LibraryShimmerLoader()
+              : (controller.issuedBooks.isEmpty
+                  ? LayoutBuilder(
+                      builder: (context, constraints) {
+                        return SingleChildScrollView(
+                          physics: const AlwaysScrollableScrollPhysics(),
+                          child: ConstrainedBox(
+                            constraints: BoxConstraints(
+                              minHeight: constraints.maxHeight,
+                            ),
+                            child: const Center(
+                              child: DataNotFoundButtonWidget(
+                                title: "No Issued Books found",
+                                buttonActive: false,
+                              ),
+                            ),
+                          ),
+                        );
+                      },
+                    )
+                  : ListView.builder(
+                      physics: const AlwaysScrollableScrollPhysics(),
+                      padding: const EdgeInsets.symmetric(horizontal: 20),
+                      itemCount: controller.issuedBooks.length,
+                      itemBuilder: (context, index) {
+                        final allotment = controller.issuedBooks[index];
+                        final isOverdue = controller.isBookOverdue(allotment);
               // final fineAmount = controller.calculateFine(allotment);
-              final isPaid =
-                  allotment.payment?.paymentStatus?.toLowerCase() == 'paid';
-              final isReturned = allotment.returnedDate != null;
+                        final isPaid =
+                            allotment.payment?.paymentStatus?.toLowerCase() == 'paid';
+                        final isReturned = allotment.returnedDate != null;
 
 // Only show Pay Fine if returnedDate is not null
-              final showPayFineButton = isReturned;
+                        final showPayFineButton = isReturned;
 
-              return IssuedBookCard(
-                onDownload: () {
+                        return IssuedBookCard(
+                          onDownload: () {
                   controller.downloadPaymentRecipt(controller.issuedBooks[index].payment!.id.toString(), controller?.issuedBooks[index].allotmentId.toString() ?? "");
-                },
-                allotmentId: allotment.allotmentId ?? '',
+                          },
+                          allotmentId: allotment.allotmentId ?? '',
                 fineCancelReason:allotment.fineCancelReason,
-                bookId: allotment.bookId ?? '',            
-                userId: allotment.userId ?? '',
-                bookName: allotment.books?.bookName ?? 'Unknown Book',
-                isbn: allotment.books?.isbn ?? 'N/A',
-                userName: allotment.user?.name ?? 'Unknown User',
-                issuedDate: allotment.issuedDate,
-                returnDate: allotment.returnDate,
-                returnedDate: allotment.returnedDate,
-                isReturned: allotment.isReturned ?? false,
-                fineAmount: allotment.fineAmount ?? 0,
-                isOverdue: isOverdue,
-                paidStatus: isPaid,
+                          bookId: allotment.bookId ?? '',
+                          userId: allotment.userId ?? '',
+                          bookName: allotment.books?.bookName ?? 'Unknown Book',
+                          isbn: allotment.books?.isbn ?? 'N/A',
+                          userName: allotment.user?.name ?? 'Unknown User',
+                          issuedDate: allotment.issuedDate,
+                          returnDate: allotment.returnDate,
+                          returnedDate: allotment.returnedDate,
+                          isReturned: allotment.isReturned ?? false,
+                          fineAmount: allotment.fineAmount ?? 0,
+                          isOverdue: isOverdue,
+                          paidStatus: isPaid,
                 payButtonText: showPayFineButton
                     ? (isPaid ? 'Paid Fine' : 'Pay Fine')
                     : null,
-                isPayButtonDisabled: isPaid,
-                payButtonColor: isPaid ? Colors.grey : AppColors.redColorDark,
-                onTap: () {
+                          isPayButtonDisabled: isPaid,
+                          payButtonColor: isPaid ? Colors.grey : AppColors.redColorDark,
+                          onTap: () {
                   _showIssuedBookDetailsDialog(
                       context, allotment, canReturnBooks);
-                },
-                onPayFine: showPayFineButton && !isPaid
-                    ? () {
-                        _showPaymentNotAvailableDialog(context);
-                      }
+                          },
+                          onPayFine: showPayFineButton && !isPaid
+                              ? () {
+                                  _showPaymentNotAvailableDialog(context);
+                                }
                     : null, // Hides Pay Fine button in UI if null
-              );
-            },
-          );
-        },
-      ),
+                        );
+                      },
+                    )),
+        );
+      },
     );
   }
 
