@@ -34,7 +34,19 @@ class _LibraryScreenState extends State<LibraryScreen>
   @override
   void initState() {
     super.initState();
+    final controller = Get.find<LibraryController>();
+
+   _tabController = TabController(length: 3, vsync: this);
+
+_tabController.addListener(() {
+  controller.onTabChanged(_tabController.index);
+});
+
+
+controller.onTabChanged(0);
+
   }
+
 
   @override
   void dispose() {
@@ -50,10 +62,6 @@ class _LibraryScreenState extends State<LibraryScreen>
     final controller = Get.find<LibraryController>();
     final BottomNavBarController bottomNavController =
         Get.find<BottomNavBarController>();
-
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      controller.refreshData();
-    });
 
     // Check permissions for different tabs
     final bool canViewAllBooks =
@@ -257,6 +265,10 @@ class _LibraryScreenState extends State<LibraryScreen>
                                   ],
                                 ),
                                 child: TabBar(
+                                 onTap: (index) {
+                                 _currentTabIndex = index;          
+                                  controller.onTabChanged(index);   
+                                    },
                                   indicator: BoxDecoration(
                                     borderRadius: BorderRadius.circular(25),
                                     color: AppColors.parentBgColor,

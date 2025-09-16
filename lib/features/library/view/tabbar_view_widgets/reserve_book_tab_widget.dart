@@ -20,104 +20,113 @@ class ReservedBooksTabWidget extends StatelessWidget {
     // Check permissions for book actions
     final bool canUnreserveBooks =
         bottomNavController.hasPermissionAction('RB', 'reserve') ||
-            bottomNavController.hasPermissionAction('BK', 'update') ||
-            bottomNavController.hasPermissionAction('BK', 'delete');
+        bottomNavController.hasPermissionAction('BK', 'update') ||
+        bottomNavController.hasPermissionAction('BK', 'delete');
     final bool canAllocateBooks =
         bottomNavController.hasPermissionAction('IB', 'issue_book') ||
-            bottomNavController.hasPermissionAction('BK', 'issue_book');
+        bottomNavController.hasPermissionAction('BK', 'issue_book');
 
-    return RefreshIndicator.adaptive(
-      color: AppColors.parentBgColor,
-      backgroundColor: AppColors.cardBackgroundColor,
-      onRefresh: () async {
-        if (controller.searchQuery.isNotEmpty) {
-          await controller.searchReservedBooks(controller.searchQuery);
-        } else {
-          await controller.getAllReserveBooks();
-        }
-      },
-      child: GetBuilder<LibraryController>(
-        id: LibraryController.libraryShimmerKey,
-        builder: (_) {
-          if (controller.isLoading) {
-            return const LibraryShimmerLoader();
-          } else if (controller.reservedBooks.isEmpty) {
-            return const  SingleChildScrollView(
-                                          child: DataNotFoundButtonWidget(
-                                            title: "No Reserve Book found",
-                                            buttonActive: false,
-                                          ),
-                                        );
-                                     
-          }
+    return GetBuilder<LibraryController>(
+      id: LibraryController.libraryShimmerKey,
+      builder: (_) {
+        return RefreshIndicator.adaptive(
+          color: AppColors.parentBgColor,
+          backgroundColor: AppColors.cardBackgroundColor,
+          onRefresh: () async {
+            if (controller.searchQuery.isNotEmpty) {
+              await controller.searchReservedBooks(controller.searchQuery);
+            } else {
+              await controller.getAllReserveBooks();
+            }
+          },
+          child: controller.isLoading
+              ? const LibraryShimmerLoader()
+              : (controller.reservedBooks.isEmpty
+                  ? LayoutBuilder(
+                      builder: (context, constraints) {
+                        return SingleChildScrollView(
+                          physics: const AlwaysScrollableScrollPhysics(),
+                          child: ConstrainedBox(
+                            constraints: BoxConstraints(
+                              minHeight: constraints.maxHeight,
+                            ),
+                            child: const Center(
+                              child: DataNotFoundButtonWidget(
+                                title: "No Reserve Book found",
+                                buttonActive: false,
+                              ),
+                            ),
+                          ),
+                        );
+                      },
+                    )
+                  : ListView.builder(
+                      physics: const AlwaysScrollableScrollPhysics(),
+                      padding: const EdgeInsets.symmetric(horizontal: 20),
+                      itemCount: controller.reservedBooks.length,
+                      itemBuilder: (context, index) {
+                        final reservationData = controller.reservedBooks[index];
 
-          return ListView.builder(
-            physics: const AlwaysScrollableScrollPhysics(),
-            padding: const EdgeInsets.symmetric(horizontal: 20),
-            itemCount: controller.reservedBooks.length,
-            itemBuilder: (context, index) {
-              final reservationData = controller.reservedBooks[index];
-
-              return ReserveBookCard(
-                auther: reservationData.books?.author ?? 'Unknown Author',
-                reservationId: reservationData.reservationId ?? '',
-                bookId: reservationData.bookId ?? '',
-                userId: reservationData.userId ?? '',
-                isAllocated: reservationData.isAllocated ?? false,
-                isDeleted: reservationData.isDeleted ?? false,
-                clientId: reservationData.clientId ?? '',
+                        return ReserveBookCard(
+                          auther: reservationData.books?.author ?? 'Unknown Author',
+                          reservationId: reservationData.reservationId ?? '',
+                          bookId: reservationData.bookId ?? '',
+                          userId: reservationData.userId ?? '',
+                          isAllocated: reservationData.isAllocated ?? false,
+                          isDeleted: reservationData.isDeleted ?? false,
+                          clientId: reservationData.clientId ?? '',
                 createdAt:
                     reservationData.createdAt?.toLocal() ?? DateTime.now(),
                 updatedAt:
                     reservationData.updatedAt?.toLocal() ?? DateTime.now(),
 
-                bookName: reservationData.books?.bookName ?? 'Unknown Book',
-                isbn: reservationData.books?.isbn ?? 'N/A',
-                bookImageUrl: null,
+                          bookName: reservationData.books?.bookName ?? 'Unknown Book',
+                          isbn: reservationData.books?.isbn ?? 'N/A',
+                          bookImageUrl: null,
                 // Unreserve action with permission check
-                onUnreserve: canUnreserveBooks
-                    ? () {
-                        controller.unreserveBook(
-                            reservationData.reservationId.toString());
-                      }
-                    : () {
-                        Get.snackbar(
-                          'Permission Denied',
-                          'You don\'t have permission to unreserve books',
-                          backgroundColor: Colors.red.withOpacity(0.8),
-                          colorText: Colors.white,
-                          snackPosition: SnackPosition.BOTTOM,
-                        );
-                      },
+                          onUnreserve: canUnreserveBooks
+                              ? () {
+                                  controller.unreserveBook(
+                                      reservationData.reservationId.toString());
+                                }
+                              : () {
+                                  Get.snackbar(
+                                    'Permission Denied',
+                                    'You don\'t have permission to unreserve books',
+                                    backgroundColor: Colors.red.withOpacity(0.8),
+                                    colorText: Colors.white,
+                                    snackPosition: SnackPosition.BOTTOM,
+                                  );
+                                },
                 onTap: () {
                   // Handle tap action if needed
                 },
                 // Allocate action with permission check
-                onAllocate: (reservationData.isAllocated == false && canAllocateBooks)
-                        ? () {
+                          onAllocate: (reservationData.isAllocated == false && canAllocateBooks)
+                              ? () {
                             // Show confirmation dialog before allocation
-                            _showAllocationDialog(
-                              context,
-                              reservationData.reservationId.toString(),
-                              reservationData.books?.bookName ?? 'Unknown Book',
-                            );
-                          }
-                        : (reservationData.isAllocated == false && !canAllocateBooks)
-                            ? () {
-                                Get.snackbar(
-                                  'Permission Denied',
-                                  'You don\'t have permission to allocate books',
-                                  backgroundColor: Colors.red.withOpacity(0.8),
-                                  colorText: Colors.white,
-                                  snackPosition: SnackPosition.BOTTOM,
-                                );
-                              }
-                            : null,
-              );
-            },
-          );
-        },
-      ),
+                                  _showAllocationDialog(
+                                    context,
+                                    reservationData.reservationId.toString(),
+                                    reservationData.books?.bookName ?? 'Unknown Book',
+                                  );
+                                }
+                              : (reservationData.isAllocated == false && !canAllocateBooks)
+                                  ? () {
+                                      Get.snackbar(
+                                        'Permission Denied',
+                                        'You don\'t have permission to allocate books',
+                                        backgroundColor: Colors.red.withOpacity(0.8),
+                                        colorText: Colors.white,
+                                        snackPosition: SnackPosition.BOTTOM,
+                                      );
+                                    }
+                                  : null,
+                        );
+                      },
+                    )),
+        );
+      },
     );
   }
 

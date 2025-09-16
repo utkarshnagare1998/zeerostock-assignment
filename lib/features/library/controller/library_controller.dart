@@ -29,9 +29,7 @@ class LibraryController extends GetxController
   @override
   void onInit() {
     super.onInit();
-    tabController = TabController(length: 3, vsync: this);
-    tabController?.addListener(_onTabChanged);
-    searchController.addListener(_onSearchChanged);
+     searchController.addListener(_onSearchChanged);
     getAllBooksData();
   }
 
@@ -67,6 +65,25 @@ class LibraryController extends GetxController
       }
     }
   }
+  void onTabChanged(int tabIndex) {
+  if (searchQuery.isNotEmpty) {
+    searchController.clear();
+    searchQuery = '';
+  }
+
+  switch (tabIndex) {
+    case 0:
+      getAllBooksData();     
+      break;
+    case 1:
+      getAllReserveBooks();   
+      break;
+    case 2:
+      getAllIshuBooks();      
+      break;
+  }
+}
+
 
   void _loadCurrentTabData() {
     switch (tabController?.index) {
@@ -335,7 +352,6 @@ final ILibraryRepo _libraryRepo = LibraryRepo();
       // Success
       book.isReserved = true;
       book.availableCount = (book.availableCount ?? 1) - 1;
-      await refreshData();
       hideLoadingDialog();
       ToastServices.success("Success", "Book reserved successfully!");
     } catch (e) {
@@ -368,7 +384,6 @@ final ILibraryRepo _libraryRepo = LibraryRepo();
           data: data, clientId: clientId, allotmentId: allotmentId);
 
       if (response) {
-        await refreshData();
         hideLoadingDialog();
         ToastServices.success("Success", "Book returned successfully!");
       } else {
@@ -395,7 +410,6 @@ final ILibraryRepo _libraryRepo = LibraryRepo();
       await _libraryRepo.cancelBookReservation(
           bookId: reservationId.toString());
 
-      await refreshData();
       hideLoadingDialog();
       ToastServices.success("Success", "Book reservation cancelled!");
     } catch (e, stackTrace) {
@@ -406,17 +420,7 @@ final ILibraryRepo _libraryRepo = LibraryRepo();
   }
 
 
-  /// Refresh All Data
-  Future<void> refreshData() async {
-    if (searchQuery.isNotEmpty) {
-      clearSearch();
-      return;
-    }
-
-    await getAllBooksData();
-    await getAllReserveBooks();
-    await getAllIshuBooks();
-  }
+  
 
   /// Get current tab index
   int get currentTabIndex => tabController?.index ?? 0;
