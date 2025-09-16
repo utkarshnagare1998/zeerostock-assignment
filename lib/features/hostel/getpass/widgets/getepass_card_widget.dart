@@ -16,6 +16,7 @@ class GatepassCardWidget extends StatelessWidget {
   final String? lastName;
   final String? createdAt;
   final String? paidStatus;
+  final VoidCallback? onPay;
 
   const GatepassCardWidget({
     super.key,
@@ -29,6 +30,7 @@ class GatepassCardWidget extends StatelessWidget {
     this.lastName,
     this.createdAt,
     this.paidStatus,
+    this.onPay,
   });
 
   @override
@@ -444,6 +446,29 @@ class GatepassCardWidget extends StatelessWidget {
                           ),
                         ),
                       ],
+                      16.height,
+                      if (hasFine)
+                        SizedBox(
+                          width: double.infinity,
+                          child: ElevatedButton(
+                            onPressed: onPay,
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: AppColors.parentBgColor,
+                              foregroundColor: AppColors.white,
+                              padding: const EdgeInsets.symmetric(vertical: 12),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(10),
+                              ),
+                            ),
+                            child: Text(
+                              'Pay Now',
+                              style: AppTextStyle.smallNormalText.copyWith(
+                                fontSize: 14,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ),
+                        ),
                     ],
                   ),
                 ),

@@ -8,7 +8,7 @@ abstract class IPaymentRepo {
   /// Get payment credentials for a specific client and template
   Future<PaymentCredentialResponse?> getPaymentCredentials({
     required String clientId,
-    required String templateId,
+    String? templateId,
   });
 
   /// Generate payment gateway link for processing payments
@@ -36,16 +36,14 @@ class PaymentRepo implements IPaymentRepo {
   @override
   Future<PaymentCredentialResponse?> getPaymentCredentials({
     required String clientId,
-    required String templateId,
+    String? templateId,
   }) async {
     try {
       // Input validation
       if (clientId.isEmpty) {
         throw ArgumentError('Client ID cannot be empty');
       }
-      if (templateId.isEmpty) {
-        throw ArgumentError('Template ID cannot be empty');
-      }
+      // Template ID can be optional for non-fee payments (e.g., gatepass)
 
       LoggerService.log("=== FETCHING PAYMENT CREDENTIALS ===");
       LoggerService.log("Client ID: $clientId");
@@ -57,9 +55,11 @@ class PaymentRepo implements IPaymentRepo {
       // Make GET request with query parameters
       final response = await _networkService.getRequest(
         endpoint,
-        queryParameters: {
-          'template_id': templateId,
-        },
+        queryParameters: (templateId != null && templateId.isNotEmpty)
+            ? {
+                'template_id': templateId,
+              }
+            : null,
       );
 
       LoggerService.log("Raw API Response: $response");

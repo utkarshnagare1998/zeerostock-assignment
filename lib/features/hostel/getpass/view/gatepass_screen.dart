@@ -22,6 +22,7 @@ import '../controller/getpass_controller.dart';
 import 'package:go_router/go_router.dart';
 
 import '../widgets/getepass_card_widget.dart';
+import '../../../payement_gateway/widget/payment_bottom_sheet.dart';
 
 class GatepassScreen extends StatelessWidget with BackNavigationHandler {
   const GatepassScreen({super.key});
@@ -140,6 +141,29 @@ class GatepassScreen extends StatelessWidget with BackNavigationHandler {
                                             gatepass.createdAt.toString(),
                                         paidStatus:
                                             gatepass.paidStatus.toString(),
+                                        onPay: () {
+                                          // Open payment bottom sheet for gatepass fine
+                                          PaymentBottomSheet.show(
+                                            context: context,
+                                            clientId: gatepass.clientId ?? '',
+                                            templateId: '', // not used for gatepass
+                                            feesDetailsId: '', // not used for gatepass
+                                            installmentId: '', // not used for gatepass
+                                            academicSessionId: '', // not used for gatepass
+                                            amount: (gatepass.fineAmount ?? 0).toDouble(),
+                                            referenceId: gatepass.gatepassId ?? '',
+                                            userId: controller.gatepassResponse?.userId ?? '',
+                                            receivedBy: controller.gatepassResponse?.userId ?? '',
+                                            returnUrl: '',
+                                            installment: null,
+                                            template: null,
+                                            
+                                            type: 'hostel',
+                                            requestedBy: controller.gatepassResponse?.userId ?? '',
+                                            subtype: 'gatepass',
+                                            paymentMode: 'upi',
+                                          );
+                                        },
                                       ),
                                     );
                                   },

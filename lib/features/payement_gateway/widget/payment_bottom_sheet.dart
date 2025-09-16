@@ -9,7 +9,7 @@ import '../controller/payment_controller.dart';
 import '../model/payment_credential_model.dart';
 class PaymentBottomSheet extends StatelessWidget {
   final String clientId;
-  final String templateId;
+  final String? templateId;
   final String feesDetailsId;
   final String installmentId;
   final String academicSessionId;
@@ -22,11 +22,13 @@ class PaymentBottomSheet extends StatelessWidget {
   final dynamic template;
   final String type; // 'academic' or 'hostel'
   final String? requestedBy;
+  final String? subtype; // e.g., 'gatepass'
+  final String? paymentMode; // e.g., 'upi'
  
   const PaymentBottomSheet({
     Key? key,
     required this.clientId,
-    required this.templateId,
+    this.templateId,
     required this.feesDetailsId,
     required this.installmentId,
     required this.academicSessionId,
@@ -39,6 +41,8 @@ class PaymentBottomSheet extends StatelessWidget {
     required this.template,
     this.type = 'academic',
     this.requestedBy,
+    this.subtype,
+    this.paymentMode,
   }) : super(key: key);
  
   // Define theme colors to match your app
@@ -465,6 +469,8 @@ class PaymentBottomSheet extends StatelessWidget {
       returnUrl: returnUrl,
       type: type,
       requestedBy: requestedBy,
+      subtype: subtype,
+      paymentMode: paymentMode,
       installment: null,
       template: null,
     );
@@ -488,7 +494,7 @@ class PaymentBottomSheet extends StatelessWidget {
   static Future<void> show({
     required BuildContext context,
     required String clientId,
-    required String templateId,
+    String? templateId,
     required String feesDetailsId,
     required String installmentId,
     required String academicSessionId,
@@ -501,6 +507,8 @@ class PaymentBottomSheet extends StatelessWidget {
     required dynamic template,
     String type = 'academic',
     String? requestedBy,
+    String? subtype,
+    String? paymentMode,
   }) async {
     return showModalBottomSheet(
       context: context,
@@ -521,7 +529,10 @@ class PaymentBottomSheet extends StatelessWidget {
         template: template,
         type: type,
         requestedBy: requestedBy,
+        subtype: subtype,
+        paymentMode: paymentMode,
       ),
     );
-  }}
+  }
+}
  
