@@ -331,7 +331,7 @@ void onClose() {
   Future<void> getChapterDetails(String chapterName) async {
     try {
       final data = await _timeTableRepo.getChapterData(
-        ChapterName: chapterName,
+    chapterName: chapterName
       );
 
       if (data != null && data.chapter != null) {

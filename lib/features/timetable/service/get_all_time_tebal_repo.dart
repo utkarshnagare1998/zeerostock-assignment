@@ -13,7 +13,8 @@ import '../../../utils/networks/network_service.dart';
 /// Abstract Class (Interface)
 abstract class ITimeTableRepo {
   Future<TimeTableResponseModel?> getTimeTable({required String? clientId});
-  Future<ChapterDetailsResponseModel?>getChapterData({required String ChapterName});
+  Future<ChapterDetailsResponseModel?> getChapterData(
+      { String? chapterName});
   Future<bool> timeTableStatusUpdate(
       {String? clientId,
       String? lectureId,
@@ -46,14 +47,17 @@ class TimeTableRepo implements ITimeTableRepo {
     }
   }
 
-   @override
+  @override
   Future<ChapterDetailsResponseModel?> getChapterData(
-      {required String ChapterName}) async {
+      { String? chapterName}) async {
     try {
       String? clientId =
           GetStorage().read(LocalStorageKeyStrings.clientId.toString());
+      Map<String, dynamic> data = {
+        'subject':chapterName
+      };
       final response = await _service.getRequest(
-        "${EndPoint.timeTebalChapterUrl}$clientId?subject=$ChapterName",
+        "${EndPoint.timeTebalChapterUrl}$clientId",queryParameters: data
       );
       return ChapterDetailsResponseModel.fromJson(response);
     } catch (e) {
