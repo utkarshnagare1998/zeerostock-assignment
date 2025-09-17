@@ -12,6 +12,7 @@ import '../../controller/library_controller.dart';
 import '../../model/issued_book_model.dart';
 import '../../widget/issued_book_card_widget.dart';
 import '../../widget/library_shimmer_loader.dart';
+import '../../../payement_gateway/widget/payment_bottom_sheet.dart';
 
 class IssuedBooksTabWidget extends StatelessWidget {
   final LibraryController controller;
@@ -101,7 +102,7 @@ class IssuedBooksTabWidget extends StatelessWidget {
                 },
                 onPayFine: showPayFineButton && !isPaid
                     ? () {
-                        _showPaymentNotAvailableDialog(context);
+                        _showLibraryPaymentBottomSheet(context, allotment);
                       }
                     : null, // Hides Pay Fine button in UI if null
               );
@@ -276,17 +277,24 @@ class IssuedBooksTabWidget extends StatelessWidget {
     );
   }
 
-  void _showPaymentNotAvailableDialog(BuildContext context) {
-    DialogHelper.showCustomDialog(
+  void _showLibraryPaymentBottomSheet(BuildContext context, book allotment) {
+    PaymentBottomSheet.show(
       context: context,
-      title: 'Payment Under Development',
-      subtitle:
-          'The Payment processing feature is currently under development.',
-      icon: Icons.construction,
-      iconColor: AppColors.parentBgColor,
-      buttonText: 'OK',
-      showInfoBox: true,
-      infoText: 'Please try again later or contact support for assistance.',
+      clientId: allotment.clientId ?? '',
+      templateId: '', // not used for library
+      feesDetailsId: '', // not used for library
+      installmentId: '', // not used for library
+      academicSessionId: '', // not used for library
+      amount: (allotment.fineAmount ?? 0).toDouble(),
+      referenceId: allotment.allotmentId ?? '',
+      userId: allotment.userId ?? '',
+      receivedBy: allotment.userId ?? '',
+      returnUrl: '',
+      installment: null,
+      template: null,
+      type: 'library',
+      requestedBy: allotment.userId ?? '',
+      paymentMode: 'upi',
     );
   }
 
