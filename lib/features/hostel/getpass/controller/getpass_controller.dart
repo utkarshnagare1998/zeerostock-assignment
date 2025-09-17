@@ -238,10 +238,10 @@ class GatepassController extends GetxController {
   Future<bool> downloadReceipt({
     required String paymentId,
     required String clientId,
-    required String admissionId,
+    required String gatepassId,
   }) async {
     // Check for empty fields
-    if (paymentId.isEmpty || clientId.isEmpty || admissionId.isEmpty) {
+    if (paymentId.isEmpty || clientId.isEmpty || gatepassId.isEmpty) {
       ToastServices.error(
         'Download Failed',
         'Missing required information. Please check payment, client, and admission details.',
@@ -257,7 +257,7 @@ class GatepassController extends GetxController {
     final queryParams = {
       'template_type': 'gatepass',
       'client_id': clientId,
-      'admission_id': admissionId,
+      'admission_id': gatepassId,
       'payment_id': paymentId,
       'type': "gatepass"
     };

@@ -120,7 +120,10 @@ class GatepassScreen extends StatelessWidget with BackNavigationHandler {
                                   itemBuilder: (context, index) {
                                     final gatepass =
                                         controller.gatepassList[index];
-                                    final paymentStatus = gatepass.hostelPayment?.paymentStatus?.toString() ?? '';
+                                    final paymentStatus = gatepass
+                                            .hostelPayment?.paymentStatus
+                                            ?.toString() ??
+                                        '';
 
                                     return Container(
                                       key: ValueKey(
@@ -149,17 +152,18 @@ class GatepassScreen extends StatelessWidget with BackNavigationHandler {
                                                 .hostelPayment?.paymentStatus ??
                                             '',
                                         onDownload: () {
-                                           final paymentId = gatepass.hostelPayment?.id?.toString() ?? '';
-                                          final admissionId = GetStorage().read(
-                                              LocalStorageKeyStrings
-                                                  .admissionId);
-                                                  final clientId = GetStorage().read(
-                                              LocalStorageKeyStrings
-                                                  .clientId);
+                                          final paymentId = gatepass
+                                                  .hostelPayment?.id
+                                                  ?.toString() ??
+                                              '';
+                                          final gatepassId =
+                                              gatepass.gatepassId.toString();
+                                          final clientId = GetStorage().read(
+                                              LocalStorageKeyStrings.clientId);
                                           controller.downloadReceipt(
-                                              paymentId:paymentId ,
+                                              paymentId: paymentId,
                                               clientId: clientId,
-                                              admissionId: admissionId);
+                                              gatepassId: gatepassId);
                                         },
                                         onPay: () {
                                           // Open payment bottom sheet for gatepass fine
@@ -225,7 +229,7 @@ class GatepassScreen extends StatelessWidget with BackNavigationHandler {
                           // Check if user has permission to create gatepass
                           // Using GR (Gatepass Requests) permission code with create action
                           final bool canCreateGatepass = bottomNavController
-                              .hasPermissionAction('HM', 'create');
+                              .hasPermissionAction('GR', 'create');
                           return PrimaryElevatedButton(
                             label: "Create Gatepass",
                             onPressed: canCreateGatepass
