@@ -1,3 +1,4 @@
+
 class GatepassResponse {
     bool? success;
     String? message;
@@ -45,7 +46,7 @@ class Gatepass {
     String? reason;
     DateTime? startDate;
     DateTime? returnDate;
-    dynamic returnedDate;
+    DateTime? returnedDate;
     bool? isDeleted;
     int? fineAmount;
     String? status;
@@ -56,7 +57,7 @@ class Gatepass {
     DateTime? updatedAt;
     GatepassUser? gatepassUser;
     List<GatepassApproval>? gatepassApprovals;
-    dynamic hostelPayment;
+    HostelPayment? hostelPayment;
     String? fineStatus;
     String? paidStatus;
 
@@ -90,7 +91,7 @@ class Gatepass {
         reason: json["reason"],
         startDate: json["start_date"] == null ? null : DateTime.parse(json["start_date"]),
         returnDate: json["return_date"] == null ? null : DateTime.parse(json["return_date"]),
-        returnedDate: json["returned_date"],
+        returnedDate: json["returned_date"] == null ? null : DateTime.parse(json["returned_date"]),
         isDeleted: json["is_deleted"],
         fineAmount: json["fine_amount"],
         status: json["status"],
@@ -101,7 +102,7 @@ class Gatepass {
         updatedAt: json["updated_at"] == null ? null : DateTime.parse(json["updated_at"]),
         gatepassUser: json["gatepass_user"] == null ? null : GatepassUser.fromJson(json["gatepass_user"]),
         gatepassApprovals: json["gatepass_approvals"] == null ? [] : List<GatepassApproval>.from(json["gatepass_approvals"]!.map((x) => GatepassApproval.fromJson(x))),
-        hostelPayment: json["hostel_payment"],
+        hostelPayment: json["hostel_payment"] == null ? null : HostelPayment.fromJson(json["hostel_payment"]),
         fineStatus: json["fine_status"],
         paidStatus: json["paid_status"],
     );
@@ -113,7 +114,7 @@ class Gatepass {
         "reason": reason,
         "start_date": startDate?.toIso8601String(),
         "return_date": returnDate?.toIso8601String(),
-        "returned_date": returnedDate,
+        "returned_date": returnedDate?.toIso8601String(),
         "is_deleted": isDeleted,
         "fine_amount": fineAmount,
         "status": status,
@@ -124,7 +125,7 @@ class Gatepass {
         "updated_at": updatedAt?.toIso8601String(),
         "gatepass_user": gatepassUser?.toJson(),
         "gatepass_approvals": gatepassApprovals == null ? [] : List<dynamic>.from(gatepassApprovals!.map((x) => x.toJson())),
-        "hostel_payment": hostelPayment,
+        "hostel_payment": hostelPayment?.toJson(),
         "fine_status": fineStatus,
         "paid_status": paidStatus,
     };
@@ -183,5 +184,29 @@ class GatepassUser {
         "id": id,
         "first_name": firstName,
         "last_name": lastName,
+    };
+}
+
+class HostelPayment {
+    String? id;
+    String? referenceId;
+    String? paymentStatus;
+
+    HostelPayment({
+        this.id,
+        this.referenceId,
+        this.paymentStatus,
+    });
+
+    factory HostelPayment.fromJson(Map<String, dynamic> json) => HostelPayment(
+        id: json["id"],
+        referenceId: json["reference_id"],
+        paymentStatus: json["payment_status"],
+    );
+
+    Map<String, dynamic> toJson() => {
+        "id": id,
+        "reference_id": referenceId,
+        "payment_status": paymentStatus,
     };
 }

@@ -405,8 +405,9 @@ class AppRouter {
       GoRoute(
           path: AppRoutes.gatePassScreen,
           pageBuilder: (context, state) {
+             final type = state.uri.queryParameters['type'] ?? '';
             Get.lazyPut<GatepassController>(() => GatepassController());
-            return hcCustomTransitionPage(const GatepassScreen());
+            return hcCustomTransitionPage( GatepassScreen(templeteType: type,));
           }),
 
       GoRoute(

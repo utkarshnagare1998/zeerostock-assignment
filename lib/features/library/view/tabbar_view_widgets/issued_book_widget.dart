@@ -31,7 +31,7 @@ class IssuedBooksTabWidget extends StatelessWidget {
             bottomNavController.hasPermissionAction('BK', 'update');
     // final bool canProcessPayments =
     //     bottomNavController.hasPermissionAction('FDS', 'Add Payment') ||
-            bottomNavController.hasPermissionAction('FDS', 'Get Payment');
+    bottomNavController.hasPermissionAction('FDS', 'Get Payment');
 
     return RefreshIndicator.adaptive(
       color: AppColors.parentBgColor,
@@ -50,11 +50,11 @@ class IssuedBooksTabWidget extends StatelessWidget {
             return const LibraryShimmerLoader();
           } else if (controller.issuedBooks.isEmpty) {
             return   const SingleChildScrollView(
-                                          child: DataNotFoundButtonWidget(
-                                            title: "No Issued Books found",
-                                            buttonActive: false,
-                                          ),
-                                        );
+              child: DataNotFoundButtonWidget(
+                title: "No Issued Books found",
+                buttonActive: false,
+              ),
+            );
                                      
           }
 
@@ -79,7 +79,7 @@ class IssuedBooksTabWidget extends StatelessWidget {
                 },
                 allotmentId: allotment.allotmentId ?? '',
                 fineCancelReason:allotment.fineCancelReason,
-                bookId: allotment.bookId ?? '',            
+                bookId: allotment.bookId ?? '',
                 userId: allotment.userId ?? '',
                 bookName: allotment.books?.bookName ?? 'Unknown Book',
                 isbn: allotment.books?.isbn ?? 'N/A',
@@ -295,7 +295,9 @@ class IssuedBooksTabWidget extends StatelessWidget {
       type: 'library',
       requestedBy: allotment.userId ?? '',
       paymentMode: 'upi',
-    );
+    ).then((_) {
+      controller.refreshData();
+    });
   }
 
   String _formatDate(DateTime? date) {

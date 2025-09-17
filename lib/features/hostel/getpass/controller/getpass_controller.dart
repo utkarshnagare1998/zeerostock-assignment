@@ -4,6 +4,8 @@ import 'package:get_storage/get_storage.dart';
 import 'package:intl/intl.dart';
 
 import '../../../../utils/constants/local_storage_key_strings.dart';
+import '../../../../utils/mic/download_utility.dart';
+import '../../../../utils/networks/end_point.dart';
 import '../../../../utils/networks/toast_services/toast_services.dart';
 import '../../../../utils/widgets/loader/show_loading_dialog.dart';
 import '../model/getpass_response_model.dart';
@@ -22,7 +24,7 @@ class GatepassController extends GetxController {
   bool isCreating = false;
   bool isPaginating = false;
   bool formSubmitted = false;
-  bool initialLoaded = false; 
+  bool initialLoaded = false;
 
   // Pagination properties
   int currentPage = 1;
@@ -114,7 +116,7 @@ class GatepassController extends GetxController {
         final newItems = response.gatepasses!.where((newItem) =>
             !gatepassList.any((existing) => existing.gatepassId == newItem.gatepassId)
         ).toList();
-        
+
         if (newItems.isNotEmpty) {
           gatepassList.addAll(newItems);
           currentPage = nextPage;
@@ -231,6 +233,41 @@ class GatepassController extends GetxController {
       isCreating = false;
       update([applyButtonKey]);
     }
+  }
+
+  Future<bool> downloadReceipt({
+    required String paymentId,
+    required String clientId,
+    required String admissionId,
+  }) async {
+    // Check for empty fields
+    if (paymentId.isEmpty || clientId.isEmpty || admissionId.isEmpty) {
+      ToastServices.error(
+        'Download Failed',
+        'Missing required information. Please check payment, client, and admission details.',
+      );
+      return false;
+    }
+    final formatter = DateFormat('dd-MM-yyyy_HHmmss');
+    final formattedDate = formatter.format(DateTime.now());
+    final filename = 'payment_receipt_$formattedDate.pdf';
+    final url =
+        'https://${EndPoint.appBaseUrl}/auth/api/pdf-templates/generate';
+
+    final queryParams = {
+      'template_type': 'gatepass',
+      'client_id': clientId,
+      'admission_id': admissionId,
+      'payment_id': paymentId,
+      'type': "gatepass"
+    };
+
+    // ToastServices.success('Download Started', 'Downloading receipt...');
+    return await DownloadUtility.downloadFile(
+      url: url ,
+      filename: filename,
+      queryParams: queryParams,
+    );
   }
 
   // Clear form
