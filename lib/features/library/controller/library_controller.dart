@@ -76,10 +76,11 @@ class LibraryController extends GetxController
       getAllBooksData();     
       break;
     case 1:
-      getAllReserveBooks();   
+     getAllIshuBooks();   
+       
       break;
     case 2:
-      getAllIshuBooks();      
+        getAllReserveBooks();   
       break;
   }
 }
@@ -418,9 +419,6 @@ final ILibraryRepo _libraryRepo = LibraryRepo();
       ToastServices.error("Error", e.toString());
     }
   }
-
-
-  
 
   /// Get current tab index
   int get currentTabIndex => tabController?.index ?? 0;

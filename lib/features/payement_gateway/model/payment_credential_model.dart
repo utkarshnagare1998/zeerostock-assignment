@@ -108,6 +108,8 @@ class PaymentGatewayRequest {
   final String userId;
   final String receivedBy;
   final String type;
+  final String? subtype; // e.g., 'gatepass'
+  final String? paymentMode; // e.g., 'upi'
   final String? requestedBy; // for certificate payload compatibility
 
   PaymentGatewayRequest({
@@ -127,6 +129,8 @@ class PaymentGatewayRequest {
     required this.userId,
     required this.receivedBy,
     required this.type,
+    this.subtype,
+    this.paymentMode,
     this.requestedBy,
   });
 
@@ -148,6 +152,8 @@ class PaymentGatewayRequest {
       'user_id': userId,
       'received_by': receivedBy,
       'type': type,
+      if (subtype != null && subtype!.isNotEmpty) 'subtype': subtype,
+      if (paymentMode != null && paymentMode!.isNotEmpty) 'payment_mode': paymentMode,
       if (requestedBy != null && requestedBy!.isNotEmpty) 'requested_by': requestedBy,
     };
   }

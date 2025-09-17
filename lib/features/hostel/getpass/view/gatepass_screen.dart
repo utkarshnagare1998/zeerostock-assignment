@@ -2,6 +2,7 @@
 
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:get_storage/get_storage.dart';
 import 'package:office_book_app/utils/extension/sized_box_extension.dart';
 
 import '../../../../utils/constants/app_colors.dart';
@@ -9,6 +10,7 @@ import '../../../../utils/constants/app_images.dart';
 import '../../../../utils/constants/local_storage_key_strings.dart';
 import '../../../../utils/logger_service.dart';
 import '../../../../utils/navigation/app_routes.dart';
+import '../../../../utils/networks/toast_services/toast_services.dart';
 import '../../../../utils/pagination/pagination_widget.dart';
 import '../../../../utils/widgets/backgourn_image_widget.dart';
 import '../../../../utils/widgets/buttons/primary_elevated_button.dart';
@@ -22,9 +24,12 @@ import '../controller/getpass_controller.dart';
 import 'package:go_router/go_router.dart';
 
 import '../widgets/getepass_card_widget.dart';
+import '../../../payement_gateway/widget/payment_bottom_sheet.dart';
 
 class GatepassScreen extends StatelessWidget with BackNavigationHandler {
-  const GatepassScreen({super.key});
+  String templeteType;
+
+  GatepassScreen({super.key, required this.templeteType});
 
   @override
   Widget build(BuildContext context) {
@@ -115,11 +120,13 @@ class GatepassScreen extends StatelessWidget with BackNavigationHandler {
                                   itemBuilder: (context, index) {
                                     final gatepass =
                                         controller.gatepassList[index];
+                                    final paymentStatus = gatepass.hostelPayment?.paymentStatus?.toString() ?? '';
 
                                     return Container(
                                       key: ValueKey(
                                           'gatepass_${gatepass.gatepassId}_$index'),
                                       child: GatepassCardWidget(
+                                        paymentStatus: paymentStatus,
                                         reason: gatepass.reason,
                                         startDate:
                                             gatepass.startDate.toString(),
@@ -138,8 +145,47 @@ class GatepassScreen extends StatelessWidget with BackNavigationHandler {
                                             .toString(),
                                         createdAt:
                                             gatepass.createdAt.toString(),
-                                        paidStatus:
-                                            gatepass.paidStatus.toString(),
+                                        paidStatus: gatepass
+                                                .hostelPayment?.paymentStatus ??
+                                            '',
+                                        onDownload: () {
+                                           final paymentId = gatepass.hostelPayment?.id?.toString() ?? '';
+                                          final admissionId = GetStorage().read(
+                                              LocalStorageKeyStrings
+                                                  .admissionId);
+                                                  final clientId = GetStorage().read(
+                                              LocalStorageKeyStrings
+                                                  .clientId);
+                                          controller.downloadReceipt(
+                                              paymentId:paymentId ,
+                                              clientId: clientId,
+                                              admissionId: admissionId);
+                                        },
+                                        onPay: () {
+                                          // Open payment bottom sheet for gatepass fine
+                                          PaymentBottomSheet.show(
+                                            context: context,
+                                            clientId: gatepass.clientId ?? '',
+                                            templateId: '', // not used for gatepass
+                                            feesDetailsId: '', // not used for gatepass
+                                            installmentId: '', // not used for gatepass
+                                            academicSessionId: '', // not used for gatepass
+                                            amount: (gatepass.fineAmount ?? 0).toDouble(),
+                                            referenceId: gatepass.gatepassId ?? '',
+                                            userId: controller.gatepassResponse?.userId ?? '',
+                                            receivedBy: controller.gatepassResponse?.userId ?? '',
+                                            returnUrl: '',
+                                            installment: null,
+                                            template: null,
+
+                                            type: 'hostel',
+                                            requestedBy: controller.gatepassResponse?.userId ?? '',
+                                            subtype: 'gatepass',
+                                            paymentMode: 'upi',
+                                          ).then((_) {
+                                            controller.refreshData();
+                                          });
+                                        },
                                       ),
                                     );
                                   },
@@ -192,7 +238,7 @@ class GatepassScreen extends StatelessWidget with BackNavigationHandler {
                             buttonColor: canCreateGatepass
                                 ? AppColors.backgroundColor
                                 : AppColors.textGreyColor.withOpacity(0.5),
-                                fontSize: 16,
+                            fontSize: 16,
                             borderRadius: 20,
                           );
                         },

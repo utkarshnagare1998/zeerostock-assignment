@@ -57,7 +57,7 @@ class PaymentController extends GetxController {
   /// Fetch payment credentials for a template
   Future<void> fetchPaymentCredentials({
     required String clientId,
-    required String templateId,
+    String? templateId,
   }) async {
     try {
       _paymentState.value = PaymentState.loadingCredentials;
@@ -114,6 +114,8 @@ class PaymentController extends GetxController {
     required dynamic template,
     String remarks = '',
     String type = 'academic', // Can be 'academic' or 'hostel'
+    String? subtype, // e.g., 'gatepass'
+    String? paymentMode, // e.g., 'upi'
     String? returnUrl,
     String? requestedBy,
   }) async {
@@ -162,6 +164,8 @@ class PaymentController extends GetxController {
         userId: userId,
         receivedBy: receivedBy,
         type: type,
+        subtype: subtype,
+        paymentMode: paymentMode,
         requestedBy: requestedBy,
       );
 
