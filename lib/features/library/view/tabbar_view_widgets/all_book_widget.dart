@@ -20,66 +20,76 @@ class AllBooksTabWidget extends StatelessWidget {
     final BottomNavBarController bottomNavController = Get.find<BottomNavBarController>();
     // Check permissions for book actions
     final bool canReserveBooks = bottomNavController.hasPermissionAction('RB', 'reserve') ||
-           bottomNavController.hasPermissionAction('BK', 'create');
+        bottomNavController.hasPermissionAction('BK', 'create');
 
-    return RefreshIndicator.adaptive(
-      color: AppColors.parentBgColor,
-      backgroundColor: AppColors.cardBackgroundColor,
-      onRefresh: () async {
-        if (controller.searchQuery.isNotEmpty) {
-          await controller.searchAllBooks(controller.searchQuery);
-        } else {
-          await controller.getAllBooksData();
-        }
-      },
-child: GetBuilder<LibraryController>(
-  id: LibraryController.libraryShimmerKey,
-  builder: (controller) {
-    if (controller.isLoading) {
-      return const LibraryShimmerLoader();
-    } else if (controller.allBooks.isEmpty) {
-      return const SingleChildScrollView(
-        child: DataNotFoundButtonWidget(
-          title: "No Book found",
-          buttonActive: false,
-        ),
-      );
-    }
-
-    return ListView.builder(
-      physics: const AlwaysScrollableScrollPhysics(),
-      padding: const EdgeInsets.symmetric(horizontal: 20),
-      itemCount: controller.allBooks.length,
-      itemBuilder: (context, index) {
-        final book = controller.allBooks[index];
-        return BookCard(
-          bookTitle: book.bookName,
-          author: book.author,
-          bookImageUrl: book.bookImg,
-          isbn: book.isbn,
-          isReserved: book.isReserved == true,
-          isAvailable: (book.availableCount ?? 0) > 0,
-          publisherName: book.publisher?.publisherName?.toString(),
-          shelfName: book.bookShelf?.shelfName,
-          rackName: book.racks?.rackName?.toString(),
-          onReserve: canReserveBooks
-              ? () => controller.reserveBook(book)
-              : () {
-                  Get.snackbar(
-                    'Permission Denied',
-                    'You don\'t have permission to reserve books',
-                    backgroundColor: Colors.red.withOpacity(0.8),
-                    colorText: Colors.white,
-                    snackPosition: SnackPosition.BOTTOM,
-                  );
-                },
-          onTap: () => _navigateToBookDetails(context, book, canReserveBooks),
+    return GetBuilder<LibraryController>(
+      id: LibraryController.libraryShimmerKey,
+      builder: (controller) {
+        return RefreshIndicator.adaptive(
+          color: AppColors.parentBgColor,
+          backgroundColor: AppColors.cardBackgroundColor,
+          onRefresh: () async {
+            if (controller.searchQuery.isNotEmpty) {
+              await controller.searchAllBooks(controller.searchQuery);
+            } else {
+              await controller.getAllBooksData();
+            }
+          },
+          child: controller.isLoading
+              ? const LibraryShimmerLoader()
+              : (controller.allBooks.isEmpty
+                  ? LayoutBuilder(
+                      builder: (context, constraints) {
+                        return SingleChildScrollView(
+                          physics: const AlwaysScrollableScrollPhysics(),
+                          // This is important to make RefreshIndicator work even with no data
+                          child: ConstrainedBox(
+                            constraints: BoxConstraints(
+                              minHeight: constraints.maxHeight,
+                            ),
+                            child: const Center(
+                              child: DataNotFoundButtonWidget(
+                                title: "No Book found",
+                                buttonActive: false,
+                              ),
+                            ),
+                          ),
+                        );
+                      },
+                    )
+                  : ListView.builder(
+                      physics: const AlwaysScrollableScrollPhysics(),
+                      padding: const EdgeInsets.symmetric(horizontal: 20),
+                      itemCount: controller.allBooks.length,
+                      itemBuilder: (context, index) {
+                        final book = controller.allBooks[index];
+                        return BookCard(
+                          bookTitle: book.bookName,
+                          author: book.author,
+                          bookImageUrl: book.bookImg,
+                          isbn: book.isbn,
+                          isReserved: book.isReserved == true,
+                          isAvailable: (book.availableCount ?? 0) > 0,
+                          publisherName: book.publisher?.publisherName?.toString(),
+                          shelfName: book.bookShelf?.shelfName,
+                          rackName: book.racks?.rackName?.toString(),
+                          onReserve: canReserveBooks
+                              ? () => controller.reserveBook(book)
+                              : () {
+                                  Get.snackbar(
+                                    'Permission Denied',
+                                    'You don\'t have permission to reserve books',
+                                    backgroundColor: Colors.red.withOpacity(0.8),
+                                    colorText: Colors.white,
+                                    snackPosition: SnackPosition.BOTTOM,
+                                  );
+                                },
+                          onTap: () => _navigateToBookDetails(context, book, canReserveBooks),
+                        );
+                      },
+                    )),
         );
       },
-    );
-  },
-),
-
     );
   }
 

@@ -136,7 +136,7 @@ class LeaveDashboardWidget extends StatelessWidget {
                     return CustomLeaveBalanceCardWidget(
                       title: group.leaveType ?? "Unknown Leave",
                       used: group.taken ?? 0,
-                      total: group.total ?? 0,
+                      total: group.total?.toInt()?? 0,
                     );
                   }).toList(),
                 ],
@@ -158,7 +158,7 @@ class LeaveDashboardWidget extends StatelessWidget {
                     return CustomLeaveBalanceCardWidget(
                       title: group.leaveType ?? "Unknown Leave",
                       used: group.taken ?? 0,
-                      total: group.total ?? 0,
+                      total: group.total?.toInt() ?? 0,
                     );
                   },
                 ),
@@ -207,13 +207,11 @@ class LeaveDashboardWidget extends StatelessWidget {
         ),
         const SizedBox(height: 10),
         const Divider(color: AppColors.textGreyColor),
-        const SizedBox(height: 10),
               ],
             );
           },
         ),
-        SizedBox(
-          height: MediaQuery.of(context).size.height * 0.4,
+        Expanded(
           child: GetBuilder<LeaveController>(
             id: LeaveController.leaveRequestWidgetKey,
             builder: (controller) {
@@ -310,7 +308,6 @@ class LeaveDashboardWidget extends StatelessWidget {
         noResultFound: const SingleChildScrollView(
           child: DataNotFoundButtonWidget(buttonActive: false),
         ),
-        shrinkWrap: true,
       ),
     );
   }
