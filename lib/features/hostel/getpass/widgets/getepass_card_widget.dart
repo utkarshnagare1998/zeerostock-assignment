@@ -14,11 +14,9 @@ class GatepassCardWidget extends StatelessWidget {
   final int? fineAmount;
   final String? firstName;
   final String? lastName;
-  final String? createdAt;
   final String? paidStatus;
   final VoidCallback? onPay;
   final VoidCallback? onDownload;
-  final String? paymentStatus;
 
   const GatepassCardWidget({
     super.key,
@@ -30,11 +28,9 @@ class GatepassCardWidget extends StatelessWidget {
     this.fineAmount,
     this.firstName,
     this.lastName,
-    this.createdAt,
     this.paidStatus,
     this.onPay,
     this.onDownload,
-    this.paymentStatus,
   });
 
   @override
@@ -317,44 +313,10 @@ class GatepassCardWidget extends StatelessWidget {
                                     ],
                                   ),
                                 ),
-                                8.height,
+                               
                               ],
-                              // Created Date
-                              if (createdAt != null) ...[
-                                Row(
-                                  children: [
-                                    Icon(
-                                      Icons.schedule_rounded,
-                                      size: 14,
-                                      color: AppColors.white.withOpacity(0.6),
-                                    ),
-                                    6.width,
-                                    Expanded(
-                                      child: Text(
-                                        'Created: ${_formatDate(createdAt)}',
-                                        style: AppTextStyle.smallNormalText
-                                            .copyWith(
-                                            color: AppColors.white
-                                                .withOpacity(0.7),
-                                          fontSize: 11,
-                                        ),
-                                        overflow: TextOverflow.ellipsis,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                                10.height,
-                                if ((paymentStatus ?? '').toLowerCase() ==
-                                    'paid') ...[
-                                  Text(
-                                    'Status: ${paymentStatus!}',
-                                    style: AppTextStyle.hintStyle.copyWith(
-                                      color: Colors.green,
-                                      fontWeight: FontWeight.bold,
-                                    ),
-                                  ),
-                                ],
-                              ],
+                              
+                             
                             ],
                           ),
                         ),
@@ -362,7 +324,8 @@ class GatepassCardWidget extends StatelessWidget {
                         if (hasFine) ...[
                           16.width,
                           Container(
-                            padding: const EdgeInsets.all(12),
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 12, vertical: 8),
                             decoration: BoxDecoration(
                               gradient: LinearGradient(
                                 colors: [
@@ -384,44 +347,47 @@ class GatepassCardWidget extends StatelessWidget {
                                     .withOpacity(0.5),
                               ),
                             ),
-                            child: Column(
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              crossAxisAlignment: CrossAxisAlignment.center,
                               children: [
-                          Icon(
+                                Icon(
                                   paidStatus?.toLowerCase() == 'paid'
                                       ? Icons.check_circle
                                       : Icons.warning_amber_rounded,
                                   color: paidStatus?.toLowerCase() == 'paid'
                                       ? Colors.green
                                       : AppColors.redColorDark,
-                                  size: 24,
+                                  size: 20,
                                 ),
-                                4.height,
+                                const SizedBox(width: 6),
                                 Text(
-                            paidStatus?.toLowerCase() == 'paid'
+                                  paidStatus?.toLowerCase() == 'paid'
                                       ? 'Paid'
                                       : 'Fine',
                                   style: AppTextStyle.smallNormalText.copyWith(
                                     color: paidStatus?.toLowerCase() == 'paid'
                                         ? Colors.green
                                         : AppColors.redColorDark,
-                                    fontSize: 10,
+                                    fontSize: 12,
                                     fontWeight: FontWeight.bold,
                                   ),
                                 ),
+                                const SizedBox(width: 8),
                                 Text(
                                   '₹$fineAmount',
                                   style: AppTextStyle.smallNormalText.copyWith(
                                     color: paidStatus?.toLowerCase() == 'paid'
                                         ? Colors.green
                                         : AppColors.redColorDark,
-                                    fontSize: 16,
+                                    fontSize: 14,
                                     fontWeight: FontWeight.bold,
                                   ),
                                 ),
                               ],
                             ),
                           ),
-                        ],
+                        ]
                       ],
                     ),
                     // Overdue Warning
