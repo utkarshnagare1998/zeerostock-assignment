@@ -113,6 +113,7 @@ class UserMapping {
   Department? department;
   UserMappingLocation? location;
   Managers? managers;
+  bool? isMachinePunch;
 
   UserMapping({
     this.id,
@@ -123,6 +124,7 @@ class UserMapping {
     this.department,
     this.location,
     this.managers,
+    this.isMachinePunch,
   });
 
   factory UserMapping.fromJson(Map<String, dynamic> json) => UserMapping(
@@ -136,6 +138,7 @@ class UserMapping {
         department: json["department"] == null ? null : Department.fromJson(json["department"]),
         location: json["location"] == null ? null : UserMappingLocation.fromJson(json["location"]),
         managers: json["managers"] == null ? null : Managers.fromJson(json["managers"]),
+        isMachinePunch: json["is_machine_punch"],
       );
 
   Map<String, dynamic> toJson() => {
@@ -147,6 +150,7 @@ class UserMapping {
         "department": department?.toJson(),
         "location": location?.toJson(),
         "managers": managers?.toJson(),
+        "is_machine_punch": isMachinePunch,
       };
 }
 
