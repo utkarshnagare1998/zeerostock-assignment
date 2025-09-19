@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
+import 'package:office_book_app/features/profile/controller/profile_controller.dart';
+import 'package:office_book_app/features/profile/model/profile_user_model.dart';
 import 'package:office_book_app/utils/constants/local_storage_key_strings.dart';
 import 'package:office_book_app/utils/extension/sized_box_extension.dart';
 import 'package:office_book_app/utils/navigation/app_routes.dart';
@@ -14,7 +16,7 @@ import '../controller/dashboard_controller.dart';
 import '../controller/calendar_controller.dart';
 import '../../../features/bottom_nav_bar/bottom_nav_bar_controller.dart';
 import 'custom_time_tracker_widget.dart';
-import 'dark_theme_week_calendar_widget.dart'; 
+import 'dark_theme_week_calendar_widget.dart';
 
 class AttendaceDashboardWidget extends StatelessWidget {
   const AttendaceDashboardWidget({super.key});
@@ -26,6 +28,8 @@ class AttendaceDashboardWidget extends StatelessWidget {
         Get.find<CalendarController>();
     final BottomNavBarController bottomNavController =
         Get.find<BottomNavBarController>();
+
+    final ProfileController profileController = Get.find<ProfileController>();
     // Ensure attendance data is loaded
     calendarController.getAttendanceData();
     return Column(
@@ -204,116 +208,141 @@ class AttendaceDashboardWidget extends StatelessWidget {
             } else {
               statusLabel = controller.isOnBreak ? "On Break" : "In Office";
             }
+           final userMappings = profileController
+    .profileUserDataResponse?.user?.userMappings;
+
+final machine = (userMappings != null && userMappings.isNotEmpty)
+    ? userMappings.first.isMachinePunch
+    : null;
+
+final bool isMachinePunch =
+    machine == true || machine == "true" || machine == 1;
             return SingleChildScrollView(
-              scrollDirection: Axis.horizontal,
-              child: Row(
-                children: [
-                  // Status button (always visible)
-                  PrimaryElevatedButton(
-                    label: statusLabel,
-                    buttonColor: AppColors.parentBgColor,
-                    onPressed: () {},
-                  ),
-                  20.width,
-                  // PUNCH IN button - show only when not punched in and has permission
-                  if (!controller.isPunchIn &&
+              child: isMachinePunch
+                  
+
+                  ? SizedBox(
+                     width: MediaQuery.of(context).size.width ,
+                    child: Container(
+                      padding:const EdgeInsets.symmetric(vertical: 10,horizontal: 10   ),
+                      decoration: BoxDecoration(borderRadius: BorderRadius.circular(8) ,color: AppColors.bottomBarBackColor,),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text('Machine Punch Enabled',style: AppTextStyle.largeHeader.copyWith(color: AppColors.white),),
+                          Text('Please use the biometric device for attendence',style: AppTextStyle.hintStyle.copyWith(color: AppColors.white),)
+                        ],
+                      ),
+                    ),
+                  )
+                  : Row(
+                      children: [
+                        // Status button (always visible)
+                        PrimaryElevatedButton(
+                          label: statusLabel,
+                          buttonColor: AppColors.parentBgColor,
+                          onPressed: () {},
+                        ),
+                        20.width,
+                        // PUNCH IN button - show only when not punched in and has permission
+                        if (!controller.isPunchIn &&
                       bottomNavController.hasPermissionAction('AT', 'Clock In'))
-                    PrimaryElevatedButton(
-                      buttonColor: const Color(0xff767676),
-                      label: ButtonStrings.punchInText,
-                      onPressed: () async {
-                        await controller
-                            .puntchInOut("in_time", "punch_in")
-                            .then((success) {
-                          if (success) {
-                            controller.punchIn();
-                          }
-                        });
-                      },
-                    )
-                  else if (!controller.isPunchIn)
-                    // Show disabled button if no permission
-                    const PrimaryElevatedButton(
-                      buttonColor: AppColors.textGreyColor,
-                      label: ButtonStrings.punchInText,
-                      onPressed: null, // Disabled
-                    ),
-                  // BREAK button - show only when punched in and has Break permission
-                  if (controller.isPunchIn &&
-                      !controller.isOnBreak &&
+                          PrimaryElevatedButton(
+                            buttonColor: const Color(0xff767676),
+                            label: ButtonStrings.punchInText,
+                            onPressed: () async {
+                              await controller
+                                  .puntchInOut("in_time", "punch_in")
+                                  .then((success) {
+                                if (success) {
+                                  controller.punchIn();
+                                }
+                              });
+                            },
+                          )
+                        else if (!controller.isPunchIn)
+                          // Show disabled button if no permission
+                          const PrimaryElevatedButton(
+                            buttonColor: AppColors.textGreyColor,
+                            label: ButtonStrings.punchInText,
+                            onPressed: null, // Disabled
+                          ),
+                        // BREAK button - show only when punched in and has Break permission
+                        if (controller.isPunchIn &&
+                            !controller.isOnBreak &&
                       bottomNavController.hasPermissionAction('AT', 'Break'))
-                    PrimaryElevatedButton(
-                      buttonColor: const Color(0xff767676),
-                      label: "Break",
-                      onPressed: () async {
-                        await controller
-                            .puntchInOut("break_time", "break")
-                            .then((success) {
-                          if (success) {
-                            controller.toggleBreak();
-                          }
-                        });
-                      },
-                    )
-                  else if (controller.isPunchIn && !controller.isOnBreak)
-                    // Show disabled Break button if no permission
-                    const PrimaryElevatedButton(
-                      buttonColor: AppColors.textGreyColor,
-                      label: "Break",
-                      onPressed: null, // Disabled
-                    ),
-                  // RESUME button - show only when on break and has Resume permission
-                  if (controller.isPunchIn &&
-                      controller.isOnBreak &&
+                          PrimaryElevatedButton(
+                            buttonColor: const Color(0xff767676),
+                            label: "Break",
+                            onPressed: () async {
+                              await controller
+                                  .puntchInOut("break_time", "break")
+                                  .then((success) {
+                                if (success) {
+                                  controller.toggleBreak();
+                                }
+                              });
+                            },
+                          )
+                        else if (controller.isPunchIn && !controller.isOnBreak)
+                          // Show disabled Break button if no permission
+                          const PrimaryElevatedButton(
+                            buttonColor: AppColors.textGreyColor,
+                            label: "Break",
+                            onPressed: null, // Disabled
+                          ),
+                        // RESUME button - show only when on break and has Resume permission
+                        if (controller.isPunchIn &&
+                            controller.isOnBreak &&
                       bottomNavController.hasPermissionAction('AT', 'Resume'))
-                    PrimaryElevatedButton(
-                      buttonColor: const Color(0xff767676),
-                      label: "Resume",
-                      onPressed: () async {
-                        await controller
-                            .puntchInOut("resume_time", "resumed")
-                            .then((success) {
-                          if (success) {
-                            controller.toggleBreak();
-                          }
-                        });
-                      },
-                    )
-                  else if (controller.isPunchIn && controller.isOnBreak)
-                    // Show disabled Resume button if no permission
-                    const PrimaryElevatedButton(
-                      buttonColor: AppColors.textGreyColor,
-                      label: "Resume",
-                      onPressed: null, // Disabled
+                          PrimaryElevatedButton(
+                            buttonColor: const Color(0xff767676),
+                            label: "Resume",
+                            onPressed: () async {
+                              await controller
+                                  .puntchInOut("resume_time", "resumed")
+                                  .then((success) {
+                                if (success) {
+                                  controller.toggleBreak();
+                                }
+                              });
+                            },
+                          )
+                        else if (controller.isPunchIn && controller.isOnBreak)
+                          // Show disabled Resume button if no permission
+                          const PrimaryElevatedButton(
+                            buttonColor: AppColors.textGreyColor,
+                            label: "Resume",
+                            onPressed: null, // Disabled
+                          ),
+                        // Add spacing between buttons when both Break/Resume and Punch Out are shown
+                        if (controller.isPunchIn) 20.width,
+                        // PUNCH OUT button - show only when punched in and has permission
+                        if (controller.isPunchIn &&
+                            bottomNavController.hasPermissionAction(
+                                'AT', 'Clock Out'))
+                          PrimaryElevatedButton(
+                            label: ButtonStrings.punchOutText,
+                            onPressed: () async {
+                              await controller
+                                  .puntchInOut("out_time", "punch_out")
+                                  .then((success) {
+                                if (success) {
+                                  controller.punchOut();
+                                }
+                              });
+                            },
+                            buttonColor: const Color(0xff767676),
+                          )
+                        else if (controller.isPunchIn)
+                          // Show disabled button if no permission
+                          const PrimaryElevatedButton(
+                            label: ButtonStrings.punchOutText,
+                            onPressed: null, // Disabled
+                            buttonColor: AppColors.textGreyColor,
+                          ),
+                      ],
                     ),
-                  // Add spacing between buttons when both Break/Resume and Punch Out are shown
-                  if (controller.isPunchIn) 20.width,
-                  // PUNCH OUT button - show only when punched in and has permission
-                  if (controller.isPunchIn &&
-                      bottomNavController.hasPermissionAction(
-                          'AT', 'Clock Out'))
-                    PrimaryElevatedButton(
-                      label: ButtonStrings.punchOutText,
-                      onPressed: () async {
-                        await controller
-                            .puntchInOut("out_time", "punch_out")
-                            .then((success) {
-                          if (success) {
-                            controller.punchOut();
-                          }
-                        });
-                      },
-                      buttonColor: const Color(0xff767676),
-                    )
-                  else if (controller.isPunchIn)
-                    // Show disabled button if no permission
-                    const PrimaryElevatedButton(
-                      label: ButtonStrings.punchOutText,
-                      onPressed: null, // Disabled
-                      buttonColor: AppColors.textGreyColor,
-                    ),
-                ],
-              ),
             );
           },
         ),
