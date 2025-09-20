@@ -210,7 +210,7 @@ class _DetailsDialog extends StatelessWidget {
           _kvColored('Status', _capitalizeFirst(status), _getStatusColor(status)),
           _kv('Requested Type', _capitalizeFirst(requestType)),
           _kv('Asset Category', assetName),
-          _kv('Created At', createdAt),
+          _kv('Created Date', createdAt),
           _kv('Allocated Date', assignedAt.isNotEmpty ? assignedAt : '-'),
           _kv('Description', description),
         ];

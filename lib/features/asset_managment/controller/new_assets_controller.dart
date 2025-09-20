@@ -113,6 +113,12 @@ List<Map<String, dynamic>> get getAssetList {
         assetRequestList = response.requests ?? [];
         totalRecords = response.totalCount ?? 0;
         hasMoreData = assetRequestList.length < totalRecords;
+        LoggerService.log("Successfully loaded ${assetRequestList.length} asset requests");
+      } else {
+        LoggerService.log("Response is null - no data received");
+        assetRequestList = [];
+        totalRecords = 0;
+        hasMoreData = false;
       }
 
       isLoading = false;

@@ -211,8 +211,7 @@ class _AssetRequestScreenState extends State<AssetRequestScreen>
                                                   fullRequest: fullReq,
                                                 );
                                               },
-                                              itemCount: controller
-                                                  .pendingRequests.length,
+                                              itemCount: (controller.assetsPendingRequiersResponseModel?.requests ?? []).length,
                                               noResultFound:
                                                   const DataNotFoundButtonWidget(),
                                               shimmer: const Center(
@@ -295,8 +294,7 @@ class _AssetRequestScreenState extends State<AssetRequestScreen>
                                                   },
                                                 );
                                               },
-                                              itemCount: controller
-                                                  .allocatedAssets.length,
+                                              itemCount: (controller.assetsApprovedRequiersResponseModel?.requests ?? []).length,
                                               noResultFound:
                                                   const DataNotFoundButtonWidget(),
                                               shimmer: const Center(
@@ -332,13 +330,13 @@ class _AssetRequestScreenState extends State<AssetRequestScreen>
                                               return controller
                                                   .getAllRequiest();
                                             },
-                                            child: PaginationWidget(
-                                              totalRecords:
-                                                  controller.totalAllRecords,
-                                              fetchData:
-                                                  controller.fetchAllRequests,
+                                            child: ListView.builder(
+                                              itemCount: (controller.getAllRequiersResponseModel?.requests ?? []).length,
                                               itemBuilder: (context, index) {
                                                 final reqList = controller.getAllRequiersResponseModel?.requests ?? [];
+                                                if (index >= reqList.length) {
+                                                  return const SizedBox.shrink();
+                                                }
                                                 final req = reqList[index];
                                                 final minimal = GetAllocatedAsset(
                                                   memberName: [req.user?.firstName ?? '', req.user?.lastName ?? '']
@@ -353,16 +351,6 @@ class _AssetRequestScreenState extends State<AssetRequestScreen>
                                                   fullRequest: req,
                                                 );
                                               },
-                                              itemCount: (controller.getAllRequiersResponseModel?.requests ?? []).length,
-                                              noResultFound:
-                                                  const DataNotFoundButtonWidget(),
-                                              shimmer: const Center(
-                                                child:
-                                                    CircularProgressIndicator(
-                                                  color:
-                                                      AppColors.parentBgColor,
-                                                ),
-                                              ),
                                             ),
                                           ),
                               ],

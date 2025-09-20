@@ -45,12 +45,18 @@ class NewAssetManagementRepo implements INewAssetManagementRepo {
         'offset': offset,
         if (data != null) ...data,
       };
+      
+      LoggerService.log("API Request - URL: ${EndPoint.assetRequests}$clientId/requests");
+      LoggerService.log("API Request - Data: $requestData");
+      
       final response = await _service.postRequest(
           '${EndPoint.assetRequests}$clientId/requests',
           body: requestData);
+      
+      LoggerService.log("API Response: $response");
       return AssetRequestResponse.fromJson(response);
     } catch (e) {
-      ToastServices.error("error", "Error to Fetching asset Requests");
+      LoggerService.log("Error fetching asset requests: $e");
       return null;
     }
   }

@@ -62,7 +62,7 @@ class AssetCardWidget extends StatelessWidget {
                     _kv('Requested Type', '-'),
                     _kv('Description', notes ?? '-'),
                     _kv('Allocated Date', _formatDate(assignedDate)),
-                    _kv('Created At', _formatDateTime(createdAt)),
+                    _kv('Created Date', _formatDateTime(createdAt)),
                     const SizedBox(height: 12),
                     Align(
                       alignment: Alignment.centerRight,

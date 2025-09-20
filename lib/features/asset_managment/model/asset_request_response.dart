@@ -96,7 +96,7 @@ class Request {
         assetCategoryId: json["asset_category_id"],
         requestType: json["request_type"],
         description: json["description"],
-        status: requestStatusValues.map[json["status"]]!,
+        status: requestStatusValues.map[json["status"]] ?? RequestStatus.PENDING,
         priority: json["priority"],
         assignedTo: json["assigned_to"],
         resolutionNotes: json["resolution_notes"],
@@ -235,20 +235,22 @@ class AssetCategory {
 enum RequestStatus {
     ALLOCATED,
     PENDING,
-    REJECTED
+    REJECTED,
+    APPROVED
 }
 
 final requestStatusValues = EnumValues({
     "allocated": RequestStatus.ALLOCATED,
     "pending": RequestStatus.PENDING,
-    "rejected": RequestStatus.REJECTED
+    "rejected": RequestStatus.REJECTED,
+    "approved": RequestStatus.APPROVED
 });
 
 class User {
     String? id;
-    FirstName? firstName;
-    LastName? lastName;
-    Email? email;
+    String? firstName;
+    String? lastName;
+    String? email;
     String? phone;
 
     User({
@@ -261,44 +263,21 @@ class User {
 
     factory User.fromJson(Map<String, dynamic> json) => User(
         id: json["id"],
-        firstName: firstNameValues.map[json["first_name"]]!,
-        lastName: lastNameValues.map[json["last_name"]]!,
-        email: emailValues.map[json["email"]]!,
+        firstName: json["first_name"],
+        lastName: json["last_name"],
+        email: json["email"],
         phone: json["phone"],
     );
 
     Map<String, dynamic> toJson() => {
         "id": id,
-        "first_name": firstNameValues.reverse[firstName],
-        "last_name": lastNameValues.reverse[lastName],
-        "email": emailValues.reverse[email],
+        "first_name": firstName,
+        "last_name": lastName,
+        "email": email,
         "phone": phone,
     };
 }
 
-enum Email {
-    RAO_GHUGE_GMAIL_COM
-}
-
-final emailValues = EnumValues({
-    "rao.ghuge@gmail.com": Email.RAO_GHUGE_GMAIL_COM
-});
-
-enum FirstName {
-    RAO
-}
-
-final firstNameValues = EnumValues({
-    "Rao": FirstName.RAO
-});
-
-enum LastName {
-    GHUGE
-}
-
-final lastNameValues = EnumValues({
-    "Ghuge": LastName.GHUGE
-});
 
 class EnumValues<T> {
     Map<String, T> map;
