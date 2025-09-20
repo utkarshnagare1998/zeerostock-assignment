@@ -5,18 +5,40 @@ import 'package:office_book_app/utils/constants/app_colors.dart';
 import 'package:office_book_app/utils/extension/sized_box_extension.dart';
 
 import '../../../utils/themes/app_text_style.dart';
+import 'asset_request_details_dialog.dart';
+import '../model/get_all_requiest_model.dart' as allreq;
 
 class GetAllAssetCard extends StatelessWidget {
   final GetAllocatedAsset asset;
+  final allreq.Request? fullRequest;
 
   const GetAllAssetCard({
     Key? key,
     required this.asset,
+    this.fullRequest,
   }) : super(key: key);
 
   @override
   Widget build(BuildContext context) {
-    return Card(
+    return InkWell(
+      onTap: () {
+        if (fullRequest != null) {
+          AssetRequestDetailsDialog.showForAll(context, fullRequest!);
+        } else {
+          AssetRequestDetailsDialog.showForAll(
+            context,
+            allreq.Request(
+              status: asset.status,
+              priority: asset.priority,
+              assetCategory: allreq.AssetCategory(name: asset.assetType),
+              user: allreq.User(firstName: asset.memberName, lastName: ''),
+              requestType: '-',
+              description: '-',
+            ),
+          );
+        }
+      },
+      child: Card(
       margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(12),
@@ -56,7 +78,7 @@ class GetAllAssetCard extends StatelessWidget {
           ],
         ),
       ),
-    );
+    ));
   }
 
   Widget _buildInfoRow(IconData icon, String value, String title) {

@@ -11,6 +11,8 @@ import 'package:office_book_app/features/asset_managment/widget/assets_pending.d
 import 'package:office_book_app/utils/networks/toast_services/toast_services.dart';
 import 'package:office_book_app/utils/widgets/loader/show_loading_dialog.dart';
 
+import '../../../utils/logger_service.dart';
+
 class AssetsController extends GetxController {
   /// Observables
   var pendingRequests = <AssetRequest>[].obs;
@@ -44,7 +46,7 @@ class AssetsController extends GetxController {
   bool isLoaddingCount = true;
   String? errorMessage;
 
-  int pageSize = 10;
+  int pageSize = 50; 
 
   int totalPendingRecords = 0;
   int totalApprovedRecords = 0;
@@ -300,34 +302,53 @@ class AssetsController extends GetxController {
         "type": "approver"
       };
 
+      LoggerService.log("=== ALL TAB API CALL ===");
+      LoggerService.log("Request data: $data");
+      LoggerService.log("Page: 1, Limit: 0 (no pagination)");
+
       _getAllRequiersResponseModel = await _assetsRepo.getAllRequiest(
         data: data,
-        page: allPage,
-        limit: pageSize,
+        page: 1, // Always use page 1
+        limit: 0, // Set to 0 to indicate no limit
       );
 
-      allRequests.value =
-          _getAllRequiersResponseModel?.requests?.map((req) {
-            return GetAllocatedAsset(
-              memberName:
-                  "${req.user?.firstName ?? ''} ${req.user?.lastName ?? ''}",
-              assetType: req.assetCategory?.name ?? '',
-              status: req.status ?? '',
-              priority: req.priority ?? '',
-            );
-          }).toList() ??
-          [];
+      final rawRequests = _getAllRequiersResponseModel?.requests ?? [];
+      LoggerService.log("=== PROCESSING RAW REQUESTS ===");
+      LoggerService.log("Raw requests count: ${rawRequests.length}");
+      
+      allRequests.value = rawRequests.map((req) {
+        return GetAllocatedAsset(
+          memberName:
+              "${req.user?.firstName ?? ''} ${req.user?.lastName ?? ''}",
+          assetType: req.assetCategory?.name ?? '',
+          status: req.status ?? '',
+          priority: req.priority ?? '',
+        );
+      }).toList();
+      
+      LoggerService.log("=== PROCESSED REQUESTS ===");
+      LoggerService.log("Processed requests count: ${allRequests.length}");
       totalAllRecords = _getAllRequiersResponseModel!.totalCount ?? 0;
-      hasMoreAll = allRequests.length < totalAllRecords;
+      hasMoreAll = false; // Disable pagination since we're loading all records
+      
+      LoggerService.log("All tab initial load - API returned: ${_getAllRequiersResponseModel?.requests?.length ?? 0} records");
+      LoggerService.log("All tab initial load - Processed: ${allRequests.length} records");
+      LoggerService.log("All tab initial load - Total count: $totalAllRecords");
+      LoggerService.log("All tab initial load - HasMore: $hasMoreAll");
 
       isLoaddingCount = false;
       update([assetsKey]);
+      
+      // Force UI refresh
+      LoggerService.log("=== FORCING UI REFRESH ===");
+      update();
     } catch (e) {
       isLoaddingCount = false;
       update([assetsKey]);
+      LoggerService.log("Error fetching all requests: $e");
       ToastServices.error(
         "Error",
-        "Something went wrong. Please try again later!",
+        "Failed to load requests. Please try again.",
       );
     }
   }
@@ -339,29 +360,46 @@ class AssetsController extends GetxController {
       isAllPaginating = true;
       update([assetsKey]);
 
-      _getAllRequiersResponseModel = await _assetsRepo.getAllRequiest(data: {
+      final response = await _assetsRepo.getAllRequiest(data: {
         "exclude_status": ["pending", "approved"],
         "type": "approver",
-      }, page: page, limit: pageSize);
+      }, page: 1, limit: 0); // Set to 0 to indicate no limit
 
-      if (_getAllRequiersResponseModel != null &&
-          _getAllRequiersResponseModel!.requests != null &&
-          _getAllRequiersResponseModel!.requests!.isNotEmpty) {
-        final newItems = _getAllRequiersResponseModel!.requests!
-            .map((req) => GetAllocatedAsset(
-                  memberName:
-                      "${req.user?.firstName ?? ''} ${req.user?.lastName ?? ''}",
-                  assetType: req.assetCategory?.name ?? '',
-                  status: req.status ?? '',
-                  priority: req.priority ?? '',
-                ))
-            .toList();
+      if (response != null && response.requests != null) {
+        if (response.requests!.isNotEmpty) {
+          // Append new items to existing list instead of replacing
+          final newItems = response.requests!
+              .map((req) => GetAllocatedAsset(
+                    memberName:
+                        "${req.user?.firstName ?? ''} ${req.user?.lastName ?? ''}",
+                    assetType: req.assetCategory?.name ?? '',
+                    status: req.status ?? '',
+                    priority: req.priority ?? '',
+                  ))
+              .toList();
 
-        allRequests.addAll(newItems);
+          allRequests.addAll(newItems);
+          
+          // Update the response model with the new data
+          if (_getAllRequiersResponseModel == null) {
+            _getAllRequiersResponseModel = response;
+          } else {
+            // Append new requests to existing list
+            _getAllRequiersResponseModel!.requests = [
+              ...(_getAllRequiersResponseModel!.requests ?? []),
+              ...response.requests!
+            ];
+            _getAllRequiersResponseModel!.totalCount = response.totalCount;
+          }
 
-        allPage = page;
-        totalAllRecords = _getAllRequiersResponseModel!.totalCount ?? 0;
-        hasMoreAll = allRequests.length < totalAllRecords;
+          allPage = page;
+          totalAllRecords = response.totalCount ?? 0;
+          hasMoreAll = false; // Disable pagination since we're loading all records
+          
+          LoggerService.log("All tab pagination - Page: $page, New items: ${newItems.length}, Total loaded: ${allRequests.length}, Total records: $totalAllRecords, HasMore: $hasMoreAll");
+        } else {
+          hasMoreAll = false;
+        }
       } else {
         hasMoreAll = false;
       }
@@ -371,7 +409,10 @@ class AssetsController extends GetxController {
     } catch (e) {
       isAllPaginating = false;
       update([assetsKey]);
-      ToastServices.error("Error", "Failed to load allocated requests!");
+      LoggerService.log("Error fetching all requests pagination: $e");
+      
+      // Don't show error toast for pagination - just stop loading more
+      hasMoreAll = false;
     }
   }
 

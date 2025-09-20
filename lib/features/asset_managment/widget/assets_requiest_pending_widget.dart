@@ -10,17 +10,21 @@ import 'package:office_book_app/utils/themes/app_text_style.dart';
 import '../../bottom_nav_bar/bottom_nav_bar_controller.dart';
 import '../controller/asset_management_controller.dart';
 import '../controller/assets_requiest_controller.dart';
+import 'asset_request_details_dialog.dart';
+import '../model/assets_pending_requiest_model.dart' as pending;
 
 class AssetRequestCard extends StatelessWidget {
   final AssetRequest request;
   final VoidCallback onApprove;
   final ValueChanged<String> onReject;
+  final pending.Request? fullRequest;
 
   const AssetRequestCard({
     Key? key,
     required this.request,
     required this.onApprove,
     required this.onReject,
+    this.fullRequest,
   }) : super(key: key);
 
   @override
@@ -28,7 +32,29 @@ class AssetRequestCard extends StatelessWidget {
     final BottomNavBarController bottomNavController =
         Get.find<BottomNavBarController>();
     final AssetsController assetController = Get.find<AssetsController>();
-    return Card(
+    return InkWell(
+      onTap: () {
+        if (fullRequest != null) {
+          AssetRequestDetailsDialog.showForPending(context, fullRequest!);
+        } else {
+          // Fallback minimal mapping
+          AssetRequestDetailsDialog.showForPending(
+            context,
+            pending.Request(
+              assetRequestId: request.id,
+              status: request.status,
+              priority: request.priority,
+              requestType: '-',
+              description: '-',
+              user: pending.User(firstName: request.memberName, lastName: ''),
+              assetCategory: pending.AssetCategory(name: request.assetType),
+              approvers: [],
+              createdAt: null,
+            ),
+          );
+        }
+      },
+      child: Card(
       margin: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(12),
@@ -151,7 +177,7 @@ class AssetRequestCard extends StatelessWidget {
           ],
         ),
       ),
-    );
+    ));
   }
   void _showRejectDialog(BuildContext context) {
     final TextEditingController _remarksController = TextEditingController();
