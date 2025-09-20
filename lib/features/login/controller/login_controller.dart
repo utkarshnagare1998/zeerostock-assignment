@@ -546,60 +546,71 @@ Future<void> _autoSelectSingleGroup(dynamic group, dynamic orgnDetails) async {
     }
   }
 
-  void verifyEmailPassword() async {
-    String? deviceId = await DeviceHelper().getDeviceId();
-    final checkResult = await checkPasswordExists(emailController.text.trim());
+ void verifyEmailPassword() async {
+  String? deviceId = await DeviceHelper().getDeviceId();
+  final checkResult = await checkPasswordExists(emailController.text.trim());
 
-    // Navigate only if password not set
-  if (checkResult["exists"] == false && checkResult["message"] != "User not found.") {
-      GetStorage().remove("prefillForgotPhone");
-      GetStorage().write("prefillForgotPhoneReadOnly", false);
-      Future.delayed(const Duration(milliseconds: 50), () {
-        LocalStorageKeyStrings.appNavKey.currentContext?.push(
-          AppRoutes.forgotPasswordScreen,
-          extra: {'isSet': 'Set Password'},
-        );
-      });
-      return;
-    }
+  // Navigate only if password not set
+  if (checkResult["exists"] == false &&
+      checkResult["message"] != "User not found.") {
+    GetStorage().remove("prefillForgotPhone");
+    GetStorage().write("prefillForgotPhoneReadOnly", false);
+    Future.delayed(const Duration(milliseconds: 50), () {
+      LocalStorageKeyStrings.appNavKey.currentContext?.push(
+        AppRoutes.forgotPasswordScreen,
+        extra: {'isSet': 'Set Password'},
+      );
+    });
+    return;
+  }
 
-    showLoadingDialog();
-    try {
-      Map<String, dynamic> data = {
-        "email": emailController.text.trim(),
-        "password": passTextEditingController.text.trim(),
-        "device_id": deviceId ?? ""
-      };
+  showLoadingDialog();
+  try {
+    Map<String, dynamic> data = {
+      "email": emailController.text.trim(),
+      "password": passTextEditingController.text.trim(),
+      "device_id": deviceId ?? ""
+    };
 
     final resp = await _service.postRequest(
       EndPoint.loginUrl,
       body: data,
-      unauthorizedFallback: true
-    ).catchError((e) {
-        LoggerService.log("Line90: $e");
-        return null;
-      });
+      unauthorizedFallback: true,
+    );
 
-    if (resp != null && resp is Map<String, dynamic> && resp.containsKey("access_token")) {
-        final LoginResponse loginResponse = LoginResponse.fromJson(resp);
-        AuthStorageHelper.saveTokenPreferences(loginResponse);
-        GetStorage().write(LocalStorageKeyStrings.isLogin, true);
+    if (resp != null &&
+        resp is Map<String, dynamic> &&
+        resp.containsKey("access_token")) {
+      final LoginResponse loginResponse = LoginResponse.fromJson(resp);
+      AuthStorageHelper.saveTokenPreferences(loginResponse);
+      GetStorage().write(LocalStorageKeyStrings.isLogin, true);
 
-        ToastServices.success("Success", "Login successful.");
+      ToastServices.success("Success", "Login successful.");
 
-        await _handleGroupSelectionFlow();
+      await _handleGroupSelectionFlow();
 
-        resetEmailPassword();
-      } else {
-      ToastServices.error("Error", "Invalid email or password. Please try again.");
-      }
-    } catch (err) {
-      log("Error verifying email/password: $err");
-      ToastServices.error("Error", "Something went wrong. Please try again.");
-    } finally {
-      hideLoadingDialog();
+      resetEmailPassword();
+    } else {
+      ToastServices.error(
+        "Error",
+        resp?["message"] ?? "Invalid email or password. Please try again.",
+      );
     }
+  } on DioException catch (dioError) {
+    final errorData = dioError.response?.data;
+    final errorMessage = errorData?['error'] ??
+        errorData?['message'] ??
+        dioError.message ??
+        "Something went wrong. Please try again.";
+
+    ToastServices.error("Error", errorMessage);
+  } catch (err) {
+    log("Error verifying email/password: $err");
+    ToastServices.error("Error", "Something went wrong. Please try again.");
+  } finally {
+    hideLoadingDialog();
   }
+}
 
   void checkEmailPass() {
     String email = emailController.text.trim();
