@@ -5,6 +5,7 @@ import 'package:office_book_app/features/asset_managment/controller/add_allocati
 import 'package:office_book_app/features/asset_managment/controller/assets_requiest_controller.dart';
 import 'package:office_book_app/features/asset_managment/widget/all_requiest_card.dart';
 import 'package:office_book_app/features/asset_managment/widget/allocated_asset_card.dart';
+import 'package:office_book_app/features/asset_managment/widget/assets_alloketed.dart';
 import 'package:office_book_app/features/asset_managment/widget/assets_requiest_pending_widget.dart';
 import 'package:office_book_app/features/library/widget/library_shimmer_loader.dart';
 import 'package:office_book_app/utils/pagination/pagination_widget.dart';
@@ -167,6 +168,10 @@ class _AssetRequestScreenState extends State<AssetRequestScreen>
                                               fetchData: controller
                                                   .fetchPendingRequests,
                                               itemBuilder: (context, index) {
+                                                final reqList = controller.assetsPendingRequiersResponseModel?.requests;
+                                                final fullReq = (reqList != null && index < reqList.length)
+                                                    ? reqList[index]
+                                                    : null;
                                                 return AssetRequestCard(
                                                   onApprove: () async {
                                                     await controller
@@ -203,6 +208,7 @@ class _AssetRequestScreenState extends State<AssetRequestScreen>
                                                   },
                                                   request: controller
                                                       .pendingRequests[index],
+                                                  fullRequest: fullReq,
                                                 );
                                               },
                                               itemCount: controller
@@ -248,9 +254,14 @@ class _AssetRequestScreenState extends State<AssetRequestScreen>
                                               fetchData: controller
                                                   .fetchApprovedRequests,
                                               itemBuilder: (context, index) {
+                                                final reqList = controller.assetsApprovedRequiersResponseModel?.requests;
+                                                final req = (reqList != null && index < reqList.length)
+                                                    ? reqList[index]
+                                                    : null;
                                                 return AllocatedAssetCard(
                                                   asset: controller
                                                       .allocatedAssets[index],
+                                                  fullRequest: req,
                                                   onAllocate: () async {
                                                     LocalStorageKeyStrings
                                                         .appNavKey
@@ -327,13 +338,22 @@ class _AssetRequestScreenState extends State<AssetRequestScreen>
                                               fetchData:
                                                   controller.fetchAllRequests,
                                               itemBuilder: (context, index) {
+                                                final reqList = controller.getAllRequiersResponseModel?.requests ?? [];
+                                                final req = reqList[index];
+                                                final minimal = GetAllocatedAsset(
+                                                  memberName: [req.user?.firstName ?? '', req.user?.lastName ?? '']
+                                                      .where((e) => e.isNotEmpty)
+                                                      .join(' '),
+                                                  assetType: req.assetCategory?.name ?? '-',
+                                                  status: req.status ?? '-',
+                                                  priority: req.priority ?? '-',
+                                                );
                                                 return GetAllAssetCard(
-                                                  asset: controller
-                                                      .allRequests[index],
+                                                  asset: minimal,
+                                                  fullRequest: req,
                                                 );
                                               },
-                                              itemCount:
-                                                  controller.allRequests.length,
+                                              itemCount: (controller.getAllRequiersResponseModel?.requests ?? []).length,
                                               noResultFound:
                                                   const DataNotFoundButtonWidget(),
                                               shimmer: const Center(

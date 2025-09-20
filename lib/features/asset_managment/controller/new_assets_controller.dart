@@ -37,6 +37,7 @@ class NewAssetsController extends GetxController {
   bool isCreating = false;
   String? resolutionNotes;
   String? selectedPriority;
+  String? selectedRequestType = 'new';
 
   final TextEditingController descriptionController = TextEditingController();
   final TextEditingController resolutionNotesController =
@@ -47,6 +48,7 @@ class NewAssetsController extends GetxController {
   List<AssetCategory> assetCategoryList = [];
   Map<String, String> assetsIdByName = {};
   List<String> priorityList = ['low', 'medium', 'high', 'urgent'];
+  List<String> requestTypeList = ['new', 'issue', 'return', 'replacement', 'repair'];
 
   @override
   void onInit() {
@@ -89,6 +91,9 @@ List<Map<String, dynamic>> get getAssetList {
   List<Map<String, String>> get priorityDropdownItems =>
       priorityList.map((p) => {"id": p, "name": p}).toList();
 
+  List<Map<String, String>> get requestTypeDropdownItems =>
+      requestTypeList.map((p) => {"id": p, "name": p}).toList();
+
   Future<void> getAllAssetCategories() async {
     try {
       isLoading = true;
@@ -117,47 +122,59 @@ List<Map<String, dynamic>> get getAssetList {
     } catch (e) {
       isLoading = false;
       update([assetRequestKey]);
-      ToastServices.error("error", "error to fetching asset requests");
+      LoggerService.log("Error fetching asset requests: $e");
+      ToastServices.error("Error", "Failed to load asset requests");
     }
   }
 
   // fetching requests for pagination
   Future<void> fetchAssetRequests(int page, int pageSize) async {
     if (isPaginating || !hasMoreData) return;
+    
     try {
       isPaginating = true;
+      update([assetRequestKey]);
+      
       final clientId = GetStorage().read(LocalStorageKeyStrings.clientId);
       final nextPage = currentPage + 1;
 
+      final Map<String,dynamic> myOwnData = {'type': 'myown'};
       final response = await _assetRepo.assetRequests(
-          clientId: clientId, page: nextPage, limit: pageSize);
-      if (response != null &&
-          response.requests != null &&
-          response.requests!.isNotEmpty) {
-        final newItems = response.requests!
-            .where(
-              (newItem) => !assetRequestList
-                  .any((req) => req.assetRequestId == newItem.assetRequestId),
-            )
-            .toList();
+          clientId: clientId, page: nextPage, limit: pageSize, data: myOwnData);
+      
+      if (response != null && response.requests != null) {
+        if (response.requests!.isNotEmpty) {
+          final newItems = response.requests!
+              .where(
+                (newItem) => !assetRequestList
+                    .any((req) => req.assetRequestId == newItem.assetRequestId),
+              )
+              .toList();
 
-        if (newItems.isNotEmpty) {
-          assetRequestList.addAll(newItems);
-          currentPage = nextPage;
-          totalRecords = response.totalCount ?? totalRecords;
-          hasMoreData = assetRequestList.length < totalRecords;
+          if (newItems.isNotEmpty) {
+            assetRequestList.addAll(newItems);
+            currentPage = nextPage;
+            totalRecords = response.totalCount ?? totalRecords;
+            hasMoreData = assetRequestList.length < totalRecords;
+          } else {
+            hasMoreData = false;
+          }
         } else {
           hasMoreData = false;
         }
       } else {
         hasMoreData = false;
       }
+      
       isPaginating = false;
       update([assetRequestKey]);
     } catch (e) {
       isPaginating = false;
       update([assetRequestKey]);
-      ToastServices.error("error", "Error to Fetch more asset Requests");
+      LoggerService.log("Error fetching asset requests pagination: $e");
+      
+      // Don't show error toast for pagination - just stop loading more
+      hasMoreData = false;
     }
   }
 
@@ -210,6 +227,7 @@ List<Map<String, dynamic>> get getAssetList {
         'client_id': clientId,
         'description': descriptionController.text.trim(),
         'priority': selectedPriority,
+        'request_type': selectedRequestType ?? 'new',
         'resolution_notes': resolutionNotesController.text.trim().isEmpty
             ? "N/A"
             : resolutionNotesController.text.trim(),
@@ -247,6 +265,7 @@ List<Map<String, dynamic>> get getAssetList {
     descriptionController.clear();
     resolutionNotesController.clear();
     selectedPriority = null;
+    selectedRequestType = 'new';
     formSubmitted = false;
   }
 

@@ -5,6 +5,7 @@ import 'package:get/get.dart';
 import 'package:go_router/go_router.dart';
 import 'package:office_book_app/features/asset_managment/controller/new_assets_controller.dart';
 import 'package:office_book_app/features/asset_managment/widget/add_new_asset_card.dart';
+import 'package:office_book_app/features/asset_managment/widget/asset_request_details_dialog.dart';
 import 'package:office_book_app/utils/constants/local_storage_key_strings.dart';
 import 'package:office_book_app/utils/extension/sized_box_extension.dart';
 import 'package:office_book_app/utils/navigation/app_routes.dart';
@@ -132,17 +133,33 @@ class NewAssetsScreen extends StatelessWidget with BackNavigationHandler {
                                     return Container(
                                       key: ValueKey(
                                           'asset_${assetMapping.assetRequestId}_$index'),
-                                      child: AddNewAssetCard(
-                                        assetName:
-                                            assetMapping.assetCategory?.name ??
-                                                'Unknown',
-                                        status:
-                                            assetMapping.status ?? 'Unknown',
-                                        description: assetMapping.description
-                                                .toString() ??
-                                            '--',
-                                        priority:
-                                            assetMapping.priority ?? 'Low',
+                                      child: InkWell(
+                                        onTap: () {
+                                          // Show dialog with asset details
+                                          AssetRequestDetailsDialog.showFromRaw(
+                                            context,
+                                            assetName: assetMapping.assetCategory?.name ?? 'Unknown',
+                                            priority: assetMapping.priority ?? 'Low',
+                                            requestType: assetMapping.requestType ?? 'new',
+                                            status: assetMapping.status?.name ?? 'Unknown',
+                                            description: assetMapping.description?.toString() ?? '--',
+                                            requestId: assetMapping.assetRequestId,
+                                            createdAt: assetMapping.createdAt,
+                                            assignedAt: assetMapping.assignedDate,
+                                          );
+                                        },
+                                        child: AddNewAssetCard(
+                                          assetName:
+                                              assetMapping.assetCategory?.name ??
+                                                  'Unknown',
+                                          status:
+                                              assetMapping.status?.name ?? 'Unknown',
+                                          description: assetMapping.description
+                                                  .toString() ??
+                                              '--',
+                                          priority:
+                                              assetMapping.priority ?? 'Low',
+                                        ),
                                       ),
                                     );
                                   },
@@ -182,7 +199,7 @@ class NewAssetsScreen extends StatelessWidget with BackNavigationHandler {
                         builder: (_) {
                         
                           return PrimaryElevatedButton(
-                            label: "Add New",
+                            label: "Raise Request",
                             onPressed: () => {
                               LocalStorageKeyStrings.appNavKey.currentContext
                                   ?.push(AppRoutes.assignAssetScreen),

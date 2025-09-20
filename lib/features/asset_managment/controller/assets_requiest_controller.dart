@@ -11,6 +11,8 @@ import 'package:office_book_app/features/asset_managment/widget/assets_pending.d
 import 'package:office_book_app/utils/networks/toast_services/toast_services.dart';
 import 'package:office_book_app/utils/widgets/loader/show_loading_dialog.dart';
 
+import '../../../utils/logger_service.dart';
+
 class AssetsController extends GetxController {
   /// Observables
   var pendingRequests = <AssetRequest>[].obs;
@@ -325,9 +327,10 @@ class AssetsController extends GetxController {
     } catch (e) {
       isLoaddingCount = false;
       update([assetsKey]);
+      LoggerService.log("Error fetching all requests: $e");
       ToastServices.error(
         "Error",
-        "Something went wrong. Please try again later!",
+        "Failed to load requests. Please try again.",
       );
     }
   }
@@ -339,15 +342,16 @@ class AssetsController extends GetxController {
       isAllPaginating = true;
       update([assetsKey]);
 
-      _getAllRequiersResponseModel = await _assetsRepo.getAllRequiest(data: {
+      final response = await _assetsRepo.getAllRequiest(data: {
         "exclude_status": ["pending", "approved"],
         "type": "approver",
       }, page: page, limit: pageSize);
 
-      if (_getAllRequiersResponseModel != null &&
-          _getAllRequiersResponseModel!.requests != null &&
-          _getAllRequiersResponseModel!.requests!.isNotEmpty) {
-        final newItems = _getAllRequiersResponseModel!.requests!
+      if (response != null &&
+          response.requests != null &&
+          response.requests!.isNotEmpty) {
+        // Append new items to existing list instead of replacing
+        final newItems = response.requests!
             .map((req) => GetAllocatedAsset(
                   memberName:
                       "${req.user?.firstName ?? ''} ${req.user?.lastName ?? ''}",
@@ -358,9 +362,21 @@ class AssetsController extends GetxController {
             .toList();
 
         allRequests.addAll(newItems);
+        
+        // Update the response model with the new data
+        if (_getAllRequiersResponseModel == null) {
+          _getAllRequiersResponseModel = response;
+        } else {
+          // Append new requests to existing list
+          _getAllRequiersResponseModel!.requests = [
+            ...(_getAllRequiersResponseModel!.requests ?? []),
+            ...response.requests!
+          ];
+          _getAllRequiersResponseModel!.totalCount = response.totalCount;
+        }
 
         allPage = page;
-        totalAllRecords = _getAllRequiersResponseModel!.totalCount ?? 0;
+        totalAllRecords = response.totalCount ?? 0;
         hasMoreAll = allRequests.length < totalAllRecords;
       } else {
         hasMoreAll = false;
@@ -371,7 +387,10 @@ class AssetsController extends GetxController {
     } catch (e) {
       isAllPaginating = false;
       update([assetsKey]);
-      ToastServices.error("Error", "Failed to load allocated requests!");
+      LoggerService.log("Error fetching all requests pagination: $e");
+      
+      // Don't show error toast for pagination - just stop loading more
+      hasMoreAll = false;
     }
   }
 

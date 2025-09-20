@@ -106,9 +106,14 @@ class _AddAllocationScreenState extends State<AddAllocationScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(
-                          "User *",
-                          style: AppTextStyle.hintStyle.copyWith(),
+                        RichText(
+                          text: TextSpan(
+                            text: 'User ',
+                            style: AppTextStyle.hintStyle.copyWith(),
+                            children: const [
+                              TextSpan(text: '*', style: TextStyle(color: Colors.red)),
+                            ],
+                          ),
                         ),
                         CustomTextField(
                           hintText: addAllocationController
@@ -123,10 +128,14 @@ class _AddAllocationScreenState extends State<AddAllocationScreen> {
                           ],
                         ),
                         15.height,
-                        Text(
-                          "Asset Type *",
-                            style:
-                                AppTextStyle.hintStyle.copyWith(fontSize: 14),
+                        RichText(
+                          text: TextSpan(
+                            text: 'Asset Type ',
+                            style: AppTextStyle.hintStyle.copyWith(fontSize: 14),
+                            children: const [
+                              TextSpan(text: '*', style: TextStyle(color: Colors.red)),
+                            ],
+                          ),
                         ),
                         CustomTextField(
                           hintText: addAllocationController
@@ -161,7 +170,7 @@ class _AddAllocationScreenState extends State<AddAllocationScreen> {
                                 ? controller.selectAsset
                                 : null;
                             return TitleDropdown(
-                              title: "Asset *",
+                              title: "Asset ",
                               isDence: true,
                                 textStyle: AppTextStyle.largeNormalText
                                     .copyWith(
@@ -179,7 +188,7 @@ class _AddAllocationScreenState extends State<AddAllocationScreen> {
                                       .update([controller.assetWidgetKey]);
                               },
                               hintTextColor: AppColors.white,
-                              hintText: "Select asset",
+                              hintText: "Select asset *",
                               validator: (value) {
                                 if (value == null) {
                                   return "Asset Selection is required";
@@ -194,11 +203,16 @@ class _AddAllocationScreenState extends State<AddAllocationScreen> {
                         15.height,
 
                         //Assigned Date Field
-                        Text(
-                          'Assigned Date *',
-                          style: AppTextStyle.largeNormalText.copyWith(
-                            fontSize: 14,
-                            color: AppColors.textGreyColor,
+                        RichText(
+                          text: TextSpan(
+                            text: 'Assigned Date ',
+                            style: AppTextStyle.largeNormalText.copyWith(
+                              fontSize: 14,
+                              color: AppColors.textGreyColor,
+                            ),
+                            children: const [
+                              TextSpan(text: '*', style: TextStyle(color: Colors.red)),
+                            ],
                           ),
                         ),
                         8.height,
@@ -412,6 +426,8 @@ class _AddAllocationScreenState extends State<AddAllocationScreen> {
                                     LocalStorageKeyStrings
                                         .appNavKey.currentContext
                                         ?.pop();
+                                    // Clear the form so values don't persist when user cancels
+                                    addAllocationController.clearData();
                                   },
                                   borderColor: AppColors.parentBgColor,
                                   textColor: AppColors.parentBgColor,

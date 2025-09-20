@@ -38,7 +38,13 @@ class NewAssetManagementRepo implements INewAssetManagementRepo {
     String? type,
   }) async {
     try {
-      Map<String, dynamic> requestData = {'page': page, 'limit': limit,  if (data != null) ...data,};
+      final int offset = (page - 1) * limit;
+      Map<String, dynamic> requestData = {
+        'page': page,
+        'limit': limit,
+        'offset': offset,
+        if (data != null) ...data,
+      };
       final response = await _service.postRequest(
           '${EndPoint.assetRequests}$clientId/requests',
           body: requestData);

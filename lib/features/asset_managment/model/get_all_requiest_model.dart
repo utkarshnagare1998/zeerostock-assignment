@@ -51,6 +51,7 @@ class Request {
     String? updatedBy;
     DateTime? createdAt;
     DateTime? updatedAt;
+    DateTime? assignedDate;
     User? user;
     AssetCategory? assetCategory;
     List<Approver>? approvers;
@@ -70,6 +71,7 @@ class Request {
         this.updatedBy,
         this.createdAt,
         this.updatedAt,
+        this.assignedDate,
         this.user,
         this.assetCategory,
         this.approvers,
@@ -90,6 +92,7 @@ class Request {
         updatedBy: json["updated_by"],
         createdAt: json["created_at"] == null ? null : DateTime.parse(json["created_at"]),
         updatedAt: json["updated_at"] == null ? null : DateTime.parse(json["updated_at"]),
+        assignedDate: json["assigned_date"] == null ? null : DateTime.parse(json["assigned_date"]),
         user: json["user"] == null ? null : User.fromJson(json["user"]),
         assetCategory: json["asset_category"] == null ? null : AssetCategory.fromJson(json["asset_category"]),
         approvers: json["approvers"] == null ? [] : List<Approver>.from(json["approvers"]!.map((x) => Approver.fromJson(x))),
@@ -110,6 +113,7 @@ class Request {
         "updated_by": updatedBy,
         "created_at": createdAt?.toIso8601String(),
         "updated_at": updatedAt?.toIso8601String(),
+        "assigned_date": assignedDate?.toIso8601String(),
         "user": user?.toJson(),
         "asset_category": assetCategory?.toJson(),
         "approvers": approvers == null ? [] : List<dynamic>.from(approvers!.map((x) => x.toJson())),

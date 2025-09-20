@@ -16,6 +16,7 @@ abstract class IAssetRequestRepo {
   Future<dynamic> assetsRequiestApproved({Map<String, dynamic>? data ,  int page =1, int limit=10});
   Future<dynamic> getAllRequiest({ Map<String, dynamic> data , int page =1, int limit=10});
   Future<dynamic> approverdrequest({required Map<String, dynamic> data, String? approverId});
+  Future<List<Map<String, dynamic>>> getRequestApprovers({required String clientId, required String requestId});
 }
 
 /// Implementation
@@ -32,12 +33,14 @@ class AssetRequestRepo implements IAssetRequestRepo {
     try {
       String? clientId = GetStorage().read(LocalStorageKeyStrings.clientId.toString());
 
+      final int offset = (page - 1) * limit;
       final response = await _service.postRequest(
        "${ EndPoint.assetRequestUrl}$clientId/requests",
         body: {
           ...data!,
           'page': page,
         'limit': limit,
+        'offset': offset,
         },
       );
 
@@ -52,11 +55,13 @@ class AssetRequestRepo implements IAssetRequestRepo {
     try {
       String? clientId = GetStorage().read(LocalStorageKeyStrings.clientId.toString());
 
+      final int offset = (page - 1) * limit;
       final response = await _service.postRequest(
        "${ EndPoint.assetRequestUrl}$clientId/requests",
         body: {
           ...data!, 'page': page,
         'limit': limit,
+        'offset': offset,
         },
       );
 
@@ -71,10 +76,12 @@ class AssetRequestRepo implements IAssetRequestRepo {
   Future<GetAllRequiersResponseModel?> getAllRequiest({ Map<String, dynamic>? data,int page  = 1, int limit =10}) async {
     try {
       String? clientId = GetStorage().read(LocalStorageKeyStrings.clientId.toString());
+      final int offset = (page - 1) * limit;
       Map<String, dynamic> requestData = {
         ...data!,
         'page': page,
         'limit': limit,
+        'offset': offset,
       };
 
       final response = await _service.postRequest(
@@ -107,6 +114,25 @@ class AssetRequestRepo implements IAssetRequestRepo {
     } catch (e) {
       LoggerService.log("Error in getAssetRequests: $e");
       return null;
+    }
+  }
+
+  @override
+  Future<List<Map<String, dynamic>>> getRequestApprovers({required String clientId, required String requestId}) async {
+    try {
+      final response = await _service.postRequest(
+        "${EndPoint.assetApprovedUrl}$clientId/approvers",
+        body: {
+          'request_id': requestId,
+        },
+      );
+
+      if (response == null) return [];
+      final list = (response['approvers'] ?? response['data'] ?? []) as List<dynamic>;
+      return list.map<Map<String, dynamic>>((item) => item as Map<String, dynamic>).toList();
+    } catch (e) {
+      LoggerService.log("Error fetching approvers: $e");
+      return [];
     }
   }
 
