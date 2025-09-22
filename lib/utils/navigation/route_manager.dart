@@ -113,6 +113,9 @@ class AppRouter {
             Get.lazyPut<CalendarController>(
               () => CalendarController(),
             );
+             Get.lazyPut<ProfileController>(
+              () => ProfileController(),
+            );
             Get.lazyPut<ConfigurationController>(() => ConfigurationController());
             return const DashboardScreen();
           } else {
@@ -272,6 +275,7 @@ class AppRouter {
           Get.lazyPut<ImageUploadController>(
             () => ImageUploadController(),
           );
+          Get.lazyPut<DashboardController>(() => DashboardController());
           return hcCustomTransitionPage(const ProfileScreen());
         },
       ),

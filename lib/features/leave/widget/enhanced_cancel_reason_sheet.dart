@@ -184,38 +184,41 @@ class _EnhancedCancelBottomSheetContentState
               SafeArea(
                 bottom: kIsWeb ? true : Platform.isAndroid,
                 maintainBottomViewPadding: true,
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.end,
-                  children: [
-                    PrimaryOutlinedButton(
-                      borderColor: AppColors.parentBgColor,
-                      label: 'Cancel',
-                      textColor: AppColors.parentBgColor,
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 30, vertical: 5),
-                      onPressed: () {
-                        Navigator.pop(context);
-                      },
-                    ),
-                    10.width,
-                    ValueListenableBuilder<bool>(
-                      valueListenable: isButtonEnabled,
-                      builder: (context, value, child) {
-                        return PrimaryElevatedButton(
-                          buttonColor: AppColors.redColorDark,
-                          label: 'Submit Cancel Request',
-                          padding: const EdgeInsets.symmetric(
-                              horizontal: 30, vertical: 5),
-                          onPressed: value
-                              ? () {
-                                  Navigator.pop(context);
-                                  widget.addCallBack(_reasonController.text.trim());
-                                }
-                              : null,
-                        );
-                      },
-                    ),
-                  ],
+                child: SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  child: Row(       
+                    mainAxisAlignment: MainAxisAlignment.end,
+                    children: [
+                      PrimaryOutlinedButton(
+                        borderColor: AppColors.parentBgColor,
+                        label: 'Cancel',
+                        textColor: AppColors.parentBgColor,
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 30, vertical: 5),
+                        onPressed: () {
+                          Navigator.pop(context);
+                        },
+                      ),
+                      10.width,
+                      ValueListenableBuilder<bool>(
+                        valueListenable: isButtonEnabled,
+                        builder: (context, value, child) {
+                          return PrimaryElevatedButton(
+                            buttonColor: AppColors.redColorDark,
+                            label: 'Submit Cancel Request',
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 25, vertical: 5),
+                            onPressed: value
+                                ? () {
+                                    Navigator.pop(context);
+                                    widget.addCallBack(_reasonController.text.trim());
+                                  }
+                                : null,
+                          );
+                        },
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ],

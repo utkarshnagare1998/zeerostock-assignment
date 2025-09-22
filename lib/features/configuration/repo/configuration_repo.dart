@@ -5,7 +5,11 @@ import '../../../utils/networks/end_point.dart';
 import '../model/configuration_model.dart';
 
 abstract class IConfigurationRepo {
-  Future<ConfigurationsModel?> getAllConfigurations({required String clientId});
+  Future<ConfigurationsModel?> getAllConfigurations({
+    required String clientId,
+    int page = 1,
+    int limit = 10,
+  });
   Future<String?> getConfigurationValue({required String clientId, required String configurationType});
   Future<String?> getDateFormat({required String clientId});
   Future<String?> getCurrency({required String clientId});
@@ -21,7 +25,11 @@ class ConfigurationRepo implements IConfigurationRepo {
   final NetworkService _service = getIt<NetworkService>();
 
   @override
-  Future<ConfigurationsModel?> getAllConfigurations({required String clientId}) async {
+  Future<ConfigurationsModel?> getAllConfigurations({
+    required String clientId,
+    int page = 1,
+    int limit = 10,
+  }) async {
     try {
       
       // Validate clientId
@@ -31,6 +39,10 @@ class ConfigurationRepo implements IConfigurationRepo {
 
       final response = await _service.getRequest(
         "${EndPoint.getConfigurationUrl}${clientId.toString()}",
+        queryParameters: {
+          "page": page.toString(),
+          "limit": limit.toString(),
+        }
       );
       
       if (response == null) {
@@ -50,7 +62,11 @@ class ConfigurationRepo implements IConfigurationRepo {
     required String configurationType
   }) async {
     try {
-      final configs = await getAllConfigurations(clientId: clientId);
+      final configs = await getAllConfigurations(
+        clientId: clientId,
+        page: 1,
+        limit: 100, // Use a higher limit to get all configurations for searching
+      );
       
       if (configs?.data != null) {
         final config = configs!.data!.firstWhere(

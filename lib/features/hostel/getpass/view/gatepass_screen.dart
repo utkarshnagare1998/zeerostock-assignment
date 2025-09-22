@@ -129,7 +129,6 @@ class GatepassScreen extends StatelessWidget with BackNavigationHandler {
                                       key: ValueKey(
                                           'gatepass_${gatepass.gatepassId}_$index'),
                                       child: GatepassCardWidget(
-                                        paymentStatus: paymentStatus,
                                         reason: gatepass.reason,
                                         startDate:
                                             gatepass.startDate.toString(),
@@ -146,8 +145,6 @@ class GatepassScreen extends StatelessWidget with BackNavigationHandler {
                                         lastName: gatepass
                                             .gatepassUser?.lastName
                                             .toString(),
-                                        createdAt:
-                                            gatepass.createdAt.toString(),
                                         paidStatus: gatepass
                                                 .hostelPayment?.paymentStatus ??
                                             '',

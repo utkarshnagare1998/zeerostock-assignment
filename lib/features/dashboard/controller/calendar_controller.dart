@@ -208,7 +208,7 @@ class CalendarController extends GetxController {
     "W": "Working",
     "out": "Out",
     "O": "Out",
-    "RR": "Regularize",
+    "RR": "Present",
     "CO": "Comp Off",
     "OB": "On Break",
     "R": "Resumed",

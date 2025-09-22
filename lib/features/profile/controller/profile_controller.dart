@@ -12,6 +12,7 @@ import '../../../utils/navigation/app_routes.dart';
 import '../../../utils/networks/toast_services/toast_services.dart';
 import '../../../utils/themes/app_text_style.dart';
 import '../../../utils/widgets/bottomSheet/common_bottom_sheet.dart';
+import '../../dashboard/controller/dashboard_controller.dart';
 import '../../visitor/controller/image_upload_controller.dart';
 import '../model/profile_user_model.dart';
 import '../repo/profile_repo.dart';
@@ -107,6 +108,7 @@ class ProfileController extends GetxController {
           GetStorage().read(LocalStorageKeyStrings.loggedInUserId.toString());
       if (userId != null) {
         _profileUserResponseData = await _profileRepo.getProfileUserData();
+         Get.find<DashboardController>().update([DashboardController.punchInKey]);
       }
       isLoading = false;
       update([profileUserDataWidgetKey]);

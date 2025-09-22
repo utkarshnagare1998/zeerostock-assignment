@@ -254,7 +254,9 @@ Widget _buildDatesRow() {
                 textColor = const Color(0xffc8ff00);
               } else if (status.contains("P")) {
                     textColor = Color(0xff3fe817);
-              } else if (status.contains("pending")) {
+              }else if (status.contains("PL")) {
+                    textColor =Color(0xffFFC107);
+              }else if (status.contains("pending")) {
                     textColor = Color(0xff6dffde);
               } else if (status.contains("HFD")) {
                 textColor = Colors.amber.shade700;
