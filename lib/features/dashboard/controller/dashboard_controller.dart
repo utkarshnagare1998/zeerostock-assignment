@@ -7,20 +7,21 @@ import '../../../utils/constants/local_storage_key_strings.dart';
 import '../../../utils/networks/toast_services/toast_services.dart';
 import '../../../utils/widgets/loader/show_loading_dialog.dart';
 import '../../bottom_nav_bar/bottom_nav_bar_controller.dart';
+import '../model/attendance_response_model.dart';
 import '../repo/dashboard_repo.dart';
 import 'calendar_controller.dart';
 import 'package:location/location.dart';
 
 class DashboardController extends GetxController {
-final IDashboardRepo dashboardRepo = DashboardRepo();
+  final IDashboardRepo dashboardRepo = DashboardRepo();
   final CalendarController calendarController = Get.find<CalendarController>();
 
   // Widget rebuild keys
   final String dashboardUiChangeKey = "leaveUi";
   final String calendarShimmerKey = 'calendarShimmerKey';
   final GetStorage storage = GetStorage();
-
   DateTime selectedDate = DateTime.now();
+  List<WorkPeriod>? workPeriods;
   bool isActive = false;
   bool isLoading = true;
 
@@ -135,70 +136,141 @@ final IDashboardRepo dashboardRepo = DashboardRepo();
   /// Punch In/Out API Call
   /// -------------------------------
   Future<bool> puntchInOut(String mode, String action) async {
-  try {
-    showLoadingDialog();
+    try {
+      showLoadingDialog();
 
-    String? shiftId = GetStorage().read(LocalStorageKeyStrings.shiftId);
-    final DateTime nowUtc = DateTime.now().toUtc();
-    final String isoFormattedTime = nowUtc.toIso8601String();
-    final String hhmmss = DateFormat('HH:mm:ss').format(nowUtc);
-    final String isoDate = DateFormat('yyyy-MM-dd').format(nowUtc);
-    Map<String, dynamic> data = {
+      String? shiftId = GetStorage().read(LocalStorageKeyStrings.shiftId);
+      final DateTime nowUtc = DateTime.now().toUtc();
+      final String isoFormattedTime = nowUtc.toIso8601String();
+      final String hhmmss = DateFormat('HH:mm:ss').format(nowUtc);
+      final String isoDate = DateFormat('yyyy-MM-dd').format(nowUtc);
+      Map<String, dynamic> data = {
         // mode: isoFormattedTime,
-      "client_id": GetStorage().read(LocalStorageKeyStrings.clientId),
+        "client_id": GetStorage().read(LocalStorageKeyStrings.clientId),
       "action": action,
       "date_in_iso_format": isoDate,
     };
 
       // Add shift_id only if it's not null or empty
-    if (shiftId != null && shiftId.isNotEmpty) {
-      data["shift_id"] = shiftId;
-    }
+      if (shiftId != null && shiftId.isNotEmpty) {
+        data["shift_id"] = shiftId;
+      }
 
     final bool isRemote = GetStorage().read(LocalStorageKeyStrings.isRemoteLocation) == true;
+      LocationData? locationData;
+
+      if (!isRemote) {
+        locationData = await _getCurrentLocation();
+        if (locationData != null) {
+          data["latitude"] = locationData.latitude?.toString();
+          data["longitude"] = locationData.longitude?.toString();
+        }
+      }
+
+      switch (action.toLowerCase().trim()) {
+        case 'punch_in':
+          data["location_type"] = isRemote ? "remote" : "office";
+          data["in_time"] = hhmmss;
+          break;
+        case 'break':
+          data["break_time"] = hhmmss;
+          break;
+        case 'resumed':
+          data["resume_time"] = hhmmss;
+          break;
+        case 'punch_out':
+          data["out_time"] = hhmmss;
+          break;
+        default:
+          if (mode == "in_time") {
+            data["location_type"] = isRemote ? "remote" : "office";
+            data["in_time"] = hhmmss;
+          }
+          break;
+      }
+      final response = await dashboardRepo.puntchInOut(data: data);
+      if (response['success'] == true) {
+        ToastServices.success("Success", response['message'].toString());
+        await calendarController.getAttendanceData();
+        return true;
+      } else {
+        ToastServices.error("Error", response['message'].toString());
+        return false;
+      }
+    } catch (e) {
+      ToastServices.error(
+          "Error", "Oops! Something went wrong. Please try again.");
+      return false;
+    } finally {
+      hideLoadingDialog();
+      update([punchInKey]);
+    }
+  }
+
+Future<bool> punchOutPreviousShift() async {
+  try {
+    showLoadingDialog();
+
+    String? shiftId = GetStorage().read(LocalStorageKeyStrings.shiftId);
+
+    final DateTime yesterday = DateTime.now().subtract(const Duration(days: 1));
+
+    final String isoPunchInDate =
+        DateFormat('yyyy-MM-dd').format(yesterday.toUtc());
+    final String hhmmss =
+        DateFormat('HH:mm:ss').format(DateTime.now().toUtc());
+
+
+    final bool isRemote =
+        GetStorage().read(LocalStorageKeyStrings.isRemoteLocation) == true;
     LocationData? locationData;
 
     if (!isRemote) {
       locationData = await _getCurrentLocation();
-      if (locationData != null) {
-        data["latitude"] = locationData.latitude?.toString();
-        data["longitude"] = locationData.longitude?.toString();
-      }
     }
 
-    switch (action.toLowerCase().trim()) {
-      case 'punch_in':
-        data["location_type"] = isRemote ? "remote" : "office";
-        data["in_time"] = hhmmss;
-        break;
-      case 'break':
-        data["break_time"] = hhmmss;
-        break;
-      case 'resumed':
-        data["resume_time"] = hhmmss;
-        break;
-      case 'punch_out':
-        data["out_time"] = hhmmss;
-        break;
-      default:
-        if (mode == "in_time") {
-          data["location_type"] = isRemote ? "remote" : "office";
-          data["in_time"] = hhmmss;
-        }
-        break;
+    Map<String, dynamic> data = {
+      "client_id": GetStorage().read(LocalStorageKeyStrings.clientId),
+      "action": "punch_out",
+      "date_in_iso_format": isoPunchInDate, 
+      "status":"O"
+    };
+
+    if (shiftId != null && shiftId.isNotEmpty) {
+      data["shift_id"] = shiftId;
     }
+
+    if (locationData != null) {
+      data["latitude"] = locationData.latitude?.toString();
+      data["longitude"] = locationData.longitude?.toString();
+    }
+
+    data["out_time"] = hhmmss;
+    
     final response = await dashboardRepo.puntchInOut(data: data);
+
     if (response['success'] == true) {
       ToastServices.success("Success", response['message'].toString());
-      await calendarController.getAttendanceData();
+      
+      final DateTime yesterday = DateTime.now().subtract(const Duration(days: 1));
+      final String yesterdayMonth = yesterday.month.toString().padLeft(2, '0');
+      final String yesterdayYear = yesterday.year.toString();
+      
+      await calendarController.fetchAttendanceForMonth(yesterdayMonth, yesterdayYear);
+      
+      if (calendarController.selectedDate.year == yesterday.year &&
+          calendarController.selectedDate.month == yesterday.month &&
+          calendarController.selectedDate.day == yesterday.day) {
+        calendarController.debugPrintAttendanceForDate(yesterday);
+      }
+      
       return true;
     } else {
       ToastServices.error("Error", response['message'].toString());
       return false;
     }
   } catch (e) {
-      ToastServices.error(
-          "Error", "Oops! Something went wrong. Please try again.");
+    ToastServices.error("Error", "Oops! Something went wrong. Please try again.");
     return false;
   } finally {
     hideLoadingDialog();

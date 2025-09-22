@@ -114,6 +114,7 @@ class UserMapping {
   UserMappingLocation? location;
   Managers? managers;
   bool? isMachinePunch;
+  Shift? shift;
 
   UserMapping({
     this.id,
@@ -125,6 +126,7 @@ class UserMapping {
     this.location,
     this.managers,
     this.isMachinePunch,
+    this.shift,
   });
 
   factory UserMapping.fromJson(Map<String, dynamic> json) => UserMapping(
@@ -139,6 +141,7 @@ class UserMapping {
         location: json["location"] == null ? null : UserMappingLocation.fromJson(json["location"]),
         managers: json["managers"] == null ? null : Managers.fromJson(json["managers"]),
         isMachinePunch: json["is_machine_punch"],
+        shift: json["shift"] == null ? null : Shift.fromJson(json["shift"]),
       );
 
   Map<String, dynamic> toJson() => {
@@ -151,6 +154,7 @@ class UserMapping {
         "location": location?.toJson(),
         "managers": managers?.toJson(),
         "is_machine_punch": isMachinePunch,
+         "shift": shift?.toJson(),
       };
 }
 
@@ -260,4 +264,28 @@ class Role {
         "description": description,
         "is_system": isSystem,
       };
+}
+
+class Shift {
+    String? id;
+    String? shiftType;
+    bool? isOvernight;
+
+    Shift({
+        this.id,
+        this.shiftType,
+        this.isOvernight,
+    });
+
+    factory Shift.fromJson(Map<String, dynamic> json) => Shift(
+        id: json["id"],
+        shiftType: json["shift_type"],
+        isOvernight: json["is_overnight"],
+    );
+
+    Map<String, dynamic> toJson() => {
+        "id": id,
+        "shift_type": shiftType,
+        "is_overnight": isOvernight,
+    };
 }

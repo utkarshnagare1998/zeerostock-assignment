@@ -31,6 +31,11 @@ class CalendarController extends GetxController {
 
   Map<String, AttendenaceResponseModel> _attendanceDataCache = {};
   AttendenaceResponseModel? get attendanceResponse => _getCurrentMonthAttendance();
+  
+  // Public getter for attendance data cache
+  AttendenaceResponseModel? getAttendanceDataForMonth(String monthKey) {
+    return _attendanceDataCache[monthKey];
+  }
 
   List<dynamic> attendances = [];
 
@@ -99,7 +104,7 @@ class CalendarController extends GetxController {
         List<String> parts = monthKey.split('-');
         String year = parts[0];
         String month = parts[1];
-        _fetchAttendanceForMonth(month, year);
+        fetchAttendanceForMonth(month, year);
       }
     }
   }
@@ -355,9 +360,9 @@ class CalendarController extends GetxController {
   final IDashboardRepo dashboardRepo = DashboardRepo();
 
   Future<void> getAttendanceData() async {
-    await _fetchAttendanceForMonth(currentApiMonth, currentApiYear);
+    await fetchAttendanceForMonth(currentApiMonth, currentApiYear);
   }
-  Future<void> _fetchAttendanceForMonth(String month, String year) async {
+  Future<void> fetchAttendanceForMonth(String month, String year) async {
     try {
       String? clientId =
           GetStorage().read(LocalStorageKeyStrings.clientId.toString());
