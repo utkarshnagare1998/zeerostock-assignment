@@ -304,7 +304,7 @@ class BackgroundLocationService : Service(), LocationListener {
                 return
             }
 
-            val url = URL("$safeBaseUrl/auth/api/active/trip/client/$safeClientId")
+            val url = URL("$safeBaseUrl/auth/api/active/trip/client/$safeClientId/trip/$safeTripId")
             val connection = url.openConnection() as HttpURLConnection
 
             connection.apply {
