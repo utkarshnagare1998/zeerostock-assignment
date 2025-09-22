@@ -26,7 +26,8 @@ class AttendaceDashboardWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    Get.find<DashboardController>();
+    final DashboardController dashboardController =
+        Get.find<DashboardController>();
     final CalendarController calendarController =
         Get.find<CalendarController>();
     final BottomNavBarController bottomNavController =
@@ -227,52 +228,46 @@ class AttendaceDashboardWidget extends StatelessWidget {
 
             final nightShift = userMappings!.first.shift;
 
-// Helper function to get attendance for a specific date
-Attendance? _getAttendanceForDate(DateTime date) {
+            Attendance? _getAttendanceForDate(DateTime date) {
   String monthKey = "${date.year}-${date.month.toString().padLeft(2, '0')}";
-  String formattedDate = DateFormat('yyyy-MM-dd').format(date);
-  
+              String formattedDate = DateFormat('yyyy-MM-dd').format(date);
+
   // Get the attendance data for the month
   final monthAttendance = calendarController.getAttendanceDataForMonth(monthKey);
   if (monthAttendance == null || monthAttendance.attendances == null) {
-    return null;
-  }
-  
-  // Find attendance for the specific date
-  try {
-    return monthAttendance.attendances!.firstWhere(
-      (attendance) => attendance.dateInIsoFormat == formattedDate,
-    );
-  } catch (e) {
-    return null;
-  }
-}
-bool shouldShowPunchOutButton() {
-  if (nightShift?.isOvernight != true) return false;
-  
-  // For night shift users, check both today's and yesterday's attendance
-  final today = DateTime.now();
-  final yesterday = today.subtract(const Duration(days: 1));
-  
-  // First check today's attendance
-  if (controller.workPeriods != null && controller.workPeriods!.isNotEmpty) {
-    final lastPeriod = controller.workPeriods!.last;
-    if (lastPeriod.punchOutTime == null) {
-      return true;
-    }
-  }
-  
-  // If today has no open work periods, check yesterday's attendance for night shift
-  final yesterdayAttendance = _getAttendanceForDate(yesterday);
-  if (yesterdayAttendance?.workPeriods != null && yesterdayAttendance!.workPeriods!.isNotEmpty) {
-    final lastYesterdayPeriod = yesterdayAttendance.workPeriods!.last;
-    if (lastYesterdayPeriod.punchOutTime == null) {
-      return true;
-    }
-  }
-  
-  return false;
-}
+                return null;
+              }
+              try {
+                return monthAttendance.attendances!.firstWhere(
+                  (attendance) => attendance.dateInIsoFormat == formattedDate,
+                );
+              } catch (e) {
+                return null;
+              }
+            }
+            bool shouldShowPunchOutButton() {
+              if (nightShift?.isOvernight != true) return false;
+
+              final today = DateTime.now();
+              final yesterday = today.subtract(const Duration(days: 1));
+
+              bool hasOpenPeriod(Attendance? attendance) {
+                if (attendance!.workPeriods != null &&
+                    attendance.workPeriods!.isNotEmpty) {
+                  return attendance.workPeriods!.any((period) =>
+                      period.punchOutTime == null && (period.isOpen ?? false));
+                }
+                return false;
+              }
+
+              if (hasOpenPeriod(calendarController.selectedDateAttendance))
+                return true;
+
+              final yesterdayAttendance = _getAttendanceForDate(yesterday);
+              if (hasOpenPeriod(yesterdayAttendance)) return true;
+
+              return false;
+            }
 
             return SingleChildScrollView(
               child: isMachinePunch
@@ -293,39 +288,40 @@ bool shouldShowPunchOutButton() {
                       ),
                     )
                   : SingleChildScrollView(
-                      scrollDirection: Axis.horizontal,
-                      child: Row(
+                      child: Wrap(
+                        alignment: WrapAlignment.start,
+                        crossAxisAlignment: WrapCrossAlignment.start,
+                        spacing: 15,
+                        runSpacing: 10,
                         children: [
                           if (shouldShowPunchOutButton())
-                            Padding(
-                              padding: const EdgeInsets.only(right: 20),
-                              child: PrimaryElevatedButton(
-                                label: ButtonStrings.punchOutText,
-                                 onPressed: () async {
-                                   final yesterday = DateTime.now().subtract(const Duration(days: 1));
-                                   final success = await controller.punchOutPreviousShift();
-                                  
-                                   if (success) {
-                                     controller.punchOut();
-                                     controller.update();
-                                     
-                                     // Wait for server to process the punch out
-                                     await Future.delayed(const Duration(seconds: 2));
-                                     
-                                     // Clear cache to ensure fresh data is fetched
-                                     calendarController.clearAttendanceCache();
-                                     
-                                     // Force refresh the attendance data to ensure latest data is loaded
-                                     await calendarController.getAttendanceData();
-                                     
-                                     // Switch to yesterday's date to show the logs
-                                     calendarController.selectDate(yesterday);
-                                   }
-                                 },
-                                buttonColor: const Color(0xff767676),
-                              ),
-                            ),
+                            PrimaryElevatedButton(
+                              label: ButtonStrings.punchOutText,
+                              onPressed: () async {
+                                final yesterday = DateTime.now()
+                                    .subtract(const Duration(days: 1));
+                                final today = DateTime.now();
+                                final success =
+                                    await controller.punchOutPreviousShift();
 
+                                if (success) {
+                                  controller.punchOut();
+                                  controller.update();
+
+                                  final month = yesterday.month
+                                      .toString()
+                                      .padLeft(2, '0');
+                                  final year = yesterday.year.toString();
+
+                                  await calendarController
+                                      .fetchAttendanceForMonth(month, year);
+                                  await calendarController.getAttendanceData();
+                                  
+                                  calendarController.selectDate(today);
+                                }
+                              },
+                              buttonColor: const Color(0xff767676),
+                            ),
 
                           // Status button (always visible)
                           PrimaryElevatedButton(
@@ -333,7 +329,6 @@ bool shouldShowPunchOutButton() {
                             buttonColor: AppColors.parentBgColor,
                             onPressed: () {},
                           ),
-                          20.width,
                           // PUNCH IN button - show only when not punched in and has permission
                           if (!controller.isPunchIn &&
                       bottomNavController.hasPermissionAction('AT', 'Clock In'))
@@ -406,31 +401,31 @@ bool shouldShowPunchOutButton() {
                               onPressed: null, // Disabled
                             ),
                           // Add spacing between buttons when both Break/Resume and Punch Out are shown
-                          if (controller.isPunchIn) 20.width,
-                          // PUNCH OUT button - show only when punched in and has permission
-                          if (controller.isPunchIn &&
-                              bottomNavController.hasPermissionAction(
-                                  'AT', 'Clock Out'))
-                            PrimaryElevatedButton(
-                              label: ButtonStrings.punchOutText,
-                              onPressed: () async {
-                                await controller
-                                    .puntchInOut("out_time", "punch_out")
-                                    .then((success) {
-                                  if (success) {
-                                    controller.punchOut();
-                                  }
-                                });
-                              },
-                              buttonColor: const Color(0xff767676),
-                            )
-                          else if (controller.isPunchIn)
-                            // Show disabled button if no permission
-                            const PrimaryElevatedButton(
-                              label: ButtonStrings.punchOutText,
-                              onPressed: null, // Disabled
-                              buttonColor: AppColors.textGreyColor,
-                            ),
+                          if (controller.isPunchIn) 
+                            // PUNCH OUT button - show only when punched in and has permission
+                            if (controller.isPunchIn &&
+                                bottomNavController.hasPermissionAction(
+                                    'AT', 'Clock Out'))
+                              PrimaryElevatedButton(
+                                label: ButtonStrings.punchOutText,
+                                onPressed: () async {
+                                  await controller
+                                      .puntchInOut("out_time", "punch_out")
+                                      .then((success) {
+                                    if (success) {
+                                      controller.punchOut();
+                                    }
+                                  });
+                                },
+                                buttonColor: const Color(0xff767676),
+                              )
+                            else if (controller.isPunchIn)
+                              // Show disabled button if no permission
+                              const PrimaryElevatedButton(
+                                label: ButtonStrings.punchOutText,
+                                onPressed: null, // Disabled
+                                buttonColor: AppColors.textGreyColor,
+                              ),
                         ],
                       ),
                     ),

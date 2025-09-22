@@ -4,6 +4,7 @@ import 'package:get_storage/get_storage.dart';
 import 'dart:async';
 
 import '../../../utils/constants/local_storage_key_strings.dart';
+import '../../../utils/date_conversion.dart';
 import '../../../utils/networks/toast_services/toast_services.dart';
 import '../../../utils/widgets/loader/show_loading_dialog.dart';
 import '../../bottom_nav_bar/bottom_nav_bar_controller.dart';
@@ -147,9 +148,9 @@ class DashboardController extends GetxController {
       Map<String, dynamic> data = {
         // mode: isoFormattedTime,
         "client_id": GetStorage().read(LocalStorageKeyStrings.clientId),
-      "action": action,
-      "date_in_iso_format": isoDate,
-    };
+        "action": action,
+        "date_in_iso_format": isoDate,
+      };
 
       // Add shift_id only if it's not null or empty
       if (shiftId != null && shiftId.isNotEmpty) {
@@ -207,76 +208,107 @@ class DashboardController extends GetxController {
     }
   }
 
-Future<bool> punchOutPreviousShift() async {
-  try {
-    showLoadingDialog();
+  Future<bool> punchOutPreviousShift() async {
+    try {
+      showLoadingDialog();
 
-    String? shiftId = GetStorage().read(LocalStorageKeyStrings.shiftId);
+      String? shiftId = GetStorage().read(LocalStorageKeyStrings.shiftId);
 
-    final DateTime yesterday = DateTime.now().subtract(const Duration(days: 1));
+      final DateTime yesterday =
+          DateTime.now().subtract(const Duration(days: 1));
+      final String isoPunchInDate = DateFormat('yyyy-MM-dd').format(yesterday);
 
-    final String isoPunchInDate =
-        DateFormat('yyyy-MM-dd').format(yesterday.toUtc());
-    final String hhmmss =
-        DateFormat('HH:mm:ss').format(DateTime.now().toUtc());
+    final String outTime = DateFormat('HH:mm:ss').format(DateTime.now().toUtc());
 
+      final bool isRemote =
+          GetStorage().read(LocalStorageKeyStrings.isRemoteLocation) == true;
+      LocationData? locationData;
 
-    final bool isRemote =
-        GetStorage().read(LocalStorageKeyStrings.isRemoteLocation) == true;
-    LocationData? locationData;
-
-    if (!isRemote) {
-      locationData = await _getCurrentLocation();
-    }
-
-    Map<String, dynamic> data = {
-      "client_id": GetStorage().read(LocalStorageKeyStrings.clientId),
-      "action": "punch_out",
-      "date_in_iso_format": isoPunchInDate, 
-      "status":"O"
-    };
-
-    if (shiftId != null && shiftId.isNotEmpty) {
-      data["shift_id"] = shiftId;
-    }
-
-    if (locationData != null) {
-      data["latitude"] = locationData.latitude?.toString();
-      data["longitude"] = locationData.longitude?.toString();
-    }
-
-    data["out_time"] = hhmmss;
-    
-    final response = await dashboardRepo.puntchInOut(data: data);
-
-    if (response['success'] == true) {
-      ToastServices.success("Success", response['message'].toString());
-      
-      final DateTime yesterday = DateTime.now().subtract(const Duration(days: 1));
-      final String yesterdayMonth = yesterday.month.toString().padLeft(2, '0');
-      final String yesterdayYear = yesterday.year.toString();
-      
-      await calendarController.fetchAttendanceForMonth(yesterdayMonth, yesterdayYear);
-      
-      if (calendarController.selectedDate.year == yesterday.year &&
-          calendarController.selectedDate.month == yesterday.month &&
-          calendarController.selectedDate.day == yesterday.day) {
-        calendarController.debugPrintAttendanceForDate(yesterday);
+      if (!isRemote) {
+        locationData = await _getCurrentLocation();
       }
-      
-      return true;
-    } else {
-      ToastServices.error("Error", response['message'].toString());
-      return false;
-    }
-  } catch (e) {
+
+      Map<String, dynamic> data = {
+        "client_id": GetStorage().read(LocalStorageKeyStrings.clientId),
+        "action": "punch_out",
+        "date_in_iso_format": isoPunchInDate,
+        "out_time": outTime,
+        "status": "O"
+      };
+
+      if (shiftId != null && shiftId.isNotEmpty) {
+        data["shift_id"] = shiftId;
+      }
+
+      if (locationData != null) {
+        data["latitude"] = locationData.latitude?.toString();
+        data["longitude"] = locationData.longitude?.toString();
+      }
+
+      final response = await dashboardRepo.puntchInOut(data: data);
+
+      if (response['success'] == true) {
+        ToastServices.success("Success", response['message'].toString());
+
+        final String yesterdayMonth =
+            yesterday.month.toString().padLeft(2, '0');
+        final String yesterdayYear = yesterday.year.toString();
+         final today = DateTime.now();
+        await calendarController.fetchAttendanceForMonth(
+            yesterdayMonth, yesterdayYear);
+
+        final yesterdayAttendance =
+            calendarController.getAttendanceForDate(yesterday);
+        if (yesterdayAttendance != null) {
+          fixWorkPeriodOutTime(yesterdayAttendance);
+        }
+
+         final todayAttendance = calendarController.getAttendanceForDate(today);
+      if (todayAttendance != null) {
+        final hasOpenPeriod = todayAttendance.workPeriods?.any(
+          (period) => period.punchOutTime == null && (period.isOpen ?? false),
+        ) ?? false;
+
+        if (!hasOpenPeriod) {
+          setPunchInState(false);
+        }
+      }
+        calendarController.selectDate(today);
+
+        return true;
+      } else {  
+        ToastServices.error("Error", response['message'].toString());
+        return false;
+      }
+    } catch (e) {
     ToastServices.error("Error", "Oops! Something went wrong. Please try again.");
-    return false;
-  } finally {
-    hideLoadingDialog();
-    update([punchInKey]);
+      return false;
+    } finally {
+      hideLoadingDialog();
+      update([punchInKey]);
+    }
   }
-}
+
+  void fixWorkPeriodOutTime(Attendance attendance) {
+    if (attendance.workPeriods != null && attendance.workPeriods!.isNotEmpty) {
+      final lastPeriod = attendance.workPeriods!.last;
+      if (lastPeriod.punchOutTime != null) {
+        final punchOutTime = lastPeriod.punchOutTime!; 
+        final yesterday = DateTime.now().subtract(const Duration(days: 1));
+
+        final combined = DateTime(
+          yesterday.year,
+          yesterday.month,
+          yesterday.day,
+          punchOutTime.hour,
+          punchOutTime.minute,
+          punchOutTime.second,
+        );
+
+        lastPeriod.punchOutTime = combined;
+      }
+    }
+  }
 
   void setPunchInState(bool isPunchedIn) {
     isPunchIn = isPunchedIn;

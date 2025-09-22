@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:office_book_app/features/profile/controller/profile_controller.dart';
 import 'package:office_book_app/utils/constants/app_colors.dart';
 import 'package:office_book_app/utils/date_conversion.dart';
 import 'package:office_book_app/utils/themes/app_text_style.dart';
@@ -20,6 +21,7 @@ class DatePickerField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final ProfileController profileController = Get.find<ProfileController>();
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -53,54 +55,72 @@ class DatePickerField extends StatelessWidget {
                           ),
                   ),
                   IconButton(
-                    icon: const Icon(Icons.calendar_today,
-                        color: AppColors.textGreyColor),
-                    onPressed: () async {
-                      final DateTime? picked = await showDatePicker(
-                        context: context,
-                        initialDate: date ?? DateTime.now(),
-                        firstDate: DateTime(2020),
-                        lastDate: DateTime(2030),
-                        selectableDayPredicate: (day) {
-                          final now = DateTime.now();
+                      icon: const Icon(Icons.calendar_today,
+                          color: AppColors.textGreyColor),
+                      onPressed: () async {
+                        final String? joiningDateStr = profileController
+                            .profileUserDataResponse
+                            ?.user
+                            ?.userMappings
+                            ?.first
+                            .joiningDate
+                            ?.toString();
 
-                          if (day.year == now.year && day.month == now.month) {
-                            return true;
+                        DateTime? joiningDate;
+                        if (joiningDateStr != null &&
+                            joiningDateStr.isNotEmpty) {
+                          try {
+                            joiningDate = DateTime.parse(joiningDateStr);
+                          } catch (_) {
+                            joiningDate = null;
                           }
-
-                          if (day.year > now.year ||
-                              (day.year == now.year && day.month > now.month)) {
-                            return true;
-                          }
-
-                          return false;
-                        },
-                        builder: (BuildContext context, Widget? child) {
-                          return Theme(
-                            data: ThemeData.dark().copyWith(
-                              colorScheme: const ColorScheme.dark(
-                                primary: AppColors.parentBgColor,
-                                surface: AppColors.bottomBarBackColor,
-                                onSurface: Colors.white,
-                              ),
-                              dialogTheme:  DialogTheme(
-                                backgroundColor: AppColors.backgroundColor,
-                              ),
-                            ),
-                            child: child!,
-                          );
-                        },
-                      );
-
-                      if (picked != null) {
-                        if (id == 'startDate') {
-                          controller.setStartDate(picked);
-                        } else {
-                          controller.setEndDate(picked);
                         }
-                      }
-                    },
-                  ),
+
+                        final DateTime firstSelectableDate =
+                            joiningDate ?? DateTime(2020);
+                        final DateTime initialDate = date ?? DateTime.now();
+
+                        final DateTime? picked = await showDatePicker(
+                          context: context,
+                          initialDate: initialDate.isBefore(firstSelectableDate)
+                              ? firstSelectableDate
+                              : initialDate,
+                          firstDate: firstSelectableDate,
+                          lastDate: DateTime(2030),
+                          selectableDayPredicate: (day) {
+                            if (joiningDate != null &&
+                                DateTime(day.year, day.month, day.day).isBefore(
+                                    DateTime(joiningDate.year,
+                                        joiningDate.month, joiningDate.day))) {
+                              return false;
+                            }
+                            return true;
+                          },
+                          builder: (BuildContext context, Widget? child) {
+                            return Theme(
+                              data: ThemeData.dark().copyWith(
+                                colorScheme: const ColorScheme.dark(
+                                  primary: AppColors.parentBgColor,
+                                  surface: AppColors.bottomBarBackColor,
+                                  onSurface: Colors.white,
+                                ),
+                              dialogTheme:  DialogTheme(
+                                  backgroundColor: AppColors.backgroundColor,
+                                ),
+                              ),
+                              child: child!,
+                            );
+                          },
+                        );
+
+                        if (picked != null) {
+                          if (id == 'startDate') {
+                            controller.setStartDate(picked);
+                          } else {
+                            controller.setEndDate(picked);
+                          }
+                        }
+                      }),
                 ],
               );
             },
