@@ -149,7 +149,7 @@ class TripRepo implements ITripRepo {
         body: data,
       );
       if (response != null && response['success'] == true) {
-        final tripId = response['data']?['trips_id'];
+        final tripId = response['id'];
         if (tripId != null) {
           GetStorage().write(LocalStorageKeyStrings.tripsId, tripId);
         }

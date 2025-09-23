@@ -11,22 +11,19 @@ import 'package:flutter_background_service/flutter_background_service.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:office_book_app/firebase_options.dart';
-import 'package:office_book_app/utils/background_service_helper.dart';
 import 'package:office_book_app/utils/background_location_manger.dart';
+import 'package:office_book_app/utils/background_service_helper.dart';
 
 import '../utils/constants/app_colors.dart';
 import '../utils/deep_links/deep_link_handler.dart';
 import '../utils/dependency_locator.dart';
-// import '../utils/mic/deeplink_handler.dart';
 import '../utils/logger_service.dart';
 import '../utils/mic/network_connectivity_service.dart';
 import '../utils/navigation/route_manager.dart';
 import '../utils/notification_service/get_server_key.dart';
 import '../utils/notification_service/notification_service.dart';
-// Add this import for the web toast service
 import '../utils/notification_service/toaster_web_notification_toaster.dart';
 import 'environment_config.dart';
-
 
 import 'package:geolocator/geolocator.dart';
 
@@ -43,48 +40,65 @@ void onStart(ServiceInstance service) async {
   WidgetsFlutterBinding.ensureInitialized();
   DartPluginRegistrant.ensureInitialized();
 
+  LoggerService.log("🚀 === BACKGROUND SERVICE STARTING ===");
 
+  // Local instances
+  final backgroundLocationManager = BackgroundLocationManger();
+  Timer? apiTimer;
 
-  // // 1️⃣ Re-register dependencies in this isolate
-  // await GetStorage.init();
-  // initDependencyLocator(); // <-- must register NetworkService, TripRepo, etc.
-  // await getIt.allReady();
-
-  // 2️⃣ Local notifications setup
+  // Local notifications setup
   final FlutterLocalNotificationsPlugin flutterLocalNotificationsPlugin =
       FlutterLocalNotificationsPlugin();
 
   if (service is AndroidServiceInstance) {
     service.on('setAsForeground').listen((event) {
+      LoggerService.log("📱 Switching to foreground service");
       service.setAsForegroundService();
     });
 
     service.on('setAsBackground').listen((event) {
+      LoggerService.log("📱 Switching to background service");
       service.setAsBackgroundService();
     });
   }
 
   service.on('stopService').listen((event) {
+    LoggerService.log("🛑 Stop service requested");
+    backgroundLocationManager.stopListening();
+    apiTimer?.cancel();
     service.stopSelf();
   });
 
-  // // 3️⃣ Start Location Manager (handles sending locations to API)
- 
+  // Start Location Manager
+  await Future.delayed(const Duration(seconds: 2));
+  backgroundLocationManager.startListening();
+  LoggerService.log("✅ Background Location Manager started");
 
-  // 4️⃣ Extra raw location listener (if you still want to log + notify)
-  final BackgroundServiceHelper locationHelper = BackgroundServiceHelper();
-  locationHelper.locationStream.listen((Position position) async {
-    print('📍 Updated location: Lat=${position.latitude}, Lng=${position.longitude}');
+  // Periodic API calls
+  apiTimer = Timer.periodic(const Duration(minutes: 2), (timer) async {
+    LoggerService.log("⏰ Timer tick: ${timer.tick}");
+    await backgroundLocationManager.forceSendLocations();
+  });
+
+  // Listen for UI location updates
+  final locationHelper = BackgroundServiceHelper();
+  locationHelper.locationStream.listen((position) async {
+    LoggerService.log(
+        '📍 Updated location: Lat=${position.latitude}, Lng=${position.longitude}');
 
     // Device info
     final deviceInfo = DeviceInfoPlugin();
     String? device;
-    if (Platform.isAndroid) {
-      final androidInfo = await deviceInfo.androidInfo;
-      device = androidInfo.model;
-    } else if (Platform.isIOS) {
-      final iosInfo = await deviceInfo.iosInfo;
-      device = iosInfo.model;
+    try {
+      if (Platform.isAndroid) {
+        final androidInfo = await deviceInfo.androidInfo;
+        device = androidInfo.model;
+      } else if (Platform.isIOS) {
+        final iosInfo = await deviceInfo.iosInfo;
+        device = iosInfo.model;
+      }
+    } catch (e) {
+      device = "Unknown";
     }
 
     // Send message back to main isolate
@@ -97,29 +111,153 @@ void onStart(ServiceInstance service) async {
       },
     );
 
-    // Show foreground notification if service is running in foreground
+    // Show foreground notification
     if (service is AndroidServiceInstance && await service.isForegroundService()) {
       flutterLocalNotificationsPlugin.show(
         888,
         'Location Service',
-        'Lat=${position.latitude}, Lng=${position.longitude}',
+        'Lat=${position.latitude.toStringAsFixed(6)}, '
+        'Lng=${position.longitude.toStringAsFixed(6)}',
         const NotificationDetails(
           android: AndroidNotificationDetails(
             'my_foreground',
             'MY FOREGROUND SERVICE',
+            channelDescription: 'Tracks location in background',
             icon: 'ic_bg_service_small',
             ongoing: true,
           ),
         ),
       );
 
+      // Update system foreground notification
       service.setForegroundNotificationInfo(
-        title: "My App Service",
-        content: "Last update: ${DateTime.now()}",
+        title: "Bus Trip Tracker",
+        content:
+            "Last update: ${DateTime.now().toString().substring(11, 19)}",
       );
     }
   });
+
+  LoggerService.log("✅ === BACKGROUND SERVICE SETUP COMPLETE ===");
 }
+
+// @pragma('vm:entry-point')
+// void onStart(ServiceInstance service) async {
+//   WidgetsFlutterBinding.ensureInitialized();
+//   DartPluginRegistrant.ensureInitialized();
+
+//   LoggerService.log("🚀 === BACKGROUND SERVICE STARTING ===");
+
+//   // Local instances (NOT global)
+//   final backgroundLocationManager = BackgroundLocationManger();
+//   Timer? apiTimer;
+
+//   // Stop service
+//   service.on('stopService').listen((event) {
+//     LoggerService.log("🛑 Stop service requested");
+//     backgroundLocationManager.stopListening();
+//     apiTimer?.cancel();
+//     service.stopSelf();
+//   });
+
+//   // Start Location Manager
+//   await Future.delayed(const Duration(seconds: 2));
+//   backgroundLocationManager.startListening();
+//   LoggerService.log("✅ Background Location Manager started");
+
+//   // Periodic API calls
+//   apiTimer = Timer.periodic(const Duration(minutes: 2), (timer) async {
+//     LoggerService.log("⏰ Timer tick: ${timer.tick}");
+//     await backgroundLocationManager.forceSendLocations();
+//   });
+
+//   // Listen for UI location updates
+//   final locationHelper = BackgroundServiceHelper();
+//   locationHelper.locationStream.listen((position) {
+//     LoggerService.log('📍 UI Location Update: ${position.latitude}, ${position.longitude}');
+//     service.invoke('update', {
+//       "current_date": DateTime.now().toString(),
+//       "location": {"lat": position.latitude, "lng": position.longitude},
+//     });
+//   });
+
+//   LoggerService.log("✅ === BACKGROUND SERVICE SETUP COMPLETE ===");
+// }
+
+
+// @pragma('vm:entry-point')
+// void onStart(ServiceInstance service) async {
+//     LoggerService.log("🚀 === BACKGROUND SERVICE STARTING ===");
+
+//     WidgetsFlutterBinding.ensureInitialized();
+//     DartPluginRegistrant.ensureInitialized();
+
+//   // 2️⃣ Local notifications setup
+//   final FlutterLocalNotificationsPlugin flutterLocalNotificationsPlugin =
+//       FlutterLocalNotificationsPlugin();
+
+//   if (service is AndroidServiceInstance) {
+//     service.on('setAsForeground').listen((event) {
+//       service.setAsForegroundService();
+//     });
+
+//     service.on('setAsBackground').listen((event) {
+//       service.setAsBackgroundService();
+//     });
+//   }
+
+//   service.on('stopService').listen((event) {
+//     service.stopSelf();
+//   });
+ 
+//     final BackgroundServiceHelper locationHelper = BackgroundServiceHelper();
+//   locationHelper.locationStream.listen((Position position) async {
+//     print('📍 Updated location: Lat=${position.latitude}, Lng=${position.longitude}');
+
+//     // Device info
+//     final deviceInfo = DeviceInfoPlugin();
+//     String? device;
+//     if (Platform.isAndroid) {
+//       final androidInfo = await deviceInfo.androidInfo;
+//       device = androidInfo.model;
+//     } else if (Platform.isIOS) {
+//       final iosInfo = await deviceInfo.iosInfo;
+//       device = iosInfo.model;
+//     }
+
+//     // Send message back to main isolate
+//     service.invoke(
+//       'update',
+//       {
+//         "current_date": DateTime.now().toString(),
+//         "device": device,
+//         "location": {"lat": position.latitude, "lng": position.longitude},
+//       },
+//     );
+
+//     if (service is AndroidServiceInstance && await service.isForegroundService()) {
+//       flutterLocalNotificationsPlugin.show(
+//         888,
+//         'Location Service',
+//         'Lat=${position.latitude}, Lng=${position.longitude}',
+//         const NotificationDetails(
+//           android: AndroidNotificationDetails(
+//             'my_foreground',
+//             'MY FOREGROUND SERVICE',
+//             icon: 'ic_bg_service_small',
+//             ongoing: true,
+//           ),
+//         ),
+//       );
+
+//       service.setForegroundNotificationInfo(
+//         title: "Bus Trip Tracker",
+//         content: "Last update: ${DateTime.now()}",
+
+//       );
+//     }
+//   });
+// }
 
 
 
@@ -130,7 +268,6 @@ Future<void> _firebaseBackgroundHandler(RemoteMessage message) async {
   // Initialize Firebase
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
 
-  // Play custom sound
   if (message.notification?.title == "Visitor") {
     // playCustomSoundForVisitor();
   }
@@ -160,19 +297,18 @@ Future<void> _preInit() async {
       ),
     );
     await SystemChrome.setPreferredOrientations([
-    DeviceOrientation.portraitUp,
-    DeviceOrientation.portraitDown,
+      DeviceOrientation.portraitUp,
+      DeviceOrientation.portraitDown,
     ]);
 
     await Firebase.initializeApp(
         options: DefaultFirebaseOptions.currentPlatform);
     FirebaseMessaging.onBackgroundMessage(_firebaseBackgroundHandler);
     initDependencyLocator();
-    // await DeepLinkHandler.initDeepLinks();
     await DeepLinkHandler().init();
     await getIt.allReady();
-  // ignore: empty_catches
   } catch (e) {
+    LoggerService.log("Error in _preInit: $e");
   }
 }
 
@@ -203,18 +339,13 @@ class _MyAppState extends State<MyApp> {
   void initState() {
     super.initState();
     BackgroundServiceHelper().initializeService();
-    // Initialize notification service only if not already initialized
-    _notificationService.initialize(context);    // Initialize network connectivity monitoring
+    _notificationService.initialize(context);
     _networkService.initialize(context);
- final locationManager = BackgroundLocationManger();
-  locationManager.startListening();
-    // Get server token
     getServiceToken();
   }
 
- @override
+  @override
   void dispose() {
-    // Stop location manager when app is disposed
     _networkService.dispose();
     super.dispose();
   }

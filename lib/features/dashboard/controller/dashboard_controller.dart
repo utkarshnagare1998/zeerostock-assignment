@@ -1,6 +1,12 @@
+import 'package:flutter/material.dart';
+import 'package:geolocator/geolocator.dart';
 import 'package:get/get.dart';
 import 'package:intl/intl.dart';
 import 'package:get_storage/get_storage.dart';
+import 'package:office_book_app/utils/constants/app_colors.dart';
+import 'package:office_book_app/utils/extension/sized_box_extension.dart';
+import 'package:office_book_app/utils/themes/app_text_style.dart';
+import 'package:permission_handler/permission_handler.dart';
 import 'dart:async';
 
 import '../../../utils/constants/local_storage_key_strings.dart';
@@ -36,12 +42,98 @@ final IDashboardRepo dashboardRepo = DashboardRepo();
     isPunchIn = storage.read(isPunchInKey) ?? false;
     isOnBreak = storage.read(isOnBreakKey) ?? false;
     super.onInit();
+    Future.microtask(() async {
+        await enforceLocationPermission();
+      });
     update([BottomNavBarController().bottomBarWidgetKey]);
     Timer(const Duration(seconds: 2), () {
       isLoading = false;
       update([dashboardUiChangeKey]);
     });
   }
+
+Future<void> enforceLocationPermission() async {
+  while (true) {
+    if (!await Geolocator.isLocationServiceEnabled()) {
+      await Geolocator.openLocationSettings();
+      await Future.delayed(const Duration(seconds: 1));
+      continue;
+    }
+
+    LocationPermission permission = await Geolocator.checkPermission();
+    if (permission == LocationPermission.always ||
+        permission == LocationPermission.whileInUse) {
+      return;
+    }
+
+    if (permission == LocationPermission.denied) {
+      permission = await Geolocator.requestPermission();
+      if (permission == LocationPermission.always ||
+          permission == LocationPermission.whileInUse) {
+        return;
+      }
+    }
+
+    final context = LocalStorageKeyStrings.appNavKey.currentContext;
+    if (context != null) {
+      await showDialog(
+        context: context,
+        barrierDismissible: false,
+        builder: (_) => AlertDialog(
+          backgroundColor:AppColors.backgroundColor, 
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(20),
+          ),
+          title:  Row(
+            children: [
+              const Icon(Icons.location_on, color: AppColors.parentBgColor),
+              8.width,
+              Text(
+                'Location Required',
+                style: AppTextStyle.mediumNormalText.copyWith(
+                  color: Colors.white,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+            ],
+          ),
+          content:  Text(
+            'You must allow location permission to continue.\nPlease enable it in Settings.',
+            style: AppTextStyle.mediumNormalText.copyWith(
+              color: Colors.white70,
+              fontSize: 14,
+            ),
+          ),
+          actionsPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+          actions: [
+            TextButton(
+              style: TextButton.styleFrom(
+                backgroundColor:AppColors.parentBgColor, 
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+              ),
+              onPressed: () async {
+                Navigator.of(context).pop();
+                await openAppSettings();
+              },
+              child:  Text(
+                'Open Settings',
+                style: AppTextStyle.mediumNormalText.copyWith(
+                  color: Colors.black,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+            ),
+          ],
+        ),
+      );
+        }
+
+        await Future.delayed(const Duration(seconds: 1)); // loop again
+      }
+    }
 
   void updateDate(DateTime newDate) {
     selectedDate = DateTime(newDate.year, newDate.month, 1);
@@ -100,7 +192,7 @@ final IDashboardRepo dashboardRepo = DashboardRepo();
 
   Future<LocationData?> _getCurrentLocation() async {
     bool _serviceEnabled;
-    PermissionStatus _permissionGranted;
+    // PermissionStatus _permissionGranted;
 
     // Check if location service is enabled
     _serviceEnabled = await location.serviceEnabled();
@@ -113,14 +205,14 @@ final IDashboardRepo dashboardRepo = DashboardRepo();
     }
 
     // Check location permission
-    _permissionGranted = await location.hasPermission();
-    if (_permissionGranted == PermissionStatus.denied) {
-      _permissionGranted = await location.requestPermission();
-      if (_permissionGranted != PermissionStatus.granted) {
-        ToastServices.error("Error", "Location permissions are denied.");
-        return null;
-      }
-    }
+    // _permissionGranted = await location.hasPermission();
+    // if (_permissionGranted == PermissionStatus.denied) {
+    //   _permissionGranted = await location.requestPermission();
+    //   if (_permissionGranted != PermissionStatus.granted) {
+    //     ToastServices.error("Error", "Location permissions are denied.");
+    //     return null;
+    //   }
+    // }
 
     // Get location
     try {

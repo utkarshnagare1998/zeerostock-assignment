@@ -4,102 +4,257 @@ import 'package:flutter_background_service/flutter_background_service.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:office_book_app/environment_config/app_loader.dart';
+import 'package:office_book_app/utils/background_location_manger.dart';
+import 'package:office_book_app/utils/logger_service.dart';
 
 class BackgroundServiceHelper {
-Future<void> initializeService() async {
-  final service = FlutterBackgroundService();
+  static BackgroundLocationManger? _locationManager;
+  static bool _isInitialized = false;
 
-  const AndroidNotificationChannel channel = AndroidNotificationChannel(
-    'my_foreground',
-    'MY FOREGROUND SERVICE',
-    description: 'This channel is used for important notifications.',
-    importance: Importance.low,
-  );
+  Future<void> initializeService() async {
+    try {
+      if (_isInitialized) {
+        LoggerService.log("🔄 Background service already initialized");
+        return;
+      }      
+      final service = FlutterBackgroundService();
+      const AndroidNotificationChannel channel = AndroidNotificationChannel(
+        'my_foreground',
+        'MY FOREGROUND SERVICE',
+        description: 'This channel is used for important notifications.',
+        importance: Importance.low,
+      );
 
-  final FlutterLocalNotificationsPlugin flutterLocalNotificationsPlugin =
-      FlutterLocalNotificationsPlugin();
+      final FlutterLocalNotificationsPlugin flutterLocalNotificationsPlugin =
+          FlutterLocalNotificationsPlugin();
 
-  if (Platform.isIOS || Platform.isAndroid) {
-    await flutterLocalNotificationsPlugin.initialize(
-      const InitializationSettings(
-        iOS: DarwinInitializationSettings(),
-        android: AndroidInitializationSettings('ic_bg_service_small'),
-      ),
-    );
-  }
+      if (Platform.isIOS || Platform.isAndroid) {
+        await flutterLocalNotificationsPlugin.initialize(
+          const InitializationSettings(
+            iOS: DarwinInitializationSettings(),
+            android: AndroidInitializationSettings('ic_bg_service_small'),
+          ),
+        );
+      }
 
-  await flutterLocalNotificationsPlugin
-      .resolvePlatformSpecificImplementation<
-          AndroidFlutterLocalNotificationsPlugin>()
-      ?.createNotificationChannel(channel);
+      await flutterLocalNotificationsPlugin
+          .resolvePlatformSpecificImplementation<
+              AndroidFlutterLocalNotificationsPlugin>()
+          ?.createNotificationChannel(channel);
 
-  await service.configure(
-    androidConfiguration: AndroidConfiguration(
-      onStart: onStart,
-      autoStart: true,
-      isForegroundMode: true,
-      notificationChannelId: 'my_foreground',
-      initialNotificationTitle: 'AWESOME SERVICE',
-      initialNotificationContent: 'Initializing',
-      foregroundServiceNotificationId: 888,
-    ),
-    iosConfiguration: IosConfiguration(
-      autoStart: true,
-      onForeground: onStart,
-      onBackground: onIosBackground,
-    ),
-  );
+      await service.configure(
+        androidConfiguration: AndroidConfiguration(
+          onStart: onStart,
+          autoStart: false,
+          isForegroundMode: true,
+          notificationChannelId: 'my_foreground',
+          initialNotificationTitle: 'Location Tracking',
+          initialNotificationContent: 'Initializing location tracking...',
+          foregroundServiceNotificationId: 888,
+        ),
+        iosConfiguration: IosConfiguration(
+          autoStart: false,
+          onForeground: onStart,
+          onBackground: onIosBackground,
+        ),
+      );
 
-  service.startService();
-}
-
-
-Future<Position?> getCurrentLocation() async {
-  bool serviceEnabled;
-  LocationPermission permission;
-
-  // Check if location services are enabled
-  serviceEnabled = await Geolocator.isLocationServiceEnabled();
-  if (!serviceEnabled) {
-    // Location service is off
-    await Geolocator.openLocationSettings(); // Opens system location settings
-    return null;
-  }
-
-  // Check for permission
-  permission = await Geolocator.checkPermission();
-  if (permission == LocationPermission.denied) {
-    permission = await Geolocator.requestPermission();
-    if (permission == LocationPermission.denied) {
-      return Future.error('Location permissions are denied');
+      _isInitialized = true;
+      LoggerService.log("✅ Background service initialized successfully");
+      
+    } catch (e) {
+      LoggerService.error("❌ Failed to initialize background service: $e");
+      throw e;
     }
   }
 
-  if (permission == LocationPermission.deniedForever) {
-    return Future.error(
-        'Location permissions are permanently denied, we cannot request permissions.');
+  // Method to manually start the service
+  Future<void> startService() async {
+    try {
+      LoggerService.log("🚀 Starting background service...");
+      
+      final service = FlutterBackgroundService();
+      if (!_isInitialized) {
+        await initializeService();
+      }
+      bool isRunning = await service.isRunning();
+      if (isRunning) {
+        LoggerService.log("ℹ️ Background service is already running");
+        return;
+      }
+      bool hasPermission = await _requestLocationPermissions();
+      if (!hasPermission) {
+        LoggerService.log("❌ Location permissions not granted, cannot start service");
+        throw Exception("Location permissions required");
+      }
+      bool started = await service.startService();
+      
+      if (started) {
+        LoggerService.log("✅ Background service started successfully");
+        await Future.delayed(const Duration(milliseconds: 300));
+        bool verified = await service.isRunning();
+        if (verified) {
+          LoggerService.log("✅ Background service verified running");
+        } else {
+          LoggerService.log("⚠️ Background service started but verification failed");
+        }
+      } else {
+        LoggerService.log("❌ Failed to start background service");
+        throw Exception("Failed to start background service");
+      }
+    } catch (e) {
+      LoggerService.error("❌ Error in startService: $e");
+      throw e;
+    }
   }
 
-  // Get location
-  return await Geolocator.getCurrentPosition();
-}
+  // Method to manually stop the service
+  Future<void> stopService() async {
+    try {
+      LoggerService.log("🛑 Stopping background service...");
+      
+      final service = FlutterBackgroundService();
+      bool isRunning = await service.isRunning();
+
+      if (!isRunning) {
+        LoggerService.log("ℹ️ Background service is not running");
+        return;
+      }
+      service.invoke("stopService");
+      await Future.delayed(const Duration(milliseconds: 500));
+      bool stillRunning = await service.isRunning();
+      if (!stillRunning) {
+        LoggerService.log("✅ Background service stopped successfully");
+      } else {
+        LoggerService.log("⚠️ Background service may still be running");
+      }
+      
+    } catch (e) {
+      LoggerService.error("❌ Error in stopService: $e");
+      throw e;
+    }
+  }
+
+  Future<bool> isServiceRunning() async {
+    try {
+      final service = FlutterBackgroundService();
+      bool isRunning = await service.isRunning();
+      return isRunning;
+    } catch (e) {
+      LoggerService.error("❌ Error checking service status: $e");
+      return false;
+    }
+  }
+
+  Future<bool> _requestLocationPermissions() async {
+    try {
+      LocationPermission permission = await Geolocator.checkPermission();
+      if (permission == LocationPermission.denied) {
+        permission = await Geolocator.requestPermission();
+        if (permission == LocationPermission.denied) {
+          LoggerService.log("❌ Location permissions denied by user");
+          return false;
+        }
+      }
+      if (permission == LocationPermission.deniedForever) {
+        LoggerService.log("❌ Location permissions permanently denied");
+        return false;
+      }
+      bool serviceEnabled = await Geolocator.isLocationServiceEnabled();
+      if (!serviceEnabled) {
+        LoggerService.log("⚠️ Location services are disabled");
+        return false;
+      }
+
+      LoggerService.log("✅ Location permissions granted");
+      return true;
+      
+    } catch (e) {
+      LoggerService.error("❌ Error requesting location permissions: $e");
+      return false;
+    }
+  }
+
+  Future<Position?> getCurrentLocation() async {
+    try {
+      bool hasPermission = await _requestLocationPermissions();
+      if (!hasPermission) return null;
+      Position position = await Geolocator.getCurrentPosition(
+        locationSettings: const LocationSettings(
+          accuracy: LocationAccuracy.high,
+          timeLimit: Duration(seconds: 10),
+        ),
+      );
+      
+      LoggerService.log("📍 Current location: ${position.latitude}, ${position.longitude}");
+      return position;
+      
+    } catch (e) {
+      LoggerService.error("❌ Error getting current location: $e");
+      return null;
+    }
+  }
+
   Stream<Position> get locationStream {
-    // Define location settings
     LocationSettings locationSettings = const LocationSettings(
-      accuracy: LocationAccuracy.high, // previously desiredAccuracy
-      distanceFilter: 5,               // previously distanceFilter
+      accuracy: LocationAccuracy.high,
+      distanceFilter: 10, 
+      timeLimit: Duration(seconds: 10), 
     );
 
     return Geolocator.getPositionStream(locationSettings: locationSettings);
   }
 
-Future<void> stopService() async {
-  final service = FlutterBackgroundService();
-  bool isRunning = await service.isRunning();
+  Future<Map<String, bool>> getSystemHealthStatus() async {
+    try {
+      Map<String, bool> status = {
+        'serviceInitialized': _isInitialized,
+        'serviceRunning': await isServiceRunning(),
+        'locationPermissionGranted': false,
+        'locationServicesEnabled': false,
+      };
 
-  if (isRunning) {
-    service.invoke("stopService");
+      LocationPermission permission = await Geolocator.checkPermission();
+      status['locationPermissionGranted'] = permission == LocationPermission.always || 
+                                           permission == LocationPermission.whileInUse;
+
+      status['locationServicesEnabled'] = await Geolocator.isLocationServiceEnabled();
+
+      LoggerService.log("🏥 System Health Status: $status");
+      return status;
+      
+    } catch (e) {
+      LoggerService.error("❌ Error checking system health: $e");
+      return {
+        'serviceInitialized': false,
+        'serviceRunning': false,
+        'locationPermissionGranted': false,
+        'locationServicesEnabled': false,
+      };
+    }
   }
-}
 
+  Future<String> getDiagnosticInfo() async {
+    try {
+      final health = await getSystemHealthStatus();
+      final buffer = StringBuffer();
+      
+      buffer.writeln("=== Background Service Diagnostics ===");
+      buffer.writeln("Service Initialized: ${health['serviceInitialized']}");
+      buffer.writeln("Service Running: ${health['serviceRunning']}");
+      buffer.writeln("Location Permission: ${health['locationPermissionGranted']}");
+      buffer.writeln("Location Services: ${health['locationServicesEnabled']}");
+      buffer.writeln("Platform: ${Platform.operatingSystem}");
+      buffer.writeln("Timestamp: ${DateTime.now()}");
+      
+      String diagnostics = buffer.toString();
+      LoggerService.log(diagnostics);
+      return diagnostics;
+      
+    } catch (e) {
+      String error = "❌ Error generating diagnostics: $e";
+      LoggerService.error(error);
+      return error;
+    }
+  }
 }
