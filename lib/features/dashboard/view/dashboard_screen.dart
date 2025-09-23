@@ -240,6 +240,17 @@ class DashboardScreen extends StatelessWidget with BackNavigationHandler {
             'status': "punch_in",
             'statusIndex': punchInCount,
           });
+        } else if (i == 0 && attendance.inTime != null) {
+          // if first period missing punch in, use top-level in_time
+          punchInCount++;
+          allEvents.add({
+            'time': attendance.inTime,
+            'buttonText': "Punch In",
+            'displayText': "Work Period ${i + 1} Start",
+            'color': Colors.green.withOpacity(0.7),
+            'status': "punch_in",
+            'statusIndex': punchInCount,
+          });
         }
 
         // Always include punch out
@@ -253,7 +264,44 @@ class DashboardScreen extends StatelessWidget with BackNavigationHandler {
             'status': "punch_out",
             'statusIndex': punchOutCount,
           });
+        } else if (i == attendance.workPeriods!.length - 1 && attendance.outTime != null) {
+          // if last period missing punch out, use top-level out_time
+          punchOutCount++;
+          allEvents.add({
+            'time': attendance.outTime,
+            'buttonText': "Punch Out",
+            'displayText': "Work Period ${i + 1} End",
+            'color': Colors.orange.withOpacity(0.7),
+            'status': "punch_out",
+            'statusIndex': punchOutCount,
+          });
         }
+      }
+
+      // If no punch in captured at all, fallback to top-level in_time
+      if (punchInCount == 0 && attendance.inTime != null) {
+        punchInCount++;
+        allEvents.add({
+          'time': attendance.inTime,
+          'buttonText': "Punch In",
+          'displayText': "Work Period 1 Start",
+          'color': Colors.green.withOpacity(0.7),
+          'status': "punch_in",
+          'statusIndex': punchInCount,
+        });
+      }
+
+      // If no punch out captured at all, fallback to top-level out_time
+      if (punchOutCount == 0 && attendance.outTime != null) {
+        punchOutCount++;
+        allEvents.add({
+          'time': attendance.outTime,
+          'buttonText': "Punch Out",
+          'displayText': "Work Period 1 End",
+          'color': Colors.orange.withOpacity(0.7),
+          'status': "punch_out",
+          'statusIndex': punchOutCount,
+        });
       }
     }
 
