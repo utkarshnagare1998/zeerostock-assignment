@@ -226,13 +226,15 @@ class AttendaceDashboardWidget extends StatelessWidget {
             final bool isMachinePunch =
                 machine == true || machine == "true" || machine == 1;
 
-            final nightShift = userMappings!.first.shift;
+            final nightShift = (userMappings != null && userMappings.isNotEmpty)
+                ? userMappings.first.shift
+                : null;
 
             Attendance? _getAttendanceForDate(DateTime date) {
   String monthKey = "${date.year}-${date.month.toString().padLeft(2, '0')}";
               String formattedDate = DateFormat('yyyy-MM-dd').format(date);
 
-  // Get the attendance data for the month
+              // Get the attendance data for the month
   final monthAttendance = calendarController.getAttendanceDataForMonth(monthKey);
   if (monthAttendance == null || monthAttendance.attendances == null) {
                 return null;
@@ -260,11 +262,17 @@ class AttendaceDashboardWidget extends StatelessWidget {
                 return false;
               }
 
-              if (hasOpenPeriod(calendarController.selectedDateAttendance))
-                return true;
+              final selectedAttendance =
+                  calendarController.selectedDateAttendance;
+
+              if (hasOpenPeriod(selectedAttendance)) return true;
+
+              if (selectedAttendance?.outTime == null) return true;
 
               final yesterdayAttendance = _getAttendanceForDate(yesterday);
               if (hasOpenPeriod(yesterdayAttendance)) return true;
+
+              if (yesterdayAttendance?.outTime == null) return true;
 
               return false;
             }
@@ -300,7 +308,6 @@ class AttendaceDashboardWidget extends StatelessWidget {
                               onPressed: () async {
                                 final yesterday = DateTime.now()
                                     .subtract(const Duration(days: 1));
-                                final today = DateTime.now();
                                 final success =
                                     await controller.punchOutPreviousShift();
 
@@ -315,9 +322,7 @@ class AttendaceDashboardWidget extends StatelessWidget {
 
                                   await calendarController
                                       .fetchAttendanceForMonth(month, year);
-                                  await calendarController.getAttendanceData();
-                                  
-                                  calendarController.selectDate(today);
+                                  calendarController.selectDate(yesterday);
                                 }
                               },
                               buttonColor: const Color(0xff767676),
@@ -401,7 +406,7 @@ class AttendaceDashboardWidget extends StatelessWidget {
                               onPressed: null, // Disabled
                             ),
                           // Add spacing between buttons when both Break/Resume and Punch Out are shown
-                          if (controller.isPunchIn) 
+                          if (controller.isPunchIn)
                             // PUNCH OUT button - show only when punched in and has permission
                             if (controller.isPunchIn &&
                                 bottomNavController.hasPermissionAction(

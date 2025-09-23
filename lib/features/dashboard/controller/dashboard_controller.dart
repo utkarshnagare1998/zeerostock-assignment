@@ -253,30 +253,20 @@ class DashboardController extends GetxController {
         final String yesterdayMonth =
             yesterday.month.toString().padLeft(2, '0');
         final String yesterdayYear = yesterday.year.toString();
-         final today = DateTime.now();
         await calendarController.fetchAttendanceForMonth(
             yesterdayMonth, yesterdayYear);
+
+        calendarController.refreshAttendanceForDate(yesterday);
 
         final yesterdayAttendance =
             calendarController.getAttendanceForDate(yesterday);
         if (yesterdayAttendance != null) {
-          fixWorkPeriodOutTime(yesterdayAttendance);
+          fixWorkPeriodOutTime(yesterdayAttendance, outTime);
         }
-
-         final todayAttendance = calendarController.getAttendanceForDate(today);
-      if (todayAttendance != null) {
-        final hasOpenPeriod = todayAttendance.workPeriods?.any(
-          (period) => period.punchOutTime == null && (period.isOpen ?? false),
-        ) ?? false;
-
-        if (!hasOpenPeriod) {
-          setPunchInState(false);
-        }
-      }
-        calendarController.selectDate(today);
+        calendarController.selectDate(yesterday);
 
         return true;
-      } else {  
+      } else {
         ToastServices.error("Error", response['message'].toString());
         return false;
       }
@@ -289,25 +279,25 @@ class DashboardController extends GetxController {
     }
   }
 
-  void fixWorkPeriodOutTime(Attendance attendance) {
-    if (attendance.workPeriods != null && attendance.workPeriods!.isNotEmpty) {
-      final lastPeriod = attendance.workPeriods!.last;
-      if (lastPeriod.punchOutTime != null) {
-        final punchOutTime = lastPeriod.punchOutTime!; 
-        final yesterday = DateTime.now().subtract(const Duration(days: 1));
-
-        final combined = DateTime(
-          yesterday.year,
-          yesterday.month,
-          yesterday.day,
-          punchOutTime.hour,
-          punchOutTime.minute,
-          punchOutTime.second,
-        );
-
-        lastPeriod.punchOutTime = combined;
-      }
+  void fixWorkPeriodOutTime(Attendance attendance, String outTimeString) {
+    if (attendance.workPeriods == null || attendance.workPeriods!.isEmpty) {
+      return;
     }
+
+    final lastPeriod = attendance.workPeriods!.last;
+    final yesterday = DateTime.now().subtract(const Duration(days: 1));
+    final outTimeParts = outTimeString.split(':');
+    final combinedUtc = DateTime.utc(
+      yesterday.year,
+      yesterday.month,
+      yesterday.day,
+      int.parse(outTimeParts[0]),
+      int.parse(outTimeParts[1]),
+      int.parse(outTimeParts[2]),
+    );
+
+    lastPeriod.punchOutTime = combinedUtc;
+    attendance.outTime = combinedUtc;
   }
 
   void setPunchInState(bool isPunchedIn) {
