@@ -14,8 +14,9 @@ import '../../../utils/networks/network_service.dart';
 abstract class IAssetRequestRepo {
   Future<dynamic> assetsRequiestPending({ Map<String, dynamic>? data , int page =1, int limit=10});
   Future<dynamic> assetsRequiestApproved({Map<String, dynamic>? data ,  int page =1, int limit=10});
-  Future<dynamic> getAllRequiest({ Map<String, dynamic> data , int page =1, int limit=10});
+  Future<dynamic> getAllRequiest({ Map<String, dynamic> data , int page =1, int limit=0});
   Future<dynamic> approverdrequest({required Map<String, dynamic> data, String? approverId});
+  Future<List<Map<String, dynamic>>> getRequestApprovers({required String clientId, required String requestId});
 }
 
 /// Implementation
@@ -32,12 +33,14 @@ class AssetRequestRepo implements IAssetRequestRepo {
     try {
       String? clientId = GetStorage().read(LocalStorageKeyStrings.clientId.toString());
 
+      final int offset = (page - 1) * limit;
       final response = await _service.postRequest(
        "${ EndPoint.assetRequestUrl}$clientId/requests",
         body: {
           ...data!,
           'page': page,
         'limit': limit,
+        'offset': offset,
         },
       );
 
@@ -52,11 +55,13 @@ class AssetRequestRepo implements IAssetRequestRepo {
     try {
       String? clientId = GetStorage().read(LocalStorageKeyStrings.clientId.toString());
 
+      final int offset = (page - 1) * limit;
       final response = await _service.postRequest(
        "${ EndPoint.assetRequestUrl}$clientId/requests",
         body: {
           ...data!, 'page': page,
         'limit': limit,
+        'offset': offset,
         },
       );
 
@@ -68,15 +73,27 @@ class AssetRequestRepo implements IAssetRequestRepo {
   }
 
   @override
-  Future<GetAllRequiersResponseModel?> getAllRequiest({ Map<String, dynamic>? data,int page  = 1, int limit =10}) async {
+  Future<GetAllRequiersResponseModel?> getAllRequiest({ Map<String, dynamic>? data,int page  = 1, int limit = 0}) async {
     try {
       String? clientId = GetStorage().read(LocalStorageKeyStrings.clientId.toString());
       Map<String, dynamic> requestData = {
         ...data!,
-        'page': page,
-        'limit': limit,
       };
+      
+      if (limit == 0) {
+        requestData['limit'] = 50;
+        requestData['page'] = 1;
+      } else {
+        requestData['page'] = page;
+        requestData['limit'] = limit;
+      }
 
+      LoggerService.log("=== ALL TAB API REQUEST ===");
+      LoggerService.log("URL: ${EndPoint.assetRequestUrl}$clientId/requests");
+      LoggerService.log("Request Data: $requestData");
+      LoggerService.log("Limit parameter: ${limit == 0 ? '50 (all records)' : limit}");
+      LoggerService.log("Page parameter: ${limit == 0 ? '1 (all records)' : page}");
+      
       final response = await _service.postRequest(
        "${ EndPoint.assetRequestUrl}$clientId/requests",
         body: {
@@ -84,7 +101,14 @@ class AssetRequestRepo implements IAssetRequestRepo {
         },
       );
 
-      return GetAllRequiersResponseModel.fromJson(response);
+      LoggerService.log("=== ALL TAB API RESPONSE ===");
+      LoggerService.log("Response: $response");
+      
+      final model = GetAllRequiersResponseModel.fromJson(response);
+      LoggerService.log("Parsed model - Total count: ${model.totalCount}");
+      LoggerService.log("Parsed model - Requests count: ${model.requests?.length ?? 0}");
+      
+      return model;
     } catch (e) {
       LoggerService.log("Error in getAssetRequests: $e");
       return null;
@@ -107,6 +131,25 @@ class AssetRequestRepo implements IAssetRequestRepo {
     } catch (e) {
       LoggerService.log("Error in getAssetRequests: $e");
       return null;
+    }
+  }
+
+  @override
+  Future<List<Map<String, dynamic>>> getRequestApprovers({required String clientId, required String requestId}) async {
+    try {
+      final response = await _service.postRequest(
+        "${EndPoint.assetApprovedUrl}$clientId/approvers",
+        body: {
+          'request_id': requestId,
+        },
+      );
+
+      if (response == null) return [];
+      final list = (response['approvers'] ?? response['data'] ?? []) as List<dynamic>;
+      return list.map<Map<String, dynamic>>((item) => item as Map<String, dynamic>).toList();
+    } catch (e) {
+      LoggerService.log("Error fetching approvers: $e");
+      return [];
     }
   }
 

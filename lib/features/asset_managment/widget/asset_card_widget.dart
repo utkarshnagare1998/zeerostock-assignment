@@ -39,7 +39,46 @@ class AssetCardWidget extends StatelessWidget {
   Widget build(BuildContext context) {
     final AssetController controller = Get.find<AssetController>();
     
-    return Container(
+    return InkWell(
+      onTap: () {
+        // Show details dialog similar to tabs, using available fields
+        // We do not have request id here; this dialog will be informational without approvers fetch
+        showDialog(
+          context: context,
+          builder: (_) {
+            return Dialog(
+              backgroundColor: AppColors.cardBackgroundColor,
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+              child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text('Asset Details', style: AppTextStyle.largeHeader.copyWith(color: AppColors.white, fontSize: 18)),
+                    const SizedBox(height: 12),
+                    _kv('Asset Type', assetName),
+                    _kvColored('Status', controller.getFormattedAssetStatus(status), controller.getAssetStatusColor(status)),
+                    _kv('Requested Type', '-'),
+                    _kv('Description', notes ?? '-'),
+                    _kv('Allocated Date', _formatDate(assignedDate)),
+                    _kv('Created Date', _formatDateTime(createdAt)),
+                    const SizedBox(height: 12),
+                    Align(
+                      alignment: Alignment.centerRight,
+                      child: TextButton(
+                        onPressed: () => Navigator.of(context).pop(),
+                        child: const Text('Close', style: TextStyle(color: AppColors.white)),
+                      ),
+                    )
+                  ],
+                ),
+              ),
+            );
+          },
+        );
+      },
+      child: Container(
       margin: const EdgeInsets.symmetric(vertical: 8.0),
       decoration: BoxDecoration(
         color: AppColors.cardBackgroundColor,
@@ -214,7 +253,7 @@ class AssetCardWidget extends StatelessWidget {
           ],
         ),
       ),
-    );
+    ));
   }
 
   Widget _buildDateInfo(String label, String date, IconData icon, Color color) {
@@ -306,9 +345,41 @@ class AssetCardWidget extends StatelessWidget {
   String _formatDateTime(String dateTimeString) {
     try {
       final dateTime = DateTime.parse(dateTimeString);
-      return DateFormat('dd MMM yyyy, HH:mm').format(dateTime);
+      // Convert to IST
+      final istDateTime = dateTime.toUtc().add(const Duration(hours: 5, minutes: 30));
+      return DateFormat('dd MMM yyyy, HH:mm').format(istDateTime);
     } catch (e) {
       return dateTimeString;
     }
   }
+}
+
+  Widget _kv(String k, String v) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 4),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          SizedBox(width: 130, child: Text('$k:', style: AppTextStyle.hintStyle.copyWith(color: AppColors.white))),
+          Expanded(
+            child: Text(v, style: AppTextStyle.largeNormalText.copyWith(color: AppColors.textGreyColor)),
+          )
+        ],
+      ),
+    );
+  }
+
+  Widget _kvColored(String k, String v, Color color) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 4),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          SizedBox(width: 130, child: Text('$k:', style: AppTextStyle.hintStyle.copyWith(color: AppColors.white))),
+          Expanded(
+            child: Text(v, style: AppTextStyle.largeNormalText.copyWith(color: color, fontWeight: FontWeight.w600)),
+          )
+        ],
+      ),
+    );
 }

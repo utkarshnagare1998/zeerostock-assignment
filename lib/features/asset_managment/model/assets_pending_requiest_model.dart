@@ -1,3 +1,12 @@
+// To parse this JSON data, do
+//
+//     final assetsPendingRequiersResponseModel = assetsPendingRequiersResponseModelFromJson(jsonString);
+
+import 'dart:convert';
+
+AssetsPendingRequiersResponseModel assetsPendingRequiersResponseModelFromJson(String str) => AssetsPendingRequiersResponseModel.fromJson(json.decode(str));
+
+String assetsPendingRequiersResponseModelToJson(AssetsPendingRequiersResponseModel data) => json.encode(data.toJson());
 
 class AssetsPendingRequiersResponseModel {
     String? message;
@@ -53,6 +62,7 @@ class Request {
     User? user;
     AssetCategory? assetCategory;
     List<Approver>? approvers;
+    dynamic asset;
 
     Request({
         this.assetRequestId,
@@ -72,6 +82,7 @@ class Request {
         this.user,
         this.assetCategory,
         this.approvers,
+        this.asset,
     });
 
     factory Request.fromJson(Map<String, dynamic> json) => Request(
@@ -92,6 +103,7 @@ class Request {
         user: json["user"] == null ? null : User.fromJson(json["user"]),
         assetCategory: json["asset_category"] == null ? null : AssetCategory.fromJson(json["asset_category"]),
         approvers: json["approvers"] == null ? [] : List<Approver>.from(json["approvers"]!.map((x) => Approver.fromJson(x))),
+        asset: json["asset"],
     );
 
     Map<String, dynamic> toJson() => {
@@ -112,6 +124,7 @@ class Request {
         "user": user?.toJson(),
         "asset_category": assetCategory?.toJson(),
         "approvers": approvers == null ? [] : List<dynamic>.from(approvers!.map((x) => x.toJson())),
+        "asset": asset,
     };
 }
 
@@ -151,23 +164,27 @@ class AssetCategory {
     String? assetCategoryId;
     String? name;
     String? code;
+    dynamic subType;
 
     AssetCategory({
         this.assetCategoryId,
         this.name,
         this.code,
+        this.subType,
     });
 
     factory AssetCategory.fromJson(Map<String, dynamic> json) => AssetCategory(
         assetCategoryId: json["asset_category_id"],
         name: json["name"],
         code: json["code"],
+        subType: json["sub_type"],
     );
 
     Map<String, dynamic> toJson() => {
         "asset_category_id": assetCategoryId,
         "name": name,
         "code": code,
+        "sub_type": subType,
     };
 }
 

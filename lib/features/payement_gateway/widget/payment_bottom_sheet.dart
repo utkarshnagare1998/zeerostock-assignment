@@ -186,10 +186,10 @@ class PaymentBottomSheet extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 16),
-          _buildDetailRow('Template', template?.templateName ?? 'N/A'),
-          _buildDetailRow('Installment', 'Installment ${installment?.installmentNumber ?? 'N/A'}'),
+          _buildDetailRow('Template', template?.templateName ?? '-'),
+          _buildDetailRow('Installment', 'Installment ${installment?.installmentNumber ?? '-'}'),
           _buildDetailRow('Amount', '₹${amount.toStringAsFixed(2)}'),
-          _buildDetailRow('Due Date', installment?.dueDate ?? 'N/A'),
+          _buildDetailRow('Due Date', installment?.dueDate ?? '-'),
         ],
       ),
     );

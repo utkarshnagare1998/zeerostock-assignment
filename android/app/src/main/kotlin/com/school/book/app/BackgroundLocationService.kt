@@ -16,6 +16,7 @@ import android.util.Log
 import androidx.core.app.NotificationCompat
 import kotlinx.coroutines.*
 import org.json.JSONObject
+import org.json.JSONArray
 import java.io.OutputStreamWriter
 import java.net.HttpURLConnection
 import java.net.URL
@@ -303,7 +304,7 @@ class BackgroundLocationService : Service(), LocationListener {
                 return
             }
 
-            val url = URL("$safeBaseUrl/auth/api/active/trip/client/$safeClientId")
+            val url = URL("$safeBaseUrl/auth/api/active/trip/client/$safeClientId/trip/$safeTripId")
             val connection = url.openConnection() as HttpURLConnection
 
             connection.apply {
@@ -324,15 +325,17 @@ class BackgroundLocationService : Service(), LocationListener {
                 put("lng", lon)
             }
 
-            val jsonPayload = JSONObject().apply {
-                put("trip_id", safeTripId)
+            val item = JSONObject().apply {
                 put("coordinates", coordinates)
             }
+            val jsonArrayPayload = JSONArray().apply {
+                put(item)
+            }
 
-            Log.d("BackgroundLocationService", "Sending payload: $jsonPayload")
+            Log.d("BackgroundLocationService", "Sending payload: $jsonArrayPayload")
 
             OutputStreamWriter(connection.outputStream).use { writer ->
-                writer.write(jsonPayload.toString())
+                writer.write(jsonArrayPayload.toString())
                 writer.flush()
             }
 

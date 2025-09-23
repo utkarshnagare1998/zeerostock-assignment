@@ -124,6 +124,8 @@ class _AssignAssetWidgetState extends State<AddNewAssetWidget> {
                         ),
                         20.height,
 
+                        // request type removed; defaulting to 'new' in controller
+
                         // select priority
                         GetBuilder<NewAssetsController>(
                           id: controller.listKey,
@@ -166,40 +168,41 @@ class _AssignAssetWidgetState extends State<AddNewAssetWidget> {
                             color: AppColors.white,
                           ),
                         ),
-                        Container(
-                          constraints: const BoxConstraints(
-                            minHeight: 10,
-                            maxHeight: 80,
+                        8.height,
+                        TextFormField(
+                          controller: controller.descriptionController,
+                          maxLines: 4,
+                          style: AppTextStyle.smallNormalText.copyWith(
+                            color: AppColors.white,
+                            fontSize: 16,
                           ),
-                          decoration: const BoxDecoration(
-                            border: Border(
-                              bottom: BorderSide(
-                                color: Colors.grey,
-                                width: 1,
+                          decoration: InputDecoration(
+                            hintText: 'Enter Description',
+                            hintStyle: AppTextStyle.smallNormalText.copyWith(
+                              color: AppColors.textGreyColor,
+                              fontSize: 14,
+                            ),
+                            filled: true,
+                            fillColor: AppColors.white.withOpacity(0.06),
+                            enabledBorder: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(8),
+                              borderSide: BorderSide(
+                                color: Colors.grey.withOpacity(0.4),
                               ),
                             ),
-                          ),
-                          child: TextFormField(
-                            controller: controller.descriptionController,
-                            maxLines: 5,
-                            style: AppTextStyle.smallNormalText.copyWith(
-                              color: AppColors.white,
-                              fontSize: 18,
-                            ),
-                            decoration: InputDecoration(
-                              hintText: 'Enter Description',
-                                    hintStyle:
-                                        AppTextStyle.smallNormalText.copyWith(
-                                color: AppColors.textGreyColor,
-                                fontSize: 15,
+                            focusedBorder: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(8),
+                              borderSide: const BorderSide(
+                                color: AppColors.parentBgColor,
                               ),
-                              border: InputBorder.none,
-                                    contentPadding: const EdgeInsets.symmetric(
-                                        vertical: 16),
                             ),
-                            autovalidateMode:
-                                AutovalidateMode.onUserInteraction,
+                            contentPadding: const EdgeInsets.symmetric(
+                              horizontal: 12,
+                              vertical: 12,
+                            ),
                           ),
+                          autovalidateMode:
+                              AutovalidateMode.onUserInteraction,
                         ),
                         25.height,
 

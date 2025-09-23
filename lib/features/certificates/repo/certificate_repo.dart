@@ -1,4 +1,5 @@
 
+import 'package:dio/dio.dart';
 import '../../../utils/dependency_locator.dart';
 import '../../../utils/networks/end_point.dart';
 import '../../../utils/networks/network_service.dart';
@@ -10,7 +11,7 @@ abstract class ICertificateRepo {
     int? pageSize,});
   Future<PaymentProviderGatewayResponse?> getPaymentProviderGateway();
   Future<GetRequestCertificateResponse?> getRequestCertificate({required Map<String, dynamic> data});
-  Future<bool> requestCertificate({required Map<String, dynamic> data, required String clientId});
+  Future<Map<String, dynamic>> requestCertificate({required Map<String, dynamic> data, required String clientId});
   Future<String?> requestCertificatePayment({required Map<String, dynamic> data});
 }
 
@@ -21,6 +22,21 @@ class CertificateRepo implements ICertificateRepo {
   factory CertificateRepo() => _instance;
 
   final NetworkService _service = getIt<NetworkService>();
+
+  String _extractMessage(dynamic data, String fallback) {
+    if (data is Map) {
+      for (final key in const ['message', 'error', 'detail']) {
+        final value = data[key];
+        if (value != null) {
+          final text = value.toString();
+          if (text.isNotEmpty) return text;
+        }
+      }
+    } else if (data is String && data.isNotEmpty) {
+      return data;
+    }
+    return fallback;
+  }
 
   @override
   Future<GetApproveCertificateResponse?> getApproveCertificate({required String clientId,  int? page,
@@ -64,12 +80,16 @@ class CertificateRepo implements ICertificateRepo {
   }
 
   @override
-  Future<bool> requestCertificate({required Map<String, dynamic> data, required String clientId}) async {
+  Future<Map<String, dynamic>> requestCertificate({required Map<String, dynamic> data, required String clientId}) async {
     try {
-      await _service.postRequest("${EndPoint.createrequestCertificateUrl}/$clientId", body: data);
-      return true;
+      final response = await _service.postRequest("${EndPoint.createrequestCertificateUrl}/$clientId", body: data);
+      final message = _extractMessage(response, 'Certificate request submitted successfully');
+      return {"success": true, "message": message};
+    } on DioError catch (e) {
+      final message = _extractMessage(e.response?.data, 'Failed to submit certificate request');
+      return {"success": false, "message": message};
     } catch (e) {
-      return false;
+      return {"success": false, "message": 'Failed to submit certificate request'};
     }
   }
 

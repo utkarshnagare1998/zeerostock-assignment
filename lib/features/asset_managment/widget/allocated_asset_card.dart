@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:office_book_app/features/asset_managment/widget/assets_alloketed.dart';
 import 'package:office_book_app/utils/constants/app_colors.dart';
+import 'asset_request_details_dialog.dart';
+import '../model/assets_approved_requiest_model.dart' as approved;
 import 'package:office_book_app/utils/extension/sized_box_extension.dart';
 import 'package:office_book_app/utils/networks/network_service.dart';
 
@@ -9,16 +11,35 @@ import '../../../utils/themes/app_text_style.dart';
 class AllocatedAssetCard extends StatelessWidget {
   final AllocatedAsset asset;
   final VoidCallback? onAllocate;
+  final approved.Request? fullRequest;
 
   const AllocatedAssetCard({
     Key? key,
     required this.asset,
     this.onAllocate,
+    this.fullRequest,
   }) : super(key: key);
 
   @override
   Widget build(BuildContext context) {
-    return Card(
+    return InkWell(
+      onTap: () {
+        if (fullRequest != null) {
+          AssetRequestDetailsDialog.showForApproved(context, fullRequest!);
+        } else {
+          AssetRequestDetailsDialog.showForApproved(
+            context,
+            approved.Request(
+              assetRequestId: asset.assetRequestId,
+              status: asset.status,
+              priority: asset.priority,
+              assetCategory: approved.AssetCategory(name: asset.assetType),
+              user: approved.User(firstName: asset.memberName, lastName: ''),
+            ),
+          );
+        }
+      },
+      child: Card(
       margin: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(12),
@@ -72,7 +93,7 @@ class AllocatedAssetCard extends StatelessWidget {
           ],
         ),
       ),
-    );
+    ));
   }
 
   Widget _buildInfoRow(IconData icon, String title, String value) {

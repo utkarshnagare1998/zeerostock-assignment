@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:get_storage/get_storage.dart';
 import 'package:go_router/go_router.dart';
 import 'package:office_book_app/features/asset_managment/controller/add_allocation_controller.dart';
 import 'package:office_book_app/features/asset_managment/controller/assets_requiest_controller.dart';
 import 'package:office_book_app/features/asset_managment/widget/all_requiest_card.dart';
 import 'package:office_book_app/features/asset_managment/widget/allocated_asset_card.dart';
+import 'package:office_book_app/features/asset_managment/widget/assets_alloketed.dart';
 import 'package:office_book_app/features/asset_managment/widget/assets_requiest_pending_widget.dart';
 import 'package:office_book_app/features/library/widget/library_shimmer_loader.dart';
 import 'package:office_book_app/utils/pagination/pagination_widget.dart';
@@ -167,46 +169,57 @@ class _AssetRequestScreenState extends State<AssetRequestScreen>
                                               fetchData: controller
                                                   .fetchPendingRequests,
                                               itemBuilder: (context, index) {
+                                                final reqList = controller.assetsPendingRequiersResponseModel?.requests;
+                                                final fullReq = (reqList != null && index < reqList.length)
+                                                    ? reqList[index]
+                                                    : null;
                                                 return AssetRequestCard(
                                                   onApprove: () async {
-                                                    await controller
-                                                        .approvedRequiest(
-                                                      requiestId: controller
-                                                          .pendingRequests[
-                                                              index]
-                                                          .id
-                                                          .toString(),
-                                                      approvedId: controller
-                                                          .pendingRequests[
-                                                              index]
-                                                          .approverId
-                                                          .toString(),
+                                                    // Map logged-in user to approver entry ID from full request
+                                                    String? approverEntryId;
+                                                    try {
+                                                      final storage = GetStorage();
+                                                      final String? currentUserId = storage.read(LocalStorageKeyStrings.loggedInUserId);
+                                                      if (currentUserId != null && fullReq?.approvers != null) {
+                                                        final match = fullReq!.approvers!.firstWhere(
+                                                          (a) => (a.approverId ?? '') == currentUserId,
+                                                        );
+                                                        approverEntryId = match.id;
+                                                      }
+                                                    } catch (_) {}
+
+                                                    await controller.approvedRequiest(
+                                                      requiestId: controller.pendingRequests[index].id.toString(),
+                                                      approvedId: approverEntryId ?? controller.pendingRequests[index].approverId?.toString(),
                                                       status: "approved",
                                                     );
                                                   },
                                                   onReject: (value) async {
-                                                    await controller
-                                                        .approvedRequiest(
-                                                      requiestId: controller
-                                                          .pendingRequests[
-                                                              index]
-                                                          .id
-                                                          .toString(),
-                                                      approvedId: controller
-                                                          .pendingRequests[
-                                                              index]
-                                                          .approverId
-                                                          .toString(),
+                                                    String? approverEntryId;
+                                                    try {
+                                                      final storage = GetStorage();
+                                                      final String? currentUserId = storage.read(LocalStorageKeyStrings.loggedInUserId);
+                                                      if (currentUserId != null && fullReq?.approvers != null) {
+                                                        final match = fullReq!.approvers!.firstWhere(
+                                                          (a) => (a.approverId ?? '') == currentUserId,
+                                                        );
+                                                        approverEntryId = match.id;
+                                                      }
+                                                    } catch (_) {}
+
+                                                    await controller.approvedRequiest(
+                                                      requiestId: controller.pendingRequests[index].id.toString(),
+                                                      approvedId: approverEntryId ?? controller.pendingRequests[index].approverId?.toString(),
                                                       status: "rejected",
                                                       remarks: value,
                                                     );
                                                   },
                                                   request: controller
                                                       .pendingRequests[index],
+                                                  fullRequest: fullReq,
                                                 );
                                               },
-                                              itemCount: controller
-                                                  .pendingRequests.length,
+                                              itemCount: (controller.assetsPendingRequiersResponseModel?.requests ?? []).length,
                                               noResultFound:
                                                   const DataNotFoundButtonWidget(),
                                               shimmer: const Center(
@@ -248,9 +261,14 @@ class _AssetRequestScreenState extends State<AssetRequestScreen>
                                               fetchData: controller
                                                   .fetchApprovedRequests,
                                               itemBuilder: (context, index) {
+                                                final reqList = controller.assetsApprovedRequiersResponseModel?.requests;
+                                                final req = (reqList != null && index < reqList.length)
+                                                    ? reqList[index]
+                                                    : null;
                                                 return AllocatedAssetCard(
                                                   asset: controller
                                                       .allocatedAssets[index],
+                                                  fullRequest: req,
                                                   onAllocate: () async {
                                                     LocalStorageKeyStrings
                                                         .appNavKey
@@ -284,8 +302,7 @@ class _AssetRequestScreenState extends State<AssetRequestScreen>
                                                   },
                                                 );
                                               },
-                                              itemCount: controller
-                                                  .allocatedAssets.length,
+                                              itemCount: (controller.assetsApprovedRequiersResponseModel?.requests ?? []).length,
                                               noResultFound:
                                                   const DataNotFoundButtonWidget(),
                                               shimmer: const Center(
@@ -321,28 +338,27 @@ class _AssetRequestScreenState extends State<AssetRequestScreen>
                                               return controller
                                                   .getAllRequiest();
                                             },
-                                            child: PaginationWidget(
-                                              totalRecords:
-                                                  controller.totalAllRecords,
-                                              fetchData:
-                                                  controller.fetchAllRequests,
+                                            child: ListView.builder(
+                                              itemCount: (controller.getAllRequiersResponseModel?.requests ?? []).length,
                                               itemBuilder: (context, index) {
+                                                final reqList = controller.getAllRequiersResponseModel?.requests ?? [];
+                                                if (index >= reqList.length) {
+                                                  return const SizedBox.shrink();
+                                                }
+                                                final req = reqList[index];
+                                                final minimal = GetAllocatedAsset(
+                                                  memberName: [req.user?.firstName ?? '', req.user?.lastName ?? '']
+                                                      .where((e) => e.isNotEmpty)
+                                                      .join(' '),
+                                                  assetType: req.assetCategory?.name ?? '-',
+                                                  status: req.status ?? '-',
+                                                  priority: req.priority ?? '-',
+                                                );
                                                 return GetAllAssetCard(
-                                                  asset: controller
-                                                      .allRequests[index],
+                                                  asset: minimal,
+                                                  fullRequest: req,
                                                 );
                                               },
-                                              itemCount:
-                                                  controller.allRequests.length,
-                                              noResultFound:
-                                                  const DataNotFoundButtonWidget(),
-                                              shimmer: const Center(
-                                                child:
-                                                    CircularProgressIndicator(
-                                                  color:
-                                                      AppColors.parentBgColor,
-                                                ),
-                                              ),
                                             ),
                                           ),
                               ],
