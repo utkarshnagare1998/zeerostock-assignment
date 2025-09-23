@@ -23,6 +23,21 @@ class CertificateRepo implements ICertificateRepo {
 
   final NetworkService _service = getIt<NetworkService>();
 
+  String _extractMessage(dynamic data, String fallback) {
+    if (data is Map) {
+      for (final key in const ['message', 'error', 'detail']) {
+        final value = data[key];
+        if (value != null) {
+          final text = value.toString();
+          if (text.isNotEmpty) return text;
+        }
+      }
+    } else if (data is String && data.isNotEmpty) {
+      return data;
+    }
+    return fallback;
+  }
+
   @override
   Future<GetApproveCertificateResponse?> getApproveCertificate({required String clientId,  int? page,
     int? pageSize,}) async {
@@ -68,41 +83,11 @@ class CertificateRepo implements ICertificateRepo {
   Future<Map<String, dynamic>> requestCertificate({required Map<String, dynamic> data, required String clientId}) async {
     try {
       final response = await _service.postRequest("${EndPoint.createrequestCertificateUrl}/$clientId", body: data);
-      // Normalize response
-      String message = 'Certificate request submitted successfully';
-      if (response is Map) {
-        if ((response['message'] ?? '').toString().isNotEmpty) {
-          message = response['message'].toString();
-        } else if ((response['error'] ?? '').toString().isNotEmpty) {
-          message = response['error'].toString();
-        } else if ((response['detail'] ?? '').toString().isNotEmpty) {
-          message = response['detail'].toString();
-        }
-      } else if (response is String && response.isNotEmpty) {
-        message = response;
-      }
+      final message = _extractMessage(response, 'Certificate request submitted successfully');
       return {"success": true, "message": message};
-    } on DioError catch (dioError) {
-      String apiMessage = 'Failed to submit certificate request';
-      if (dioError.response != null) {
-        final data = dioError.response?.data;
-        if (data is Map) {
-          if ((data['message'] ?? '').toString().isNotEmpty) {
-            apiMessage = data['message'].toString();
-          } else if ((data['error'] ?? '').toString().isNotEmpty) {
-            apiMessage = data['error'].toString();
-          } else if ((data['detail'] ?? '').toString().isNotEmpty) {
-            apiMessage = data['detail'].toString();
-          }
-        } else if (data is String && data.isNotEmpty) {
-          apiMessage = data;
-        } else if ((dioError.message ?? '').isNotEmpty) {
-          apiMessage = dioError.message!;
-        }
-      } else if ((dioError.message ?? '').isNotEmpty) {
-        apiMessage = dioError.message!;
-      }
-      return {"success": false, "message": apiMessage};
+    } on DioError catch (e) {
+      final message = _extractMessage(e.response?.data, 'Failed to submit certificate request');
+      return {"success": false, "message": message};
     } catch (e) {
       return {"success": false, "message": 'Failed to submit certificate request'};
     }
