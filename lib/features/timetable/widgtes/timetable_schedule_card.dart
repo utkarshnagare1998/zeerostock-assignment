@@ -4,14 +4,17 @@ import 'package:office_book_app/features/bottom_nav_bar/bottom_nav_bar_controlle
 import 'package:office_book_app/features/document/model/document_model.dart';
 import 'package:office_book_app/utils/extension/sized_box_extension.dart';
 import 'package:office_book_app/utils/widgets/buttons/primary_elevated_button.dart';
+import 'package:office_book_app/utils/widgets/title_dropdown_widget/title_dropdown.dart';
 import '../../../../utils/constants/app_colors.dart';
 import '../../../../utils/themes/app_text_style.dart';
 import '../controller/time_table_calendar_controller.dart';
 
 class TimetableScheduleCard extends StatelessWidget {
   final Map<String, dynamic> schedule;
+  final TimetableController timetableController =
+      Get.put(TimetableController());
 
-  const TimetableScheduleCard({
+  TimetableScheduleCard({
     Key? key,
     required this.schedule,
   }) : super(key: key);
@@ -77,6 +80,8 @@ class TimetableScheduleCard extends StatelessWidget {
         _showScheduleDetails(context, controller, bottomNavBarController);
         await controller
             .getLectureDetails(schedule['lectureId']?.toString() ?? '--');
+        await controller.getChapterDetails(
+            schedule['subject']?.toString() ?? 'Class Details');
       },
       child: Container(
         margin: const EdgeInsets.only(bottom: 12),
@@ -112,9 +117,55 @@ class TimetableScheduleCard extends StatelessWidget {
     );
   }
 
-  void _showScheduleDetails(BuildContext context,
-      TimetableController controller, BottomNavBarController bottomController) {
+  void _showScheduleDetails(
+    BuildContext context,
+    TimetableController controller,
+    BottomNavBarController bottomController,
+  ) {
     final status = getLectureStatus();
+
+    bool showStartLectureSection() {
+      return bottomController.hasPermissionAction('WT', 'start_lecture') &&
+          status == 'P' &&
+          controller
+              .isLectureStartTimeReached(schedule['startTime']?.toString()) &&
+          controller.isToday(schedule['date']?.toString());
+    }
+
+    bool showEndLectureButton() {
+      final status = getLectureStatus();
+      final endTime = schedule['endTime']?.toString();
+      final scheduleDate = schedule['date']?.toString();
+      if (endTime == null || endTime.isEmpty || scheduleDate == null)
+        return false;
+
+      // Check if today is the same as schedule date
+      final today = DateTime.now();
+      final scheduledDate = DateTime.tryParse(scheduleDate);
+      if (scheduledDate == null) return false;
+
+      bool isToday = today.year == scheduledDate.year &&
+          today.month == scheduledDate.month &&
+          today.day == scheduledDate.day;
+
+      if (!isToday) return false;
+
+      // Current time in minutes
+      final now = TimeOfDay.now();
+      final nowMinutes = now.hour * 60 + now.minute;
+
+      // Parse endTime from schedule (format "HH:mm")
+      final parts = endTime.split(':');
+      if (parts.length != 2) return false;
+
+      int endHour = int.tryParse(parts[0]) ?? 0;
+      int endMinute = int.tryParse(parts[1]) ?? 0;
+      int endTimeMinutes = endHour * 60 + endMinute;
+
+      return bottomController.hasPermissionAction('WT', 'start_lecture') &&
+          status == 'I' &&
+          nowMinutes <= endTimeMinutes;
+    }
 
     showDialog(
       context: context,
@@ -125,9 +176,10 @@ class TimetableScheduleCard extends StatelessWidget {
           title: Text(
             schedule['subject']?.toString() ?? 'Class Details',
             style: AppTextStyle.largeHeader.copyWith(
-                fontWeight: FontWeight.bold,
-                color: AppColors.white,
-                fontSize: 25),
+              fontWeight: FontWeight.bold,
+              color: AppColors.white,
+              fontSize: 25,
+            ),
           ),
           content: SingleChildScrollView(
             child: Column(
@@ -135,7 +187,7 @@ class TimetableScheduleCard extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               children: [
                 _buildDetailRow('Course', schedule['course']?.toString(),
-                    textColor: AppColors.white),
+                    textColor: const Color(0xFFFFFFFF)),
                 _buildDetailRow('Class', schedule['class']?.toString(),
                     textColor: AppColors.white),
                 (schedule['division'] != null &&
@@ -146,7 +198,6 @@ class TimetableScheduleCard extends StatelessWidget {
                         textColor: AppColors.white,
                       )
                     : const SizedBox.shrink(),
-
                 _buildDetailRow(
                     'Date', controller.formatDate(schedule['date']?.toString()),
                     textColor: AppColors.white),
@@ -179,70 +230,126 @@ class TimetableScheduleCard extends StatelessWidget {
                     );
                   },
                 ),
+                GetBuilder<TimetableController>(
+                  builder: (controller) {
+                    final starttime =
+                        controller.timeTableLectureData?.lecture?.startedAt;
+
+                    if (starttime == null || starttime.isEmpty) {
+                      return const SizedBox.shrink();
+                    }
+
+                    return _buildDetailRow(
+                      'Started At',
+                      controller.formatStartAtTime(starttime),
+                      textColor: AppColors.white,
+                    );
+                  },
+                ),
+                GetBuilder<TimetableController>(
+                  builder: (controller) {
+                    final completedtime =
+                        controller.timeTableLectureData?.lecture?.completedAt;
+
+                    if (completedtime == null || completedtime.isEmpty) {
+                      return const SizedBox.shrink();
+                    }
+
+                    return _buildDetailRow(
+                      'Completed At',
+                      controller.formatStartAtTime(completedtime),
+                      textColor: AppColors.white,
+                    );
+                  },
+                ),
+
+                // Show Select Chapter + Start Lecture button if conditions match
+                if (showStartLectureSection()) ...[
+                  const SizedBox(height: 10),
+                  GetBuilder<TimetableController>(
+                    id: TimetableController.timeTebalchapterKey,
+                    builder: (controller) {
+                      return TitleDropdown(
+                        isDence: true,
+                        title: "Select Chapter:",
+                        textStyle: AppTextStyle.largeNormalText
+                            .copyWith(color: AppColors.white),
+                        items:
+                            controller.assetList, // List<Map<String, dynamic>>
+                        selectedValue:
+                            controller.selectedAsset, // Initially null
+                        onChanged: (value) {
+                          controller.selectAsset(value.toString());
+                        },
+                        hintTextColor: AppColors.white,
+                        isSearchable: true,
+                        hintText: "Select Chapter",
+                        autovalidateMode: AutovalidateMode.onUserInteraction,
+                      );
+                    },
+                  ),
+                  const SizedBox(height: 10),
+                ],
               ],
             ),
           ),
           actions: [
             Row(
               children: [
-                // Status P - Show Start Lecture button
-                if (bottomController.hasPermissionAction('WT', 'start_lecture'))
-                 if (status == 'P' &&
-      controller.isLectureStartTimeReached(schedule['startTime']?.toString()) &&
-      controller.isToday(schedule['date']?.toString())) 
-                    ElevatedButton(
-                      onPressed: () async {
-                        await controller.updateLectureStatuss(
-                          lectureId: schedule['lectureId'],
-                          status: 'I',
-                        );
-                      },
-                      child: Text('Start Lecture',
-                          style: AppTextStyle.hintStyle.copyWith(
-                              color: AppColors.white,
-                              fontWeight: FontWeight.bold)),
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: AppColors.whiteLight,
-                        foregroundColor: Colors.white,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(6),
-                        ),
-                        elevation: 3,
+                // Start Lecture Button
+                if (showStartLectureSection())
+                  ElevatedButton(
+                    onPressed: () async {
+                      await controller.updateLectureStatuss(
+                        lectureId: schedule['lectureId'],
+                        status: 'I',
+                        selectedChapterId: controller.selectedAsset ?? '',
+                      );
+                    },
+                    child: Text('Start Lecture',
+                        style: AppTextStyle.hintStyle.copyWith(
+                            color: AppColors.white,
+                            fontWeight: FontWeight.bold)),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: AppColors.whiteLight,
+                      foregroundColor: Colors.white,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(6),
                       ),
+                      elevation: 3,
                     ),
+                  ),
 
-                
-
-                // Status I - Show Complete button
-                if (bottomController.hasPermissionAction('WT', 'start_lecture'))
-                  if (status == 'I')
-                    ElevatedButton(
-                      onPressed: () async {
-                        await controller.updateLectureStatuss(
-                          lectureId: schedule['lectureId'],
-                          status: 'C',
-                        );
-                      },
-                      child: Text('End Lecture',
-                          style: AppTextStyle.hintStyle.copyWith(
-                              color: AppColors.white,
-                              fontWeight: FontWeight.bold)),
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: AppColors.whiteLight,
-                        foregroundColor: AppColors.white,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(6),
-                        ),
-                        elevation: 3,
+                // Complete Lecture Button
+                if (showEndLectureButton())
+                  ElevatedButton(
+                    onPressed: () async {
+                      await controller.updateLectureStatuss(
+                        lectureId: schedule['lectureId'],
+                        status: 'C',
+                      );
+                    },
+                    child: Text('End Lecture',
+                        style: AppTextStyle.hintStyle.copyWith(
+                            color: AppColors.white,
+                            fontWeight: FontWeight.bold)),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: AppColors.whiteLight,
+                      foregroundColor: AppColors.white,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(6),
                       ),
+                      elevation: 3,
                     ),
+                  ),
+
                 const Spacer(),
+
+                // Cancel Button
                 TextButton(
                   style: TextButton.styleFrom(
                     backgroundColor: Colors.white.withOpacity(0.2),
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 27,
-                    ),
+                    padding: const EdgeInsets.symmetric(horizontal: 27),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(6),
                       side: const BorderSide(
@@ -261,10 +368,11 @@ class TimetableScheduleCard extends StatelessWidget {
                   ),
                   onPressed: () {
                     Navigator.of(context).pop(false);
+                    controller.selectedAsset = null;
                   },
                 ),
               ],
-            )
+            ),
           ],
         );
       },
@@ -278,7 +386,7 @@ class TimetableScheduleCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           SizedBox(
-            width: 80,
+            width: 90,
             child: Text(
               '$label:',
               style: AppTextStyle.hintStyle.copyWith(
@@ -390,15 +498,12 @@ class TimetableScheduleCard extends StatelessWidget {
         final hour = int.parse(parts[0]);
         final minute = int.parse(parts[1]);
 
-
         final period = hour >= 12 ? 'PM' : 'AM';
         final displayHour = hour == 0 ? 12 : (hour > 12 ? hour - 12 : hour);
 
         return '${displayHour.toString().padLeft(2, '0')}:${minute.toString().padLeft(2, '0')} $period';
       }
-    } catch (e) {
-      
-    }
+    } catch (e) {}
 
     return timeString;
   }
