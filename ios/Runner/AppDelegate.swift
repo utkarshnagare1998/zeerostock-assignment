@@ -2,6 +2,8 @@
 import UIKit
 import Flutter
 import CoreLocation
+import flutter_background_service_ios // add this
+
 
 @main
 @objc class AppDelegate: FlutterAppDelegate {
@@ -13,6 +15,9 @@ import CoreLocation
         didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?
     ) -> Bool {
         GeneratedPluginRegistrant.register(with: self)
+
+            SwiftFlutterBackgroundServicePlugin.taskIdentifier = "com.school.book.app"
+
         
         guard let controller = window?.rootViewController as? FlutterViewController else {
             fatalError("rootViewController is not type FlutterViewController")

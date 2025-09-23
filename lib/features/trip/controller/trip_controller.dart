@@ -2,6 +2,7 @@ import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:intl/intl.dart';
 import 'package:office_book_app/features/trip/controller/current_trip_controller.dart';
+import 'package:office_book_app/utils/background_service_helper.dart';
 
 import '../../../utils/constants/local_storage_key_strings.dart';
 import '../../../utils/logger_service.dart';
@@ -186,7 +187,8 @@ class TripController extends GetxController {
           GetStorage().read(LocalStorageKeyStrings.clientId.toString());
       final response = await tripRepo.startTrip(data: data, clientId: clientId);
       if (response) {
-        onTripStart();
+        // onTripStart();
+        BackgroundServiceHelper().initializeService();
         ToastServices.success("Success", "Trip created successfully");
         update([updateMainUiLayoutWidgetKey]);
         // Refresh recent trips after starting a new trip
@@ -222,7 +224,8 @@ class TripController extends GetxController {
       final response = await tripRepo.endTrip(
           data: data, clientId: clientId, tripId: tripId);
       if (response) {
-        onTripEnd();
+        // onTripEnd();
+        BackgroundServiceHelper().stopService();
         update([updateMainUiLayoutWidgetKey]);
         ToastServices.success("Success", "Trip ended successfully");
         CurrentTripController().clearstoreRouteData();
@@ -295,7 +298,7 @@ class TripController extends GetxController {
         "trip_id": GetStorage().read(LocalStorageKeyStrings.tripsId).toString(),
         "coordinates": {"lat": lat, "lng": lon}
       };
-      await tripRepo.updateActiveTripLocation(data: data, clientId: clientId);
+      await tripRepo.updateActiveTripLocation(data: data, clientId: clientId,tripId: '34553534');
       LoggerService.log("Location sent to server successfully: $lat, $lon");
     } catch (e) {
       LoggerService.log("Error sending location to server: $e");
