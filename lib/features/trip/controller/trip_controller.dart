@@ -134,7 +134,7 @@ class TripController extends GetxController {
       queryParams["start_date"] = DateFormat('yyyy-MM-dd').format(selectedStartDate!);
       queryParams["end_date"] = DateFormat('yyyy-MM-dd').format(selectedEndDate!);
       
-      LoggerService.log("📅 Filtering trips from ${queryParams["start_date"]} to ${queryParams["end_date"]}");
+      LoggerService.log("Filtering trips from ${queryParams["start_date"]} to ${queryParams["end_date"]}");
     }
 
     LoggerService.log("📞 Fetching recent trips - Page: $page, Limit: $pageSize");
@@ -166,7 +166,7 @@ class TripController extends GetxController {
       // Check if there's more data
       hasMoreData = allRecentTrips.length < totalRecords;
       
-      LoggerService.log("✅ Fetched ${response.data?.length ?? 0} trips. Total loaded: ${allRecentTrips.length}/$totalRecords");
+      LoggerService.log("Fetched ${response.data?.length ?? 0} trips. Total loaded: ${allRecentTrips.length}/$totalRecords");
       
       update([recentTripWidgetKey]);
     }
@@ -194,16 +194,16 @@ class TripController extends GetxController {
       final response = await tripRepo.startTrip(data: data, clientId: clientId);
       
       if (response) {
-        LoggerService.log("✅ Trip started successfully via API");
+        LoggerService.log("Trip started successfully via API");
         
         // Start background service only after API success
         bool serviceStarted = await _startBackgroundService();
         
         if (serviceStarted) {
-          LoggerService.log("✅ Background service started successfully after trip start");
+          LoggerService.log("Background service started successfully after trip start");
           ToastServices.success("Success", "Trip created and tracking started successfully");
         } else {
-          LoggerService.log("⚠️ Trip created but background service failed to start");
+          LoggerService.log("Trip created but background service failed to start");
           ToastServices.success("Success", "Trip created successfully, but location tracking may not work");
         }
         
@@ -212,11 +212,11 @@ class TripController extends GetxController {
         await refreshRecentTrips();
         
       } else {
-        LoggerService.log("❌ Failed to start trip via API");
+        LoggerService.log("Failed to start trip via API");
         ToastServices.error("Error", "Failed to start trip. Please try again.");
       }
     } catch (e) {
-      LoggerService.error("❌ Error in startTrip: $e");
+      LoggerService.error("Error in startTrip: $e");
       ToastServices.error("Error", "Something went wrong. Please try after some time!");
     } finally {
       hideLoadingDialog();
@@ -227,7 +227,7 @@ class TripController extends GetxController {
   Future endTrip() async {
     try {
       showLoadingDialog();
-      LoggerService.log("🛑 Ending trip...");
+      LoggerService.log("Ending trip...");
       
       String clientId = GetStorage().read(LocalStorageKeyStrings.clientId.toString()) ?? "";
       String tripId = GetStorage().read(LocalStorageKeyStrings.tripsId.toString()) ?? "";
@@ -251,15 +251,15 @@ class TripController extends GetxController {
       final response = await tripRepo.endTrip(data: data, clientId: clientId, tripId: tripId);
       
       if (response) {
-        LoggerService.log("✅ Trip ended successfully via API");
+        LoggerService.log("Trip ended successfully via API");
         
         // Stop background service after API success
         bool serviceStopped = await _stopBackgroundService();
         
         if (serviceStopped) {
-          LoggerService.log("✅ Background service stopped successfully after trip end");
+          LoggerService.log("Background service stopped successfully after trip end");
         } else {
-          LoggerService.log("⚠️ Trip ended but failed to stop background service");
+          LoggerService.log("Trip ended but failed to stop background service");
         }
         
         update([updateMainUiLayoutWidgetKey]);
@@ -270,12 +270,12 @@ class TripController extends GetxController {
         await refreshRecentTrips();
         
       } else {
-        LoggerService.log("❌ Failed to end trip via API");
+        LoggerService.log("Failed to end trip via API");
         update([updateMainUiLayoutWidgetKey]);
         ToastServices.error("Error", "Failed to end trip. Please try again.");
       }
     } catch (e) {
-      LoggerService.error("❌ Error in endTrip: $e");
+      LoggerService.error("Error in endTrip: $e");
       ToastServices.error("Error", "Something went wrong. Please try after some time!");
     } finally {
       hideLoadingDialog();
@@ -285,12 +285,12 @@ class TripController extends GetxController {
   // Private method to start background service with retry logic
   Future<bool> _startBackgroundService() async {
     try {
-      LoggerService.log("🔄 Attempting to start background service...");
+      LoggerService.log("Attempting to start background service...");
       
       // Check if service is already running
       bool isRunning = await _backgroundServiceHelper.isServiceRunning();
       if (isRunning) {
-        LoggerService.log("ℹ️ Background service is already running");
+        LoggerService.log("Background service is already running");
         return true;
       }
 
@@ -306,7 +306,7 @@ class TripController extends GetxController {
       for (int attempt = 1; attempt <= 3; attempt++) {
         bool started = await _backgroundServiceHelper.isServiceRunning();
         if (started) {
-          LoggerService.log("✅ Background service verified running after attempt $attempt");
+          LoggerService.log("Background service verified running after attempt $attempt");
           return true;
         }
         
@@ -317,11 +317,11 @@ class TripController extends GetxController {
         }
       }
       
-      LoggerService.log("❌ Failed to start background service after 3 attempts");
+      LoggerService.log("Failed to start background service after 3 attempts");
       return false;
       
     } catch (e) {
-      LoggerService.error("❌ Error starting background service: $e");
+      LoggerService.error("Error starting background service: $e");
       return false;
     }
   }
@@ -329,12 +329,12 @@ class TripController extends GetxController {
   // Private method to stop background service
   Future<bool> _stopBackgroundService() async {
     try {
-      LoggerService.log("🔄 Attempting to stop background service...");
+      LoggerService.log("Attempting to stop background service...");
       
       // Check if service is running
       bool isRunning = await _backgroundServiceHelper.isServiceRunning();
       if (!isRunning) {
-        LoggerService.log("ℹ️ Background service is not running");
+        LoggerService.log("Background service is not running");
         return true;
       }
 
@@ -346,15 +346,15 @@ class TripController extends GetxController {
       
       bool stopped = !(await _backgroundServiceHelper.isServiceRunning());
       if (stopped) {
-        LoggerService.log("✅ Background service stopped successfully");
+        LoggerService.log("Background service stopped successfully");
         return true;
       } else {
-        LoggerService.log("⚠️ Background service may still be running");
+        LoggerService.log("Background service may still be running");
         return false;
       }
       
     } catch (e) {
-      LoggerService.error("❌ Error stopping background service: $e");
+      LoggerService.error("Error stopping background service: $e");
       return false;
     }
   }
@@ -366,7 +366,7 @@ class TripController extends GetxController {
       LoggerService.log("🔍 Background service status: ${isRunning ? 'RUNNING' : 'STOPPED'}");
       return isRunning;
     } catch (e) {
-      LoggerService.error("❌ Error checking background service status: $e");
+      LoggerService.error("Error checking background service status: $e");
       return false;
     }
   }
@@ -374,7 +374,7 @@ class TripController extends GetxController {
   // Method to manually restart background service (for debugging/recovery)
   Future<bool> restartBackgroundService() async {
     try {
-      LoggerService.log("🔄 Manually restarting background service...");
+      LoggerService.log("Manually restarting background service...");
       
       // First stop if running
       await _stopBackgroundService();
@@ -386,16 +386,16 @@ class TripController extends GetxController {
       bool started = await _startBackgroundService();
       
       if (started) {
-        LoggerService.log("✅ Background service restarted successfully");
+        LoggerService.log("Background service restarted successfully");
         ToastServices.success("Success", "Location tracking restarted");
       } else {
-        LoggerService.log("❌ Failed to restart background service");
+        LoggerService.log("Failed to restart background service");
         ToastServices.error("Error", "Failed to restart location tracking");
       }
       
       return started;
     } catch (e) {
-      LoggerService.error("❌ Error restarting background service: $e");
+      LoggerService.error("Error restarting background service: $e");
       return false;
     }
   }
@@ -403,31 +403,31 @@ class TripController extends GetxController {
   // Legacy methods for compatibility (kept but not actively used)
   Future<bool> onTripStart() async {
     // This method is kept for compatibility but the main logic is now in startTrip()
-    LoggerService.log("⚠️ Legacy onTripStart called - main logic is now in startTrip()");
+    LoggerService.log("Legacy onTripStart called - main logic is now in startTrip()");
     return await checkBackgroundServiceStatus();
   }
 
-  void onTripEnd() {
-    // This method is kept for compatibility but the main logic is now in endTrip()
-    LoggerService.log("⚠️ Legacy onTripEnd called - main logic is now in endTrip()");
-  }
+  // void onTripEnd() {
+  //   // This method is kept for compatibility but the main logic is now in endTrip()
+  //   LoggerService.log("Legacy onTripEnd called - main logic is now in endTrip()");
+  // }
 
-  Future sendLocationToServer(double lat, double lon) async {
-    try {
-      String clientId = GetStorage().read(LocalStorageKeyStrings.clientId.toString()) ?? "";
-      String tripId = GetStorage().read(LocalStorageKeyStrings.tripsId.toString()) ?? "";
+  // Future sendLocationToServer(double lat, double lon) async {
+  //   try {
+  //     String clientId = GetStorage().read(LocalStorageKeyStrings.clientId.toString()) ?? "";
+  //     String tripId = GetStorage().read(LocalStorageKeyStrings.tripsId.toString()) ?? "";
       
-      Map<String, dynamic> data = {
-        "coordinates": {"lat": lat, "lng": lon}
-      };
+  //     Map<String, dynamic> data = {
+  //       "coordinates": {"lat": lat, "lng": lon}
+  //     };
       
-      await tripRepo.updateActiveTripLocation(data: data, clientId: clientId, tripId: tripId);
-      LoggerService.log("✅ Location sent to server successfully: $lat, $lon");
-    } catch (e) {
-      LoggerService.error("❌ Error sending location to server: $e");
-      ToastServices.error("Error", "Failed to update location. Will retry automatically.");
-    }
-  }
+  //     await tripRepo.updateActiveTripLocation(data: data, clientId: clientId, tripId: tripId);
+  //     LoggerService.log("Location sent to server successfully: $lat, $lon");
+  //   } catch (e) {
+  //     LoggerService.error("Error sending location to server: $e");
+  //     ToastServices.error("Error", "Failed to update location. Will retry automatically.");
+  //   }
+  // }
 
   // Check if trip is currently active based on background service status
   bool get isTripActive {

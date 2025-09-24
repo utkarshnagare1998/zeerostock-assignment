@@ -16,7 +16,6 @@ import '../../../utils/widgets/loader/show_loading_dialog.dart';
 import '../../bottom_nav_bar/bottom_nav_bar_controller.dart';
 import '../repo/dashboard_repo.dart';
 import 'calendar_controller.dart';
-import 'package:location/location.dart';
 
 class DashboardController extends GetxController {
 final IDashboardRepo dashboardRepo = DashboardRepo();
@@ -191,77 +190,71 @@ Future<void> enforceLocationPermission() async {
     update([punchInKey]);
   }
 
-// Add this to your DashboardController class
-  final Location location = Location();
 
-  Future<LocationData?> _getCurrentLocation() async {
-    bool _serviceEnabled;
-    // PermissionStatus _permissionGranted;
+Future<Position?> _getCurrentLocation() async {
+  try {
+    bool serviceEnabled = await Geolocator.isLocationServiceEnabled();
+    if (!serviceEnabled) {
+      ToastServices.error("Error", "Location services are disabled.");
+      return null;
+    }
 
-    // Check if location service is enabled
-    _serviceEnabled = await location.serviceEnabled();
-    if (!_serviceEnabled) {
-      _serviceEnabled = await location.requestService();
-      if (!_serviceEnabled) {
-        ToastServices.error("Error", "Location services are disabled.");
+    LocationPermission permission = await Geolocator.checkPermission();
+    if (permission == LocationPermission.denied) {
+      permission = await Geolocator.requestPermission();
+      if (permission == LocationPermission.denied) {
+        ToastServices.error("Error", "Location permission denied.");
         return null;
       }
     }
 
-    // Check location permission
-    // _permissionGranted = await location.hasPermission();
-    // if (_permissionGranted == PermissionStatus.denied) {
-    //   _permissionGranted = await location.requestPermission();
-    //   if (_permissionGranted != PermissionStatus.granted) {
-    //     ToastServices.error("Error", "Location permissions are denied.");
-    //     return null;
-    //   }
-    // }
-
-    // Get location
-    try {
-      return await location.getLocation();
-    } catch (e) {
-      ToastServices.error("Error", "Failed to get location: ${e.toString()}");
+    if (permission == LocationPermission.deniedForever) {
+      ToastServices.error("Error", "Location permissions are permanently denied.");
       return null;
     }
-  }
 
+    return await Geolocator.getCurrentPosition(
+      desiredAccuracy: LocationAccuracy.high,
+    );
+  } catch (e) {
+    ToastServices.error("Error", "Failed to get location: ${e.toString()}");
+    return null;
+  }
+}
   /// -------------------------------
   /// Punch In/Out API Call
   /// -------------------------------
-  Future<bool> puntchInOut(String mode, String action) async {
+Future<bool> puntchInOut(String mode, String action) async {
   try {
     showLoadingDialog();
 
     String? shiftId = GetStorage().read(LocalStorageKeyStrings.shiftId);
     final DateTime nowUtc = DateTime.now().toUtc();
-    final String isoFormattedTime = nowUtc.toIso8601String();
     final String hhmmss = DateFormat('HH:mm:ss').format(nowUtc);
     final String isoDate = DateFormat('yyyy-MM-dd').format(nowUtc);
     Map<String, dynamic> data = {
-        // mode: isoFormattedTime,
       "client_id": GetStorage().read(LocalStorageKeyStrings.clientId),
       "action": action,
       "date_in_iso_format": isoDate,
     };
 
-      // Add shift_id only if it's not null or empty
+    // Add shift_id only if it's not null or empty
     if (shiftId != null && shiftId.isNotEmpty) {
       data["shift_id"] = shiftId;
     }
 
     final bool isRemote = GetStorage().read(LocalStorageKeyStrings.isRemoteLocation) == true;
-    LocationData? locationData;
+    Position? position;
 
     if (!isRemote) {
-      locationData = await _getCurrentLocation();
-      if (locationData != null) {
-        data["latitude"] = locationData.latitude?.toString();
-        data["longitude"] = locationData.longitude?.toString();
+      position = await _getCurrentLocation();
+      if (position != null) {
+        data["latitude"] = position.latitude.toString();
+        data["longitude"] = position.longitude.toString();
       }
     }
 
+    // Add time fields based on action
     switch (action.toLowerCase().trim()) {
       case 'punch_in':
         data["location_type"] = isRemote ? "remote" : "office";
@@ -293,8 +286,7 @@ Future<void> enforceLocationPermission() async {
       return false;
     }
   } catch (e) {
-      ToastServices.error(
-          "Error", "Oops! Something went wrong. Please try again.");
+    ToastServices.error("Error", "Oops! Something went wrong. Please try again.");
     return false;
   } finally {
     hideLoadingDialog();

@@ -35,11 +35,11 @@
             android:foregroundServiceType="location" />
 
         <!-- Your custom service (if you really need it) -->
-        <service
+        <!-- <service
             android:name=".BackgroundLocationService"
             android:enabled="true"
             android:exported="false"
-            android:foregroundServiceType="location" />
+            android:foregroundServiceType="location" /> -->
 
         <activity
             android:name=".MainActivity"
@@ -78,7 +78,7 @@
                 <action android:name="android.intent.action.BOOT_COMPLETED"/>
             </intent-filter>
         </receiver>
-
+    
         <service android:name="com.google.firebase.messaging.FirebaseMessagingService"
             android:exported="false">
             <intent-filter>
