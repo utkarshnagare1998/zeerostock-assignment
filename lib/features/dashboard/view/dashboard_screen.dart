@@ -92,7 +92,7 @@ class DashboardScreen extends StatelessWidget with BackNavigationHandler {
                               controller.isLoading
                                   ? const AttendanceShimmerLoader()
                                   : controller.isActive
-                                      ? _buildAttendanceLog(calendarController)
+                                      ? _buildAttendanceLog(calendarController,dashboardController)
                                       : const AttendaceDashboardWidget(),
                             ],
                           ),
@@ -129,7 +129,8 @@ class DashboardScreen extends StatelessWidget with BackNavigationHandler {
   }
 
   // Build the attendance log with date and summary information
-  Widget _buildAttendanceLog(CalendarController calendarController) {
+  Widget _buildAttendanceLog(CalendarController calendarController,
+      DashboardController dashboardController) {
     final attendance = calendarController.selectedDateAttendance;
 
     // Get total hours
@@ -144,10 +145,12 @@ class DashboardScreen extends StatelessWidget with BackNavigationHandler {
     return CustomAttendanceLogWidget(
       date:
           DateTimeConversion.formatHeaderDate(calendarController.selectedDate),
-      inTime: formatDisplayTime(attendance?.inTime),
-      outTime: formatDisplayTime(attendance?.outTime),
+      inTime:
+          formatDisplayTime(dashboardController.getEffectiveInTime(attendance)),
+      outTime: formatDisplayTime(
+          dashboardController.getEffectiveOutTime(attendance)),
       totalTime: getTotalHours(),
-      historyLogs: _buildHistoryLogs(calendarController),
+      historyLogs: _buildHistoryLogs(calendarController,dashboardController),
     );
   }
 
@@ -173,8 +176,8 @@ class DashboardScreen extends StatelessWidget with BackNavigationHandler {
   }
 
   // Build history logs with proper indexing for each event type
-  List<HistoryLogModel> _buildHistoryLogs(
-      CalendarController calendarController) {
+  List<HistoryLogModel> _buildHistoryLogs(CalendarController calendarController,
+      DashboardController dashboardController) {
     final attendance = calendarController.selectedDateAttendance;
 
     if (attendance == null) {
@@ -185,8 +188,8 @@ class DashboardScreen extends StatelessWidget with BackNavigationHandler {
     final bool hasWorkPeriods = attendance.workPeriods != null && attendance.workPeriods!.isNotEmpty;
     final bool hasBreaks = attendance.breaks != null && attendance.breaks!.isNotEmpty;
     if ((attendance.status == "A" ||
-        attendance.status == "H" ||
-        attendance.status == "L" ||
+            attendance.status == "H" ||
+            attendance.status == "L" ||
         attendance.status == "RR" ||  attendance.status == "CO") &&
         !hasWorkPeriods && !hasBreaks) {
       final displayStatus = attendance.status == "RR" ? "P" : attendance.status;
@@ -194,23 +197,23 @@ class DashboardScreen extends StatelessWidget with BackNavigationHandler {
       final fullName = calendarController.shiftStatusMap[displayStatus] ?? displayStatus ?? '--';
 
       return [
-      HistoryLogModel(
-  //buttonText: displayStatus!.capitalizeFirst ?? displayStatus,
-  buttonText: fullName,
-  location: "School",
-  time: "All Day",
-  buttonColor: displayStatus == "P"
+        HistoryLogModel(
+          //buttonText: displayStatus!.capitalizeFirst ?? displayStatus,
+          buttonText: fullName,
+          location: "School",
+          time: "All Day",
+          buttonColor: displayStatus == "P"
       ? const Color(0xFF3fe817)  // Late-Mark color
-      : displayStatus == "L"
-          ? const Color(0xffFFC107)
-          : displayStatus == "H"
+              : displayStatus == "L"
+                  ? const Color(0xffFFC107)
+                  : displayStatus == "H"
               ?const Color(0xff4fc3f7)
-              : displayStatus == "CO"
-                  ? Color(0xff7c4dff)
+                      : displayStatus == "CO"
+                          ? Color(0xff7c4dff)
               : Color(0xffDC3545),  // Fallback color for "absent" or others
-  onTap: () {},
-  status: attendance.status ?? "",
-)
+          onTap: () {},
+          status: attendance.status ?? "",
+        )
 
       ];
     }
@@ -227,82 +230,34 @@ class DashboardScreen extends StatelessWidget with BackNavigationHandler {
       int punchOutCount = 0;
 
       for (var i = 0; i < attendance.workPeriods!.length; i++) {
-        final period = attendance.workPeriods![i];
+  final period = attendance.workPeriods![i];
 
         // Always include punch in
-        if (period.punchInTime != null) {
-          punchInCount++;
-          allEvents.add({
-            'time': period.punchInTime,
-            'buttonText': "Punch In",
-            'displayText': "Work Period ${i + 1} Start",
-            'color': Colors.green.withOpacity(0.7),
-            'status': "punch_in",
-            'statusIndex': punchInCount,
-          });
-        } else if (i == 0 && attendance.inTime != null) {
-          // if first period missing punch in, use top-level in_time
-          punchInCount++;
-          allEvents.add({
-            'time': attendance.inTime,
-            'buttonText': "Punch In",
-            'displayText': "Work Period ${i + 1} Start",
-            'color': Colors.green.withOpacity(0.7),
-            'status': "punch_in",
-            'statusIndex': punchInCount,
-          });
-        }
+  if (period.punchInTime != null) {
+    punchInCount++;
+    allEvents.add({
+      'time': period.punchInTime,
+      'buttonText': "Punch In",
+      'displayText': "Work Period ${i + 1} Start",
+      'color': Colors.green.withOpacity(0.7),
+      'status': "punch_in",
+      'statusIndex': punchInCount,
+    });
+  }
 
         // Always include punch out
-        if (period.punchOutTime != null) {
-          punchOutCount++;
-          allEvents.add({
-            'time': period.punchOutTime,
-            'buttonText': "Punch Out",
-            'displayText': "Work Period ${i + 1} End",
-            'color': Colors.orange.withOpacity(0.7),
-            'status': "punch_out",
-            'statusIndex': punchOutCount,
-          });
-        } else if (i == attendance.workPeriods!.length - 1 && attendance.outTime != null) {
-          // if last period missing punch out, use top-level out_time
-          punchOutCount++;
-          allEvents.add({
-            'time': attendance.outTime,
-            'buttonText': "Punch Out",
-            'displayText': "Work Period ${i + 1} End",
-            'color': Colors.orange.withOpacity(0.7),
-            'status': "punch_out",
-            'statusIndex': punchOutCount,
-          });
-        }
-      }
-
-      // If no punch in captured at all, fallback to top-level in_time
-      if (punchInCount == 0 && attendance.inTime != null) {
-        punchInCount++;
-        allEvents.add({
-          'time': attendance.inTime,
-          'buttonText': "Punch In",
-          'displayText': "Work Period 1 Start",
-          'color': Colors.green.withOpacity(0.7),
-          'status': "punch_in",
-          'statusIndex': punchInCount,
-        });
-      }
-
-      // If no punch out captured at all, fallback to top-level out_time
-      if (punchOutCount == 0 && attendance.outTime != null) {
-        punchOutCount++;
-        allEvents.add({
-          'time': attendance.outTime,
-          'buttonText': "Punch Out",
-          'displayText': "Work Period 1 End",
-          'color': Colors.orange.withOpacity(0.7),
-          'status': "punch_out",
-          'statusIndex': punchOutCount,
-        });
-      }
+  if (period.punchOutTime != null) {
+    punchOutCount++;
+    allEvents.add({
+      'time': period.punchOutTime,
+      'buttonText': "Punch Out",
+      'displayText': "Work Period ${i + 1} End",
+      'color': Colors.orange.withOpacity(0.7),
+      'status': "punch_out",
+      'statusIndex': punchOutCount,
+    });
+  }
+}
     }
 
     // 3. Add all breaks with clear labels and indices

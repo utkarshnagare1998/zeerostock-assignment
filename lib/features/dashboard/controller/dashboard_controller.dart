@@ -1,6 +1,7 @@
 import 'package:get/get.dart';
 import 'package:intl/intl.dart';
 import 'package:get_storage/get_storage.dart';
+import 'package:office_book_app/features/dashboard/model/attendance_response_model.dart';
 import 'dart:async';
 
 import '../../../utils/constants/local_storage_key_strings.dart';
@@ -309,4 +310,25 @@ class DashboardController extends GetxController {
     isOnBreak = onBreak;
     update([punchInKey]);
   }
+
+  DateTime? getEffectiveInTime(Attendance? attendance) {
+  if (attendance == null) return null;
+  if (attendance.inTime != null) return attendance.inTime;
+  if (attendance.workPeriods != null && attendance.workPeriods!.isNotEmpty) {
+    return attendance.workPeriods!.first.punchInTime;
+  }
+  return null;
+}
+
+DateTime? getEffectiveOutTime(Attendance? attendance) {
+  if (attendance == null) return null;
+  if (attendance.outTime != null) return attendance.outTime;
+  if (attendance.workPeriods != null && attendance.workPeriods!.isNotEmpty) {
+    final lastWithPunchOut = attendance.workPeriods!
+        .lastWhere((p) => p.punchOutTime != null, orElse: () => attendance.workPeriods!.last);
+    return lastWithPunchOut.punchOutTime;
+  }
+  return null;
+}
+
 }
