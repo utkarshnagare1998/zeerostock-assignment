@@ -61,15 +61,15 @@ Future<void> enforceLocationPermission() async {
     }
 
     LocationPermission permission = await Geolocator.checkPermission();
-    if (permission == LocationPermission.always ||
-        permission == LocationPermission.whileInUse) {
+
+    if (permission == LocationPermission.always) {
       return;
     }
 
-    if (permission == LocationPermission.denied) {
+    if (permission == LocationPermission.denied ||
+        permission == LocationPermission.whileInUse) {
       permission = await Geolocator.requestPermission();
-      if (permission == LocationPermission.always ||
-          permission == LocationPermission.whileInUse) {
+      if (permission == LocationPermission.always) {
         return;
       }
     }
@@ -80,11 +80,11 @@ Future<void> enforceLocationPermission() async {
         context: context,
         barrierDismissible: false,
         builder: (_) => AlertDialog(
-          backgroundColor:AppColors.backgroundColor, 
+          backgroundColor: AppColors.backgroundColor,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(20),
           ),
-          title:  Row(
+          title: Row(
             children: [
               const Icon(Icons.location_on, color: AppColors.parentBgColor),
               8.width,
@@ -97,28 +97,31 @@ Future<void> enforceLocationPermission() async {
               ),
             ],
           ),
-          content:  Text(
-            'You must allow location permission to continue.\nPlease enable it in Settings.',
+          content: Text(
+            'This app requires "Always Allow" location permission.\n'
+            'Please enable it in Settings to continue.',
             style: AppTextStyle.mediumNormalText.copyWith(
               color: Colors.white70,
               fontSize: 14,
             ),
           ),
-          actionsPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+          actionsPadding:
+              const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
           actions: [
             TextButton(
               style: TextButton.styleFrom(
-                backgroundColor:AppColors.parentBgColor, 
+                backgroundColor: AppColors.parentBgColor,
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(12),
                 ),
-                padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
               ),
               onPressed: () async {
                 Navigator.of(context).pop();
                 await openAppSettings();
               },
-              child:  Text(
+              child: Text(
                 'Open Settings',
                 style: AppTextStyle.mediumNormalText.copyWith(
                   color: Colors.black,
@@ -129,11 +132,11 @@ Future<void> enforceLocationPermission() async {
           ],
         ),
       );
-        }
-
-        await Future.delayed(const Duration(seconds: 1)); // loop again
-      }
     }
+
+    await Future.delayed(const Duration(seconds: 1));
+  }
+}
 
   void updateDate(DateTime newDate) {
     selectedDate = DateTime(newDate.year, newDate.month, 1);

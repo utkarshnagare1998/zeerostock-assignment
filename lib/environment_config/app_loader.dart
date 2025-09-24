@@ -1,8 +1,6 @@
 import 'dart:async';
-import 'dart:io';
 import 'dart:ui';
 
-import 'package:device_info_plus/device_info_plus.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
@@ -25,7 +23,6 @@ import '../utils/notification_service/notification_service.dart';
 import '../utils/notification_service/toaster_web_notification_toaster.dart';
 import 'environment_config.dart';
 
-import 'package:geolocator/geolocator.dart';
 
 
 @pragma('vm:entry-point')
@@ -42,11 +39,9 @@ void onStart(ServiceInstance service) async {
 
   LoggerService.log("🚀 === BACKGROUND SERVICE STARTING ===");
 
-  // Local instances
-  final backgroundLocationManager = BackgroundLocationManger();
+  final backgroundLocationManager = BackgroundLocationManager();
   Timer? apiTimer;
 
-  // Local notifications setup
   final FlutterLocalNotificationsPlugin flutterLocalNotificationsPlugin =
       FlutterLocalNotificationsPlugin();
 
@@ -77,191 +72,31 @@ void onStart(ServiceInstance service) async {
   // Periodic API calls
   apiTimer = Timer.periodic(const Duration(minutes: 2), (timer) async {
     LoggerService.log("⏰ Timer tick: ${timer.tick}");
-    await backgroundLocationManager.forceSendLocations();
-  });
-
-  // Listen for UI location updates
-  final locationHelper = BackgroundServiceHelper();
-  locationHelper.locationStream.listen((position) async {
-    LoggerService.log(
-        '📍 Updated location: Lat=${position.latitude}, Lng=${position.longitude}');
-
-    // Device info
-    final deviceInfo = DeviceInfoPlugin();
-    String? device;
-    try {
-      if (Platform.isAndroid) {
-        final androidInfo = await deviceInfo.androidInfo;
-        device = androidInfo.model;
-      } else if (Platform.isIOS) {
-        final iosInfo = await deviceInfo.iosInfo;
-        device = iosInfo.model;
-      }
-    } catch (e) {
-      device = "Unknown";
-    }
-
-    // Send message back to main isolate
-    service.invoke(
-      'update',
-      {
-        "current_date": DateTime.now().toString(),
-        "device": device,
-        "location": {"lat": position.latitude, "lng": position.longitude},
-      },
-    );
-
-    // Show foreground notification
-    if (service is AndroidServiceInstance && await service.isForegroundService()) {
+       if (service is AndroidServiceInstance &&
+        await service.isForegroundService()) {
       flutterLocalNotificationsPlugin.show(
         888,
-        'Location Service',
-        'Lat=${position.latitude.toStringAsFixed(6)}, '
-        'Lng=${position.longitude.toStringAsFixed(6)}',
+        'Bus Trip Tracker',
+        'Bus tracking active',
         const NotificationDetails(
           android: AndroidNotificationDetails(
             'my_foreground',
             'MY FOREGROUND SERVICE',
-            channelDescription: 'Tracks location in background',
             icon: 'ic_bg_service_small',
             ongoing: true,
           ),
         ),
       );
-
-      // Update system foreground notification
-      service.setForegroundNotificationInfo(
+        service.setForegroundNotificationInfo(
         title: "Bus Trip Tracker",
-        content:
-            "Last update: ${DateTime.now().toString().substring(11, 19)}",
+        content: "Your bus trip is active ,Last updated at : ${DateTime.now()}",
       );
     }
+    await backgroundLocationManager.forceSendLocations();
   });
 
   LoggerService.log("✅ === BACKGROUND SERVICE SETUP COMPLETE ===");
 }
-
-// @pragma('vm:entry-point')
-// void onStart(ServiceInstance service) async {
-//   WidgetsFlutterBinding.ensureInitialized();
-//   DartPluginRegistrant.ensureInitialized();
-
-//   LoggerService.log("🚀 === BACKGROUND SERVICE STARTING ===");
-
-//   // Local instances (NOT global)
-//   final backgroundLocationManager = BackgroundLocationManger();
-//   Timer? apiTimer;
-
-//   // Stop service
-//   service.on('stopService').listen((event) {
-//     LoggerService.log("🛑 Stop service requested");
-//     backgroundLocationManager.stopListening();
-//     apiTimer?.cancel();
-//     service.stopSelf();
-//   });
-
-//   // Start Location Manager
-//   await Future.delayed(const Duration(seconds: 2));
-//   backgroundLocationManager.startListening();
-//   LoggerService.log("✅ Background Location Manager started");
-
-//   // Periodic API calls
-//   apiTimer = Timer.periodic(const Duration(minutes: 2), (timer) async {
-//     LoggerService.log("⏰ Timer tick: ${timer.tick}");
-//     await backgroundLocationManager.forceSendLocations();
-//   });
-
-//   // Listen for UI location updates
-//   final locationHelper = BackgroundServiceHelper();
-//   locationHelper.locationStream.listen((position) {
-//     LoggerService.log('📍 UI Location Update: ${position.latitude}, ${position.longitude}');
-//     service.invoke('update', {
-//       "current_date": DateTime.now().toString(),
-//       "location": {"lat": position.latitude, "lng": position.longitude},
-//     });
-//   });
-
-//   LoggerService.log("✅ === BACKGROUND SERVICE SETUP COMPLETE ===");
-// }
-
-
-// @pragma('vm:entry-point')
-// void onStart(ServiceInstance service) async {
-//     LoggerService.log("🚀 === BACKGROUND SERVICE STARTING ===");
-
-//     WidgetsFlutterBinding.ensureInitialized();
-//     DartPluginRegistrant.ensureInitialized();
-
-//   // 2️⃣ Local notifications setup
-//   final FlutterLocalNotificationsPlugin flutterLocalNotificationsPlugin =
-//       FlutterLocalNotificationsPlugin();
-
-//   if (service is AndroidServiceInstance) {
-//     service.on('setAsForeground').listen((event) {
-//       service.setAsForegroundService();
-//     });
-
-//     service.on('setAsBackground').listen((event) {
-//       service.setAsBackgroundService();
-//     });
-//   }
-
-//   service.on('stopService').listen((event) {
-//     service.stopSelf();
-//   });
- 
-//     final BackgroundServiceHelper locationHelper = BackgroundServiceHelper();
-//   locationHelper.locationStream.listen((Position position) async {
-//     print('📍 Updated location: Lat=${position.latitude}, Lng=${position.longitude}');
-
-//     // Device info
-//     final deviceInfo = DeviceInfoPlugin();
-//     String? device;
-//     if (Platform.isAndroid) {
-//       final androidInfo = await deviceInfo.androidInfo;
-//       device = androidInfo.model;
-//     } else if (Platform.isIOS) {
-//       final iosInfo = await deviceInfo.iosInfo;
-//       device = iosInfo.model;
-//     }
-
-//     // Send message back to main isolate
-//     service.invoke(
-//       'update',
-//       {
-//         "current_date": DateTime.now().toString(),
-//         "device": device,
-//         "location": {"lat": position.latitude, "lng": position.longitude},
-//       },
-//     );
-
-//     if (service is AndroidServiceInstance && await service.isForegroundService()) {
-//       flutterLocalNotificationsPlugin.show(
-//         888,
-//         'Location Service',
-//         'Lat=${position.latitude}, Lng=${position.longitude}',
-//         const NotificationDetails(
-//           android: AndroidNotificationDetails(
-//             'my_foreground',
-//             'MY FOREGROUND SERVICE',
-//             icon: 'ic_bg_service_small',
-//             ongoing: true,
-//           ),
-//         ),
-//       );
-
-//       service.setForegroundNotificationInfo(
-//         title: "Bus Trip Tracker",
-//         content: "Last update: ${DateTime.now()}",
-
-//       );
-//     }
-//   });
-// }
-
-
-
-
 
 @pragma('vm:entry-point')
 Future<void> _firebaseBackgroundHandler(RemoteMessage message) async {

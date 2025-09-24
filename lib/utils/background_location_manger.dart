@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:dio/dio.dart';
 import 'package:geolocator/geolocator.dart';
@@ -9,36 +10,28 @@ import 'package:office_book_app/utils/logger_service.dart';
 
 import 'networks/end_point.dart';
 
-class BackgroundLocationManger {
+class BackgroundLocationManager {
   GetStorage? _storage;
   bool _isStorageInitialized = false;
-
-  // Stores failed locations
   final List<Map<String, dynamic>> _pendingLocations = [];
-
-  // Prevent concurrent API calls
   bool _isSending = false;
-
-  // Stream subscription
   StreamSubscription<Position>? _locationSubscription;
-  
-  // Timer for direct location updates (fallback)
   Timer? _directLocationTimer;
+  StreamSubscription<Position>? _significantLocationSubscription;
 
   // Initialize storage safely
   Future<void> _initializeStorage() async {
     if (_isStorageInitialized && _storage != null) {
       return;
     }
-
     try {
-      LoggerService.log("🔧 Initializing GetStorage in background service...");
+      LoggerService.log("Initializing GetStorage in background service...");
       await GetStorage.init();
       _storage = GetStorage();
       _isStorageInitialized = true;
-      LoggerService.log("✅ GetStorage initialized successfully");
+      LoggerService.log("GetStorage initialized successfully");
     } catch (e) {
-      LoggerService.log("❌ Failed to initialize GetStorage: $e");
+      LoggerService.log("Failed to initialize GetStorage: $e");
       _isStorageInitialized = false;
     }
   }
@@ -46,14 +39,14 @@ class BackgroundLocationManger {
   // Safe storage read with fallback
   T? _readFromStorage<T>(String key, {T? defaultValue}) {
     if (!_isStorageInitialized || _storage == null) {
-      LoggerService.log("⚠️ Storage not initialized, returning default for key: $key");
+      LoggerService.log("Storage not initialized, returning default for key: $key");
       return defaultValue;
     }
 
     try {
       return _storage!.read(key) ?? defaultValue;
     } catch (e) {
-      LoggerService.log("❌ Error reading from storage key '$key': $e");
+      LoggerService.log("Error reading from storage key '$key': $e");
       return defaultValue;
     }
   }
@@ -63,6 +56,12 @@ class BackgroundLocationManger {
     _initializeStorage().then((_) {
       _startBackgroundServiceHelper();
       _startDirectLocationListening();
+      
+      // iOS-specific: Start significant location changes
+      if (Platform.isIOS) {
+        _startSignificantLocationChanges();
+      }
+      
       LoggerService.log("Location listener setup complete");
     }).catchError((e) {
       LoggerService.log("Error in startListening: $e");
@@ -74,10 +73,10 @@ class BackgroundLocationManger {
       final BackgroundServiceHelper locationHelper = BackgroundServiceHelper();
       _locationSubscription = locationHelper.locationStream.listen((position) async {
         if (position == null) {
-          LoggerService.log("⚠️ BackgroundServiceHelper: Received null position");
+          LoggerService.log("BackgroundServiceHelper: Received null position");
           return;
         }
-        LoggerService.log("📍 BackgroundServiceHelper: New position received: Lat=${position.latitude}, Lng=${position.longitude}");
+        LoggerService.log("BackgroundServiceHelper: New position received: Lat=${position.latitude}, Lng=${position.longitude}");
         await _addLocationToQueue(position.latitude, position.longitude, "BackgroundServiceHelper");
       }, onError: (error) {
         LoggerService.log("BackgroundServiceHelper Location stream error: $error");
@@ -96,42 +95,85 @@ class BackgroundLocationManger {
     }
   }
 
-  void _startDirectLocationListening() {
+  // iOS-specific: Use significant location changes for better background persistence
+  void _startSignificantLocationChanges() {
+    if (!Platform.isIOS) return;
     
-    // Timer to get location every 30 seconds as fallback
-    _directLocationTimer = Timer.periodic(const Duration(seconds: 30), (timer) async {
+    try {
+      LoggerService.log("iOS: Starting significant location changes monitoring");
+      
+      final LocationSettings significantSettings = AppleSettings(
+        accuracy: LocationAccuracy.reduced, // Use reduced accuracy to save battery
+        activityType: ActivityType.automotiveNavigation,
+        distanceFilter: 50, // Only trigger on significant movements (50m+)
+        pauseLocationUpdatesAutomatically: false,
+        showBackgroundLocationIndicator: false, // Don't show blue bar constantly
+      );
+
+      _significantLocationSubscription = Geolocator.getPositionStream(
+        locationSettings: significantSettings
+      ).listen((position) async {
+        await _addLocationToQueue(position.latitude, position.longitude, "iOS-SignificantLocation");
+      }, onError: (error) {
+        LoggerService.log("iOS Significant Location stream error: $error");
+      });
+    } catch (e) {
+      LoggerService.log("Error setting up iOS significant location changes: $e");
+    }
+  }
+
+  void _startDirectLocationListening() {
+    Duration timerInterval = Platform.isIOS 
+        ? const Duration(minutes: 2)
+        : const Duration(seconds: 30);
+    
+    _directLocationTimer = Timer.periodic(timerInterval, (timer) async {
       try {
         LocationPermission permission = await Geolocator.checkPermission();
-        if (permission == LocationPermission.denied) {
-          permission = await Geolocator.requestPermission();
-        }
-        
-        if (permission == LocationPermission.deniedForever ||
-            permission == LocationPermission.denied) {
-          LoggerService.log("❌ Location permissions denied");
+        if (permission == LocationPermission.denied || 
+            permission == LocationPermission.deniedForever) {
+          timer.cancel();
           return;
         }
 
-        // Get current location
         bool serviceEnabled = await Geolocator.isLocationServiceEnabled();
-        LoggerService.log("Location service enabled: $serviceEnabled");
-        
         if (!serviceEnabled) {
           LoggerService.log("Location services are disabled");
           return;
         }
 
-        LoggerService.log("📍 Getting current position directly...");
+        LoggerService.log("Getting current position directly... (Timer: ${timer.tick})");
+        
+        LocationSettings settings = Platform.isIOS
+            ? AppleSettings(
+                accuracy: LocationAccuracy.high,
+                activityType: ActivityType.automotiveNavigation,
+                distanceFilter: 10,
+                pauseLocationUpdatesAutomatically: false,
+                showBackgroundLocationIndicator: true,
+              )
+            : const LocationSettings(
+                accuracy: LocationAccuracy.high,
+                timeLimit:  Duration(seconds: 10),
+              );
+
         Position position = await Geolocator.getCurrentPosition(
-          desiredAccuracy: LocationAccuracy.high,
-          timeLimit: const Duration(seconds: 10),
+          locationSettings: settings,
+        ).timeout(
+          const Duration(seconds: 15),
+          onTimeout: () {
+            throw TimeoutException('Location request timed out', const Duration(seconds: 15));
+          },
         );
 
-        LoggerService.log("📍 Direct location: Lat=${position.latitude}, Lng=${position.longitude}");
+        LoggerService.log("Direct location: Lat=${position.latitude}, Lng=${position.longitude}");
         await _addLocationToQueue(position.latitude, position.longitude, "DirectAccess");
         
       } catch (e) {
-        LoggerService.log("❌ Error in direct location access: $e");
+        LoggerService.log("Error in direct location access: $e");
+        if (e is TimeoutException && Platform.isIOS) {
+          LoggerService.log("iOS: Location timeout, this is normal in background");
+        }
       }
     });
   }
@@ -141,25 +183,22 @@ class BackgroundLocationManger {
       "coordinates": {"lat": lat, "lng": lng},
       "timestamp": DateTime.now().toIso8601String(),
       "source": source,
+      "platform": Platform.operatingSystem,
     };
     
     _pendingLocations.add(locationData);
-    LoggerService.log("📍 [$source] Location added to queue: Lat=$lat, Lng=$lng");
-    LoggerService.log("📊 Queue size: ${_pendingLocations.length}");
+    LoggerService.log("[$source] Location added to queue: Lat=$lat, Lng=$lng");
+    LoggerService.log("Queue size: ${_pendingLocations.length}");
     
-    // Optional: Send immediately on location update (uncomment if needed)
-    // await _sendLocations();
+    if (Platform.isIOS && _pendingLocations.length >= 3) {
+      LoggerService.log("iOS: Auto-sending locations (queue size: ${_pendingLocations.length})");
+      await _sendLocations();
+    }
   }
 
   Future<void> forceSendLocations() async {
-    LoggerService.log("🔄 Force sending locations. Queue size: ${_pendingLocations.length}");
+    LoggerService.log("Force sending locations. Queue size: ${_pendingLocations.length}");
     await _initializeStorage();
-    
-    // if (_pendingLocations.isEmpty) {
-    //   LoggerService.log("ℹ️ No pending locations to send");
-    //   await _addLocationToQueue(12.9716, 77.5946, "TestLocation");
-    // }
-
     await _sendLocations();
   }
 
@@ -167,58 +206,56 @@ class BackgroundLocationManger {
 
   Future<void> _sendLocations() async {
     if (_isSending) {
-      LoggerService.log("⏳ Already sending locations, skipping...");
+      LoggerService.log("Already sending locations, skipping...");
       return;
     }
 
     if (_pendingLocations.isEmpty) {
-      LoggerService.log("ℹ️ No locations to send");
+      LoggerService.log("No locations to send");
       return;
     }
 
     await _initializeStorage();
     
     if (!_isStorageInitialized || _storage == null) {
-      LoggerService.log("❌ Storage not initialized, cannot send locations");
+      LoggerService.log("Storage not initialized, cannot send locations");
       return;
     }
 
     _isSending = true;
-    LoggerService.log("📤 Starting to send ${_pendingLocations.length} locations");
+    LoggerService.log("Starting to send ${_pendingLocations.length} locations");
 
     try {
       String clientId = _readFromStorage<String>(LocalStorageKeyStrings.clientId.toString()) ?? "";
       final tripId = _readFromStorage(LocalStorageKeyStrings.tripsId.toString());
       final token = _readFromStorage<String>(LocalStorageKeyStrings.accessToken.toString()) ?? "";
-
-      LoggerService.log("🔍 Storage Check:");
-      LoggerService.log("   Storage Initialized: $_isStorageInitialized");
-      LoggerService.log("   ClientId: ${clientId.isNotEmpty ? clientId : 'EMPTY'}");
-      LoggerService.log("   TripId: ${tripId ?? 'NULL'}");
-      LoggerService.log("   Token: ${token.isNotEmpty ? '${token.substring(0, 20)}...' : 'EMPTY'}");
-
       if (clientId.isEmpty || tripId == null) {
         LoggerService.log("Missing clientId or tripId. Cannot send locations.");
         return;
       }
 
       if (token.isEmpty) {
-        LoggerService.log(" Missing access token. Cannot send locations.");
+        LoggerService.log("Missing access token. Cannot send locations.");
         return;
       }
 
-      // Prepare locations data
+      // Prepare locations data with platform info
       final List<Map<String, dynamic>> locationsToSend = _pendingLocations.map((loc) {
         return {
           "coordinates": {
             "lat": loc["coordinates"]["lat"],
             "lng": loc["coordinates"]["lng"],
-          }
+          },
+          "timestamp": loc["timestamp"],
+          "source": loc["source"],
+          "platform": loc["platform"] ?? Platform.operatingSystem,
         };
       }).toList();
 
       // Build URL
       final url = "https://dt1wp7hrm9.execute-api.ap-south-1.amazonaws.com${EndPoint.updateActiveTripLocationUrl}$clientId/trip/$tripId";
+      
+      
       final response = await _dio.post(
         url,
         data: locationsToSend,
@@ -227,47 +264,31 @@ class BackgroundLocationManger {
             "Content-Type": "application/json",
             "Authorization": "Bearer $token",
             "Accept-Encoding": "gzip",
-            "user-agent": "dio",
+            "user-agent": "dio-${Platform.operatingSystem}",
           },
-          sendTimeout: const Duration(seconds: 30),
-          receiveTimeout: const Duration(seconds: 30),
+          sendTimeout:const Duration(seconds: 30),
+          receiveTimeout:const  Duration(seconds: 30),
         ),
       );
 
       if (response.statusCode == 201 && response.data["success"] == true) {
-        LoggerService.log("✅ SUCCESS: Locations sent successfully");
+        LoggerService.log("SUCCESS: ${_pendingLocations.length} locations sent successfully");
         _pendingLocations.clear();
       } else {
-        LoggerService.log("❌ API FAILURE: Unexpected response");
-        LoggerService.log("📊 Got: Status ${response.statusCode} with data: ${response.data}");
+        LoggerService.log("API FAILURE: Unexpected response");
       }
       
     } catch (e) {
-      LoggerService.log("❌ === ERROR SENDING LOCATIONS ===");
-      // Handle specific error types
+      LoggerService.log("=== ERROR SENDING LOCATIONS ===");
+      
+      if (Platform.isIOS && _pendingLocations.length > 50) {
+        LoggerService.log("iOS: Clearing old locations to prevent memory issues");
+        _pendingLocations.removeRange(0, _pendingLocations.length ~/ 2);
+      }
     } finally {
       _isSending = false;
-      LoggerService.log("🏁 Send locations process completed");
+      LoggerService.log("Send locations process completed");
     }
-  }
-
-  // Get current location count in queue
-  int getPendingLocationCount() {
-    return _pendingLocations.length;
-  }
-
-  // Clear all pending locations (use with caution)
-  void clearPendingLocations() {
-    _pendingLocations.clear();
-    LoggerService.log("🗑️ All pending locations cleared");
-  }
-
-  // Get latest location from queue
-  Map<String, dynamic>? getLatestLocation() {
-    if (_pendingLocations.isNotEmpty) {
-      return _pendingLocations.last;
-    }
-    return null;
   }
 
   void stopListening() {
@@ -277,28 +298,43 @@ class BackgroundLocationManger {
     _directLocationTimer?.cancel();
     _directLocationTimer = null;
     
-    LoggerService.log("🛑 Location listening stopped");
+    _significantLocationSubscription?.cancel();
+    _significantLocationSubscription = null;
+    
+    LoggerService.log("All location listening stopped");
   }
 
-  bool get isListening => _locationSubscription != null || _directLocationTimer != null;
+  bool get isListening => _locationSubscription != null || 
+                         _directLocationTimer != null || 
+                         _significantLocationSubscription != null;
 
-  // void addTestLocation(double lat, double lng) {
-  //   _pendingLocations.add({
-  //     "coordinates": {"lat": lat, "lng": lng},
-  //     "timestamp": DateTime.now().toIso8601String(),
-  //     "source": "Manual Test"
-  //   });
-  //   LoggerService.log("🧪 Test location added. Queue size: ${_pendingLocations.length}");
-  // }
+  int getPendingLocationCount() {
+    return _pendingLocations.length;
+  }
+
+  void clearPendingLocations() {
+    _pendingLocations.clear();
+    LoggerService.log("All pending locations cleared");
+  }
+
+  Map<String, dynamic>? getLatestLocation() {
+    if (_pendingLocations.isNotEmpty) {
+      return _pendingLocations.last;
+    }
+    return null;
+  }
 
   Map<String, dynamic> getDebugInfo() {
     return {
+      "platform": Platform.operatingSystem,
       "isListening": isListening,
       "pendingLocationCount": getPendingLocationCount(),
       "isSending": _isSending,
       "hasSubscription": _locationSubscription != null,
       "hasTimer": _directLocationTimer != null,
+      "hasSignificantLocationSubscription": _significantLocationSubscription != null,
       "storageInitialized": _isStorageInitialized,
+      "isIOS": Platform.isIOS,
     };
   }
 }

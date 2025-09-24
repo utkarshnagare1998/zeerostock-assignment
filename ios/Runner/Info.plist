@@ -84,7 +84,15 @@
 	<string>fetch</string>
 	<string>remote-notification</string>
 	<string>location</string>
+	<string>background-processing</string>
+    <string>background-fetch</string>
+	<string>background-task</string>
 	</array>
+	<key>UIRequiredDeviceCapabilities</key>
+    <array>
+        <string>location-services</string>
+        <string>gps</string>
+    </array>
 	<key>NSPushNotificationsUsageDescription</key>
 	<string>This app uses push notifications to keep you informed about important updates such as attendance confirmations, leave approvals, task reminders, and visitor updates. For example, you&apos;ll receive notifications when your attendance is successfully marked, a leave request is approved, or a task update is available.</string>
 	<key>UISupportedInterfaceOrientations~ipad</key>
@@ -114,7 +122,7 @@
 	<false/>
 	<key>BGTaskSchedulerPermittedIdentifiers</key>
 	<array>
-		<string>dev.flutter.background.refresh</string>
+		<string>com.school.book.app.background</string>
 	</array>
 	<key>UTExportedTypeDeclarations</key>
 	<array>
