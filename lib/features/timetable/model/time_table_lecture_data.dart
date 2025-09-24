@@ -28,12 +28,17 @@ class Lecture {
     String? timetableId;
     String? subjectId;
     String? teacherId;
+    dynamic chapterId;
     dynamic title;
     String? status;
     String? startTime;
     String? endTime;
     String? clientId;
-    String? notes;
+    dynamic notes;
+    String? startedAt;
+    String? completedAt;
+    String? startedBy;
+    String? completedBy;
     String? createdBy;
     String? updatedBy;
     DateTime? createdAt;
@@ -47,12 +52,17 @@ class Lecture {
         this.timetableId,
         this.subjectId,
         this.teacherId,
+        this.chapterId,
         this.title,
         this.status,
         this.startTime,
         this.endTime,
         this.clientId,
         this.notes,
+        this.startedAt,
+        this.completedAt,
+        this.startedBy,
+        this.completedBy,
         this.createdBy,
         this.updatedBy,
         this.createdAt,
@@ -67,12 +77,17 @@ class Lecture {
         timetableId: json["timetable_id"],
         subjectId: json["subject_id"],
         teacherId: json["teacher_id"],
+        chapterId: json["chapter_id"],
         title: json["title"],
         status: json["status"],
         startTime: json["start_time"],
         endTime: json["end_time"],
         clientId: json["client_id"],
         notes: json["notes"],
+        startedAt: json["started_at"],
+        completedAt: json["completed_at"],
+        startedBy: json["started_by"],
+        completedBy: json["completed_by"],
         createdBy: json["created_by"],
         updatedBy: json["updated_by"],
         createdAt: json["created_at"] == null ? null : DateTime.parse(json["created_at"]),
@@ -87,12 +102,17 @@ class Lecture {
         "timetable_id": timetableId,
         "subject_id": subjectId,
         "teacher_id": teacherId,
+        "chapter_id": chapterId,
         "title": title,
         "status": status,
         "start_time": startTime,
         "end_time": endTime,
         "client_id": clientId,
         "notes": notes,
+        "started_at": startedAt,
+        "completed_at": completedAt,
+        "started_by": startedBy,
+        "completed_by": completedBy,
         "created_by": createdBy,
         "updated_by": updatedBy,
         "created_at": createdAt?.toIso8601String(),

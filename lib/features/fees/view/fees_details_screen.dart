@@ -278,31 +278,48 @@ class _FeesDetailsScreenState extends State<FeesDetailsScreen>
                                 borderRadius: BorderRadius.circular(8),
                               ),
                               padding:
-                                  const EdgeInsets.symmetric(horizontal: 3),
+                                  const EdgeInsets.symmetric(horizontal: 5),
                               child: DropdownButton2<SessionData>(
                                 value: controller.selectedAcademicSession,
-
                                 underline: Container(),
-                                hint: Text(
-                                  controller.academicSessions.isNotEmpty
-                                      ?  (controller.selectedAcademicSession?.session ?? "Unknown Session")
-                                      : "No sessions available",
-                                  style: AppTextStyle.mediumHeader.copyWith(
-                                    fontSize: 14,
-                                    color: AppColors.white,
+                                hint: SizedBox(
+                                  width:
+                                      MediaQuery.of(context).size.width * 0.38,
+                                  child: Text(
+                                    controller.academicSessions.isNotEmpty
+                                        ? (controller.selectedAcademicSession
+                                                ?.session ??
+                                            "Unknown Session")
+                                        : "No sessions available",
+                                    style: AppTextStyle.mediumHeader.copyWith(
+                                      fontSize: 14,
+                                      color: AppColors.white,
+                                    ),
+                                    overflow: TextOverflow.ellipsis,
+                                    maxLines: 1,
+                                    softWrap: false,
                                   ),
                                 ),
                                 style: AppTextStyle.mediumNormalText.copyWith(
                                   color: AppColors.white,
                                 ),
-                                dropdownStyleData: const DropdownStyleData(
+                                dropdownStyleData: DropdownStyleData(
                                   direction: DropdownDirection.left,
                                   maxHeight: 200,
-                                  decoration: BoxDecoration(
+                                  width:
+                                      MediaQuery.of(context).size.width * 0.45,
+                                  decoration: const BoxDecoration(
                                     color: AppColors.bottomBarBackColor,
                                     borderRadius: BorderRadius.only(
-                                        bottomLeft: Radius.circular(12),
-                                        bottomRight: Radius.circular(12)),
+                                      bottomLeft: Radius.circular(12),
+                                      bottomRight: Radius.circular(12),
+                                    ),
+                                  ),
+                                  scrollbarTheme: ScrollbarThemeData(
+                                    thumbVisibility:
+                                        MaterialStateProperty.all(true),
+                                    radius: const Radius.circular(4),
+                                    thickness: MaterialStateProperty.all(4),
                                   ),
                                 ),
                                 onChanged: (SessionData? newValue) {
@@ -310,45 +327,56 @@ class _FeesDetailsScreenState extends State<FeesDetailsScreen>
                                 },
                                 items: controller.academicSessions.isNotEmpty
                                     ? controller.academicSessions
-                                        .map<DropdownMenuItem<SessionData>>(
-                                        (SessionData session) {
-                                          return DropdownMenuItem<SessionData>(
-                                            value: session,
-                                            child: Row(
-                                              children: [
-                                                session.isCurrent == true
-                                                    ? Container(
-                                                        width: 8,
-                                                        height: 8,
-                                                  margin: const EdgeInsets.only(
-                                                      right: 6),
-                                                        decoration:
-                                                            const BoxDecoration(
-                                                    color:
-                                                        AppColors.parentBgColor,
-                                                    shape: BoxShape.circle,
-                                                        ),
-                                                      )
-                                              :  14.width,
-                                                Text(
-                                                  session.session ??
-                                                      "Unknown Session",
-                                            style: AppTextStyle.mediumHeader.copyWith(
-                                                    fontSize: 14,
-                                                    color: AppColors.white,
-                                                    fontWeight: session.id ==
-                                                            controller
-                                                                .selectedAcademicSession
-                                                                ?.id
-                                                        ? FontWeight.bold
-                                                        : FontWeight.normal,
+                                        .map((session) {
+                                        return DropdownMenuItem<SessionData>(
+                                          value: session,
+                                          child: SizedBox(
+                                            width: MediaQuery.of(context)
+                                                    .size
+                                                    .width *
+                                                0.35,
+                                            child: SingleChildScrollView(
+                                              scrollDirection: Axis.horizontal,
+                                              child: Row(
+                                                children: [
+                                                  if (session.isCurrent == true)
+                                                    Container(
+                                                      width: 3,
+                                                      height: 8,
+                                                      margin:
+                                                          const EdgeInsets.only(
+                                                              right: 6),
+                                                      decoration:
+                                                          const BoxDecoration(
+                                                        color: AppColors
+                                                            .parentBgColor,
+                                                        shape: BoxShape.circle,
+                                                      ),
+                                                    ),
+                                                  Text(
+                                                    session.session ??
+                                                        "Unknown Session",
+                                                    style: AppTextStyle
+                                                        .mediumHeader
+                                                        .copyWith(
+                                                      fontSize: 14,
+                                                      color: AppColors.white,
+                                                      fontWeight: session.id ==
+                                                              controller
+                                                                  .selectedAcademicSession
+                                                                  ?.id
+                                                          ? FontWeight.bold
+                                                          : FontWeight.normal,
+                                                    ),
+                                                    overflow:
+                                                        TextOverflow.ellipsis,
                                                   ),
-                                                ),
-                                              ],
+                                                ],
+                                              ),
                                             ),
-                                          );
-                                        },
-                                      ).toList()
+                                          ),
+                                        );
+                                      }).toList()
                                     : [
                                         const DropdownMenuItem<SessionData>(
                                           enabled: false,
@@ -376,40 +404,40 @@ class _FeesDetailsScreenState extends State<FeesDetailsScreen>
   }
 
   // Handle Pay Now button click - Only LoggerService.logs the details
- 
-// Updated _handlePayNowClick method
-void _handlePayNowClick(dynamic installment, dynamic template) {
-  LoggerService.log("=== PAY NOW BUTTON CLICKED ===");
-  LoggerService.log("Template Name: ${template.templateName}");
-  LoggerService.log("Template ID: ${template.id}");
-  LoggerService.log("Template ID (alternate): ${template.templeteId}");
-  LoggerService.log("Installment Number: ${installment.installmentNumber}");
-  LoggerService.log("Installment ID: ${installment.id}");
-  LoggerService.log("Amount to Pay: ₹${installment.amount}");
-  LoggerService.log("Total Amount: ₹${installment.totalAmount}");
-  LoggerService.log("Due Date: ${installment.dueDate}");
-  LoggerService.log("Status: ${installment.status}");
-  LoggerService.log("Fees Details ID: ${installment.feesDetailsId}");
-  LoggerService.log("==============================");
 
-  PaymentBottomSheet.show(
-    context: context,
-    clientId: GetStorage().read(LocalStorageKeyStrings.clientId),
-    templateId:template.templeteId,
-    feesDetailsId: installment.feesDetailsId ?? "", 
-    installmentId: installment.id,
-    academicSessionId: controller.selectedAcademicSession!.id.toString(),
-    amount: double.tryParse(installment.amount.toString()) ?? 0.0,
-    referenceId: GetStorage().read(LocalStorageKeyStrings.admissionId),
-    userId: GetStorage().read(LocalStorageKeyStrings.loggedInUserId),
-    receivedBy: GetStorage().read(LocalStorageKeyStrings.loggedInUserId),
-    returnUrl: "",
-    installment: installment, 
-    template: template,
-  ).then((_) {
-    controller.refreshData();
-  });
-}
+// Updated _handlePayNowClick method
+  void _handlePayNowClick(dynamic installment, dynamic template) {
+    LoggerService.log("=== PAY NOW BUTTON CLICKED ===");
+    LoggerService.log("Template Name: ${template.templateName}");
+    LoggerService.log("Template ID: ${template.id}");
+    LoggerService.log("Template ID (alternate): ${template.templeteId}");
+    LoggerService.log("Installment Number: ${installment.installmentNumber}");
+    LoggerService.log("Installment ID: ${installment.id}");
+    LoggerService.log("Amount to Pay: ₹${installment.amount}");
+    LoggerService.log("Total Amount: ₹${installment.totalAmount}");
+    LoggerService.log("Due Date: ${installment.dueDate}");
+    LoggerService.log("Status: ${installment.status}");
+    LoggerService.log("Fees Details ID: ${installment.feesDetailsId}");
+    LoggerService.log("==============================");
+
+    PaymentBottomSheet.show(
+      context: context,
+      clientId: GetStorage().read(LocalStorageKeyStrings.clientId),
+      templateId: template.templeteId,
+      feesDetailsId: installment.feesDetailsId ?? "",
+      installmentId: installment.id,
+      academicSessionId: controller.selectedAcademicSession!.id.toString(),
+      amount: double.tryParse(installment.amount.toString()) ?? 0.0,
+      referenceId: GetStorage().read(LocalStorageKeyStrings.admissionId),
+      userId: GetStorage().read(LocalStorageKeyStrings.loggedInUserId),
+      receivedBy: GetStorage().read(LocalStorageKeyStrings.loggedInUserId),
+      returnUrl: "",
+      installment: installment,
+      template: template,
+    ).then((_) {
+      controller.refreshData();
+    });
+  }
 
   Widget _buildSummaryCard(FeesDetailsController controller) {
     return Container(
@@ -855,8 +883,9 @@ void _handlePayNowClick(dynamic installment, dynamic template) {
                                           ),
                                         ),
                                         Text(
-                                          DateTimeConversion.formatDateStringsWithIST(
-                                              installment.paymentDate),
+                                          DateTimeConversion
+                                              .formatDateStringsWithIST(
+                                                  installment.paymentDate),
                                           style: AppTextStyle.largeNormalText
                                               .copyWith(
                                             fontSize: 14,

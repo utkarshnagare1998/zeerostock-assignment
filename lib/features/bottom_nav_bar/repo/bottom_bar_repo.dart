@@ -47,15 +47,31 @@ class BottomRepoImpl implements BottomRepo {
     required String? clienId,
     required String? roleId,
   }) async {
-    try {
-      final response = await _service
-          .getRequest("${EndPoint.getUserRolePermission}$clienId/role/$roleId");
-      LoggerService.log("getBottomUserPermission success");
-      return UserPermissionResponseModel.fromJson(response);
-    } catch (e, stackTrace) {
-      LoggerService.log("getBottomUserPermission failed: $e\n$stackTrace");
-      return null;
+    const int maxAttempts = 3;
+    int attempt = 0;
+    dynamic lastError;
+
+    while (attempt < maxAttempts) {
+      attempt++;
+      try {
+        LoggerService.log("getBottomUserPermission attempt $attempt/$maxAttempts");
+        final response = await _service
+            .getRequest("${EndPoint.getUserRolePermission}$clienId/role/$roleId");
+        LoggerService.log("getBottomUserPermission success on attempt $attempt");
+        return UserPermissionResponseModel.fromJson(response);
+      } catch (e, stackTrace) {
+        lastError = e;
+        LoggerService.log(
+            "getBottomUserPermission failed on attempt $attempt: $e\n$stackTrace");
+        if (attempt >= maxAttempts) {
+          break;
+        }
+        await Future<void>.delayed(const Duration(milliseconds: 120));
+      }
     }
+
+    LoggerService.log("getBottomUserPermission exhausted retries: $lastError");
+    return null;
   }
 
   @override

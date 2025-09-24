@@ -17,10 +17,8 @@ class AllBooksTabWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final BottomNavBarController bottomNavController = Get.find<BottomNavBarController>();
-    // Check permissions for book actions
-    final bool canReserveBooks = bottomNavController.hasPermissionAction('RB', 'reserve') ||
-        bottomNavController.hasPermissionAction('BK', 'create');
+    // Permissions removed: allow reserve action
+    final bool canReserveBooks = true;
 
     return GetBuilder<LibraryController>(
       id: LibraryController.libraryShimmerKey,
@@ -73,17 +71,7 @@ class AllBooksTabWidget extends StatelessWidget {
                           publisherName: book.publisher?.publisherName?.toString(),
                           shelfName: book.bookShelf?.shelfName,
                           rackName: book.racks?.rackName?.toString(),
-                          onReserve: canReserveBooks
-                              ? () => controller.reserveBook(book)
-                              : () {
-                                  Get.snackbar(
-                                    'Permission Denied',
-                                    'You don\'t have permission to reserve books',
-                                    backgroundColor: Colors.red.withOpacity(0.8),
-                                    colorText: Colors.white,
-                                    snackPosition: SnackPosition.BOTTOM,
-                                  );
-                                },
+                          onReserve: () => controller.reserveBook(book),
                           onTap: () => _navigateToBookDetails(context, book, canReserveBooks),
                         );
                       },

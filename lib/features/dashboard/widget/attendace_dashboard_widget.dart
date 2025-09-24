@@ -23,7 +23,7 @@ class AttendaceDashboardWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    Get.find<DashboardController>();
+   final DashboardController dashboardController = Get.find<DashboardController>();
     final CalendarController calendarController =
         Get.find<CalendarController>();
     final BottomNavBarController bottomNavController =
@@ -151,13 +151,15 @@ class AttendaceDashboardWidget extends StatelessWidget {
                     CustomTimeTrackerWidget(
                       title: AppStrings.lnTimeText,
                       time: DateTimeConversion.formatIsoTime(
-                          attendance?.inTime.toString()),
+                         dashboardController.getEffectiveInTime(attendance).toString()
+                          ),
                     ),
                     10.width,
                     CustomTimeTrackerWidget(
                       title: AppStrings.outTimeText,
                       time: DateTimeConversion.formatIsoTime(
-                          attendance?.outTime.toString()),
+                           dashboardController.getEffectiveOutTime(attendance).toString()
+                          ),
                     ),
                     10.width,
                     CustomTimeTrackerWidget(

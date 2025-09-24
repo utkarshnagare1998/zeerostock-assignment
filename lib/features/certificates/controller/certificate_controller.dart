@@ -312,19 +312,25 @@ class CertificatesController extends GetxController {
         };
 
         showLoadingDialog();
-        success = await certificateRepo.requestCertificate(
+        final result = await certificateRepo.requestCertificate(
             data: requestData, clientId: clientId.toString());
         hideLoadingDialog();
 
-        if (success) {
+        final bool ok = result['success'] == true;
+        final String message = (result['message']?.toString() ?? '').isNotEmpty
+            ? result['message'].toString()
+            : (ok
+                ? 'Certificate request submitted successfully'
+                : 'Failed to submit certificate request');
+
+        if (ok) {
           getAllCertificates();
-          ToastServices.success(
-              "Success", "Certificate request submitted successfully");
+          ToastServices.success("Success", message);
           resetSelection();
           LocalStorageKeyStrings.appNavKey.currentContext?.pop();
         } else {
           LocalStorageKeyStrings.appNavKey.currentContext?.pop();
-          ToastServices.error("Error", "Failed to submit certificate request");
+          ToastServices.error("Error", message);
         }
       }
 

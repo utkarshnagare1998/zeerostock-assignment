@@ -7,6 +7,7 @@ import 'package:office_book_app/utils/constants/app_colors.dart';
 import 'package:office_book_app/utils/extension/sized_box_extension.dart';
 import 'package:office_book_app/utils/themes/app_text_style.dart';
 import 'package:permission_handler/permission_handler.dart';
+import 'package:office_book_app/features/dashboard/model/attendance_response_model.dart';
 import 'dart:async';
 
 import '../../../utils/constants/local_storage_key_strings.dart';
@@ -310,4 +311,25 @@ Future<void> enforceLocationPermission() async {
     isOnBreak = onBreak;
     update([punchInKey]);
   }
+
+  DateTime? getEffectiveInTime(Attendance? attendance) {
+  if (attendance == null) return null;
+  if (attendance.inTime != null) return attendance.inTime;
+  if (attendance.workPeriods != null && attendance.workPeriods!.isNotEmpty) {
+    return attendance.workPeriods!.first.punchInTime;
+  }
+  return null;
+}
+
+DateTime? getEffectiveOutTime(Attendance? attendance) {
+  if (attendance == null) return null;
+  if (attendance.outTime != null) return attendance.outTime;
+  if (attendance.workPeriods != null && attendance.workPeriods!.isNotEmpty) {
+    final lastWithPunchOut = attendance.workPeriods!
+        .lastWhere((p) => p.punchOutTime != null, orElse: () => attendance.workPeriods!.last);
+    return lastWithPunchOut.punchOutTime;
+  }
+  return null;
+}
+
 }

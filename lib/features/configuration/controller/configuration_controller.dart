@@ -38,7 +38,27 @@ final IConfigurationRepo configurationRepo = getIt<IConfigurationRepo>();
     await getAllConfigurations();
   }
 
-  Future<void> getAllConfigurations() async {
+  Future<void> loadNextPage() async {
+    if (_configurationsModel?.hasNextPage == true) {
+      final nextPage = (_configurationsModel?.currentPage ?? 0) + 1;
+      await getAllConfigurations(page: nextPage);
+    }
+  }
+
+  Future<void> loadPreviousPage() async {
+    if (_configurationsModel?.hasPreviousPage == true) {
+      final previousPage = (_configurationsModel?.currentPage ?? 1) - 1;
+      if (previousPage > 0) {
+        await getAllConfigurations(page: previousPage);
+      }
+    }
+  }
+
+  Future<void> loadPage(int page) async {
+    await getAllConfigurations(page: page);
+  }
+
+  Future<void> getAllConfigurations({int page = 1, int limit = 100}) async {
     try {
       isLoading = true;
       update([configurationListKey]);
@@ -47,8 +67,12 @@ final IConfigurationRepo configurationRepo = getIt<IConfigurationRepo>();
       
       
 
-       LoggerService.log('🔄 Fetching configurations for client: $clientId');
-      _configurationsModel = await configurationRepo.getAllConfigurations(clientId: clientId.toString());
+       LoggerService.log('🔄 Fetching configurations for client: $clientId (page: $page, limit: $limit)');
+      _configurationsModel = await configurationRepo.getAllConfigurations(
+        clientId: clientId.toString(),
+        page: page,
+        limit: limit,
+      );
 
       if (_configurationsModel?.data != null) {
         // Find date format configuration

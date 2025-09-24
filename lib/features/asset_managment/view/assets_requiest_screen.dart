@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:get_storage/get_storage.dart';
 import 'package:go_router/go_router.dart';
 import 'package:office_book_app/features/asset_managment/controller/add_allocation_controller.dart';
 import 'package:office_book_app/features/asset_managment/controller/assets_requiest_controller.dart';
@@ -174,34 +175,41 @@ class _AssetRequestScreenState extends State<AssetRequestScreen>
                                                     : null;
                                                 return AssetRequestCard(
                                                   onApprove: () async {
-                                                    await controller
-                                                        .approvedRequiest(
-                                                      requiestId: controller
-                                                          .pendingRequests[
-                                                              index]
-                                                          .id
-                                                          .toString(),
-                                                      approvedId: controller
-                                                          .pendingRequests[
-                                                              index]
-                                                          .approverId
-                                                          .toString(),
+                                                    // Map logged-in user to approver entry ID from full request
+                                                    String? approverEntryId;
+                                                    try {
+                                                      final storage = GetStorage();
+                                                      final String? currentUserId = storage.read(LocalStorageKeyStrings.loggedInUserId);
+                                                      if (currentUserId != null && fullReq?.approvers != null) {
+                                                        final match = fullReq!.approvers!.firstWhere(
+                                                          (a) => (a.approverId ?? '') == currentUserId,
+                                                        );
+                                                        approverEntryId = match.id;
+                                                      }
+                                                    } catch (_) {}
+
+                                                    await controller.approvedRequiest(
+                                                      requiestId: controller.pendingRequests[index].id.toString(),
+                                                      approvedId: approverEntryId ?? controller.pendingRequests[index].approverId?.toString(),
                                                       status: "approved",
                                                     );
                                                   },
                                                   onReject: (value) async {
-                                                    await controller
-                                                        .approvedRequiest(
-                                                      requiestId: controller
-                                                          .pendingRequests[
-                                                              index]
-                                                          .id
-                                                          .toString(),
-                                                      approvedId: controller
-                                                          .pendingRequests[
-                                                              index]
-                                                          .approverId
-                                                          .toString(),
+                                                    String? approverEntryId;
+                                                    try {
+                                                      final storage = GetStorage();
+                                                      final String? currentUserId = storage.read(LocalStorageKeyStrings.loggedInUserId);
+                                                      if (currentUserId != null && fullReq?.approvers != null) {
+                                                        final match = fullReq!.approvers!.firstWhere(
+                                                          (a) => (a.approverId ?? '') == currentUserId,
+                                                        );
+                                                        approverEntryId = match.id;
+                                                      }
+                                                    } catch (_) {}
+
+                                                    await controller.approvedRequiest(
+                                                      requiestId: controller.pendingRequests[index].id.toString(),
+                                                      approvedId: approverEntryId ?? controller.pendingRequests[index].approverId?.toString(),
                                                       status: "rejected",
                                                       remarks: value,
                                                     );

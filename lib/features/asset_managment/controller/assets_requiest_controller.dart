@@ -444,6 +444,7 @@ class AssetsController extends GetxController {
           response['message'].toString().isNotEmpty) {
         ToastServices.success("Success", response['message']);
         await getPendingAssets();
+        await getApprovedRequiest();
       } else {
         ToastServices.error("Error", "Approval request failed!");
       }

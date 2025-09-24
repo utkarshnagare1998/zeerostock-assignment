@@ -1,6 +1,9 @@
 import 'package:dio/dio.dart';
+import 'package:get_storage/get_storage.dart';
 import 'package:office_book_app/features/timetable/model/get_all_time_tebal_model.dart';
 import 'package:office_book_app/features/timetable/model/time_table_lecture_data.dart';
+import 'package:office_book_app/features/timetable/service/time_tebal_chapter_model.dart';
+import 'package:office_book_app/utils/constants/local_storage_key_strings.dart';
 
 import '../../../utils/dependency_locator.dart';
 import '../../../utils/logger_service.dart';
@@ -10,6 +13,8 @@ import '../../../utils/networks/network_service.dart';
 /// Abstract Class (Interface)
 abstract class ITimeTableRepo {
   Future<TimeTableResponseModel?> getTimeTable({required String? clientId});
+  Future<ChapterDetailsResponseModel?> getChapterData(
+      { String? chapterName});
   Future<bool> timeTableStatusUpdate(
       {String? clientId,
       String? lectureId,
@@ -36,6 +41,25 @@ class TimeTableRepo implements ITimeTableRepo {
         "${EndPoint.timeTableUrl}$clientId/myown",
       );
       return TimeTableResponseModel.fromJson(response);
+    } catch (e) {
+      LoggerService.log("Error in getTimeTable: $e");
+      return null;
+    }
+  }
+
+  @override
+  Future<ChapterDetailsResponseModel?> getChapterData(
+      { String? chapterName}) async {
+    try {
+      String? clientId =
+          GetStorage().read(LocalStorageKeyStrings.clientId.toString());
+      Map<String, dynamic> data = {
+        'subject':chapterName
+      };
+      final response = await _service.getRequest(
+        "${EndPoint.timeTebalChapterUrl}$clientId",queryParameters: data
+      );
+      return ChapterDetailsResponseModel.fromJson(response);
     } catch (e) {
       LoggerService.log("Error in getTimeTable: $e");
       return null;
