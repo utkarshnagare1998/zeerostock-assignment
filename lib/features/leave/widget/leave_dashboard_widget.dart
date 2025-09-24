@@ -125,21 +125,26 @@ class LeaveDashboardWidget extends StatelessWidget {
             }
 
             if (controller.isLeaveTypesExpanded) {
-              return Wrap(
-                spacing: 10,
-                runSpacing: 10,
-                children: [
-                  ...leaveStatistics.map((group) {
-                    if (group.leaveType == null || group.remaining == null) {
-                      return const SizedBox();
-                    }
-                    return CustomLeaveBalanceCardWidget(
-                      title: group.leaveType ?? "Unknown Leave",
-                      used: group.taken ?? 0,
-                      total: group.total?.toInt()?? 0,
-                    );
-                  }).toList(),
-                ],
+              return Flexible(
+                child: SingleChildScrollView(
+                  physics: const BouncingScrollPhysics(),
+                  child: Wrap(
+                    spacing: 10,
+                    runSpacing: 10,
+                    children: [
+                      ...leaveStatistics.map((group) {
+                        if (group.leaveType == null || group.remaining == null) {
+                          return const SizedBox();
+                        }
+                        return CustomLeaveBalanceCardWidget(
+                          title: group.leaveType ?? "Unknown Leave",
+                          used: group.taken ?? 0,
+                          total: group.total?.toInt()?? 0,
+                        );
+                      }).toList(),
+                    ],
+                  ),
+                ),
               );
             } else {
               return SizedBox(
