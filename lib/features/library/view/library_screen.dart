@@ -60,18 +60,10 @@ controller.onTabChanged(0);
   Widget build(BuildContext context) {
     final GlobalKey<ScaffoldState> scaffoldKey = GlobalKey<ScaffoldState>();
     final controller = Get.find<LibraryController>();
-    final BottomNavBarController bottomNavController =
-        Get.find<BottomNavBarController>();
-
-    // Check permissions for different tabs
-    final bool canViewAllBooks =
-        bottomNavController.hasPermissionAction('BK', 'read');
-    final bool canViewReservedBooks =
-        bottomNavController.hasPermissionAction('RB', 'read') ||
-            bottomNavController.hasPermissionAction('BK', 'read');
-    final bool canViewIssuedBooks =
-        bottomNavController.hasPermissionAction('IB', 'read') ||
-            bottomNavController.hasPermissionAction('BK', 'read');
+    // Permissions removed: show all tabs
+    final bool canViewAllBooks = true;
+    final bool canViewReservedBooks = true;
+    final bool canViewIssuedBooks = true;
 
     // Create list of available tabs based on permissions
     List<Widget> availableTabs = [];
