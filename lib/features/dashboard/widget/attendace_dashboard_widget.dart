@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
+import 'package:intl/intl.dart';
 import 'package:office_book_app/features/profile/controller/profile_controller.dart';
 import 'package:office_book_app/features/profile/model/profile_user_model.dart';
 import 'package:office_book_app/utils/constants/local_storage_key_strings.dart';
@@ -10,11 +11,13 @@ import '../../../utils/constants/app_colors.dart';
 import '../../../utils/constants/app_strings.dart';
 import '../../../utils/constants/button_strings.dart';
 import '../../../utils/date_conversion.dart';
+import '../../../utils/networks/toast_services/toast_services.dart';
 import '../../../utils/themes/app_text_style.dart';
 import '../../../utils/widgets/buttons/primary_elevated_button.dart';
 import '../controller/dashboard_controller.dart';
 import '../controller/calendar_controller.dart';
 import '../../../features/bottom_nav_bar/bottom_nav_bar_controller.dart';
+import '../model/attendance_response_model.dart';
 import 'custom_time_tracker_widget.dart';
 import 'dark_theme_week_calendar_widget.dart';
 
@@ -180,6 +183,10 @@ class AttendaceDashboardWidget extends StatelessWidget {
           id: DashboardController.punchInKey,
           builder: (controller) {
             final attendance = calendarController.selectedDateAttendance;
+
+            if (attendance?.workPeriods != null) {
+              controller.workPeriods = attendance!.workPeriods;
+            }
             // Check if there's an active session by analyzing work periods
             bool isActiveSession = false;
             bool isOnBreak = false;
@@ -213,137 +220,204 @@ class AttendaceDashboardWidget extends StatelessWidget {
            final userMappings = profileController
     .profileUserDataResponse?.user?.userMappings;
 
-final machine = (userMappings != null && userMappings.isNotEmpty)
-    ? userMappings.first.isMachinePunch
-    : null;
+            final machine = (userMappings != null && userMappings.isNotEmpty)
+                ? userMappings.first.isMachinePunch
+                : null;
 
-final bool isMachinePunch =
-    machine == true || machine == "true" || machine == 1;
+            final bool isMachinePunch =
+                machine == true || machine == "true" || machine == 1;
+
+            final nightShift = (userMappings != null && userMappings.isNotEmpty)
+                ? userMappings.first.shift
+                : null;
+
+            Attendance? _getAttendanceForDate(DateTime date) {
+  String monthKey = "${date.year}-${date.month.toString().padLeft(2, '0')}";
+              String formattedDate = DateFormat('yyyy-MM-dd').format(date);
+
+  final monthAttendance = calendarController.getAttendanceDataForMonth(monthKey);
+  if (monthAttendance == null || monthAttendance.attendances == null) {
+                return null;
+              }
+              try {
+                return monthAttendance.attendances!.firstWhere(
+                  (attendance) => attendance.dateInIsoFormat == formattedDate,
+                );
+              } catch (e) {
+                return null;
+              }
+            }
+            bool shouldShowPunchOutButton() {
+              if (nightShift?.isOvernight != true) return false;
+
+              final today = DateTime.now();
+              final yesterday = today.subtract(const Duration(days: 1));
+
+              bool hasOpenPeriod(Attendance? attendance) {
+                if (attendance!.workPeriods != null &&
+                    attendance.workPeriods!.isNotEmpty) {
+                  return attendance.workPeriods!.any((period) =>
+                      period.punchOutTime == null && (period.isOpen ?? false));
+                }
+                return false;
+              }
+
+              final selectedAttendance =
+                  calendarController.selectedDateAttendance;
+
+              if (hasOpenPeriod(selectedAttendance)) return true;
+
+              final yesterdayAttendance = _getAttendanceForDate(yesterday);
+              if (hasOpenPeriod(yesterdayAttendance)) return true;
+              return false;
+            }
+
             return SingleChildScrollView(
               child: isMachinePunch
                   
 
                   ? SizedBox(
                      width: MediaQuery.of(context).size.width ,
-                    child: Container(
+                      child: Container(
                       padding:const EdgeInsets.symmetric(vertical: 10,horizontal: 10   ),
                       decoration: BoxDecoration(borderRadius: BorderRadius.circular(8) ,color: AppColors.bottomBarBackColor,),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
                           Text('Machine Punch Enabled',style: AppTextStyle.largeHeader.copyWith(color: AppColors.white),),
                           Text('Please use the biometric device for attendence',style: AppTextStyle.hintStyle.copyWith(color: AppColors.white),)
-                        ],
-                      ),
-                    ),
-                  )
-                  : Row(
-                      children: [
-                        // Status button (always visible)
-                        PrimaryElevatedButton(
-                          label: statusLabel,
-                          buttonColor: AppColors.parentBgColor,
-                          onPressed: () {},
+                          ],
                         ),
-                        20.width,
-                        // PUNCH IN button - show only when not punched in and has permission
-                        if (!controller.isPunchIn &&
-                      bottomNavController.hasPermissionAction('AT', 'Clock In'))
-                          PrimaryElevatedButton(
-                            buttonColor: const Color(0xff767676),
-                            label: ButtonStrings.punchInText,
-                            onPressed: () async {
-                              await controller
-                                  .puntchInOut("in_time", "punch_in")
-                                  .then((success) {
-                                if (success) {
-                                  controller.punchIn();
-                                }
-                              });
-                            },
-                          )
-                        else if (!controller.isPunchIn)
-                          // Show disabled button if no permission
-                          const PrimaryElevatedButton(
-                            buttonColor: AppColors.textGreyColor,
-                            label: ButtonStrings.punchInText,
-                            onPressed: null, // Disabled
-                          ),
-                        // BREAK button - show only when punched in and has Break permission
-                        if (controller.isPunchIn &&
-                            !controller.isOnBreak &&
-                      bottomNavController.hasPermissionAction('AT', 'Break'))
-                          PrimaryElevatedButton(
-                            buttonColor: const Color(0xff767676),
-                            label: "Break",
-                            onPressed: () async {
-                              await controller
-                                  .puntchInOut("break_time", "break")
-                                  .then((success) {
-                                if (success) {
-                                  controller.toggleBreak();
-                                }
-                              });
-                            },
-                          )
-                        else if (controller.isPunchIn && !controller.isOnBreak)
-                          // Show disabled Break button if no permission
-                          const PrimaryElevatedButton(
-                            buttonColor: AppColors.textGreyColor,
-                            label: "Break",
-                            onPressed: null, // Disabled
-                          ),
-                        // RESUME button - show only when on break and has Resume permission
-                        if (controller.isPunchIn &&
-                            controller.isOnBreak &&
-                      bottomNavController.hasPermissionAction('AT', 'Resume'))
-                          PrimaryElevatedButton(
-                            buttonColor: const Color(0xff767676),
-                            label: "Resume",
-                            onPressed: () async {
-                              await controller
-                                  .puntchInOut("resume_time", "resumed")
-                                  .then((success) {
-                                if (success) {
-                                  controller.toggleBreak();
-                                }
-                              });
-                            },
-                          )
-                        else if (controller.isPunchIn && controller.isOnBreak)
-                          // Show disabled Resume button if no permission
-                          const PrimaryElevatedButton(
-                            buttonColor: AppColors.textGreyColor,
-                            label: "Resume",
-                            onPressed: null, // Disabled
-                          ),
-                        // Add spacing between buttons when both Break/Resume and Punch Out are shown
-                        if (controller.isPunchIn) 20.width,
-                        // PUNCH OUT button - show only when punched in and has permission
-                        if (controller.isPunchIn &&
-                            bottomNavController.hasPermissionAction(
-                                'AT', 'Clock Out'))
-                          PrimaryElevatedButton(
-                            label: ButtonStrings.punchOutText,
-                            onPressed: () async {
-                              await controller
-                                  .puntchInOut("out_time", "punch_out")
-                                  .then((success) {
+                      ),
+                    )
+                  : SingleChildScrollView(
+                      child: Wrap(
+                        alignment: WrapAlignment.start,
+                        crossAxisAlignment: WrapCrossAlignment.start,
+                        spacing: 15,
+                        runSpacing: 10,
+                        children: [
+                          if (shouldShowPunchOutButton())
+                            PrimaryElevatedButton(
+                              label: ButtonStrings.punchOutText,
+                              onPressed: () async {
+                                final yesterday = DateTime.now()
+                                    .subtract(const Duration(days: 1));
+                                final success =
+                                    await controller.punchOutPreviousShift();
+
                                 if (success) {
                                   controller.punchOut();
+                                  controller.update();
+
+                                  final month = yesterday.month
+                                      .toString()
+                                      .padLeft(2, '0');
+                                  final year = yesterday.year.toString();
+
+                                  await calendarController
+                                      .fetchAttendanceForMonth(month, year);
+                                  calendarController.selectDate(yesterday);
                                 }
-                              });
-                            },
-                            buttonColor: const Color(0xff767676),
-                          )
-                        else if (controller.isPunchIn)
-                          // Show disabled button if no permission
-                          const PrimaryElevatedButton(
-                            label: ButtonStrings.punchOutText,
-                            onPressed: null, // Disabled
-                            buttonColor: AppColors.textGreyColor,
+                              },
+                              buttonColor: const Color(0xff767676),
+                            ),
+
+                          PrimaryElevatedButton(
+                            label: statusLabel,
+                            buttonColor: AppColors.parentBgColor,
+                            onPressed: () {},
                           ),
-                      ],
+                          if (!controller.isPunchIn &&
+                      bottomNavController.hasPermissionAction('AT', 'Clock In'))
+                            PrimaryElevatedButton(
+                              buttonColor: const Color(0xff767676),
+                              label: ButtonStrings.punchInText,
+                              onPressed: () async {
+                                await controller
+                                    .puntchInOut("in_time", "punch_in")
+                                    .then((success) {
+                                  if (success) {
+                                    controller.punchIn();
+                                  }
+                                });
+                              },
+                            )
+                          else if (!controller.isPunchIn)
+                            const PrimaryElevatedButton(
+                              buttonColor: AppColors.textGreyColor,
+                              label: ButtonStrings.punchInText,
+                              onPressed: null,
+                            ),
+                          if (controller.isPunchIn &&
+                              !controller.isOnBreak &&
+                      bottomNavController.hasPermissionAction('AT', 'Break'))
+                            PrimaryElevatedButton(
+                              buttonColor: const Color(0xff767676),
+                              label: "Break",
+                              onPressed: () async {
+                                await controller
+                                    .puntchInOut("break_time", "break")
+                                    .then((success) {
+                                  if (success) {
+                                    controller.toggleBreak();
+                                  }
+                                });
+                              },
+                            )
+                        else if (controller.isPunchIn && !controller.isOnBreak)
+                            const PrimaryElevatedButton(
+                              buttonColor: AppColors.textGreyColor,
+                              label: "Break",
+                              onPressed: null, 
+                            ),
+                          if (controller.isPunchIn &&
+                              controller.isOnBreak &&
+                      bottomNavController.hasPermissionAction('AT', 'Resume'))
+                            PrimaryElevatedButton(
+                              buttonColor: const Color(0xff767676),
+                              label: "Resume",
+                              onPressed: () async {
+                                await controller
+                                    .puntchInOut("resume_time", "resumed")
+                                    .then((success) {
+                                  if (success) {
+                                    controller.toggleBreak();
+                                  }
+                                });
+                              },
+                            )
+                          else if (controller.isPunchIn && controller.isOnBreak)
+                            const PrimaryElevatedButton(
+                              buttonColor: AppColors.textGreyColor,
+                              label: "Resume",
+                              onPressed: null, 
+                            ),
+                          if (controller.isPunchIn)
+                            if (controller.isPunchIn &&
+                                bottomNavController.hasPermissionAction(
+                                    'AT', 'Clock Out'))
+                              PrimaryElevatedButton(
+                                label: ButtonStrings.punchOutText,
+                                onPressed: () async {
+                                  await controller
+                                      .puntchInOut("out_time", "punch_out")
+                                      .then((success) {
+                                    if (success) {
+                                      controller.punchOut();
+                                    }
+                                  });
+                                },
+                                buttonColor: const Color(0xff767676),
+                              )
+                            else if (controller.isPunchIn)
+                              const PrimaryElevatedButton(
+                                label: ButtonStrings.punchOutText,
+                                onPressed: null, 
+                                buttonColor: AppColors.textGreyColor,
+                              ),
+                        ],
+                      ),
                     ),
             );
           },

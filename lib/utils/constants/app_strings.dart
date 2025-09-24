@@ -24,8 +24,8 @@ class AppStrings {
   static const String regularizeText = "Regularize";
   static const String inOfficeText = "In Office";
   static const String outTimeText = "Out time";
-  static const String totalTimeText = "Total Time";
-  static const String totalBreakTimeText = "Break Time";
+  static const String totalTimeText = "Total Hours";
+  static const String totalBreakTimeText = "Total Break";
   static const String punchOutText = "Punch Out";
   static const String attendanceRegularizationText =
       "Attendance Regularization";

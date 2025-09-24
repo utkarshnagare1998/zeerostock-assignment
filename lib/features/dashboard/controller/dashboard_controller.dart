@@ -11,22 +11,25 @@ import 'package:office_book_app/features/dashboard/model/attendance_response_mod
 import 'dart:async';
 
 import '../../../utils/constants/local_storage_key_strings.dart';
+import '../../../utils/date_conversion.dart';
+import '../../../utils/logger_service.dart' show LoggerService;
 import '../../../utils/networks/toast_services/toast_services.dart';
 import '../../../utils/widgets/loader/show_loading_dialog.dart';
 import '../../bottom_nav_bar/bottom_nav_bar_controller.dart';
+import '../model/attendance_response_model.dart';
 import '../repo/dashboard_repo.dart';
 import 'calendar_controller.dart';
 
 class DashboardController extends GetxController {
-final IDashboardRepo dashboardRepo = DashboardRepo();
+  final IDashboardRepo dashboardRepo = DashboardRepo();
   final CalendarController calendarController = Get.find<CalendarController>();
 
   // Widget rebuild keys
   final String dashboardUiChangeKey = "leaveUi";
   final String calendarShimmerKey = 'calendarShimmerKey';
   final GetStorage storage = GetStorage();
-
   DateTime selectedDate = DateTime.now();
+  List<WorkPeriod>? workPeriods;
   bool isActive = false;
   bool isLoading = true;
 
@@ -232,29 +235,27 @@ Future<bool> puntchInOut(String mode, String action) async {
     final DateTime nowUtc = DateTime.now().toUtc();
     final String hhmmss = DateFormat('HH:mm:ss').format(nowUtc);
     final String isoDate = DateFormat('yyyy-MM-dd').format(nowUtc);
+
     Map<String, dynamic> data = {
       "client_id": GetStorage().read(LocalStorageKeyStrings.clientId),
       "action": action,
       "date_in_iso_format": isoDate,
     };
 
-    // Add shift_id only if it's not null or empty
     if (shiftId != null && shiftId.isNotEmpty) {
       data["shift_id"] = shiftId;
     }
 
     final bool isRemote = GetStorage().read(LocalStorageKeyStrings.isRemoteLocation) == true;
-    Position? position;
 
     if (!isRemote) {
-      position = await _getCurrentLocation();
+      final Position? position = await _getCurrentLocation();
       if (position != null) {
         data["latitude"] = position.latitude.toString();
         data["longitude"] = position.longitude.toString();
       }
     }
 
-    // Add time fields based on action
     switch (action.toLowerCase().trim()) {
       case 'punch_in':
         data["location_type"] = isRemote ? "remote" : "office";
@@ -276,6 +277,7 @@ Future<bool> puntchInOut(String mode, String action) async {
         }
         break;
     }
+
     final response = await dashboardRepo.puntchInOut(data: data);
     if (response['success'] == true) {
       ToastServices.success("Success", response['message'].toString());
@@ -293,6 +295,89 @@ Future<bool> puntchInOut(String mode, String action) async {
     update([punchInKey]);
   }
 }
+
+Future<bool> punchOutPreviousShift() async {
+  try {
+    showLoadingDialog();
+
+    String? shiftId = GetStorage().read(LocalStorageKeyStrings.shiftId);
+    final DateTime yesterday = DateTime.now().subtract(const Duration(days: 1));
+    final String isoPunchInDate = DateFormat('yyyy-MM-dd').format(yesterday);
+    final String outTime = DateFormat('HH:mm:ss').format(DateTime.now().toUtc());
+
+    final bool isRemote = GetStorage().read(LocalStorageKeyStrings.isRemoteLocation) == true;
+
+    Map<String, dynamic> data = {
+      "client_id": GetStorage().read(LocalStorageKeyStrings.clientId),
+      "action": "punch_out",
+      "date_in_iso_format": isoPunchInDate,
+      "out_time": outTime,
+      "status": "O"
+    };
+
+    if (shiftId != null && shiftId.isNotEmpty) {
+      data["shift_id"] = shiftId;
+    }
+
+    if (!isRemote) {
+      final Position? position = await _getCurrentLocation();
+      if (position != null) {
+        data["latitude"] = position.latitude.toString();
+        data["longitude"] = position.longitude.toString();
+      }
+    }
+
+    final response = await dashboardRepo.puntchInOut(data: data);
+
+    if (response['success'] == true) {
+      ToastServices.success("Success", response['message'].toString());
+
+      final String yesterdayMonth = yesterday.month.toString().padLeft(2, '0');
+      final String yesterdayYear = yesterday.year.toString();
+
+      await calendarController.fetchAttendanceForMonth(yesterdayMonth, yesterdayYear);
+      calendarController.refreshAttendanceForDate(yesterday);
+
+      final yesterdayAttendance = calendarController.getAttendanceForDate(yesterday);
+      if (yesterdayAttendance != null) {
+        fixWorkPeriodOutTime(yesterdayAttendance, outTime);
+      }
+      calendarController.selectDate(yesterday);
+
+      return true;
+    } else {
+      ToastServices.error("Error", response['message'].toString());
+      return false;
+    }
+  } catch (e) {
+    ToastServices.error("Error", "Oops! Something went wrong. Please try again.");
+    return false;
+  } finally {
+    hideLoadingDialog();
+    update([punchInKey]);
+  }
+}
+
+  void fixWorkPeriodOutTime(Attendance attendance, String outTimeString) {
+    if (attendance.workPeriods == null || attendance.workPeriods!.isEmpty) {
+      return;
+    }
+
+    final lastPeriod = attendance.workPeriods!.last;
+    final yesterday = DateTime.now().subtract(const Duration(days: 1));
+    final outTimeParts = outTimeString.split(':');
+    final combinedUtc = DateTime.utc(
+      yesterday.year,
+      yesterday.month,
+      yesterday.day,
+      int.parse(outTimeParts[0]),
+      int.parse(outTimeParts[1]),
+      int.parse(outTimeParts[2]),
+    );
+
+    lastPeriod.punchOutTime = combinedUtc;
+    attendance.outTime = combinedUtc;
+  }
 
   void setPunchInState(bool isPunchedIn) {
     isPunchIn = isPunchedIn;
