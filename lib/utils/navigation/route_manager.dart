@@ -285,7 +285,7 @@ class AppRouter {
           Get.lazyPut<LeaveController>(
             () => LeaveController(),
           );
-          return hcCustomTransitionPage(const ApplyLeaveWidget());
+          return hcCustomTransitionPage( ApplyLeaveWidget());
         },
       ),
       GoRoute(

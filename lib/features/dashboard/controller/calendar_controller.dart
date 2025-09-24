@@ -32,6 +32,11 @@ class CalendarController extends GetxController {
   Map<String, AttendenaceResponseModel> _attendanceDataCache = {};
   AttendenaceResponseModel? get attendanceResponse => _getCurrentMonthAttendance();
 
+  // Public getter for attendance data cache
+  AttendenaceResponseModel? getAttendanceDataForMonth(String monthKey) {
+    return _attendanceDataCache[monthKey];
+  }
+
   List<dynamic> attendances = [];
 
   @override
@@ -67,6 +72,12 @@ class CalendarController extends GetxController {
     update([calendarWidgetKey]);
   }
 
+  /// updating attendance (like punch-out)
+  void refreshAttendanceForDate(DateTime date) {
+    _selectedDateAttendance = getAttendanceForDate(date);
+    update([calendarWidgetKey]);
+  }
+
   AttendenaceResponseModel? _getCurrentMonthAttendance() {
     String key = "${currentApiYear}-${currentApiMonth}";
     return _attendanceDataCache[key];
@@ -99,7 +110,7 @@ class CalendarController extends GetxController {
         List<String> parts = monthKey.split('-');
         String year = parts[0];
         String month = parts[1];
-        _fetchAttendanceForMonth(month, year);
+        fetchAttendanceForMonth(month, year);
       }
     }
   }
@@ -109,10 +120,16 @@ class CalendarController extends GetxController {
   }
 
   // Select a date
-  void selectDate(DateTime date) {
+  Future<void> selectDate(DateTime date) async {
     selectedDate = date;
     updateDateField();
     debugPrintAttendanceForDate(date);
+
+    final String month = date.month.toString().padLeft(2, '0');
+    final String year = date.year.toString();
+    final String dayOnly = DateFormat('dd').format(date);
+    await fetchAttendanceForMonth(month, year, date: dayOnly);
+
     update([calendarWidgetKey]);
   }
 
@@ -355,9 +372,11 @@ class CalendarController extends GetxController {
   final IDashboardRepo dashboardRepo = DashboardRepo();
 
   Future<void> getAttendanceData() async {
-    await _fetchAttendanceForMonth(currentApiMonth, currentApiYear);
+    await fetchAttendanceForMonth(currentApiMonth, currentApiYear);
   }
-  Future<void> _fetchAttendanceForMonth(String month, String year) async {
+
+  Future<void> fetchAttendanceForMonth(
+      String month, String year, {String? date}) async {
     try {
       String? clientId =
           GetStorage().read(LocalStorageKeyStrings.clientId.toString());
@@ -365,8 +384,20 @@ class CalendarController extends GetxController {
       Map<String, dynamic> data = {
         "client_id": clientId,
         "month": month,
-        "year": year
+        "year": year,
+        "date":date
       };
+
+      if (date != null && date.isNotEmpty) {
+        String dayOnly;
+        final parsed = DateTime.tryParse(date);
+        if (parsed != null) {
+          dayOnly = DateFormat('dd').format(parsed);
+        } else {
+          dayOnly = date.length == 2 ? date : date.padLeft(2, '0').substring(date.padLeft(2, '0').length - 2);
+        }
+        data['date'] = dayOnly;
+      }
 
       log("Fetching attendance data for Month: $month, Year: $year");
 
