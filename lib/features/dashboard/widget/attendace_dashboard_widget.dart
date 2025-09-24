@@ -235,7 +235,6 @@ class AttendaceDashboardWidget extends StatelessWidget {
   String monthKey = "${date.year}-${date.month.toString().padLeft(2, '0')}";
               String formattedDate = DateFormat('yyyy-MM-dd').format(date);
 
-              // Get the attendance data for the month
   final monthAttendance = calendarController.getAttendanceDataForMonth(monthKey);
   if (monthAttendance == null || monthAttendance.attendances == null) {
                 return null;
@@ -324,13 +323,11 @@ class AttendaceDashboardWidget extends StatelessWidget {
                               buttonColor: const Color(0xff767676),
                             ),
 
-                          // Status button (always visible)
                           PrimaryElevatedButton(
                             label: statusLabel,
                             buttonColor: AppColors.parentBgColor,
                             onPressed: () {},
                           ),
-                          // PUNCH IN button - show only when not punched in and has permission
                           if (!controller.isPunchIn &&
                       bottomNavController.hasPermissionAction('AT', 'Clock In'))
                             PrimaryElevatedButton(
@@ -347,13 +344,11 @@ class AttendaceDashboardWidget extends StatelessWidget {
                               },
                             )
                           else if (!controller.isPunchIn)
-                            // Show disabled button if no permission
                             const PrimaryElevatedButton(
                               buttonColor: AppColors.textGreyColor,
                               label: ButtonStrings.punchInText,
-                              onPressed: null, // Disabled
+                              onPressed: null,
                             ),
-                          // BREAK button - show only when punched in and has Break permission
                           if (controller.isPunchIn &&
                               !controller.isOnBreak &&
                       bottomNavController.hasPermissionAction('AT', 'Break'))
@@ -371,13 +366,11 @@ class AttendaceDashboardWidget extends StatelessWidget {
                               },
                             )
                         else if (controller.isPunchIn && !controller.isOnBreak)
-                            // Show disabled Break button if no permission
                             const PrimaryElevatedButton(
                               buttonColor: AppColors.textGreyColor,
                               label: "Break",
-                              onPressed: null, // Disabled
+                              onPressed: null, 
                             ),
-                          // RESUME button - show only when on break and has Resume permission
                           if (controller.isPunchIn &&
                               controller.isOnBreak &&
                       bottomNavController.hasPermissionAction('AT', 'Resume'))
@@ -395,15 +388,12 @@ class AttendaceDashboardWidget extends StatelessWidget {
                               },
                             )
                           else if (controller.isPunchIn && controller.isOnBreak)
-                            // Show disabled Resume button if no permission
                             const PrimaryElevatedButton(
                               buttonColor: AppColors.textGreyColor,
                               label: "Resume",
-                              onPressed: null, // Disabled
+                              onPressed: null, 
                             ),
-                          // Add spacing between buttons when both Break/Resume and Punch Out are shown
                           if (controller.isPunchIn)
-                            // PUNCH OUT button - show only when punched in and has permission
                             if (controller.isPunchIn &&
                                 bottomNavController.hasPermissionAction(
                                     'AT', 'Clock Out'))
@@ -421,10 +411,9 @@ class AttendaceDashboardWidget extends StatelessWidget {
                                 buttonColor: const Color(0xff767676),
                               )
                             else if (controller.isPunchIn)
-                              // Show disabled button if no permission
                               const PrimaryElevatedButton(
                                 label: ButtonStrings.punchOutText,
-                                onPressed: null, // Disabled
+                                onPressed: null, 
                                 buttonColor: AppColors.textGreyColor,
                               ),
                         ],
