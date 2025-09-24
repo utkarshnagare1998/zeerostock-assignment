@@ -8,6 +8,7 @@ import 'package:permission_handler/permission_handler.dart';
 
 import '../../../utils/constants/local_storage_key_strings.dart';
 import '../../../utils/logger_service.dart';
+import '../../../utils/mic/location_utility_helper.dart';
 import '../../../utils/navigation/app_routes.dart';
 import '../../../utils/networks/toast_services/toast_services.dart';
 import '../../../utils/widgets/loader/show_loading_dialog.dart';
@@ -288,7 +289,7 @@ LocalStorageKeyStrings.appNavKey.currentContext?.push(
 Future<bool> puntchInOut(String mode, String action, String shiftId) async {
   try {
     // Get current location
-    Position? position = await _getCurrentLocation();
+    Position? position = await LocationUtilityHelper().getCurrentLocation();;
 
     final now = DateTime.now();
     final isoFormattedTime = now.toIso8601String();
@@ -334,38 +335,6 @@ Future<bool> puntchInOut(String mode, String action, String shiftId) async {
     return false;
   } finally {
     update([punchInKey]);
-  }
-}
-
-Future<Position?> _getCurrentLocation() async {
-  try {
-    // Check if location service is enabled
-    bool serviceEnabled = await Geolocator.isLocationServiceEnabled();
-    if (!serviceEnabled) {
-      ToastServices.error("Error", "Location services are disabled.");
-      return null;
-    }
-
-    LocationPermission permission = await Geolocator.checkPermission();
-    if (permission == LocationPermission.denied) {
-      permission = await Geolocator.requestPermission();
-      if (permission == LocationPermission.denied) {
-        ToastServices.error("Error", "Location permission denied.");
-        return null;
-      }
-    }
-
-    if (permission == LocationPermission.deniedForever) {
-      ToastServices.error("Error", "Location permissions are permanently denied.");
-      return null;
-    }
-
-    return await Geolocator.getCurrentPosition(
-      desiredAccuracy: LocationAccuracy.high,
-    );
-  } catch (e) {
-    LoggerService.log("Error getting location: $e");
-    return null;
   }
 }
 

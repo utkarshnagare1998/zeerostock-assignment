@@ -5,18 +5,16 @@ import 'package:intl/intl.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:office_book_app/utils/constants/app_colors.dart';
 import 'package:office_book_app/utils/extension/sized_box_extension.dart';
+import 'package:office_book_app/utils/mic/location_utility_helper.dart';
 import 'package:office_book_app/utils/themes/app_text_style.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:office_book_app/features/dashboard/model/attendance_response_model.dart';
 import 'dart:async';
 
 import '../../../utils/constants/local_storage_key_strings.dart';
-import '../../../utils/date_conversion.dart';
-import '../../../utils/logger_service.dart' show LoggerService;
 import '../../../utils/networks/toast_services/toast_services.dart';
 import '../../../utils/widgets/loader/show_loading_dialog.dart';
 import '../../bottom_nav_bar/bottom_nav_bar_controller.dart';
-import '../model/attendance_response_model.dart';
 import '../repo/dashboard_repo.dart';
 import 'calendar_controller.dart';
 
@@ -194,36 +192,6 @@ Future<void> enforceLocationPermission() async {
   }
 
 
-Future<Position?> _getCurrentLocation() async {
-  try {
-    bool serviceEnabled = await Geolocator.isLocationServiceEnabled();
-    if (!serviceEnabled) {
-      ToastServices.error("Error", "Location services are disabled.");
-      return null;
-    }
-
-    LocationPermission permission = await Geolocator.checkPermission();
-    if (permission == LocationPermission.denied) {
-      permission = await Geolocator.requestPermission();
-      if (permission == LocationPermission.denied) {
-        ToastServices.error("Error", "Location permission denied.");
-        return null;
-      }
-    }
-
-    if (permission == LocationPermission.deniedForever) {
-      ToastServices.error("Error", "Location permissions are permanently denied.");
-      return null;
-    }
-
-    return await Geolocator.getCurrentPosition(
-      desiredAccuracy: LocationAccuracy.high,
-    );
-  } catch (e) {
-    ToastServices.error("Error", "Failed to get location: ${e.toString()}");
-    return null;
-  }
-}
   /// -------------------------------
   /// Punch In/Out API Call
   /// -------------------------------
@@ -249,7 +217,7 @@ Future<bool> puntchInOut(String mode, String action) async {
     final bool isRemote = GetStorage().read(LocalStorageKeyStrings.isRemoteLocation) == true;
 
     if (!isRemote) {
-      final Position? position = await _getCurrentLocation();
+      final Position? position = await LocationUtilityHelper().getCurrentLocation();
       if (position != null) {
         data["latitude"] = position.latitude.toString();
         data["longitude"] = position.longitude.toString();
@@ -320,7 +288,7 @@ Future<bool> punchOutPreviousShift() async {
     }
 
     if (!isRemote) {
-      final Position? position = await _getCurrentLocation();
+      final Position? position = await LocationUtilityHelper().getCurrentLocation();
       if (position != null) {
         data["latitude"] = position.latitude.toString();
         data["longitude"] = position.longitude.toString();

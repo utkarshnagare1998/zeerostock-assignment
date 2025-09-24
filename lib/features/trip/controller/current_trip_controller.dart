@@ -1,10 +1,10 @@
-import 'package:geolocator/geolocator.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:office_book_app/utils/widgets/loader/show_loading_dialog.dart';
 
 import '../../../utils/constants/local_storage_key_strings.dart';
 import '../../../utils/logger_service.dart';
+import '../../../utils/mic/location_utility_helper.dart';
 import '../../../utils/networks/toast_services/toast_services.dart';
 import '../model/current_trip_response_model.dart';
 import '../model/get_next_stop_model.dart';
@@ -295,38 +295,6 @@ class CurrentTripController extends GetxController {
     }
   }
 
-    Future<Position?> _getCurrentPosition() async {
-      try {
-        bool serviceEnabled = await Geolocator.isLocationServiceEnabled();
-        if (!serviceEnabled) {
-          ToastServices.error("Error", "Location services are disabled.");
-          return null;
-        }
-
-        LocationPermission permission = await Geolocator.checkPermission();
-        if (permission == LocationPermission.denied) {
-          permission = await Geolocator.requestPermission();
-          if (permission == LocationPermission.denied) {
-            ToastServices.error("Error", "Location permission denied.");
-            return null;
-          }
-        }
-
-        if (permission == LocationPermission.deniedForever) {
-          ToastServices.error("Error", "Location permissions are permanently denied.");
-          return null;
-        }
-
-        // Get current location
-        return await Geolocator.getCurrentPosition(
-          desiredAccuracy: LocationAccuracy.high,
-        );
-      } catch (e) {
-        LoggerService.log("Error getting location: $e");
-        return null;
-      }
-    }
-
 Future<void> onbaardParticipents(
     String boardingPointId, String routeParticipantId, String status,
     {String? droppingPointId}) async {
@@ -343,7 +311,7 @@ Future<void> onbaardParticipents(
 
     if (participant == null) throw Exception("Participant data not found");
 
-    final position = await _getCurrentPosition();
+    final position = await LocationUtilityHelper().getCurrentLocation();;
     if (position == null) throw Exception("Could not fetch location");
 
     Map<String, dynamic> data = {
@@ -392,7 +360,7 @@ Future<void> offBaardParticipents(
 
     if (participant == null) throw Exception("Participant data not found");
 
-    final position = await _getCurrentPosition();
+    final position = await LocationUtilityHelper().getCurrentLocation();
     if (position == null) throw Exception("Could not fetch location");
 
     Map<String, dynamic> data = {
