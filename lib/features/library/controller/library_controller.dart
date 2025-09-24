@@ -408,11 +408,21 @@ final ILibraryRepo _libraryRepo = LibraryRepo();
 
       showLoadingDialog();
 
-      await _libraryRepo.cancelBookReservation(
+      final bool response = await _libraryRepo.cancelBookReservation(
           bookId: reservationId.toString());
 
       hideLoadingDialog();
-      ToastServices.success("Success", "Book reservation cancelled!");
+
+      if (response) {
+        _reserveBookModel?.data
+            ?.removeWhere((item) => item.reservationId.toString() == reservationId.toString());
+
+        update([reserveBookUpdateWidgetKey, libraryShimmerKey]);
+
+        ToastServices.success("Success", "Book reservation cancelled!");
+      } else {
+        ToastServices.error("Error", "Failed to cancel reservation.");
+      }
     } catch (e, stackTrace) {
       hideLoadingDialog();
       LoggerService.log('UnreserveBook Error: $e\n$stackTrace');

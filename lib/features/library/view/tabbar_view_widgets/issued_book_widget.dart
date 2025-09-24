@@ -5,9 +5,7 @@ import 'package:office_book_app/utils/extension/sized_box_extension.dart';
 import 'package:office_book_app/utils/widgets/data_not_found/data_not_found_button_widget.dart';
 
 import '../../../../utils/constants/app_colors.dart';
-import '../../../../utils/mic/dailog_box_helper.dart';
 import '../../../../utils/themes/app_text_style.dart';
-import '../../../../features/bottom_nav_bar/bottom_nav_bar_controller.dart';
 import '../../controller/library_controller.dart';
 import '../../model/issued_book_model.dart';
 import '../../widget/issued_book_card_widget.dart';
@@ -21,17 +19,8 @@ class IssuedBooksTabWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final BottomNavBarController bottomNavController =
-        Get.find<BottomNavBarController>();
-
-    // Check permissions for book actions
-    final bool canReturnBooks =
-        bottomNavController.hasPermissionAction('IB', 'issue_book') ||
-        bottomNavController.hasPermissionAction('BK', 'issue_book') ||
-        bottomNavController.hasPermissionAction('BK', 'update');
-    // final bool canProcessPayments =
-    //     bottomNavController.hasPermissionAction('FDS', 'Add Payment') ||
-    bottomNavController.hasPermissionAction('FDS', 'Get Payment');
+    // Permissions removed: allow returning books
+    final bool canReturnBooks = true;
 
     return GetBuilder<LibraryController>(
       id: LibraryController.libraryShimmerKey,

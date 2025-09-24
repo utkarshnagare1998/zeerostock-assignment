@@ -69,10 +69,8 @@ class BookDetailsScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final BottomNavBarController bottomNavController = Get.find<BottomNavBarController>();
-    // Check permissions for book actions
-    final bool canReserveBooks = bottomNavController.hasPermissionAction('RB', 'reserve') ||
-                                bottomNavController.hasPermissionAction('BK', 'create');
+    // Permissions removed: allow reserve button
+    final bool canReserveBooks = true;
 
     return Scaffold(
       backgroundColor: AppColors.backgroundColor,
