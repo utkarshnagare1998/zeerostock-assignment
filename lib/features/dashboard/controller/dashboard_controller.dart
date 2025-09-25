@@ -283,6 +283,73 @@ Future<bool> punchOutPreviousShift() async {
       "status": "O"
     };
 
+// if (shiftId != null && shiftId.isNotEmpty) {
+//       data["shift_id"] = shiftId;
+// =======
+//       Map<String, dynamic> data = {
+//         "client_id": GetStorage().read(LocalStorageKeyStrings.clientId),
+//         "action": "punch_out",
+//         "date_in_iso_format": isoPunchInDate,
+//         "out_time": outTime,
+//         "status": "O"
+//       };
+
+//       if (shiftId != null && shiftId.isNotEmpty) {
+//         data["shift_id"] = shiftId;
+//       }
+
+//       if (locationData != null) {
+//         data["latitude"] = locationData.latitude?.toString();
+//         data["longitude"] = locationData.longitude?.toString();
+//       }
+
+//       final response = await dashboardRepo.puntchInOut(data: data);
+
+//       if (response['success'] == true) {
+//         ToastServices.success("Success", response['message'].toString());
+
+//         final String yesterdayMonth =
+//             yesterday.month.toString().padLeft(2, '0');
+//         final String yesterdayYear = yesterday.year.toString();
+//         await calendarController.fetchAttendanceForMonth(
+//             yesterdayMonth, yesterdayYear);
+
+//         calendarController.refreshAttendanceForDate(yesterday);
+
+//         final yesterdayAttendance =
+//             calendarController.getAttendanceForDate(yesterday);
+//         if (yesterdayAttendance != null) {
+//           bool hasServerPunchOutData = false;
+          
+//           if (yesterdayAttendance.outTime != null) {
+//             hasServerPunchOutData = true;
+//           } else if (yesterdayAttendance.workPeriods != null) {
+//             for (var period in yesterdayAttendance.workPeriods!) {
+//               if (period.punchOutTime != null) {
+//                 hasServerPunchOutData = true;
+//                 break;
+//               }
+//             }
+//           }
+          
+//           if (hasServerPunchOutData) {
+//             fixWorkPeriodOutTime(yesterdayAttendance, outTime);
+//           }
+//         }
+
+//         return true;
+//       } else {
+//         ToastServices.error("Error", response['message'].toString());
+//         return false;
+//       }
+//     } catch (e) {
+//     ToastServices.error("Error", "Oops! Something went wrong. Please try again.");
+//       return false;
+//     } finally {
+//       hideLoadingDialog();
+//       update([punchInKey]);
+// >>>>>>> 10a75ab46bc6ae3e5683b9dbcace2d09b9a85872
+//     }
     if (shiftId != null && shiftId.isNotEmpty) {
       data["shift_id"] = shiftId;
     }
@@ -308,9 +375,25 @@ Future<bool> punchOutPreviousShift() async {
 
       final yesterdayAttendance = calendarController.getAttendanceForDate(yesterday);
       if (yesterdayAttendance != null) {
-        fixWorkPeriodOutTime(yesterdayAttendance, outTime);
+        // fixWorkPeriodOutTime(yesterdayAttendance, outTime);
+                  bool hasServerPunchOutData = false;
+          
+          if (yesterdayAttendance.outTime != null) {
+            hasServerPunchOutData = true;
+          } else if (yesterdayAttendance.workPeriods != null) {
+            for (var period in yesterdayAttendance.workPeriods!) {
+              if (period.punchOutTime != null) {
+                hasServerPunchOutData = true;
+                break;
+              }
+            }
+          }
+          
+          if (hasServerPunchOutData) {
+            fixWorkPeriodOutTime(yesterdayAttendance, outTime);
+          }
       }
-      calendarController.selectDate(yesterday);
+      // calendarController.selectDate(yesterday);
 
       return true;
     } else {
@@ -344,7 +427,18 @@ Future<bool> punchOutPreviousShift() async {
     );
 
     lastPeriod.punchOutTime = combinedUtc;
-    attendance.outTime = combinedUtc;
+    lastPeriod.isOpen = false; 
+    
+    DateTime? latestPunchOutTime;
+    for (var period in attendance.workPeriods!) {
+      if (period.punchOutTime != null) {
+        if (latestPunchOutTime == null || period.punchOutTime!.isAfter(latestPunchOutTime)) {
+          latestPunchOutTime = period.punchOutTime;
+        }
+      }
+    }
+    attendance.outTime = latestPunchOutTime;
+    attendance.status = "O"; 
   }
 
   void setPunchInState(bool isPunchedIn) {
@@ -368,13 +462,20 @@ Future<bool> punchOutPreviousShift() async {
 
 DateTime? getEffectiveOutTime(Attendance? attendance) {
   if (attendance == null) return null;
-  if (attendance.outTime != null) return attendance.outTime;
+  
   if (attendance.workPeriods != null && attendance.workPeriods!.isNotEmpty) {
-    final lastWithPunchOut = attendance.workPeriods!
-        .lastWhere((p) => p.punchOutTime != null, orElse: () => attendance.workPeriods!.last);
-    return lastWithPunchOut.punchOutTime;
+    DateTime? latestPunchOutTime;
+    for (var period in attendance.workPeriods!) {
+      if (period.punchOutTime != null) {
+        if (latestPunchOutTime == null || period.punchOutTime!.isAfter(latestPunchOutTime)) {
+          latestPunchOutTime = period.punchOutTime;
+        }
+      }
+    }
+    return latestPunchOutTime;
   }
-  return null;
+  
+  return attendance.outTime;
 }
 
 }

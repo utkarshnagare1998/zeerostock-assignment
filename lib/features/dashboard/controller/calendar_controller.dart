@@ -151,10 +151,13 @@ class CalendarController extends GetxController {
     }
 
     String formattedDate = DateFormat('yyyy-MM-dd').format(date);
-    _selectedDateAttendance = monthAttendance.attendances!.firstWhere(
-      (attendance) => attendance.dateInIsoFormat == formattedDate,
-      orElse: () => Attendance(),
-    );
+    try {
+      _selectedDateAttendance = monthAttendance.attendances!.firstWhere(
+        (attendance) => attendance.dateInIsoFormat == formattedDate,
+      );
+    } catch (_) {
+      _selectedDateAttendance = null;
+    }
 
     if (_selectedDateAttendance?.dateInIsoFormat != null) {
       LoggerService.log("=== Attendance for $formattedDate ===");
@@ -267,7 +270,6 @@ class CalendarController extends GetxController {
     try {
       return monthAttendance.attendances!.firstWhere(
         (attendance) => attendance.dateInIsoFormat == formattedDate,
-        orElse: () => Attendance(),
       );
     } catch (e) {
       return null;
@@ -406,7 +408,22 @@ class CalendarController extends GetxController {
 
       if (attendanceData != null) {
         String cacheKey = "$year-$month";
-        _attendanceDataCache[cacheKey] = attendanceData;
+        if (date != null && date.isNotEmpty) {
+          final existing = _attendanceDataCache[cacheKey];
+          if (existing != null && existing.attendances != null) {
+            final List<Attendance> merged = List.from(existing.attendances!);
+            for (final newAtt in attendanceData.attendances ?? <Attendance>[]) {
+              merged.removeWhere((a) => a.dateInIsoFormat == newAtt.dateInIsoFormat);
+              merged.add(newAtt);
+            }
+            existing.attendances = merged;
+            _attendanceDataCache[cacheKey] = existing;
+          } else {
+            _attendanceDataCache[cacheKey] = attendanceData;
+          }
+        } else {
+          _attendanceDataCache[cacheKey] = attendanceData;
+        }
 
         debugPrint("Cached attendance data for: $cacheKey");
 
@@ -434,9 +451,22 @@ class CalendarController extends GetxController {
 
     _generateVisibleDates();
 
-    debugPrintAttendanceForDate(now);
-
-    update([calendarWidgetKey]);
+    final String monthKey = "${now.year}-${currentApiMonth}";
+    final String todayKey = DateFormat('yyyy-MM-dd').format(now);
+    final monthData = _attendanceDataCache[monthKey];
+    final bool hasToday = monthData?.attendances
+            ?.any((a) => a.dateInIsoFormat == todayKey) ==
+        true;
+    if (!hasToday) {
+      fetchAttendanceForMonth(currentApiMonth, currentApiYear, date: todayKey)
+          .then((_) {
+        debugPrintAttendanceForDate(now);
+        update([calendarWidgetKey]);
+      });
+    } else {
+      debugPrintAttendanceForDate(now);
+      update([calendarWidgetKey]);
+    }
   }
   void clearAttendanceCache() {
     _attendanceDataCache.clear();
