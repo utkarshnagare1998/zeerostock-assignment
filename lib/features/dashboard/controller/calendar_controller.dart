@@ -233,7 +233,15 @@ class CalendarController extends GetxController {
     "OB": "On Break",
     "R": "Resumed",
     "pending": "Pending",
-    "working":"Working"
+    "working":"Working",
+    // Combined half-day statuses (new)
+    "HPLHR": "First half Paid Leave + Half Regularization",
+    "HRHPL": "First half Regularization + Half Paid Leave",
+    "HULHR": "First half Unpaid Leave + Half Regularization",
+    "HRHUL": "First half Regularization + Half Unpaid Leave",
+    // Also support Leave/Unpaid combinations
+    "HULHPL": "First half Unpaid Leave + Half Paid Leave",
+    "HPLHUL": "First half Paid Leave + Half Unpaid Leave",
   };
 
   String getShiftStatus(DateTime date) {
@@ -474,4 +482,61 @@ class CalendarController extends GetxController {
   List<String> getCachedMonths() {
     return _attendanceDataCache.keys.toList();
   }
+
+  /// Returns a human-readable status. Falls back to parsing combined half-day codes
+  /// like HPLHR, HRHPL, HULHR, HRHUL, HULHPL, HPLHUL.
+  String getReadableStatus(String raw) {
+    if (raw.isEmpty) return '--';
+    if (shiftStatusMap.containsKey(raw)) return shiftStatusMap[raw] ?? '--';
+
+    final String upper = raw.toUpperCase();
+    final halves = _splitCombinedHalves(upper);
+    if (halves == null) return '--';
+
+    String mapHalf(String code) {
+      switch (code) {
+        case 'HPL':
+          return 'Paid Leave';
+        case 'HUL':
+          return 'Unpaid Leave';
+        case 'HR':
+          return 'Regularization';
+        default:
+          return code;
+      }
+    }
+
+    final first = mapHalf(halves.item1);
+    final second = mapHalf(halves.item2);
+    return 'First half $first + Half $second';
+  }
+
+  /// Splits a combined half-day status into two codes.
+  /// Returns a pair like ('HPL','HR') or ('HR','HUL'), etc.
+  _HalfPair? _splitCombinedHalves(String code) {
+    // Try first half with 3-letter prefix
+    if (code.startsWith('HPL') || code.startsWith('HUL')) {
+      final first = code.substring(0, 3);
+      final rest = code.substring(3);
+      if (rest == 'HR' || rest == 'HPL' || rest == 'HUL') {
+        return _HalfPair(first, rest);
+      }
+    }
+    // Try first half with 2-letter prefix (HR)
+    if (code.startsWith('HR')) {
+      final first = 'HR';
+      final rest = code.substring(2);
+      if (rest == 'HR' || rest == 'HPL' || rest == 'HUL') {
+        return _HalfPair(first, rest);
+      }
+    }
+    return null;
+  }
+
+}
+
+class _HalfPair {
+  final String item1;
+  final String item2;
+  _HalfPair(this.item1, this.item2);
 }
