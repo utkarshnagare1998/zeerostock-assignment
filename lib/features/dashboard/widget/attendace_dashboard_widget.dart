@@ -149,20 +149,23 @@ class AttendaceDashboardWidget extends StatelessWidget {
               builder: (controller) {
                 final attendance = controller.selectedDateAttendance;
 
+                final inTime = dashboardController.getEffectiveInTime(attendance);
+                final outTime = dashboardController.getEffectiveOutTime(attendance);
+
                 return Row(
                   children: [
                     CustomTimeTrackerWidget(
                       title: AppStrings.lnTimeText,
-                      time: DateTimeConversion.formatIsoTime(
-                         dashboardController.getEffectiveInTime(attendance).toString()
-                          ),
+                      time: inTime == null
+                          ? "--"
+                          : DateTimeConversion.formatIsoTime(inTime.toString()),
                     ),
                     10.width,
                     CustomTimeTrackerWidget(
                       title: AppStrings.outTimeText,
-                      time: DateTimeConversion.formatIsoTime(
-                           dashboardController.getEffectiveOutTime(attendance).toString()
-                          ),
+                      time: outTime == null
+                          ? "--"
+                          : DateTimeConversion.formatIsoTime(outTime.toString()),
                     ),
                     10.width,
                     CustomTimeTrackerWidget(
@@ -185,7 +188,7 @@ class AttendaceDashboardWidget extends StatelessWidget {
             final attendance = calendarController.selectedDateAttendance;
 
             if (attendance?.workPeriods != null) {
-              controller.workPeriods = attendance!.workPeriods;
+              controller.workPeriods = attendance?.workPeriods;
             }
             // Check if there's an active session by analyzing work periods
             bool isActiveSession = false;
@@ -254,22 +257,30 @@ class AttendaceDashboardWidget extends StatelessWidget {
               final yesterday = today.subtract(const Duration(days: 1));
 
               bool hasOpenPeriod(Attendance? attendance) {
-                if (attendance!.workPeriods != null &&
-                    attendance.workPeriods!.isNotEmpty) {
-                  return attendance.workPeriods!.any((period) =>
+                if (attendance == null) return false;
+                final periods = attendance.workPeriods;
+                if (periods != null && periods.isNotEmpty) {
+                  return periods.any((period) =>
                       period.punchOutTime == null && (period.isOpen ?? false));
                 }
                 return false;
               }
 
-              final selectedAttendance =
-                  calendarController.selectedDateAttendance;
-
-              if (hasOpenPeriod(selectedAttendance)) return true;
+              bool hasRecordedPunchOut(Attendance? attendance) {
+                if (attendance == null) return false;
+                if (attendance.outTime != null) return true;
+                if (attendance.workPeriods != null) {
+                  for (final period in attendance.workPeriods!) {
+                    if (period.punchOutTime != null) {
+                      return true;
+                    }
+                  }
+                }
+                return false;
+              }
 
               final yesterdayAttendance = _getAttendanceForDate(yesterday);
-              if (hasOpenPeriod(yesterdayAttendance)) return true;
-              return false;
+              return hasOpenPeriod(yesterdayAttendance);
             }
 
             return SingleChildScrollView(
@@ -309,15 +320,10 @@ class AttendaceDashboardWidget extends StatelessWidget {
                                 if (success) {
                                   controller.punchOut();
                                   controller.update();
-
-                                  final month = yesterday.month
-                                      .toString()
-                                      .padLeft(2, '0');
-                                  final year = yesterday.year.toString();
-
-                                  await calendarController
-                                      .fetchAttendanceForMonth(month, year);
-                                  calendarController.selectDate(yesterday);
+                                  calendarController.refreshAttendanceForDate(yesterday);
+                                  calendarController.resetToCurrentDate();
+                                  controller.update();
+                                   calendarController.update([calendarController.calendarWidgetKey]);
                                 }
                               },
                               buttonColor: const Color(0xff767676),
