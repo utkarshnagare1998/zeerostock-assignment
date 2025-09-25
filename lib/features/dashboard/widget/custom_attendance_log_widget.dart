@@ -123,42 +123,60 @@ class CustomAttendanceLogWidget extends StatelessWidget {
         ),
         10.height,
         Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Text(
-              DateTimeConversion.formatDateDynamic(date),
-              style: AppTextStyle.mediumNormalText.copyWith(
-                  color: AppColors.white,
-                  fontSize: 18,
-                  fontWeight: FontWeight.bold),
+            Expanded(
+              child: Text(
+                DateTimeConversion.formatDateDynamic(date),
+                style: AppTextStyle.mediumNormalText.copyWith(
+                    color: AppColors.white,
+                    fontSize: 18,
+                    fontWeight: FontWeight.bold),
+              ),
             ),
+            8.width,
             GetBuilder<CalendarController>(
               id: calendarController.calendarWidgetKey,
               builder: (_) {
                 final String rawStatus = calendarController
                     .getShiftStatus(calendarController.selectedDate);
-                final String displayStatus = rawStatus.isNotEmpty &&
-                        calendarController.shiftStatusMap.containsKey(rawStatus)
-                    ? calendarController.shiftStatusMap[rawStatus]!
-                    : '--';
-                return Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                  decoration: BoxDecoration(
-                    color: Colors.transparent,
-                    borderRadius: BorderRadius.circular(20),
-                    border: Border.all(color: AppColors.textGreyColor, width: 1),
-                  ),
-                  child: Text(
-                    displayStatus,
-                    style: AppTextStyle.mediumNormalText.copyWith(
-                      color: AppColors.white,
-                      fontSize: 14,
-                      fontWeight: FontWeight.w600,
+                final String displayStatus =
+                    calendarController.getReadableStatus(rawStatus);
+
+                return Flexible(
+                  child: Align(
+                    alignment: Alignment.centerRight,
+                    child: Padding(
+                      padding: const EdgeInsets.only(right: 4),
+                      child: ConstrainedBox(
+                        constraints: BoxConstraints(
+                          maxWidth: MediaQuery.of(context).size.width * 0.6,
+                        ),
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                          decoration: BoxDecoration(
+                            // color: AppColors.parentBgColor.withOpacity(0.15),
+                            borderRadius: BorderRadius.circular(16),
+                            border: Border.all(color: AppColors.textGreyColor.withOpacity(0.6), width: 0.7),
+                          ),
+                          child: Text(
+                            displayStatus,
+                            textAlign: TextAlign.right,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            softWrap: true,
+                            style: AppTextStyle.mediumNormalText.copyWith(
+                              color: AppColors.white,
+                              fontSize: 12,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ),
+                      ),
                     ),
                   ),
                 );
               },
-            )
+            ),
           ],
         ),
         10.height,

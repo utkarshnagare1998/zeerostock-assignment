@@ -304,15 +304,23 @@ class DarkThemeWeekCalendarWidget extends StatelessWidget {
                           ? Border.all(color: AppColors.parentBgColor, width: 2)
                           : null,
                     ),
-                    child: Center(
-                      child: Text(
-                        dayNumber,
-                        style: AppTextStyle.mediumNormalText.copyWith(
-                          fontSize: 18,
-                          fontWeight: FontWeight.w500,
-                          color: textColor,
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Expanded(
+                          child: Center(
+                            child: Text(
+                              dayNumber,
+                              style: AppTextStyle.mediumNormalText.copyWith(
+                                fontSize: 18,
+                                fontWeight: FontWeight.w500,
+                                color: textColor,
+                              ),
+                            ),
+                          ),
                         ),
-                      ),
+                        _buildHalfUnderline(attendanceStatus),
+                      ],
                     ),
                   ),
                 ),
@@ -323,4 +331,97 @@ class DarkThemeWeekCalendarWidget extends StatelessWidget {
       },
     );
   }
+
+  /// Builds a small underline split into two halves for combined half-day statuses
+  Widget _buildHalfUnderline(String status) {
+    final ColorPair? colors = _getHalfUnderlineColors(status);
+    // Subtle baseline underline for layout consistency
+    final base = Container(
+      height: 2,
+      margin: const EdgeInsets.only(left: 8, right: 8, bottom: 4),
+      decoration: BoxDecoration(
+        // color: AppColors.backgroundColor.withOpacity(0.6),
+        borderRadius: BorderRadius.circular(2),
+      ),
+    );
+
+    if (colors == null) {
+      return base;
+    }
+
+    // Rounded, inset, two-tone underline with slight shadow for better look
+    return Container(
+      height: 4,
+      margin: const EdgeInsets.only(left: 8, right: 8, bottom: 4),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(3),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.15),
+            blurRadius: 2,
+            offset: const Offset(0, 1),
+          ),
+        ],
+      ),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(3),
+        child: Row(
+          children: [
+            Expanded(child: Container(color: colors.left)),
+            Expanded(child: Container(color: colors.right)),
+          ],
+        ),
+      ),
+    );
+  }
+
+  /// Returns a pair of colors for the underline if status is combined half-day
+  /// Mapping:
+  /// HPLHR -> half Yellow + half Green
+  /// HRHPL -> half Green + half Yellow
+  /// HULHR -> half Red + half Green
+  /// HRHUL -> half Green + half Red
+  ColorPair? _getHalfUnderlineColors(String status) {
+    // Normalize
+    final code = status.toUpperCase();
+    const yellow = Color(0xffFFC107); // Paid Leave
+    const green = Color(0xff28A745);  // Regularization
+    const red = Color(0xffDC3545);    // Unpaid/Absent
+
+    Color? colorForHalf(String half) {
+      switch (half) {
+        case 'HPL':
+          return yellow;
+        case 'HUL':
+          return red;
+        case 'HR':
+          return green;
+        default:
+          return null;
+      }
+    }
+
+    // Generic split: support any combination like HPLHR, HRHPL, HULHR, HRHUL, HULHPL, HPLHUL
+    String? first;
+    String? second;
+    if (code.startsWith('HPL') || code.startsWith('HUL')) {
+      first = code.substring(0, 3);
+      second = code.substring(3);
+    } else if (code.startsWith('HR')) {
+      first = 'HR';
+      second = code.substring(2);
+    }
+    if (first == null || second == null) return null;
+    final c1 = colorForHalf(first);
+    final c2 = colorForHalf(second);
+    if (c1 == null || c2 == null) return null;
+    return ColorPair(c1, c2);
+  }
+}
+
+/// Simple struct-like pair for underline colors
+class ColorPair {
+  final Color left;
+  final Color right;
+  const ColorPair(this.left, this.right);
 }
