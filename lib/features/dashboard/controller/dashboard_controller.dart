@@ -262,9 +262,23 @@ class DashboardController extends GetxController {
         final yesterdayAttendance =
             calendarController.getAttendanceForDate(yesterday);
         if (yesterdayAttendance != null) {
-          fixWorkPeriodOutTime(yesterdayAttendance, outTime);
+          bool hasServerPunchOutData = false;
+          
+          if (yesterdayAttendance.outTime != null) {
+            hasServerPunchOutData = true;
+          } else if (yesterdayAttendance.workPeriods != null) {
+            for (var period in yesterdayAttendance.workPeriods!) {
+              if (period.punchOutTime != null) {
+                hasServerPunchOutData = true;
+                break;
+              }
+            }
+          }
+          
+          if (hasServerPunchOutData) {
+            fixWorkPeriodOutTime(yesterdayAttendance, outTime);
+          }
         }
-        calendarController.selectDate(yesterday);
 
         return true;
       } else {
@@ -298,7 +312,18 @@ class DashboardController extends GetxController {
     );
 
     lastPeriod.punchOutTime = combinedUtc;
-    attendance.outTime = combinedUtc;
+    lastPeriod.isOpen = false; 
+    
+    DateTime? latestPunchOutTime;
+    for (var period in attendance.workPeriods!) {
+      if (period.punchOutTime != null) {
+        if (latestPunchOutTime == null || period.punchOutTime!.isAfter(latestPunchOutTime)) {
+          latestPunchOutTime = period.punchOutTime;
+        }
+      }
+    }
+    attendance.outTime = latestPunchOutTime;
+    attendance.status = "O"; 
   }
 
   void setPunchInState(bool isPunchedIn) {
@@ -322,13 +347,20 @@ class DashboardController extends GetxController {
 
 DateTime? getEffectiveOutTime(Attendance? attendance) {
   if (attendance == null) return null;
-  if (attendance.outTime != null) return attendance.outTime;
+  
   if (attendance.workPeriods != null && attendance.workPeriods!.isNotEmpty) {
-    final lastWithPunchOut = attendance.workPeriods!
-        .lastWhere((p) => p.punchOutTime != null, orElse: () => attendance.workPeriods!.last);
-    return lastWithPunchOut.punchOutTime;
+    DateTime? latestPunchOutTime;
+    for (var period in attendance.workPeriods!) {
+      if (period.punchOutTime != null) {
+        if (latestPunchOutTime == null || period.punchOutTime!.isAfter(latestPunchOutTime)) {
+          latestPunchOutTime = period.punchOutTime;
+        }
+      }
+    }
+    return latestPunchOutTime;
   }
-  return null;
+  
+  return attendance.outTime;
 }
 
 }
