@@ -317,8 +317,9 @@ final bool isMachinePunch =
                           ),
                         // Add spacing between buttons when both Break/Resume and Punch Out are shown
                         if (controller.isPunchIn) 20.width,
-                        // PUNCH OUT button - show only when punched in and has permission
+                        // PUNCH OUT button - show only when punched in, not on break, and has permission
                         if (controller.isPunchIn &&
+                            !controller.isOnBreak &&
                             bottomNavController.hasPermissionAction(
                                 'AT', 'Clock Out'))
                           PrimaryElevatedButton(
@@ -334,7 +335,7 @@ final bool isMachinePunch =
                             },
                             buttonColor: const Color(0xff767676),
                           )
-                        else if (controller.isPunchIn)
+                        else if (controller.isPunchIn && !controller.isOnBreak)
                           // Show disabled button if no permission
                           const PrimaryElevatedButton(
                             label: ButtonStrings.punchOutText,
