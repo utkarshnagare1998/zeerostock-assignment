@@ -194,11 +194,11 @@ class FeesPaymentHistoryController extends GetxController {
         'https://${EndPoint.appBaseUrl}/auth/api/pdf-templates/generate';
 
     final queryParams = {
-      'template_type': 'receipt',
+      'template_type': 'hostel',
       'client_id': clientId,
       'admission_id': admissionId,
       'payment_id': paymentId,
-      'type':"admission"
+      'type':"hostel"
     };
 
     // ToastServices.success('Download Started', 'Downloading receipt...');
