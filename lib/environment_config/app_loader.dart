@@ -106,7 +106,7 @@ Future<void> _firebaseBackgroundHandler(RemoteMessage message) async {
   if (message.notification?.title == "Visitor") {
     // playCustomSoundForVisitor();
   }
-
+  
   // Print message details for debugging
   LoggerService.log("Background message received: ${message.messageId}");
   LoggerService.log("Background message data: ${message.data}");
