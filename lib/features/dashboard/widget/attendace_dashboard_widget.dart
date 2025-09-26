@@ -399,8 +399,9 @@ class AttendaceDashboardWidget extends StatelessWidget {
                               label: "Resume",
                               onPressed: null, 
                             ),
-                          if (controller.isPunchIn)
+                          if (controller.isPunchIn && !controller.isOnBreak)
                             if (controller.isPunchIn &&
+                                !controller.isOnBreak &&
                                 bottomNavController.hasPermissionAction(
                                     'AT', 'Clock Out'))
                               PrimaryElevatedButton(
@@ -416,7 +417,7 @@ class AttendaceDashboardWidget extends StatelessWidget {
                                 },
                                 buttonColor: const Color(0xff767676),
                               )
-                            else if (controller.isPunchIn)
+                            else if (controller.isPunchIn && !controller.isOnBreak)
                               const PrimaryElevatedButton(
                                 label: ButtonStrings.punchOutText,
                                 onPressed: null, 
