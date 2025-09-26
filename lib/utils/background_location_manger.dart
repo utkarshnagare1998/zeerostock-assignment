@@ -253,7 +253,7 @@ class BackgroundLocationManager {
       }).toList();
 
       // Build URL
-      final url = "https://m8p03gbszk.execute-api.ap-south-1.amazonaws.com${EndPoint.updateActiveTripLocationUrl}$clientId/trip/$tripId";
+      final url = "https://vjlbumzku2.execute-api.ap-south-1.amazonaws.com${EndPoint.updateActiveTripLocationUrl}$clientId/trip/$tripId";
       
       
       final response = await _dio.post(
