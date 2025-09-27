@@ -170,12 +170,16 @@ class AttendaceDashboardWidget extends StatelessWidget {
                     10.width,
                     CustomTimeTrackerWidget(
                       title: AppStrings.totalBreakTimeText,
-                      time: attendance?.totalBreak ?? "--",
+                      time: attendance?.totalBreak!= null
+                          ? "${attendance?.totalBreak} Hrs"
+                          : "--",
                     ),
                     10.width,
                     CustomTimeTrackerWidget(
                       title: AppStrings.totalTimeText,
-                      time: attendance?.totalHours ?? "--",
+                      time: attendance?.totalHours != null
+                          ? "${attendance?.totalHours} Hrs"
+                          : "--",
                     ),
                   ],
                 );
@@ -285,7 +289,6 @@ class AttendaceDashboardWidget extends StatelessWidget {
 
             return SingleChildScrollView(
               child: isMachinePunch
-                  
 
                   ? SizedBox(
                      width: MediaQuery.of(context).size.width ,

@@ -208,4 +208,40 @@ class FeesPaymentHistoryController extends GetxController {
       queryParams: queryParams,
     );
   }
+
+ Future<bool> acadamicfeesdownloadReceipt({
+    required String paymentId,
+    required String clientId,
+    required String admissionId,
+  }) async {
+    // Check for empty fields
+    if (paymentId.isEmpty || clientId.isEmpty || admissionId.isEmpty) {
+      ToastServices.error(
+        'Download Failed',
+        'Missing required information. Please check payment, client, and admission details.',
+      );
+      return false;
+    }
+    final formatter = DateFormat('dd-MM-yyyy_HHmmss');
+    final formattedDate = formatter.format(DateTime.now());
+    final filename = 'payment_receipt_$formattedDate.pdf';
+    final url =
+        'https://${EndPoint.appBaseUrl}/auth/api/pdf-templates/generate';
+
+    final queryParams = {
+      'template_type': 'receipt',
+      'client_id': clientId,
+      'admission_id': admissionId,
+      'payment_id': paymentId,
+      'type':"admission"
+    };
+
+    // ToastServices.success('Download Started', 'Downloading receipt...');
+    return await DownloadUtility.downloadFile(
+      url: url,
+      filename: filename,
+      queryParams: queryParams,
+    );
+  }
+
 }
