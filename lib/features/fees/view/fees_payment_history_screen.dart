@@ -19,7 +19,9 @@ import 'package:go_router/go_router.dart';
 
 class FeesPaymentHistoryScreen extends StatelessWidget {
   String templeteType;
-  FeesPaymentHistoryScreen({super.key, required this.templeteType});
+  String type;
+  FeesPaymentHistoryScreen(
+      {super.key, required this.templeteType, required this.type});
 
   @override
   Widget build(BuildContext context) {
@@ -92,7 +94,7 @@ class FeesPaymentHistoryScreen extends StatelessWidget {
             ],
           ),
           Padding(
-             padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -310,11 +312,11 @@ class FeesPaymentHistoryScreen extends StatelessWidget {
                               // Call downloadReceipt method with proper error handling
 
                               controller.acadamicfeesdownloadReceipt(
-                                admissionId: templeteType == "acdemic"
-                                    ? GetStorage().read(
-                                        LocalStorageKeyStrings.admissionId)
-                                    : GetStorage().read(LocalStorageKeyStrings
-                                        .hostelAddmissionId),
+                                admissionId: payment.addmissionId.toString(),
+                                templateType: templeteType,
+                                type: templeteType == 'receipt'
+                                ? 'admission'
+                                :'hostel',
                                 clientId: payment.clientId?.toString() ?? "",
                                 paymentId: payment.id.toString(),
                               );
