@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:office_book_app/utils/extension/sized_box_extension.dart';
+import 'package:office_book_app/utils/themes/app_text_style.dart';
 
 import '../../constants/app_colors.dart';
 import '../../constants/app_images.dart';
@@ -103,7 +105,6 @@ class ToastServices {
     );
   }
 
-  // Improved progress toast methods for download functionality
   static void showProgress(String message) {
     showProgressWithPercentage(message, 0);
   }
@@ -139,7 +140,6 @@ class ToastServices {
     }
   }
 
-  // Helper method to safely dispose notifiers
   static void _disposeNotifiers() {
     try {
       _progressNotifier?.dispose();
@@ -156,19 +156,13 @@ class ToastServices {
     _progressTitleNotifier = null;
   }
 
-  // Enhanced progress toast with determinate progress and smooth updates
-// Enhanced progress toast with determinate progress and smooth updates
 static void showProgressWithPercentage(String title, int percentage) {
   if (LocalStorageKeyStrings.appNavKey.currentContext != null) {
-    // Initialize notifiers if not already done
     _progressNotifier ??= ValueNotifier<int>(0);
     _progressTitleNotifier ??= ValueNotifier<String>(title);
-    
-    // Update values
     _progressNotifier!.value = percentage.clamp(0, 100);
     _progressTitleNotifier!.value = title;
-    
-    // Only create new toast if one doesn't exist
+
     _currentProgressToast ??= ScaffoldMessenger.of(
         LocalStorageKeyStrings.appNavKey.currentContext!,
       ).showSnackBar(
@@ -195,7 +189,6 @@ static void showProgressWithPercentage(String title, int percentage) {
                     bubbleColor: AppColors.successBubbleColor,
                     title: currentTitle,
                     message: progress == 100 ? 'Completing...' : 'Please wait...',
-                    // Pass progress data as custom content
                     customContent: Column(
                       mainAxisSize: MainAxisSize.min,
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -205,7 +198,7 @@ static void showProgressWithPercentage(String title, int percentage) {
                             Expanded(
                               child: Text(
                                 currentTitle,
-                                style: const TextStyle(
+                                style: AppTextStyle.mediumNormalText.copyWith(
                                   color: Colors.white,
                                   fontSize: 16,
                                   fontWeight: FontWeight.w600,
@@ -214,10 +207,10 @@ static void showProgressWithPercentage(String title, int percentage) {
                                 overflow: TextOverflow.ellipsis,
                               ),
                             ),
-                            const SizedBox(width: 8),
+                           8.width,
                             Text(
                               '$progress%',
-                              style: const TextStyle(
+                              style: AppTextStyle.mediumNormalText.copyWith(
                                 color: Colors.white,
                                 fontSize: 14,
                                 fontWeight: FontWeight.w500,
@@ -225,7 +218,7 @@ static void showProgressWithPercentage(String title, int percentage) {
                             ),
                           ],
                         ),
-                        const SizedBox(height: 8),
+                       8.height,
                         LinearProgressIndicator(
                           value: progress / 100,
                           backgroundColor: Colors.white.withOpacity(0.2),
@@ -233,10 +226,10 @@ static void showProgressWithPercentage(String title, int percentage) {
                           minHeight: 4,
                           borderRadius: BorderRadius.circular(10),
                         ),
-                        const SizedBox(height: 4),
+                       4.height,
                         Text(
                           progress == 100 ? 'Completing...' : 'Please wait...',
-                          style: TextStyle(
+                          style: AppTextStyle.mediumNormalText.copyWith(
                             color: Colors.white.withOpacity(0.8),
                             fontSize: 12,
                           ),
@@ -252,33 +245,28 @@ static void showProgressWithPercentage(String title, int percentage) {
       );
   }
 }
-  // Method to update existing progress toast without recreating it
   static void updateProgressWithPercentage(String title, int percentage) {
     if (_progressNotifier != null && _progressTitleNotifier != null) {
-      // Check if notifiers are not disposed before updating
       try {
         _progressNotifier!.value = percentage.clamp(0, 100);
         _progressTitleNotifier!.value = title;
       } catch (e) {
-        // If notifiers are disposed, create new ones
         showProgressWithPercentage(title, percentage);
       }
     } else {
-      // If no progress toast exists, create one
       showProgressWithPercentage(title, percentage);
     }
   }
 
 
-  // Helper method to dismiss all toasts
   static void dismissAll() {
     if (LocalStorageKeyStrings.appNavKey.currentContext != null) {
       try {
         ScaffoldMessenger.of(
           LocalStorageKeyStrings.appNavKey.currentContext!,
         ).clearSnackBars();
+      // ignore: empty_catches
       } catch (e) {
-        // Handle any errors when clearing snackbars
       }
     }
     

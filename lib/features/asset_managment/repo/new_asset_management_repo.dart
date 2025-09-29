@@ -1,11 +1,11 @@
 import 'package:dio/dio.dart';
-import 'package:office_book_app/features/asset_managment/model/asset_list_response.dart';
-import 'package:office_book_app/utils/networks/end_point.dart';
-import 'package:office_book_app/utils/networks/toast_services/toast_services.dart';
 
 import '../../../utils/dependency_locator.dart';
 import '../../../utils/logger_service.dart';
+import '../../../utils/networks/end_point.dart';
 import '../../../utils/networks/network_service.dart';
+import '../../../utils/networks/toast_services/toast_services.dart';
+import '../model/asset_list_response.dart';
 import '../model/asset_request_response.dart';
 
 abstract class INewAssetManagementRepo {

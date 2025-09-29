@@ -4,7 +4,6 @@ import 'package:office_book_app/utils/constants/app_colors.dart';
 import 'asset_request_details_dialog.dart';
 import '../model/assets_approved_requiest_model.dart' as approved;
 import 'package:office_book_app/utils/extension/sized_box_extension.dart';
-import 'package:office_book_app/utils/networks/network_service.dart';
 
 import '../../../utils/themes/app_text_style.dart';
 
@@ -14,11 +13,11 @@ class AllocatedAssetCard extends StatelessWidget {
   final approved.Request? fullRequest;
 
   const AllocatedAssetCard({
-    Key? key,
+    super.key,
     required this.asset,
     this.onAllocate,
     this.fullRequest,
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context) {

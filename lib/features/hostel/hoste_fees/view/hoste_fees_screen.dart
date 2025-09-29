@@ -4,27 +4,26 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:go_router/go_router.dart';
-import 'package:office_book_app/features/bottom_nav_bar/bottom_navigation_handler.dart';
-import 'package:office_book_app/features/hostel/hoste_fees/controller/hostel_fee_controller.dart';
-import 'package:office_book_app/utils/constants/app_colors.dart';
-import 'package:office_book_app/utils/constants/app_images.dart';
-import 'package:office_book_app/utils/constants/app_strings.dart';
-import 'package:office_book_app/utils/constants/local_storage_key_strings.dart';
-import 'package:office_book_app/utils/date_conversion.dart';
-import 'package:office_book_app/utils/extension/sized_box_extension.dart';
-import 'package:office_book_app/utils/mic/dailog_box_helper.dart';
-import 'package:office_book_app/utils/navigation/app_routes.dart';
-import 'package:office_book_app/utils/networks/toast_services/toast_services.dart';
-import 'package:office_book_app/utils/themes/app_text_style.dart';
-import 'package:office_book_app/utils/widgets/backgourn_image_widget.dart';
-import 'package:office_book_app/utils/widgets/custom_drawer_widget.dart';
-import 'package:office_book_app/utils/widgets/data_not_found/data_not_found_button_widget.dart';
-import 'package:office_book_app/utils/widgets/footer_widget.dart';
-import 'package:office_book_app/utils/widgets/user_header_widget.dart';
-import 'package:office_book_app/features/payement_gateway/widget/payment_bottom_sheet.dart';
 import 'package:get_storage/get_storage.dart';
+import 'package:office_book_app/utils/extension/sized_box_extension.dart';
 
+import '../../../../utils/constants/app_colors.dart';
+import '../../../../utils/constants/app_images.dart';
+import '../../../../utils/constants/app_strings.dart';
+import '../../../../utils/constants/local_storage_key_strings.dart';
+import '../../../../utils/date_conversion.dart';
 import '../../../../utils/logger_service.dart';
+import '../../../../utils/navigation/app_routes.dart';
+import '../../../../utils/networks/toast_services/toast_services.dart';
+import '../../../../utils/themes/app_text_style.dart';
+import '../../../../utils/widgets/backgourn_image_widget.dart';
+import '../../../../utils/widgets/custom_drawer_widget.dart';
+import '../../../../utils/widgets/data_not_found/data_not_found_button_widget.dart';
+import '../../../../utils/widgets/footer_widget.dart';
+import '../../../../utils/widgets/user_header_widget.dart';
+import '../../../bottom_nav_bar/bottom_navigation_handler.dart';
+import '../../../payement_gateway/widget/payment_bottom_sheet.dart';
+import '../controller/hostel_fee_controller.dart';
 
 class HostelFeeDetailScreen extends StatefulWidget {
   const HostelFeeDetailScreen({super.key});

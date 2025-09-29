@@ -2,8 +2,8 @@
 
 import 'package:flutter/material.dart';
 import 'package:dropdown_button2/dropdown_button2.dart';
-import 'package:office_book_app/utils/themes/app_text_style.dart';
 import '../../constants/app_colors.dart';
+import '../../themes/app_text_style.dart';
 
 class TitleDropdown extends StatelessWidget {
   final String? title;
@@ -228,7 +228,7 @@ class TitleDropdown extends StatelessWidget {
                           style: const TextStyle(color: Colors.white),
                           decoration:  InputDecoration(
                             isDense: true,
-                            contentPadding: EdgeInsets.symmetric(
+                            contentPadding: const EdgeInsets.symmetric(
                               horizontal: 8,
                               vertical: 18,
                             ),
@@ -237,13 +237,13 @@ class TitleDropdown extends StatelessWidget {
                               fontSize: 12,
                               color: AppColors.greyTextColor,
                             ),
-                            border: UnderlineInputBorder(
+                            border: const UnderlineInputBorder(
                               borderSide: BorderSide(color: AppColors.white),
                             ),
-                            enabledBorder: UnderlineInputBorder(
+                            enabledBorder: const UnderlineInputBorder(
                               borderSide: BorderSide(color: AppColors.white),
                             ),
-                            focusedBorder: UnderlineInputBorder(
+                            focusedBorder: const UnderlineInputBorder(
                               borderSide: BorderSide(color: AppColors.white),
                             ),
                           ),
