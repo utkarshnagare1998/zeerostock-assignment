@@ -1,5 +1,8 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:office_book_app/utils/extension/sized_box_extension.dart';
+
+import '../themes/app_text_style.dart';
 
 class WebToastNotificationService {
   static final GlobalKey<OverlayState> overlayKey = GlobalKey<OverlayState>();
@@ -225,7 +228,7 @@ class _WebNotificationToastState extends State<WebNotificationToast>
                               children: [
                                 Text(
                                   widget.title,
-                                  style: const TextStyle(
+                                  style: AppTextStyle.mediumNormalText.copyWith(
                                     fontSize: 14,
                                     fontWeight: FontWeight.w600,
                                     color: Colors.black87,
@@ -233,10 +236,10 @@ class _WebNotificationToastState extends State<WebNotificationToast>
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
                                 ),
-                                const SizedBox(height: 4),
+                                4.height,
                                 Text(
                                   widget.body,
-                                  style: TextStyle(
+                                  style: AppTextStyle.mediumNormalText.copyWith(
                                     fontSize: 13,
                                     color: Colors.grey.shade600,
                                     height: 1.3,
@@ -247,8 +250,6 @@ class _WebNotificationToastState extends State<WebNotificationToast>
                               ],
                             ),
                           ),
-                          
-                          // Close button
                           GestureDetector(
                             onTap: _dismiss,
                             child: Container(

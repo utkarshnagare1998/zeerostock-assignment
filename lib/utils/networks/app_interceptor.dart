@@ -5,7 +5,8 @@ import 'package:go_router/go_router.dart';
 
 import '../../features/bottom_nav_bar/bottom_nav_bar_controller.dart';
 import '../../features/login/model/login_response.dart';
-  import '../constants/local_storage_key_strings.dart';
+import '../constants/local_storage_key_strings.dart';
+import '../logger_service.dart' show LoggerService;
 import 'api_logger.dart';
 import 'end_point.dart';
 import 'package:get/get.dart' as get_x;
@@ -28,8 +29,6 @@ class AppInterceptor extends Interceptor {
     RequestOptions options,
     RequestInterceptorHandler handler,
   ) async {
-    // You can add the skipUnauthorizedHandler flag to request options
-    // so it can be accessed in other interceptor methods
     options.extra['skipUnauthorizedHandler'] = skipUnauthorizedHandler;
     handler.next(options);
   }
@@ -45,12 +44,9 @@ class AppInterceptor extends Interceptor {
   @override
   void onError(DioException err, ErrorInterceptorHandler handler) async {
     Response? response = err.response;
-    
-    // Check if we should skip unauthorized handling
     final skipHandler = err.requestOptions.extra['skipUnauthorizedHandler'] as bool? ?? false;
     
     if (err.response?.statusCode == 401) {
-      // If skipUnauthorizedHandler is true, don't perform logout
       if (skipHandler) {
         handler.next(err);
         return;
@@ -58,7 +54,6 @@ class AppInterceptor extends Interceptor {
 
       String? newAccessToken;
 
-      // Fetch login response from storage
       Map<String, dynamic> loginResp = GetStorage().read(LocalStorageKeyStrings.loginResp)??{};
       if (loginResp.isEmpty) {
         logout();
@@ -66,19 +61,9 @@ class AppInterceptor extends Interceptor {
       }
 
     final loginResponse = LoginResponse.fromJson(loginResp);
-    //   final loginTime = DateTime.parse(loginResponse.expiresIn.toString() ?? '${DateTime.now()}');
-    //   final refreshExpiresIn = loginResponse.response?.refreshExpiresIn ?? 0;
-
-    //   // Check if refresh token is expired
-    //   if (DateTime.now().difference(loginTime).inMinutes > refreshExpiresIn) {
-    //     logout();
-    //     return;
-    //   }
-
       newAccessToken = await onRequireRefreshAccessToken(response, loginResponse.refreshToken ?? '');
 
       try {
-        // Prepare refreshed request
         final requestOptions = err.response!.requestOptions;
         requestOptions.headers['Authorization'] = 'Bearer $newAccessToken';
 
@@ -113,21 +98,13 @@ class AppInterceptor extends Interceptor {
 Future<String?> onRequireRefreshAccessToken(Response? response, String refreshToken) async {
   try {
     const refreshTokenUrl = EndPoint.refreshTokenUrl;
-
-    // Remove old refresh token from storage
     GetStorage().remove(LocalStorageKeyStrings.refreshToken);
-
-    // Call the API to get a new token
     Uri uri = Uri.https(_baseUrl, refreshTokenUrl);
     final resp = await Dio().postUri(uri, data: {
       'refresh_token': refreshToken,
     });
-
-    // Store new refresh token
     final newRefreshToken = resp.data['refresh_token'];
     GetStorage().write(LocalStorageKeyStrings.refreshToken, newRefreshToken);
-
-    // (Optional) If the access token is also returned in response, parse and return it
     final accessToken = resp.data['assess_token'];
     if (accessToken != null) {
       GetStorage().write(LocalStorageKeyStrings.accessToken, "$accessToken");
@@ -142,7 +119,7 @@ Future<String?> onRequireRefreshAccessToken(Response? response, String refreshTo
 
 
 logout() async {
-  log("logout unauthorize");
+  LoggerService.log("logout unauthorize");
   await GetStorage().erase();
   get_x.Get.delete<BottomNavBarController>(force: true);  
   LocalStorageKeyStrings.appNavKey.currentContext!.go('/');

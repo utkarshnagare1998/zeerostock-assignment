@@ -1,10 +1,10 @@
 // asset_repo.dart
 import 'package:dio/dio.dart';
-import 'package:office_book_app/features/asset_managment/model/asset_user_response_model.dart';
 import '../../../../utils/dependency_locator.dart';
 import '../../../../utils/logger_service.dart';
 import '../../../../utils/networks/network_service.dart';
 import '../model/asset_response_model.dart';
+import '../model/asset_user_response_model.dart';
 
 abstract class IAssetRepo {
   Future<AssetResponse?> getAllAssetMappings({
