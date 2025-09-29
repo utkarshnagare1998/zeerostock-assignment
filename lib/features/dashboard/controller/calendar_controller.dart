@@ -234,14 +234,19 @@ class CalendarController extends GetxController {
     "R": "Resumed",
     "pending": "Pending",
     "working":"Working",
-    // Combined half-day statuses (new)
-    "HPLHR": "First half Paid Leave + Half Regularization",
-    "HRHPL": "First half Regularization + Half Paid Leave",
-    "HULHR": "First half Unpaid Leave + Half Regularization",
-    "HRHUL": "First half Regularization + Half Unpaid Leave",
-    // Also support Leave/Unpaid combinations
-    "HULHPL": "First half Unpaid Leave + Half Paid Leave",
-    "HPLHUL": "First half Paid Leave + Half Unpaid Leave",
+    // Individual half-day statuses
+    "HR": "Half_Regularise",
+    "HUL": "Half_Unpaid_Leave",
+    "HPL": "Half_Paid_Leave",
+    "HCO": "Half_Comp_Off",
+    "HP": "Half_Day_Present",
+    // Combined half-day statuses (updated format)
+    "HPLHR": "Paid Leave + Regularization",
+    "HRHPL": "Regularization + Paid Leave",
+    "HULHR": "Unpaid Leave + Regularization",
+    "HRHUL": "Regularization + Unpaid Leave",
+    "HULHPL": "Unpaid Leave + Paid Leave",
+    "HPLHUL": "Paid Leave + Unpaid Leave",
   };
 
   String getShiftStatus(DateTime date) {
@@ -501,6 +506,10 @@ class CalendarController extends GetxController {
           return 'Unpaid Leave';
         case 'HR':
           return 'Regularization';
+        case 'HCO':
+          return 'Comp Off';
+        case 'HP':
+          return 'Present';
         default:
           return code;
       }
@@ -508,7 +517,7 @@ class CalendarController extends GetxController {
 
     final first = mapHalf(halves.item1);
     final second = mapHalf(halves.item2);
-    return 'First half $first + Half $second';
+    return '$first + $second';
   }
 
   /// Splits a combined half-day status into two codes.
@@ -518,15 +527,25 @@ class CalendarController extends GetxController {
     if (code.startsWith('HPL') || code.startsWith('HUL')) {
       final first = code.substring(0, 3);
       final rest = code.substring(3);
-      if (rest == 'HR' || rest == 'HPL' || rest == 'HUL') {
+      if (rest == 'HR' || rest == 'HPL' || rest == 'HUL' || rest == 'HCO' || rest == 'HP') {
         return _HalfPair(first, rest);
       }
     }
-    // Try first half with 2-letter prefix (HR)
-    if (code.startsWith('HR')) {
-      final first = 'HR';
-      final rest = code.substring(2);
-      if (rest == 'HR' || rest == 'HPL' || rest == 'HUL') {
+    // Try first half with 2-letter prefix (HR, HCO, HP)
+    if (code.startsWith('HR') || code.startsWith('HCO') || code.startsWith('HP')) {
+      String first;
+      String rest;
+      if (code.startsWith('HR')) {
+        first = 'HR';
+        rest = code.substring(2);
+      } else if (code.startsWith('HCO')) {
+        first = 'HCO';
+        rest = code.substring(3);
+      } else {
+        first = 'HP';
+        rest = code.substring(2);
+      }
+      if (rest == 'HR' || rest == 'HPL' || rest == 'HUL' || rest == 'HCO' || rest == 'HP') {
         return _HalfPair(first, rest);
       }
     }

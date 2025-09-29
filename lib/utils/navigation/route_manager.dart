@@ -13,6 +13,7 @@ import 'package:office_book_app/features/assignment/controller/assignment_contro
 import 'package:office_book_app/features/assignment/view/assignment_screen.dart';
 import 'package:office_book_app/features/document/controller/document_controller.dart';
 import 'package:office_book_app/features/document/view/document_screen.dart';
+import 'package:office_book_app/features/fees/model/fees_details_reponse_components_model.dart';
 import 'package:office_book_app/features/hostel/hoste_fees/controller/hostel_fee_controller.dart';
 import 'package:office_book_app/features/hostel/hoste_fees/view/hoste_fees_screen.dart';
 import 'package:office_book_app/features/login/controller/forgot_controller.dart';
@@ -113,7 +114,7 @@ class AppRouter {
             Get.lazyPut<CalendarController>(
               () => CalendarController(),
             );
-             Get.lazyPut<ProfileController>(
+            Get.lazyPut<ProfileController>(
               () => ProfileController(),
             );
             Get.lazyPut<ConfigurationController>(() => ConfigurationController());
@@ -147,10 +148,12 @@ class AppRouter {
         path: AppRoutes.feesPaymentScreen,
         pageBuilder: (context, state) {
           final type = state.uri.queryParameters['type'] ?? '';
+          final templateTypetype =
+              state.uri.queryParameters['template_type'] ?? '';
 
           Get.lazyPut<FeesPaymentHistoryController>(() => FeesPaymentHistoryController());
           return hcCustomTransitionPage(
-            FeesPaymentHistoryScreen(templeteType: type),
+            FeesPaymentHistoryScreen(templeteType: type,type: templateTypetype,),
           );
         },
       ),
@@ -409,7 +412,7 @@ class AppRouter {
       GoRoute(
           path: AppRoutes.gatePassScreen,
           pageBuilder: (context, state) {
-             final type = state.uri.queryParameters['type'] ?? '';
+            final type = state.uri.queryParameters['type'] ?? '';
             Get.lazyPut<GatepassController>(() => GatepassController());
             return hcCustomTransitionPage( GatepassScreen(templeteType: type,));
           }),
@@ -431,7 +434,7 @@ class AppRouter {
           path: AppRoutes.addAssetRequiestScreen,
           pageBuilder: (context, state) {
             Get.lazyPut<AssetController>(() => AssetController());
-              Get.lazyPut<AssetsController>(() => AssetsController());
+            Get.lazyPut<AssetsController>(() => AssetsController());
             Get.lazyPut<AddAllocationController>(
                 () => AddAllocationController());
                    Get.lazyPut<BottomNavBarController>(
