@@ -112,28 +112,28 @@ class DarkThemeWeekCalendarWidget extends StatelessWidget {
     final List<Map<String, dynamic>> statusList = [
       {
         'label': 'Present',
-        'color': Color(0xff3fe817),
+        'color': const Color(0xff3fe817),
       },
       {
         'label': 'Absent',
-        'color': Color(0xffDC3545),
+        'color': const Color(0xffDC3545),
       },
-      {'label': 'Late Mark', 'color': Color(0xffc8ff00)},
+      {'label': 'Late Mark', 'color': const Color(0xffc8ff00)},
       {
         'label': 'Holiday',
-        'color': Color(0xff4fc3f7),
+        'color': const Color(0xff4fc3f7),
       },
       {
         'label': 'Leave',
-        'color': Color(0xffFFC107),
+        'color': const Color(0xffFFC107),
       },
       {
         'label': 'Pending',
-        'color': Color(0xff6dffde),
+        'color': const Color(0xff6dffde),
       },
       {
         'label': 'Comp Off',
-        'color': Color(0xff7c4dff),
+        'color': const Color(0xff7c4dff),
       },
     ];
 
@@ -251,26 +251,26 @@ class DarkThemeWeekCalendarWidget extends StatelessWidget {
                 final status = attendanceStatus.toString();
 
                 if (status.contains("PL")) {
-                  textColor = Color(0xffFFC107); // PL (Paid Leave) color
+                  textColor = const Color(0xffFFC107); // PL (Paid Leave) color
                 } else if (status.contains("A")) {
-                  textColor = Color(0xffDC3545); // Absent
+                  textColor = const Color(0xffDC3545); // Absent
                 } else if (status.contains("late-mark")) {
                   textColor = const Color(0xffc8ff00);
                 } else if (status.contains("P")) {
-                  textColor = Color(0xff3fe817); // Present
+                  textColor = const Color(0xff3fe817); // Present
                 } else if (status.contains("pending")) {
-                  textColor = Color(0xff6dffde);
+                  textColor = const Color(0xff6dffde);
                 } else if (status.contains("HFD")) {
                   textColor = Colors.amber.shade700;
                   
                 } else if (status.contains("L")) {
-                  textColor = Color(0xffFFC107); // Leave
+                  textColor = const Color(0xffFFC107); // Leave
                 } else if (status.contains("H")) {
-                  textColor = Color(0xff4fc3f7); // Holiday
+                  textColor = const Color(0xff4fc3f7); // Holiday
                 } else if (status.contains("RR")) {
-                  textColor = Color(0xff28A745); // Regularize
+                  textColor = const Color(0xff28A745); // Regularize
                 } else if (status.contains("CO")) {
-                  textColor = Color(0xff7c4dff); // Comp Off
+                  textColor = const Color(0xff7c4dff); // Comp Off
                 } else {
                   textColor = Colors.white; // Default
                 }

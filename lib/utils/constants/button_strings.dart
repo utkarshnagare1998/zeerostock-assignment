@@ -12,5 +12,4 @@ class ButtonStrings {
   static const String punchOutText = "Punch Out";
   static const String punchInText='Punch In';
 
-
 }

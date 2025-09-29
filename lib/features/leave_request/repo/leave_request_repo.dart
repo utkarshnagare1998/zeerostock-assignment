@@ -1,6 +1,7 @@
 import 'package:get_storage/get_storage.dart';
 import '../../../utils/constants/local_storage_key_strings.dart';
 import '../../../utils/dependency_locator.dart';
+import '../../../utils/logger_service.dart';
 import '../../../utils/networks/end_point.dart';
 import '../../../utils/networks/network_service.dart';
 import '../model/leave_approve_reject_model.dart';
@@ -25,7 +26,7 @@ class LeaveRequestRepo implements ILeaveRequestRepo {
       final clientId = GetStorage().read(LocalStorageKeyStrings.clientId.toString());
       
       if (clientId == null || clientId.toString().isEmpty) {
-        print("Error: Client ID not found in storage");
+        LoggerService.log("Error: Client ID not found in storage");
         return null;
       }
       
@@ -41,7 +42,7 @@ class LeaveRequestRepo implements ILeaveRequestRepo {
       );
       return LeaveApproveRejectModel.fromJson(response);
     } catch (e) {
-      print("Error in getLeaveRequestData: $e");
+      LoggerService.log("Error in getLeaveRequestData: $e");
       return null;
     }
   }
@@ -52,7 +53,7 @@ class LeaveRequestRepo implements ILeaveRequestRepo {
       await _service.putRequest("${EndPoint.leaveApproveRejectUrl}/$leaveId", body: data);
       return true;
     } catch (e) {
-      print("Error in updateLeaveStatus: $e");
+      LoggerService.log("Error in updateLeaveStatus: $e");
       return false;
     }
   }

@@ -209,8 +209,8 @@ class DashboardScreen extends StatelessWidget with BackNavigationHandler {
                   : displayStatus == "H"
               ?const Color(0xff4fc3f7)
                       : displayStatus == "CO"
-                          ? Color(0xff7c4dff)
-              : Color(0xffDC3545),  // Fallback color for "absent" or others
+                          ? const Color(0xff7c4dff)
+              : const Color(0xffDC3545),  // Fallback color for "absent" or others
           onTap: () {},
           status: attendance.status ?? "",
         )
