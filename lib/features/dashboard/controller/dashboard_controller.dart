@@ -43,9 +43,9 @@ class DashboardController extends GetxController {
     isPunchIn = storage.read(isPunchInKey) ?? false;
     isOnBreak = storage.read(isOnBreakKey) ?? false;
     super.onInit();
-    Future.microtask(() async {
-        await enforceLocationPermission();
-      });
+    // Future.microtask(() async {
+    //     await enforceLocationPermission();
+    //   });
     update([BottomNavBarController().bottomBarWidgetKey]);
     Timer(const Duration(seconds: 2), () {
       isLoading = false;
