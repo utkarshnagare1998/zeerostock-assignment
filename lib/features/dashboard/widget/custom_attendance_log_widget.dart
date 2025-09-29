@@ -86,7 +86,34 @@ class CustomAttendanceLogWidget extends StatelessWidget {
 
                 return showRegularize
                     ? InkWell(
-            onTap: ()async {
+                        onTap: ()async {
+                          final AttendanceRegularizationController regularizationController =
+                              Get.find<AttendanceRegularizationController>();
+
+                          TimeOfDay? parseInTime(String value) {
+                            final String time = value.trim();
+                            if (time.isEmpty || time == '--' || time.toUpperCase() == 'N/A') {
+                              return null;
+                            }
+                            try {
+                              final parts = time.split(' ');
+                              final timePart = parts[0];
+                              final ampm = parts.length > 1 ? parts[1].toUpperCase() : '';
+                              final hm = timePart.split(':');
+                              int hour = int.parse(hm[0]);
+                              final int minute = int.parse(hm[1]);
+                              if (ampm == 'PM' && hour < 12) hour += 12;
+                              if (ampm == 'AM' && hour == 12) hour = 0;
+                              return TimeOfDay(hour: hour, minute: minute);
+                            } catch (_) {
+                              return null;
+                            }
+                          }
+
+                          regularizationController.startTime = parseInTime(inTime);
+                          regularizationController.endTime = regularizationController.endTime; 
+                          regularizationController.update([regularizationController.timePickerWidgetKey]);
+
                           CommonBottomSheet.show(
                             body: AttendanceRegularizationBottomSheet(),
                             constraints: BoxConstraints(
@@ -94,7 +121,7 @@ class CustomAttendanceLogWidget extends StatelessWidget {
                               maxHeight: MediaQuery.of(context).size.height,
                             ),
                           ).whenComplete(() {
-                Get.find<AttendanceRegularizationController>().resetForm();
+                            Get.find<AttendanceRegularizationController>().resetForm();
                           });
                           await profileController.getAllProfileUserData();
                         },

@@ -118,7 +118,7 @@ class DarkThemeWeekCalendarWidget extends StatelessWidget {
         'label': 'Absent',
         'color': Color(0xffDC3545),
       },
-      {'label': 'Late Mark', 'color': Color(0xffc8ff00)},
+      {'label': 'Late Mark', 'color': Color(0xffff8c00)},
       {
         'label': 'Holiday',
         'color': Color(0xff4fc3f7),
@@ -240,14 +240,21 @@ class DarkThemeWeekCalendarWidget extends StatelessWidget {
                 isDisabled = selectedDate.isBefore(join);
               }
 
+              final status = attendanceStatus;
               Color textColor;
               if (isSelected) {
                 textColor = Colors.white;
               } else if (isDisabled) {
                 textColor = AppColors.textGreyColor;
-              } else if (isLate) {
-                textColor = const Color(0xffCEDC2A);
-              } else {
+              } 
+               else if (isLate && status.toLowerCase() == "pending") {
+                textColor = const Color(0xff6dffde);
+              } 
+              else if (isLate) {
+                textColor = const Color(0xffff8c00);
+              } 
+             
+              else {
                 final status = attendanceStatus.toString();
 
                 if (status.contains("PL")) {
