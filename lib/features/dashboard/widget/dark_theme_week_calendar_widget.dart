@@ -262,7 +262,7 @@ class DarkThemeWeekCalendarWidget extends StatelessWidget {
                 } else if (status.contains("A")) {
                   textColor = Color(0xffDC3545); // Absent
                 } else if (status.contains("late-mark")) {
-                  textColor = const Color(0xffc8ff00);
+                  textColor = const Color(0xffff8c00);
                 } else if (status.contains("P")) {
                   textColor = Color(0xff3fe817); // Present
                 } else if (status.contains("pending")) {
