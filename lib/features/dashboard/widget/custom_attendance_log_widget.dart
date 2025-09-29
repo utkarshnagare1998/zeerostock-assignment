@@ -228,10 +228,14 @@ class CustomAttendanceLogWidget extends StatelessWidget {
                           ? '--'
                           : outTime,
                     ),
-                     10.width,
+                    10.width,
                     CustomTimeTrackerWidget(
                       title: AppStrings.totalBreakTimeText,
-                      time: attendance?.totalBreak ?? "--",
+                      time: (attendance?.totalBreak == null ||
+                              attendance?.totalBreak == '' ||
+                              attendance?.totalBreak == 'N/A')
+                          ? '--'
+                          : '${attendance?.totalBreak} Hrs',
                     ),
                     10.width,
                     CustomTimeTrackerWidget(
