@@ -254,37 +254,25 @@ class AttendaceDashboardWidget extends StatelessWidget {
                 return null;
               }
             }
-            bool shouldShowPunchOutButton() {
-              if (nightShift?.isOvernight != true) return false;
-
-              final today = DateTime.now();
-              final yesterday = today.subtract(const Duration(days: 1));
-
-              bool hasOpenPeriod(Attendance? attendance) {
-                if (attendance == null) return false;
-                final periods = attendance.workPeriods;
-                if (periods != null && periods.isNotEmpty) {
-                  return periods.any((period) =>
-                      period.punchOutTime == null && (period.isOpen ?? false));
-                }
-                return false;
-              }
-
-              bool hasRecordedPunchOut(Attendance? attendance) {
-                if (attendance == null) return false;
-                if (attendance.outTime != null) return true;
-                if (attendance.workPeriods != null) {
-                  for (final period in attendance.workPeriods!) {
-                    if (period.punchOutTime != null) {
-                      return true;
-                    }
+            bool shouldShowUnifiedPunchOutButton() {
+              if (nightShift?.isOvernight == true) {
+                final today = DateTime.now();
+                final yesterday = today.subtract(const Duration(days: 1));
+                final yesterdayAttendance = _getAttendanceForDate(yesterday);
+                
+                bool hasOpenNightShiftPeriod(Attendance? attendance) {
+                  if (attendance == null) return false;
+                  final periods = attendance.workPeriods;
+                  if (periods != null && periods.isNotEmpty) {
+                    return periods.any((period) =>
+                        period.punchOutTime == null && (period.isOpen ?? false));
                   }
+                  return false;
                 }
-                return false;
+                return hasOpenNightShiftPeriod(yesterdayAttendance) || controller.isPunchIn;
               }
-
-              final yesterdayAttendance = _getAttendanceForDate(yesterday);
-              return hasOpenPeriod(yesterdayAttendance);
+              
+              return controller.isPunchIn;
             }
 
             return SingleChildScrollView(
@@ -311,27 +299,6 @@ class AttendaceDashboardWidget extends StatelessWidget {
                         spacing: 15,
                         runSpacing: 10,
                         children: [
-                          if (shouldShowPunchOutButton())
-                            PrimaryElevatedButton(
-                              label: ButtonStrings.punchOutText,
-                              onPressed: () async {
-                                final yesterday = DateTime.now()
-                                    .subtract(const Duration(days: 1));
-                                final success =
-                                    await controller.punchOutPreviousShift();
-
-                                if (success) {
-                                  controller.punchOut();
-                                  controller.update();
-                                  calendarController.refreshAttendanceForDate(yesterday);
-                                  calendarController.resetToCurrentDate();
-                                  controller.update();
-                                   calendarController.update([calendarController.calendarWidgetKey]);
-                                }
-                              },
-                              buttonColor: const Color(0xff767676),
-                            ),
-
                           PrimaryElevatedButton(
                             label: statusLabel,
                             buttonColor: AppColors.parentBgColor,
@@ -402,27 +369,61 @@ class AttendaceDashboardWidget extends StatelessWidget {
                               label: "Resume",
                               onPressed: null, 
                             ),
-                          if (controller.isPunchIn && !controller.isOnBreak)
-                            if (controller.isPunchIn &&
-                                !controller.isOnBreak &&
-                                bottomNavController.hasPermissionAction(
-                                    'AT', 'Clock Out'))
+                          if (shouldShowUnifiedPunchOutButton())
+                            if (bottomNavController.hasPermissionAction('AT', 'Clock Out'))
                               PrimaryElevatedButton(
                                 label: ButtonStrings.punchOutText,
                                 onPressed: () async {
-                                  await controller
-                                      .puntchInOut("out_time", "punch_out")
-                                      .then((success) {
-                                    if (success) {
-                                      controller.punchOut();
+                                  if (nightShift?.isOvernight == true) {
+                                    final today = DateTime.now();
+                                    final yesterday = today.subtract(const Duration(days: 1));
+                                    final yesterdayAttendance = _getAttendanceForDate(yesterday);
+                                    
+                                    bool hasOpenNightShiftPeriod(Attendance? attendance) {
+                                      if (attendance == null) return false;
+                                      final periods = attendance.workPeriods;
+                                      if (periods != null && periods.isNotEmpty) {
+                                        return periods.any((period) =>
+                                            period.punchOutTime == null && (period.isOpen ?? false));
+                                      }
+                                      return false;
                                     }
-                                  });
+                                    
+                                    if (hasOpenNightShiftPeriod(yesterdayAttendance)) {
+                                      final success = await controller.punchOutPreviousShift();
+                                      if (success) {
+                                        controller.punchOut();
+                                        controller.update();
+                                        calendarController.refreshAttendanceForDate(yesterday);
+                                        calendarController.resetToCurrentDate();
+                                        controller.update();
+                                        calendarController.update([calendarController.calendarWidgetKey]);
+                                      }
+                                    } else {
+                                      await controller
+                                          .puntchInOut("out_time", "punch_out")
+                                          .then((success) {
+                                        if (success) {
+                                          controller.punchOut();
+                                        }
+                                      });
+                                    }
+                                  }
+                                   else {
+                                    await controller
+                                        .puntchInOut("out_time", "punch_out")
+                                        .then((success) {
+                                      if (success) {
+                                        controller.punchOut();
+                                      }
+                                    });
+                                  }
                                 },
                                 buttonColor: const Color(0xff767676),
                               )
-                            else if (controller.isPunchIn && !controller.isOnBreak)
-                              const PrimaryElevatedButton(
-                                label: ButtonStrings.punchOutText,
+                            else
+                             const PrimaryElevatedButton(
+                                label:ButtonStrings.punchOutText,
                                 onPressed: null, 
                                 buttonColor: AppColors.textGreyColor,
                               ),
