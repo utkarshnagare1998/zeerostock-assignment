@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:get/instance_manager.dart';
-import 'package:get/route_manager.dart';
 import 'package:get/state_manager.dart';
 import 'package:office_book_app/features/asset_managment/widget/assets_pending.dart';
 import 'package:office_book_app/utils/constants/app_colors.dart';
@@ -8,7 +7,6 @@ import 'package:office_book_app/utils/extension/sized_box_extension.dart';
 import 'package:office_book_app/utils/themes/app_text_style.dart';
 
 import '../../bottom_nav_bar/bottom_nav_bar_controller.dart';
-import '../controller/asset_management_controller.dart';
 import '../controller/assets_requiest_controller.dart';
 import 'asset_request_details_dialog.dart';
 import '../model/assets_pending_requiest_model.dart' as pending;
@@ -22,12 +20,12 @@ class AssetRequestCard extends StatelessWidget {
   final pending.Request? fullRequest;
 
   const AssetRequestCard({
-    Key? key,
+    super.key,
     required this.request,
     required this.onApprove,
     required this.onReject,
     this.fullRequest,
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context) {

@@ -1,22 +1,21 @@
 import 'package:flutter/material.dart';
-import 'package:office_book_app/features/asset_managment/view/add_allocation_screen.dart';
-import 'package:office_book_app/features/asset_managment/widget/assets_alloketed.dart';
-import 'package:office_book_app/utils/constants/app_colors.dart';
 import 'package:office_book_app/utils/extension/sized_box_extension.dart';
 
+import '../../../utils/constants/app_colors.dart';
 import '../../../utils/themes/app_text_style.dart';
 import 'asset_request_details_dialog.dart';
 import '../model/get_all_requiest_model.dart' as allreq;
+import 'assets_alloketed.dart';
 
 class GetAllAssetCard extends StatelessWidget {
   final GetAllocatedAsset asset;
   final allreq.Request? fullRequest;
 
   const GetAllAssetCard({
-    Key? key,
+    super.key,
     required this.asset,
     this.fullRequest,
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context) {

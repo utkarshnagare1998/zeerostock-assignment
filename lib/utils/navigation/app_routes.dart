@@ -12,15 +12,13 @@ class AppRoutes {
   static const String scannerScreen = '/scanner-screen';
   static const String scnnerDataShowScreen = '/scanner-data-show';
   static const String leaveApplyScreen = '/leave-apply-screen';
-  static const String regularizationRequestScreen =
-      '/regularization-request-screen';
+  static const String regularizationRequestScreen = '/regularization-request-screen';
   static const String leaveRequest = '/leave-request';
   static const String profileScreen = '/profile-screen';
   static const String feesDetailsScreen = "/fees-details-screen";
   static const String notificationScreen = "/notification-screen";
   static const String editProfileScreen = '/edit-profile';
-  static const String feesDetailsComponentsScreen =
-      '/fees-details-components-screen';
+  static const String feesDetailsComponentsScreen ='/fees-details-components-screen';
   static const String certificateScreen = '/certificate-screen';
   static const String feesComponentsScreen = '/fees-components-screen';
   static const String feesPaymentScreen = '/fees-payment-screen';

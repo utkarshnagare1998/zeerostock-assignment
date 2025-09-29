@@ -14,19 +14,17 @@ class DeviceHelper {
 
     if (kIsWeb) {
       final webInfo = await deviceInfo.webBrowserInfo;
-      return webInfo.userAgent; // You can use browser name or userAgent as ID
+      return webInfo.userAgent; 
     } else {
       try {
-        // Only import Platform when not on web
         if (Platform.isAndroid) {
           final androidInfo = await deviceInfo.androidInfo;
-          return androidInfo.id; // or androidId
+          return androidInfo.id;
         } else if (Platform.isIOS) {
           final iosInfo = await deviceInfo.iosInfo;
           return iosInfo.identifierForVendor;
         }
       } catch (e) {
-        // Handle unsupported platform errors gracefully
         return 'Unknown';
       }
     }

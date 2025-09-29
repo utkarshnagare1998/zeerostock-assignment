@@ -33,7 +33,6 @@ class CalendarHelper {
         ),
       ),
     );
-
     return selectedDate;
   }
 }

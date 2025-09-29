@@ -2,14 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:intl/intl.dart';
-import 'package:office_book_app/features/asset_managment/controller/assets_requiest_controller.dart';
-import 'package:office_book_app/features/asset_managment/model/assets_approved_requiest_model.dart';
-import 'package:office_book_app/features/asset_managment/repo/allocate_assets_repo.dart';
-import 'package:office_book_app/utils/constants/local_storage_key_strings.dart';
-import 'package:office_book_app/utils/networks/toast_services/toast_services.dart';
 import 'package:go_router/go_router.dart';
+import '../../../utils/constants/local_storage_key_strings.dart';
 import '../../../utils/logger_service.dart';
+import '../../../utils/networks/toast_services/toast_services.dart';
 import '../../../utils/widgets/loader/show_loading_dialog.dart';
+import '../model/asset_request_response.dart';
+import '../repo/allocate_assets_repo.dart';
+import 'assets_requiest_controller.dart';
 
 class AddAllocationController extends GetxController {
   final AssetsController assetsController = Get.find<AssetsController>();
@@ -205,7 +205,7 @@ class AddAllocationController extends GetxController {
       };
 
       LoggerService.log("Payload Data: $assignAllocationData");
-      print("Payload Dataaa: $assignAllocationData");
+      LoggerService.log("Payload Dataaa: $assignAllocationData");
 
       final response = await _allocateAssetsRepo.assignAsset(
         clientId: clientId,

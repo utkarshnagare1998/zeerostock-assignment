@@ -6,9 +6,7 @@ import 'package:office_book_app/features/asset_managment/controller/add_allocati
 import 'package:office_book_app/features/asset_managment/controller/asset_management_controller.dart';
 import 'package:office_book_app/features/asset_managment/controller/assets_requiest_controller.dart';
 import 'package:office_book_app/features/asset_managment/view/add_allocation_screen.dart';
-import 'package:office_book_app/features/asset_managment/view/asset_management_screen.dart';
 import 'package:office_book_app/features/asset_managment/view/assets_requiest_screen.dart';
-import 'package:office_book_app/features/asset_managment/widget/assign_asset_widget.dart';
 import 'package:office_book_app/features/assignment/controller/assignment_controller.dart';
 import 'package:office_book_app/features/assignment/view/assignment_screen.dart';
 import 'package:office_book_app/features/document/controller/document_controller.dart';
@@ -25,7 +23,6 @@ import 'package:office_book_app/features/timetable/view/time_table_screen.dart';
 
 import '../../features/asset_managment/controller/new_assets_controller.dart';
 import '../../features/asset_managment/view/new_assets_screen.dart';
-import '../../features/asset_managment/widget/add_new_asset_card.dart';
 import '../../features/asset_managment/widget/add_new_asset_widget.dart';
 import '../../features/bottom_nav_bar/bottom_nav_bar.dart';
 import '../../features/bottom_nav_bar/bottom_nav_bar_controller.dart';
@@ -87,7 +84,6 @@ import '../constants/local_storage_key_strings.dart';
 import 'app_routes.dart';
 
 class AppRouter {
-  // Define routes
   static final GoRouter router = GoRouter(
     navigatorKey: LocalStorageKeyStrings.appNavKey,
     initialLocation: AppRoutes.defaultLocation,
@@ -288,7 +284,7 @@ class AppRouter {
           Get.lazyPut<LeaveController>(
             () => LeaveController(),
           );
-          return hcCustomTransitionPage( ApplyLeaveWidget());
+          return hcCustomTransitionPage(const ApplyLeaveWidget());
         },
       ),
       GoRoute(

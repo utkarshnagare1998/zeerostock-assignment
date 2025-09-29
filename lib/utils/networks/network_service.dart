@@ -51,9 +51,7 @@ class NetworkService {
     Map<String, dynamic>? queryParameters,
     bool unauthorizedFallback = false,
   }) async {
-    // Create a new Dio instance with or without the interceptor based on unauthorizedFallback
     final dioInstance = _createDioInstance(unauthorizedFallback);
-    
     Uri endpoint = Uri.https(baseUrl ?? _baseUrl, url, queryParameters);
     Uri.decodeQueryComponent(endpoint.toString());
     Response response = await dioInstance.getUri(endpoint);
@@ -66,20 +64,15 @@ class NetworkService {
     String? baseUrl,
     bool unauthorizedFallback = false,
   }) async {
-    // Create a new Dio instance with or without the interceptor based on unauthorizedFallback
     final dioInstance = _createDioInstance(unauthorizedFallback);
-    
     Uri endpoint = Uri.https(
       baseUrl ?? _baseUrl,
       url,
     );
-
     Response response = await dioInstance.postUri(endpoint, data: body ?? {});
-
     if (response.data?.isNotEmpty ?? false) {
       return response.data;
     }
-
     return null;
   }
 
@@ -92,24 +85,19 @@ class NetworkService {
     bool unauthorizedFallback = false,
   }) async {
     try {
-      // Create a separate Dio instance for file uploads
       final uploadDio = Dio(BaseOptions(
         baseUrl: 'https://${baseUrl ?? _baseUrl}',
         connectTimeout: const Duration(seconds: 60),
         receiveTimeout: const Duration(seconds: 60),
         sendTimeout: const Duration(seconds: 60),
       ));
-      
-      // Add interceptors based on unauthorizedFallback
       if (!unauthorizedFallback) {
         uploadDio.interceptors.add(appInterceptor);
       }
       
-      // Create a custom logging interceptor that handles FormData
       uploadDio.interceptors.add(
         InterceptorsWrapper(
           onRequest: (options, handler) {
-            // Don't log FormData content as it contains binary data
             if (options.data is FormData) {
             } else {
             }
@@ -130,13 +118,11 @@ class NetworkService {
         throw Exception("File does not exist");
       }
 
-      // Get access token
       String accessToken = GetStorage().read(LocalStorageKeyStrings.accessToken) ?? '';
       if (accessToken.isEmpty) {
         throw Exception("Access token not found");
       }
 
-      // Get proper filename and content type
       final fileName = file.path.split('/').last;
       final contentType = fileName.getContentType();
       
@@ -147,8 +133,6 @@ class NetworkService {
           contentType: http_parser.MediaType.parse(contentType),
         ),
       });
-      
-      // Add extra body fields if provided
       if (extraBody != null) {
         formData.fields.addAll(
           extraBody.entries.map((entry) => MapEntry(entry.key, entry.value.toString())),
@@ -156,14 +140,13 @@ class NetworkService {
       }
 
       Response response = await uploadDio.post(
-        url, // Use relative URL since baseUrl is set
+        url,
         data: formData,
         options: Options(
           headers: {
             'Authorization': 'Bearer $accessToken',
             'Accept': '*/*',
             'Accept-Language': 'en-US,en;q=0.9',
-            // Don't set content-type manually - let Dio handle it
           },
           validateStatus: (status) => status != null && status < 500,
         ),
@@ -183,9 +166,7 @@ class NetworkService {
       return null;
     } catch (e) {
       if (e is DioException) {
-        // Handle error based on unauthorizedFallback
         if (e.response?.statusCode == 401 && unauthorizedFallback) {
-          // Don't logout, just rethrow the exception
           rethrow;
         }
       }
@@ -197,9 +178,7 @@ class NetworkService {
     Map<String, dynamic>? body,
     bool unauthorizedFallback = false,
   }) async {
-    // Create a new Dio instance with or without the interceptor based on unauthorizedFallback
     final dioInstance = _createDioInstance(unauthorizedFallback);
-    
     Uri endpoint = Uri.https(_baseUrl, url);
     Response response = await dioInstance.putUri(endpoint, data: body ?? {});
 
@@ -210,26 +189,18 @@ class NetworkService {
     String url, {
     bool unauthorizedFallback = false,
   }) async {
-    // Create a new Dio instance with or without the interceptor based on unauthorizedFallback
     final dioInstance = _createDioInstance(unauthorizedFallback);
-    
     Uri endpoint = Uri.https(_baseUrl, url);
     Response response = await dioInstance.deleteUri(endpoint);
     return response.data;
   }
 
-  // Helper method to create Dio instance with appropriate interceptors
   Dio _createDioInstance(bool unauthorizedFallback) {
     final dioInstance = Dio(_getOptions());
-    
-    // Always add logging interceptor
     dioInstance.interceptors.add(Logging(dioInstance));
-    
-    // Add app interceptor only if unauthorizedFallback is false
     if (!unauthorizedFallback) {
       dioInstance.interceptors.add(appInterceptor);
     }
-    
     return dioInstance;
   }
 }

@@ -10,16 +10,13 @@ Future<void> launchWebUrl(String url) async {
   } else {
     pageUrl = "https://$url";
   }
-  
   final Uri uri = Uri.parse(pageUrl);
-  
   try {
     if (await canLaunchUrl(uri)) {
       final bool launched = await launchUrl(
         uri,
         mode: LaunchMode.externalApplication,
       );
-      
       if (!launched) {
         await launchUrl(
           uri,
@@ -33,7 +30,6 @@ Future<void> launchWebUrl(String url) async {
     if (kDebugMode) {
       LoggerService.log("Error launching URL: $e");
     }
-    
     try {
       await launchUrl(
         uri,
