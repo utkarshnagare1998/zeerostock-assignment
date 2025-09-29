@@ -221,16 +221,17 @@ static String formatDateStringS(String? dateString) {
     }
   }
 
-  static String formatIsoTime(String? isoTime) {
-    if (isoTime == null || isoTime.isEmpty) return "--";
-    try {
-      final dateTime = DateTime.parse(isoTime).toLocal();
-      return DateFormat('h:mm:ss a').format(dateTime);
-    } catch (e) {
-      LoggerService.log('Error formatting ISO time: $e');
-      return "--";
-    }
+ static String formatIsoTime(String? isoTime) {
+  if (isoTime == null || isoTime.isEmpty) return "--";
+  try {
+    final dateTime = DateTime.parse(isoTime).toLocal();
+    // Show hh:mm:ss with AM/PM
+    return DateFormat('hh:mm:ss a').format(dateTime);
+  } catch (e) {
+    LoggerService.log('Error formatting ISO time: $e');
+    return "--";
   }
+}
 
   static String formatDate(DateTime? date) {
     if (date == null) return "--";

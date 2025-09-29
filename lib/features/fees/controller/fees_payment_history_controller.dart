@@ -19,7 +19,7 @@ class FeesPaymentHistoryController extends GetxController {
   final List<Payment> payments = <Payment>[];
   bool isLoading = true;
   int totalRecords = 0;
-  final IFeesRepo feesRepo = FeesRepo(); 
+  final IFeesRepo feesRepo = FeesRepo();
   FeesPaymentHistoryResponse? _paymentHistoryResponse;
 
   // Filter properties
@@ -45,7 +45,7 @@ class FeesPaymentHistoryController extends GetxController {
           GetStorage().read(LocalStorageKeyStrings.clientId.toString());
       // String? userId =
       //     GetStorage().read(LocalStorageKeyStrings.loggedInUserId.toString());
-          
+
       Map<String, dynamic> data = {"type": type};
 
       _paymentHistoryResponse =
@@ -86,7 +86,7 @@ class FeesPaymentHistoryController extends GetxController {
   void clearFilters() {
     selectedStatusFilter.value = "All";
     selectedPaymentModeFilter.value = "All";
-    // fetchPaymentHistory(); 
+    // fetchPaymentHistory();
   }
 
   // Helper method to format currency
@@ -98,24 +98,24 @@ class FeesPaymentHistoryController extends GetxController {
   // Helper method to format date with IST conversion
   String formatDate(DateTime? date) {
     if (date == null) return "-";
-    
+
     // Convert UTC to IST (UTC + 5:30)
     final istDate = date.toUtc().add(const Duration(hours: 5, minutes: 30));
-    
+
     return "${istDate.day} ${_getMonthName(istDate.month)} ${istDate.year}";
   }
 
   // Helper method to format date string from backend with IST conversion
   String formatDateString(String? dateStr) {
     if (dateStr == null || dateStr.isEmpty) return "-";
-    
+
     try {
       // Parse the date string (assuming it's in UTC from backend)
       final utcDate = DateTime.parse(dateStr);
-      
+
       // Convert to IST (UTC + 5:30)
       final istDate = utcDate.toUtc().add(const Duration(hours: 5, minutes: 30));
-      
+
       return "${istDate.day} ${_getMonthName(istDate.month)} ${istDate.year}";
     } catch (e) {
       LoggerService.log('Error formatting date string in fees payment history: $e');
@@ -174,10 +174,13 @@ class FeesPaymentHistoryController extends GetxController {
     return downloadingPaymentId.value == paymentId;
   }
 
-  Future<bool> downloadReceipt({
+ 
+  Future<bool> acadamicfeesdownloadReceipt({
     required String paymentId,
     required String clientId,
     required String admissionId,
+    required String templateType,
+    required String type,
   }) async {
     // Check for empty fields
     if (paymentId.isEmpty || clientId.isEmpty || admissionId.isEmpty) {
@@ -194,11 +197,11 @@ class FeesPaymentHistoryController extends GetxController {
         'https://${EndPoint.appBaseUrl}/auth/api/pdf-templates/generate';
 
     final queryParams = {
-      'template_type': 'receipt',
+      'template_type': templateType,
       'client_id': clientId,
       'admission_id': admissionId,
       'payment_id': paymentId,
-      'type':"admission"
+      'type': type,
     };
 
     // ToastServices.success('Download Started', 'Downloading receipt...');
@@ -208,4 +211,5 @@ class FeesPaymentHistoryController extends GetxController {
       queryParams: queryParams,
     );
   }
+
 }

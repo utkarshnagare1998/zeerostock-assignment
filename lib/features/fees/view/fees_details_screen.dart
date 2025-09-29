@@ -111,7 +111,7 @@ class _FeesDetailsScreenState extends State<FeesDetailsScreen>
                               onTap: () {
                                 LocalStorageKeyStrings.appNavKey.currentContext
                                     ?.push(
-                                  '${AppRoutes.feesPaymentScreen}?type=acdemic',
+                                  '${AppRoutes.feesPaymentScreen}?type=receipt',
                                 );
                               },
                               child: const Row(
