@@ -58,6 +58,7 @@ class CompOffController extends GetxController {
  
   String? get clientId =>
       GetStorage().read(LocalStorageKeyStrings.clientId);
+      
  
   bool validate() {
     bool isValid = true;
