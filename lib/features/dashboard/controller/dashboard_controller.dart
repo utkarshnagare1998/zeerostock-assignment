@@ -472,7 +472,8 @@ DateTime? getEffectiveOutTime(Attendance? attendance) {
         }
       }
     }
-    return latestPunchOutTime;
+    // Fallback: if no punchOutTime found in work periods, use attendance.outTime (e.g., regularised records)
+    return latestPunchOutTime ?? attendance.outTime;
   }
   
   return attendance.outTime;

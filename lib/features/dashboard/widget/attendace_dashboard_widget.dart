@@ -368,6 +368,7 @@ class AttendaceDashboardWidget extends StatelessWidget {
                               onPressed: null, 
                             ),
                           if (shouldShowUnifiedPunchOutButton())
+                          if (shouldShowUnifiedPunchOutButton() && !controller.isOnBreak)
                             if (bottomNavController.hasPermissionAction('AT', 'Clock Out'))
                               PrimaryElevatedButton(
                                 label: ButtonStrings.punchOutText,
