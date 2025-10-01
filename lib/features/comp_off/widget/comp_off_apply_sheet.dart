@@ -6,7 +6,6 @@ import 'package:office_book_app/utils/extension/sized_box_extension.dart';
 import '../../../utils/constants/app_colors.dart';
 import '../../../utils/themes/app_text_style.dart';
 import '../controller/comp_off_controller.dart';
-import '../../bottom_nav_bar/bottom_nav_bar_controller.dart';
  
 class CompOffApplySheet extends StatefulWidget {
   final DateTime selectedDate;
@@ -126,55 +125,29 @@ class _CompOffApplySheetState extends State<CompOffApplySheet> {
                   : const SizedBox.shrink(),
             ),
             16.height,
-            GetBuilder<CompOffController>(
-              id: 'managerLabel',
-              builder: (controller) {
-                return Text(controller.hasSelfApproval ? 'Self Approval' : 'Manager *',
-                    style: AppTextStyle.mediumNormalText.copyWith(
-                      color: AppColors.white,
-                      fontSize: 13,
-                      fontWeight: FontWeight.bold,
-                    ));
-              },
-            ),    
+            Text('Manager *',
+                style: AppTextStyle.mediumNormalText.copyWith(
+                  color: AppColors.white,
+                  fontSize: 13,
+                  fontWeight: FontWeight.bold,
+                )),    
             6.height,
             GetBuilder<CompOffController>(
               id: 'manager',
-              builder: (controller) {
-                final String managerDisplay = controller.managerName ?? 'Manager not Assigned..';
-                return Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Container(
-                      width: double.infinity,
-                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
-                      decoration: BoxDecoration(
-                        color: const Color(0xFF383A40),
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                      child: Text(
-                        managerDisplay,
-                        style: AppTextStyle.mediumNormalText.copyWith(
-                          color: controller.hasSelfApproval ? AppColors.parentBgColor : AppColors.white,
-                          fontSize: 14,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                    ),
-                    if (controller.hasSelfApproval)
-                      Padding(
-                        padding: const EdgeInsets.only(top: 6.0),
-                        child: Text(
-                          'You have self-approval permission',
-                          style: AppTextStyle.smallNormalText.copyWith(
-                            color: AppColors.parentBgColor,
-                            fontSize: 12,
-                          ),
-                        ),
-                      ),
-                  ],
-                );
-              },
+              builder: (_) => Container(
+                width: double.infinity,
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
+                decoration: BoxDecoration(
+                  color: const Color(0xFF383A40),
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: Text(controller.managerName ?? 'Manager not Assigned..',
+                    style: AppTextStyle.mediumNormalText.copyWith(
+                      color: AppColors.white,
+                      fontSize: 14,
+                      fontWeight: FontWeight.w600,
+                    )),
+              ),
             ),
             GetBuilder<CompOffController>(
               id: CompOffController.managerErrorKey,

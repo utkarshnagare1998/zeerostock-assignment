@@ -12,7 +12,6 @@ import '../../../utils/networks/toast_services/toast_services.dart';
 import '../../../utils/widgets/loader/show_loading_dialog.dart';
 import '../repo/dashboard_repo.dart';
 import 'calendar_controller.dart';
-import '../../bottom_nav_bar/bottom_nav_bar_controller.dart';
 
 class AttendanceRegularizationController extends GetxController {
   /// widget rebuild key
@@ -28,12 +27,6 @@ class AttendanceRegularizationController extends GetxController {
   TimeOfDay? endTime;
   String errorMessage = "";
   bool isSaveButtonEnable = false;
-
-  bool get hasSelfLeaveApproverPermission {
-    final BottomNavBarController bottomNavController =
-        Get.find<BottomNavBarController>();
-    return bottomNavController.hasPermissionAction('MP', 'self_leave_approver');
-  }
 
   @override
   void onInit() {
@@ -227,19 +220,15 @@ class AttendanceRegularizationController extends GetxController {
       } catch (e) {}
     }
 
-    // Get approver ID based on self-approval permission
-    String? approverId;
-    if (hasSelfLeaveApproverPermission) {
-      approverId = GetStorage().read(LocalStorageKeyStrings.loggedInUserId);
-    } else {
-      approverId = GetStorage().read(LocalStorageKeyStrings.searchManagerId);
-    }
+    // Get the search manager ID directly
+    String? searchManagerId =
+        GetStorage().read(LocalStorageKeyStrings.searchManagerId);
 
     // Get client ID
     String? clientId = GetStorage().read(LocalStorageKeyStrings.clientId);
 
     // Check if we have valid IDs
-    if (approverId == null || approverId.isEmpty) {
+    if (searchManagerId == null || searchManagerId.isEmpty) {
       LocalStorageKeyStrings.appNavKey.currentContext?.pop();
       ToastServices.error(
           "Error", "No approver found. Please contact your administrator.");
@@ -255,7 +244,7 @@ class AttendanceRegularizationController extends GetxController {
 
     Map<String, dynamic> payload = {
       "client_id": clientId,
-      "approver_by": [approverId],
+      "approver_by": [searchManagerId],
       "in_time": formatTimeOfDayToUTC(startTime),
       "out_time": formatTimeOfDayToUTC(endTime),
       "date": formatDateToISO(calencontroller.selectedDate),

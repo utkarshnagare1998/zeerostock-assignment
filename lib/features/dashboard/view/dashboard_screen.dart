@@ -246,32 +246,17 @@ class DashboardScreen extends StatelessWidget with BackNavigationHandler {
     });
   }
 
-        // Always include punch out.
-        // Fallback: if punch_out_time is null but attendance.outTime exists and is after this period's punch_in_time,
-        // use attendance.outTime as the effective punch out for this period.
-  {
-    DateTime? effectivePunchOut = period.punchOutTime;
-    try {
-      if (effectivePunchOut == null && attendance.outTime != null && period.punchInTime != null) {
-        final DateTime outT = DateTime.parse(attendance.outTime.toString());
-        final DateTime inT = DateTime.parse(period.punchInTime.toString());
-        if (!outT.isBefore(inT)) {
-          effectivePunchOut = outT;
-        }
-      }
-    } catch (_) {}
-
-    if (effectivePunchOut != null) {
-      punchOutCount++;
-      allEvents.add({
-        'time': effectivePunchOut,
-        'buttonText': "Punch Out",
-        'displayText': "Work Period ${i + 1} End",
-        'color': Colors.orange.withOpacity(0.7),
-        'status': "punch_out",
-        'statusIndex': punchOutCount,
-      });
-    }
+        // Always include punch out
+  if (period.punchOutTime != null) {
+    punchOutCount++;
+    allEvents.add({
+      'time': period.punchOutTime,
+      'buttonText': "Punch Out",
+      'displayText': "Work Period ${i + 1} End",
+      'color': Colors.orange.withOpacity(0.7),
+      'status': "punch_out",
+      'statusIndex': punchOutCount,
+    });
   }
 }
     }
@@ -310,69 +295,16 @@ class DashboardScreen extends StatelessWidget with BackNavigationHandler {
       }
     }
 
-    // 4. Determine the single final "Out" only if it is chronologically last.
-    //    - Prefer attendance.outTime; else use latest punch_out.
-    //    - Only relabel as "Out" if no later event exists after that time.
-    DateTime? candidateOutTime;
-    try {
-      if (attendance.outTime != null) {
-        candidateOutTime = DateTime.parse(attendance.outTime.toString());
-      }
-    } catch (_) {}
-
-    if (candidateOutTime == null) {
-      DateTime? latestPunchOut;
-      for (final e in allEvents) {
-        if (e['status'] == "punch_out") {
-          try {
-            final dt = DateTime.parse(e['time'].toString());
-            if (latestPunchOut == null || dt.isAfter(latestPunchOut)) {
-              latestPunchOut = dt;
-            }
-          } catch (_) {}
-        }
-      }
-      candidateOutTime = latestPunchOut;
-    }
-
-    if (candidateOutTime != null) {
-      // Find the latest event time among all events
-      DateTime? latestEventTime;
-      for (final e in allEvents) {
-        try {
-          final dt = DateTime.parse(e['time'].toString());
-          if (latestEventTime == null || dt.isAfter(latestEventTime)) {
-            latestEventTime = dt;
-          }
-        } catch (_) {}
-      }
-
-      // Only if candidate out time is the latest event, relabel as a single final "Out"
-      if (latestEventTime != null && latestEventTime.isAtSameMomentAs(candidateOutTime)) {
-        // Remove any pre-existing final Out entries
-        allEvents.removeWhere((e) => e['status'] == "Out");
-
-        // Remove the punch_out that matches candidateOutTime to avoid duplicate
-        allEvents.removeWhere((e) {
-          if (e['status'] != "punch_out") return false;
-          try {
-            final dt = DateTime.parse(e['time'].toString());
-            return dt.isAtSameMomentAs(candidateOutTime!);
-          } catch (_) {
-            return false;
-          }
-        });
-
-        // Add the single final Out event (it will sort to the end naturally)
-        allEvents.add({
-          'time': candidateOutTime.toIso8601String(),
-          'buttonText': "Out",
-          'displayText': "Final Check Out",
-          'color': AppColors.outButtonColor,
-          'status': "Out",
-          'statusIndex': 1,
-        });
-      }
+    // 4. Final check-out (always show last)
+    if (attendance.outTime != null && attendance.status == "out") {
+      allEvents.add({
+        'time': attendance.outTime,
+        'buttonText': "Out",
+        'displayText': "Final Check Out",
+        'color': AppColors.outButtonColor,
+        'status': "out",
+        'statusIndex': 1, // Always index 1 for final check out
+      });
     }
 
     // Sort events by time

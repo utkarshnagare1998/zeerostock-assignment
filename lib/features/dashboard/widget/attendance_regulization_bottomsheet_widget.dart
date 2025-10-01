@@ -16,7 +16,6 @@ import '../../profile/model/profile_user_model.dart';
 import '../controller/attendance_regularization_controller.dart';
 import '../controller/calendar_controller.dart';
 import 'package:go_router/go_router.dart';
-import '../../bottom_nav_bar/bottom_nav_bar_controller.dart';
 
 class AttendanceRegularizationBottomSheet extends StatelessWidget {
   final AttendanceRegularizationController controller =
@@ -80,13 +79,13 @@ class AttendanceRegularizationBottomSheet extends StatelessWidget {
                 ),
               ),
               10.height,
-              GetBuilder<ProfileController>(
+ GetBuilder<ProfileController>(
                 id: ProfileController.profileUserDataWidgetKey,
                 builder: (controller) {
                   UserMapping? getCurrentUserMapping(
                       String clientId, List<UserMapping> userMappings) {
                     if (userMappings.isEmpty) return null;
-
+ 
                     try {
                       return userMappings.firstWhere(
                         (mapping) => mapping.clientId == clientId,
@@ -95,28 +94,21 @@ class AttendanceRegularizationBottomSheet extends StatelessWidget {
                       return userMappings.first;
                     }
                   }
-
+ 
                   String clientId =
                       GetStorage().read(LocalStorageKeyStrings.clientId);
                   final data = controller.profileUserDataResponse;
                   final currentMapping = getCurrentUserMapping(
                       clientId, data?.user?.userMappings ?? []);
-                  final BottomNavBarController bottomNavController = Get.find<BottomNavBarController>();
-                  final bool hasSelfApproval = bottomNavController.hasPermissionAction('MP', 'self_leave_approver');
-
-                  // Mirror ApplyLeaveWidget: show logged-in user's name when self-approval
-                  final String managerDisplay = hasSelfApproval
-                      ? GetStorage().read(LocalStorageKeyStrings.userName) ?? 'Manager Not Assigned...'
-                      : (currentMapping?.managers != null
-                          ? "${currentMapping!.managers!.firstName?.toString() ?? ''} ${currentMapping.managers!.lastName ?? ''}".trim()
-                          : 'Manager Not Assigned...');
-
                   return TitleTextFormField(
                     readOnly: true,
-                    title: hasSelfApproval ? 'Self Approval' : 'Manager Name',
-                    hintText: managerDisplay,
+                    title: 'Manager Name',
+                    hintText: currentMapping?.managers != null
+                        ? "${currentMapping!.managers!.firstName?.toString() ?? ''} ${currentMapping.managers!.lastName ?? ''}"
+                            .trim()
+                        : 'Manager Not Assigned...',
                     borderColor: AppColors.textGreyColor,
-                    hintTextColor: hasSelfApproval ? AppColors.parentBgColor : AppColors.white,
+                    hintTextColor: AppColors.white,
                   );
                 },
               ),

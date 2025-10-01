@@ -9,7 +9,6 @@ import '../../../utils/constants/local_storage_key_strings.dart';
 import '../../../utils/networks/toast_services/toast_services.dart';
 import '../../../utils/widgets/loader/show_loading_dialog.dart';
 import '../repo/comp_off_repo.dart';
-import '../../bottom_nav_bar/bottom_nav_bar_controller.dart';
  
 class CompOffController extends GetxController {
   final ICompOffRepo _repo = CompOffRepo();
@@ -36,25 +35,11 @@ class CompOffController extends GetxController {
     super.onClose();
   }
  
-  bool get hasSelfApproval {
-    final BottomNavBarController bottomNavController =
-        Get.find<BottomNavBarController>();
-    return bottomNavController.hasPermissionAction('MP', 'self_leave_approver');
-  }
-
-  String? get managerName {
-    if (hasSelfApproval) {
-      return GetStorage().read(LocalStorageKeyStrings.userName);
-    }
-    return GetStorage().read(LocalStorageKeyStrings.searchManagerName);
-  }
+  String? get managerName =>
+      GetStorage().read(LocalStorageKeyStrings.searchManagerName);
  
-  String? get managerId {
-    if (hasSelfApproval) {
-      return GetStorage().read(LocalStorageKeyStrings.loggedInUserId);
-    }
-    return GetStorage().read(LocalStorageKeyStrings.searchManagerId);
-  }
+  String? get managerId =>
+      GetStorage().read(LocalStorageKeyStrings.searchManagerId);
  
   String? get clientId =>
       GetStorage().read(LocalStorageKeyStrings.clientId);
