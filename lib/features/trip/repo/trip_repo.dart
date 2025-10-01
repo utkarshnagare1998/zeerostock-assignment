@@ -1,4 +1,3 @@
-
 import 'package:get_storage/get_storage.dart';
 import 'package:office_book_app/utils/constants/local_storage_key_strings.dart';
 
@@ -149,8 +148,7 @@ class TripRepo implements ITripRepo {
         body: data,
       );
       if (response != null && response['success'] == true) {
-        final tripId = response['id'];
-        
+        final tripId = response['data']?['trips_id'];
         if (tripId != null) {
           GetStorage().write(LocalStorageKeyStrings.tripsId, tripId);
         }
