@@ -1,13 +1,3 @@
-// To parse this JSON data, do
-//
-//     final regulationRequestResponseModel = regulationRequestResponseModelFromJson(jsonString);
-
-import 'dart:convert';
-
-RegulationRequestResponseModel regulationRequestResponseModelFromJson(String str) => RegulationRequestResponseModel.fromJson(json.decode(str));
-
-String regulationRequestResponseModelToJson(RegulationRequestResponseModel data) => json.encode(data.toJson());
-
 class RegulationRequestResponseModel {
     bool? success;
     String? message;
@@ -47,13 +37,14 @@ class RegulationRequestResponseModel {
 class RegularizationRequest {
     String? id;
     String? clientId;
-    List<String>? approverBy;
+    String? approverBy;
     String? createdBy;
     dynamic updatedBy;
     DateTime? inTime;
     DateTime? outTime;
     DateTime? date;
     String? reason;
+    String? type;
     String? status;
     DateTime? createdAt;
     DateTime? updatedAt;
@@ -70,6 +61,7 @@ class RegularizationRequest {
         this.outTime,
         this.date,
         this.reason,
+        this.type,
         this.status,
         this.createdAt,
         this.updatedAt,
@@ -80,13 +72,14 @@ class RegularizationRequest {
     factory RegularizationRequest.fromJson(Map<String, dynamic> json) => RegularizationRequest(
         id: json["id"],
         clientId: json["client_id"],
-        approverBy: json["approver_by"] == null ? [] : List<String>.from(json["approver_by"]!.map((x) => x)),
+        approverBy: json["approver_by"],
         createdBy: json["created_by"],
         updatedBy: json["updated_by"],
         inTime: json["in_time"] == null ? null : DateTime.parse(json["in_time"]),
         outTime: json["out_time"] == null ? null : DateTime.parse(json["out_time"]),
         date: json["date"] == null ? null : DateTime.parse(json["date"]),
         reason: json["reason"],
+        type: json["type"],
         status: json["status"],
         createdAt: json["created_at"] == null ? null : DateTime.parse(json["created_at"]),
         updatedAt: json["updated_at"] == null ? null : DateTime.parse(json["updated_at"]),
@@ -97,13 +90,14 @@ class RegularizationRequest {
     Map<String, dynamic> toJson() => {
         "id": id,
         "client_id": clientId,
-        "approver_by": approverBy == null ? [] : List<dynamic>.from(approverBy!.map((x) => x)),
+        "approver_by": approverBy,
         "created_by": createdBy,
         "updated_by": updatedBy,
         "in_time": inTime?.toIso8601String(),
         "out_time": outTime?.toIso8601String(),
         "date": date?.toIso8601String(),
         "reason": reason,
+        "type": type,
         "status": status,
         "created_at": createdAt?.toIso8601String(),
         "updated_at": updatedAt?.toIso8601String(),
@@ -114,7 +108,7 @@ class RegularizationRequest {
 
 class User {
     String? name;
-    dynamic profileImage;
+    String? profileImage;
 
     User({
         this.name,
