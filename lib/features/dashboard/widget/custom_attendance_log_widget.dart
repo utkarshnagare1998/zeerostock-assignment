@@ -68,7 +68,6 @@ class CustomAttendanceLogWidget extends StatelessWidget {
             Builder(
               builder: (context) {
                 final attendance = calendarController.selectedDateAttendance;
-                final validStatuses = ['HFD', 'A', 'H', 'W', 'L'];
 
                 final now = DateTime.now();
                 final today = DateTime(now.year, now.month, now.day);
@@ -77,12 +76,11 @@ class CustomAttendanceLogWidget extends StatelessWidget {
     final selectedDate = DateTime(selected.year, selected.month, selected.day);
 
                 final isPastDate = selectedDate.isBefore(today);
-                final isLate = attendance?.isLate == true;
+                final status = attendance?.status?.toUpperCase() ?? '';
 
                 final showRegularize = attendance != null &&
-                    (validStatuses.contains(attendance.status?.toUpperCase()) ||
-                        isLate) &&
-                    (isPastDate || isLate);
+                    status != 'RR' &&
+                    (isPastDate);
 
                 return showRegularize
                     ? InkWell(
@@ -263,42 +261,42 @@ class CustomAttendanceLogWidget extends StatelessWidget {
               builder: (controller) {
                  final status =
             calendarController.getShiftStatus(calendarController.selectedDate);
-    if (bottomNavController.hasPermissionAction('COR', 'read') &&
-            status != 'CO') {
-          return InkWell(
-            onTap: () {
-              CommonBottomSheet.show(
-                body: CompOffApplySheet(
-                    selectedDate: calendarController.selectedDate),
-                constraints: BoxConstraints(
-                  maxWidth: MediaQuery.of(context).size.width,
-                  maxHeight: MediaQuery.of(context).size.height,
-                ),
-              );
-            },
-            child: Container(
+                if (bottomNavController.hasPermissionAction('COR', 'read') &&
+                    status != 'CO') {
+                  return InkWell(
+                    onTap: () {
+                      CommonBottomSheet.show(
+                        body: CompOffApplySheet(
+                            selectedDate: calendarController.selectedDate),
+                        constraints: BoxConstraints(
+                          maxWidth: MediaQuery.of(context).size.width,
+                          maxHeight: MediaQuery.of(context).size.height,
+                        ),
+                      );
+                    },
+                    child: Container(
                       padding: const EdgeInsets.symmetric(
                           horizontal: 8, vertical: 4),
-              decoration: BoxDecoration(
-                border: Border.all(
-                  color: AppColors.textGreyColor,
-                  width: 0.3,
-                ),
-                borderRadius: BorderRadius.circular(8),
-              ),
-              child: Text(
-                'Compensatory',
-                style: AppTextStyle.mediumNormalText.copyWith(
-                  color: AppColors.white,
-                  fontSize: 15,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-            ),
-          );
-        } else {
-          return const SizedBox.shrink(); 
-        }
+                      decoration: BoxDecoration(
+                        border: Border.all(
+                          color: AppColors.textGreyColor,
+                          width: 0.3,
+                        ),
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      child: Text(
+                        'Compensatory',
+                        style: AppTextStyle.mediumNormalText.copyWith(
+                          color: AppColors.white,
+                          fontSize: 15,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ),
+                  );
+                } else {
+                  return const SizedBox.shrink();
+                }
               },
             ),
           ],
