@@ -4,23 +4,21 @@ import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter/material.dart';
 import 'package:office_book_app/utils/constants/app_colors.dart';
 import 'package:office_book_app/utils/constants/local_storage_key_strings.dart';
+import 'package:office_book_app/utils/extension/sized_box_extension.dart';
 import 'package:office_book_app/utils/logger_service.dart';
+import 'package:office_book_app/utils/themes/app_text_style.dart';
 
 class NetworkConnectivityService {
   late StreamSubscription<List<ConnectivityResult>> _connectivitySubscription;
   bool _isDialogShowing = false;
   bool _isInitialized = false;
   Timer? _delayTimer;
-  BuildContext? _dialogContext; // Store dialog context separately
+  BuildContext? _dialogContext;
 
   void initialize(BuildContext context) {
-    // Add delay to ensure MaterialApp is fully loaded
     _delayTimer = Timer(const Duration(seconds: 2), () {
       _isInitialized = true;
-      // Check initial connectivity after delay
       _checkInitialConnectivity();
-      
-      // Listen to connectivity changes
       _connectivitySubscription = Connectivity().onConnectivityChanged.listen(
         (List<ConnectivityResult> results) {
           _handleConnectivityChange(results);
@@ -40,14 +38,10 @@ class NetworkConnectivityService {
 
   void _handleConnectivityChange(List<ConnectivityResult> results) {
     if (!_isInitialized) return;
-    
-    // Check if any of the results indicate connectivity
     bool hasConnection = results.any((result) => result != ConnectivityResult.none);
-    
     LoggerService.log('Network connectivity changed: $results, hasConnection: $hasConnection');
     
     if (!hasConnection) {
-      // Add small delay to ensure we have proper context
       Future.delayed(const Duration(milliseconds: 500), () {
         _showNoNetworkDialog();
       });
@@ -58,15 +52,11 @@ class NetworkConnectivityService {
 
   void _showNoNetworkDialog() {
     if (_isDialogShowing || !_isInitialized) return;
-
-    // Get context from global navigation key
     final BuildContext? context = LocalStorageKeyStrings.appNavKey.currentContext;
     if (context == null) {
       LoggerService.log('No current context available for network dialog');
       return;
     }
-
-    // Check if context is still valid
     try {
       if (!context.mounted) {
         LoggerService.log('Context is not mounted');
@@ -74,7 +64,6 @@ class NetworkConnectivityService {
       }
     } catch (e) {
       LoggerService.log('Context not ready for dialog: $e');
-      // Retry after a delay
       Future.delayed(const Duration(seconds: 1), () {
         _showNoNetworkDialog();
       });
@@ -88,11 +77,10 @@ class NetworkConnectivityService {
       context: context,
       barrierDismissible: false,
       builder: (BuildContext dialogContext) {
-        // Store the dialog context for safe dismissal
         _dialogContext = dialogContext;
         
         return PopScope(
-          canPop: false, // Prevent back button dismiss
+          canPop: false,
           child: AlertDialog(
             backgroundColor: AppColors.backgroundColor,
             shape: RoundedRectangleBorder(
@@ -103,7 +91,6 @@ class NetworkConnectivityService {
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  // Network icon with animation
                   Container(
                     padding: const EdgeInsets.all(16),
                     decoration: BoxDecoration(
@@ -116,32 +103,26 @@ class NetworkConnectivityService {
                       color: Colors.red,
                     ),
                   ),
-                  const SizedBox(height: 20),
-                  
-                  // Title
-                  const Text(
+                 20.height,
+                   Text(
                     'No Internet Connection',
-                    style: TextStyle(
+                    style: AppTextStyle.mediumNormalText.copyWith(
                       fontSize: 20,
                       fontWeight: FontWeight.bold,
                       color: AppColors.white,
                     ),
                     textAlign: TextAlign.center,
                   ),
-                  const SizedBox(height: 12),
-                  
-                  // Description
+                  12.height,
                   Text(
                     'Please check your internet connection and try again.',
-                    style: TextStyle(
+                    style: AppTextStyle.mediumNormalText.copyWith(
                       fontSize: 14,
                       color: AppColors.white.withOpacity(0.8),
                     ),
                     textAlign: TextAlign.center,
                   ),
-                  const SizedBox(height: 24),
-                  
-                  // Action buttons
+                  24.height,
                   Row(
                     children: [
                       Expanded(
@@ -184,7 +165,6 @@ class NetworkConnectivityService {
         );
       },
     ).then((_) {
-      // Dialog was dismissed
       _isDialogShowing = false;
       _dialogContext = null;
     }).catchError((error) {
@@ -198,15 +178,12 @@ class NetworkConnectivityService {
     if (!_isDialogShowing) return;
     
     try {
-      // Use stored dialog context if available and valid
       if (_dialogContext != null && _dialogContext!.mounted) {
         Navigator.of(_dialogContext!).pop();
         LoggerService.log('Network dialog hidden using dialog context');
       } else {
-        // Fallback to global context
         final BuildContext? context = LocalStorageKeyStrings.appNavKey.currentContext;
         if (context != null && context.mounted) {
-          // Check if there's actually a dialog to pop
           if (Navigator.of(context).canPop()) {
             Navigator.of(context).pop();
             LoggerService.log('Network dialog hidden using global context');
@@ -220,8 +197,6 @@ class NetworkConnectivityService {
       
       _isDialogShowing = false;
       _dialogContext = null;
-      
-      // Show success message when connection is restored
       Future.delayed(const Duration(milliseconds: 300), () {
         _showConnectionRestoredMessage();
       });
@@ -241,10 +216,10 @@ class NetworkConnectivityService {
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: const Row(
+            content:  Row(
               children: [
                 Icon(Icons.wifi, color: Colors.white),
-                SizedBox(width: 8),
+                8.width,
                 Text('Internet connection restored'),
               ],
             ),
@@ -266,13 +241,11 @@ class NetworkConnectivityService {
     try {
       final List<ConnectivityResult> results = await Connectivity().checkConnectivity();
       bool hasConnection = results.any((result) => result != ConnectivityResult.none);
-      
+
       LoggerService.log('Manual connectivity check: $results, hasConnection: $hasConnection');
-      
       if (hasConnection) {
         _hideNoNetworkDialog();
       } else {
-        // Show a toast message if still no connection
         _showRetryMessage();
       }
     } catch (e) {
@@ -326,7 +299,6 @@ class NetworkConnectivityService {
 
   void _safeCloseDialog() {
     if (!_isDialogShowing) return;
-    
     try {
       if (_dialogContext != null && _dialogContext!.mounted) {
         Navigator.of(_dialogContext!).pop();

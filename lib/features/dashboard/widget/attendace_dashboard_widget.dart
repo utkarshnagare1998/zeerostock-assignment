@@ -2,18 +2,16 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:intl/intl.dart';
-import 'package:office_book_app/features/profile/controller/profile_controller.dart';
-import 'package:office_book_app/features/profile/model/profile_user_model.dart';
-import 'package:office_book_app/utils/constants/local_storage_key_strings.dart';
 import 'package:office_book_app/utils/extension/sized_box_extension.dart';
-import 'package:office_book_app/utils/navigation/app_routes.dart';
 import '../../../utils/constants/app_colors.dart';
 import '../../../utils/constants/app_strings.dart';
 import '../../../utils/constants/button_strings.dart';
+import '../../../utils/constants/local_storage_key_strings.dart';
 import '../../../utils/date_conversion.dart';
-import '../../../utils/networks/toast_services/toast_services.dart';
+import '../../../utils/navigation/app_routes.dart';
 import '../../../utils/themes/app_text_style.dart';
 import '../../../utils/widgets/buttons/primary_elevated_button.dart';
+import '../../profile/controller/profile_controller.dart';
 import '../controller/dashboard_controller.dart';
 import '../controller/calendar_controller.dart';
 import '../../../features/bottom_nav_bar/bottom_nav_bar_controller.dart';
@@ -370,6 +368,7 @@ class AttendaceDashboardWidget extends StatelessWidget {
                               onPressed: null, 
                             ),
                           if (shouldShowUnifiedPunchOutButton())
+                          if (shouldShowUnifiedPunchOutButton() && !controller.isOnBreak)
                             if (bottomNavController.hasPermissionAction('AT', 'Clock Out'))
                               PrimaryElevatedButton(
                                 label: ButtonStrings.punchOutText,

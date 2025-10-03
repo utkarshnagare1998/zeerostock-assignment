@@ -5,12 +5,6 @@ class EndPoint {
   static const int appId = 3498234234232;
   static const String currentAppVersion = '3.0.5';
   static const String faveBaseUrl = '13.127.215.111:8000';
-  //document base Url
-  static const String documentBaseUrl =
-      "mzdj9zyo62.execute-api.ap-south-1.amazonaws.com";
-  // S3 bucket URL for file storage
-  static const String s3BucketUrl =
-      'https://baap-app-images.s3.ap-south-1.amazonaws.com';
 
   // static const String baseUrl = 'ssp-dev.simplifysandbox.net';
   static var appBaseUrl = EnvironmentConfiguration.baseUrlApi!;
@@ -32,17 +26,12 @@ class EndPoint {
   // static const String leaveApproveRejectRequestsUrl =
   //     '/auth/api/leave-management/pending-approvals';
 
-  static const String   leaveApproveRejectRequestsUrl =
-      '/auth/api/leave-management/client/';
-
-  static const String leaveApproveRejectUrl =
-      '/auth/api/leave-management/status';
+  static const String   leaveApproveRejectRequestsUrl ='/auth/api/leave-management/client/';
+  static const String leaveApproveRejectUrl ='/auth/api/leave-management/status';
   static const String getManagerResponseUrl = '/auth/api/users';
   static const String regulizationRequestUrl = '/auth/api/regularizations';
-  static const String regulizationPendingRequestUrl =
-      '/auth/api/regularizations/pending/regularization';
-  static const String regulizationApproveRejectUrl =
-      '/auth/api/regularizations/approve/regularization/';
+  static const String regulizationPendingRequestUrl ='/auth/api/regularizations/pending/regularization';
+  static const String regulizationApproveRejectUrl = '/auth/api/regularizations/approve/regularization/';
   static const String compOffUrl = '/auth/api/compensatory-off';
   static const String profileUserUrl = '/auth/api/users/';
   static const String sendOtpUrl = '/auth/api/auth/request-otp';
@@ -50,64 +39,45 @@ class EndPoint {
   static const String createVisitorUrl = '/auth/api/visitors/';
   static const String updateVisitorUrl = '/auth/api/visitors/approve/visitor';
   static const String userRoleUrl = '/auth/api/roles/';
-  static const String leaveCountUrl =
-      '/auth/api/leave-management/leaves-statistics';
+  static const String leaveCountUrl = '/auth/api/leave-management/leaves-statistics';
   static const String saveFirebaseToken = '/auth/api/firebase-tokens';
-  static const String getFeesDetailsUrl =
-      '/auth/api/fees-installment/getalldetails';
+  static const String getFeesDetailsUrl = '/auth/api/fees-installment/getalldetails';
   static const String getFeesTotalDetailsUrl = '/auth/api/fees-installment/client/';   
   static const String getFeesDetailsUrlComponents = '/auth/api/fees-template/';
-  static const String getApprovedCertificateUrl =
-      '/auth/api/certificate_requests/approved';
+  static const String getApprovedCertificateUrl = '/auth/api/certificate_requests/approved';
   static const String paymentProviderGatewayUrl = '/auth/api/payment-provider';
   static const String getAllCertificatesUrl = '/auth/api/certificate-master';
   static const String requestCertificateUrl = '/auth/api/certificate_requests';
   static const String faceDetactionApiUrl = 'search_employee';
   static const String certificateDownloadUrl = '/auth/api/certificate-master';
-  static const String createrequestCertificateUrl =
-      '/auth/api/certificate_requests/client/';
+  static const String createrequestCertificateUrl = '/auth/api/certificate_requests/client/';
   static const String markAttendanceByFace = '/auth/api/attendance/user';
-  static const String initicalPaymentUrl =
-      '/auth/api/fees-payment/upi/initiate';
+  static const String initicalPaymentUrl ='/auth/api/fees-payment/upi/initiate';
   static const String   getFeesPaymentHistoryUrl = 'auth/api/fees-payment/client/';
-  static const String admissionDetailsUrl =
-      '/auth/api/fees-installment/getaddmissionbyuserid';
+  static const String admissionDetailsUrl =  '/auth/api/fees-installment/getaddmissionbyuserid';
   static const String academicSectionUrl = '/auth/api/academic-session';
-  static const String paymentProcessUrl =
-      '/auth/api/fees-payment/upi/process-response';
-  static const String paymentInitialCertificateUrl =
-      '/auth/api/certificate_requests/upi/initiate';
-  static const String paymentProcessCertificateUrl =
-      '/auth/api/certificate_requests/upi/process-response';
+  static const String paymentProcessUrl =  '/auth/api/fees-payment/upi/process-response';
+  static const String paymentInitialCertificateUrl = '/auth/api/certificate_requests/upi/initiate';
+  static const String paymentProcessCertificateUrl = '/auth/api/certificate_requests/upi/process-response';
   static const String libraryGetAllBooksUrl = '/auth/api/books/client/';
-  static const String libraryGetAllReserveBookUrl =
-      '/auth/api/reserve-books/client/';
-  static const String libraryGetAllIssuedBookUrl =
-      '/auth/api/book-allotment/client/';
+  static const String libraryGetAllReserveBookUrl = '/auth/api/reserve-books/client/';
+  static const String libraryGetAllIssuedBookUrl = '/auth/api/book-allotment/client/';
   static const String librarayCancleReservationUrl = '/auth/api/reserve-books/';
-  static const String libraryPaymentInitialUrl =
-      '/auth/api/book-allotment/upi/initiate';
-  static const String libraryPaymentProcessUrl =
-      "/auth/api/book-allotment/upi/process-response";
+  static const String libraryPaymentInitialUrl = '/auth/api/book-allotment/upi/initiate';
+  static const String libraryPaymentProcessUrl = "/auth/api/book-allotment/upi/process-response";
   static const String getAppVersionCheckUrl = '/auth/api/app/version';
   // hostel urls
   static const String getAllGatepassesUrl = '/auth/api/hostel/gatepass/client/';
-  static const String getAllHostelFeesUrl =
-      '/auth/api/fees-installment/getalldetails';
+  static const String getAllHostelFeesUrl = '/auth/api/fees-installment/getalldetails';
 
   // trips Urls
-  static const String getAllRecentTripsUrl =
-      '/auth/api/transport-trips/client/';
-  static const String getTripParticipantsUrl =
-      '/auth/api/route-participants/client/';
-  static const String updateActiveTripLocationUrl =
-      '/auth/api/active/trip/client/';
-  static const String getAllRouteUrl =
-      '/auth/api/vehicle-driver-mapping/client/';
+  static const String getAllRecentTripsUrl =  '/auth/api/transport-trips/client/';
+  static const String getTripParticipantsUrl = '/auth/api/route-participants/client/';
+  static const String updateActiveTripLocationUrl ='/auth/api/active/trip/client/';
+  static const String getAllRouteUrl = '/auth/api/vehicle-driver-mapping/client/';
   static const String getNextStopUrl = '/auth/api/routes/client/';
   static const String getStaticsticsUrl = '/auth/api/routes/client/';
-  static const String onboardTripStatusParticipents =
-      '/auth/api/trips-participants/client/';
+  static const String onboardTripStatusParticipents ='/auth/api/trips-participants/client/';
 
   /// Documents
   static const String getDocumentsUrl = "/auth/api/documents/client/";
@@ -117,7 +87,6 @@ class EndPoint {
 
   // configuration
   static const String getConfigurationUrl = '/auth/api/configuration/client/';
-
   static const String getAllNoticesUrl='/auth/api/notices/client/';
   static const String dateFormatDeviceCheck='auth/api/auth/device/';
   static const String forgotPasswordSendOtpUrl='/auth/api/auth/reset-password';

@@ -3,13 +3,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:go_router/go_router.dart';
-import 'package:office_book_app/features/asset_managment/controller/new_assets_controller.dart';
-import 'package:office_book_app/features/asset_managment/widget/add_new_asset_card.dart';
-import 'package:office_book_app/features/asset_managment/widget/asset_request_details_dialog.dart';
-import 'package:office_book_app/utils/constants/local_storage_key_strings.dart';
 import 'package:office_book_app/utils/extension/sized_box_extension.dart';
-import 'package:office_book_app/utils/navigation/app_routes.dart';
-import 'package:office_book_app/utils/themes/app_text_style.dart';
 import '../../../../utils/constants/app_colors.dart';
 import '../../../../utils/constants/app_images.dart';
 import '../../../../utils/logger_service.dart';
@@ -21,7 +15,13 @@ import '../../../../utils/widgets/data_not_found/data_not_found_button_widget.da
 import '../../../../utils/widgets/footer_widget.dart';
 import '../../../../features/bottom_nav_bar/bottom_nav_bar_controller.dart';
 import '../../../../utils/widgets/user_header_widget.dart';
+import '../../../utils/constants/local_storage_key_strings.dart';
+import '../../../utils/navigation/app_routes.dart';
+import '../../../utils/themes/app_text_style.dart';
 import '../../bottom_nav_bar/bottom_navigation_handler.dart';
+import '../controller/new_assets_controller.dart';
+import '../widget/add_new_asset_card.dart';
+import '../widget/asset_request_details_dialog.dart';
 
 class NewAssetsScreen extends StatelessWidget with BackNavigationHandler {
   const NewAssetsScreen({super.key});

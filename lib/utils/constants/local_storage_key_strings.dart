@@ -28,6 +28,5 @@ class LocalStorageKeyStrings {
   static const tripType='tripType';
   static const currentRouteStopIndex='currentRouteStopIndex';
   static const isRemoteLocation='isRemoteLocation';
-
   static GlobalKey<NavigatorState> appNavKey = GlobalKey<NavigatorState>();
 }
