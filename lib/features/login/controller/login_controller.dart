@@ -499,14 +499,19 @@ Future<void> _autoSelectSingleGroup(dynamic group, dynamic orgnDetails) async {
     return (password.trim().isNotEmpty && password.trim().length >= 1);
   }
 
+  bool isValidPhone(String value) {
+    final String digits = value.trim();
+    return RegExp(r'^\d{10}$').hasMatch(digits);
+  }
+
+  bool isValidLoginIdentifier(String value) {
+    return isValidEmail(value) || isValidPhone(value);
+  }
+
   bool isLoginValidated() {
-    bool isLoginValidated = false;
-    final String email = emailController.text;
+    final String identifier = emailController.text;
     final String pass = passTextEditingController.text;
-    if (isValidEmail(email) && isValidPassword(pass)) {
-      isLoginValidated = true;
-    }
-    return isLoginValidated;
+    return isValidLoginIdentifier(identifier) && isValidPassword(pass);
   }
 
   void emailValidation() {
@@ -514,9 +519,9 @@ Future<void> _autoSelectSingleGroup(dynamic group, dynamic orgnDetails) async {
   }
 
   void submitEmailPassForm() async {
-    final String email = emailController.text.trim();
+    final String identifier = emailController.text.trim();
 
-    final checkResult = await checkPasswordExists(email);
+    final checkResult = await checkPasswordExists(identifier);
     if (checkResult["exists"] == false && checkResult["message"] != "User not found.") {
       GetStorage().remove("prefillForgotPhone");
       GetStorage().write("prefillForgotPhoneReadOnly", false);
@@ -530,9 +535,13 @@ Future<void> _autoSelectSingleGroup(dynamic group, dynamic orgnDetails) async {
     }
 
     if (isEmailValid && isPassValid) {
-      LoggerService.log("Email: ${emailController.text}");
+      LoggerService.log("Identifier: ${emailController.text}");
       LoggerService.log("Password: ${passTextEditingController.text}");
-      verifyEmailPassword();
+      if (isValidPhone(identifier)) {
+        await verifyPhonePasswordLogin();
+      } else {
+        verifyEmailPassword();
+      }
     } else {
       if (!isEmailValid) {
         autovalidateMode = true;
@@ -616,7 +625,7 @@ Future<void> _autoSelectSingleGroup(dynamic group, dynamic orgnDetails) async {
     String email = emailController.text.trim();
     String pass = passTextEditingController.text.trim();
 
-    isEmailValid = isValidEmail(email);
+    isEmailValid = isValidLoginIdentifier(email);
     isPassValid = isValidPassword(pass);
     if (email.isEmpty) {
       passTextEditingController.clear();
@@ -637,7 +646,7 @@ Future<void> _autoSelectSingleGroup(dynamic group, dynamic orgnDetails) async {
     final String email = emailController.text.trim();
     final String pass = passTextEditingController.text.trim();
 
-    isEmailValid = isValidEmail(email);
+    isEmailValid = isValidLoginIdentifier(email);
     isPassValid = isValidPassword(pass);
     if (_previousEmail != email) {
       if (!isEmailValid) {
@@ -649,6 +658,51 @@ Future<void> _autoSelectSingleGroup(dynamic group, dynamic orgnDetails) async {
     showLoginButton = isEmailValid && isPassValid;
 
     update([emailPassVisibilityKey]);
+  }
+
+  Future<void> verifyPhonePasswordLogin() async {
+    showLoadingDialog();
+    try {
+      final Map<String, dynamic> data = {
+        "phone": emailController.text.trim(),
+        "password": passTextEditingController.text.trim(),
+      };
+
+      final resp = await _service.postRequest(
+        EndPoint.verifyOtpUrl,
+        body: data,
+        unauthorizedFallback: true,
+      );
+
+      if (resp != null && resp is Map<String, dynamic> && resp.containsKey("access_token")) {
+        final LoginResponse loginResponse = LoginResponse.fromJson(resp);
+        AuthStorageHelper.saveTokenPreferences(loginResponse);
+        GetStorage().write(LocalStorageKeyStrings.isLogin, true);
+
+        ToastServices.success("Success", "Login successful.");
+
+        await _handleGroupSelectionFlow();
+
+        resetEmailPassword();
+      } else {
+        ToastServices.error(
+          "Error",
+          resp?['message'] ?? "Invalid phone or password. Please try again.",
+        );
+      }
+    } on DioException catch (dioError) {
+      final errorData = dioError.response?.data;
+      final errorMessage = errorData?['error'] ??
+          errorData?['message'] ??
+          dioError.message ??
+          "Something went wrong. Please try again.";
+      ToastServices.error("Error", errorMessage);
+    } catch (err) {
+      log("Error verifying phone/password: $err");
+      ToastServices.error("Error", "Something went wrong. Please try again.");
+    } finally {
+      hideLoadingDialog();
+    }
   }
 
   var isPasswordObscure = true;
