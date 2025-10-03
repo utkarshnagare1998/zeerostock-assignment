@@ -139,7 +139,7 @@ class DashboardScreen extends StatelessWidget with BackNavigationHandler {
           attendance!.totalHours!.isNotEmpty) {
         return attendance.totalHours!;
       }
-      return "00:00 Hour";
+      return "00:00";
     }
 
     return CustomAttendanceLogWidget(
