@@ -12,12 +12,12 @@ class RegulationController extends GetxController {
   // widget rebuild key - USE SINGLE KEY FOR CONSISTENCY
   final String uiUpdate = 'regulationUpdate';
 
-  bool isLoading = true;
+  bool isLoading = false;
+  bool isPaginationLoading = false; 
   int currentPage = 1;
   int pageSize = 10;
   int totalRequests = 0;
   bool hasMoreData = true;
-  bool isPaginationLoading = false;
 
   String selectedType = 'regularization';
 
@@ -25,22 +25,29 @@ class RegulationController extends GetxController {
 
   @override
   void onInit() {
-    // Reset tab selection to default (Regularization tab)
     selectedType = 'regularization';
     super.onInit();
   }
 
-final IRegulationRepo _regulationRepo = RegulationRepo();
+  final IRegulationRepo _regulationRepo = RegulationRepo();
   RegulationRequestResponseModel? _requestResponseModelData;
 
   RegulationRequestResponseModel? get regulationResponseData =>
       _requestResponseModelData;
 
-  Future getAllRegulizationRequest(
-      {required int page, required int pageSize}) async {
+  Future<void> getAllRegulizationRequest({
+    required int page,
+    required int pageSize,
+    bool reset = false,
+  }) async {
     try {
-      isLoading = true;
-      if (page == 1) allregularizationrequests.clear();
+      if (page == 1 || reset) {
+        isLoading = true;
+        allregularizationrequests.clear();
+        currentPage = 1;
+      } else {
+        isPaginationLoading = true;
+      }
       update([uiUpdate]);
 
       String? clientId =
@@ -63,35 +70,22 @@ final IRegulationRepo _regulationRepo = RegulationRepo();
         totalRequests = response.totalRegularizationRequest ??
             allregularizationrequests.length;
         hasMoreData = allregularizationrequests.length < totalRequests;
+        currentPage = page;
       }
-      isLoading = false;
-      update([uiUpdate]);
-      
     } catch (e) {
-      isLoading = false;
-      update([uiUpdate]);
       ToastServices.error(
           "Error", "Something went wrong. Please try again later!");
+    } finally {
+      isLoading = false;
+      isPaginationLoading = false;
+      update([uiUpdate]);
     }
   }
-  
   // Fetch requests for pagination
   Future<void> fetchRegularizationRequests(int page, int limit) async {
     if (isPaginationLoading || !hasMoreData) return;
 
-    try {
-      isPaginationLoading = true;
-      update([uiUpdate]);
-      await getAllRegulizationRequest(page: page, pageSize: limit);
-      isPaginationLoading = false;
-      currentPage = page;
-      update([uiUpdate]);
-    } catch (e) {
-      isPaginationLoading = false;
-      update([uiUpdate]);
-      ToastServices.error(
-          'Error', 'Failed to fetch more regularize requests: $e');
-    }
+    await getAllRegulizationRequest(page: page, pageSize: limit);
   }
 
   // Change selected type and refresh list
@@ -100,7 +94,7 @@ final IRegulationRepo _regulationRepo = RegulationRepo();
     selectedType = type;
     currentPage = 1;
     hasMoreData = true;
-    getAllRegulizationRequest(page: 1, pageSize: pageSize);
+    getAllRegulizationRequest(page: 1, pageSize: pageSize, reset: true);
   }
 
   // Reset tab selection to default (Regularization tab)
@@ -113,9 +107,12 @@ final IRegulationRepo _regulationRepo = RegulationRepo();
     update([uiUpdate]);
   }
 
-  // Add approve leave functionality
-  Future<void> updateRegulizationRequest(String? regulizationId, String status,
-      {String? reason}) async {
+  // Update regularization request (approve/reject)
+  Future<void> updateRegulizationRequest(
+    String? regulizationId,
+    String status, {
+    String? reason,
+  }) async {
     if (regulizationId == null) {
       ToastServices.error("Error", "Regularization ID is missing");
       return;
@@ -130,18 +127,31 @@ final IRegulationRepo _regulationRepo = RegulationRepo();
       }
 
       final response = await _regulationRepo.updateRegulizationRequest(
-          data: data, regulizationId: regulizationId.toString());
+        data: data,
+        regulizationId: regulizationId.toString(),
+      );
 
       if (response) {
-        await getAllRegulizationRequest(page: currentPage,pageSize: pageSize);
+        await getAllRegulizationRequest(
+          page: 1,
+          pageSize: pageSize,
+          reset: true,
+        );
         ToastServices.success(
-            "Success", "Regularization request $status successfully");
+          "Success",
+          "Regularization request $status successfully",
+        );
       } else {
-        ToastServices.error("Error", "Failed to $status regularization request");
+        ToastServices.error(
+          "Error",
+          "Failed to $status regularization request",
+        );
       }
     } catch (e) {
       ToastServices.error(
-          "Error", "Something went wrong. Please try again later!");
+        "Error",
+        "Something went wrong. Please try again later!",
+      );
     } finally {
       hideLoadingDialog();
     }
