@@ -104,19 +104,23 @@ class AttendanceRegularizationBottomSheet extends StatelessWidget {
                   final BottomNavBarController bottomNavController = Get.find<BottomNavBarController>();
                   final bool hasSelfApproval = bottomNavController.hasPermissionAction('MP', 'self_leave_approver');
 
-                  // Mirror ApplyLeaveWidget: show logged-in user's name when self-approval
-                  final String managerDisplay = hasSelfApproval
-                      ? GetStorage().read(LocalStorageKeyStrings.userName) ?? 'Manager Not Assigned...'
-                      : (currentMapping?.managers != null
-                          ? "${currentMapping!.managers!.firstName?.toString() ?? ''} ${currentMapping.managers!.lastName ?? ''}".trim()
-                          : 'Manager Not Assigned...');
+                  // Priority: show manager from mapping if available; else if self-approval, show logged-in user
+                  String managerDisplay = 'Manager Not Assigned...';
+                  if (currentMapping?.managers != null) {
+                    managerDisplay = "${currentMapping!.managers!.firstName?.toString() ?? ''} ${currentMapping.managers!.lastName ?? ''}".trim();
+                    if (managerDisplay.isEmpty) managerDisplay = 'Manager Not Assigned...';
+                  } else if (hasSelfApproval) {
+                    managerDisplay = GetStorage().read(LocalStorageKeyStrings.userName) ?? 'Manager Not Assigned...';
+                  }
 
                   return TitleTextFormField(
                     readOnly: true,
-                    title: hasSelfApproval ? 'Self Approval' : 'Manager Name',
+                    title: currentMapping?.managers != null ? 'Manager Name' : (hasSelfApproval ? 'Self Approval' : 'Manager Name'),
                     hintText: managerDisplay,
                     borderColor: AppColors.textGreyColor,
-                    hintTextColor: hasSelfApproval ? AppColors.parentBgColor : AppColors.white,
+                    hintTextColor: (currentMapping?.managers != null)
+                        ? AppColors.white
+                        : (hasSelfApproval ? AppColors.parentBgColor : AppColors.white),
                   );
                 },
               ),
