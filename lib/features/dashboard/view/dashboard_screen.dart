@@ -241,7 +241,7 @@ if (attendance.inTime != null) {
     punchInCount++;
     allEvents.add({
       'time': attendance.inTime,
-      'buttonText': "In",
+      'buttonText': "Punch In 1",
       'displayText': "Punch In $punchInCount",
       'color': Colors.green.withOpacity(0.7),
       'status': "in",
