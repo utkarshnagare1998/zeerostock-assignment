@@ -79,7 +79,8 @@ class CustomAttendanceLogWidget extends StatelessWidget {
                 final status = attendance?.status?.toUpperCase() ?? '';
 
                 final showRegularize = attendance != null &&
-                    status != 'RR' && status != "PENDING" &&
+                    status != 'RR' && status != "PENDING" && 
+                    status != 'P' &&
                     (isPastDate);
 
                 return showRegularize
