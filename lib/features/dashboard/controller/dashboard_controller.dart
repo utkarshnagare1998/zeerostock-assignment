@@ -347,21 +347,24 @@ class DashboardController extends GetxController {
 
 DateTime? getEffectiveOutTime(Attendance? attendance) {
   if (attendance == null) return null;
-  
+
+  DateTime? latestPunchOut;
   if (attendance.workPeriods != null && attendance.workPeriods!.isNotEmpty) {
-    DateTime? latestPunchOutTime;
     for (var period in attendance.workPeriods!) {
       if (period.punchOutTime != null) {
-        if (latestPunchOutTime == null || period.punchOutTime!.isAfter(latestPunchOutTime)) {
-          latestPunchOutTime = period.punchOutTime;
+        if (latestPunchOut == null || period.punchOutTime!.isAfter(latestPunchOut)) {
+          latestPunchOut = period.punchOutTime;
         }
       }
     }
-    // Fallback: if no punchOutTime found in work periods, use attendance.outTime (e.g., regularised records)
-    return latestPunchOutTime ?? attendance.outTime;
   }
-  
-  return attendance.outTime;
+  if (attendance.outTime != null) {
+    if (latestPunchOut == null || attendance.outTime!.isAfter(latestPunchOut)) {
+      latestPunchOut = attendance.outTime;
+    }
+  }
+
+  return latestPunchOut;
 }
 
 }
