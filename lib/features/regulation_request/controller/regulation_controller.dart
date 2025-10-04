@@ -147,7 +147,6 @@ class RegulationController extends GetxController {
         "Regularization request $status successfully",
       );
     } on DioException catch (dioError) {
-      hideLoadingDialog();
       final data = dioError.response?.data;
       // Extract error message from API response
       String errorMessage = 'Failed to $status regularization request';
@@ -164,11 +163,13 @@ class RegulationController extends GetxController {
       }
       ToastServices.error('Error', errorMessage);
     } catch (e) {
-      hideLoadingDialog();
       ToastServices.error(
         "Error",
         "Something went wrong. Please try again later!",
       );
+    }
+    finally{
+       hideLoadingDialog();
     }
   }
 }
