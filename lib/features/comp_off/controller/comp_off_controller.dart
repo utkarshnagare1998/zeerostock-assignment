@@ -43,17 +43,23 @@ class CompOffController extends GetxController {
   }
 
   String? get managerName {
+    final String? searched =
+        GetStorage().read(LocalStorageKeyStrings.searchManagerName);
+    if (searched != null && searched.trim().isNotEmpty) return searched;
     if (hasSelfApproval) {
       return GetStorage().read(LocalStorageKeyStrings.userName);
     }
-    return GetStorage().read(LocalStorageKeyStrings.searchManagerName);
+    return null;
   }
  
   String? get managerId {
+    final String? searchedId =
+        GetStorage().read(LocalStorageKeyStrings.searchManagerId);
+    if (searchedId != null && searchedId.trim().isNotEmpty) return searchedId;
     if (hasSelfApproval) {
       return GetStorage().read(LocalStorageKeyStrings.loggedInUserId);
     }
-    return GetStorage().read(LocalStorageKeyStrings.searchManagerId);
+    return null;
   }
  
   String? get clientId =>
@@ -70,8 +76,13 @@ class CompOffController extends GetxController {
     }
  
     if ((managerId ?? '').isEmpty) {
-      managerError = 'Manager not assigned';
-      isValid = false;
+      // Allow submit when self-approval is enabled
+      if (!hasSelfApproval) {
+        managerError = 'Manager not assigned';
+        isValid = false;
+      } else {
+        managerError = '';
+      }
     } else {
       managerError = '';
     }

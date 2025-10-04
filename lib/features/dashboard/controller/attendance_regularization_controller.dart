@@ -45,17 +45,17 @@ class AttendanceRegularizationController extends GetxController {
   }
 
   void validateFields() {
- 
     final clientId = GetStorage().read(LocalStorageKeyStrings.clientId);
     final managerData = profileController.profileUserDataResponse;
     final currentMapping = managerData?.user?.userMappings
       ?.firstWhereOrNull((manager) => manager.clientId == clientId);
 
-    final hasManager = currentMapping?.managers != null;
+    final bool hasManager = currentMapping?.managers != null;
+    final bool hasApprover = hasManager || hasSelfLeaveApproverPermission;
 
-   bool isValid = startTime != null &&
+    bool isValid = startTime != null &&
         endTime != null &&
-        reasonControllerr.text.isNotEmpty && hasManager;
+        reasonControllerr.text.isNotEmpty && hasApprover;
     isSaveButtonEnable = isValid;
     update([timePickerWidgetKey, errorWidgetkey]);
   }
@@ -167,7 +167,7 @@ class AttendanceRegularizationController extends GetxController {
     final currentMapping = managerData?.user?.userMappings
         ?.firstWhereOrNull((manager) => manager.clientId == clientId);
 
-    if (currentMapping?.managers == null) {
+    if (currentMapping?.managers == null && !hasSelfLeaveApproverPermission) {
       errorMessage = 'Manager Not Assign';
       return false;
     }

@@ -253,6 +253,9 @@ class DarkThemeWeekCalendarWidget extends StatelessWidget {
                else if (isLate && status.toLowerCase() == "pending") {
                 textColor = const Color(0xff6dffde);
               } 
+               else if (isLate && status.toUpperCase() == "CO") {
+                textColor = const Color(0xff7c4dff);
+              } 
               else if (isLate) {
                 textColor = const Color(0xffff8c00);
               } 
@@ -278,7 +281,7 @@ class DarkThemeWeekCalendarWidget extends StatelessWidget {
                 } else if (status.contains("H")) {
                   textColor = const Color(0xff4fc3f7); // Holiday
                 } else if (status.contains("RR")) {
-                  textColor = const Color(0xff28A745); // Regularize
+                  textColor = const Color(0xff3fe817); // Regularize
                 } else if (status.contains("CO")) {
                   textColor = const Color(0xff7c4dff); // Comp Off
                 } else {
