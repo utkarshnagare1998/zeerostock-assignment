@@ -50,8 +50,10 @@ class AttendanceRegularizationController extends GetxController {
     final currentMapping = managerData?.user?.userMappings
       ?.firstWhereOrNull((manager) => manager.clientId == clientId);
 
-    final bool hasManager = currentMapping?.managers != null;
-    final bool hasApprover = hasManager || hasSelfLeaveApproverPermission;
+    // Check for mapped manager first, then self-approval permission
+    final String? mappedManagerId = GetStorage().read(LocalStorageKeyStrings.searchManagerId);
+    final bool hasMappedManager = (mappedManagerId != null && mappedManagerId.trim().isNotEmpty);
+    final bool hasApprover = hasMappedManager || hasSelfLeaveApproverPermission;
 
     bool isValid = startTime != null &&
         endTime != null &&
@@ -161,14 +163,12 @@ class AttendanceRegularizationController extends GetxController {
       return false;
     }
 
-    final clientId = GetStorage().read(LocalStorageKeyStrings.clientId);
-
-    final managerData = profileController.profileUserDataResponse;
-    final currentMapping = managerData?.user?.userMappings
-        ?.firstWhereOrNull((manager) => manager.clientId == clientId);
-
-    if (currentMapping?.managers == null && !hasSelfLeaveApproverPermission) {
-      errorMessage = 'Manager Not Assign';
+    // Check for mapped manager first, then self-approval permission
+    final String? mappedManagerId = GetStorage().read(LocalStorageKeyStrings.searchManagerId);
+    final bool hasMappedManager = (mappedManagerId != null && mappedManagerId.trim().isNotEmpty);
+    
+    if (!hasMappedManager && !hasSelfLeaveApproverPermission) {
+      errorMessage = 'Manager Not Assigned';
       return false;
     }
 
@@ -227,12 +227,16 @@ class AttendanceRegularizationController extends GetxController {
       } catch (e) {}
     }
 
-    // Get approver ID based on self-approval permission
+    // Get approver ID - Priority: mapped manager, fallback: self-approval
     String? approverId;
-    if (hasSelfLeaveApproverPermission) {
-      approverId = GetStorage().read(LocalStorageKeyStrings.loggedInUserId);
+    final String? mappedManagerId = GetStorage().read(LocalStorageKeyStrings.searchManagerId);
+    
+    if (mappedManagerId != null && mappedManagerId.trim().isNotEmpty) {
+      approverId = mappedManagerId; // ✅ Use mapped manager if available
+    } else if (hasSelfLeaveApproverPermission) {
+      approverId = GetStorage().read(LocalStorageKeyStrings.loggedInUserId); // ✅ Fallback to self-approval only if no manager
     } else {
-      approverId = GetStorage().read(LocalStorageKeyStrings.searchManagerId);
+      approverId = null; // ✅ No approver available
     }
 
     // Get client ID
