@@ -4,7 +4,17 @@ import '../../../utils/themes/app_text_style.dart';
 
 class CustomLeaveBalanceCardWidget extends StatelessWidget {
   final String title;
-  final int used, total;
+  final double used;
+  final double total;
+
+  String _formatNumber(double value) {
+  if (value % 1 == 0) {
+    return value.toInt().toString(); 
+  } else {
+    return value.toStringAsFixed(1); 
+  }
+}
+
 
   const CustomLeaveBalanceCardWidget({
     super.key,
@@ -43,26 +53,26 @@ class CustomLeaveBalanceCardWidget extends StatelessWidget {
             ),
           ),
           Row(
-            mainAxisSize: MainAxisSize.max,
-            children: [
-              Text(
-                "$used / ",
-                style: AppTextStyle.mediumNormalText.copyWith(
-                  color: used > total ? AppColors.redColor : AppColors.greenColor,
-                  fontSize: 16,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-              Text(
-                "$total",
-                style: AppTextStyle.mediumNormalText.copyWith(
-                  color: AppColors.white,
-                  fontSize: 16,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-            ],
-          ),
+  mainAxisSize: MainAxisSize.max,
+  children: [
+    Text(
+      "${_formatNumber(used)} / ",
+      style: AppTextStyle.mediumNormalText.copyWith(
+        color: used > total ? AppColors.redColor : AppColors.greenColor,
+        fontSize: 16,
+        fontWeight: FontWeight.w700,
+      ),
+    ),
+    Text(
+      _formatNumber(total),
+      style: AppTextStyle.mediumNormalText.copyWith(
+        color: AppColors.white,
+        fontSize: 16,
+        fontWeight: FontWeight.w700,
+      ),
+    ),
+  ],
+),
         ],
       ),
     );

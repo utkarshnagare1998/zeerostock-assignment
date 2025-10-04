@@ -21,10 +21,10 @@ import '../controller/dashboard_controller.dart';
 import '../model/history_log_model.dart';
 import '../widget/attendace_dashboard_widget.dart';
 import '../widget/custom_attendance_log_widget.dart';
-
+ 
 class DashboardScreen extends StatelessWidget with BackNavigationHandler {
   const DashboardScreen({super.key});
-
+ 
   @override
   Widget build(BuildContext context) {
      
@@ -33,12 +33,12 @@ class DashboardScreen extends StatelessWidget with BackNavigationHandler {
         Get.find<DashboardController>();
     final CalendarController calendarController =
         Get.find<CalendarController>();
-
+ 
     final BottomNavBarController bottomNavBarController =
         Get.find<BottomNavBarController>();
-
+ 
     final ProfileController profileController = Get.put(ProfileController());
-
+ 
     WidgetsBinding.instance.addPostFrameCallback((_) {
       Future.delayed(const Duration(seconds: 1), () async {
         ConfigurationController().getAllConfigurations();
@@ -54,13 +54,13 @@ class DashboardScreen extends StatelessWidget with BackNavigationHandler {
         await profileController.getAllProfileUserData();
       });
     });
-
+ 
     return PopScope(
       canPop: false,
       // ignore: deprecated_member_use
       onPopInvoked: (bool didPop) async {
         if (didPop) return;
-
+ 
         bool shouldExit = await handleBackPress(context);
         if (shouldExit && context.mounted) {
           Navigator.of(context).pop();
@@ -127,12 +127,12 @@ class DashboardScreen extends StatelessWidget with BackNavigationHandler {
       ),
     );
   }
-
+ 
   // Build the attendance log with date and summary information
   Widget _buildAttendanceLog(CalendarController calendarController,
       DashboardController dashboardController) {
     final attendance = calendarController.selectedDateAttendance;
-
+ 
     // Get total hours
     String getTotalHours() {
       if (attendance?.totalHours != null &&
@@ -141,7 +141,7 @@ class DashboardScreen extends StatelessWidget with BackNavigationHandler {
       }
       return "00:00";
     }
-
+ 
     return CustomAttendanceLogWidget(
       date:
           DateTimeConversion.formatHeaderDate(calendarController.selectedDate),
@@ -153,12 +153,12 @@ class DashboardScreen extends StatelessWidget with BackNavigationHandler {
       historyLogs: _buildHistoryLogs(calendarController,dashboardController),
     );
   }
-
+ 
   String formatDisplayTime(dynamic timeValue) {
     if (timeValue == null) return "N/A";
     try {
       DateTime dateTime;
-
+ 
       if (timeValue is DateTime) {
         dateTime = timeValue.toLocal();
       } else {
@@ -166,7 +166,7 @@ class DashboardScreen extends StatelessWidget with BackNavigationHandler {
         if (timeString.isEmpty) return "N/A";
         dateTime = DateTime.parse(timeString).toLocal();
       }
-
+ 
       // Example: 12:23:09 AM
       return DateFormat('hh:mm:ss a').format(dateTime);
     } catch (e) {
@@ -174,29 +174,34 @@ class DashboardScreen extends StatelessWidget with BackNavigationHandler {
       return "N/A";
     }
   }
-
-
+ 
+ 
   // Build history logs with proper indexing for each event type
   List<HistoryLogModel> _buildHistoryLogs(CalendarController calendarController,
       DashboardController dashboardController) {
     final attendance = calendarController.selectedDateAttendance;
-
+ 
     if (attendance == null) {
       return [];
     }
-
-    // Show single all-day card ONLY if no detailed records exist
+ 
+    // Check if there are any time-based records (in_time, out_time, work_periods, or breaks)
+    final bool hasInTime = attendance.inTime != null;
+    final bool hasOutTime = attendance.outTime != null;
     final bool hasWorkPeriods = attendance.workPeriods != null && attendance.workPeriods!.isNotEmpty;
     final bool hasBreaks = attendance.breaks != null && attendance.breaks!.isNotEmpty;
     if ((attendance.status == "A" ||
             attendance.status == "H" ||
             attendance.status == "L" ||
-        attendance.status == "RR" ||  attendance.status == "CO") &&
-        !hasWorkPeriods && !hasBreaks) {
+            attendance.status == "RR" ||
+            attendance.status == "CO" ||
+            attendance.status == "P") &&
+        !hasInTime && !hasOutTime && !hasWorkPeriods && !hasBreaks) {
+     
       final displayStatus = attendance.status == "RR" ? "P" : attendance.status;
 
       final fullName = calendarController.shiftStatusMap[displayStatus] ?? displayStatus ?? '--';
-
+ 
       return [
         HistoryLogModel(
           buttonText: fullName,
@@ -217,41 +222,38 @@ class DashboardScreen extends StatelessWidget with BackNavigationHandler {
 
       ];
     }
-
+ 
     // Create a list of all events in chronological order
-    List<Map<String, dynamic>> allEvents = [];
-
-    // Do not add the separate initial "In" row; rely solely on work_periods punch_in_time entries
-
-    // 2. Add all work periods with clear labels and indices (do not skip first In or final Out)
-    if (attendance.workPeriods != null) {
-      // Track punch in and punch out counts separately
-      int punchInCount = 0;
-      int punchOutCount = 0;
-
-// Add top-level inTime only if it's not already equal to first workPeriod punchInTime
-if (attendance.inTime != null) {
-  final firstWorkIn = attendance.workPeriods?.isNotEmpty == true
-      ? attendance.workPeriods!.first.punchInTime
-      : null;
-
+     List<Map<String, dynamic>> allEvents = [];
+    int punchInCount = 0;
+    int punchOutCount = 0;
+ 
+    // Add top-level inTime only if it's not already equal to first workPeriod punchInTime
+    if (attendance.inTime != null) {
+      final firstWorkIn = attendance.workPeriods?.isNotEmpty == true
+          ? attendance.workPeriods!.first.punchInTime
+          : null;
+ 
   if (firstWorkIn == null ||
       DateTime.parse(attendance.inTime.toString()) !=
           DateTime.parse(firstWorkIn.toString())) {
-    punchInCount++;
-    allEvents.add({
-      'time': attendance.inTime,
-      'buttonText': "Punch In 1",
-      'displayText': "Punch In $punchInCount",
-      'color': Colors.green.withOpacity(0.7),
-      'status': "in",
-      'statusIndex': punchInCount,
-    });
-  }
-}
+        punchInCount++;
+        allEvents.add({
+          'time': attendance.inTime,
+          'buttonText': "Punch In 1",
+          'displayText': "Punch In $punchInCount",
+          'color': Colors.green.withOpacity(0.7),
+          'status': "punch_in",
+          'statusIndex': punchInCount,
+        });
+      }
+    }
+ 
+    // Add all work periods
+    if (attendance.workPeriods != null) {
       for (var i = 0; i < attendance.workPeriods!.length; i++) {
         final period = attendance.workPeriods![i];
-
+ 
         // Always include punch in
         if (period.punchInTime != null) {
           punchInCount++;
@@ -264,45 +266,43 @@ if (attendance.inTime != null) {
             'statusIndex': punchInCount,
           });
         }
-
+ 
         // Always include punch out.
         // Fallback: if punch_out_time is null but attendance.outTime exists and is after this period's punch_in_time,
         // use attendance.outTime as the effective punch out for this period.
-        {
-          DateTime? effectivePunchOut = period.punchOutTime;
-          try {
-      if (effectivePunchOut == null && attendance.outTime != null && period.punchInTime != null) {
-        final DateTime outT = DateTime.parse(attendance.outTime.toString());
-        final DateTime inT = DateTime.parse(period.punchInTime.toString());
-              if (!outT.isBefore(inT)) {
-                effectivePunchOut = outT;
-              }
+        DateTime? effectivePunchOut = period.punchOutTime;
+        try {
+          if (effectivePunchOut == null && attendance.outTime != null && period.punchInTime != null) {
+            final DateTime outT = DateTime.parse(attendance.outTime.toString());
+            final DateTime inT = DateTime.parse(period.punchInTime.toString());
+            if (!outT.isBefore(inT)) {
+              effectivePunchOut = outT;
             }
-          } catch (_) {}
-
-          if (effectivePunchOut != null) {
-            punchOutCount++;
-            allEvents.add({
-              'time': effectivePunchOut,
-              'buttonText': "Punch Out",
-              'displayText': "Work Period ${i + 1} End",
-              'color': Colors.orange.withOpacity(0.7),
-              'status': "punch_out",
-              'statusIndex': punchOutCount,
-            });
           }
+        } catch (_) {}
+ 
+        if (effectivePunchOut != null) {
+          punchOutCount++;
+          allEvents.add({
+            'time': effectivePunchOut,
+            'buttonText': "Punch Out",
+            'displayText': "Work Period ${i + 1} End",
+            'color': Colors.orange.withOpacity(0.7),
+            'status': "punch_out",
+            'statusIndex': punchOutCount,
+          });
         }
       }
     }
-
+ 
     // 3. Add all breaks with clear labels and indices
     if (attendance.breaks != null) {
       int breakStartCount = 0;
       int breakEndCount = 0;
-
+ 
       for (var i = 0; i < attendance.breaks!.length; i++) {
         final breakItem = attendance.breaks![i];
-
+ 
         if (breakItem.breakTime != null) {
           breakStartCount++;
           allEvents.add({
@@ -314,7 +314,7 @@ if (attendance.inTime != null) {
             'statusIndex': breakStartCount,
           });
         }
-
+ 
         if (breakItem.resumeTime != null) {
           breakEndCount++;
           allEvents.add({
@@ -328,72 +328,54 @@ if (attendance.inTime != null) {
         }
       }
     }
-
-    // 4. Determine the single final "Out" only if it is chronologically last.
+ 
+     // 4. Determine the single final "Out" only if it is chronologically last.
     //    - Prefer attendance.outTime; else use latest punch_out.
     //    - Only relabel as "Out" if no later event exists after that time.
-    DateTime? candidateOutTime;
-    try {
-      if (attendance.outTime != null) {
-        candidateOutTime = DateTime.parse(attendance.outTime.toString());
-      }
-    } catch (_) {}
+    if (attendance.outTime != null) {
+  try {
+    final candidateOutTime = DateTime.parse(attendance.outTime.toString());
 
-    if (candidateOutTime == null) {
-      DateTime? latestPunchOut;
-      for (final e in allEvents) {
-        if (e['status'] == "punch_out") {
-          try {
-            final dt = DateTime.parse(e['time'].toString());
-            if (latestPunchOut == null || dt.isAfter(latestPunchOut)) {
-              latestPunchOut = dt;
-            }
-          } catch (_) {}
+    // Find the latest event time among all events
+    DateTime? latestEventTime;
+    for (final e in allEvents) {
+      try {
+        final dt = DateTime.parse(e['time'].toString());
+        if (latestEventTime == null || dt.isAfter(latestEventTime)) {
+          latestEventTime = dt;
         }
-      }
-      candidateOutTime = latestPunchOut;
+      } catch (_) {}
     }
 
-    if (candidateOutTime != null) {
-      // Find the latest event time among all events
-      DateTime? latestEventTime;
-      for (final e in allEvents) {
+    // Always ensure a final "Out" is present if candidateOutTime is the latest
+    if (latestEventTime == null ||
+        candidateOutTime.isAtSameMomentAs(latestEventTime) ||
+        candidateOutTime.isAfter(latestEventTime)) {
+
+      // Remove duplicate punch_out with same time
+      allEvents.removeWhere((e) {
+        if (e['status'] != "punch_out") return false;
         try {
           final dt = DateTime.parse(e['time'].toString());
-          if (latestEventTime == null || dt.isAfter(latestEventTime)) {
-            latestEventTime = dt;
-          }
-        } catch (_) {}
-      }
-
-      // Only if candidate out time is the latest event, relabel as a single final "Out"
-      if (latestEventTime != null && latestEventTime.isAtSameMomentAs(candidateOutTime)) {
-        // Remove any pre-existing final Out entries
-        allEvents.removeWhere((e) => e['status'] == "Out");
-
-        // Remove the punch_out that matches candidateOutTime to avoid duplicate
-        allEvents.removeWhere((e) {
-          if (e['status'] != "punch_out") return false;
-          try {
-            final dt = DateTime.parse(e['time'].toString());
             return dt.isAtSameMomentAs(candidateOutTime!);
-          } catch (_) {
-            return false;
-          }
-        });
+        } catch (_) {
+          return false;
+        }
+      });
 
         // Add the single final Out event (it will sort to the end naturally)
-        allEvents.add({
-          'time': candidateOutTime.toIso8601String(),
-          'buttonText': "Out",
-          'displayText': "Final Check Out",
-          'color': AppColors.outButtonColor,
-          'status': "Out",
-          'statusIndex': 1,
-        });
-      }
+      allEvents.add({
+        'time': attendance.outTime,
+        'buttonText': "Out",
+        'displayText': "Final Check Out",
+        'color': AppColors.outButtonColor,
+        'status': "Out",  
+        'statusIndex': 1,
+      });
     }
-
+  } catch (_) {}
+}
+ 
     // Sort events by time
     allEvents.sort((a, b) {
       try {
@@ -404,17 +386,17 @@ if (attendance.inTime != null) {
         return 0;
       }
     });
-
+ 
     // Remove duplicate events
     List<Map<String, dynamic>> uniqueEvents = [];
     DateTime? lastDateTime;
     String? lastType;
-
+ 
     for (var event in allEvents) {
       try {
         final DateTime currentTime = DateTime.parse(event['time'].toString());
         final String currentType = event['status'].toString();
-
+ 
         // Skip if same event at same time
         if (lastDateTime != null &&
             lastType != null &&
@@ -422,7 +404,7 @@ if (attendance.inTime != null) {
             lastType == currentType) {
           continue;
         }
-
+ 
         uniqueEvents.add(event);
         lastDateTime = currentTime;
         lastType = currentType;
@@ -431,13 +413,13 @@ if (attendance.inTime != null) {
         uniqueEvents.add(event);
       }
     }
-
+ 
     // Convert to HistoryLogModel list
     List<HistoryLogModel> logs = [];
     for (var event in uniqueEvents) {
       // Create button text with index for display
       String displayButtonText = event['buttonText'];
-
+ 
       if (event['status'] == "punch_in") {
         displayButtonText = "Punch In ${event['statusIndex']}";
       } else if (event['status'] == "punch_out") {
