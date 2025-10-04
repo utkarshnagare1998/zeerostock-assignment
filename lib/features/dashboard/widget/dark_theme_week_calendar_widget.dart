@@ -253,7 +253,7 @@ class DarkThemeWeekCalendarWidget extends StatelessWidget {
                else if (isLate && status.toLowerCase() == "pending") {
                 textColor = const Color(0xff6dffde);
               } 
-               else if (isLate && status.toLowerCase() == "CO") {
+               else if (isLate && status.toUpperCase() == "CO") {
                 textColor = const Color(0xff7c4dff);
               } 
               else if (isLate) {

@@ -154,26 +154,26 @@ class DashboardScreen extends StatelessWidget with BackNavigationHandler {
     );
   }
 
- String formatDisplayTime(dynamic timeValue) {
-  if (timeValue == null) return "N/A";
-  try {
-    DateTime dateTime;
+  String formatDisplayTime(dynamic timeValue) {
+    if (timeValue == null) return "N/A";
+    try {
+      DateTime dateTime;
 
-    if (timeValue is DateTime) {
-      dateTime = timeValue.toLocal();
-    } else {
-      String timeString = timeValue.toString().trim();
-      if (timeString.isEmpty) return "N/A";
-      dateTime = DateTime.parse(timeString).toLocal();
+      if (timeValue is DateTime) {
+        dateTime = timeValue.toLocal();
+      } else {
+        String timeString = timeValue.toString().trim();
+        if (timeString.isEmpty) return "N/A";
+        dateTime = DateTime.parse(timeString).toLocal();
+      }
+
+      // Example: 12:23:09 AM
+      return DateFormat('hh:mm:ss a').format(dateTime);
+    } catch (e) {
+      LoggerService.log("Error formatting time: $e");
+      return "N/A";
     }
-
-    // Example: 12:23:09 AM
-    return DateFormat('hh:mm:ss a').format(dateTime);
-  } catch (e) {
-    LoggerService.log("Error formatting time: $e");
-    return "N/A";
   }
-}
 
 
   // Build history logs with proper indexing for each event type
@@ -199,7 +199,6 @@ class DashboardScreen extends StatelessWidget with BackNavigationHandler {
 
       return [
         HistoryLogModel(
-          //buttonText: displayStatus!.capitalizeFirst ?? displayStatus,
           buttonText: fullName,
           location: "School",
           time: "All Day",
@@ -230,50 +229,70 @@ class DashboardScreen extends StatelessWidget with BackNavigationHandler {
       int punchInCount = 0;
       int punchOutCount = 0;
 
-      for (var i = 0; i < attendance.workPeriods!.length; i++) {
-  final period = attendance.workPeriods![i];
+// Add top-level inTime only if it's not already equal to first workPeriod punchInTime
+if (attendance.inTime != null) {
+  final firstWorkIn = attendance.workPeriods?.isNotEmpty == true
+      ? attendance.workPeriods!.first.punchInTime
+      : null;
 
-        // Always include punch in
-  if (period.punchInTime != null) {
+  if (firstWorkIn == null ||
+      DateTime.parse(attendance.inTime.toString()) !=
+          DateTime.parse(firstWorkIn.toString())) {
     punchInCount++;
     allEvents.add({
-      'time': period.punchInTime,
-      'buttonText': "Punch In",
-      'displayText': "Work Period ${i + 1} Start",
+      'time': attendance.inTime,
+      'buttonText': "Punch In 1",
+      'displayText': "Punch In $punchInCount",
       'color': Colors.green.withOpacity(0.7),
-      'status': "punch_in",
+      'status': "in",
       'statusIndex': punchInCount,
     });
   }
+}
+      for (var i = 0; i < attendance.workPeriods!.length; i++) {
+        final period = attendance.workPeriods![i];
+
+        // Always include punch in
+        if (period.punchInTime != null) {
+          punchInCount++;
+          allEvents.add({
+            'time': period.punchInTime,
+            'buttonText': "Punch In",
+            'displayText': "Work Period ${i + 1} Start",
+            'color': Colors.green.withOpacity(0.7),
+            'status': "punch_in",
+            'statusIndex': punchInCount,
+          });
+        }
 
         // Always include punch out.
         // Fallback: if punch_out_time is null but attendance.outTime exists and is after this period's punch_in_time,
         // use attendance.outTime as the effective punch out for this period.
-  {
-    DateTime? effectivePunchOut = period.punchOutTime;
-    try {
+        {
+          DateTime? effectivePunchOut = period.punchOutTime;
+          try {
       if (effectivePunchOut == null && attendance.outTime != null && period.punchInTime != null) {
         final DateTime outT = DateTime.parse(attendance.outTime.toString());
         final DateTime inT = DateTime.parse(period.punchInTime.toString());
-        if (!outT.isBefore(inT)) {
-          effectivePunchOut = outT;
+              if (!outT.isBefore(inT)) {
+                effectivePunchOut = outT;
+              }
+            }
+          } catch (_) {}
+
+          if (effectivePunchOut != null) {
+            punchOutCount++;
+            allEvents.add({
+              'time': effectivePunchOut,
+              'buttonText': "Punch Out",
+              'displayText': "Work Period ${i + 1} End",
+              'color': Colors.orange.withOpacity(0.7),
+              'status': "punch_out",
+              'statusIndex': punchOutCount,
+            });
+          }
         }
       }
-    } catch (_) {}
-
-    if (effectivePunchOut != null) {
-      punchOutCount++;
-      allEvents.add({
-        'time': effectivePunchOut,
-        'buttonText': "Punch Out",
-        'displayText': "Work Period ${i + 1} End",
-        'color': Colors.orange.withOpacity(0.7),
-        'status': "punch_out",
-        'statusIndex': punchOutCount,
-      });
-    }
-  }
-}
     }
 
     // 3. Add all breaks with clear labels and indices
