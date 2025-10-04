@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:dio/dio.dart';
 import 'package:get/state_manager.dart';
 import 'package:get_storage/get_storage.dart';
 
@@ -131,29 +132,39 @@ class RegulationController extends GetxController {
         regulizationId: regulizationId.toString(),
       );
 
-      if (response) {
-        await getAllRegulizationRequest(
-          page: 1,
-          pageSize: pageSize,
-          reset: true,
-        );
-        ToastServices.success(
-          "Success",
-          "Regularization request $status successfully",
-        );
-      } else {
-        ToastServices.error(
-          "Error",
-          "Failed to $status regularization request",
-        );
+      // If we reach here, the API call was successful
+      await getAllRegulizationRequest(
+        page: 1,
+        pageSize: pageSize,
+        reset: true,
+      );
+      ToastServices.success(
+        "Success",
+        "Regularization request $status successfully",
+      );
+    } on DioException catch (dioError) {
+      hideLoadingDialog();
+      final data = dioError.response?.data;
+      // Extract error message from API response
+      String errorMessage = 'Failed to $status regularization request';
+      if (data != null) {
+        if (data['message'] != null) {
+          errorMessage = data['message'].toString();
+        } else if (data['error'] != null) {
+          errorMessage = data['error'].toString();
+        } else if (data['detail'] != null) {
+          errorMessage = data['detail'].toString();
+        }
+      } else if (dioError.message != null && dioError.message!.isNotEmpty) {
+        errorMessage = dioError.message!;
       }
+      ToastServices.error('Error', errorMessage);
     } catch (e) {
+      hideLoadingDialog();
       ToastServices.error(
         "Error",
         "Something went wrong. Please try again later!",
       );
-    } finally {
-      hideLoadingDialog();
     }
   }
 }
