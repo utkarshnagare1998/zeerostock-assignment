@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:get_storage/get_storage.dart';
+import 'package:office_book_app/utils/constants/local_storage_key_strings.dart';
 import 'package:office_book_app/utils/extension/sized_box_extension.dart';
  
 import '../../../utils/constants/app_colors.dart';
@@ -45,6 +47,11 @@ class _ApplyLeaveWidgetState extends State<ApplyLeaveWidget> {
     // Get manager name based on permission
     String? managerName = controller.getManagerName;
     String displayText = managerName ?? "Manager not Assigned..";
+    
+    // Check if we're using self-approval as fallback (no mapped manager)
+    final String? mappedManager = GetStorage().read(LocalStorageKeyStrings.searchManagerName);
+    final bool isUsingSelfApproval = (mappedManager == null || mappedManager.trim().isEmpty) && 
+                                   controller.hasSelfLeaveApproverPermission;
  
     return Scaffold(
       resizeToAvoidBottomInset: false,
@@ -205,7 +212,7 @@ class _ApplyLeaveWidgetState extends State<ApplyLeaveWidget> {
  
                     // 20.height,
                         Text(
-                            controller.hasSelfLeaveApproverPermission
+                            isUsingSelfApproval
                                 ? "Self Approval"
                                 : "Manager Name",
                             style: AppTextStyle.mediumNormalText.copyWith(
@@ -217,7 +224,7 @@ class _ApplyLeaveWidgetState extends State<ApplyLeaveWidget> {
                           controller: TextEditingController(text: displayText),
                           readOnly: true,
                           style: TextStyle(
-                              color: controller.hasSelfLeaveApproverPermission
+                              color: isUsingSelfApproval
                                   ? AppColors.parentBgColor
                                   : AppColors.disabledBackgroundColor),
                           decoration: InputDecoration(
@@ -225,7 +232,7 @@ class _ApplyLeaveWidgetState extends State<ApplyLeaveWidget> {
                             enabledBorder: OutlineInputBorder(
                               borderSide: BorderSide(
                                   color:
-                                      controller.hasSelfLeaveApproverPermission
+                                      isUsingSelfApproval
                                           ? AppColors.parentBgColor
                                           : AppColors.bottomBarBackColor,
                                   width: 2),
@@ -233,7 +240,7 @@ class _ApplyLeaveWidgetState extends State<ApplyLeaveWidget> {
                             focusedBorder: OutlineInputBorder(
                               borderSide: BorderSide(
                                   color:
-                                      controller.hasSelfLeaveApproverPermission
+                                      isUsingSelfApproval
                                           ? AppColors.parentBgColor
                                           : AppColors.bottomBarBackColor,
                                   width: 2),
@@ -241,13 +248,13 @@ class _ApplyLeaveWidgetState extends State<ApplyLeaveWidget> {
                             contentPadding: const EdgeInsets.symmetric(
                                 horizontal: 12, vertical: 8),
                             suffixIcon:
-                                controller.hasSelfLeaveApproverPermission
+                                isUsingSelfApproval
                                     ? const Icon(Icons.verified_user,
                                         color: AppColors.parentBgColor)
                                     : null,
                           ),
                         ),
-                        if (controller.hasSelfLeaveApproverPermission)
+                        if (isUsingSelfApproval)
                           Padding(
                             padding: const EdgeInsets.only(top: 5.0),
                             child: Text(
