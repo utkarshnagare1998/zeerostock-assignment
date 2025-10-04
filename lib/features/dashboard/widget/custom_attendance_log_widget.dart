@@ -79,7 +79,7 @@ class CustomAttendanceLogWidget extends StatelessWidget {
                 final status = attendance?.status?.toUpperCase() ?? '';
 
                 final showRegularize = attendance != null &&
-                    status != 'RR' &&
+                    status != 'RR' && status != "PENDING" &&
                     (isPastDate);
 
                 return showRegularize
@@ -262,7 +262,7 @@ class CustomAttendanceLogWidget extends StatelessWidget {
                  final status =
             calendarController.getShiftStatus(calendarController.selectedDate);
                 if (bottomNavController.hasPermissionAction('COR', 'read') &&
-                    status != 'CO') {
+                    status != 'CO' && status != "pending") {
                   return InkWell(
                     onTap: () {
                       CommonBottomSheet.show(
