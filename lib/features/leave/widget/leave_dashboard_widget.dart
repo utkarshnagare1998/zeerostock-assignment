@@ -138,8 +138,8 @@ class LeaveDashboardWidget extends StatelessWidget {
                         }
                         return CustomLeaveBalanceCardWidget(
                           title: group.leaveType ?? "Unknown Leave",
-                          used: (group.taken ?? 0).toInt(),
-                          total: group.total?.toInt()?? 0,
+                          used: (group.taken ?? 0),
+                          total: group.total?? 0,
                         );
                       }).toList(),
                     ],
@@ -162,8 +162,8 @@ class LeaveDashboardWidget extends StatelessWidget {
                     }
                     return CustomLeaveBalanceCardWidget(
                       title: group.leaveType ?? "Unknown Leave",
-                      used: (group.taken ?? 0).toInt(),
-                      total: group.total?.toInt() ?? 0,
+                      used: (group.taken ?? 0),
+                      total: group.total ?? 0,
                     );
                   },
                 ),

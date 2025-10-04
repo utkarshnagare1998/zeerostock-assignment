@@ -276,7 +276,11 @@ class DarkThemeWeekCalendarWidget extends StatelessWidget {
                 } else if (status.contains("HFD")) {
                   textColor = Colors.amber.shade700;
                   
-                } else if (status.contains("L")) {
+                } 
+                else if (status.contains("W")) {
+               textColor = const Color(0xff3fe817); 
+               }
+                else if (status.contains("L")) {
                   textColor = const Color(0xffFFC107); // Leave
                 } else if (status.contains("H")) {
                   textColor = const Color(0xff4fc3f7); // Holiday
