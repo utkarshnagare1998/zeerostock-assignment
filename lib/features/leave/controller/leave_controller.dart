@@ -514,7 +514,7 @@ void selectLeaveType(String? type) {
             GetStorage().read(LocalStorageKeyStrings.clientId).toString(),
         "created_by":
             GetStorage().read(LocalStorageKeyStrings.loggedInUserId).toString(),
-        "isHalfDay": isHalfDay,
+        "is_half_day": isHalfDay,
         "no_of_days": calculatedDays,
       };
 
