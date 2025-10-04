@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:get_storage/get_storage.dart';
 import 'package:office_book_app/features/profile/controller/profile_controller.dart';
+import 'package:office_book_app/utils/constants/local_storage_key_strings.dart';
 import 'package:office_book_app/utils/date_conversion.dart';
 import 'package:office_book_app/utils/extension/sized_box_extension.dart';
 import '../../../utils/constants/app_colors.dart';
@@ -142,6 +144,12 @@ class _CompOffApplySheetState extends State<CompOffApplySheet> {
               id: 'manager',
               builder: (controller) {
                 final String managerDisplay = controller.managerName ?? 'Manager not Assigned..';
+                
+                // Check if we're using self-approval as fallback (no mapped manager)
+                final String? mappedManager = GetStorage().read(LocalStorageKeyStrings.searchManagerName);
+                final bool isUsingSelfApproval = (mappedManager == null || mappedManager.trim().isEmpty) && 
+                                               controller.hasSelfApproval;
+                
                 return Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -155,13 +163,13 @@ class _CompOffApplySheetState extends State<CompOffApplySheet> {
                       child: Text(
                         managerDisplay,
                         style: AppTextStyle.mediumNormalText.copyWith(
-                          color: controller.hasSelfApproval ? AppColors.parentBgColor : AppColors.white,
+                          color: isUsingSelfApproval ? AppColors.parentBgColor : AppColors.white,
                           fontSize: 14,
                           fontWeight: FontWeight.w600,
                         ),
                       ),
                     ),
-                    if (controller.hasSelfApproval)
+                    if (isUsingSelfApproval)
                       Padding(
                         padding: const EdgeInsets.only(top: 6.0),
                         child: Text(

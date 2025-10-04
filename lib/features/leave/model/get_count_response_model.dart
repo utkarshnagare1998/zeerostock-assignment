@@ -28,9 +28,9 @@ class LeaveCountResponseModel {
 }
 
 class LeaveCount {
-    int? paid;
+    dynamic paid;
     int? unpaid;
-    int? total;
+    dynamic? total;
 
     LeaveCount({
         this.paid,
@@ -39,9 +39,9 @@ class LeaveCount {
     });
 
     factory LeaveCount.fromJson(Map<String, dynamic> json) => LeaveCount(
-        paid: json["paid"],
+        paid: json["paid"]?.toDouble(),
         unpaid: json["unpaid"],
-        total: json["total"],
+        total: json["total"]?.toDouble(),
     );
 
     Map<String, dynamic> toJson() => {
@@ -53,8 +53,8 @@ class LeaveCount {
 
 class LeaveStatistic {
     String? leaveType;
-    double? total;
-    int? taken;
+    dynamic? total;
+    dynamic? taken;
     double? remaining;
 
     LeaveStatistic({
@@ -66,8 +66,8 @@ class LeaveStatistic {
 
     factory LeaveStatistic.fromJson(Map<String, dynamic> json) => LeaveStatistic(
         leaveType: json["leave_type"],
-        total: json["total"]?.toDouble(),
-        taken: json["taken"],
+        total: json["total"],
+        taken: json["taken"]?.toDouble(),
         remaining: json["remaining"]?.toDouble(),
     );
 
