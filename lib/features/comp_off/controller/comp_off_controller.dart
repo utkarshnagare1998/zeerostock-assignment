@@ -129,16 +129,40 @@ class CompOffController extends GetxController {
         // Form will be cleared by dispose() method when sheet closes
         ToastServices.success('Success', 'Comp Off requested');
       } else {
-        ToastServices.error('Error', 'Failed to submit');
+        // Close bottom sheet first, then show error toast
+        LocalStorageKeyStrings.appNavKey.currentContext?.pop();
+        Future.delayed(const Duration(milliseconds: 300), () {
+          ToastServices.error('Error', 'Failed to submit');
+        });
       }
     } on DioException catch (dioError) {
       hideLoadingDialog();
       final data = dioError.response?.data;
-      ToastServices.error(
-          'Error', data?['message'] ?? dioError.message ?? 'Failed');
+      // Extract error message from API response
+      String errorMessage = 'Failed to submit';
+      if (data != null) {
+        if (data['message'] != null) {
+          errorMessage = data['message'].toString();
+        } else if (data['error'] != null) {
+          errorMessage = data['error'].toString();
+        } else if (data['detail'] != null) {
+          errorMessage = data['detail'].toString();
+        }
+      } else if (dioError.message != null && dioError.message!.isNotEmpty) {
+        errorMessage = dioError.message!;
+      }
+      // Close bottom sheet first, then show error toast
+      LocalStorageKeyStrings.appNavKey.currentContext?.pop();
+      Future.delayed(const Duration(milliseconds: 300), () {
+        ToastServices.error('Error', errorMessage);
+      });
     } catch (_) {
       hideLoadingDialog();
-      ToastServices.error('Error', 'Something went wrong');
+      // Close bottom sheet first, then show error toast
+      LocalStorageKeyStrings.appNavKey.currentContext?.pop();
+      Future.delayed(const Duration(milliseconds: 300), () {
+        ToastServices.error('Error', 'Something went wrong');
+      });
     }
   }
 }
