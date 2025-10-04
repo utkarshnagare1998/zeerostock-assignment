@@ -239,7 +239,7 @@ class CustomAttendanceLogWidget extends StatelessWidget {
                     10.width,
                     CustomTimeTrackerWidget(
                       title: AppStrings.totalTimeText,
-                      time: (totalTime.isEmpty || totalTime == 'N/A')
+                      time: (totalTime.isEmpty || totalTime == 'N/A'|| totalTime == '00:00')
                           ? '--'
                           : '$totalTime Hrs',
                     ),
