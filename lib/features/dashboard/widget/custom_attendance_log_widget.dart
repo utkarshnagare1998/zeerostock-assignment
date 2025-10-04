@@ -79,7 +79,8 @@ class CustomAttendanceLogWidget extends StatelessWidget {
                 final status = attendance?.status?.toUpperCase() ?? '';
 
                 final showRegularize = attendance != null &&
-                    status != 'RR' && status != "PENDING" &&
+                    status != 'RR' && status != "PENDING" && 
+                    status != 'P' &&
                     (isPastDate);
 
                 return showRegularize
@@ -238,7 +239,7 @@ class CustomAttendanceLogWidget extends StatelessWidget {
                     10.width,
                     CustomTimeTrackerWidget(
                       title: AppStrings.totalTimeText,
-                      time: (totalTime.isEmpty || totalTime == 'N/A')
+                      time: (totalTime.isEmpty || totalTime == 'N/A'|| totalTime == '00:00')
                           ? '--'
                           : '$totalTime Hrs',
                     ),
