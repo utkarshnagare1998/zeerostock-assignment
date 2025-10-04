@@ -53,12 +53,16 @@ class RegulationController extends GetxController {
 
       String? clientId =
           GetStorage().read(LocalStorageKeyStrings.clientId.toString());
+      String? currentUserId =
+          GetStorage().read(LocalStorageKeyStrings.loggedInUserId);
+      
       Map<String, dynamic> queryParams = {
         "status": "pending",
         "page": page.toString(),
         "limit": pageSize.toString(),
         "client_id": clientId,
         "type": selectedType,
+        "approver_id": currentUserId, // Show requests where current user is the approver
       };
 
       final response =
