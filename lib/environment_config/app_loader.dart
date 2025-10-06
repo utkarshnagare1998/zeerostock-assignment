@@ -5,32 +5,108 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_background_service/flutter_background_service.dart';
+import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:office_book_app/firebase_options.dart';
+import 'package:office_book_app/utils/background_location_manger.dart';
+import 'package:office_book_app/utils/background_service_helper.dart';
 
 import '../utils/constants/app_colors.dart';
 import '../utils/deep_links/deep_link_handler.dart';
 import '../utils/dependency_locator.dart';
-// import '../utils/mic/deeplink_handler.dart';
 import '../utils/logger_service.dart';
 import '../utils/mic/network_connectivity_service.dart';
 import '../utils/navigation/route_manager.dart';
 import '../utils/notification_service/get_server_key.dart';
 import '../utils/notification_service/notification_service.dart';
-// Add this import for the web toast service
 import '../utils/notification_service/toaster_web_notification_toaster.dart';
 import 'environment_config.dart';
+
+
+
+@pragma('vm:entry-point')
+Future<bool> onIosBackground(ServiceInstance service) async {
+  WidgetsFlutterBinding.ensureInitialized();
+  DartPluginRegistrant.ensureInitialized();
+  return true;
+}
+
+@pragma('vm:entry-point')
+void onStart(ServiceInstance service) async {
+  WidgetsFlutterBinding.ensureInitialized();
+  DartPluginRegistrant.ensureInitialized();
+
+  LoggerService.log("🚀 === BACKGROUND SERVICE STARTING ===");
+
+  final backgroundLocationManager = BackgroundLocationManager();
+  Timer? apiTimer;
+
+  final FlutterLocalNotificationsPlugin flutterLocalNotificationsPlugin =
+      FlutterLocalNotificationsPlugin();
+
+  if (service is AndroidServiceInstance) {
+    service.on('setAsForeground').listen((event) {
+      LoggerService.log("📱 Switching to foreground service");
+      service.setAsForegroundService();
+    });
+
+    service.on('setAsBackground').listen((event) {
+      LoggerService.log("📱 Switching to background service");
+      service.setAsBackgroundService();
+    });
+  }
+
+  service.on('stopService').listen((event) {
+    LoggerService.log("🛑 Stop service requested");
+    backgroundLocationManager.stopListening();
+    apiTimer?.cancel();
+    service.stopSelf();
+  });
+
+  // Start Location Manager
+  await Future.delayed(const Duration(seconds: 2));
+  backgroundLocationManager.startListening();
+  LoggerService.log("✅ Background Location Manager started");
+
+  // Periodic API calls
+  apiTimer = Timer.periodic(const Duration(minutes: 2), (timer) async {
+    LoggerService.log("⏰ Timer tick: ${timer.tick}");
+       if (service is AndroidServiceInstance &&
+        await service.isForegroundService()) {
+      flutterLocalNotificationsPlugin.show(
+        888,
+        'Bus Trip Tracker',
+        'Bus tracking active',
+        const NotificationDetails(
+          android: AndroidNotificationDetails(
+            'my_foreground',
+            'MY FOREGROUND SERVICE',
+            icon: 'ic_bg_service_small',
+            ongoing: true,
+          ),
+        ),
+      );
+        service.setForegroundNotificationInfo(
+        title: "Bus Trip Tracker",
+        content: "Your bus trip is active ,Last updated at : ${DateTime.now()}",
+      );
+    }
+    await backgroundLocationManager.forceSendLocations();
+  });
+
+  LoggerService.log("✅ === BACKGROUND SERVICE SETUP COMPLETE ===");
+}
 
 @pragma('vm:entry-point')
 Future<void> _firebaseBackgroundHandler(RemoteMessage message) async {
   // Initialize Firebase
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
 
-  // Play custom sound
   if (message.notification?.title == "Visitor") {
     // playCustomSoundForVisitor();
   }
-
+  
   // Print message details for debugging
   LoggerService.log("Background message received: ${message.messageId}");
   LoggerService.log("Background message data: ${message.data}");
@@ -56,19 +132,18 @@ Future<void> _preInit() async {
       ),
     );
     await SystemChrome.setPreferredOrientations([
-    DeviceOrientation.portraitUp,
-    DeviceOrientation.portraitDown,
+      DeviceOrientation.portraitUp,
+      DeviceOrientation.portraitDown,
     ]);
 
     await Firebase.initializeApp(
         options: DefaultFirebaseOptions.currentPlatform);
     FirebaseMessaging.onBackgroundMessage(_firebaseBackgroundHandler);
     initDependencyLocator();
-    // await DeepLinkHandler.initDeepLinks();
     await DeepLinkHandler().init();
     await getIt.allReady();
-  // ignore: empty_catches
   } catch (e) {
+    LoggerService.log("Error in _preInit: $e");
   }
 }
 
@@ -98,11 +173,9 @@ class _MyAppState extends State<MyApp> {
   @override
   void initState() {
     super.initState();
-    // Initialize notification service only if not already initialized
+    BackgroundServiceHelper().initializeService();
     _notificationService.initialize(context);
-    // Initialize network connectivity monitoring
     _networkService.initialize(context);
-    // Get server token
     getServiceToken();
   }
 

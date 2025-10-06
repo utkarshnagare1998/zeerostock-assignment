@@ -3,6 +3,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
+import 'package:go_router/go_router.dart';
 import 'package:office_book_app/features/bottom_nav_bar/bottom_navigation_handler.dart';
 import 'package:office_book_app/utils/constants/local_storage_key_strings.dart';
 import 'package:office_book_app/utils/extension/sized_box_extension.dart';
@@ -517,26 +518,30 @@ class NoPermissionScreen extends StatelessWidget with BackNavigationHandler {
                 child: PrimaryElevatedButton(
                   label: (controller?.hasApiError == true) ? "Retry" : "Go Back",
                   onPressed: () {
-                    if (controller?.hasApiError == true) {
-                      // Retry loading data
-                      try {
+                        LocalStorageKeyStrings.appNavKey.currentContext?.go(AppRoutes.dashboardScreen);
                         controller?.fetchBottomNavData();
-                      } catch (e) {
-                        LoggerService.log("Error retrying: $e");
-                      }
-                    } else if (onBackPressed != null) {
-                      onBackPressed!();
-                    } else {
-                      try {
-                        bool handled = controller?.handleBackNavigation() ?? false;
-                        if (!handled && context.mounted) {
-                          Navigator.of(context).pop();
-                        }
-                      } catch (e) {
-                        LoggerService.log("Error handling back navigation: $e");
-                        Navigator.of(context).pop();
-                      }
-                    }
+
+                    // if (controller?.hasApiError == true) {
+                    //   // Retry loading data
+                    //   try {
+                    //     LocalStorageKeyStrings.appNavKey.currentContext?.go(AppRoutes.dashboardScreen);
+                    //     controller?.fetchBottomNavData();
+                    //   } catch (e) {
+                    //     LoggerService.log("Error retrying: $e");
+                    //   }
+                    // } else if (onBackPressed != null) {
+                    //   onBackPressed!();
+                    // } else {
+                    //   try {
+                    //     bool handled = controller?.handleBackNavigation() ?? false;
+                    //     if (!handled && context.mounted) {
+                    //       Navigator.of(context).pop();
+                    //     }
+                    //   } catch (e) {
+                    //     LoggerService.log("Error handling back navigation: $e");
+                    //     Navigator.of(context).pop();
+                    //   }
+                    // }
                   },
                   buttonColor: (controller?.hasApiError == true)
                       ? AppColors.parentBgColor 
@@ -568,18 +573,20 @@ class NoPermissionScreen extends StatelessWidget with BackNavigationHandler {
         PrimaryElevatedButton(
           label: "Return to Dashboard",
           onPressed: () {
-            try {
-              controller?.resetNavigationHistory();
-              controller?.updateBottomNavIndex(0);
-            } catch (e) {
-              LoggerService.log("Error returning to dashboard: $e");
-              // Fallback navigation
-              try {
-                Navigator.of(context).pushNamedAndRemoveUntil('/', (route) => false);
-              } catch (e2) {
-                LoggerService.log("Fallback navigation failed: $e2");
-              }
-            }
+          LocalStorageKeyStrings.appNavKey.currentContext?.go(AppRoutes.dashboardScreen);
+           controller?.fetchBottomNavData();
+            // try {
+            //   controller?.resetNavigationHistory();
+            //   controller?.updateBottomNavIndex(0);
+            // } catch (e) {
+            //   LoggerService.log("Error returning to dashboard: $e");
+            //   // Fallback navigation
+            //   try {
+            //     Navigator.of(context).pushNamedAndRemoveUntil('/', (route) => false);
+            //   } catch (e2) {
+            //     LoggerService.log("Fallback navigation failed: $e2");
+            //   }
+            // }
           },
           buttonColor: AppColors.backgroundColor,
           borderRadius: 12,

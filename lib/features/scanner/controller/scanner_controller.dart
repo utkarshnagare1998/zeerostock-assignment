@@ -1,14 +1,14 @@
 import 'dart:io';
 import 'package:camera/camera.dart';
 import 'package:flutter/material.dart';
+import 'package:geolocator/geolocator.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
-import 'package:location/location.dart' as loc;
-import 'package:location/location.dart';
 import 'package:permission_handler/permission_handler.dart';
 
 import '../../../utils/constants/local_storage_key_strings.dart';
 import '../../../utils/logger_service.dart';
+import '../../../utils/mic/location_utility_helper.dart';
 import '../../../utils/navigation/app_routes.dart';
 import '../../../utils/networks/toast_services/toast_services.dart';
 import '../../../utils/widgets/loader/show_loading_dialog.dart';
@@ -285,32 +285,30 @@ LocalStorageKeyStrings.appNavKey.currentContext?.push(
   }
 }
 
+
 Future<bool> puntchInOut(String mode, String action, String shiftId) async {
   try {
-    // showLoadingDialog();
     // Get current location
-    LocationData? locationData = await _getCurrentLocation();
+    Position? position = await LocationUtilityHelper().getCurrentLocation();;
 
     final now = DateTime.now();
     final isoFormattedTime = now.toIso8601String();
-    
+
     final String clientId = GetStorage().read(LocalStorageKeyStrings.clientId);
     final String userId = GetStorage().read(LocalStorageKeyStrings.loggedInUserId);
-    
+
     Map<String, dynamic> data = {
       mode: isoFormattedTime,
       "client_id": clientId,
       "user_id": userId,
       "action": action,
-      "shift_id": shiftId
+      "shift_id": shiftId,
     };
 
     // Add location data if available
-    if (locationData != null &&
-        locationData.latitude != null &&
-        locationData.longitude != null) {
-      data["latitude"] = locationData.latitude.toString();
-      data["longitude"] = locationData.longitude.toString();
+    if (position != null) {
+      data["latitude"] = position.latitude.toString();
+      data["longitude"] = position.longitude.toString();
     }
 
     if (mode == "in_time") {
@@ -321,19 +319,17 @@ Future<bool> puntchInOut(String mode, String action, String shiftId) async {
     final response = await _scannerRepo.puntchInOut(
       data: data,
       clientId: clientId,
-      userId: userId, 
+      userId: userId,
     );
-    
+
     if (response['success'] == true) {
       ToastServices.success("Success", response['message'].toString());
       return true;
     } else {
-          hideLoadingDialog();
       ToastServices.error("Error", response['message'].toString());
       return false;
     }
   } catch (e) {
-    hideLoadingDialog();
     LoggerService.log("Error in puntchInOut: $e");
     ToastServices.error("Error", e.toString());
     return false;
@@ -341,39 +337,6 @@ Future<bool> puntchInOut(String mode, String action, String shiftId) async {
     update([punchInKey]);
   }
 }
-  final loc.Location location = loc.Location();
-
-  Future<loc.LocationData?> _getCurrentLocation() async {
-    bool _serviceEnabled;
-
-    // Check if location service is enabled
-    _serviceEnabled = await location.serviceEnabled();
-    if (!_serviceEnabled) {
-      _serviceEnabled = await location.requestService();
-      if (!_serviceEnabled) {
-        ToastServices.error("Error", "Location services are disabled.");
-        return null;
-      }
-    }
-
-    // Check and request location permission
-    loc.PermissionStatus _permissionGranted = await location.hasPermission();
-    if (_permissionGranted == loc.PermissionStatus.denied) {
-      _permissionGranted = await location.requestPermission();
-      if (_permissionGranted != loc.PermissionStatus.granted) {
-        ToastServices.error("Error", "Location permission not granted.");
-        return null;
-      }
-    }
-
-    // Get the location
-    try {
-      return await location.getLocation();
-    } catch (e) {
-      LoggerService.log('Error getting location: $e');
-      return null;
-    }
-  }
 
   @override
   void onClose() {

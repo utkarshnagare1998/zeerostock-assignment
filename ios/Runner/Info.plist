@@ -85,6 +85,10 @@
 	<string>remote-notification</string>
 	<string>location</string>
 	</array>
+	<key>UIRequiredDeviceCapabilities</key>
+	<array>
+		<string>gps</string>
+	</array>
 	<key>NSPushNotificationsUsageDescription</key>
 	<string>This app uses push notifications to keep you informed about important updates such as attendance confirmations, leave approvals, task reminders, and visitor updates. For example, you&apos;ll receive notifications when your attendance is successfully marked, a leave request is approved, or a task update is available.</string>
 	<key>UISupportedInterfaceOrientations~ipad</key>
@@ -112,6 +116,10 @@
 	</array>
 	<key>UIViewControllerBasedStatusBarAppearance</key>
 	<false/>
+	<key>BGTaskSchedulerPermittedIdentifiers</key>
+	<array>
+		<string>com.school.book.app.background</string>
+	</array>
 	<key>UTExportedTypeDeclarations</key>
 	<array>
 		<dict>
