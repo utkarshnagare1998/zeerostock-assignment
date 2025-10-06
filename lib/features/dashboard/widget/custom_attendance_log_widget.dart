@@ -73,31 +73,37 @@ class CustomAttendanceLogWidget extends StatelessWidget {
                 final today = DateTime(now.year, now.month, now.day);
 
                 final selected = calendarController.selectedDate;
-    final selectedDate = DateTime(selected.year, selected.month, selected.day);
+              final selectedDate = DateTime(selected.year, selected.month, selected.day);
 
                 final isPastDate = selectedDate.isBefore(today);
                 final status = attendance?.status?.toUpperCase() ?? '';
 
                 final showRegularize = attendance != null &&
-                    status != 'RR' && status != "PENDING" && 
+                    status != 'RR' &&
+                    status != "PENDING" &&
                     status != 'P' &&
                     (isPastDate);
 
                 return showRegularize
                     ? InkWell(
-                        onTap: ()async {
-                          final AttendanceRegularizationController regularizationController =
+                        onTap: () async {
+                          final AttendanceRegularizationController
+                              regularizationController =
                               Get.find<AttendanceRegularizationController>();
 
                           TimeOfDay? parseInTime(String value) {
                             final String time = value.trim();
-                            if (time.isEmpty || time == '--' || time.toUpperCase() == 'N/A') {
+                            if (time.isEmpty ||
+                                time == '--' ||
+                                time.toUpperCase() == 'N/A') {
                               return null;
                             }
                             try {
                               final parts = time.split(' ');
                               final timePart = parts[0];
-                              final ampm = parts.length > 1 ? parts[1].toUpperCase() : '';
+                              final ampm = parts.length > 1
+                                  ? parts[1].toUpperCase()
+                                  : '';
                               final hm = timePart.split(':');
                               int hour = int.parse(hm[0]);
                               final int minute = int.parse(hm[1]);
@@ -109,9 +115,12 @@ class CustomAttendanceLogWidget extends StatelessWidget {
                             }
                           }
 
-                          regularizationController.startTime = parseInTime(inTime);
-                          regularizationController.endTime = regularizationController.endTime; 
-                          regularizationController.update([regularizationController.timePickerWidgetKey]);
+                          regularizationController.startTime =
+                              parseInTime(inTime);
+                          regularizationController.endTime =
+                              regularizationController.endTime;
+                          regularizationController.update(
+                              [regularizationController.timePickerWidgetKey]);
 
                           CommonBottomSheet.show(
                             body: AttendanceRegularizationBottomSheet(),
@@ -120,7 +129,8 @@ class CustomAttendanceLogWidget extends StatelessWidget {
                               maxHeight: MediaQuery.of(context).size.height,
                             ),
                           ).whenComplete(() {
-                            Get.find<AttendanceRegularizationController>().resetForm();
+                            Get.find<AttendanceRegularizationController>()
+                                .resetForm();
                           });
                           await profileController.getAllProfileUserData();
                         },
@@ -178,11 +188,14 @@ class CustomAttendanceLogWidget extends StatelessWidget {
                           maxWidth: MediaQuery.of(context).size.width * 0.6,
                         ),
                         child: Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 10, vertical: 6),
                           decoration: BoxDecoration(
                             // color: AppColors.parentBgColor.withOpacity(0.15),
                             borderRadius: BorderRadius.circular(16),
-                            border: Border.all(color: AppColors.textGreyColor.withOpacity(0.6), width: 0.7),
+                            border: Border.all(
+                                color: AppColors.textGreyColor.withOpacity(0.6),
+                                width: 0.7),
                           ),
                           child: Text(
                             displayStatus,
@@ -260,10 +273,8 @@ class CustomAttendanceLogWidget extends StatelessWidget {
             ),
             GetBuilder<CalendarController>(
               builder: (controller) {
-                 final status =
-            calendarController.getShiftStatus(calendarController.selectedDate);
-                if (bottomNavController.hasPermissionAction('COR', 'read') &&
-                    status != 'CO' && status != "pending") {
+                final status = calendarController.getShiftStatus(calendarController.selectedDate);
+                if (status != 'CO' && status != "pending") {
                   return InkWell(
                     onTap: () {
                       CommonBottomSheet.show(
@@ -331,4 +342,3 @@ class CustomAttendanceLogWidget extends StatelessWidget {
     );
   }
 }
-
