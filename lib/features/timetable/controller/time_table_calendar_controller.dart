@@ -9,7 +9,9 @@ import 'package:office_book_app/utils/networks/toast_services/toast_services.dar
 import 'package:office_book_app/utils/widgets/loader/show_loading_dialog.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../utils/constants/app_colors.dart';
 import '../model/time_table_lecture_data.dart';
+import '../service/time_tebal_chapter_model.dart';
 
 class TimetableController extends GetxController {
   final _timeTableRepo = TimeTableRepo();
@@ -17,9 +19,17 @@ class TimetableController extends GetxController {
   bool isLoaddingCount = true;
   static const String timeTebalWidgetKey = 'timetable_count_widget_key';
   static const String timeTebalchapterKey = 'timetebal_chaper_key';
+  static const String timePickerWidgetKey = 'time_picker_widget_key';
   bool _isLoading = false;
   bool get isLoading => _isLoading;
   bool showCalendar = false;
+
+  TimeOfDay? startTime;
+  TimeOfDay? endTime;
+  String errorMessage = '';
+
+  String? selectedChapterId;
+  String? selectedChapterName;
 
   TimeTableResponseModel? _timeTableResponseModel;
   TimeTableResponseModel? get timetebalResponceModel => _timeTableResponseModel;
@@ -27,13 +37,32 @@ class TimetableController extends GetxController {
   TimeTableLectureData? _timeTableLectureData;
   TimeTableLectureData? get timeTableLectureData => _timeTableLectureData;
 
-  List<Map<String, dynamic>> assetList = [];
+List<Chapter> chapter =[];
 
   String? selectedAsset;
-  void selectAsset(String value) {
-    selectedAsset = value;
-    update([timeTebalchapterKey]);
+  Map<String, String> chapterIdByName = {};
+
+  List<Map<String, dynamic>> get getChapterList {
+    if (chapterIdByName.isEmpty) {
+      return [
+        {"id": "NA", "name": "No assets available", "enable": false}
+      ];
+    }
+    return chapterIdByName.entries
+        .map((e) => {'id': e.key, 'name': e.value})
+        .toList();
   }
+
+  void selectChapter(String value, {String? lectureId}) {
+  selectedChapterId = value;
+  selectedChapterName = value != null ? chapterIdByName[value] : null;
+
+  if (lectureId != null) {
+    GetStorage().write("chapter_$lectureId", selectedChapterId);
+  }
+
+  update([timeTebalchapterKey]);
+}
 
   void toggleCalendar() {
     showCalendar = !showCalendar;
@@ -64,8 +93,8 @@ class TimetableController extends GetxController {
   void initializeTimetable() {
     _setLoading(true);
     final today = DateTime.now();
-  _selectedDay = DateTime(today.year, today.month, today.day);
-  _focusedDay = _selectedDay;
+    _selectedDay = DateTime(today.year, today.month, today.day);
+    _focusedDay = _selectedDay;
     getAllTimeTebal();
   }
 
@@ -89,14 +118,14 @@ class TimetableController extends GetxController {
     _focusedDay = focusedDay;
     update();
   }
-  
+
   @override
-void onClose() {
-  super.onClose();
-  final today = DateTime.now();
-  _selectedDay = DateTime(today.year, today.month, today.day);
-  _focusedDay = _selectedDay;
-}
+  void onClose() {
+    super.onClose();
+    final today = DateTime.now();
+    _selectedDay = DateTime(today.year, today.month, today.day);
+    _focusedDay = _selectedDay;
+  }
 
 
   void onPageChanged(DateTime focusedDay) {
@@ -260,7 +289,8 @@ void onClose() {
   Future<void> updateLectureStatuss({
     required String lectureId,
     required String status,
-    String? selectedChapterId, // Add selected chapter id here
+    String? selectedChapterId, 
+    String? completedAt, 
   }) async {
     try {
       showLoadingDialog();
@@ -268,10 +298,10 @@ void onClose() {
       String? clientId =
           GetStorage().read(LocalStorageKeyStrings.clientId.toString());
 
-      // Include selectedChapterId in the API request data if needed
       Map<String, dynamic> requestData = {
         'status': status,
-        'chapter_id': selectedChapterId, // Send chapter id to API
+        'chapter_id': selectedChapterId, 
+        if (completedAt != null) 'completed_at': completedAt, 
       };
 
       bool isSuccess = await _timeTableRepo.timeTableStatusUpdate(
@@ -279,10 +309,12 @@ void onClose() {
 
       if (isSuccess) {
         if (status == 'I') {
+          updateLectureStatus(lectureId, 'I');
           ToastServices.success("Success", "Lecture started successfully");
           getAllTimeTebal();
           LocalStorageKeyStrings.appNavKey.currentContext?.pop();
         } else if (status == 'C') {
+          updateLectureStatus(lectureId, 'C');
           ToastServices.success("Success", "Lecture completed successfully");
           getAllTimeTebal();
           LocalStorageKeyStrings.appNavKey.currentContext?.pop();
@@ -327,29 +359,82 @@ void onClose() {
     }
   }
 
-  ////
   Future<void> getChapterDetails(String chapterName) async {
-    try {
+  try {
       final data = await _timeTableRepo.getChapterData(
     chapterName: chapterName
       );
 
-      if (data != null && data.chapter != null) {
-        assetList = data.chapter!
-            .map((chapter) => {
-                  "id": chapter.chapterId ?? '',
-                  "name": chapter.name ?? 'Unknown Chapter',
-                })
-            .toList();
-      } else {
-        assetList = [];
+    if (data != null && data.chapter != null && data.chapter!.isNotEmpty) {
+      chapter = data.chapter!;
+      chapterIdByName.clear();
+      for (final ch in chapter) {
+        chapterIdByName[ch.chapterId ?? ''] = ch.name ?? '';
       }
+    } else {
+      chapter = [];
+      chapterIdByName.clear();
+    }
 
-      update([timeTebalchapterKey]);
-    } catch (e) {
-      ToastServices.error("Error", e.toString());
+    update([TimetableController.timeTebalchapterKey]);
+  } catch (e) {
+    chapter = [];
+    update([TimetableController.timeTebalchapterKey]);
+    ToastServices.error("Error", e.toString());
+  } finally {
+    hideLoadingDialog();
+  }
+}
+
+bool isLectureStarted(String lectureId) {
+  if (_timeTableLectureData?.lecture?.status != null) {
+    final status = _timeTableLectureData!.lecture!.status!.toUpperCase();
+    if (status == 'I' || status == 'IN PROGRESS') {
+      return true;
     }
   }
+  
+  if (_apiTimetable.isNotEmpty) {
+    for (final daySchedule in _apiTimetable.values) {
+      for (final lecture in daySchedule) {
+        if (lecture['lectureId']?.toString() == lectureId) {
+          final status = lecture['status']?.toString().toUpperCase();
+          if (status == 'I' || status == 'IN PROGRESS') {
+            return true;
+          }
+        }
+      }
+    }
+  }
+  
+  return getLectureStatus(lectureId) == 'started' || getLectureStatus(lectureId) == 'I';
+}
+
+bool isLectureEnded(String? endTime) {
+  if (endTime == null || endTime.isEmpty) return false;
+
+  try {
+    final now = DateTime.now();
+    final parts = endTime.split(':');
+    final lectureEnd = DateTime(
+      now.year,
+      now.month,
+      now.day,
+      int.parse(parts[0]),
+      int.parse(parts[1]),
+    );
+
+    return now.isAfter(lectureEnd) || now.isAtSameMomentAs(lectureEnd);
+  } catch (e) {
+    return false;
+  }
+}
+
+bool canStartLecture(String lectureId, String? endTime) {
+  if (isLectureStarted(lectureId)) return true;
+  if (!isLectureStarted(lectureId) && isLectureEnded(endTime)) return false;
+  return true;
+}
 
   String lectureDuration(String? duration) {
     if (duration == null || duration.isEmpty) return '--';
@@ -360,28 +445,28 @@ void onClose() {
 
     return duration;
   }
-String formatStartAtTime(String? startAt) {
-  if (startAt == null || startAt.isEmpty) return '--';
+  String formatStartAtTime(String? startAt) {
+    if (startAt == null || startAt.isEmpty) return '--';
 
-  try {
-    // Parse the input time (assuming format "HH:mm")
-    final parts = startAt.split(':');
-    if (parts.length != 2) return startAt;
+    try {
+      // Parse the input time (assuming format "HH:mm")
+      final parts = startAt.split(':');
+      if (parts.length != 2) return startAt;
 
-    int hour = int.parse(parts[0]);
-    int minute = int.parse(parts[1]);
+      int hour = int.parse(parts[0]);
+      int minute = int.parse(parts[1]);
 
-    String period = hour >= 12 ? 'PM' : 'AM';
-    int hour12 = hour % 12;
-    if (hour12 == 0) hour12 = 12;
+      String period = hour >= 12 ? 'PM' : 'AM';
+      int hour12 = hour % 12;
+      if (hour12 == 0) hour12 = 12;
 
-    String minuteStr = minute.toString().padLeft(2, '0');
+      String minuteStr = minute.toString().padLeft(2, '0');
 
-    return '$hour12:$minuteStr $period';
-  } catch (e) {
-    return startAt; // fallback to original value if parsing fails
+      return '$hour12:$minuteStr $period';
+    } catch (e) {
+      return startAt; // fallback to original value if parsing fails
+    }
   }
-}
 
   bool isLectureStartTimeReached(String? startTime) {
     if (startTime == null || startTime.isEmpty) return false;
@@ -406,11 +491,93 @@ String formatStartAtTime(String? startAt) {
   // Update lecture status
   void updateLectureStatus(String lectureId, String status) {
     lectureStatus[lectureId] = status;
+    
+    if (_apiTimetable.isNotEmpty) {
+      for (final daySchedule in _apiTimetable.values) {
+        for (final lecture in daySchedule) {
+          if (lecture['lectureId']?.toString() == lectureId) {
+            lecture['status'] = status;
+          }
+        }
+      }
+    }
+    
     update(); // Refresh GetBuilder
   }
 
   // Get lecture status
   String getLectureStatus(String lectureId) {
     return lectureStatus[lectureId] ?? 'not_started';
+  }
+
+  // Time picker methods
+  Future<void> pickTime({required bool isStartTime, required BuildContext context}) async {
+    final TimeOfDay? picked = await showTimePicker(
+      context: context,
+      initialTime: isStartTime
+          ? (startTime ?? TimeOfDay.now())
+          : (endTime ?? TimeOfDay.now()),
+      builder: (context, child) {
+        return Theme(
+          data: ThemeData.dark().copyWith(
+            primaryColor: AppColors.parentBgColor,
+            colorScheme: ColorScheme.dark(
+              primary: AppColors.parentBgColor,
+              onPrimary: Colors.white,
+              surface: Colors.grey[800]!,
+              onSurface: Colors.white,
+            ),
+            timePickerTheme: TimePickerThemeData(
+              backgroundColor: const Color(0xFF363845),
+              hourMinuteTextColor: AppColors.backgroundColor,
+              dialHandColor: AppColors.parentBgColor,
+              dialBackgroundColor: Colors.grey[700],
+              dayPeriodColor: WidgetStateColor.resolveWith(
+                (states) => states.contains(WidgetState.selected)
+                    ? AppColors.parentBgColor
+                    : AppColors.bottomBarBackColor,
+              ),
+            ),
+          ),
+          child: child!,
+        );
+      },
+    );
+    
+    if (picked != null) {
+      if (isStartTime) {
+        startTime = picked;
+      } else {
+        endTime = picked;
+        if (startTime != null) {
+          final startMinutes = startTime!.hour * 60 + startTime!.minute;
+          final endMinutes = endTime!.hour * 60 + endTime!.minute;
+          
+          if (endMinutes <= startMinutes) {
+            errorMessage = 'End time must be after start time';
+          } else {
+            errorMessage = '';
+          }
+        }
+      }
+      update([timePickerWidgetKey]);
+    }
+  }
+
+  String getStartedAtTime() {
+    if (startTime == null) return '--';
+    return '${startTime!.hour.toString().padLeft(2, '0')}:${startTime!.minute.toString().padLeft(2, '0')}';
+  }
+
+  String getCompletedAtTime() {
+    if (endTime == null) return '--';
+    return '${endTime!.hour.toString().padLeft(2, '0')}:${endTime!.minute.toString().padLeft(2, '0')}';
+  }
+
+  void clearTimeSelections() {
+    startTime = null;
+    endTime = null;
+    errorMessage = '';
+    update([timePickerWidgetKey]);
   }
 }
