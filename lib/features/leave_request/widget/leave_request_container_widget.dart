@@ -347,6 +347,7 @@ class LeaveRequestContainerWidget extends StatelessWidget {
     if (showCancelIcon) {
     // Show cancel icon for pending_for_cancel status
       return IconButton(
+        padding:const EdgeInsets.only(bottom: 20),
         onPressed: onCancelIconPressed,
         icon: const Icon(
           Icons.cancel,

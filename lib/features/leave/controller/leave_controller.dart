@@ -464,11 +464,13 @@ void selectLeaveType(String? type) {
   }
 
   String? get getManagerName {
+    final String? searched =
+        GetStorage().read(LocalStorageKeyStrings.searchManagerName);
+    if (searched != null && searched.trim().isNotEmpty) return searched;
     if (hasSelfLeaveApproverPermission) {
       return GetStorage().read(LocalStorageKeyStrings.userName);
-    } else {
-      return GetStorage().read(LocalStorageKeyStrings.searchManagerName);
     }
+    return null;
   }
 
   void submitApplication() {
@@ -483,12 +485,16 @@ void selectLeaveType(String? type) {
   }
 
   void leaveCreate() async {
-    if (hasSelfLeaveApproverPermission) {
+    // Priority: mapped manager (searchManagerId) else self-approval user id
+    final String? mappedManagerId =
+        GetStorage().read(LocalStorageKeyStrings.searchManagerId);
+    if (mappedManagerId != null && mappedManagerId.trim().isNotEmpty) {
+      searchManagerId = mappedManagerId;
+    } else if (hasSelfLeaveApproverPermission) {
       searchManagerId =
           GetStorage().read(LocalStorageKeyStrings.loggedInUserId);
     } else {
-      searchManagerId =
-          GetStorage().read(LocalStorageKeyStrings.searchManagerId);
+      searchManagerId = null;
     }
     if (searchManagerId == null || searchManagerId!.isEmpty) {
       ToastServices.error(
@@ -508,7 +514,7 @@ void selectLeaveType(String? type) {
             GetStorage().read(LocalStorageKeyStrings.clientId).toString(),
         "created_by":
             GetStorage().read(LocalStorageKeyStrings.loggedInUserId).toString(),
-        "isHalfDay": isHalfDay,
+        "is_half_day": isHalfDay,
         "no_of_days": calculatedDays,
       };
 

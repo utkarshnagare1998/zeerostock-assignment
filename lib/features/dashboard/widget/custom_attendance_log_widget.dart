@@ -68,7 +68,6 @@ class CustomAttendanceLogWidget extends StatelessWidget {
             Builder(
               builder: (context) {
                 final attendance = calendarController.selectedDateAttendance;
-                final validStatuses = ['HFD', 'A', 'H', 'W', 'L'];
 
                 final now = DateTime.now();
                 final today = DateTime(now.year, now.month, now.day);
@@ -77,16 +76,43 @@ class CustomAttendanceLogWidget extends StatelessWidget {
     final selectedDate = DateTime(selected.year, selected.month, selected.day);
 
                 final isPastDate = selectedDate.isBefore(today);
-                final isLate = attendance?.isLate == true;
+                final status = attendance?.status?.toUpperCase() ?? '';
 
                 final showRegularize = attendance != null &&
-                    (validStatuses.contains(attendance.status?.toUpperCase()) ||
-                        isLate) &&
-                    (isPastDate || isLate);
+                    status != 'RR' && status != "PENDING" && 
+                    status != 'P' &&
+                    (isPastDate);
 
                 return showRegularize
                     ? InkWell(
-            onTap: ()async {
+                        onTap: ()async {
+                          final AttendanceRegularizationController regularizationController =
+                              Get.find<AttendanceRegularizationController>();
+
+                          TimeOfDay? parseInTime(String value) {
+                            final String time = value.trim();
+                            if (time.isEmpty || time == '--' || time.toUpperCase() == 'N/A') {
+                              return null;
+                            }
+                            try {
+                              final parts = time.split(' ');
+                              final timePart = parts[0];
+                              final ampm = parts.length > 1 ? parts[1].toUpperCase() : '';
+                              final hm = timePart.split(':');
+                              int hour = int.parse(hm[0]);
+                              final int minute = int.parse(hm[1]);
+                              if (ampm == 'PM' && hour < 12) hour += 12;
+                              if (ampm == 'AM' && hour == 12) hour = 0;
+                              return TimeOfDay(hour: hour, minute: minute);
+                            } catch (_) {
+                              return null;
+                            }
+                          }
+
+                          regularizationController.startTime = parseInTime(inTime);
+                          regularizationController.endTime = regularizationController.endTime; 
+                          regularizationController.update([regularizationController.timePickerWidgetKey]);
+
                           CommonBottomSheet.show(
                             body: AttendanceRegularizationBottomSheet(),
                             constraints: BoxConstraints(
@@ -94,7 +120,7 @@ class CustomAttendanceLogWidget extends StatelessWidget {
                               maxHeight: MediaQuery.of(context).size.height,
                             ),
                           ).whenComplete(() {
-                Get.find<AttendanceRegularizationController>().resetForm();
+                            Get.find<AttendanceRegularizationController>().resetForm();
                           });
                           await profileController.getAllProfileUserData();
                         },
@@ -213,7 +239,7 @@ class CustomAttendanceLogWidget extends StatelessWidget {
                     10.width,
                     CustomTimeTrackerWidget(
                       title: AppStrings.totalTimeText,
-                      time: (totalTime.isEmpty || totalTime == 'N/A')
+                      time: (totalTime.isEmpty || totalTime == 'N/A'|| totalTime == '00:00')
                           ? '--'
                           : '$totalTime Hrs',
                     ),
@@ -236,42 +262,42 @@ class CustomAttendanceLogWidget extends StatelessWidget {
               builder: (controller) {
                  final status =
             calendarController.getShiftStatus(calendarController.selectedDate);
-    if (bottomNavController.hasPermissionAction('COR', 'read') &&
-            status != 'CO') {
-          return InkWell(
-            onTap: () {
-              CommonBottomSheet.show(
-                body: CompOffApplySheet(
-                    selectedDate: calendarController.selectedDate),
-                constraints: BoxConstraints(
-                  maxWidth: MediaQuery.of(context).size.width,
-                  maxHeight: MediaQuery.of(context).size.height,
-                ),
-              );
-            },
-            child: Container(
+                if (bottomNavController.hasPermissionAction('COR', 'read') &&
+                    status != 'CO' && status != "pending") {
+                  return InkWell(
+                    onTap: () {
+                      CommonBottomSheet.show(
+                        body: CompOffApplySheet(
+                            selectedDate: calendarController.selectedDate),
+                        constraints: BoxConstraints(
+                          maxWidth: MediaQuery.of(context).size.width,
+                          maxHeight: MediaQuery.of(context).size.height,
+                        ),
+                      );
+                    },
+                    child: Container(
                       padding: const EdgeInsets.symmetric(
                           horizontal: 8, vertical: 4),
-              decoration: BoxDecoration(
-                border: Border.all(
-                  color: AppColors.textGreyColor,
-                  width: 0.3,
-                ),
-                borderRadius: BorderRadius.circular(8),
-              ),
-              child: Text(
-                'Compensatory',
-                style: AppTextStyle.mediumNormalText.copyWith(
-                  color: AppColors.white,
-                  fontSize: 15,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-            ),
-          );
-        } else {
-          return const SizedBox.shrink(); 
-        }
+                      decoration: BoxDecoration(
+                        border: Border.all(
+                          color: AppColors.textGreyColor,
+                          width: 0.3,
+                        ),
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      child: Text(
+                        'Compensatory',
+                        style: AppTextStyle.mediumNormalText.copyWith(
+                          color: AppColors.white,
+                          fontSize: 15,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ),
+                  );
+                } else {
+                  return const SizedBox.shrink();
+                }
               },
             ),
           ],

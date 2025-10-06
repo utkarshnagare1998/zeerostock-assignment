@@ -49,6 +49,7 @@ abstract class ITripRepo {
   Future<bool> updateActiveTripLocation({
     required Map<String, dynamic> data,
     required String clientId,
+    required String tripId,
   });
 
   Future<GetNextStopModel?> getNextStop({
@@ -148,7 +149,7 @@ class TripRepo implements ITripRepo {
         body: data,
       );
       if (response != null && response['success'] == true) {
-        final tripId = response['data']?['trips_id'];
+        final tripId = response['id'];
         if (tripId != null) {
           GetStorage().write(LocalStorageKeyStrings.tripsId, tripId);
         }
@@ -183,15 +184,15 @@ class TripRepo implements ITripRepo {
     }
   }
 
-  @override
-  Future<bool> updateActiveTripLocation({required Map<String, dynamic> data, required String clientId}) async {
-    try {
-      await _service.postRequest("${EndPoint.updateActiveTripLocationUrl}$clientId", body: data);
-      return true;
-    } catch (e) {
-      return false;
+    @override
+    Future<bool> updateActiveTripLocation({required Map<String, dynamic> data, required String clientId,required String tripId}) async {
+      try {
+        await _service.postRequest("${EndPoint.updateActiveTripLocationUrl}$clientId/trip/$tripId", body: data);
+        return true;
+      } catch (e) {
+        return false;
+      }
     }
-  }
 
   @override
   Future<GetNextStopModel?> getNextStop({

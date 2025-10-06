@@ -42,14 +42,10 @@ class RegulationRepo implements IRegulationRepo {
     required Map<String, dynamic> data,
     required String regulizationId,
   }) async {
-    try {
-      await _service.putRequest(
-        "${EndPoint.regulizationApproveRejectUrl}$regulizationId",
-        body: data,
-      );
-      return true;
-    } catch (e) {
-      return false;
-    }
+    await _service.putRequest(
+      "${EndPoint.regulizationApproveRejectUrl}$regulizationId",
+      body: data,
+    );
+    return true;
   }
 }

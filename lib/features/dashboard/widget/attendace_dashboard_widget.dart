@@ -254,22 +254,43 @@ class AttendaceDashboardWidget extends StatelessWidget {
             }
             bool shouldShowUnifiedPunchOutButton() {
               if (nightShift?.isOvernight == true) {
-                final today = DateTime.now();
+                final now = DateTime.now();
+                final today = DateTime(now.year, now.month, now.day);
+                final selected = DateTime(
+                  calendarController.selectedDate.year,
+                  calendarController.selectedDate.month,
+                  calendarController.selectedDate.day,
+                );
                 final yesterday = today.subtract(const Duration(days: 1));
-                final yesterdayAttendance = _getAttendanceForDate(yesterday);
-                
-                bool hasOpenNightShiftPeriod(Attendance? attendance) {
-                  if (attendance == null) return false;
-                  final periods = attendance.workPeriods;
-                  if (periods != null && periods.isNotEmpty) {
-                    return periods.any((period) =>
-                        period.punchOutTime == null && (period.isOpen ?? false));
+
+                Attendance? yesterdayAttendance =
+                    _getAttendanceForDate(yesterday);
+                bool hasYesterdayOpenShift = false;
+                if (yesterdayAttendance != null) {
+                  final bool outTimeNull = yesterdayAttendance.outTime == null;
+                  bool lastPunchOutNull = false;
+                  if (yesterdayAttendance.workPeriods != null &&
+                      yesterdayAttendance.workPeriods!.isNotEmpty) {
+                    lastPunchOutNull =
+                        yesterdayAttendance.workPeriods!.last.punchOutTime ==
+                            null;
+                  } else {
+                    lastPunchOutNull = false;
                   }
-                  return false;
+                  hasYesterdayOpenShift = outTimeNull && lastPunchOutNull;
                 }
-                return hasOpenNightShiftPeriod(yesterdayAttendance) || controller.isPunchIn;
+
+                if (selected.isAtSameMomentAs(today)) {
+                  return controller.isPunchIn || hasYesterdayOpenShift;
+                }
+
+                if (selected.isAtSameMomentAs(yesterday)) {
+                  return hasYesterdayOpenShift;
+                }
+
+                return false;
               }
-              
+
               return controller.isPunchIn;
             }
 
@@ -343,7 +364,7 @@ class AttendaceDashboardWidget extends StatelessWidget {
                             const PrimaryElevatedButton(
                               buttonColor: AppColors.textGreyColor,
                               label: "Break",
-                              onPressed: null, 
+                              onPressed: null,
                             ),
                           if (controller.isPunchIn &&
                               controller.isOnBreak &&
@@ -365,37 +386,63 @@ class AttendaceDashboardWidget extends StatelessWidget {
                             const PrimaryElevatedButton(
                               buttonColor: AppColors.textGreyColor,
                               label: "Resume",
-                              onPressed: null, 
+                              onPressed: null,
                             ),
                           if (shouldShowUnifiedPunchOutButton())
+                          if (shouldShowUnifiedPunchOutButton() && !controller.isOnBreak)
                             if (bottomNavController.hasPermissionAction('AT', 'Clock Out'))
-                              PrimaryElevatedButton(
-                                label: ButtonStrings.punchOutText,
-                                onPressed: () async {
-                                  if (nightShift?.isOvernight == true) {
-                                    final today = DateTime.now();
+                                PrimaryElevatedButton(
+                                  label: ButtonStrings.punchOutText,
+                                  onPressed: () async {
+                                    if (nightShift?.isOvernight == true) {
+                                      final today = DateTime.now();
                                     final yesterday = today.subtract(const Duration(days: 1));
                                     final yesterdayAttendance = _getAttendanceForDate(yesterday);
-                                    
-                                    bool hasOpenNightShiftPeriod(Attendance? attendance) {
-                                      if (attendance == null) return false;
-                                      final periods = attendance.workPeriods;
-                                      if (periods != null && periods.isNotEmpty) {
-                                        return periods.any((period) =>
-                                            period.punchOutTime == null && (period.isOpen ?? false));
+
+                                      bool shouldPunchOutYesterday(
+                                          Attendance? attendance) {
+                                        if (attendance == null) return false;
+                                        final bool outTimeNull =
+                                            attendance.outTime == null;
+                                        bool lastPunchOutNull = false;
+                                        final periods = attendance.workPeriods;
+                                        if (periods != null &&
+                                            periods.isNotEmpty) {
+                                          final lastPeriod = periods.last;
+                                          lastPunchOutNull =
+                                              lastPeriod.punchOutTime == null;
+                                        } else {
+                                          lastPunchOutNull = false;
+                                        }
+                                        return outTimeNull && lastPunchOutNull;
                                       }
-                                      return false;
-                                    }
-                                    
-                                    if (hasOpenNightShiftPeriod(yesterdayAttendance)) {
-                                      final success = await controller.punchOutPreviousShift();
-                                      if (success) {
-                                        controller.punchOut();
-                                        controller.update();
-                                        calendarController.refreshAttendanceForDate(yesterday);
-                                        calendarController.resetToCurrentDate();
-                                        controller.update();
-                                        calendarController.update([calendarController.calendarWidgetKey]);
+
+                                      if (shouldPunchOutYesterday(
+                                          yesterdayAttendance)) {
+                                        final success = await controller
+                                            .punchOutPreviousShift();
+                                        if (success) {
+                                          controller.punchOut();
+                                          controller.update();
+                                          calendarController
+                                              .refreshAttendanceForDate(
+                                                  yesterday);
+                                          calendarController
+                                              .resetToCurrentDate();
+                                          controller.update();
+                                          calendarController.update([
+                                            calendarController.calendarWidgetKey
+                                          ]);
+                                        }
+                                      } else {
+                                        await controller
+                                            .puntchInOut(
+                                                "out_time", "punch_out")
+                                            .then((success) {
+                                          if (success) {
+                                            controller.punchOut();
+                                          }
+                                        });
                                       }
                                     } else {
                                       await controller
@@ -406,25 +453,15 @@ class AttendaceDashboardWidget extends StatelessWidget {
                                         }
                                       });
                                     }
-                                  }
-                                   else {
-                                    await controller
-                                        .puntchInOut("out_time", "punch_out")
-                                        .then((success) {
-                                      if (success) {
-                                        controller.punchOut();
-                                      }
-                                    });
-                                  }
-                                },
-                                buttonColor: const Color(0xff767676),
-                              )
-                            else
-                             const PrimaryElevatedButton(
+                                  },
+                                  buttonColor: const Color(0xff767676),
+                                )
+                              else
+                                const PrimaryElevatedButton(
                                 label:ButtonStrings.punchOutText,
-                                onPressed: null, 
-                                buttonColor: AppColors.textGreyColor,
-                              ),
+                                  onPressed: null,
+                                  buttonColor: AppColors.textGreyColor,
+                                ),
                         ],
                       ),
                     ),

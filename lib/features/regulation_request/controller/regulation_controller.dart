@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:dio/dio.dart';
 import 'package:get/state_manager.dart';
 import 'package:get_storage/get_storage.dart';
 
@@ -12,12 +13,12 @@ class RegulationController extends GetxController {
   // widget rebuild key - USE SINGLE KEY FOR CONSISTENCY
   final String uiUpdate = 'regulationUpdate';
 
-  bool isLoading = true;
+  bool isLoading = false;
+  bool isPaginationLoading = false; 
   int currentPage = 1;
   int pageSize = 10;
   int totalRequests = 0;
   bool hasMoreData = true;
-  bool isPaginationLoading = false;
 
   String selectedType = 'regularization';
 
@@ -25,32 +26,43 @@ class RegulationController extends GetxController {
 
   @override
   void onInit() {
-    // Reset tab selection to default (Regularization tab)
     selectedType = 'regularization';
     super.onInit();
   }
 
-final IRegulationRepo _regulationRepo = RegulationRepo();
+  final IRegulationRepo _regulationRepo = RegulationRepo();
   RegulationRequestResponseModel? _requestResponseModelData;
 
   RegulationRequestResponseModel? get regulationResponseData =>
       _requestResponseModelData;
 
-  Future getAllRegulizationRequest(
-      {required int page, required int pageSize}) async {
+  Future<void> getAllRegulizationRequest({
+    required int page,
+    required int pageSize,
+    bool reset = false,
+  }) async {
     try {
-      isLoading = true;
-      if (page == 1) allregularizationrequests.clear();
+      if (page == 1 || reset) {
+        isLoading = true;
+        allregularizationrequests.clear();
+        currentPage = 1;
+      } else {
+        isPaginationLoading = true;
+      }
       update([uiUpdate]);
 
       String? clientId =
           GetStorage().read(LocalStorageKeyStrings.clientId.toString());
+      String? currentUserId =
+          GetStorage().read(LocalStorageKeyStrings.loggedInUserId);
+      
       Map<String, dynamic> queryParams = {
         "status": "pending",
         "page": page.toString(),
         "limit": pageSize.toString(),
         "client_id": clientId,
         "type": selectedType,
+        "approver_id": currentUserId, // Show requests where current user is the approver
       };
 
       final response =
@@ -63,35 +75,22 @@ final IRegulationRepo _regulationRepo = RegulationRepo();
         totalRequests = response.totalRegularizationRequest ??
             allregularizationrequests.length;
         hasMoreData = allregularizationrequests.length < totalRequests;
+        currentPage = page;
       }
-      isLoading = false;
-      update([uiUpdate]);
-      
     } catch (e) {
-      isLoading = false;
-      update([uiUpdate]);
       ToastServices.error(
           "Error", "Something went wrong. Please try again later!");
+    } finally {
+      isLoading = false;
+      isPaginationLoading = false;
+      update([uiUpdate]);
     }
   }
-  
   // Fetch requests for pagination
   Future<void> fetchRegularizationRequests(int page, int limit) async {
     if (isPaginationLoading || !hasMoreData) return;
 
-    try {
-      isPaginationLoading = true;
-      update([uiUpdate]);
-      await getAllRegulizationRequest(page: page, pageSize: limit);
-      isPaginationLoading = false;
-      currentPage = page;
-      update([uiUpdate]);
-    } catch (e) {
-      isPaginationLoading = false;
-      update([uiUpdate]);
-      ToastServices.error(
-          'Error', 'Failed to fetch more regularize requests: $e');
-    }
+    await getAllRegulizationRequest(page: page, pageSize: limit);
   }
 
   // Change selected type and refresh list
@@ -100,7 +99,7 @@ final IRegulationRepo _regulationRepo = RegulationRepo();
     selectedType = type;
     currentPage = 1;
     hasMoreData = true;
-    getAllRegulizationRequest(page: 1, pageSize: pageSize);
+    getAllRegulizationRequest(page: 1, pageSize: pageSize, reset: true);
   }
 
   // Reset tab selection to default (Regularization tab)
@@ -113,9 +112,12 @@ final IRegulationRepo _regulationRepo = RegulationRepo();
     update([uiUpdate]);
   }
 
-  // Add approve leave functionality
-  Future<void> updateRegulizationRequest(String? regulizationId, String status,
-      {String? reason}) async {
+  // Update regularization request (approve/reject)
+  Future<void> updateRegulizationRequest(
+    String? regulizationId,
+    String status, {
+    String? reason,
+  }) async {
     if (regulizationId == null) {
       ToastServices.error("Error", "Regularization ID is missing");
       return;
@@ -130,20 +132,44 @@ final IRegulationRepo _regulationRepo = RegulationRepo();
       }
 
       final response = await _regulationRepo.updateRegulizationRequest(
-          data: data, regulizationId: regulizationId.toString());
+        data: data,
+        regulizationId: regulizationId.toString(),
+      );
 
-      if (response) {
-        await getAllRegulizationRequest(page: currentPage,pageSize: pageSize);
-        ToastServices.success(
-            "Success", "Regularization request $status successfully");
-      } else {
-        ToastServices.error("Error", "Failed to $status regularization request");
+      // If we reach here, the API call was successful
+      await getAllRegulizationRequest(
+        page: 1,
+        pageSize: pageSize,
+        reset: true,
+      );
+      ToastServices.success(
+        "Success",
+        "Regularization request $status successfully",
+      );
+    } on DioException catch (dioError) {
+      final data = dioError.response?.data;
+      // Extract error message from API response
+      String errorMessage = 'Failed to $status regularization request';
+      if (data != null) {
+        if (data['message'] != null) {
+          errorMessage = data['message'].toString();
+        } else if (data['error'] != null) {
+          errorMessage = data['error'].toString();
+        } else if (data['detail'] != null) {
+          errorMessage = data['detail'].toString();
+        }
+      } else if (dioError.message != null && dioError.message!.isNotEmpty) {
+        errorMessage = dioError.message!;
       }
+      ToastServices.error('Error', errorMessage);
     } catch (e) {
       ToastServices.error(
-          "Error", "Something went wrong. Please try again later!");
-    } finally {
-      hideLoadingDialog();
+        "Error",
+        "Something went wrong. Please try again later!",
+      );
+    }
+    finally{
+       hideLoadingDialog();
     }
   }
 }

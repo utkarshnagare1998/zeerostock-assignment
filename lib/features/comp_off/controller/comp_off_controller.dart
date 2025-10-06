@@ -9,6 +9,7 @@ import '../../../utils/constants/local_storage_key_strings.dart';
 import '../../../utils/networks/toast_services/toast_services.dart';
 import '../../../utils/widgets/loader/show_loading_dialog.dart';
 import '../repo/comp_off_repo.dart';
+import '../../bottom_nav_bar/bottom_nav_bar_controller.dart';
  
 class CompOffController extends GetxController {
   final ICompOffRepo _repo = CompOffRepo();
@@ -35,14 +36,35 @@ class CompOffController extends GetxController {
     super.onClose();
   }
  
-  String? get managerName =>
-      GetStorage().read(LocalStorageKeyStrings.searchManagerName);
+  bool get hasSelfApproval {
+    final BottomNavBarController bottomNavController =
+        Get.find<BottomNavBarController>();
+    return bottomNavController.hasPermissionAction('MP', 'self_leave_approver');
+  }
+
+  String? get managerName {
+    final String? searched =
+        GetStorage().read(LocalStorageKeyStrings.searchManagerName);
+    if (searched != null && searched.trim().isNotEmpty) return searched;
+    if (hasSelfApproval) {
+      return GetStorage().read(LocalStorageKeyStrings.userName);
+    }
+    return null;
+  }
  
-  String? get managerId =>
-      GetStorage().read(LocalStorageKeyStrings.searchManagerId);
+  String? get managerId {
+    final String? searchedId =
+        GetStorage().read(LocalStorageKeyStrings.searchManagerId);
+    if (searchedId != null && searchedId.trim().isNotEmpty) return searchedId;
+    if (hasSelfApproval) {
+      return GetStorage().read(LocalStorageKeyStrings.loggedInUserId);
+    }
+    return null;
+  }
  
   String? get clientId =>
       GetStorage().read(LocalStorageKeyStrings.clientId);
+      
  
   bool validate() {
     bool isValid = true;
@@ -54,8 +76,13 @@ class CompOffController extends GetxController {
     }
  
     if ((managerId ?? '').isEmpty) {
-      managerError = 'Manager not assigned';
-      isValid = false;
+      // Allow submit when self-approval is enabled
+      if (!hasSelfApproval) {
+        managerError = 'Manager not assigned';
+        isValid = false;
+      } else {
+        managerError = '';
+      }
     } else {
       managerError = '';
     }
@@ -102,16 +129,40 @@ class CompOffController extends GetxController {
         // Form will be cleared by dispose() method when sheet closes
         ToastServices.success('Success', 'Comp Off requested');
       } else {
-        ToastServices.error('Error', 'Failed to submit');
+        // Close bottom sheet first, then show error toast
+        LocalStorageKeyStrings.appNavKey.currentContext?.pop();
+        Future.delayed(const Duration(milliseconds: 300), () {
+          ToastServices.error('Error', 'Failed to submit');
+        });
       }
     } on DioException catch (dioError) {
       hideLoadingDialog();
       final data = dioError.response?.data;
-      ToastServices.error(
-          'Error', data?['message'] ?? dioError.message ?? 'Failed');
+      // Extract error message from API response
+      String errorMessage = 'Failed to submit';
+      if (data != null) {
+        if (data['message'] != null) {
+          errorMessage = data['message'].toString();
+        } else if (data['error'] != null) {
+          errorMessage = data['error'].toString();
+        } else if (data['detail'] != null) {
+          errorMessage = data['detail'].toString();
+        }
+      } else if (dioError.message != null && dioError.message!.isNotEmpty) {
+        errorMessage = dioError.message!;
+      }
+      // Close bottom sheet first, then show error toast
+      LocalStorageKeyStrings.appNavKey.currentContext?.pop();
+      Future.delayed(const Duration(milliseconds: 300), () {
+        ToastServices.error('Error', errorMessage);
+      });
     } catch (_) {
       hideLoadingDialog();
-      ToastServices.error('Error', 'Something went wrong');
+      // Close bottom sheet first, then show error toast
+      LocalStorageKeyStrings.appNavKey.currentContext?.pop();
+      Future.delayed(const Duration(milliseconds: 300), () {
+        ToastServices.error('Error', 'Something went wrong');
+      });
     }
   }
 }

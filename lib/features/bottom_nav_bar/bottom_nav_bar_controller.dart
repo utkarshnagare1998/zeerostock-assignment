@@ -33,7 +33,18 @@ class BottomNavBarController extends GetxController {
   UserPermissionResponseModel? _userPermissionResponseModel;
   bool isLoading = false;
   bool _hasNoPermissions = false;
-  bool _hasApiError = false; // Add flag to track API errors
+  bool _hasApiError = false;
+  bool _usingCachedData = false; // Track if we're using cached data
+
+  // Storage keys for caching
+  static const String _cachedUserModelKey = 'cached_user_model';
+  static const String _cachedPermissionsKey = 'cached_permissions';
+  static const String _cacheTimestampKey = 'cache_timestamp';
+  static const String _cachedClientIdKey = 'cached_client_id';
+  static const String _cachedRoleIdKey = 'cached_role_id';
+  
+  // Cache validity period (24 hours)
+  static const Duration _cacheValidityDuration = Duration(hours: 24);
 
   // Track navigation history for sequential back navigation
   List<int> _navigationHistory = [0]; // Start with dashboard (index 0)
@@ -134,20 +145,6 @@ class BottomNavBarController extends GetxController {
         route: AppRoutes.timeTableScreen,
         permissionCode: 'WT',
         permissionAction: 'read'), 
-
-    //    NavigationItem(
-    //   moduleName: 'Library',
-    //   iconIndex: 8,
-    //   route: AppRoutes.recentTripScreen,
-    //   permissionCode: 'BK',
-    // ),
-
-    // NavigationItem(
-    //   moduleName: 'Library',
-    //   iconIndex: 9,
-    //   route: AppRoutes.,
-    //   permissionCode: 'BK',
-    // ),
   ];
 
   // Getters
@@ -158,7 +155,8 @@ class BottomNavBarController extends GetxController {
       _userPermissionResponseModel;
   List<int> get navigationHistory => List.unmodifiable(_navigationHistory);
   bool get hasNoPermissions => _hasNoPermissions;
-  bool get hasApiError => _hasApiError; // Expose API error status
+  bool get hasApiError => _hasApiError;
+  bool get usingCachedData => _usingCachedData; // Expose cached data status
 
   void updateBottomNavIndex(int newIndex) async {
     if (_isNavigating) return; // Prevent rapid tab switching
@@ -250,89 +248,269 @@ class BottomNavBarController extends GetxController {
     return _navigationHistory.reversed.join(' → ');
   }
 
-Future<void> fetchBottomNavData({bool navigateAfterFetch = false}) async {
-  try {
-    _setLoading(true);
-    _hasApiError = false;
-
-    String? clientId =
-        GetStorage().read(LocalStorageKeyStrings.clientId.toString());
-    String? roleId =
-        GetStorage().read(LocalStorageKeyStrings.roleId.toString());
-
-    LoggerService.log("=== FETCHING DATA ===");
-    LoggerService.log("Client ID: $clientId");
-    LoggerService.log("Role ID: $roleId");
-
-    // Validate required IDs
-    if (clientId == null || clientId.isEmpty) {
-      LoggerService.log("Client ID is null or empty");
-      _handleMissingClientId();
-      return;
+  /// Check if cached data is valid
+  bool _isCacheValid(String? currentClientId, String? currentRoleId) {
+    final box = GetStorage();
+    
+    // Check if cache timestamp exists
+    final cacheTimestamp = box.read<int>(_cacheTimestampKey);
+    if (cacheTimestamp == null) {
+      LoggerService.log("No cache timestamp found");
+      return false;
     }
 
-    if (roleId == null || roleId.isEmpty) {
-      LoggerService.log("Role ID is null or empty");
-      _handleMissingRoleId();
-      return;
+    // Check if cache is within validity period
+    final cacheTime = DateTime.fromMillisecondsSinceEpoch(cacheTimestamp);
+    final now = DateTime.now();
+    final isWithinValidityPeriod = now.difference(cacheTime) < _cacheValidityDuration;
+    
+    if (!isWithinValidityPeriod) {
+      LoggerService.log("Cache expired: ${now.difference(cacheTime)} > ${_cacheValidityDuration}");
+      return false;
     }
 
-    // 🔄 Always fetch user model
+    // Check if client ID and role ID match
+    final cachedClientId = box.read<String>(_cachedClientIdKey);
+    final cachedRoleId = box.read<String>(_cachedRoleIdKey);
+    
+    final clientIdMatches = cachedClientId == currentClientId;
+    final roleIdMatches = cachedRoleId == currentRoleId;
+    
+    if (!clientIdMatches || !roleIdMatches) {
+      LoggerService.log("Cache ID mismatch - Client: $clientIdMatches, Role: $roleIdMatches");
+      return false;
+    }
+
+    LoggerService.log("Cache is valid - Age: ${now.difference(cacheTime)}");
+    return true;
+  }
+
+  /// Load cached permissions data
+  bool _loadCachedData() {
     try {
-      LoggerService.log("Fetching user model data...");
-      _getUserModelResponse = await _repo
-          .getBottomModel(clienId: clientId)
-          .timeout(const Duration(seconds: 30));
-      LoggerService.log("User Model Response: Success");
-    } catch (e) {
-      LoggerService.log("Error fetching user model: $e");
-      _getUserModelResponse = null;
-      _hasApiError = true;
-    }
+      final box = GetStorage();
+      
+      // Load cached user model
+      final cachedUserModelJson = box.read<Map<String, dynamic>>(_cachedUserModelKey);
+      if (cachedUserModelJson != null) {
+        _getUserModelResponse = GetUserModelResponse.fromJson(cachedUserModelJson);
+        LoggerService.log("Loaded cached user model with ${_getUserModelResponse?.modules?.length ?? 0} modules");
+      }
 
-    // 🔄 Always fetch permissions
+      // Load cached permissions
+      final cachedPermissionsJson = box.read<Map<String, dynamic>>(_cachedPermissionsKey);
+      if (cachedPermissionsJson != null) {
+        _userPermissionResponseModel = UserPermissionResponseModel.fromJson(cachedPermissionsJson);
+        LoggerService.log("Loaded cached permissions with ${_userPermissionResponseModel?.permissions?.length ?? 0} permissions");
+      }
+
+      // Return true if we have at least some data
+      bool hasData = _getUserModelResponse != null || _userPermissionResponseModel != null;
+      
+      if (hasData) {
+        _usingCachedData = true;
+        LoggerService.log("Successfully loaded cached data");
+      } else {
+        LoggerService.log("No cached data available");
+      }
+      
+      return hasData;
+    } catch (e) {
+      LoggerService.log("Error loading cached data: $e");
+      return false;
+    }
+  }
+
+  /// Save permissions data to cache
+  void _saveCachedData(String? clientId, String? roleId) {
     try {
-      LoggerService.log("Fetching permissions data...");
-      _userPermissionResponseModel = await _repo
-          .getBottomUserPermission(
-              clienId: GetStorage().read(LocalStorageKeyStrings.clientId),
-              roleId: roleId)
-          .timeout(const Duration(seconds: 30));
-      LoggerService.log("Permission Response: Success");
+      final box = GetStorage();
+      final now = DateTime.now();
+      
+      // Save user model if available
+      if (_getUserModelResponse != null) {
+        box.write(_cachedUserModelKey, _getUserModelResponse!.toJson());
+        LoggerService.log("Saved user model to cache");
+      }
+
+      // Save permissions if available
+      if (_userPermissionResponseModel != null) {
+        box.write(_cachedPermissionsKey, _userPermissionResponseModel!.toJson());
+        LoggerService.log("Saved permissions to cache");
+      }
+
+      // Save metadata
+      box.write(_cacheTimestampKey, now.millisecondsSinceEpoch);
+      box.write(_cachedClientIdKey, clientId);
+      box.write(_cachedRoleIdKey, roleId);
+      
+      LoggerService.log("Saved cache metadata - Timestamp: ${now.toIso8601String()}");
     } catch (e) {
-      LoggerService.log("Error fetching permissions: $e");
-      _userPermissionResponseModel = null;
-      _hasApiError = true;
+      LoggerService.log("Error saving cached data: $e");
     }
+  }
 
-    if (_hasApiError) {
-      LoggerService.log("API errors occurred during fetch");
-    } else if (_shouldNavigateToNoPermissionScreen()) {
-      LoggerService.log("Navigating to no permission screen");
-      _setLoading(false);
-      LocalStorageKeyStrings.appNavKey.currentContext
-          ?.go(AppRoutes.permissioinDeniedScreen);
-      return;
-    } else {
-      LoggerService.log("Setting up navigation");
-      _setupNavigation();
+  /// Clear cached data
+  void _clearCachedData() {
+    try {
+      final box = GetStorage();
+      box.remove(_cachedUserModelKey);
+      box.remove(_cachedPermissionsKey);
+      box.remove(_cacheTimestampKey);
+      box.remove(_cachedClientIdKey);
+      box.remove(_cachedRoleIdKey);
+      LoggerService.log("Cleared cached permissions data");
+    } catch (e) {
+      LoggerService.log("Error clearing cached data: $e");
+    }
+  }
 
-      if (navigateAfterFetch && !_shouldNavigateToNoPermissionScreen()) {
-        LoggerService.log("🔄 Group switch successful - navigating to dashboard");
+  Future<void> fetchBottomNavData({bool navigateAfterFetch = false}) async {
+    try {
+      _setLoading(true);
+      _hasApiError = false;
+      _usingCachedData = false;
+
+      String? clientId =
+          GetStorage().read(LocalStorageKeyStrings.clientId.toString());
+      String? roleId =
+          GetStorage().read(LocalStorageKeyStrings.roleId.toString());
+
+      LoggerService.log("=== FETCHING DATA ===");
+      LoggerService.log("Client ID: $clientId");
+      LoggerService.log("Role ID: $roleId");
+
+      // Validate required IDs
+      if (clientId == null || clientId.isEmpty) {
+        LoggerService.log("Client ID is null or empty");
+        _handleMissingClientId();
+        return;
+      }
+
+      if (roleId == null || roleId.isEmpty) {
+        LoggerService.log("Role ID is null or empty");
+        _handleMissingRoleId();
+        return;
+      }
+
+      // Check if we can use cached data
+      if (_isCacheValid(clientId, roleId)) {
+        LoggerService.log("Using valid cached data");
+        if (_loadCachedData()) {
+          _setupNavigation();
+          _setLoading(false);
+          
+          // Show toast indicating cached data is being used
+          // ToastServices.info("Offline Mode", "Using cached data");
+          
+          if (navigateAfterFetch && !_shouldNavigateToNoPermissionScreen()) {
+            LoggerService.log("Navigating to dashboard with cached data");
+            LocalStorageKeyStrings.appNavKey.currentContext
+                ?.go(AppRoutes.dashboardScreen);
+          }
+          return;
+        }
+      }
+
+      // Try to fetch fresh data from API
+      bool apiSuccess = false;
+      
+      // 🔄 Fetch user model
+      try {
+        LoggerService.log("Fetching user model data...");
+        _getUserModelResponse = await _repo
+            .getBottomModel(clienId: clientId)
+            .timeout(const Duration(seconds: 30));
+        LoggerService.log("User Model Response: Success");
+        apiSuccess = true;
+      } catch (e) {
+        LoggerService.log("Error fetching user model: $e");
+        _getUserModelResponse = null;
+        _hasApiError = true;
+      }
+
+      // 🔄 Fetch permissions
+      try {
+        LoggerService.log("Fetching permissions data...");
+        _userPermissionResponseModel = await _repo
+            .getBottomUserPermission(
+                clienId: GetStorage().read(LocalStorageKeyStrings.clientId),
+                roleId: roleId)
+            .timeout(const Duration(seconds: 30));
+        LoggerService.log("Permission Response: Success");
+        apiSuccess = true;
+      } catch (e) {
+        LoggerService.log("Error fetching permissions: $e");
+        _userPermissionResponseModel = null;
+        _hasApiError = true;
+      }
+
+      // If API failed, try to use cached data as fallback
+      if (_hasApiError && !apiSuccess) {
+        LoggerService.log("API failed, attempting to load cached data as fallback");
+        
+        if (_loadCachedData()) {
+          LoggerService.log("Successfully loaded cached data as fallback");
+          _setupNavigation();
+          _setLoading(false);
+          
+          // Show toast indicating fallback to cached data
+          ToastServices.warning("Connection Issue", "Using cached data. Some information may be outdated.");
+          
+          if (navigateAfterFetch && !_shouldNavigateToNoPermissionScreen()) {
+            LoggerService.log("Navigating to dashboard with fallback cached data");
+            LocalStorageKeyStrings.appNavKey.currentContext
+                ?.go(AppRoutes.dashboardScreen);
+          }
+          return;
+        } else {
+          LoggerService.log("No cached data available for fallback");
+        }
+      } else if (apiSuccess) {
+        // API succeeded, save fresh data to cache
+        LoggerService.log("API successful, saving fresh data to cache");
+        _saveCachedData(clientId, roleId);
+        _usingCachedData = false;
+      }
+
+      // Continue with normal flow
+      if (_hasApiError && !_usingCachedData) {
+        LoggerService.log("API errors occurred and no cached data available");
+        ToastServices.error("Connection Error", "Unable to load data. Please check your internet connection.");
+      } else if (_shouldNavigateToNoPermissionScreen()) {
+        LoggerService.log("Navigating to no permission screen");
+        _setLoading(false);
         LocalStorageKeyStrings.appNavKey.currentContext
-            ?.go(AppRoutes.dashboardScreen);
+            ?.go(AppRoutes.permissioinDeniedScreen);
+        return;
+      } else {
+        LoggerService.log("Setting up navigation");
+        _setupNavigation();
+
+        if (navigateAfterFetch && !_shouldNavigateToNoPermissionScreen()) {
+          LoggerService.log("🔄 Group switch successful - navigating to dashboard");
+          LocalStorageKeyStrings.appNavKey.currentContext
+              ?.go(AppRoutes.dashboardScreen);
+        }
+      }
+
+      _setLoading(false);
+      LoggerService.log("=== DATA FETCH COMPLETED ===");
+    } catch (e) {
+      _setLoading(false);
+      _hasApiError = true;
+      LoggerService.log("Unexpected error in fetchBottomNavData: $e");
+      
+      // Try cached data as final fallback
+      if (_loadCachedData()) {
+        LoggerService.log("Using cached data after unexpected error");
+        _setupNavigation();
+        ToastServices.warning("Error", "Using cached data due to unexpected error");
+      } else {
+        _handleDataFetchError(e);
       }
     }
-
-    _setLoading(false);
-    LoggerService.log("=== DATA FETCH COMPLETED ===");
-  } catch (e) {
-    _setLoading(false);
-    _hasApiError = true;
-    LoggerService.log("Unexpected error in fetchBottomNavData: $e");
-    _handleDataFetchError(e);
   }
-}
 
   // Handle missing client ID
   void _handleMissingClientId() {
@@ -352,30 +530,27 @@ Future<void> fetchBottomNavData({bool navigateAfterFetch = false}) async {
 
   // Handle missing role ID
   void _handleMissingRoleId() {
-    LoggerService.log("Role ID missing - setting up basic navigation");
+    LoggerService.log("Role ID missing - trying cached data or setting up basic navigation");
+    
+    // Try to load cached data first
+    if (_loadCachedData()) {
+      LoggerService.log("Using cached data for missing role ID");
+      _setupNavigation();
+      _setLoading(false);
+      ToastServices.warning("Limited Access", "Using cached data - some features may not be available");
+      return;
+    }
+    
     _setLoading(false);
     _hasApiError = true;
     _setEmergencyNavigation();
-
-    ToastServices.warning(
-        "Limited Access", "Some features may not be available");
+    ToastServices.warning("Limited Access", "Some features may not be available");
   }
-
-  // Handle API error by setting up basic navigation
-  // void _handleApiErrorNavigation() {
-  //   LoggerService.log("API error detected - setting up basic navigation");
-  //   _setEmergencyNavigation();
-
-  //   WidgetsBinding.instance.addPostFrameCallback((_) {
-  //     ToastServices.warning("Connection Issue",
-  //         "Some features may not be available. Please check your connection.");
-  //   });
-  // }
 
   // Helper method to check if navigation to no permission screen is needed
   bool _shouldNavigateToNoPermissionScreen() {
-    // If we have API errors, don't navigate to no permission screen
-    if (_hasApiError) return false;
+    // If we have API errors and no cached data, don't navigate to no permission screen
+    if (_hasApiError && !_usingCachedData) return false;
 
     // Check if user model response is null or empty
     bool hasNoModules = _getUserModelResponse == null ||
@@ -437,72 +612,13 @@ Future<void> fetchBottomNavData({bool navigateAfterFetch = false}) async {
     LoggerService.log("Has no permissions: $hasNoPermissions");
     LoggerService.log("Has minimal access: $hasMinimalAccess");
     LoggerService.log("API Error: $_hasApiError");
+    LoggerService.log("Using cached data: $_usingCachedData");
     LoggerService.log(
         "Should navigate to no permission: ${hasNoModules || hasNoPermissions || hasMinimalAccess}");
     LoggerService.log("========================");
 
     return hasNoModules || hasNoPermissions || hasMinimalAccess;
   }
-
-  // Navigate to no permission screen
-  // void _navigateToNoPermissionScreen() {
-  //   // Set emergency navigation state
-  //   _setEmergencyNoPermissionNavigation();
-
-  //   // Show appropriate message
-  //   String message = _getNoPermissionMessage();
-
-  //   ToastServices.warning("Access Restricted", message);
-
-  //   // Navigate to no permission screen after a short delay
-  //   WidgetsBinding.instance.addPostFrameCallback((_) {
-  //     Future.delayed(const Duration(milliseconds: 500), () {
-  //       try {
-  //         if (LocalStorageKeyStrings.appNavKey.currentContext != null) {
-  //           LocalStorageKeyStrings.appNavKey.currentContext!
-  //               .go(AppRoutes.permissioinDeniedScreen);
-  //         }
-  //       } catch (e) {
-  //         LoggerService.log("Error navigating to permission denied screen: $e");
-  //         // Fallback navigation
-  //         _setEmergencyNavigation();
-  //       }
-  //     });
-  //   });
-  // }
-
-  // Get appropriate message based on what data is missing
-  // String _getNoPermissionMessage() {
-  //   if (_hasApiError) {
-  //     return "Unable to connect to server. Please check your internet connection.";
-  //   }
-
-  //   if (_getUserModelResponse == null) {
-  //     return "Unable to load user modules. Please contact your administrator.";
-  //   }
-
-  //   if (_getUserModelResponse!.modules == null ||
-  //       _getUserModelResponse!.modules!.isEmpty) {
-  //     return "No modules assigned to your account. Please contact your administrator.";
-  //   }
-
-  //   if (_userPermissionResponseModel == null) {
-  //     return "Unable to load user permissions. Please contact your administrator.";
-  //   }
-
-  //   if (_userPermissionResponseModel!.success == false) {
-  //     return "Permission request failed. Please contact your administrator.";
-  //   }
-
-  //   if (_userPermissionResponseModel!.permissions == null ||
-  //       _userPermissionResponseModel!.permissions!.isEmpty ||
-  //       (_userPermissionResponseModel!.count != null &&
-  //           _userPermissionResponseModel!.count! <= 0)) {
-  //     return "No permissions assigned to your role. Please contact your administrator.";
-  //   }
-
-  //   return "Your account has limited access. Please contact your administrator for additional permissions.";
-  // }
 
   // Enhanced error handling
   void _handleDataFetchError(dynamic error) {
@@ -540,8 +656,9 @@ Future<void> fetchBottomNavData({bool navigateAfterFetch = false}) async {
 
   // Handle unauthorized access
   void _handleUnauthorizedError() {
-    // Clear user data
+    // Clear user data and cache
     GetStorage().erase();
+    _clearCachedData();
 
     // Navigate to login screen
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -589,41 +706,52 @@ Future<void> fetchBottomNavData({bool navigateAfterFetch = false}) async {
     LoggerService.log("=== NAVIGATION SETUP ===");
     LoggerService.log("Accessible items: $accessibleItems");
     LoggerService.log("Has no permissions: $_hasNoPermissions");
+    LoggerService.log("Using cached data: $_usingCachedData");
     LoggerService.log("Navigation routes: $_navigationRoutes");
     LoggerService.log("Navigation icons: ${_bottomNavIconPaths.length}");
     LoggerService.log("========================");
   }
 
   bool _shouldShowNavigationItem(NavigationItem navItem) {
- if (_hasApiError) {
-    return navItem.permissionCode == null;
+    // If using cached data or API error, be more permissive
+    if (_usingCachedData || _hasApiError) {
+      // If we have cached data, use it; otherwise only show items without permissions
+      if (_usingCachedData) {
+        return _checkNavigationItemWithData(navItem);
+      } else {
+        return navItem.permissionCode == null;
+      }
+    }
+
+    return _checkNavigationItemWithData(navItem);
   }
 
-  // Check if module exists
-  bool moduleExists = _moduleExists(navItem.moduleName);
-  if (!moduleExists) {
-    LoggerService.log("Module '${navItem.moduleName}' does not exist");
-    return false;
-  }
+  bool _checkNavigationItemWithData(NavigationItem navItem) {
+    // Check if module exists
+    bool moduleExists = _moduleExists(navItem.moduleName);
+    if (!moduleExists) {
+      LoggerService.log("Module '${navItem.moduleName}' does not exist");
+      return false;
+    }
 
-  // If no permission required, show the item
-  if (navItem.permissionCode == null) {
+    // If no permission required, show the item
+    if (navItem.permissionCode == null) {
       LoggerService.log(
           "No permission required for '${navItem.moduleName}' - showing");
-    return true;
-  }
+      return true;
+    }
 
-  if (navItem.permissionCode == 'WT' && navItem.permissionAction != null) {
-    bool hasAction = hasPermissionAction(navItem.permissionCode!, navItem.permissionAction!);
-    LoggerService.log("Timetable action check: $hasAction");
-    return hasAction;
-  }
-  return _hasPermission(navItem.permissionCode!);
+    if (navItem.permissionCode == 'WT' && navItem.permissionAction != null) {
+      bool hasAction = hasPermissionAction(navItem.permissionCode!, navItem.permissionAction!);
+      LoggerService.log("Timetable action check: $hasAction");
+      return hasAction;
+    }
+    
+    return _hasPermission(navItem.permissionCode!);
   }
 
   bool _moduleExists(String moduleName) {
-    if (_hasApiError ||
-        _getUserModelResponse?.modules == null ||
+    if (_getUserModelResponse?.modules == null ||
         _getUserModelResponse!.modules!.isEmpty) {
       return false;
     }
@@ -652,8 +780,7 @@ Future<void> fetchBottomNavData({bool navigateAfterFetch = false}) async {
   }
 
   bool _hasPermission(String permissionCode) {
-    if (_hasApiError ||
-        _userPermissionResponseModel?.permissions == null ||
+    if (_userPermissionResponseModel?.permissions == null ||
         _userPermissionResponseModel!.permissions!.isEmpty) {
       return false;
     }
@@ -676,7 +803,9 @@ Future<void> fetchBottomNavData({bool navigateAfterFetch = false}) async {
     _userPermissionResponseModel = null;
     _hasApiError = false;
     _hasNoPermissions = false;
+    _usingCachedData = false;
     _clearNavigationData();
+    // Note: We don't clear cached data here as it might be useful for fallback
     update([bottomBarWidgetKey]);
   }
 
@@ -725,37 +854,6 @@ Future<void> fetchBottomNavData({bool navigateAfterFetch = false}) async {
     LoggerService.log("================================");
   }
 
-  /// Set emergency navigation when user has no meaningful permissions
-  // void _setEmergencyNoPermissionNavigation() {
-  //   // Clear existing navigation
-  //   _bottomNavIconPaths.clear();
-  //   _navigationRoutes.clear();
-
-  //   // Add dashboard (always accessible)
-  //   if (AppImages.bottomNavIconPaths.isNotEmpty) {
-  //     _bottomNavIconPaths.add(AppImages.bottomNavIconPaths[0]);
-  //     _navigationRoutes.add(AppRoutes.dashboardScreen);
-
-  //     // Add a "No Access" navigation item that leads to permission screen
-  //     if (AppImages.bottomNavIconPaths.length > 1) {
-  //       _bottomNavIconPaths
-  //           .add(AppImages.bottomNavIconPaths[1]); // Use any available icon
-  //       _navigationRoutes.add(AppRoutes.permissioinDeniedScreen);
-  //     }
-  //   } else {
-  //     // Fallback if icons are not available
-  //     _bottomNavIconPaths.add('default_icon');
-  //     _navigationRoutes.add(AppRoutes.dashboardScreen);
-  //   }
-
-  //   _hasNoPermissions = true;
-
-  //   LoggerService.log("=== EMERGENCY NAVIGATION SET ===");
-  //   LoggerService.log("Routes: $_navigationRoutes");
-  //   LoggerService.log("Icons: ${_bottomNavIconPaths.length}");
-  //   LoggerService.log("================================");
-  // }
-
   /// Navigate to no permission screen
   void navigateToNoPermissionScreen() {
     try {
@@ -768,7 +866,7 @@ Future<void> fetchBottomNavData({bool navigateAfterFetch = false}) async {
 
   /// Check if current user has sufficient permissions
   bool hasSufficientPermissions() {
-    if (_hasApiError || _userPermissionResponseModel?.permissions == null)
+    if ((_hasApiError && !_usingCachedData) || _userPermissionResponseModel?.permissions == null)
       return false;
 
     // User should have at least one meaningful permission beyond basic access
@@ -793,6 +891,7 @@ Future<void> fetchBottomNavData({bool navigateAfterFetch = false}) async {
     LoggerService.log("Is on permission denied screen: $isOnPermissionDeniedScreen");
     LoggerService.log("Has no permissions: $hasNoPermissions");
     LoggerService.log("Is loading: $isLoading");
+    LoggerService.log("Using cached data: $_usingCachedData");
     LoggerService.log("Navigation routes count: ${_navigationRoutes.length}");
     
     if (isOnPermissionDeniedScreen) {
@@ -800,8 +899,8 @@ Future<void> fetchBottomNavData({bool navigateAfterFetch = false}) async {
       return false;
     }
     
-    if (hasNoPermissions) {
-      LoggerService.log("❌ Hiding bottom nav: User has no permissions");
+    if (hasNoPermissions && !_usingCachedData) {
+      LoggerService.log("❌ Hiding bottom nav: User has no permissions and no cached data");
       return false;
     }
     
@@ -822,8 +921,12 @@ Future<void> fetchBottomNavData({bool navigateAfterFetch = false}) async {
 
   /// Get permission status message for user
   String getPermissionStatusMessage() {
-    if (_hasApiError) {
+    if (_hasApiError && !_usingCachedData) {
       return "Unable to verify permissions due to connection issues.";
+    }
+
+    if (_usingCachedData) {
+      return "Using cached permissions data. Some information may be outdated.";
     }
 
     if (_hasNoPermissions) {
@@ -857,7 +960,7 @@ Future<void> fetchBottomNavData({bool navigateAfterFetch = false}) async {
   }
 
   bool hasPermissionAction(String permissionCode, String action) {
-    if (_hasApiError ||
+    if ((_hasApiError && !_usingCachedData) ||
         _userPermissionResponseModel?.permissions == null ||
         _userPermissionResponseModel!.permissions!.isEmpty) {
       return false;
@@ -884,7 +987,7 @@ Future<void> fetchBottomNavData({bool navigateAfterFetch = false}) async {
   }
 
   List<String> getAvailablePermissionCodes() {
-    if (_hasApiError || _userPermissionResponseModel?.permissions == null)
+    if ((_hasApiError && !_usingCachedData) || _userPermissionResponseModel?.permissions == null)
       return [];
 
     return _userPermissionResponseModel!.permissions!
@@ -894,12 +997,46 @@ Future<void> fetchBottomNavData({bool navigateAfterFetch = false}) async {
   }
 
   List<String> getAvailableModuleNames() {
-    if (_hasApiError || _getUserModelResponse?.modules == null) return [];
+    if ((_hasApiError && !_usingCachedData) || _getUserModelResponse?.modules == null) return [];
 
     return _getUserModelResponse!.modules!
         .map((m) => m.name ?? '')
         .where((name) => name.isNotEmpty)
         .toList();
+  }
+
+  /// Force refresh permissions (clear cache and fetch fresh data)
+  Future<void> forceRefreshPermissions({bool navigateAfterFetch = false}) async {
+    LoggerService.log("🔄 Force refreshing permissions - clearing cache");
+    
+    // Clear cached data to force fresh API call
+    _clearCachedData();
+    _usingCachedData = false;
+    
+    // Fetch fresh data
+    await fetchBottomNavData(navigateAfterFetch: navigateAfterFetch);
+  }
+
+  /// Get cache information for debugging
+  Map<String, dynamic> getCacheInfo() {
+    final box = GetStorage();
+    final cacheTimestamp = box.read<int>(_cacheTimestampKey);
+    final cachedClientId = box.read<String>(_cachedClientIdKey);
+    final cachedRoleId = box.read<String>(_cachedRoleIdKey);
+    
+    return {
+      'hasCachedUserModel': box.hasData(_cachedUserModelKey),
+      'hasCachedPermissions': box.hasData(_cachedPermissionsKey),
+      'cacheTimestamp': cacheTimestamp != null 
+          ? DateTime.fromMillisecondsSinceEpoch(cacheTimestamp).toIso8601String() 
+          : null,
+      'cachedClientId': cachedClientId,
+      'cachedRoleId': cachedRoleId,
+      'usingCachedData': _usingCachedData,
+      'cacheAge': cacheTimestamp != null 
+          ? DateTime.now().difference(DateTime.fromMillisecondsSinceEpoch(cacheTimestamp)).toString()
+          : null,
+    };
   }
 
   // App version checking code remains the same...

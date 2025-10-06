@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:office_book_app/features/profile/controller/profile_controller.dart';
+import 'package:get_storage/get_storage.dart';
+import 'package:office_book_app/utils/constants/local_storage_key_strings.dart';
 import 'package:office_book_app/utils/date_conversion.dart';
 import 'package:office_book_app/utils/extension/sized_box_extension.dart';
 import '../../../utils/constants/app_colors.dart';
@@ -125,29 +126,61 @@ class _CompOffApplySheetState extends State<CompOffApplySheet> {
                   : const SizedBox.shrink(),
             ),
             16.height,
-            Text('Manager *',
-                style: AppTextStyle.mediumNormalText.copyWith(
-                  color: AppColors.white,
-                  fontSize: 13,
-                  fontWeight: FontWeight.bold,
-                )),    
+            GetBuilder<CompOffController>(
+              id: 'managerLabel',
+              builder: (controller) {
+                return Text(controller.hasSelfApproval ? 'Self Approval' : 'Manager *',
+                    style: AppTextStyle.mediumNormalText.copyWith(
+                      color: AppColors.white,
+                      fontSize: 13,
+                      fontWeight: FontWeight.bold,
+                    ));
+              },
+            ),    
             6.height,
             GetBuilder<CompOffController>(
               id: 'manager',
-              builder: (_) => Container(
-                width: double.infinity,
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
-                decoration: BoxDecoration(
-                  color: const Color(0xFF383A40),
-                  borderRadius: BorderRadius.circular(8),
-                ),
-                child: Text(controller.managerName ?? 'Manager not Assigned..',
-                    style: AppTextStyle.mediumNormalText.copyWith(
-                      color: AppColors.white,
-                      fontSize: 14,
-                      fontWeight: FontWeight.w600,
-                    )),
-              ),
+              builder: (controller) {
+                final String managerDisplay = controller.managerName ?? 'Manager not Assigned..';
+                
+                // Check if we're using self-approval as fallback (no mapped manager)
+                final String? mappedManager = GetStorage().read(LocalStorageKeyStrings.searchManagerName);
+                final bool isUsingSelfApproval = (mappedManager == null || mappedManager.trim().isEmpty) && 
+                                               controller.hasSelfApproval;
+                
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Container(
+                      width: double.infinity,
+                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFF383A40),
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      child: Text(
+                        managerDisplay,
+                        style: AppTextStyle.mediumNormalText.copyWith(
+                          color: isUsingSelfApproval ? AppColors.parentBgColor : AppColors.white,
+                          fontSize: 14,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                    if (isUsingSelfApproval)
+                      Padding(
+                        padding: const EdgeInsets.only(top: 6.0),
+                        child: Text(
+                          'You have self-approval permission',
+                          style: AppTextStyle.smallNormalText.copyWith(
+                            color: AppColors.parentBgColor,
+                            fontSize: 12,
+                          ),
+                        ),
+                      ),
+                  ],
+                );
+              },
             ),
             GetBuilder<CompOffController>(
               id: CompOffController.managerErrorKey,

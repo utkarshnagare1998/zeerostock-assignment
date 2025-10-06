@@ -5,7 +5,7 @@ class AppStrings {
   static const String authenticateYourselfText ="Authenticate yourself with your phone number";
   static const String enterNumberText = "Enter your phone number";
   static const String enterPasswordText = "Enter OTP";
-  static const String enterEmailText = "Enter Email";
+  static const String enterEmailText = "Enter your Email or phone number";
   static const String enterPassText = "Enter Password";
   static const String loginScreenText = "Login Screen";
   static const String officeText = "School";
@@ -17,7 +17,7 @@ class AppStrings {
   static const String breservedBaapCompanyText ="All right reserved @ baap company";
   static const String leaveManagementText = "LEAVE MANAGEMENT";
   static const String leaveHistoryText = "LEAVE HISTORY";
-  static const String attendanceText = "ATTENDENCE";
+  static const String attendanceText = "ATTENDANCE";
   static const String lnTimeText = "In time";
   static const String regularizeText = "Regularize";
   static const String inOfficeText = "In Office";

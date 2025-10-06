@@ -12,6 +12,7 @@ import '../../../utils/networks/toast_services/toast_services.dart';
 import '../../../utils/widgets/loader/show_loading_dialog.dart';
 import '../repo/dashboard_repo.dart';
 import 'calendar_controller.dart';
+import '../../bottom_nav_bar/bottom_nav_bar_controller.dart';
 
 class AttendanceRegularizationController extends GetxController {
   /// widget rebuild key
@@ -28,6 +29,12 @@ class AttendanceRegularizationController extends GetxController {
   String errorMessage = "";
   bool isSaveButtonEnable = false;
 
+  bool get hasSelfLeaveApproverPermission {
+    final BottomNavBarController bottomNavController =
+        Get.find<BottomNavBarController>();
+    return bottomNavController.hasPermissionAction('MP', 'self_leave_approver');
+  }
+
   @override
   void onInit() {
     super.onInit();
@@ -38,17 +45,19 @@ class AttendanceRegularizationController extends GetxController {
   }
 
   void validateFields() {
- 
     final clientId = GetStorage().read(LocalStorageKeyStrings.clientId);
     final managerData = profileController.profileUserDataResponse;
     final currentMapping = managerData?.user?.userMappings
       ?.firstWhereOrNull((manager) => manager.clientId == clientId);
 
-    final hasManager = currentMapping?.managers != null;
+    // Check for mapped manager first, then self-approval permission
+    final String? mappedManagerId = GetStorage().read(LocalStorageKeyStrings.searchManagerId);
+    final bool hasMappedManager = (mappedManagerId != null && mappedManagerId.trim().isNotEmpty);
+    final bool hasApprover = hasMappedManager || hasSelfLeaveApproverPermission;
 
-   bool isValid = startTime != null &&
+    bool isValid = startTime != null &&
         endTime != null &&
-        reasonControllerr.text.isNotEmpty && hasManager;
+        reasonControllerr.text.isNotEmpty && hasApprover;
     isSaveButtonEnable = isValid;
     update([timePickerWidgetKey, errorWidgetkey]);
   }
@@ -154,14 +163,12 @@ class AttendanceRegularizationController extends GetxController {
       return false;
     }
 
-    final clientId = GetStorage().read(LocalStorageKeyStrings.clientId);
-
-    final managerData = profileController.profileUserDataResponse;
-    final currentMapping = managerData?.user?.userMappings
-        ?.firstWhereOrNull((manager) => manager.clientId == clientId);
-
-    if (currentMapping?.managers == null) {
-      errorMessage = 'Manager Not Assign';
+    // Check for mapped manager first, then self-approval permission
+    final String? mappedManagerId = GetStorage().read(LocalStorageKeyStrings.searchManagerId);
+    final bool hasMappedManager = (mappedManagerId != null && mappedManagerId.trim().isNotEmpty);
+    
+    if (!hasMappedManager && !hasSelfLeaveApproverPermission) {
+      errorMessage = 'Manager Not Assigned';
       return false;
     }
 
@@ -220,15 +227,23 @@ class AttendanceRegularizationController extends GetxController {
       } catch (e) {}
     }
 
-    // Get the search manager ID directly
-    String? searchManagerId =
-        GetStorage().read(LocalStorageKeyStrings.searchManagerId);
+    // Get approver ID - Priority: mapped manager, fallback: self-approval
+    String? approverId;
+    final String? mappedManagerId = GetStorage().read(LocalStorageKeyStrings.searchManagerId);
+    
+    if (mappedManagerId != null && mappedManagerId.trim().isNotEmpty) {
+      approverId = mappedManagerId; // ✅ Use mapped manager if available
+    } else if (hasSelfLeaveApproverPermission) {
+      approverId = GetStorage().read(LocalStorageKeyStrings.loggedInUserId); // ✅ Fallback to self-approval only if no manager
+    } else {
+      approverId = null; // ✅ No approver available
+    }
 
     // Get client ID
     String? clientId = GetStorage().read(LocalStorageKeyStrings.clientId);
 
     // Check if we have valid IDs
-    if (searchManagerId == null || searchManagerId.isEmpty) {
+    if (approverId == null || approverId.isEmpty) {
       LocalStorageKeyStrings.appNavKey.currentContext?.pop();
       ToastServices.error(
           "Error", "No approver found. Please contact your administrator.");
@@ -244,7 +259,7 @@ class AttendanceRegularizationController extends GetxController {
 
     Map<String, dynamic> payload = {
       "client_id": clientId,
-      "approver_by": [searchManagerId],
+      "approver_by": [approverId],
       "in_time": formatTimeOfDayToUTC(startTime),
       "out_time": formatTimeOfDayToUTC(endTime),
       "date": formatDateToISO(calencontroller.selectedDate),

@@ -1,10 +1,10 @@
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:office_book_app/utils/widgets/loader/show_loading_dialog.dart';
-import 'package:location/location.dart';
 
 import '../../../utils/constants/local_storage_key_strings.dart';
 import '../../../utils/logger_service.dart';
+import '../../../utils/mic/location_utility_helper.dart';
 import '../../../utils/networks/toast_services/toast_services.dart';
 import '../model/current_trip_response_model.dart';
 import '../model/get_next_stop_model.dart';
@@ -295,149 +295,108 @@ class CurrentTripController extends GetxController {
     }
   }
 
-  Future<void> onbaardParticipents(
-      String boardingPointId, String routeParticipantId, String status,
-      {String? droppingPointId}) async {
-    showLoadingDialog();
-    update([getCurrentTripWidgetKey]);
+Future<void> onbaardParticipents(
+    String boardingPointId, String routeParticipantId, String status,
+    {String? droppingPointId}) async {
+  showLoadingDialog();
+  update([getCurrentTripWidgetKey]);
 
-    try {
-      String clientId = GetStorage().read(LocalStorageKeyStrings.clientId);
+  try {
+    String clientId = GetStorage().read(LocalStorageKeyStrings.clientId);
 
-      final participant = _tripParticipantsResponseModel?.data?.firstWhere(
-        (p) => p.id.toString() == routeParticipantId,
-        orElse: () => throw Exception("Participant not found"),
-      );
+    final participant = _tripParticipantsResponseModel?.data?.firstWhere(
+      (p) => p.id.toString() == routeParticipantId,
+      orElse: () => throw Exception("Participant not found"),
+    );
 
-      if (participant == null) {
-        throw Exception("Participant data not found");
-      }
+    if (participant == null) throw Exception("Participant data not found");
 
-      final Location location = Location();
-      try {
-        bool serviceEnabled = await location.serviceEnabled();
-        if (!serviceEnabled) {
-          serviceEnabled = await location.requestService();
-        }
-        PermissionStatus permissionGranted = await location.hasPermission();
-        if (permissionGranted == PermissionStatus.denied) {
-          permissionGranted = await location.requestPermission();
-        }
-      } catch (_) {}
-      final currentLoc = await location.getLocation();
-      final double currentLat = (currentLoc.latitude ?? 0).toDouble();
-      final double currentLng = (currentLoc.longitude ?? 0).toDouble();
+    final position = await LocationUtilityHelper().getCurrentLocation();;
+    if (position == null) throw Exception("Could not fetch location");
 
-      Map<String, dynamic> data = {
-        "trips_id":
-            GetStorage().read(LocalStorageKeyStrings.tripsId).toString(),
-        "boarding_point_id": boardingPointId,
-        // "dropping_point_id":
-        //     droppingPointId ?? participant.droppingPoint?.id ?? '',
-        "route_participant_id": routeParticipantId,
-        "boarding_coordinates": {
-          "latitude": currentLat,
-          "longitude": currentLng,
-        },
-        // "dropping_coordinates": {
-        //   "latitude": currentLat,
-        //   "longitude": currentLng,
-        // },
-        "status": "IN"
-      };
+    Map<String, dynamic> data = {
+      "trips_id": GetStorage().read(LocalStorageKeyStrings.tripsId).toString(),
+      "boarding_point_id": boardingPointId,
+      "route_participant_id": routeParticipantId,
+      "boarding_coordinates": {
+        "latitude": position.latitude,
+        "longitude": position.longitude,
+      },
+      "status": "IN"
+    };
 
-      LoggerService.log('Onboard payload: $data');
+    LoggerService.log('Onboard payload: $data');
 
-      bool response = await tripRepo.onboard(data: data, clientId: clientId);
-      if (response) {
-        ToastServices.success("Success", "Participants onboarded!");
-        // Refresh participants data for current stop
-        await _fetchParticipants(clientId, currentRouteId.toString());
-      } else {
-        ToastServices.error("Error", "Failed to onboard participant!");
-      }
-    } catch (e) {
-      LoggerService.log("Error in onbaardParticipents: $e");
-      ToastServices.error("Error", "Failed to onboard participants!");
-      _handleError("Failed to onboard participants", e);
-    } finally {
-      _isRefreshing = false;
-      hideLoadingDialog();
-      update([getCurrentTripWidgetKey]);
+    bool response = await tripRepo.onboard(data: data, clientId: clientId);
+    if (response) {
+      ToastServices.success("Success", "Participants onboarded!");
+      await _fetchParticipants(clientId, currentRouteId.toString());
+    } else {
+      ToastServices.error("Error", "Failed to onboard participant!");
     }
-  }
-
-  Future<void> offBaardParticipents(
-      String droppingPointId, String routeParticipantId) async {
-    showLoadingDialog();
+  } catch (e) {
+    LoggerService.log("Error in onbaardParticipents: $e");
+    ToastServices.error("Error", "Failed to onboard participants!");
+    _handleError("Failed to onboard participants", e);
+  } finally {
+    _isRefreshing = false;
+    hideLoadingDialog();
     update([getCurrentTripWidgetKey]);
-
-    try {
-      String clientId = GetStorage().read(LocalStorageKeyStrings.clientId);
-
-      final participant = _tripParticipantsResponseModel?.data?.firstWhere(
-        (p) => p.tripMemberId.toString() == routeParticipantId,
-        orElse: () => throw Exception("Participant not found"),
-      );
-
-      if (participant == null) {
-        throw Exception("Participant data not found");
-      }
-
-      final Location location = Location();
-      try {
-        bool serviceEnabled = await location.serviceEnabled();
-        if (!serviceEnabled) {
-          serviceEnabled = await location.requestService();
-        }
-        PermissionStatus permissionGranted = await location.hasPermission();
-        if (permissionGranted == PermissionStatus.denied) {
-          permissionGranted = await location.requestPermission();
-        }
-      } catch (_) {}
-      final currentLoc = await location.getLocation();
-      final double currentLat = (currentLoc.latitude ?? 0).toDouble();
-      final double currentLng = (currentLoc.longitude ?? 0).toDouble();
-
-      Map<String, dynamic> data = {
-        "trips_id":
-            GetStorage().read(LocalStorageKeyStrings.tripsId).toString(),
-        "dropping_point_id":
-            droppingPointId ?? participant.droppingPoint?.id ?? '',
-
-        "status": "OUT",
-        // "boarding_coordinates": {
-        //   "latitude": currentLat,
-        //   "longitude": currentLng,
-        // },
-        "dropping_coordinates": {
-          "latitude": currentLat,
-          "longitude": currentLng,
-        },
-      };
-
-      LoggerService.log('Offboard payload: $data');
-
-      bool response = await tripRepo.offBoardParticipents(
-          data: data, clientId: clientId, participentId: routeParticipantId);
-
-      if (response) {
-        ToastServices.success("Success", "Participants offboarded!");
-        // Refresh participants data for current stop
-        await _fetchParticipants(clientId, currentRouteId.toString());
-      } else {
-        ToastServices.error("Error", "Failed to offboard participant!");
-      }
-    } catch (e) {
-      LoggerService.log("Error in offBaardParticipents: $e");
-      ToastServices.error("Error", "Failed to offboard participants!");
-      _handleError("Failed to offboard participants", e);
-    } finally {
-      _isRefreshing = false;
-      hideLoadingDialog();
-      update([getCurrentTripWidgetKey]);
-    }
   }
+}
+
+Future<void> offBaardParticipents(
+    String droppingPointId, String routeParticipantId) async {
+  showLoadingDialog();
+  update([getCurrentTripWidgetKey]);
+
+  try {
+    String clientId = GetStorage().read(LocalStorageKeyStrings.clientId);
+
+    final participant = _tripParticipantsResponseModel?.data?.firstWhere(
+      (p) => p.tripMemberId.toString() == routeParticipantId,
+      orElse: () => throw Exception("Participant not found"),
+    );
+
+    if (participant == null) throw Exception("Participant data not found");
+
+    final position = await LocationUtilityHelper().getCurrentLocation();
+    if (position == null) throw Exception("Could not fetch location");
+
+    Map<String, dynamic> data = {
+      "trips_id": GetStorage().read(LocalStorageKeyStrings.tripsId).toString(),
+      "dropping_point_id": droppingPointId ?? participant.droppingPoint?.id ?? '',
+      "status": "OUT",
+      "dropping_coordinates": {
+        "latitude": position.latitude,
+        "longitude": position.longitude,
+      },
+    };
+
+    LoggerService.log('Offboard payload: $data');
+
+    bool response = await tripRepo.offBoardParticipents(
+      data: data,
+      clientId: clientId,
+      participentId: routeParticipantId,
+    );
+
+    if (response) {
+      ToastServices.success("Success", "Participants offboarded!");
+      await _fetchParticipants(clientId, currentRouteId.toString());
+    } else {
+      ToastServices.error("Error", "Failed to offboard participant!");
+    }
+  } catch (e) {
+    LoggerService.log("Error in offBaardParticipents: $e");
+    ToastServices.error("Error", "Failed to offboard participants!");
+    _handleError("Failed to offboard participants", e);
+  } finally {
+    _isRefreshing = false;
+    hideLoadingDialog();
+    update([getCurrentTripWidgetKey]);
+  }
+}
 
   // Card expansion methods
   void toggleCardExpansion() {

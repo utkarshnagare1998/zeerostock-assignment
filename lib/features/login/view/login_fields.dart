@@ -3,11 +3,13 @@ import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:office_book_app/utils/extension/sized_box_extension.dart';
+import 'package:office_book_app/utils/networks/toast_services/toast_services.dart';
 import '../../../utils/constants/app_colors.dart';
 import '../../../utils/constants/app_images.dart';
 import '../../../utils/constants/app_strings.dart';
 import '../../../utils/constants/button_strings.dart';
 import '../../../utils/constants/local_storage_key_strings.dart';
+import '../../../utils/constants/regex_strings.dart';
 import '../../../utils/constants/validator_error_msg.dart';
 import '../../../utils/navigation/app_routes.dart';
 import '../../../utils/themes/app_text_style.dart';
@@ -18,15 +20,15 @@ import 'package:go_router/go_router.dart';
 import '../../../utils/widgets/header_widget.dart';
 import '../../bottom_nav_bar/bottom_nav_bar_static.dart';
 import '../controller/login_controller.dart';
-
+ 
 class LoginFields extends StatelessWidget {
   const LoginFields({super.key});
-
+ 
   @override
   Widget build(BuildContext context) {
     final LoginController loginController = Get.find<LoginController>();
     final GlobalKey<FormState> formKey = GlobalKey<FormState>();
-
+ 
     return Scaffold(
       resizeToAvoidBottomInset: false,
       backgroundColor: AppColors.backgroundColor,
@@ -64,7 +66,7 @@ class LoginFields extends StatelessWidget {
                             ),
                           ),
                           20.height,
-                          
+                         
                           // Email Field with Enhanced Validation
                           GetBuilder<LoginController>(
                             id: loginController.emailValidationKey,
@@ -75,6 +77,11 @@ class LoginFields extends StatelessWidget {
                                 controller: controller.emailController,
                                 inputFormatters: [
                                   TextInputFormatter.withFunction((oldValue, newValue) {
+                                    // Allow digits as well for phone login via this field
+                                    // If input contains only digits, bypass email formatter
+                                    if (RegExp(r'^\d*�?$').hasMatch(newValue.text)) {
+                                      return newValue;
+                                    }
                                     return controller.processEmailInput(oldValue, newValue);
                                   }),
                                 ],
@@ -84,7 +91,7 @@ class LoginFields extends StatelessWidget {
                                 validator: (String? str) {
                                   if (str?.isEmpty ?? true) {
                                     return ValidatorErrorMsg.emailRequired;
-                                  } else if (!controller.isValidEmail(str ?? '')) {
+                                  } else if (!controller.isValidLoginIdentifier(str ?? '')) {
                                     return ValidatorErrorMsg.invalidEmail;
                                   }
                                   return null;
@@ -96,12 +103,12 @@ class LoginFields extends StatelessWidget {
                                 suffixIconPath: AppImages.coreArrowRight,
                                 ontap: () async {
                                   final email = controller.emailController.text.trim();
-                                  if (!controller.isValidEmail(email)) {
+                                  if (!controller.isValidLoginIdentifier(email)) {
                                     controller.autovalidateMode = true;
                                     controller.update([controller.emailValidationKey]);
                                     return;
                                   }
-
+ 
                                   final checkResult = await controller.checkPasswordExists(email);
                                   if (checkResult["exists"] == false && checkResult["message"] != "User not found.") {
                                     GetStorage().remove("prefillForgotPhone");
@@ -114,7 +121,7 @@ class LoginFields extends StatelessWidget {
                                     });
                                     return;
                                   }
-
+ 
                                   controller.enablePasswordFieldAfterArrow();
                                   await Future.delayed(const Duration(milliseconds: 50));
                                   FocusScope.of(context).requestFocus(controller.passwordFocusNode);
@@ -123,7 +130,7 @@ class LoginFields extends StatelessWidget {
                               );
                             },
                           ),
-
+ 
                           // Conditional spacing - only show if password field will appear
                           GetBuilder<LoginController>(
                             id: loginController.emailValidationKey,
@@ -131,7 +138,7 @@ class LoginFields extends StatelessWidget {
                               return controller.isEmailValid ? 40.height : 20.height;
                             },
                           ),
-
+ 
                           // Password Field - Only appears when email is valid
                           GetBuilder<LoginController>(
                             id: loginController.emailValidationKey,
@@ -174,7 +181,7 @@ class LoginFields extends StatelessWidget {
                               );
                             },
                           ),
-
+ 
                           // Dynamic spacing based on whether login button will show
                           GetBuilder<LoginController>(
                             id: loginController.emailPassVisibilityKey,
@@ -182,7 +189,7 @@ class LoginFields extends StatelessWidget {
                               return controller.showLoginButton ? 100.height : 200.height;
                             },
                           ),
-
+ 
                           // Login Button - Only appears when both email and password are valid
                           GetBuilder<LoginController>(
                             id: loginController.emailPassVisibilityKey,
@@ -212,9 +219,9 @@ class LoginFields extends StatelessWidget {
                               );
                             },
                           ),
-
+ 
                           50.height,
-                          
+                         
                           // Bottom navigation links
                           Row(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
