@@ -170,13 +170,25 @@ class CustomAttendanceLogWidget extends StatelessWidget {
               ),
             ),
             8.width,
-            GetBuilder<CalendarController>(
-              id: calendarController.calendarWidgetKey,
-              builder: (_) {
-                final String rawStatus = calendarController
-                    .getShiftStatus(calendarController.selectedDate);
-                final String displayStatus =
-                    calendarController.getReadableStatus(rawStatus);
+        GetBuilder<CalendarController>(
+  id: calendarController.calendarWidgetKey,
+  builder: (_) {
+    final String rawStatus =
+        calendarController.getShiftStatus(calendarController.selectedDate);
+
+    final attendanceData = calendarController.getAttendanceForDate(
+      DateTime.parse(calendarController.selectedDate.toString()),
+    );
+    final isLate = attendanceData?.isLate ?? false;
+
+    String displayStatus = calendarController.getReadableStatus(rawStatus);
+    if (isLate) {
+      if (rawStatus.toUpperCase() == 'W') {
+        displayStatus = 'Working';
+      } else {
+        displayStatus = 'Late Mark';
+      }
+    }
 
                 return Flexible(
                   child: Align(
