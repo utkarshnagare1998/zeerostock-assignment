@@ -90,11 +90,11 @@ class CustomAttendanceLogWidget extends StatelessWidget {
                 // - status is not PENDING
                 // - status is not RR
                 // - if status is P (Present), allow only when it's a Late Mark
-                final showRegularize = attendance != null &&
+             final showRegularize = attendance != null &&
+                    status != 'RR' &&
                     status != "PENDING" &&
-                    status != "RR" &&
-                    (isPastDate) &&
-                    (status == 'P' ? isLate : true);
+                    // status != 'P' &&
+                    (isPastDate);
 
                 return showRegularize
                     ? InkWell(
