@@ -78,11 +78,23 @@ class CustomAttendanceLogWidget extends StatelessWidget {
                 final isPastDate = selectedDate.isBefore(today);
                 final status = attendance?.status?.toUpperCase() ?? '';
 
+                // Determine if the day is marked Late for the selected date
+                final attendanceData = calendarController.getAttendanceForDate(
+                  DateTime.parse(calendarController.selectedDate.toString()),
+                );
+                final isLate = attendanceData?.isLate ?? false;
+
+                // Show Regularise when:
+                // - we have attendance
+                // - date is in the past
+                // - status is not PENDING
+                // - status is not RR
+                // - if status is P (Present), allow only when it's a Late Mark
                 final showRegularize = attendance != null &&
-                    status != 'RR' &&
                     status != "PENDING" &&
-                    status != 'P' &&
-                    (isPastDate);
+                    status != "RR" &&
+                    (isPastDate) &&
+                    (status == 'P' ? isLate : true);
 
                 return showRegularize
                     ? InkWell(
@@ -182,12 +194,8 @@ class CustomAttendanceLogWidget extends StatelessWidget {
     final isLate = attendanceData?.isLate ?? false;
 
     String displayStatus = calendarController.getReadableStatus(rawStatus);
-    if (isLate) {
-      if (rawStatus.toUpperCase() == 'W') {
-        displayStatus = 'Working';
-      } else {
-        displayStatus = 'Late Mark';
-      }
+    if (isLate && (rawStatus.toUpperCase() == 'P' || rawStatus.toUpperCase() == 'RR')) {
+      displayStatus = 'Late Mark';
     }
 
                 return Flexible(
