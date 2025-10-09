@@ -453,7 +453,15 @@ class CalendarController extends GetxController {
       LoggerService.log("Error fetching attendance data for $month/$year: $e");
     }
   }
+  void previousMonth() {
+    focusedDate = DateTime(focusedDate.year, focusedDate.month - 1, 1);
+    update([calendarWidgetKey]);
+  }
 
+  void nextMonth() {
+    focusedDate = DateTime(focusedDate.year, focusedDate.month + 1, 1);
+    update([calendarWidgetKey]);
+  }
   void resetToCurrentDate() {
     final now = DateTime.now();
     selectedDate = now;

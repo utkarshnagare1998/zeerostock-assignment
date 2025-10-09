@@ -176,6 +176,11 @@ class DateTimeConversion {
     _dateFormat = 'dd-MM-yyyy';
   }
 
+  static int getDaysInMonth(int year, int month) {
+  return DateTime(year, month + 1, 0).day;
+  }
+
+
   static String formatDateString(String? dateStr) {
     if (dateStr == null || dateStr.isEmpty) return '--';
     try {

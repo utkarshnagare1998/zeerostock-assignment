@@ -5,6 +5,11 @@ import '../../../utils/networks/network_service.dart';
 
 abstract class ICompOffRepo {
   Future<bool> applyCompOff({required Map<String, dynamic> data});
+  Future<bool> updateCompOffRequest({
+    required Map<String, dynamic> data,
+    required String clientId,
+    required List<String> ids,
+  });
 }
 
 class CompOffRepo implements ICompOffRepo {
@@ -18,6 +23,28 @@ class CompOffRepo implements ICompOffRepo {
   Future<bool> applyCompOff({required Map<String, dynamic> data}) async {
     try {
       await _service.postRequest(EndPoint.compOffUrl, body: data);
+      return true;
+    } on DioException catch (e) {
+      rethrow;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  @override
+  Future<bool> updateCompOffRequest({
+    required Map<String, dynamic> data,
+    required String clientId,
+    required List<String> ids,
+  }) async {
+    try {
+      await _service.putRequest(
+        "${EndPoint.compOffApproveRejectUrl}$clientId/approve",
+        body: {
+          "ids": ids,
+          "status": data["status"],
+        },
+      );
       return true;
     } on DioException catch (e) {
       rethrow;

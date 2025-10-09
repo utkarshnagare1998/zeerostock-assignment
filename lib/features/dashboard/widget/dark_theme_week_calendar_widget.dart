@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:office_book_app/utils/constants/local_storage_key_strings.dart';
 import 'package:office_book_app/utils/extension/sized_box_extension.dart';
 import '../../../utils/constants/app_colors.dart';
 import '../../../utils/date_conversion.dart';
@@ -7,6 +8,7 @@ import '../../../utils/themes/app_text_style.dart';
 import '../../profile/controller/profile_controller.dart';
 import '../controller/calendar_controller.dart';
 import '../controller/dashboard_controller.dart';
+import 'attendance_details_widget.dart';
 
 class DarkThemeWeekCalendarWidget extends StatelessWidget {
   final CalendarController controller = Get.find<CalendarController>();
@@ -33,50 +35,58 @@ class DarkThemeWeekCalendarWidget extends StatelessWidget {
   }
 
   Widget _buildHeader(BuildContext context) {
-    return GetBuilder<CalendarController>(
-        id: controller.calendarWidgetKey,
-        builder: (controller) {
-          return Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Expanded(
-                child: GestureDetector(
-                  onTap: () => controller.showMonthYearPicker(context),
-                  child: Row(
-                    children: [
-                      Flexible(
-                        child: Text(
-                          DateTimeConversion.formatCalendarHeader(controller.focusedDate),
-                          style: AppTextStyle.mediumNormalText.copyWith(
-                            color: Colors.white,
-                            fontSize: 20,
-                            fontWeight: FontWeight.bold,
+    return InkWell(
+      onTap: (){
+         LocalStorageKeyStrings.appNavKey.currentState?.push(
+          MaterialPageRoute(
+            builder: (_) => AttendanceDetailPage(),
+          ),);
+      },
+      child: GetBuilder<CalendarController>(
+          id: controller.calendarWidgetKey,
+          builder: (controller) {
+            return Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Expanded(
+                  child: GestureDetector(
+                    onTap: () => controller.showMonthYearPicker(context),
+                    child: Row(
+                      children: [
+                        Flexible(
+                          child: Text(
+                            DateTimeConversion.formatCalendarHeader(controller.focusedDate),
+                            style: AppTextStyle.mediumNormalText.copyWith(
+                              color: Colors.white,
+                              fontSize: 20,
+                              fontWeight: FontWeight.bold,
+                            ),
+                            overflow: TextOverflow.ellipsis,
                           ),
-                          overflow: TextOverflow.ellipsis,
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
                 ),
-              ),
-              Row(
-                children: [
-                  IconButton(
-                    icon: const Icon(Icons.arrow_back_ios, color: Colors.white),
-                    onPressed: controller.previousWeek,
-                    iconSize: 20,
-                  ),
-                  IconButton(
-                    icon: const Icon(Icons.arrow_forward_ios,
-                        color: Colors.white),
-                    onPressed: controller.nextWeek,
-                    iconSize: 20,
-                  ),
-                ],
-              ),
-            ],
-          );
-        });
+                Row(
+                  children: [
+                    IconButton(
+                      icon: const Icon(Icons.arrow_back_ios, color: Colors.white),
+                      onPressed: controller.previousWeek,
+                      iconSize: 20,
+                    ),
+                    IconButton(
+                      icon: const Icon(Icons.arrow_forward_ios,
+                          color: Colors.white),
+                      onPressed: controller.nextWeek,
+                      iconSize: 20,
+                    ),
+                  ],
+                ),
+              ],
+            );
+          }),
+    );
   }
 
   Widget _buildCalendarBody() {

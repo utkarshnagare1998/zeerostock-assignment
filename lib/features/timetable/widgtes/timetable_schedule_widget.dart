@@ -1,3 +1,4 @@
+
 import 'package:flutter/material.dart';
 import 'package:office_book_app/utils/extension/sized_box_extension.dart';
 import '../../../../utils/constants/app_colors.dart';
@@ -39,8 +40,8 @@ class TimetableScheduleWidget extends StatelessWidget {
           ),
         10.height,
         if (scheduleData.isEmpty)
-          _buildEmptySchedule()
-            else SizedBox(
+          _buildEmptyScheduleWithRefresh(context)
+        else SizedBox(
             height: MediaQuery.of(context).size.height * 0.5,
             child: RefreshIndicator.adaptive(
               color: AppColors.parentBgColor,
@@ -58,6 +59,25 @@ class TimetableScheduleWidget extends StatelessWidget {
             ),
           ),
       ],
+    );
+  }
+
+  Widget _buildEmptyScheduleWithRefresh(BuildContext context) {
+    return SizedBox(
+      height: MediaQuery.of(context).size.height * 0.5,
+      child: RefreshIndicator.adaptive(
+        color: AppColors.parentBgColor,
+        backgroundColor: AppColors.cardBackgroundColor,
+        onRefresh: () async {
+          await controller.refreshTimetable();
+        },
+        child: ListView(
+          physics: const AlwaysScrollableScrollPhysics(), 
+          children: [
+            _buildEmptySchedule(),
+          ],
+        ),
+      ),
     );
   }
 
