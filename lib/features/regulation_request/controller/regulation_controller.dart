@@ -62,7 +62,7 @@ class RegulationController extends GetxController {
         "limit": pageSize.toString(),
         "client_id": clientId,
         "type": selectedType,
-        "approver_id": currentUserId, // Show requests where current user is the approver
+        // approver_id is not required by new endpoint
       };
 
       final response =
@@ -131,9 +131,18 @@ class RegulationController extends GetxController {
         data["reason"] = reason;
       }
 
+      // Get client ID from storage
+      final clientId = GetStorage().read(LocalStorageKeyStrings.clientId);
+      if (clientId == null || clientId.isEmpty) {
+        hideLoadingDialog();
+        ToastServices.error("Error", "Client ID is missing");
+        return;
+      }
+
       final response = await _regulationRepo.updateRegulizationRequest(
         data: data,
-        regulizationId: regulizationId.toString(),
+        clientId: clientId,
+        ids: [regulizationId.toString()],
       );
 
       // If we reach here, the API call was successful

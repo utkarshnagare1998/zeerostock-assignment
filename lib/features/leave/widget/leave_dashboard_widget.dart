@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:go_router/go_router.dart';
+import 'package:office_book_app/features/leave/view/leave_types_screen.dart';
 import 'package:office_book_app/features/profile/controller/profile_controller.dart';
+import 'package:office_book_app/utils/constants/local_storage_key_strings.dart';
 import 'package:office_book_app/utils/extension/sized_box_extension.dart';
 import 'package:office_book_app/utils/pagination/pagination_widget.dart';
 import '../../../utils/constants/app_colors.dart';
@@ -84,9 +86,23 @@ class LeaveDashboardWidget extends StatelessWidget {
               children: [
                 if (leaveStatistics != null && leaveStatistics.length > 2)
                   GestureDetector(
-                    onTap: () {
-                      controller.toggleLeaveTypesExpansion();
-                    },
+                     onTap: () {
+                        if (controller.isLeaveTypesExpanded) {
+                        controller.toggleLeaveTypesExpansion();
+                      } else {
+                        // Navigator.of(context).push(
+                        //   MaterialPageRoute(
+                        //     builder: (_) => const LeaveTypesScreen(),
+                        //   ),
+                        // );
+                         LocalStorageKeyStrings.appNavKey.currentContext
+                                    ?.push(
+                                  AppRoutes.leaveTypeScreen,
+                                );
+                      }
+                               
+                              },
+                   
                     child: Text(
                       controller.isLeaveTypesExpanded
                           ? "View Less"
@@ -311,8 +327,12 @@ class LeaveDashboardWidget extends StatelessWidget {
           ),
         ),
         noResultFound: const SingleChildScrollView(
-          child: DataNotFoundButtonWidget(buttonActive: false),
-        ),
+  child: DataNotFoundButtonWidget(
+    buttonActive: false,
+    title: "No leave requests available.",
+  ),
+),
+
       ),
     );
   }
@@ -335,7 +355,7 @@ class LeaveDashboardWidget extends StatelessWidget {
             color: AppColors.parentBgColor,
             child: const SingleChildScrollView(
               physics: AlwaysScrollableScrollPhysics(),
-              child: DataNotFoundButtonWidget(buttonActive: false),
+              child: DataNotFoundButtonWidget(buttonActive: false, title: "No regularization requests available.",),
             ),
           );
         }
@@ -369,7 +389,7 @@ class LeaveDashboardWidget extends StatelessWidget {
               ),
             ),
             noResultFound: const SingleChildScrollView(
-              child: DataNotFoundButtonWidget(buttonActive: false),
+              child: DataNotFoundButtonWidget(buttonActive: false, title: "No regularization requests available.",),
             ),
             shrinkWrap: true,
           ),
@@ -396,7 +416,7 @@ class LeaveDashboardWidget extends StatelessWidget {
             color: AppColors.parentBgColor,
             child: const SingleChildScrollView(
               physics: AlwaysScrollableScrollPhysics(),
-              child: DataNotFoundButtonWidget(buttonActive: false),
+              child: DataNotFoundButtonWidget(buttonActive: false, title: "No compensatoryOf requests available.",),
             ),
           );
         }
@@ -430,7 +450,7 @@ class LeaveDashboardWidget extends StatelessWidget {
               ),
             ),
             noResultFound: const SingleChildScrollView(
-              child: DataNotFoundButtonWidget(buttonActive: false),
+              child: DataNotFoundButtonWidget(buttonActive: false, title: "No CompensatoryOf requests available.",),
             ),
             shrinkWrap: true,
           ),

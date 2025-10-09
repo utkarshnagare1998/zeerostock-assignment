@@ -30,9 +30,11 @@ class EndPoint {
   static const String leaveApproveRejectUrl ='/auth/api/leave-management/status';
   static const String getManagerResponseUrl = '/auth/api/users';
   static const String regulizationRequestUrl = '/auth/api/regularizations';
-  static const String regulizationPendingRequestUrl ='/auth/api/regularizations/pending/regularization';
-  static const String regulizationApproveRejectUrl = '/auth/api/regularizations/approve/regularization/';
+  // For pending regularizations list: /auth/api/regularizations/client/{clientId}/pending
+  static const String regulizationPendingRequestBase = '/auth/api/regularizations/client/';
+  static const String regulizationApproveRejectUrl = '/auth/api/regularizations/client/';
   static const String compOffUrl = '/auth/api/compensatory-off';
+  static const String compOffApproveRejectUrl = '/auth/api/compensatory-off/client/';
   static const String profileUserUrl = '/auth/api/users/';
   static const String sendOtpUrl = '/auth/api/auth/request-otp';
   static const String verifyOtpUrl = '/auth/api/auth/verify-otp';
