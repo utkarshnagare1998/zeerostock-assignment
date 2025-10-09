@@ -146,7 +146,7 @@ class AttendaceDashboardWidget extends StatelessWidget {
               id: calendarController.calendarWidgetKey,
               builder: (controller) {
                 final attendance = controller.selectedDateAttendance;
-
+                
                 final inTime = dashboardController.getEffectiveInTime(attendance);
                 final outTime = dashboardController.getEffectiveOutTime(attendance);
 

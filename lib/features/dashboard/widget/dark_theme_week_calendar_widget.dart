@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:office_book_app/utils/constants/local_storage_key_strings.dart';
 import 'package:office_book_app/utils/extension/sized_box_extension.dart';
 import '../../../utils/constants/app_colors.dart';
 import '../../../utils/date_conversion.dart';
@@ -11,9 +12,8 @@ import 'attendance_details_widget.dart';
 
 class DarkThemeWeekCalendarWidget extends StatelessWidget {
   final CalendarController controller = Get.find<CalendarController>();
-  final DashboardController calendarController = Get.find<DashboardController>();
-  final RxBool isExpanded = false.obs; // Observable for expand/collapse state
-
+  final DashboardController calendarController =
+      Get.find<DashboardController>();
   DarkThemeWeekCalendarWidget({super.key});
 
   @override
@@ -27,13 +27,7 @@ class DarkThemeWeekCalendarWidget extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           _buildHeader(context),
-          Obx(() => AnimatedSize(
-                duration: const Duration(milliseconds: 300),
-                curve: Curves.easeInOut,
-                child: isExpanded.value
-                    ? _buildFullMonthCalendar()
-                    : _buildCalendarBody(),
-              )),
+          _buildCalendarBody(),
           _buildShowColorStatus()
         ],
       ),
@@ -42,10 +36,11 @@ class DarkThemeWeekCalendarWidget extends StatelessWidget {
 
   Widget _buildHeader(BuildContext context) {
     return InkWell(
-      onTap: () {
-        Navigator.push(context, MaterialPageRoute(builder: (context) {
-          return AttendanceDetailPage();
-        }));
+      onTap: (){
+         LocalStorageKeyStrings.appNavKey.currentState?.push(
+          MaterialPageRoute(
+            builder: (_) => AttendanceDetailPage(),
+          ),);
       },
       child: GetBuilder<CalendarController>(
           id: controller.calendarWidgetKey,
@@ -60,8 +55,7 @@ class DarkThemeWeekCalendarWidget extends StatelessWidget {
                       children: [
                         Flexible(
                           child: Text(
-                            DateTimeConversion.formatCalendarHeader(
-                                controller.focusedDate),
+                            DateTimeConversion.formatCalendarHeader(controller.focusedDate),
                             style: AppTextStyle.mediumNormalText.copyWith(
                               color: Colors.white,
                               fontSize: 20,
@@ -76,33 +70,15 @@ class DarkThemeWeekCalendarWidget extends StatelessWidget {
                 ),
                 Row(
                   children: [
-                    // Expand/Collapse Icon
-                    Obx(() => IconButton(
-                          icon: Icon(
-                            isExpanded.value
-                                ? Icons.keyboard_arrow_up
-                                : Icons.keyboard_arrow_down,
-                            color: Colors.white,
-                          ),
-                          onPressed: () {
-                            isExpanded.value = !isExpanded.value;
-                          },
-                          iconSize: 24,
-                        )),
                     IconButton(
-                      icon: const Icon(Icons.arrow_back_ios,
-                          color: Colors.white),
-                      onPressed: isExpanded.value
-                          ? controller.previousMonth
-                          : controller.previousWeek,
+                      icon: const Icon(Icons.arrow_back_ios, color: Colors.white),
+                      onPressed: controller.previousWeek,
                       iconSize: 20,
                     ),
                     IconButton(
                       icon: const Icon(Icons.arrow_forward_ios,
                           color: Colors.white),
-                      onPressed: isExpanded.value
-                          ? controller.nextMonth
-                          : controller.nextWeek,
+                      onPressed: controller.nextWeek,
                       iconSize: 20,
                     ),
                   ],
@@ -138,179 +114,6 @@ class DarkThemeWeekCalendarWidget extends StatelessWidget {
                 );
               });
         },
-      ),
-    );
-  }
-
-  Widget _buildFullMonthCalendar() {
-    return GetBuilder<CalendarController>(
-      id: controller.calendarWidgetKey,
-      builder: (controller) {
-        final daysInMonth = DateTimeConversion.getDaysInMonth(
-            controller.focusedDate.year, controller.focusedDate.month);
-        final firstDayOfMonth = DateTime(
-            controller.focusedDate.year, controller.focusedDate.month, 1);
-        final startingWeekday = firstDayOfMonth.weekday % 7;
-
-        List<DateTime?> calendarDates = [];
-        // Add empty spaces for days before month starts
-        for (int i = 0; i < startingWeekday; i++) {
-          calendarDates.add(null);
-        }
-        // Add all days of the month
-        for (int i = 1; i <= daysInMonth; i++) {
-          calendarDates
-              .add(DateTime(controller.focusedDate.year, controller.focusedDate.month, i));
-        }
-
-        return Container(
-          padding: const EdgeInsets.symmetric(vertical: 8),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              _buildWeekdayHeader(),
-              8.height,
-              GridView.builder(
-                shrinkWrap: true,
-                physics: const NeverScrollableScrollPhysics(),
-                gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                  crossAxisCount: 7,
-                  childAspectRatio: 1,
-                  crossAxisSpacing: 4,
-                  mainAxisSpacing: 4,
-                ),
-                itemCount: calendarDates.length,
-                itemBuilder: (context, index) {
-                  final date = calendarDates[index];
-                  if (date == null) {
-                    return const SizedBox.shrink();
-                  }
-                  return _buildDateCell(date);
-                },
-              ),
-            ],
-          ),
-        );
-      },
-    );
-  }
-
-  Widget _buildDateCell(DateTime date) {
-    final profileController = Get.find<ProfileController>();
-    final userMappings =
-        profileController.profileUserDataResponse?.user?.userMappings;
-
-    DateTime? joiningDate;
-    if (userMappings != null && userMappings.isNotEmpty) {
-      joiningDate = userMappings.first.joiningDate;
-    }
-
-    final dayNumber = date.day.toString();
-    final isSelected = controller.isSelected(date);
-    final isToday = controller.isToday(date);
-
-    final attendanceStatus = controller.getShiftStatus(date);
-    final attendanceData = controller.getAttendanceForDate(date);
-    final isLate = attendanceData?.isLate ?? false;
-
-    final selectedDate = DateTime(date.year, date.month, date.day);
-    final now = DateTime.now();
-    final today = DateTime(now.year, now.month, now.day);
-
-    bool isDisabled = false;
-    if (joiningDate != null) {
-      final join =
-          DateTime(joiningDate.year, joiningDate.month, joiningDate.day);
-      isDisabled = selectedDate.isBefore(join);
-    }
-
-    final status = attendanceStatus;
-    Color textColor;
-    if (isSelected) {
-      textColor = Colors.white;
-    } else if (isDisabled) {
-      textColor = AppColors.textGreyColor;
-    } else if (isLate && status.toUpperCase() == "W") {
-      textColor = const Color(0xff3fe817);
-    } else if (isLate && status.toLowerCase() == "pending") {
-      textColor = const Color(0xff6dffde);
-    } else if (isLate && status.toUpperCase() == "CO") {
-      textColor = const Color(0xff7c4dff);
-    } else if (isLate) {
-      textColor = const Color(0xffff8c00);
-    } else {
-      final status = attendanceStatus.toString();
-
-      if (status.contains("PL")) {
-        textColor = const Color(0xffFFC107);
-      } else if (status.contains("A")) {
-        textColor = const Color(0xffDC3545);
-      } else if (status.contains("late-mark")) {
-        textColor = const Color(0xffff8c00);
-      } else if (status.contains("P")) {
-        textColor = const Color(0xff3fe817);
-      } else if (status.contains("pending")) {
-        textColor = const Color(0xff6dffde);
-      } else if (status.contains("HFD")) {
-        textColor = Colors.amber.shade700;
-      } else if (status.contains("W")) {
-        textColor = const Color(0xff3fe817);
-      } else if (status.contains("L")) {
-        textColor = const Color(0xffFFC107);
-      } else if (status.contains("H")) {
-        textColor = const Color(0xff4fc3f7);
-      } else if (status.contains("RR")) {
-        textColor = const Color(0xff3fe817);
-      } else if (status.contains("CO")) {
-        textColor = const Color(0xff7c4dff);
-      } else {
-        textColor = Colors.white;
-      }
-    }
-
-    return GestureDetector(
-      onTap: isDisabled
-          ? null
-          : () {
-              final selected = DateTime(date.year, date.month, date.day);
-              final status = controller.getShiftStatus(date);
-
-              if (selected.isBefore(today) ||
-                  selected.isAtSameMomentAs(today) ||
-                  status.contains('leave') ||
-                  status.contains('holiday')) {
-                calendarController.toggleAttendanceView();
-                controller.selectDate(date);
-              }
-            },
-      child: Container(
-        decoration: BoxDecoration(
-          color: isSelected
-              ? AppColors.parentBgColor
-              : AppColors.backgroundColor,
-          borderRadius: BorderRadius.circular(12),
-          border: isToday
-              ? Border.all(color: AppColors.parentBgColor, width: 2)
-              : null,
-        ),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Expanded(
-              child: Center(
-                child: Text(
-                  dayNumber,
-                  style: AppTextStyle.mediumNormalText.copyWith(
-                    fontSize: 16,
-                    fontWeight: FontWeight.w500,
-                    color: textColor,
-                  ),
-                ),
-              ),
-            ),
-            _buildHalfUnderline(attendanceStatus),
-          ],
-        ),
       ),
     );
   }
@@ -353,8 +156,7 @@ class DarkThemeWeekCalendarWidget extends StatelessWidget {
       ),
       child: SingleChildScrollView(
         scrollDirection: Axis.horizontal,
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
+        child: Row(crossAxisAlignment: CrossAxisAlignment.start,
           mainAxisAlignment: MainAxisAlignment.spaceEvenly,
           children: statusList.map((status) {
             return Container(
@@ -411,7 +213,6 @@ class DarkThemeWeekCalendarWidget extends StatelessWidget {
       ),
     );
   }
-
   Widget _buildDatesRow() {
     final profileController = Get.find<ProfileController>();
     final userMappings =
@@ -455,41 +256,50 @@ class DarkThemeWeekCalendarWidget extends StatelessWidget {
                 textColor = Colors.white;
               } else if (isDisabled) {
                 textColor = AppColors.textGreyColor;
-              } else if (isLate && status.toUpperCase() == "W") {
-                textColor = const Color(0xff3fe817);
-              } else if (isLate && status.toLowerCase() == "pending") {
+              } 
+              else if (isLate && status.toUpperCase() == "W") {
+               textColor = const Color(0xff3fe817); 
+               } 
+               else if (isLate && status.toLowerCase() == "pending") {
                 textColor = const Color(0xff6dffde);
-              } else if (isLate && status.toUpperCase() == "CO") {
+              } 
+               else if (isLate && status.toUpperCase() == "CO") {
                 textColor = const Color(0xff7c4dff);
-              } else if (isLate) {
+              } 
+              else if (isLate) {
                 textColor = const Color(0xffff8c00);
-              } else {
+              } 
+             
+              else {
                 final status = attendanceStatus.toString();
 
                 if (status.contains("PL")) {
-                  textColor = const Color(0xffFFC107);
+                  textColor = const Color(0xffFFC107); // PL (Paid Leave) color
                 } else if (status.contains("A")) {
-                  textColor = const Color(0xffDC3545);
+                  textColor = const Color(0xffDC3545); // Absent
                 } else if (status.contains("late-mark")) {
                   textColor = const Color(0xffff8c00);
                 } else if (status.contains("P")) {
-                  textColor = const Color(0xff3fe817);
+                  textColor = const Color(0xff3fe817); // Present
                 } else if (status.contains("pending")) {
                   textColor = const Color(0xff6dffde);
                 } else if (status.contains("HFD")) {
                   textColor = Colors.amber.shade700;
-                } else if (status.contains("W")) {
-                  textColor = const Color(0xff3fe817);
-                } else if (status.contains("L")) {
-                  textColor = const Color(0xffFFC107);
+                  
+                } 
+                else if (status.contains("W")) {
+               textColor = const Color(0xff3fe817); 
+               }
+                else if (status.contains("L")) {
+                  textColor = const Color(0xffFFC107); // Leave
                 } else if (status.contains("H")) {
-                  textColor = const Color(0xff4fc3f7);
+                  textColor = const Color(0xff4fc3f7); // Holiday
                 } else if (status.contains("RR")) {
-                  textColor = const Color(0xff3fe817);
+                  textColor = const Color(0xff3fe817); // Regularize
                 } else if (status.contains("CO")) {
-                  textColor = const Color(0xff7c4dff);
+                  textColor = const Color(0xff7c4dff); // Comp Off
                 } else {
-                  textColor = Colors.white;
+                  textColor = Colors.white; // Default
                 }
               }
 
@@ -498,8 +308,7 @@ class DarkThemeWeekCalendarWidget extends StatelessWidget {
                   onTap: isDisabled
                       ? null
                       : () {
-                          final selected =
-                              DateTime(date.year, date.month, date.day);
+                          final selected = DateTime(date.year, date.month, date.day);
                           final status = controller.getShiftStatus(date);
 
                           if (selected.isBefore(today) ||
@@ -550,12 +359,15 @@ class DarkThemeWeekCalendarWidget extends StatelessWidget {
     );
   }
 
+  /// Builds a small underline split into two halves for combined half-day statuses
   Widget _buildHalfUnderline(String status) {
     final ColorPair? colors = _getHalfUnderlineColors(status);
+    // Subtle baseline underline for layout consistency
     final base = Container(
       height: 2,
       margin: const EdgeInsets.only(left: 8, right: 8, bottom: 4),
       decoration: BoxDecoration(
+        // color: AppColors.backgroundColor.withOpacity(0.6),
         borderRadius: BorderRadius.circular(2),
       ),
     );
@@ -564,6 +376,7 @@ class DarkThemeWeekCalendarWidget extends StatelessWidget {
       return base;
     }
 
+    // Rounded, inset, two-tone underline with slight shadow for better look
     return Container(
       height: 4,
       margin: const EdgeInsets.only(left: 8, right: 8, bottom: 4),
@@ -589,11 +402,18 @@ class DarkThemeWeekCalendarWidget extends StatelessWidget {
     );
   }
 
+  /// Returns a pair of colors for the underline if status is combined half-day
+  /// Mapping:
+  /// HPLHR -> half Yellow + half Green
+  /// HRHPL -> half Green + half Yellow
+  /// HULHR -> half Red + half Green
+  /// HRHUL -> half Green + half Red
   ColorPair? _getHalfUnderlineColors(String status) {
+    // Normalize
     final code = status.toUpperCase();
-    const yellow = Color(0xffFFC107);
-    const green = Color(0xff28A745);
-    const red = Color(0xffDC3545);
+    const yellow = Color(0xffFFC107); // Paid Leave
+    const green = Color(0xff28A745);  // Regularization
+    const red = Color(0xffDC3545);    // Unpaid/Absent
 
     Color? colorForHalf(String half) {
       switch (half) {
@@ -608,6 +428,7 @@ class DarkThemeWeekCalendarWidget extends StatelessWidget {
       }
     }
 
+    // Generic split: support any combination like HPLHR, HRHPL, HULHR, HRHUL, HULHPL, HPLHUL
     String? first;
     String? second;
     if (code.startsWith('HPL') || code.startsWith('HUL')) {
@@ -625,6 +446,7 @@ class DarkThemeWeekCalendarWidget extends StatelessWidget {
   }
 }
 
+/// Simple struct-like pair for underline colors
 class ColorPair {
   final Color left;
   final Color right;

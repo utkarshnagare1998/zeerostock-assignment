@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
+import 'package:office_book_app/utils/constants/local_storage_key_strings.dart';
 import 'package:office_book_app/utils/extension/sized_box_extension.dart';
 import '../../../utils/constants/app_colors.dart';
 import '../../../utils/themes/app_text_style.dart';
@@ -33,7 +35,7 @@ class AttendanceDetailPage extends StatelessWidget {
         ),
         leading: IconButton(
           icon: const Icon(Icons.arrow_back_ios, color: Colors.white),
-          onPressed: () => Get.back(),
+          onPressed: () => LocalStorageKeyStrings.appNavKey.currentContext?.pop(),
         ),
         actions: [
           IconButton(
@@ -213,7 +215,7 @@ class AttendanceDetailPage extends StatelessWidget {
       decoration: BoxDecoration(
         color: AppColors.bottomBarBackColor,
         borderRadius: BorderRadius.circular(16),
-        border: isLate ? Border.all(color: const Color(0xffff8c00), width: 1) : null,
+        // border: isLate  ? Border.all(color: const Color(0xffff8c00), width: 1) : null,
       ),
       child: Theme(
         data: ThemeData(
