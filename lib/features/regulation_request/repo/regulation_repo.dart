@@ -10,7 +10,8 @@ abstract class IRegulationRepo {
 
   Future<bool> updateRegulizationRequest({
     required Map<String, dynamic> data,
-    required String regulizationId,
+    required String clientId,
+    required List<String> ids,
   });
 }
 
@@ -40,11 +41,15 @@ class RegulationRepo implements IRegulationRepo {
   @override
   Future<bool> updateRegulizationRequest({
     required Map<String, dynamic> data,
-    required String regulizationId,
+    required String clientId,
+    required List<String> ids,
   }) async {
     await _service.putRequest(
-      "${EndPoint.regulizationApproveRejectUrl}$regulizationId",
-      body: data,
+      "${EndPoint.regulizationApproveRejectUrl}$clientId/approve",
+      body: {
+        "ids": ids,
+        "status": data["status"],
+      },
     );
     return true;
   }
