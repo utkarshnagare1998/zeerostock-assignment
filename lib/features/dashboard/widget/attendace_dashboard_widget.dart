@@ -150,33 +150,64 @@ class AttendaceDashboardWidget extends StatelessWidget {
                 final inTime = dashboardController.getEffectiveInTime(attendance);
                 final outTime = dashboardController.getEffectiveOutTime(attendance);
 
+                String _formatToHoursMinutes(String time) {
+                  try {
+                    final t = time.trim();
+                    if (t.isEmpty || t == 'N/A' || t == '--') return '--';
+                    final parts = t.split(' ');
+                    final timePart = parts[0];
+                    final hm = timePart.split(':');
+                    if (hm.length >= 2) {
+                      final hour = hm[0];
+                      final minute = hm[1];
+                      return parts.length > 1 ? '$hour:$minute ${parts[1]}' : '$hour:$minute';
+                    }
+                    return t;
+                  } catch (_) {
+                    return time;
+                  }
+                }
+
+                String _formatDurationToHoursMinutes(String? value) {
+                  if (value == null || value.isEmpty || value == 'N/A') return '--';
+                  try {
+                    final parts = value.split(':');
+                    if (parts.length >= 2) {
+                      return '${parts[0]}:${parts[1]} Hrs';
+                    }
+                    return '$value Hrs';
+                  } catch (_) {
+                    return '$value Hrs';
+                  }
+                }
+
                 return Row(
                   children: [
                     CustomTimeTrackerWidget(
                       title: AppStrings.lnTimeText,
                       time: inTime == null
                           ? "--"
-                          : DateTimeConversion.formatIsoTime(inTime.toString()),
+                          : _formatToHoursMinutes(DateTimeConversion.formatIsoTime(inTime.toString())),
                     ),
                     10.width,
                     CustomTimeTrackerWidget(
                       title: AppStrings.outTimeText,
                       time: outTime == null
                           ? "--"
-                          : DateTimeConversion.formatIsoTime(outTime.toString()),
+                          : _formatToHoursMinutes(DateTimeConversion.formatIsoTime(outTime.toString())),
                     ),
                     10.width,
                     CustomTimeTrackerWidget(
                       title: AppStrings.totalBreakTimeText,
                       time: attendance?.totalBreak!= null
-                          ? "${attendance?.totalBreak} Hrs"
+                          ? _formatDurationToHoursMinutes(attendance?.totalBreak)
                           : "--",
                     ),
                     10.width,
                     CustomTimeTrackerWidget(
                       title: AppStrings.totalTimeText,
                       time: attendance?.totalHours != null
-                          ? "${attendance?.totalHours} Hrs"
+                          ? _formatDurationToHoursMinutes(attendance?.totalHours)
                           : "--",
                     ),
                   ],

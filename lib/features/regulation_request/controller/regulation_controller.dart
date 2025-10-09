@@ -62,7 +62,7 @@ class RegulationController extends GetxController {
         "limit": pageSize.toString(),
         "client_id": clientId,
         "type": selectedType,
-        "approver_id": currentUserId, // Show requests where current user is the approver
+        // approver_id is not required by new endpoint
       };
 
       final response =

@@ -1,0 +1,80 @@
+import 'package:flutter/material.dart';
+import 'package:get/get.dart';
+import 'package:office_book_app/utils/extension/sized_box_extension.dart';
+
+import '../../../utils/constants/app_colors.dart';
+import '../../../utils/themes/app_text_style.dart';
+import '../controller/leave_controller.dart';
+import '../widget/custom_leave_balance_card_widget.dart';
+
+class LeaveTypesScreen extends StatelessWidget {
+  const LeaveTypesScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final LeaveController controller = Get.find<LeaveController>();
+
+    return Scaffold(
+      
+      appBar: AppBar(
+        backgroundColor: Colors.transparent,
+        elevation: 0,
+        title: Text(
+          'All Leave Types',
+          style: AppTextStyle.mediumNormalText.copyWith(
+            color: AppColors.white,
+            fontSize: 16,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back, color: Colors.white),
+          onPressed: () => Navigator.of(context).pop(),
+        ),
+      ),
+      backgroundColor: AppColors.backgroundColor,
+      body: GetBuilder<LeaveController>(
+        id: LeaveController.leaveCountWidgetKey,
+        builder: (_) {
+          final leaveStatistics = controller.leaveDataResponseCount?.leaveStatistics;
+
+          if (leaveStatistics == null || leaveStatistics.isEmpty) {
+            return Center(
+              child: Text(
+                'No Leave Type Available',
+                style: AppTextStyle.mediumNormalText.copyWith(
+                  color: AppColors.textGreyColor,
+                  fontSize: 16,
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
+            );
+          }
+
+          return SingleChildScrollView(
+            physics: const BouncingScrollPhysics(),
+            padding: const EdgeInsets.all(16),
+            child: Wrap(
+              spacing: 12,
+              runSpacing: 12,
+              children: [
+                ...leaveStatistics.map((group) {
+                  if (group.leaveType == null || group.remaining == null) {
+                    return const SizedBox();
+                  }
+                  return CustomLeaveBalanceCardWidget(
+                    title: group.leaveType ?? 'Unknown Leave',
+                    used: (group.taken ?? 0).toDouble(),
+                    total: group.total?.toDouble() ?? 0,
+                  );
+                }).toList(),
+              ],
+            ),
+          );
+        },
+      ),
+    );
+  }
+}
+
+

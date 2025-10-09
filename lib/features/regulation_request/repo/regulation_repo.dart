@@ -28,8 +28,11 @@ class RegulationRepo implements IRegulationRepo {
     required Map<String, dynamic> data,
   }) async {
     try {
+      // Build new URL: /auth/api/regularizations/client/{clientId}/pending
+      final String clientId = data.remove('client_id')?.toString() ?? '';
+      final String path = '${EndPoint.regulizationPendingRequestBase}$clientId/pending';
       final response = await _service.getRequest(
-        EndPoint.regulizationPendingRequestUrl,
+        path,
         queryParameters: data,
       );
       return RegulationRequestResponseModel.fromJson(response);
