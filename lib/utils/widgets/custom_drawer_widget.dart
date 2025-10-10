@@ -625,6 +625,16 @@ class CustomDrawer extends StatelessWidget {
                                   context, AppRoutes.addAssetRequiestScreen);
                             },
                           ),
+                        _buildDrawerItem(
+                          title: "holiday calendar",
+                          icon: Icons.calendar_month,
+                          onTap: () {
+                            LocalStorageKeyStrings.appNavKey.currentContext
+                                ?.push(AppRoutes.holidayCalendarScreen);
+                          },
+                          // badge: "0", // Exa ple badge
+                        ),
+
 
                         // Add spacing between sections
                         // 24.height,
@@ -1246,7 +1256,7 @@ class CustomDrawer extends StatelessWidget {
           onTap: onTap,
           borderRadius: BorderRadius.circular(12),
           child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+            padding: const EdgeInsets.symmetric(horizontal: 0, vertical: 6),
             child: Row(
               children: [
                 Container(

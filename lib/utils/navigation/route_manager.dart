@@ -11,7 +11,8 @@ import 'package:office_book_app/features/assignment/controller/assignment_contro
 import 'package:office_book_app/features/assignment/view/assignment_screen.dart';
 import 'package:office_book_app/features/document/controller/document_controller.dart';
 import 'package:office_book_app/features/document/view/document_screen.dart';
-import 'package:office_book_app/features/fees/model/fees_details_reponse_components_model.dart';
+import 'package:office_book_app/features/holiday_calendar/controller/holiday_calendar_controller.dart';
+import 'package:office_book_app/features/holiday_calendar/view/holiday_screen.dart';
 import 'package:office_book_app/features/hostel/hoste_fees/controller/hostel_fee_controller.dart';
 import 'package:office_book_app/features/hostel/hoste_fees/view/hoste_fees_screen.dart';
 import 'package:office_book_app/features/leave/view/leave_types_screen.dart';
@@ -541,6 +542,13 @@ class AppRouter {
             assetType: assetType,
             assetRequestId: assetRequestId,
           ));
+        },
+      ),
+       GoRoute(
+        path: AppRoutes.holidayCalendarScreen,
+        pageBuilder: (context, state) {
+          Get.lazyPut<HolidayController>(() => HolidayController());
+          return hcCustomTransitionPage(const HolidayScreen());
         },
       ),
     ],
