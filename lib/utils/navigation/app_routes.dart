@@ -43,4 +43,5 @@ class AppRoutes {
   static const String assignAssetScreen = '/assign-asset-screen';
   static const String addAssetRequiestScreen = '/asset-requiest-screen';
   static const String addAllocationScreen = '/add-allocation-screen';
+  static const String holidayCalendarScreen= '/holiday-calendar-screen';
 }
