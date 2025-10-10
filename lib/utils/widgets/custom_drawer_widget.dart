@@ -1087,48 +1087,60 @@ class CustomDrawer extends StatelessWidget {
 
       // Priority 1: Show file image if available (for instant preview)
       if (controller?.currentImageFile != null) {
-        return Image.file(
-          controller!.currentImageFile!,
-          fit: BoxFit.cover,
-          errorBuilder: (context, error, stackTrace) {
-            LoggerService.log("File image error: $error");
-            return _buildDefaultProfileContent();
-          },
+        return ClipOval(
+          child: Image.file(
+            controller!.currentImageFile!,
+            width: 50,
+            height: 50,
+            fit: BoxFit.cover,
+            errorBuilder: (context, error, stackTrace) {
+              LoggerService.log("File image error: $error");
+              return _buildDefaultProfileContent();
+            },
+          ),
         );
       }
 
       // Priority 2: Show network image if available
       if (profileImageUrl != null && profileImageUrl.isNotEmpty) {
         if (profileImageUrl.startsWith('http')) {
-          return Image.network(
-            profileImageUrl,
-            fit: BoxFit.cover,
-            errorBuilder: (context, error, stackTrace) {
-              LoggerService.log("Network image error: $error");
-              return _buildDefaultProfileContent();
-            },
-            loadingBuilder: (context, child, loadingProgress) {
-              if (loadingProgress == null) return child;
-              return const Center(
-                child: CircularProgressIndicator(
-                  strokeWidth: 2,
-                  valueColor: AlwaysStoppedAnimation<Color>(
-                    AppColors.parentBgColor,
+          return ClipOval(
+            child: Image.network(
+              profileImageUrl,
+              width: 50,
+              height: 50,
+              fit: BoxFit.cover,
+              errorBuilder: (context, error, stackTrace) {
+                LoggerService.log("Network image error: $error");
+                return _buildDefaultProfileContent();
+              },
+              loadingBuilder: (context, child, loadingProgress) {
+                if (loadingProgress == null) return child;
+                return const Center(
+                  child: CircularProgressIndicator(
+                    strokeWidth: 2,
+                    valueColor: AlwaysStoppedAnimation<Color>(
+                      AppColors.parentBgColor,
+                    ),
                   ),
-                ),
-              );
-            },
+                );
+              },
+            ),
           );
         } else {
           final file = File(profileImageUrl);
           if (file.existsSync()) {
-            return Image.file(
-              file,
-              fit: BoxFit.cover,
-              errorBuilder: (context, error, stackTrace) {
-                LoggerService.log("File image error: $error");
-                return _buildDefaultProfileContent();
-              },
+            return ClipOval(
+              child: Image.file(
+                file,
+                width: 56,
+                height: 56,
+                fit: BoxFit.cover,
+                errorBuilder: (context, error, stackTrace) {
+                  LoggerService.log("File image error: $error");
+                  return _buildDefaultProfileContent();
+                },
+              ),
             );
           }
         }

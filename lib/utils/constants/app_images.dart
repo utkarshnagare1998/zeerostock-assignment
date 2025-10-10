@@ -73,5 +73,8 @@ class AppImages {
   static const String notificationEmptyImage ="assets/images/push-notification_empty_image.svg";
   static const String calendarIcon = "assets/images/calender.svg";
   static const String searchIcon = "assets/images/search_icon.svg";
-  static const String appUserHeaderImageIcon='assets/images/app_user_header.svg';
+  static const String appUserHeaderImageIcon =
+      'assets/images/app_user_header.svg';
+  static const String defaultBoyImage = 'assets/images/default_boy_image.jpg';
+  static const String defaultGirlImage = 'assets/images/default_girl_image.jpg';
 }
