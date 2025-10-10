@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:office_book_app/utils/extension/sized_box_extension.dart';
 import 'package:office_book_app/utils/widgets/loader/show_loading_dialog.dart';
  
 import '../../../utils/constants/app_colors.dart';
@@ -252,19 +253,22 @@ class ProfileController extends GetxController {
                   ImageSource.camera, uuid, imageUploadController);
             },
           ),
-          ListTile(
-            leading: const Icon(
-              Icons.photo_library,
-              color: AppColors.white,
+          Padding(
+            padding: const EdgeInsets.only(bottom: 20),
+            child: ListTile(
+              leading: const Icon(
+                Icons.photo_library,
+                color: AppColors.white,
+              ),
+              title: Text("Gallery",
+                  style: AppTextStyle.mediumNormalText
+                      .copyWith(color: AppColors.white, fontSize: 14)),
+              onTap: () {
+                Navigator.pop(context);
+                _pickAndUpdateImage(
+                    ImageSource.gallery, uuid, imageUploadController);
+              },
             ),
-            title: Text("Gallery",
-                style: AppTextStyle.mediumNormalText
-                    .copyWith(color: AppColors.white, fontSize: 14)),
-            onTap: () {
-              Navigator.pop(context);
-              _pickAndUpdateImage(
-                  ImageSource.gallery, uuid, imageUploadController);
-            },
           ),
         ],
       ),

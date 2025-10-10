@@ -234,7 +234,13 @@ class InformationContainerWidget extends StatelessWidget {
                       },
                     ),
                     10.height,
-                    _buildInfoRow("Date of Birth", datebirthvalue),
+                  (datebirthvalue == null ||
+ datebirthvalue.isEmpty ||
+ datebirthvalue == "--")
+    ? const SizedBox.shrink()
+    : _buildInfoRow("Date of Birth", datebirthvalue),
+
+
                   ],
                 ),
               ),
@@ -318,7 +324,7 @@ class InformationContainerWidget extends StatelessWidget {
                   return Column(
                     children: [
                       _buildMenuItem(
-                        "Group Information",
+                        "Organization Information",
                         () => controller.groupContact(),
                         isExpanded: controller.isGroupContact,
                       ),
@@ -336,7 +342,7 @@ class InformationContainerWidget extends StatelessWidget {
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                _buildInfoRow("Group Name", groupName),
+                                _buildInfoRow("Organization Name", groupName),
                                 5.height,
                                 _buildInfoRow("Role Name", roleName),
                               ],
@@ -353,10 +359,11 @@ class InformationContainerWidget extends StatelessWidget {
                   builder: (controller) {
                     final data =
                         name != '--' || relationship != '--' || phoneNo != '--';
+                        if(!data) return const SizedBox.shrink();
                     return Column(
                       children: [
                         _buildMenuItem(
-                          "User Emergency",
+                          "Emergency Contact",
                           () => controller.emergencyContact(),
                           isExpanded: controller.isEmergencyContact,
                         ),
@@ -530,7 +537,7 @@ class InformationContainerWidget extends StatelessWidget {
                 maxLines: 1,
               ),
             ),
-            if (title == "User Emergency")
+            if (title == "Emergency Contact" || title == "Organization Information")
               Icon(
                 isExpanded
                     ? Icons.keyboard_arrow_up_outlined

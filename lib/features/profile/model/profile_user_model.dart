@@ -25,6 +25,7 @@ class User {
   String? email;
   String? phone;
   String? status;
+  String? gender;
   DateTime? dateOfBirth;
   String? profileImage;
   List<UserMapping>? userMappings;
@@ -37,6 +38,7 @@ class User {
     this.email,
     this.phone,
     this.status,
+    this.gender,
     this.dateOfBirth,
     this.profileImage,
     this.userMappings,
@@ -50,6 +52,7 @@ class User {
         email: json["email"],
         phone: json["phone"],
         status: json["status"],
+        gender: json["gender"],
         dateOfBirth: json["date_of_birth"] == null 
             ? null 
             : DateTime.parse(json["date_of_birth"]),
@@ -69,6 +72,7 @@ class User {
         "email": email,
         "phone": phone,
         "status": status,
+        "gender": gender,
         "date_of_birth": dateOfBirth?.toIso8601String(),
         "profile_image": profileImage,
         "user_mappings": userMappings == null 

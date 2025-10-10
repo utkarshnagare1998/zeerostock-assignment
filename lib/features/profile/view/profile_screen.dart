@@ -66,6 +66,7 @@ class ProfileScreen extends StatelessWidget {
                     id: "profileImage",
                     builder: (context) {
                       return BackgroundProfileWidget(
+                        gender: profileController.profileUserDataResponse?.user?.gender,
                     backgroundImageUrl: GetStorage().read(LocalStorageKeyStrings.profileImage),
                         headerWidget: Padding(
                           padding: const EdgeInsets.all(20.0),
@@ -87,34 +88,34 @@ class ProfileScreen extends StatelessWidget {
                                 onTap: () => controller.showImagePickerDialog(LocalStorageKeyStrings.appNavKey.currentContext!),
                                 child: SvgPicture.asset(AppImages.cameraIcon),
                                   ),
-                                  15.width,
-                                  GestureDetector(
-                                    onTap: () {
-                                  final userId = controller.profileUserDataResponse?.user?.id;
-                                      LoggerService.log("user id $userId");
+                                  //15.width,
+                                  // GestureDetector(
+                                  //   onTap: () {
+                                  // final userId = controller.profileUserDataResponse?.user?.id;
+                                  //     LoggerService.log("user id $userId");
 
-                                      if (userId != null) {
-                                    controller.navigateToEditProfile(userId.toString());
-                                      } else {
-                                        LoggerService.log(
-                                            "Error: userId is null - profile data not loaded");
-                                        ToastServices.error("Error",
-                                            "Profile data is loading. Please try again.");
-                                      }
-                                    },
-                                    child: Container(
-                                      padding: const EdgeInsets.all(8),
-                                      decoration: BoxDecoration(
-                                        color: AppColors.white.withOpacity(0.2),
-                                        shape: BoxShape.circle,
-                                      ),
-                                      child: const Icon(
-                                        Icons.edit,
-                                        color: AppColors.white,
-                                        size: 20,
-                                      ),
-                                    ),
-                                  ),
+                                  //     if (userId != null) {
+                                  //   controller.navigateToEditProfile(userId.toString());
+                                  //     } else {
+                                  //       LoggerService.log(
+                                  //           "Error: userId is null - profile data not loaded");
+                                  //       ToastServices.error("Error",
+                                  //           "Profile data is loading. Please try again.");
+                                  //     }
+                                  //   },
+                                  //   child: Container(
+                                  //     padding: const EdgeInsets.all(8),
+                                  //     decoration: BoxDecoration(
+                                  //       color: AppColors.white.withOpacity(0.2),
+                                  //       shape: BoxShape.circle,
+                                  //     ),
+                                  //     child: const Icon(
+                                  //       Icons.edit,
+                                  //       color: AppColors.white,
+                                  //       size: 20,
+                                  //     ),
+                                  //   ),
+                                  // ),
                                 ],
                               ),
                             ],
