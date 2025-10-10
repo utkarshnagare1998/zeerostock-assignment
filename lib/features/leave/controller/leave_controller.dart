@@ -473,16 +473,24 @@ void selectLeaveType(String? type) {
     return null;
   }
 
-  void submitApplication() {
-    if (validateAll()) {
-      leaveCreate();
-    } else {
-      ToastServices.error(
-        'Error',
-        'Please fill in all required fields!',
-      );
-    }
+ void submitApplication() {
+  bool reasonValid = validateReason();
+  bool startDateValid = validateStartDate();
+  bool endDateValid = validateEndDate();
+  bool halfTypeValid = validateHalfDayType();
+  bool leaveTypeValid = validateLeaveType();
+
+  if (reasonValid && startDateValid && endDateValid && halfTypeValid && leaveTypeNames.isEmpty) {
+    ToastServices.error(
+      'Error',
+      'No leave types available! Please contact administrator.',
+    );
+    return;
   }
+  if (leaveTypeValid && reasonValid && startDateValid && endDateValid && halfTypeValid) {
+    leaveCreate();
+  }
+}
 
   void leaveCreate() async {
     // Priority: mapped manager (searchManagerId) else self-approval user id

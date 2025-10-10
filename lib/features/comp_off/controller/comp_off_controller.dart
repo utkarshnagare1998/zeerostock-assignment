@@ -117,7 +117,7 @@ class CompOffController extends GetxController {
       'type': 'comp-off',
       'reason': reasonController.text.trim(),
     };
- 
+
     showLoadingDialog();
     try {
       final ok = await _repo.applyCompOff(data: payload);
@@ -163,6 +163,70 @@ class CompOffController extends GetxController {
       Future.delayed(const Duration(milliseconds: 300), () {
         ToastServices.error('Error', 'Something went wrong');
       });
+    }
+  }
+
+  // Update comp off request (approve/reject)
+  Future<void> updateCompOffRequest(
+    String? compOffId,
+    String status, {
+    String? reason,
+  }) async {
+    if (compOffId == null) {
+      ToastServices.error("Error", "Comp Off ID is missing");
+      return;
+    }
+
+    try {
+      showLoadingDialog();
+
+      Map<String, dynamic> data = {"status": status};
+      if (reason != null && reason.isNotEmpty) {
+        data["reason"] = reason;
+      }
+
+      // Get client ID from storage
+      final clientId = GetStorage().read(LocalStorageKeyStrings.clientId);
+      if (clientId == null || clientId.isEmpty) {
+        hideLoadingDialog();
+        ToastServices.error("Error", "Client ID is missing");
+        return;
+      }
+
+      final response = await _repo.updateCompOffRequest(
+        data: data,
+        clientId: clientId,
+        ids: [compOffId.toString()],
+      );
+
+      // If we reach here, the API call was successful
+      ToastServices.success(
+        "Success",
+        "Comp Off request $status successfully",
+      );
+    } on DioException catch (dioError) {
+      final data = dioError.response?.data;
+      // Extract error message from API response
+      String errorMessage = 'Failed to $status comp off request';
+      if (data != null) {
+        if (data['message'] != null) {
+          errorMessage = data['message'].toString();
+        } else if (data['error'] != null) {
+          errorMessage = data['error'].toString();
+        } else if (data['detail'] != null) {
+          errorMessage = data['detail'].toString();
+        }
+      } else if (dioError.message != null && dioError.message!.isNotEmpty) {
+        errorMessage = dioError.message!;
+      }
+      ToastServices.error('Error', errorMessage);
+    } catch (e) {
+      ToastServices.error(
+        "Error",
+        "Oops! Something went wrong. Please try again.",
+      );
+    } finally {
+      hideLoadingDialog();
     }
   }
 }

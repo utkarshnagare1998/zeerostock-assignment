@@ -44,7 +44,7 @@ class _BottomSheetContentState extends State<BottomSheetContent> {
     super.initState();
     isButtonEnabled = ValueNotifier(false);
     _textController.addListener(() {
-      isButtonEnabled.value = _textController.text.isNotEmpty;
+      isButtonEnabled.value = _textController.text.trim().isNotEmpty;
     });
   }
 

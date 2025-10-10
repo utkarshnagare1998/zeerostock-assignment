@@ -15,6 +15,7 @@ import 'package:office_book_app/features/holiday_calendar/controller/holiday_cal
 import 'package:office_book_app/features/holiday_calendar/view/holiday_screen.dart';
 import 'package:office_book_app/features/hostel/hoste_fees/controller/hostel_fee_controller.dart';
 import 'package:office_book_app/features/hostel/hoste_fees/view/hoste_fees_screen.dart';
+import 'package:office_book_app/features/leave/view/leave_types_screen.dart';
 import 'package:office_book_app/features/login/controller/forgot_controller.dart';
 import 'package:office_book_app/features/login/view/forgot_password_screen.dart';
 import 'package:office_book_app/features/notice_board/view/notice_screen.dart';
@@ -515,6 +516,14 @@ class AppRouter {
         pageBuilder: (context, state) {
           Get.lazyPut<NewAssetsController>(() => NewAssetsController());
           return hcCustomTransitionPage(const AddNewAssetWidget());
+        },
+      ),
+
+        GoRoute(
+        path: AppRoutes.leaveTypeScreen,
+        pageBuilder: (context, state) {
+          Get.lazyPut<LeaveController>(() => LeaveController());
+          return hcCustomTransitionPage(const LeaveTypesScreen());
         },
       ),
       GoRoute(

@@ -10,7 +10,8 @@ abstract class IRegulationRepo {
 
   Future<bool> updateRegulizationRequest({
     required Map<String, dynamic> data,
-    required String regulizationId,
+    required String clientId,
+    required List<String> ids,
   });
 }
 
@@ -27,8 +28,11 @@ class RegulationRepo implements IRegulationRepo {
     required Map<String, dynamic> data,
   }) async {
     try {
+      // Build new URL: /auth/api/regularizations/client/{clientId}/pending
+      final String clientId = data.remove('client_id')?.toString() ?? '';
+      final String path = '${EndPoint.regulizationPendingRequestBase}$clientId/pending';
       final response = await _service.getRequest(
-        EndPoint.regulizationPendingRequestUrl,
+        path,
         queryParameters: data,
       );
       return RegulationRequestResponseModel.fromJson(response);
@@ -40,11 +44,15 @@ class RegulationRepo implements IRegulationRepo {
   @override
   Future<bool> updateRegulizationRequest({
     required Map<String, dynamic> data,
-    required String regulizationId,
+    required String clientId,
+    required List<String> ids,
   }) async {
     await _service.putRequest(
-      "${EndPoint.regulizationApproveRejectUrl}$regulizationId",
-      body: data,
+      "${EndPoint.regulizationApproveRejectUrl}$clientId/approve",
+      body: {
+        "ids": ids,
+        "status": data["status"],
+      },
     );
     return true;
   }

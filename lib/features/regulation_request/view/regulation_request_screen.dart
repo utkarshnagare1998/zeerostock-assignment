@@ -120,7 +120,7 @@ class RegulationRequestScreen extends StatelessWidget {
                             controller.allregularizationrequests;
 
                         if (!controller.isLoading && allRequests.isEmpty) {
-                          return const Center(child: DataNotFoundButtonWidget(),
+                          return const Center(child: DataNotFoundButtonWidget(title: "No request available", des: "",),
                           );
                       }
 
