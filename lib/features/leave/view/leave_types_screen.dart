@@ -63,7 +63,7 @@ class LeaveTypesScreen extends StatelessWidget {
                     return const SizedBox();
                   }
                   return CustomLeaveBalanceCardWidget(
-                    title: group.leaveType ?? 'Unknown Leave',
+                    title: _displayLeaveType(group.leaveType),
                     used: (group.taken ?? 0).toDouble(),
                     total: group.total?.toDouble() ?? 0,
                   );
@@ -74,6 +74,22 @@ class LeaveTypesScreen extends StatelessWidget {
         },
       ),
     );
+  }
+}
+
+String _displayLeaveType(String? raw) {
+  final key = (raw ?? '').toLowerCase().trim();
+  switch (key) {
+    case 'unpaid_leave':
+      return 'Unpaid Leave';
+    case 'compensatory_off':
+      return 'Compensatory Off';
+    default:
+      if (key.isEmpty) return 'Unknown Leave';
+      return key
+          .split('_')
+          .map((w) => w.isEmpty ? w : (w[0].toUpperCase() + w.substring(1)))
+          .join(' ');
   }
 }
 
