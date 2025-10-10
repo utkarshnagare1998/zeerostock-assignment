@@ -96,7 +96,7 @@ class RegulationRequestScreen extends StatelessWidget {
                   ),
                   12.height,
                   Text(
-                    "REQUESTS",
+                    "REQUESTS (PENDING)",
                     style: AppTextStyle.mediumHeader.copyWith(
                       fontSize: 15,
                       color: AppColors.white,
@@ -187,8 +187,8 @@ class RegulationRequestScreen extends StatelessWidget {
                                 child: RegulationWidget(
                                   employeeName: request.user?.name ??
                                       "Unknown Employee",
-                                  status:
-                                      request.status?.capitalize ?? "Unknown",
+                                  // status:
+                                  //     request.status?.capitalize ?? "Unknown",
                                   date: date,
                                   inTime: inTime,
                                   outTime: outTime,

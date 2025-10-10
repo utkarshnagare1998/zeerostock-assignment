@@ -6,7 +6,7 @@ import '../../../utils/themes/app_text_style.dart';
 
 class RegulationWidget extends StatelessWidget {
   final String employeeName;
-  final String status;
+  final String? status;
   final String date;
   final String inTime;
   final String outTime;
@@ -19,7 +19,7 @@ class RegulationWidget extends StatelessWidget {
   const RegulationWidget({
     super.key,
     required this.employeeName,
-    required this.status,
+     this.status,
     required this.date,
     required this.inTime,
     required this.outTime,
@@ -56,23 +56,24 @@ class RegulationWidget extends StatelessWidget {
                 ),
               ),
               10.width,
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                decoration: BoxDecoration(
-                  color: isApproved
-                      ? AppColors.parentBgColor
-                      : AppColors.regularizationPendingColor,
-                  borderRadius: BorderRadius.circular(5),
-                ),
-                child: Text(
-                  status,
-                  style: AppTextStyle.mediumNormalText.copyWith(
-                    fontSize: 14,
-                    color: isApproved ? AppColors.white : AppColors.black,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-              ),
+              
+              // Container(
+              //   padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+              //   decoration: BoxDecoration(
+              //     color: isApproved
+              //         ? AppColors.parentBgColor
+              //         : AppColors.regularizationPendingColor,
+              //     borderRadius: BorderRadius.circular(5),
+              //   ),
+              //   child: Text(
+              //     status ?? "",
+              //     style: AppTextStyle.mediumNormalText.copyWith(
+              //       fontSize: 14,
+              //       color: isApproved ? AppColors.white : AppColors.black,
+              //       fontWeight: FontWeight.bold,
+              //     ),
+              //   ),
+              // ),
             ],
           ),
           10.height,
