@@ -56,7 +56,6 @@ class RegulationWidget extends StatelessWidget {
                 ),
               ),
               10.width,
-              
               // Container(
               //   padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
               //   decoration: BoxDecoration(
@@ -219,11 +218,11 @@ class RegulationWidget extends StatelessWidget {
             ),
           ),
           5.width,
-          Icon(
-            Icons.arrow_forward,
-            color: textColor,
-            size: 16,
-          ),
+          // Icon(
+          //   Icons.arrow_forward,
+          //   color: textColor,
+          //   size: 16,
+          // ),
         ],
       ),
     );
