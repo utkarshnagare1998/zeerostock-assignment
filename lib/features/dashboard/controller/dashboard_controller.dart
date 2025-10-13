@@ -16,6 +16,7 @@ import '../../../utils/networks/toast_services/toast_services.dart';
 import '../../../utils/widgets/loader/show_loading_dialog.dart';
 import '../../bottom_nav_bar/bottom_nav_bar_controller.dart';
 import '../repo/dashboard_repo.dart';
+import '../model/shift_response_model.dart';
 import 'calendar_controller.dart';
 
 class DashboardController extends GetxController {
@@ -30,6 +31,9 @@ class DashboardController extends GetxController {
   List<WorkPeriod>? workPeriods;
   bool isActive = false;
   bool isLoading = true;
+  bool isShiftsLoading = false;
+  List<Shift> availableShifts = [];
+  String? selectShift;
 
   Map<String, String> attendanceStatus = {
     "2023-03-02": "present",
@@ -53,91 +57,91 @@ class DashboardController extends GetxController {
     });
   }
 
-Future<void> enforceLocationPermission() async {
-  while (true) {
-    if (!await Geolocator.isLocationServiceEnabled()) {
-      await Geolocator.openLocationSettings();
-      await Future.delayed(const Duration(seconds: 1));
-      continue;
-    }
+  Future<void> enforceLocationPermission() async {
+    while (true) {
+      if (!await Geolocator.isLocationServiceEnabled()) {
+        await Geolocator.openLocationSettings();
+        await Future.delayed(const Duration(seconds: 1));
+        continue;
+      }
 
-    LocationPermission permission = await Geolocator.checkPermission();
+      LocationPermission permission = await Geolocator.checkPermission();
 
-    if (permission == LocationPermission.always) {
-      return;
-    }
-
-    if (permission == LocationPermission.denied ||
-        permission == LocationPermission.whileInUse) {
-      permission = await Geolocator.requestPermission();
       if (permission == LocationPermission.always) {
         return;
       }
-    }
 
-    final context = LocalStorageKeyStrings.appNavKey.currentContext;
-    if (context != null) {
-      await showDialog(
-        context: context,
-        barrierDismissible: false,
-        builder: (_) => AlertDialog(
-          backgroundColor: AppColors.backgroundColor,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(20),
-          ),
-          title: Row(
-            children: [
-              const Icon(Icons.location_on, color: AppColors.parentBgColor),
-              8.width,
-              Text(
-                'Location Required',
-                style: AppTextStyle.mediumNormalText.copyWith(
-                  color: Colors.white,
-                  fontWeight: FontWeight.bold,
+      if (permission == LocationPermission.denied ||
+          permission == LocationPermission.whileInUse) {
+        permission = await Geolocator.requestPermission();
+        if (permission == LocationPermission.always) {
+          return;
+        }
+      }
+
+      final context = LocalStorageKeyStrings.appNavKey.currentContext;
+      if (context != null) {
+        await showDialog(
+          context: context,
+          barrierDismissible: false,
+          builder: (_) => AlertDialog(
+            backgroundColor: AppColors.backgroundColor,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(20),
+            ),
+            title: Row(
+              children: [
+                const Icon(Icons.location_on, color: AppColors.parentBgColor),
+                8.width,
+                Text(
+                  'Location Required',
+                  style: AppTextStyle.mediumNormalText.copyWith(
+                    color: Colors.white,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ],
+            ),
+            content: Text(
+              'This app requires "Always Allow" location permission.\n'
+              'Please enable it in Settings to continue.',
+              style: AppTextStyle.mediumNormalText.copyWith(
+                color: Colors.white70,
+                fontSize: 14,
+              ),
+            ),
+            actionsPadding:
+                const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+            actions: [
+              TextButton(
+                style: TextButton.styleFrom(
+                  backgroundColor: AppColors.parentBgColor,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+                ),
+                onPressed: () async {
+                  Navigator.of(context).pop();
+                  await openAppSettings();
+                },
+                child: Text(
+                  'Open Settings',
+                  style: AppTextStyle.mediumNormalText.copyWith(
+                    color: Colors.black,
+                    fontWeight: FontWeight.bold,
+                  ),
                 ),
               ),
             ],
           ),
-          content: Text(
-            'This app requires "Always Allow" location permission.\n'
-            'Please enable it in Settings to continue.',
-            style: AppTextStyle.mediumNormalText.copyWith(
-              color: Colors.white70,
-              fontSize: 14,
-            ),
-          ),
-          actionsPadding:
-              const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-          actions: [
-            TextButton(
-              style: TextButton.styleFrom(
-                backgroundColor: AppColors.parentBgColor,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
-              ),
-              onPressed: () async {
-                Navigator.of(context).pop();
-                await openAppSettings();
-              },
-              child: Text(
-                'Open Settings',
-                style: AppTextStyle.mediumNormalText.copyWith(
-                  color: Colors.black,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-            ),
-          ],
-        ),
-      );
-    }
+        );
+      }
 
-    await Future.delayed(const Duration(seconds: 1));
+      await Future.delayed(const Duration(seconds: 1));
+    }
   }
-}
 
   void updateDate(DateTime newDate) {
     selectedDate = DateTime(newDate.year, newDate.month, 1);
@@ -165,6 +169,7 @@ Future<void> enforceLocationPermission() async {
   static const String punchInKey = "punchInKey";
   static const String isPunchInKey = "isPunchIn";
   static const String isOnBreakKey = "isOnBreak";
+  static const String shiftDropdownKey = "shiftDropdownKey";
 
   bool isPunchIn = false;
   bool isOnBreak = false;
@@ -191,97 +196,143 @@ Future<void> enforceLocationPermission() async {
     update([punchInKey]);
   }
 
+  Future<void> fetchShifts() async {
+    try {
+      isShiftsLoading = true;
+      update([shiftDropdownKey]);
+      final String? clientId =
+          storage.read(LocalStorageKeyStrings.clientId)?.toString();
+      final String? userId =
+          storage.read(LocalStorageKeyStrings.loggedInUserId)?.toString();
+      if (clientId == null || userId == null) {
+        isShiftsLoading = false;
+        update([shiftDropdownKey]);
+        return;
+      }
+      final ShiftResponseModel? response =
+          await dashboardRepo.getShiftData(clientId: clientId, userId: userId);
+      availableShifts = response?.shifts ?? [];
+
+      // Prefer API-provided current shift
+      final Shift? current = availableShifts.firstWhere(
+        (s) => s.isCurrent == true,
+        orElse: () => Shift(),
+      );
+      final String? currentId = current?.id?.toString();
+      if (currentId != null && currentId.isNotEmpty) {
+        final String? currentName = current?.shiftType?.toString();
+        selectShift = currentId;
+        storage.write(LocalStorageKeyStrings.shiftId, currentId);
+        if (currentName != null && currentName.isNotEmpty) {
+          storage.write(LocalStorageKeyStrings.shiftName, currentName);
+        }
+      } else {
+        // If no current shift from API, preserve previously stored selection when still present
+        final storedShiftId = storage.read(LocalStorageKeyStrings.shiftId)?.toString();
+        if (storedShiftId != null && storedShiftId.isNotEmpty) {
+          final exists = availableShifts.any((s) => s.id?.toString() == storedShiftId);
+          if (exists) {
+            selectShift = storedShiftId;
+          }
+        }
+      }
+    } catch (_) {
+    } finally {
+      isShiftsLoading = false;
+      update([shiftDropdownKey]);
+    }
+  }
 
   /// -------------------------------
   /// Punch In/Out API Call
   /// -------------------------------
-Future<bool> puntchInOut(String mode, String action) async {
-  try {
-    showLoadingDialog();
+  Future<bool> puntchInOut(String mode, String action) async {
+    try {
+      showLoadingDialog();
 
     String? shiftId = GetStorage().read(LocalStorageKeyStrings.shiftId);
-    final DateTime nowUtc = DateTime.now().toUtc();
-    final String hhmmss = DateFormat('HH:mm:ss').format(nowUtc);
-    final String isoDate = DateFormat('yyyy-MM-dd').format(nowUtc);
+      final DateTime nowUtc = DateTime.now().toUtc();
+      final String hhmmss = DateFormat('HH:mm:ss').format(nowUtc);
+      final String isoDate = DateFormat('yyyy-MM-dd').format(nowUtc);
 
-    Map<String, dynamic> data = {
-      "client_id": GetStorage().read(LocalStorageKeyStrings.clientId),
-      "action": action,
-      "date_in_iso_format": isoDate,
-    };
+      Map<String, dynamic> data = {
+        "client_id": GetStorage().read(LocalStorageKeyStrings.clientId),
+        "action": action,
+        "date_in_iso_format": isoDate,
+      };
 
     if (shiftId != null && shiftId.isNotEmpty) {
-      data["shift_id"] = shiftId;
-    }
+        data["shift_id"] = shiftId;
+      }
 
     final bool isRemote = GetStorage().read(LocalStorageKeyStrings.isRemoteLocation) == true;
 
-    if (!isRemote) {
+      if (!isRemote) {
       final Position? position = await LocationUtilityHelper().getCurrentLocation();
-      if (position != null) {
-        data["latitude"] = position.latitude.toString();
-        data["longitude"] = position.longitude.toString();
+        if (position != null) {
+          data["latitude"] = position.latitude.toString();
+          data["longitude"] = position.longitude.toString();
+        }
       }
-    }
 
-    switch (action.toLowerCase().trim()) {
-      case 'punch_in':
-        data["location_type"] = isRemote ? "remote" : "office";
-        data["in_time"] = hhmmss;
-        break;
-      case 'break':
-        data["break_time"] = hhmmss;
-        break;
-      case 'resumed':
-        data["resume_time"] = hhmmss;
-        break;
-      case 'punch_out':
-        data["out_time"] = hhmmss;
-        break;
-      default:
-        if (mode == "in_time") {
+      switch (action.toLowerCase().trim()) {
+        case 'punch_in':
           data["location_type"] = isRemote ? "remote" : "office";
           data["in_time"] = hhmmss;
-        }
-        break;
-    }
+          break;
+        case 'break':
+          data["break_time"] = hhmmss;
+          break;
+        case 'resumed':
+          data["resume_time"] = hhmmss;
+          break;
+        case 'punch_out':
+          data["out_time"] = hhmmss;
+          break;
+        default:
+          if (mode == "in_time") {
+            data["location_type"] = isRemote ? "remote" : "office";
+            data["in_time"] = hhmmss;
+          }
+          break;
+      }
 
-    final response = await dashboardRepo.puntchInOut(data: data);
-    if (response['success'] == true) {
-      ToastServices.success("Success", response['message'].toString());
-      await calendarController.getAttendanceData();
-      return true;
-    } else {
-      ToastServices.error("Error", response['message'].toString());
-      return false;
-    }
-  } catch (e) {
+      final response = await dashboardRepo.puntchInOut(data: data);
+      if (response['success'] == true) {
+        ToastServices.success("Success", response['message'].toString());
+        await calendarController.getAttendanceData();
+        return true;
+      } else {
+        ToastServices.error("Error", response['message'].toString());
+        return false;
+      }
+    } catch (e) {
     ToastServices.error("Error", "Oops! Something went wrong. Please try again.");
-    return false;
-  } finally {
-    hideLoadingDialog();
-    update([punchInKey]);
+      return false;
+    } finally {
+      hideLoadingDialog();
+      update([punchInKey]);
+    }
   }
-}
 
-Future<bool> punchOutPreviousShift() async {
-  try {
-    showLoadingDialog();
+  Future<bool> punchOutPreviousShift() async {
+    try {
+      showLoadingDialog();
 
-    String? shiftId = GetStorage().read(LocalStorageKeyStrings.shiftId);
+      String? shiftId = GetStorage().read(LocalStorageKeyStrings.shiftId);
     final DateTime yesterday = DateTime.now().subtract(const Duration(days: 1));
-    final String isoPunchInDate = DateFormat('yyyy-MM-dd').format(yesterday);
+      final String isoPunchInDate = DateFormat('yyyy-MM-dd').format(yesterday);
     final String outTime = DateFormat('HH:mm:ss').format(DateTime.now().toUtc());
 
     final bool isRemote = GetStorage().read(LocalStorageKeyStrings.isRemoteLocation) == true;
 
-    Map<String, dynamic> data = {
-      "client_id": GetStorage().read(LocalStorageKeyStrings.clientId),
-      "action": "punch_out",
-      "date_in_iso_format": isoPunchInDate,
-      "out_time": outTime,
-      "status": "O"
-    };
+      Map<String, dynamic> data = {
+        "client_id": GetStorage().read(LocalStorageKeyStrings.clientId),
+        "action": "punch_out",
+        "date_in_iso_format": isoPunchInDate,
+        "out_time": outTime,
+        "status": "O"
+      };
 
 // if (shiftId != null && shiftId.isNotEmpty) {
 //       data["shift_id"] = shiftId;
@@ -320,7 +371,7 @@ Future<bool> punchOutPreviousShift() async {
 //             calendarController.getAttendanceForDate(yesterday);
 //         if (yesterdayAttendance != null) {
 //           bool hasServerPunchOutData = false;
-          
+
 //           if (yesterdayAttendance.outTime != null) {
 //             hasServerPunchOutData = true;
 //           } else if (yesterdayAttendance.workPeriods != null) {
@@ -331,7 +382,7 @@ Future<bool> punchOutPreviousShift() async {
 //               }
 //             }
 //           }
-          
+
 //           if (hasServerPunchOutData) {
 //             fixWorkPeriodOutTime(yesterdayAttendance, outTime);
 //           }
@@ -350,34 +401,34 @@ Future<bool> punchOutPreviousShift() async {
 //       update([punchInKey]);
 // >>>>>>> 10a75ab46bc6ae3e5683b9dbcace2d09b9a85872
 //     }
-    if (shiftId != null && shiftId.isNotEmpty) {
-      data["shift_id"] = shiftId;
-    }
-
-    if (!isRemote) {
-      final Position? position = await LocationUtilityHelper().getCurrentLocation();
-      if (position != null) {
-        data["latitude"] = position.latitude.toString();
-        data["longitude"] = position.longitude.toString();
+      if (shiftId != null && shiftId.isNotEmpty) {
+        data["shift_id"] = shiftId;
       }
-    }
 
-    final response = await dashboardRepo.puntchInOut(data: data);
+      if (!isRemote) {
+      final Position? position = await LocationUtilityHelper().getCurrentLocation();
+        if (position != null) {
+          data["latitude"] = position.latitude.toString();
+          data["longitude"] = position.longitude.toString();
+        }
+      }
 
-    if (response['success'] == true) {
-      ToastServices.success("Success", response['message'].toString());
+      final response = await dashboardRepo.puntchInOut(data: data);
+
+      if (response['success'] == true) {
+        ToastServices.success("Success", response['message'].toString());
 
       final String yesterdayMonth = yesterday.month.toString().padLeft(2, '0');
-      final String yesterdayYear = yesterday.year.toString();
+        final String yesterdayYear = yesterday.year.toString();
 
       await calendarController.fetchAttendanceForMonth(yesterdayMonth, yesterdayYear);
-      calendarController.refreshAttendanceForDate(yesterday);
+        calendarController.refreshAttendanceForDate(yesterday);
 
       final yesterdayAttendance = calendarController.getAttendanceForDate(yesterday);
-      if (yesterdayAttendance != null) {
-        // fixWorkPeriodOutTime(yesterdayAttendance, outTime);
-                  bool hasServerPunchOutData = false;
-          
+        if (yesterdayAttendance != null) {
+          // fixWorkPeriodOutTime(yesterdayAttendance, outTime);
+          bool hasServerPunchOutData = false;
+
           if (yesterdayAttendance.outTime != null) {
             hasServerPunchOutData = true;
           } else if (yesterdayAttendance.workPeriods != null) {
@@ -388,26 +439,26 @@ Future<bool> punchOutPreviousShift() async {
               }
             }
           }
-          
+
           if (hasServerPunchOutData) {
             fixWorkPeriodOutTime(yesterdayAttendance, outTime);
           }
-      }
-      // calendarController.selectDate(yesterday);
+        }
+        // calendarController.selectDate(yesterday);
 
-      return true;
-    } else {
-      ToastServices.error("Error", response['message'].toString());
-      return false;
-    }
-  } catch (e) {
+        return true;
+      } else {
+        ToastServices.error("Error", response['message'].toString());
+        return false;
+      }
+    } catch (e) {
     ToastServices.error("Error", "Oops! Something went wrong. Please try again.");
-    return false;
-  } finally {
-    hideLoadingDialog();
-    update([punchInKey]);
+      return false;
+    } finally {
+      hideLoadingDialog();
+      update([punchInKey]);
+    }
   }
-}
 
   void fixWorkPeriodOutTime(Attendance attendance, String outTimeString) {
     if (attendance.workPeriods == null || attendance.workPeriods!.isEmpty) {
@@ -427,8 +478,8 @@ Future<bool> punchOutPreviousShift() async {
     );
 
     lastPeriod.punchOutTime = combinedUtc;
-    lastPeriod.isOpen = false; 
-    
+    lastPeriod.isOpen = false;
+
     DateTime? latestPunchOutTime;
     for (var period in attendance.workPeriods!) {
       if (period.punchOutTime != null) {
@@ -438,7 +489,7 @@ Future<bool> punchOutPreviousShift() async {
       }
     }
     attendance.outTime = latestPunchOutTime;
-    attendance.status = "O"; 
+    attendance.status = "O";
   }
 
   void setPunchInState(bool isPunchedIn) {
@@ -452,34 +503,44 @@ Future<bool> punchOutPreviousShift() async {
   }
 
   DateTime? getEffectiveInTime(Attendance? attendance) {
-  if (attendance == null) return null;
-  if (attendance.inTime != null) return attendance.inTime;
-  if (attendance.workPeriods != null && attendance.workPeriods!.isNotEmpty) {
-    return attendance.workPeriods!.first.punchInTime;
+    if (attendance == null) return null;
+    if (attendance.inTime != null) return attendance.inTime;
+    if (attendance.workPeriods != null && attendance.workPeriods!.isNotEmpty) {
+      return attendance.workPeriods!.first.punchInTime;
+    }
+    return null;
   }
-  return null;
-}
 
-DateTime? getEffectiveOutTime(Attendance? attendance) {
-  if (attendance == null) return null;
+  DateTime? getEffectiveOutTime(Attendance? attendance) {
+    if (attendance == null) return null;
 
-  DateTime? latestPunchOut;
-  if (attendance.workPeriods != null && attendance.workPeriods!.isNotEmpty) {
-    for (var period in attendance.workPeriods!) {
-      if (period.punchOutTime != null) {
-        if (latestPunchOut == null || period.punchOutTime!.isAfter(latestPunchOut)) {
-          latestPunchOut = period.punchOutTime;
+    final bool hasPeriodOut = attendance.workPeriods != null &&
+        attendance.workPeriods!.any((p) => p.punchOutTime != null);
+    if (attendance.outTime != null && !hasPeriodOut) {
+      return attendance.outTime;
+    }
+
+    DateTime? latestPeriodOut;
+    if (hasPeriodOut) {
+      for (final period in attendance.workPeriods!) {
+        final po = period.punchOutTime;
+        if (po != null) {
+          if (latestPeriodOut == null || po.isAfter(latestPeriodOut)) {
+            latestPeriodOut = po;
+          }
         }
       }
     }
-  }
-  if (attendance.outTime != null) {
-    if (latestPunchOut == null || attendance.outTime!.isAfter(latestPunchOut)) {
-      latestPunchOut = attendance.outTime;
+    if (attendance.outTime == null && latestPeriodOut != null) {
+      return latestPeriodOut;
     }
-  }
+    if (attendance.outTime != null && latestPeriodOut != null) {
+      return attendance.outTime!.isAfter(latestPeriodOut)
+          ? attendance.outTime
+          : latestPeriodOut;
+    }
 
-  return latestPunchOut;
-}
+    return attendance.outTime ?? latestPeriodOut;
+  }
 
 }
