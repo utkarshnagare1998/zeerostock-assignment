@@ -330,6 +330,7 @@ class LeaveDashboardWidget extends StatelessWidget {
   child: DataNotFoundButtonWidget(
     buttonActive: false,
     title: "No leave requests available.",
+    des: "",
   ),
 ),
 
@@ -355,7 +356,7 @@ class LeaveDashboardWidget extends StatelessWidget {
             color: AppColors.parentBgColor,
             child: const SingleChildScrollView(
               physics: AlwaysScrollableScrollPhysics(),
-              child: DataNotFoundButtonWidget(buttonActive: false, title: "No regularization requests available.",),
+              child: DataNotFoundButtonWidget(buttonActive: false, title: "No regularization requests available.", des:""),
             ),
           );
         }
@@ -389,7 +390,7 @@ class LeaveDashboardWidget extends StatelessWidget {
               ),
             ),
             noResultFound: const SingleChildScrollView(
-              child: DataNotFoundButtonWidget(buttonActive: false, title: "No regularization requests available.",),
+              child: DataNotFoundButtonWidget(buttonActive: false, title: "No regularization requests available.",des: "",),
             ),
             shrinkWrap: true,
           ),
@@ -416,7 +417,7 @@ class LeaveDashboardWidget extends StatelessWidget {
             color: AppColors.parentBgColor,
             child: const SingleChildScrollView(
               physics: AlwaysScrollableScrollPhysics(),
-              child: DataNotFoundButtonWidget(buttonActive: false, title: "No compensatoryOf requests available.",),
+              child: DataNotFoundButtonWidget(buttonActive: false, title: "No compensatoryOf requests available.",des:""),
             ),
           );
         }
@@ -450,7 +451,7 @@ class LeaveDashboardWidget extends StatelessWidget {
               ),
             ),
             noResultFound: const SingleChildScrollView(
-              child: DataNotFoundButtonWidget(buttonActive: false, title: "No CompensatoryOf requests available.",),
+              child: DataNotFoundButtonWidget(buttonActive: false, title: "No CompensatoryOf requests available.",des:""),
             ),
             shrinkWrap: true,
           ),
