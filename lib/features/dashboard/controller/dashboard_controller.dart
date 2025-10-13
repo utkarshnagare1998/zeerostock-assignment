@@ -31,9 +31,7 @@ class DashboardController extends GetxController {
   List<WorkPeriod>? workPeriods;
   bool isActive = false;
   bool isLoading = true;
-  bool isShiftsLoading = false;
-  List<Shift> availableShifts = [];
-  String? selectShift;
+
 
   Map<String, String> attendanceStatus = {
     "2023-03-02": "present",
@@ -169,7 +167,6 @@ class DashboardController extends GetxController {
   static const String punchInKey = "punchInKey";
   static const String isPunchInKey = "isPunchIn";
   static const String isOnBreakKey = "isOnBreak";
-  static const String shiftDropdownKey = "shiftDropdownKey";
 
   bool isPunchIn = false;
   bool isOnBreak = false;
@@ -196,52 +193,6 @@ class DashboardController extends GetxController {
     update([punchInKey]);
   }
 
-  Future<void> fetchShifts() async {
-    try {
-      isShiftsLoading = true;
-      update([shiftDropdownKey]);
-      final String? clientId =
-          storage.read(LocalStorageKeyStrings.clientId)?.toString();
-      final String? userId =
-          storage.read(LocalStorageKeyStrings.loggedInUserId)?.toString();
-      if (clientId == null || userId == null) {
-        isShiftsLoading = false;
-        update([shiftDropdownKey]);
-        return;
-      }
-      final ShiftResponseModel? response =
-          await dashboardRepo.getShiftData(clientId: clientId, userId: userId);
-      availableShifts = response?.shifts ?? [];
-
-      // Prefer API-provided current shift
-      final Shift? current = availableShifts.firstWhere(
-        (s) => s.isCurrent == true,
-        orElse: () => Shift(),
-      );
-      final String? currentId = current?.id?.toString();
-      if (currentId != null && currentId.isNotEmpty) {
-        final String? currentName = current?.shiftType?.toString();
-        selectShift = currentId;
-        storage.write(LocalStorageKeyStrings.shiftId, currentId);
-        if (currentName != null && currentName.isNotEmpty) {
-          storage.write(LocalStorageKeyStrings.shiftName, currentName);
-        }
-      } else {
-        // If no current shift from API, preserve previously stored selection when still present
-        final storedShiftId = storage.read(LocalStorageKeyStrings.shiftId)?.toString();
-        if (storedShiftId != null && storedShiftId.isNotEmpty) {
-          final exists = availableShifts.any((s) => s.id?.toString() == storedShiftId);
-          if (exists) {
-            selectShift = storedShiftId;
-          }
-        }
-      }
-    } catch (_) {
-    } finally {
-      isShiftsLoading = false;
-      update([shiftDropdownKey]);
-    }
-  }
 
   /// -------------------------------
   /// Punch In/Out API Call
