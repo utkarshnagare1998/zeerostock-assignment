@@ -28,12 +28,37 @@ class LeaveRequestController extends GetxController {
   @override
   void onInit() {
     super.onInit();
+      expandedCardIndex = null;
     Timer(const Duration(seconds: 1), () {
       _safeUpdate(() {
         isLoading = false;
       }, [leaveRequestShimmerKey]);
     });
   }
+  @override
+   void dispose() {
+  resetCardExpansion();
+    super.dispose();
+  }
+   void resetCardExpansion() {
+  expandedCardIndex = null; 
+  update([leaveRequestWidgetKey]);
+}
+   int? expandedCardIndex;
+
+  void toggleCardExpansion(int index) {
+    if (expandedCardIndex == index) {
+      expandedCardIndex = null;
+    } else {
+      expandedCardIndex = index;
+    }
+    update([leaveRequestWidgetKey]);
+  }
+
+  bool isCardExpanded(int index) {
+    return expandedCardIndex == index;
+  }
+
 
   final ILeaveRequestRepo leaveRequestRepo = LeaveRequestRepo();
   LeaveApproveRejectModel? _leaveRequestResponse;
@@ -202,7 +227,7 @@ class LeaveRequestController extends GetxController {
   }
 
   bool shouldShowManagerCancelButton(LeaveRequest leave) {
-    if (leave.status == null || leave.dateFrom == null) return false;
+    if (leave.status == null || leave.leaveFrom == null) return false;
 
     final status = leave.status!.toLowerCase();
 

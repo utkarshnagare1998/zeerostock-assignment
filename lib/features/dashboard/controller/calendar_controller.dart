@@ -477,7 +477,7 @@ class CalendarController extends GetxController {
     final monthData = _attendanceDataCache[monthKey];
     final bool hasToday = monthData?.attendances
             ?.any((a) => a.dateInIsoFormat == todayKey) ==
-        true;
+            true;
     if (!hasToday) {
       fetchAttendanceForMonth(currentApiMonth, currentApiYear, date: todayKey)
           .then((_) {
@@ -560,6 +560,77 @@ class CalendarController extends GetxController {
     return null;
   }
 
+  final List<Map<String, dynamic>> statusColorList = [
+    {
+      'label': 'Present',
+      'color': const Color(0xff3fe817),
+    },
+    {
+      'label': 'Absent',
+      'color': const Color(0xffDC3545),
+    },
+    {'label': 'Late Mark', 'color': Color(0xffff8c00)},
+    {
+      'label': 'Holiday',
+      'color': const Color(0xff4fc3f7),
+    },
+    {
+      'label': 'Leave',
+      'color': const Color(0xffFFC107),
+    },
+    {
+      'label': 'Pending',
+      'color': const Color(0xff6dffde),
+    },
+    {
+      'label': 'Comp Off',
+      'color': const Color(0xff7c4dff),
+    },
+  ];
+
+ Color getColorForStatus(String status, {bool isLate = false}) {
+  final normalizedStatus = status.toLowerCase();
+
+  if (isLate) {
+    if (normalizedStatus == "w") {
+      return const Color(0xff3fe817);
+    } else if (normalizedStatus == "pending") {
+      return const Color(0xff6dffde);
+    } else if (normalizedStatus == "co") {
+      return const Color(0xff7c4dff);
+    } else {
+      return const Color(0xffff8c00);
+    }
+  }
+
+  if (normalizedStatus == "pl") {
+    return const Color(0xffFFC107);
+  } else if (normalizedStatus == "a") {
+    return const Color(0xffDC3545);
+  } else if (normalizedStatus == "late-mark") {
+    return const Color(0xffff8c00);
+  } else if (normalizedStatus == "p") {
+    return const Color(0xff3fe817);
+  } else if (normalizedStatus == "pending") {
+    return const Color(0xff6dffde);
+  } else if (normalizedStatus == "hfd") {
+    return Colors.amber.shade700;
+  } else if (normalizedStatus == "w") {
+    return const Color(0xff3fe817);
+  } else if (normalizedStatus == "l") {
+    return const Color(0xffFFC107);
+  } else if (normalizedStatus == "h") {
+    return const Color(0xff4fc3f7);
+  } else if (normalizedStatus == "rr") {
+    return const Color(0xff3fe817);
+  } else if (normalizedStatus == "co") {
+    return const Color(0xff7c4dff);
+  }
+  else if (normalizedStatus == "hpl") {
+    return const Color(0xffFFC107);
+  }
+  return Colors.white;
+}
 }
 
 class _HalfPair {
