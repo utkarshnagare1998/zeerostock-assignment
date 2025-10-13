@@ -1,19 +1,22 @@
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
+import 'package:get/get_core/src/get_main.dart';
+import 'package:get/get_state_manager/src/simple/get_state.dart';
+import 'package:office_book_app/features/regulation_request/controller/regulation_controller.dart';
 import 'package:office_book_app/utils/constants/app_colors.dart';
 import 'package:office_book_app/utils/themes/app_text_style.dart';
 import 'package:office_book_app/utils/date_conversion.dart';
 import '../model/regularization_response_model.dart';
-import 'reason_popup_widget.dart';
 
 class CustomRegularizationCardWidget extends StatelessWidget {
   final RegularizationData regularizationData;
   final int index;
 
-  const CustomRegularizationCardWidget({
-    super.key,
+  CustomRegularizationCardWidget({
+    Key? key,
     required this.regularizationData,
     required this.index,
-  });
+  }) : super(key: key);
 
   @override
   Widget build(BuildContext context) {
@@ -31,13 +34,18 @@ class CustomRegularizationCardWidget extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Header with date and status
+          // Header with Date and Status
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
+              Text("Date: ", style: AppTextStyle.mediumNormalText.copyWith(
+                    color: AppColors.white.withOpacity(0.7),
+                    fontSize: 16,
+                    fontWeight: FontWeight.bold,)),
               Expanded(
                 child: Text(
-                  DateTimeConversion.formatDateStringsWithIST(regularizationData.date),
+                  DateTimeConversion.formatDateStringsWithIST(
+                      regularizationData.date),
                   style: AppTextStyle.mediumNormalText.copyWith(
                     color: AppColors.white,
                     fontSize: 16,
@@ -46,7 +54,8 @@ class CustomRegularizationCardWidget extends StatelessWidget {
                 ),
               ),
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                 decoration: BoxDecoration(
                   color: _getStatusColor().withOpacity(0.2),
                   borderRadius: BorderRadius.circular(12),
@@ -67,133 +76,113 @@ class CustomRegularizationCardWidget extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 12),
-          
-          // Time information
-          Row(
-            children: [
-              Expanded(
-                child: _buildInfoItem(
-                  "In Time",
-                  DateTimeConversion.formatTimeStringWithIST(regularizationData.inTime),
-                  Icons.access_time,
-                ),
-              ),
-              const SizedBox(width: 16),
-              Expanded(
-                child: _buildInfoItem(
-                  "Out Time",
-                  DateTimeConversion.formatTimeStringWithIST(regularizationData.outTime),
-                  Icons.access_time_filled,
-                ),
-              ),
-            ],
+
+          // In & Out Time Row
+          _buildInfoRow(
+            DateTimeConversion.formatTimeStringWithIST(
+                regularizationData.inTime),
+            DateTimeConversion.formatTimeStringWithIST(
+                regularizationData.outTime),
           ),
-          const SizedBox(height: 12),
-          
-          // Reason
-          if (regularizationData.reason != null && regularizationData.reason!.isNotEmpty)
+          const SizedBox(height: 10),
+          if (regularizationData.reason != null &&
+              regularizationData.reason!.trim().isNotEmpty)
             Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Row(
-                  children: [
-                    Icon(
-                      Icons.description,
-                      color: AppColors.white.withOpacity(0.7),
-                      size: 16,
-                    ),
-                    const SizedBox(width: 8),
-                    Text(
-                      "Reason",
-                      style: AppTextStyle.smallNormalText.copyWith(
-                        color: AppColors.white.withOpacity(0.7),
-                        fontSize: 12,
-                        fontWeight: FontWeight.w500,
-                      ),
-                    ),
-                  ],
-                ),
+                if (regularizationData.approverNames != null &&
+                    regularizationData.approverNames!.isNotEmpty)
+                  Row(
+                    children: [
+                     Expanded(
+  child: Text.rich(
+    TextSpan(
+      children: [
+        TextSpan(
+          text: "Approver: ",
+          style: AppTextStyle.smallNormalText.copyWith(
+            color: AppColors.white.withOpacity(0.7), // lighter color for label
+            fontSize: 16,
+            fontWeight: FontWeight.w500,
+          ),
+        ),
+        TextSpan(
+          text: regularizationData.approverNames!.join(", "),
+          style: AppTextStyle.smallNormalText.copyWith(
+            color:AppColors.white, 
+            fontSize: 16,
+            fontWeight: FontWeight.w500,
+          ),
+        ),
+      ],
+    ),
+  ),
+),
+
+                    ],
+                  ),
                 const SizedBox(height: 8),
-                GestureDetector(
-                  onTap: () {
-                    ReasonPopupWidget.show(
-                      context,
-                      "Regularization Reason",
-                      regularizationData.reason!,
-                    );
-                  },
-                  child: Text(
-                    regularizationData.reason!,
-                    style: AppTextStyle.mediumNormalText.copyWith(
-                      color: AppColors.white,
-                      fontSize: 14,
-                    ),
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ),
-                const SizedBox(height: 12),
-              ],
-            ),
-          
-          // Approver
-          if (regularizationData.approverNames != null && regularizationData.approverNames!.isNotEmpty)
-            Row(
-              children: [
-                Icon(
-                  Icons.person,
-                  color: AppColors.white.withOpacity(0.7),
-                  size: 16,
-                ),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: Text(
-                    "Approver: ${regularizationData.approverNames!.join(", ")}",
-                    style: AppTextStyle.smallNormalText.copyWith(
-                      color: AppColors.white.withOpacity(0.8),
-                      fontSize: 12,
-                    ),
-                  ),
-                ),
-              ],
+       ReasonTextWidget(
+       reason: regularizationData.reason!,
+         widgetId: "reason_$index",
+)              ],
             ),
         ],
       ),
     );
   }
 
-  Widget _buildInfoItem(String label, String value, IconData icon) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Row(
-          children: [
-            Icon(
-              icon,
-              color: AppColors.white.withOpacity(0.7),
-              size: 14,
-            ),
-            const SizedBox(width: 4),
-            Text(
-              label,
-              style: AppTextStyle.smallNormalText.copyWith(
-                color: AppColors.white.withOpacity(0.7),
-                fontSize: 12,
-                fontWeight: FontWeight.w500,
+  Widget _buildInfoRow(String inTime, String outTime) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 4),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          // In Time
+          Row(
+            children: [
+              Text(
+                "In Time : ",
+                style: AppTextStyle.smallNormalText.copyWith(
+                  color: AppColors.white.withOpacity(0.7),
+                  fontSize: 13,
+                  fontWeight: FontWeight.w500,
+                ),
               ),
-            ),
-          ],
-        ),
-        const SizedBox(height: 4),
-        Text(
-          value,
-          style: AppTextStyle.mediumNormalText.copyWith(
-            color: AppColors.white,
-            fontSize: 14,
-            fontWeight: FontWeight.w600,
+              Text(
+                inTime,
+                style: AppTextStyle.mediumNormalText.copyWith(
+                  color: AppColors.white,
+                  fontSize: 14,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ],
           ),
-        ),
-      ],
+
+          // Out Time
+          Row(
+            children: [
+              Text(
+                "Out Time : ",
+                style: AppTextStyle.smallNormalText.copyWith(
+                  color: AppColors.white.withOpacity(0.7),
+                  fontSize: 13,
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
+              Text(
+                outTime,
+                style: AppTextStyle.mediumNormalText.copyWith(
+                  color: AppColors.white,
+                  fontSize: 14,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
     );
   }
 
@@ -221,5 +210,63 @@ class CustomRegularizationCardWidget extends StatelessWidget {
       default:
         return 'UNKNOWN';
     }
+  }
+}
+
+class ReasonTextWidget extends StatelessWidget {
+  final String reason;
+  final String widgetId;
+
+  ReasonTextWidget({
+    Key? key,
+    required this.reason,
+    required this.widgetId,
+  }) : super(key: key);
+
+  final TextStyle _style = AppTextStyle.mediumNormalText.copyWith(
+    color: AppColors.white,
+    fontSize: 14,
+  );
+
+  @override
+  Widget build(BuildContext context) {
+    return GetBuilder<RegulationController>(
+      id: widgetId,
+      builder: (controller) {
+        final isExpanded = controller.isExpanded(widgetId);
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            GestureDetector(
+              onTap: () => controller.toggle(widgetId),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    "Reason:",
+                    style: AppTextStyle.smallNormalText.copyWith(
+                      color: AppColors.white.withOpacity(0.7),
+                      fontSize: 12,
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                  const SizedBox(width: 6),
+                  Expanded(
+                    child: Text(
+                      reason,
+                      style: _style,
+                      maxLines: isExpanded ? null : 1,
+                      overflow: isExpanded
+                          ? TextOverflow.visible
+                          : TextOverflow.ellipsis,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        );
+      },
+    );
   }
 }

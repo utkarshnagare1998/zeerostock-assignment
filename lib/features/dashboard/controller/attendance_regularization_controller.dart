@@ -259,7 +259,7 @@ class AttendanceRegularizationController extends GetxController {
 
     Map<String, dynamic> payload = {
       "client_id": clientId,
-      "approver_by": [approverId],
+      "approved_by": [approverId],
       "in_time": formatTimeOfDayToUTC(startTime),
       "out_time": formatTimeOfDayToUTC(endTime),
       "date": formatDateToISO(calencontroller.selectedDate),

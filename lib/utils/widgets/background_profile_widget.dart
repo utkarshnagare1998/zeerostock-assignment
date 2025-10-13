@@ -15,6 +15,8 @@ class BackgroundProfileWidget extends StatelessWidget {
   final String? backgroundImageUrl;
   final String defaultNetworkImage;
   final String? gender;
+  final String? firstName;
+  final String? lastName;
 
   const BackgroundProfileWidget({
     super.key,
@@ -26,7 +28,25 @@ class BackgroundProfileWidget extends StatelessWidget {
     this.defaultNetworkImage =
         "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSAzBE_P3rPclK8gJnC-y1Mq7kNOvyL8yUHlg&s",
     this.gender,
+    this.firstName,
+    this.lastName,
   });
+  String _getUserInitials() {
+    try {
+      final fName = firstName?.trim() ?? '';
+      final lName = lastName?.trim() ?? '';
+      if (fName.isNotEmpty && lName.isNotEmpty) {
+        return (fName[0] + lName[0]).toUpperCase();
+      } else if (fName.isNotEmpty) {
+        return fName.substring(0, 1).toUpperCase();
+      } else if (lName.isNotEmpty) {
+        return lName.substring(0, 1).toUpperCase();
+      }
+    } catch (e) {
+      return "OB";
+    }
+    return "OB";
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -35,9 +55,7 @@ class BackgroundProfileWidget extends StatelessWidget {
       children: [
         Container(
           height: MediaQuery.sizeOf(context).height,
-          decoration: BoxDecoration(
-            color: parentBgColor,
-          ),
+          color: parentBgColor,
         ),
         Container(
           height: MediaQuery.sizeOf(context).height * 0.4,
@@ -66,8 +84,8 @@ class BackgroundProfileWidget extends StatelessWidget {
                 decoration: BoxDecoration(
                   color: AppColors.backgroundColor,
                   borderRadius: const BorderRadius.only(
-                      topLeft: Radius.circular(30),
-                      topRight: Radius.circular(30)),
+                    topLeft: Radius.circular(30),
+                    topRight: Radius.circular(30)),
                   boxShadow: [
                     BoxShadow(
                       color: Colors.black.withOpacity(0.2),
@@ -86,84 +104,136 @@ class BackgroundProfileWidget extends StatelessWidget {
     );
   }
 
- Widget _buildBackgroundImage() {
-  try {
-      if (backgroundImageUrl != null && backgroundImageUrl!.isNotEmpty && backgroundImageUrl != "null") {
-      if (backgroundImageUrl!.startsWith("http")) {
-        return CachedNetworkImage(
-          imageUrl: backgroundImageUrl!,
-          fit: BoxFit.cover,
-          placeholder: (context, url) => _buildLoadingIndicator(),
-          errorWidget: (context, url, error) =>
-              _buildGenderBasedDefaultImage(),
-          imageBuilder: (context, imageProvider) => Container(
-            decoration: BoxDecoration(
-              borderRadius: const BorderRadius.only(
-                bottomLeft: Radius.circular(24.0),
-                bottomRight: Radius.circular(24.0),
-              ),
-              image: DecorationImage(
-                image: imageProvider,
-                fit: BoxFit.cover,
-                colorFilter: ColorFilter.mode(
-                  Colors.black.withOpacity(0.2),
-                  BlendMode.darken,
+ Widget _buildBackgroundImage() {  try {
+      if (backgroundImageUrl != null &&
+          backgroundImageUrl!.isNotEmpty &&
+          backgroundImageUrl != "null") {
+        if (backgroundImageUrl!.startsWith("http")) {
+          return CachedNetworkImage(
+            imageUrl: backgroundImageUrl!,
+            fit: BoxFit.cover,
+            placeholder: (context, url) => _buildLoadingIndicator(),
+            errorWidget: (context, url, error) => _buildInitialsOrDefaultImage(),
+            imageBuilder: (context, imageProvider) => Container(
+              decoration: BoxDecoration(
+                borderRadius: const BorderRadius.only(
+                  bottomLeft: Radius.circular(24.0),
+                  bottomRight: Radius.circular(24.0),
                 ),
-              ),
-            ),
-          ),
-        );
-      } else {
-        File imageFile = File(backgroundImageUrl!);
-        if (imageFile.existsSync()) {
-          return Container(
-            decoration: BoxDecoration(
-              borderRadius: const BorderRadius.only(
-                bottomLeft: Radius.circular(24.0),
-                bottomRight: Radius.circular(24.0),
-              ),
-              image: DecorationImage(
-                image: FileImage(imageFile),
-                fit: BoxFit.cover,
-                colorFilter: ColorFilter.mode(
-                  Colors.black.withOpacity(0.2),
-                  BlendMode.darken,
+                image: DecorationImage(
+                  image: imageProvider,
+                  fit: BoxFit.cover,
+                  alignment: Alignment.bottomCenter,
+                  colorFilter: ColorFilter.mode(
+                    Colors.black.withOpacity(0.25),
+                    BlendMode.darken,
+                  ),
                 ),
               ),
             ),
           );
+        } else {
+          File imageFile = File(backgroundImageUrl!);
+          if (imageFile.existsSync()) {
+            return Container(
+              decoration: BoxDecoration(
+                borderRadius: const BorderRadius.only(
+                  bottomLeft: Radius.circular(24.0),
+                  bottomRight: Radius.circular(24.0),
+                ),
+                image: DecorationImage(
+                  image: FileImage(imageFile),
+                  fit: BoxFit.cover,
+                  alignment: Alignment.bottomCenter,
+                  colorFilter: ColorFilter.mode(
+                    Colors.black.withOpacity(0.25),
+                    BlendMode.darken,
+                  ),
+                ),
+              ),
+            );
+          }
         }
       }
+      return _buildInitialsOrDefaultImage();
+    } catch (e) {
+      return _buildInitialsOrDefaultImage();
     }
-
-    return _buildGenderBasedDefaultImage();
-  } catch (e) {
-    return _buildGenderBasedDefaultImage();
   }
-}
 
-Widget _buildGenderBasedDefaultImage() {
-  final String? g = gender?.toLowerCase().trim();
+  Widget _buildInitialsOrDefaultImage() {
+    final initials = _getUserInitials();
+    if (initials != "OB") {
+      return _buildInitialsWidget(initials);
+    }
+    return _buildNetworkImage(defaultNetworkImage);
+  }
 
-  if (g == 'female' || g == 'f') {
-    return _buildAssetImage(AppImages.defaultGirlImage);
-  } else if (g == 'male' || g == 'm') {
-    return _buildAssetImage(AppImages.defaultBoyImage);
-  } else {
-    // For "other" or null gender
-    return _buildNetworkImage(
-      "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSAzBE_P3rPclK8gJnC-y1Mq7kNOvyL8yUHlg&s",
+  Widget _buildInitialsWidget(String initials) {
+    return Stack(
+      alignment: Alignment.center,
+      children: [
+        Container(
+          decoration: BoxDecoration(
+            borderRadius: const BorderRadius.only(
+              bottomLeft: Radius.circular(24.0),
+              bottomRight: Radius.circular(24.0),
+            ),
+            gradient: LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: [
+                AppColors.backgroundColor.withOpacity(0.9),
+                AppColors.backgroundColor,
+              ],
+            ),
+          ),
+        ),
+
+        Positioned(
+          bottom: 140,
+          child: Container(
+            width: 140,
+            height: 140,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: Colors.white.withOpacity(0.25),
+              border: Border.all(
+                color: Colors.white.withOpacity(0.4),
+                width: 3,
+              ),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withOpacity(0.15),
+                  blurRadius: 10,
+                  spreadRadius: 2,
+                ),
+              ],
+            ),
+            child: Center(
+              child: Text(
+                initials,
+                style: const TextStyle(
+                  fontSize: 56,
+                  fontWeight: FontWeight.bold,
+                  color: Colors.white,
+                  letterSpacing: 4,
+                ),
+              ),
+            ),
+          ),
+        ),
+      ],
     );
   }
-}
 
   Widget _buildNetworkImage(String imageUrl) {
     return CachedNetworkImage(
       imageUrl: imageUrl,
       fit: BoxFit.cover,
       placeholder: (context, url) => _buildLoadingIndicator(),
-      errorWidget: (context, url, error) => const Center(
-        child: Icon(Icons.error, color: Colors.red, size: 48),
+      errorWidget: (context, url, error) => const Center(child: 
+      Icon(Icons.error, color: Colors.red, size: 48)
       ),
       imageBuilder: (context, imageProvider) => Container(
         decoration: BoxDecoration(
@@ -174,29 +244,11 @@ Widget _buildGenderBasedDefaultImage() {
           image: DecorationImage(
             image: imageProvider,
             fit: BoxFit.cover,
+            alignment: Alignment.bottomCenter,
             colorFilter: ColorFilter.mode(
               Colors.black.withOpacity(0.2),
               BlendMode.darken,
             ),
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildAssetImage(String assetPath) {
-    return Container(
-      decoration: BoxDecoration(
-        borderRadius: const BorderRadius.only(
-          bottomLeft: Radius.circular(24.0),
-          bottomRight: Radius.circular(24.0),
-        ),
-        image: DecorationImage(
-          image: AssetImage(assetPath),
-          fit: BoxFit.cover,
-          colorFilter: ColorFilter.mode(
-            Colors.black.withOpacity(0.2),
-            BlendMode.darken,
           ),
         ),
       ),
