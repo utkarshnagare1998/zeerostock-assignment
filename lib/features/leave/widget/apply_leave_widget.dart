@@ -42,7 +42,7 @@ class _ApplyLeaveWidgetState extends State<ApplyLeaveWidget> {
     // Check if we're using self-approval as fallback (no mapped manager)
     final String? mappedManager = GetStorage().read(LocalStorageKeyStrings.searchManagerName);
     final bool isUsingSelfApproval = (mappedManager == null || mappedManager.trim().isEmpty) &&
-            controller.hasSelfLeaveApproverPermission;
+        controller.hasSelfLeaveApproverPermission;
     return Scaffold(
       resizeToAvoidBottomInset: false,
       backgroundColor: AppColors.backgroundColor,
@@ -67,230 +67,238 @@ class _ApplyLeaveWidgetState extends State<ApplyLeaveWidget> {
                 ),
               ),
               Expanded(
-                child: Padding(
-                  padding: const EdgeInsets.all(20.0),
-                  child: SingleChildScrollView(
-                    physics: const BouncingScrollPhysics(),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        20.height,
-                        GetBuilder<LeaveController>(
-                          id: LeaveController.leaveCountWidgetKey,
-                          builder: (controller) {
-                            if (controller.leaveTypeNames.isEmpty) {
-                              return SizedBox(
-                                width: MediaQuery.of(context).size.width,
-                                child: Container(
-                                  padding: const EdgeInsets.symmetric(
-                                      vertical: 10, horizontal: 10),
-                                  decoration: BoxDecoration(
-                                    borderRadius: BorderRadius.circular(8),
-                                    color:  Color(0xFF383A40),
-                                  ),
-                                  child: Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    children: [
-                                      Text(
-                                        'No leave types available',
-                                        style: AppTextStyle.largeHeader
-                                            .copyWith(color: AppColors.textGreyColor),
-                                      ),
-                                      Text(
-                                        'please contact your administrator',
-                                        style: AppTextStyle.hintStyle
-                                            .copyWith(color: AppColors.textGreyColor),
-                                      )
-                                    ],
-                                  ),
+                child: GetBuilder<LeaveController>(
+                  id: LeaveController.leaveCountWidgetKey,
+                  builder: (controller) {
+                    // If no leave types available, show centered message and hide all form data
+                    if (controller.leaveTypeNames.isEmpty) {
+                      return Center(
+                        child: Padding(
+                          padding: const EdgeInsets.all(20.0),
+                          child: Column(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Icon(
+                                Icons.block,
+                                size: 80,
+                                color: AppColors.textGreyColor,
+                              ),
+                              20.height,
+                              Text(
+                                'No leave types available',
+                                style: AppTextStyle.largeHeader.copyWith(
+                                  color: AppColors.textGreyColor,
+                                  fontSize: 18,
+                                  fontWeight: FontWeight.w600,
                                 ),
-                              );
-                            }
-                            return CustomDropdown(
+                                textAlign: TextAlign.center,
+                              ),
+                              10.height,
+                              Text(
+                                'please contact your administrator',
+                                style: AppTextStyle.hintStyle.copyWith(
+                                  color: AppColors.textGreyColor,
+                                  fontSize: 16,
+                                ),
+                                textAlign: TextAlign.center,
+                              ),
+                            ],
+                          ),
+                        ),
+                      );
+                    }
+
+                    return Padding(
+                      padding: const EdgeInsets.all(20.0),
+                      child: SingleChildScrollView(
+                        physics: const BouncingScrollPhysics(),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            20.height,
+                            CustomDropdown(
                               id: 'leaveType',
                               hint: 'Leave Type',
                               items: controller.leaveTypeNames,
                               onChanged: controller.selectLeaveType,
                               controller: controller,
-                            );
-                          },
-                        ),
-                        20.height,
-                        GetBuilder<LeaveController>(
-                          id: 'reason',
-                          builder: (controller) => CustomTextField(
-                            hintText: 'Reason',
-                            controller: controller.reasonController,
-                            onChanged: controller.setReason,
-                            errorText: controller.reasonError.isNotEmpty
-                                ? controller.reasonError
-                                : null,
-                          ),
-                        ),
-                        20.height,
-                        DatePickerField(
-                          id: 'startDate',
-                          hint: 'Leave Start Date',
-                          controller: controller,
-                        ),
-                        20.height,
-                        DatePickerField(
-                          id: 'endDate',
-                          hint: 'Leave End Date',
-                          controller: controller,
-                        ),
-                        20.height,
-                        // 20.height,
-                        GetBuilder<LeaveController>(
-                          id: 'halfDay',
-                          builder: (controller) => Row(
-                            mainAxisAlignment: MainAxisAlignment
-                                .end, 
-                            children: [
-                              Text(
-                                "Half Day Leave",
-                                style: AppTextStyle.mediumNormalText.copyWith(
-                                  color: AppColors.textGreyColor,
-                                  fontSize: 14,
-                                  fontWeight: FontWeight.w500,
-                                ),
+                            ),
+                            20.height,
+                            GetBuilder<LeaveController>(
+                              id: 'reason',
+                              builder: (controller) => CustomTextField(
+                                hintText: 'Reason',
+                                controller: controller.reasonController,
+                                onChanged: controller.setReason,
+                                errorText: controller.reasonError.isNotEmpty
+                                    ? controller.reasonError
+                                    : null,
                               ),
-                              Checkbox(
-                                value: controller.isHalfDay,
-                                onChanged: (value) {
-                                  controller.setHalfDay(value ?? false);
-                                },
-                                activeColor: AppColors.parentBgColor,
-                                checkColor: AppColors.white,
+                            ),
+                            20.height,
+                            DatePickerField(
+                              id: 'startDate',
+                              hint: 'Leave Start Date',
+                              controller: controller,
+                            ),
+                            20.height,
+                            DatePickerField(
+                              id: 'endDate',
+                              hint: 'Leave End Date',
+                              controller: controller,
+                            ),
+                            20.height,
+                            // 20.height,
+                            GetBuilder<LeaveController>(
+                              id: 'halfDay',
+                              builder: (controller) => Row(
+                                mainAxisAlignment: MainAxisAlignment.end,
+                                children: [
+                                  Text(
+                                    "Half Day Leave",
+                                    style: AppTextStyle.mediumNormalText.copyWith(
+                                      color: AppColors.textGreyColor,
+                                      fontSize: 14,
+                                      fontWeight: FontWeight.w500,
+                                    ),
+                                  ),
+                                  Checkbox(
+                                    value: controller.isHalfDay,
+                                    onChanged: (value) {
+                                      controller.setHalfDay(value ?? false);
+                                    },
+                                    activeColor: AppColors.parentBgColor,
+                                    checkColor: AppColors.white,
+                                  ),
+                                ],
                               ),
-                            ],
-                          ),
-                        ),
-                        GetBuilder<LeaveController>(
-                          id: 'halfDay',
-                          builder: (controller) {
-                            if (!controller.isHalfDay) return const SizedBox.shrink();
-                            final String? selected = controller.halfDayType; // 'F' or 'S'
-                            return Column(
-                              crossAxisAlignment: CrossAxisAlignment.end,
-                              children: [
-                                const SizedBox(height: 6),
-                                Container(
-                                  padding: const EdgeInsets.all(4),
-                                  decoration: BoxDecoration(
-                                    color: const Color(0xFF383A40),
-                                    borderRadius: BorderRadius.circular(12),
-                                  ),
-                                  child: Row(
-                                    mainAxisSize: MainAxisSize.min,
-                                    children: [
-                                      _HalfChip(
-                                        label: 'First Half',
-                                        selected: selected == 'F',
-                                        onTap: () => controller.setHalfDayType('First Half'),
+                            ),
+                            GetBuilder<LeaveController>(
+                              id: 'halfDay',
+                              builder: (controller) {
+                                if (!controller.isHalfDay) return const SizedBox.shrink();
+                                final String? selected = controller.halfDayType; // 'F' or 'S'
+                                return Column(
+                                  crossAxisAlignment: CrossAxisAlignment.end,
+                                  children: [
+                                    const SizedBox(height: 6),
+                                    Container(
+                                      padding: const EdgeInsets.all(4),
+                                      decoration: BoxDecoration(
+                                        color: const Color(0xFF383A40),
+                                        borderRadius: BorderRadius.circular(12),
                                       ),
-                                      const SizedBox(width: 8),
-                                      _HalfChip(
-                                        label: 'Second Half',
-                                        selected: selected == 'S',
-                                        onTap: () => controller.setHalfDayType('Second Half'),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                                GetBuilder<LeaveController>(
-                                  id: 'halfDayTypeError',
-                                  builder: (_) => controller.halfDayTypeError.isNotEmpty
-                                      ? Padding(
-                                          padding: const EdgeInsets.only(top: 6.0),
-                                          child: Text(
-                                            controller.halfDayTypeError,
-                                            style: AppTextStyle.hintStyle.copyWith(color: AppColors.redColor),
+                                      child: Row(
+                                        mainAxisSize: MainAxisSize.min,
+                                        children: [
+                                          _HalfChip(
+                                            label: 'First Half',
+                                            selected: selected == 'F',
+                                            onTap: () => controller.setHalfDayType('First Half'),
                                           ),
-                                        )
-                                      : const SizedBox.shrink(),
+                                          const SizedBox(width: 8),
+                                          _HalfChip(
+                                            label: 'Second Half',
+                                            selected: selected == 'S',
+                                            onTap: () => controller.setHalfDayType('Second Half'),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                    GetBuilder<LeaveController>(
+                                      id: 'halfDayTypeError',
+                                      builder: (_) => controller.halfDayTypeError.isNotEmpty
+                                          ? Padding(
+                                              padding: const EdgeInsets.only(top: 6.0),
+                                              child: Text(
+                                                controller.halfDayTypeError,
+                                                style: AppTextStyle.hintStyle.copyWith(color: AppColors.redColor),
+                                              ),
+                                            )
+                                          : const SizedBox.shrink(),
+                                    ),
+                                  ],
+                                );
+                              },
+                            ),
+                            10.height,
+                            // 20.height,
+                            Text(
+                                isUsingSelfApproval
+                                    ? "Self Approval"
+                                    : "Manager Name",
+                                style: AppTextStyle.mediumNormalText.copyWith(
+                                    color: AppColors.textGreyColor,
+                                    fontSize: 15,
+                                    fontWeight: FontWeight.bold)),
+                            5.height,
+                            TextField(
+                              controller: TextEditingController(text: displayText),
+                              readOnly: true,
+                              style: TextStyle(
+                                  color: isUsingSelfApproval
+                                      ? AppColors.parentBgColor
+                                      : AppColors.disabledBackgroundColor),
+                              decoration: InputDecoration(
+                                border: InputBorder.none,
+                                enabledBorder: OutlineInputBorder(
+                                  borderSide: BorderSide(
+                                      color: isUsingSelfApproval
+                                          ? AppColors.parentBgColor
+                                          : AppColors.bottomBarBackColor,
+                                      width: 2),
+                                ),
+                                focusedBorder: OutlineInputBorder(
+                                  borderSide: BorderSide(
+                                      color: isUsingSelfApproval
+                                          ? AppColors.parentBgColor
+                                          : AppColors.bottomBarBackColor,
+                                      width: 2),
+                                ),
+                                contentPadding: const EdgeInsets.symmetric(
+                                    horizontal: 12, vertical: 8),
+                                suffixIcon: isUsingSelfApproval
+                                    ? const Icon(Icons.verified_user,
+                                        color: AppColors.parentBgColor)
+                                    : null,
+                              ),
+                            ),
+                            if (isUsingSelfApproval)
+                              Padding(
+                                padding: const EdgeInsets.only(top: 5.0),
+                                child: Text(
+                                  "You have self-approval permission",
+                                  style: AppTextStyle.smallNormalText.copyWith(
+                                      color: AppColors.parentBgColor, fontSize: 12),
+                                ),
+                              ),
+                            70.height,
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.end,
+                              children: [
+                                GetBuilder<LeaveController>(
+                                  id: LeaveController.leaveRequestWidgetKey,
+                                  builder: (controller) => PrimaryElevatedButton(
+                                    borderColor: AppColors.parentBgColor,
+                                    label: "Apply",
+                                    onPressed: () {
+                                      controller.submitApplication();
+                                      FocusScope.of(context)
+                                          .requestFocus(FocusNode());
+                                    },
+                                    buttonColor: AppColors.parentBgColor,
+                                    showIcon: true,
+                                    iconPath: AppImages.coreArrowRight,
+                                  ),
                                 ),
                               ],
-                            );
-                          },
-                        ),
-                        10.height,
-                        // 20.height,
-                        Text(
-                            isUsingSelfApproval
-                                ? "Self Approval"
-                                : "Manager Name",
-                            style: AppTextStyle.mediumNormalText.copyWith(
-                                color: AppColors.textGreyColor,
-                                fontSize: 15,
-                                fontWeight: FontWeight.bold)),
-                        5.height,
-                        TextField(
-                          controller: TextEditingController(text: displayText),
-                          readOnly: true,
-                          style: TextStyle(
-                              color: isUsingSelfApproval
-                                  ? AppColors.parentBgColor
-                                  : AppColors.disabledBackgroundColor),
-                          decoration: InputDecoration(
-                            border: InputBorder.none,
-                            enabledBorder: OutlineInputBorder(
-                              borderSide: BorderSide(
-                                  color: isUsingSelfApproval
-                                      ? AppColors.parentBgColor
-                                      : AppColors.bottomBarBackColor,
-                                  width: 2),
                             ),
-                            focusedBorder: OutlineInputBorder(
-                              borderSide: BorderSide(
-                                  color: isUsingSelfApproval
-                                      ? AppColors.parentBgColor
-                                      : AppColors.bottomBarBackColor,
-                                  width: 2),
-                            ),
-                            contentPadding: const EdgeInsets.symmetric(
-                                horizontal: 12, vertical: 8),
-                            suffixIcon: isUsingSelfApproval
-                                ? const Icon(Icons.verified_user,
-                                    color: AppColors.parentBgColor)
-                                : null,
-                          ),
-                        ),
-                        if (isUsingSelfApproval)
-                          Padding(
-                            padding: const EdgeInsets.only(top: 5.0),
-                            child: Text(
-                              "You have self-approval permission",
-                              style: AppTextStyle.smallNormalText.copyWith(
-                                  color: AppColors.parentBgColor, fontSize: 12),
-                            ),
-                          ),
-                        70.height,
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.end,
-                          children: [
-                            GetBuilder<LeaveController>(
-                              id: LeaveController.leaveRequestWidgetKey,
-                              builder: (controller) => PrimaryElevatedButton(
-                                borderColor: AppColors.parentBgColor,
-                                label: "Apply",
-                                onPressed: () {
-                                  controller.submitApplication();
-                                  FocusScope.of(context)
-                                      .requestFocus(FocusNode());
-                                },
-                                buttonColor: AppColors.parentBgColor,
-                                showIcon: true,
-                                iconPath: AppImages.coreArrowRight,
-                              ),
-                            ),
+                            20.height,
                           ],
                         ),
-                        20.height,
-                      ],
-                    ),
-                  ),
+                      ),
+                    );
+                  },
                 ),
               ),
             ],
@@ -312,7 +320,12 @@ class _HalfChip extends StatelessWidget {
   final String label;
   final bool selected;
   final VoidCallback onTap;
-  const _HalfChip({required this.label, required this.selected, required this.onTap});
+
+  const _HalfChip({
+    required this.label,
+    required this.selected,
+    required this.onTap,
+  });
   @override
   Widget build(BuildContext context) {
     return InkWell(

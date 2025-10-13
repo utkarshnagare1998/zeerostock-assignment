@@ -29,6 +29,7 @@ class RegulationController extends GetxController {
     selectedType = 'regularization';
     super.onInit();
   }
+  Map<String, bool> isExpandedMap = {};
 
   void dispose() {
     resetCardExpansion();
