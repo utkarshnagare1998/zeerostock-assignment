@@ -98,7 +98,7 @@ final VoidCallback onToggle;
                   color: Colors.grey[400],
                 ),
               ),
-              const SizedBox(width: 4),
+              4.width,
               Expanded(
                 child: 
                   
