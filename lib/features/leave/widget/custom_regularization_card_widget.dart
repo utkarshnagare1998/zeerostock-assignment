@@ -4,6 +4,7 @@ import 'package:get/get_core/src/get_main.dart';
 import 'package:get/get_state_manager/src/simple/get_state.dart';
 import 'package:office_book_app/features/regulation_request/controller/regulation_controller.dart';
 import 'package:office_book_app/utils/constants/app_colors.dart';
+import 'package:office_book_app/utils/extension/sized_box_extension.dart';
 import 'package:office_book_app/utils/themes/app_text_style.dart';
 import 'package:office_book_app/utils/date_conversion.dart';
 import '../model/regularization_response_model.dart';
@@ -75,7 +76,7 @@ class CustomRegularizationCardWidget extends StatelessWidget {
               ),
             ],
           ),
-          const SizedBox(height: 12),
+         12.height,
 
           // In & Out Time Row
           _buildInfoRow(
@@ -84,7 +85,7 @@ class CustomRegularizationCardWidget extends StatelessWidget {
             DateTimeConversion.formatTimeStringWithIST(
                 regularizationData.outTime),
           ),
-          const SizedBox(height: 10),
+          10.height,
           if (regularizationData.reason != null &&
               regularizationData.reason!.trim().isNotEmpty)
             Column(
@@ -121,7 +122,7 @@ class CustomRegularizationCardWidget extends StatelessWidget {
 
                     ],
                   ),
-                const SizedBox(height: 8),
+                8.height,
        ReasonTextWidget(
        reason: regularizationData.reason!,
          widgetId: "reason_$index",
@@ -250,7 +251,7 @@ class ReasonTextWidget extends StatelessWidget {
                       fontWeight: FontWeight.w500,
                     ),
                   ),
-                  const SizedBox(width: 6),
+                 6.width,
                   Expanded(
                     child: Text(
                       reason,

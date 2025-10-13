@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:office_book_app/features/profile/model/profile_user_model.dart';
 import 'package:office_book_app/utils/extension/sized_box_extension.dart';
+import 'package:office_book_app/utils/themes/app_text_style.dart';
 import '../constants/app_colors.dart';
 import '../constants/app_images.dart';
 
@@ -213,7 +214,7 @@ class BackgroundProfileWidget extends StatelessWidget {
             child: Center(
               child: Text(
                 initials,
-                style: const TextStyle(
+                style: AppTextStyle.mediumHeader.copyWith(
                   fontSize: 56,
                   fontWeight: FontWeight.bold,
                   color: Colors.white,
