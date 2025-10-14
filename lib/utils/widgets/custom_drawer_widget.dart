@@ -540,7 +540,7 @@ class CustomDrawer extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         // Main Navigation Section
-                        _buildSectionHeader("Main Menu"),
+                        _buildSectionHeader("Main menu"),
 
                         // Scanner
                         // if (_hasModule(logic, 'My HRMS'))
@@ -671,14 +671,14 @@ class CustomDrawer extends StatelessWidget {
                 ),
               ),
             ),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 20),
-              child: _buildSectionHeader("Settings,   (${GetStorage().read(LocalStorageKeyStrings.clientName)})"),
-            ),
+                      Padding(
+                        padding: const EdgeInsets.only(left: 16),
+                        child: _buildSectionHeader("(${GetStorage().read(LocalStorageKeyStrings.clientName)})"),
+                      ),
 
             if (GroupHelper.hasMultipleGroups())
               Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 20),
+                padding: const EdgeInsets.only(left: 16,),
                 child: _buildDrawerItem(
                   title: "Switch Group",
                   icon: Icons.group,
@@ -754,7 +754,7 @@ class CustomDrawer extends StatelessWidget {
               ),
 
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 20),
+              padding: const EdgeInsets.only(left: 16),
               child: _buildDrawerItem(
                 title: "Logout",
                 icon: Icons.logout_outlined,

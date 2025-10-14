@@ -12,6 +12,7 @@ import '../repo/regulation_repo.dart';
 class RegulationController extends GetxController {
   // widget rebuild key - USE SINGLE KEY FOR CONSISTENCY
   final String uiUpdate = 'regulationUpdate';
+  final String regularizetionWidgetKey = 'regulationTimePickerWidgetKey';
 
   bool isLoading = false;
   bool isPaginationLoading = false; 
@@ -29,7 +30,26 @@ class RegulationController extends GetxController {
     selectedType = 'regularization';
     super.onInit();
   }
+  Map<String, bool> isExpandedMap = {};
 
+  void toggle(String widgetId) {
+    isExpandedMap.keys.forEach((key) {
+      if (key != widgetId) isExpandedMap[key] = false;
+    });
+
+    isExpandedMap[widgetId] = !(isExpandedMap[widgetId] ?? false);
+
+    update([...isExpandedMap.keys]);
+  }
+
+  bool isExpanded(String widgetId) {
+    return isExpandedMap[widgetId] ?? false; 
+  }
+
+  void clearAllOnTabChange() {
+    isExpandedMap.clear();
+    update(); 
+  }
   final IRegulationRepo _regulationRepo = RegulationRepo();
   RegulationRequestResponseModel? _requestResponseModelData;
 
