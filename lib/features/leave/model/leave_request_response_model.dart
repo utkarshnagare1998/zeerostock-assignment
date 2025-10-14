@@ -39,8 +39,8 @@ class LeaveRequestResponseModel {
 class LeaveRequest {
   String? id;
   String? leaveType;
-  DateTime? dateFrom;
-  DateTime? dateTo;
+  DateTime? leaveFrom;
+  DateTime? leaveTill;
   String? leaveReason;
   String? cancelReason;
   String? status;
@@ -58,8 +58,8 @@ class LeaveRequest {
   LeaveRequest({
     this.id,
     this.leaveType,
-    this.dateFrom,
-    this.dateTo,
+    this.leaveFrom,
+    this.leaveTill,
     this.leaveReason,
     this.cancelReason,
     this.status,
@@ -78,11 +78,8 @@ class LeaveRequest {
   factory LeaveRequest.fromJson(Map<String, dynamic> json) => LeaveRequest(
         id: json["id"],
         leaveType: json["leave_type"],
-        dateFrom: json["date_from"] == null
-            ? null
-            : DateTime.parse(json["date_from"]),
-        dateTo:
-            json["date_to"] == null ? null : DateTime.parse(json["date_to"]),
+        leaveFrom: json["leave_from"] == null ? null : DateTime.parse(json["leave_from"]),
+        leaveTill: json["leave_till"] == null ? null : DateTime.parse(json["leave_till"]),
         leaveReason: json["leave_reason"],
         cancelReason: json["cancel_reason"],
         status: json["status"],
@@ -105,8 +102,8 @@ class LeaveRequest {
   Map<String, dynamic> toJson() => {
         "id": id,
         "leave_type": leaveType,
-        "date_from": dateFrom?.toIso8601String(),
-        "date_to": dateTo?.toIso8601String(),
+        "leave_from": "${leaveFrom!.year.toString().padLeft(4, '0')}-${leaveFrom!.month.toString().padLeft(2, '0')}-${leaveFrom!.day.toString().padLeft(2, '0')}",
+        "leave_till": "${leaveTill!.year.toString().padLeft(4, '0')}-${leaveTill!.month.toString().padLeft(2, '0')}-${leaveTill!.day.toString().padLeft(2, '0')}",
         "leave_reason": leaveReason,
         "cancel_reason": cancelReason,
         "status": status,

@@ -41,7 +41,7 @@ class LeaveController extends GetxController {
 
   // Tab management
   int selectedTabIndex = 0;
-  
+
   // Regularization data
   List<RegularizationData> regularizationData = [];
   bool isLoadingRegularization = false;
@@ -49,7 +49,7 @@ class LeaveController extends GetxController {
   int regularizationCurrentPage = 1;
   int regularizationLastFetchedPage = 0;
   bool isFetchingMoreRegularization = false;
-  
+
   // Compensatory Off data
   List<CompensatoryOffData> compensatoryOffData = [];
   bool isLoadingCompensatoryOff = false;
@@ -62,7 +62,7 @@ class LeaveController extends GetxController {
   void onInit() {
     // Reset tab selection to default (Leave tab)
     selectedTabIndex = 0;
-    
+
     getAllLeaveRequest();
     getAllManagerResponse();
     getAllLeaveCount();
@@ -122,13 +122,13 @@ class LeaveController extends GetxController {
     return [];
   }
 
- List<String> get leaveTypeNames {
-  return _leaveResponseDataCount?.leaveStatistics
-          ?.map((leaveConfig) => leaveConfig.leaveType ?? '')
-          .where((name) => name.isNotEmpty)
-          .toList() ??
-      [];
-}
+  List<String> get leaveTypeNames {
+    return _leaveResponseDataCount?.leaveStatistics
+            ?.map((leaveConfig) => leaveConfig.leaveType ?? '')
+            .where((name) => name.isNotEmpty)
+            .toList() ??
+        [];
+  }
 
   LeaveRequestResponseModel? _leaveRequestResponse;
 
@@ -188,7 +188,7 @@ class LeaveController extends GetxController {
 
         totalItems = response.totalLeaveRequests ?? totalItems;
       }
-
+      resetCardExpansion();
       isoading = false;
       isFetchingMore = false;
       update([LeaveController.leaveRequestWidgetKey]);
@@ -255,7 +255,6 @@ class LeaveController extends GetxController {
   }
 
   int? expandedCardIndex;
-  static const String leaveHistoryCardKey = 'leaveHistoryCardKey';
 
   void toggleCardExpansion(int index) {
     if (expandedCardIndex == index) {
@@ -263,7 +262,7 @@ class LeaveController extends GetxController {
     } else {
       expandedCardIndex = index;
     }
-    update([leaveHistoryCardKey]);
+    update([compensatoryOffWidgetKey, leaveRequestWidgetKey]);
   }
 
   bool isCardExpanded(int index) {
@@ -292,23 +291,23 @@ class LeaveController extends GetxController {
   String endDateError = '';
   String managerError = '';
 
-void selectLeaveType(String? type) {
-  selectedLeaveType = type;
+  void selectLeaveType(String? type) {
+    selectedLeaveType = type;
 
-  if (type != null && _leaveResponseDataCount?.leaveStatistics != null) {
+    if (type != null && _leaveResponseDataCount?.leaveStatistics != null) {
     final matchingConfig = _leaveResponseDataCount!.leaveStatistics!.firstWhere(
-      (config) => config.leaveType == type,
-      orElse: () => LeaveStatistic(leaveType: null),
-    );
+        (config) => config.leaveType == type,
+        orElse: () => LeaveStatistic(leaveType: null),
+      );
 
-    selectedLeaveTypeId = matchingConfig.leaveType;
-  } else {
-    selectedLeaveTypeId = null;
+      selectedLeaveTypeId = matchingConfig.leaveType;
+    } else {
+      selectedLeaveTypeId = null;
+    }
+
+    validateLeaveType();
+    update(['leaveType']);
   }
-
-  validateLeaveType();
-  update(['leaveType']);
-}
 
   void setReason(String value) {
     reason = value;
@@ -473,24 +472,24 @@ void selectLeaveType(String? type) {
     return null;
   }
 
- void submitApplication() {
-  bool reasonValid = validateReason();
-  bool startDateValid = validateStartDate();
-  bool endDateValid = validateEndDate();
-  bool halfTypeValid = validateHalfDayType();
-  bool leaveTypeValid = validateLeaveType();
+  void submitApplication() {
+    bool reasonValid = validateReason();
+    bool startDateValid = validateStartDate();
+    bool endDateValid = validateEndDate();
+    bool halfTypeValid = validateHalfDayType();
+    bool leaveTypeValid = validateLeaveType();
 
   if (reasonValid && startDateValid && endDateValid && halfTypeValid && leaveTypeNames.isEmpty) {
-    ToastServices.error(
-      'Error',
-      'No leave types available! Please contact administrator.',
-    );
-    return;
-  }
+      ToastServices.error(
+        'Error',
+        'No leave types available! Please contact administrator.',
+      );
+      return;
+    }
   if (leaveTypeValid && reasonValid && startDateValid && endDateValid && halfTypeValid) {
-    leaveCreate();
+      leaveCreate();
+    }
   }
-}
 
   void leaveCreate() async {
     // Priority: mapped manager (searchManagerId) else self-approval user id
@@ -550,7 +549,7 @@ void selectLeaveType(String? type) {
         ToastServices.error("Error", response['message'].toString());
       }
     } catch (e) {
-        ToastServices.error("Error", e.toString());
+      ToastServices.error("Error", e.toString());
     } finally {
       hideLoadingDialog();
     }
@@ -642,6 +641,11 @@ void selectLeaveType(String? type) {
     }
   }
 
+  void resetCardExpansion() {
+    expandedCardIndex = null;
+    update([compensatoryOffWidgetKey, leaveRequestWidgetKey]);
+  }
+
   Map<String, List<String>> selectedItemsMap = {};
 
   void updateSelectedItems(String id, List<String> values) {
@@ -729,8 +733,8 @@ void selectLeaveType(String? type) {
         status = "canceled";
         successMessage = "Leave cancelled successfully";
       } else {
-        if (leaveRequest != null && leaveRequest.dateFrom != null) {
-          final leaveDate = leaveRequest.dateFrom!;
+        if (leaveRequest != null && leaveRequest.leaveFrom != null) {
+          final leaveDate = leaveRequest.leaveFrom!;
           final currentDate = DateTime.now();
 
           final isFutureDate = leaveDate.isAfter(DateTime(currentDate.year, currentDate.month, currentDate.day));
@@ -773,7 +777,7 @@ void selectLeaveType(String? type) {
   }
 
   bool shouldShowCancelButton(LeaveRequest leave) {
-    if (leave.status == null || leave.dateFrom == null) return false;
+    if (leave.status == null || leave.leaveFrom == null) return false;
 
     final status = leave.status!.toLowerCase();
 
@@ -792,9 +796,10 @@ void selectLeaveType(String? type) {
 
   // Tab management methods
   void selectTab(int index) {
+    resetCardExpansion();
     selectedTabIndex = index;
     update([leaveRequestWidgetKey, regularizationWidgetKey, compensatoryOffWidgetKey]);
-    
+
     // Fetch data based on selected tab
     switch (index) {
       case 0: // Leave
@@ -925,6 +930,7 @@ void selectLeaveType(String? type) {
           ToastServices.error("Error", "Failed to load compensatory off data");
         }
       }
+      resetCardExpansion();
     } catch (e) {
       LoggerService.log("Error in getCompensatoryOffData: $e");
       if (isInitial) {

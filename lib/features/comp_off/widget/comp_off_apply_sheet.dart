@@ -7,18 +7,18 @@ import 'package:office_book_app/utils/extension/sized_box_extension.dart';
 import '../../../utils/constants/app_colors.dart';
 import '../../../utils/themes/app_text_style.dart';
 import '../controller/comp_off_controller.dart';
- 
+
 class CompOffApplySheet extends StatefulWidget {
   final DateTime selectedDate;
   const CompOffApplySheet({super.key, required this.selectedDate});
- 
+
   @override
   State<CompOffApplySheet> createState() => _CompOffApplySheetState();
 }
- 
+
 class _CompOffApplySheetState extends State<CompOffApplySheet> {
   late CompOffController controller;
- 
+
   @override
   void initState() {
     super.initState();
@@ -28,19 +28,19 @@ class _CompOffApplySheetState extends State<CompOffApplySheet> {
     } else {
       controller = Get.put(CompOffController());
     }
-   
+
     // Set the selected date
     controller.selectedDate = widget.selectedDate;
     controller.update([controller.uiKey]);
   }
- 
+
   @override
   void dispose() {
     // Clear form whenever the widget is disposed (bottom sheet closes)
     controller.resetForm();
     super.dispose();
   }
- 
+
   @override
   Widget build(BuildContext context) {
     return AnimatedPadding(
@@ -136,18 +136,18 @@ class _CompOffApplySheetState extends State<CompOffApplySheet> {
                       fontWeight: FontWeight.bold,
                     ));
               },
-            ),    
+            ),
             6.height,
             GetBuilder<CompOffController>(
               id: 'manager',
               builder: (controller) {
                 final String managerDisplay = controller.managerName ?? 'Manager not Assigned..';
-                
+
                 // Check if we're using self-approval as fallback (no mapped manager)
                 final String? mappedManager = GetStorage().read(LocalStorageKeyStrings.searchManagerName);
                 final bool isUsingSelfApproval = (mappedManager == null || mappedManager.trim().isEmpty) && 
-                                               controller.hasSelfApproval;
-                
+                        controller.hasSelfApproval;
+
                 return Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -196,23 +196,34 @@ class _CompOffApplySheetState extends State<CompOffApplySheet> {
             ),
             20.height,
             Row(
+              mainAxisAlignment: MainAxisAlignment.end,
               children: [
-                ElevatedButton.icon(
-                  onPressed: controller.submit,
-                  icon: const Icon(Icons.save, size: 18),
-                  label: const Text('Save'),
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: AppColors.parentBgColor,
-                  ),
+                 _actionButton(
+                  'Cancel',
+                  AppColors.backgroundColor,
+                  AppColors.redColorDark,
+                  () {
+                    Navigator.of(context).pop();
+                  },
+                  context,
                 ),
-                12.width,
-                OutlinedButton.icon(
-                  onPressed: () => Navigator.of(context).pop(),
-                  icon: const Icon(Icons.cancel, size: 18, color: Colors.white),
-                  label: const Text('Cancel'),
-                  style: OutlinedButton.styleFrom(
-                    side: const BorderSide(color: AppColors.redColor),
-                    foregroundColor: Colors.white,
+               
+                Padding(
+                  padding: const EdgeInsets.only(left: 10),
+                  child: ElevatedButton(
+                    onPressed: controller.submit,
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: Colors.green,
+                      padding:
+                          const EdgeInsets.symmetric(horizontal: 19, vertical: 8),
+                      minimumSize: Size.zero,
+                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                      shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(8)),
+                    ),
+                    child: Text("Save",
+                        style: AppTextStyle.largeHeader
+                            .copyWith(fontSize: 12, color: AppColors.white)),
                   ),
                 ),
               ],
@@ -223,12 +234,40 @@ class _CompOffApplySheetState extends State<CompOffApplySheet> {
     );
   }
 }
- 
+
+Widget _actionButton(String text, Color color, Color buttonTextColor,
+    VoidCallback? onPressed, BuildContext context) {
+  return OutlinedButton(
+    onPressed: onPressed,
+    style: OutlinedButton.styleFrom(
+      backgroundColor: AppColors.backgroundColor,
+      foregroundColor: buttonTextColor,
+      side: BorderSide(
+        color: buttonTextColor,
+      ),
+      padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 6),
+      minimumSize: const Size(60, 32),
+      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(8),
+      ),
+    ),
+    child: Text(
+      text,
+      style: AppTextStyle.largeHeader.copyWith(
+        fontSize: 12,
+        fontWeight: FontWeight.bold,
+        color: buttonTextColor,
+      ),
+    ),
+  );
+}
+
 class _DateField extends StatelessWidget {
   final DateTime date;
   final VoidCallback onTap;
   const _DateField({required this.date, required this.onTap});
- 
+
   @override
   Widget build(BuildContext context) {
     return Container(

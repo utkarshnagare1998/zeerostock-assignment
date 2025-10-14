@@ -197,6 +197,9 @@ class CustomAttendanceLogWidget extends StatelessWidget {
     if (isLate && (rawStatus.toUpperCase() == 'P' || rawStatus.toUpperCase() == 'RR')) {
       displayStatus = 'Late Mark';
     }
+    final status = calendarController.getShiftStatus(calendarController.selectedDate);
+        Color statusColor = calendarController.getColorForStatus(status, isLate: isLate);
+
 
                 return Flexible(
                   child: Align(
@@ -214,7 +217,7 @@ class CustomAttendanceLogWidget extends StatelessWidget {
                             // color: AppColors.parentBgColor.withOpacity(0.15),
                             borderRadius: BorderRadius.circular(16),
                             border: Border.all(
-                                color: AppColors.textGreyColor.withOpacity(0.6),
+                                color: statusColor,
                                 width: 0.7),
                           ),
                           child: Text(
@@ -224,7 +227,7 @@ class CustomAttendanceLogWidget extends StatelessWidget {
                             overflow: TextOverflow.ellipsis,
                             softWrap: true,
                             style: AppTextStyle.mediumNormalText.copyWith(
-                              color: AppColors.white,
+                              color: statusColor,
                               fontSize: 12,
                               fontWeight: FontWeight.w600,
                             ),
@@ -283,13 +286,13 @@ class CustomAttendanceLogWidget extends StatelessWidget {
                   children: [
                     CustomTimeTrackerWidget(
                       title: AppStrings.lnTimeText,
-                      time: (inTime.isEmpty || inTime == 'N/A') ? '--' : _formatToHoursMinutes(inTime),
+                      time: (inTime.isEmpty || inTime == 'N/A') ? '-' : _formatToHoursMinutes(inTime),
                     ),
                     10.width,
                     CustomTimeTrackerWidget(
                       title: AppStrings.outTimeText,
                       time: (outTime.isEmpty || outTime == 'N/A')
-                          ? '--'
+                          ? '-'
                           : _formatToHoursMinutes(outTime),
                     ),
                     10.width,
@@ -298,14 +301,14 @@ class CustomAttendanceLogWidget extends StatelessWidget {
                       time: (attendance?.totalBreak == null ||
                               attendance?.totalBreak == '' ||
                               attendance?.totalBreak == 'N/A')
-                          ? '--'
+                          ? '-'
                           : _formatDurationToHoursMinutes(attendance?.totalBreak),
                     ),
                     10.width,
                     CustomTimeTrackerWidget(
                       title: AppStrings.totalTimeText,
                       time: (totalTime.isEmpty || totalTime == 'N/A'|| totalTime == '00:00')
-                          ? '--'
+                          ? '-'
                           : _formatDurationToHoursMinutes(totalTime),
                     ),
                   ],

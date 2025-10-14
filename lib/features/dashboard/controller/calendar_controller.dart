@@ -477,7 +477,7 @@ class CalendarController extends GetxController {
     final monthData = _attendanceDataCache[monthKey];
     final bool hasToday = monthData?.attendances
             ?.any((a) => a.dateInIsoFormat == todayKey) ==
-        true;
+            true;
     if (!hasToday) {
       fetchAttendanceForMonth(currentApiMonth, currentApiYear, date: todayKey)
           .then((_) {
@@ -560,7 +560,73 @@ class CalendarController extends GetxController {
     return null;
   }
 
+  Color statusColorList(String statusLabel) {
+  switch (statusLabel) {
+    case 'Present':
+      return const Color(0xff3fe817);
+    case 'Absent':
+      return const Color(0xffDC3545);
+    case 'Late Mark':
+      return const Color(0xffff8c00);
+    case 'Holiday':
+      return const Color(0xff4fc3f7);
+    case 'Leave':
+      return const Color(0xffFFC107);
+    case 'Pending':
+      return const Color(0xff6dffde);
+    case 'Comp Off':
+      return const Color(0xff7c4dff);
+    default:
+      return Colors.grey; 
+  }
 }
+
+ 
+
+
+Color getColorForStatus(String status, {bool isLate = false}) {
+  final normalizedStatus = status.toLowerCase();
+
+  if (isLate) {
+    switch (normalizedStatus) {
+      case 'w':
+        return const Color(0xff3fe817);
+      case 'pending':
+        return const Color(0xff6dffde);
+      case 'co':
+        return const Color(0xff7c4dff);
+      default:
+        return const Color(0xffff8c00); // Late Mark default
+    }
+  }
+
+  switch (normalizedStatus) {
+    case 'pl':
+    case 'l':
+    case 'hpl':
+      return const Color(0xffFFC107); // Leave
+    case 'a':
+      return const Color(0xffDC3545); // Absent
+    case 'late-mark':
+      return const Color(0xffff8c00); // Late Mark
+    case 'p':
+    case 'w':
+    case 'rr':
+      return const Color(0xff3fe817); // Present
+    case 'pending':
+      return const Color(0xff6dffde); // Pending
+    case 'hfd':
+      return Colors.amber.shade700;   // Half Day
+    case 'h':
+      return const Color(0xff4fc3f7); // Holiday
+    case 'co':
+      return const Color(0xff7c4dff); // Comp Off
+    default:
+      return Colors.white; // Default / Unknown status
+  }
+}
+
+ }
 
 class _HalfPair {
   final String item1;

@@ -125,7 +125,7 @@ class CustomRegularizationCardWidget extends StatelessWidget {
                 8.height,
        ReasonTextWidget(
        reason: regularizationData.reason!,
-         widgetId: "reason_$index",
+         widgetId: "reason_$index", index: index,
 )              ],
             ),
         ],
@@ -217,11 +217,12 @@ class CustomRegularizationCardWidget extends StatelessWidget {
 class ReasonTextWidget extends StatelessWidget {
   final String reason;
   final String widgetId;
+  final int index;
 
   ReasonTextWidget({
     Key? key,
     required this.reason,
-    required this.widgetId,
+    required this.widgetId, required this.index,
   }) : super(key: key);
 
   final TextStyle _style = AppTextStyle.mediumNormalText.copyWith(
@@ -232,14 +233,14 @@ class ReasonTextWidget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return GetBuilder<RegulationController>(
-      id: widgetId,
+      id: RegulationController.uiUpdate,
       builder: (controller) {
-        final isExpanded = controller.isExpanded(widgetId);
+        final isExpanded = controller.isCardExpanded(index);
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             GestureDetector(
-              onTap: () => controller.toggle(widgetId),
+              onTap: () => controller.toggleCardExpansion(index),
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [

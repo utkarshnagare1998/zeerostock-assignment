@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:office_book_app/utils/extension/sized_box_extension.dart';
 import '../../../utils/constants/app_colors.dart';
 import '../../../utils/themes/app_text_style.dart';
 
@@ -31,14 +32,7 @@ class CustomTimeTrackerWidget extends StatelessWidget {
               fontWeight: FontWeight.bold,
             ),
           ),
-          Text(
-            "…….",
-            style: AppTextStyle.mediumNormalText.copyWith(
-              color: AppColors.textGreyColor,
-              fontSize: 12,
-              fontWeight: FontWeight.bold,
-            ),
-          ),
+         10.height,
           Text(
             time,
             style: AppTextStyle.mediumNormalText.copyWith(

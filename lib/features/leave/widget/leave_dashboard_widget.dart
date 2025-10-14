@@ -32,7 +32,7 @@ class LeaveDashboardWidget extends StatelessWidget {
         Get.find<BottomNavBarController>();
     final ProfileController profileController = Get.put(ProfileController());
     final LeaveController leaveController = Get.find<LeaveController>();
-
+ 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -300,21 +300,35 @@ class LeaveDashboardWidget extends StatelessWidget {
                 },
                 itemBuilder: (context, index) {
                   final leave = controller.paginatedLeaveRequests[index];
-                  final formattedDateFrom = leave.dateFrom != null
-              ? DateTimeConversion.formatDateTimeWithIST(leave.dateFrom)
+                  final formattedDateFrom = leave.leaveFrom != null
+              ? DateTimeConversion.formatDateTimeWithIST(leave.leaveFrom)
                       : "";
-                  final formattedDateTo = leave.dateTo != null
-              ? DateTimeConversion.formatDateTimeWithIST(leave.dateTo)
+                  final formattedDateTo = leave.leaveTill != null
+              ? DateTimeConversion.formatDateTimeWithIST(leave.leaveTill)
                       : "";
-
+                       final fromDate = leave.leaveFrom;
+  final toDate = leave.leaveTill;
+                       final bool isSameDate = fromDate != null &&
+      toDate != null &&
+      fromDate.year == toDate.year &&
+      fromDate.month == toDate.month &&
+      fromDate.day == toDate.day;
+ final dateRangeDisplay = isSameDate
+      ? formattedDateFrom
+      : '$formattedDateFrom to $formattedDateTo';
+  final isExpanded =
+                                  controller.isCardExpanded(index);
                   return CustomLeaveHistoryCardWidget(
                     title: leave.leaveType ?? '',
                     days: leave.noOfDays?.toString() ?? '',
-                    dateRange: "$formattedDateFrom to $formattedDateTo",
+                    dateRange: dateRangeDisplay.toString(),
                     status: leave.status ?? '',
                     reason: leave.leaveReason ?? '',
                     index: index,
                     leaveRequest: leave,
+isExpanded: isExpanded,
+                                  onToggle: () =>
+                                      controller.toggleCardExpansion(index),
                   );
                 },
                 shimmer: const Padding(
@@ -436,9 +450,13 @@ class LeaveDashboardWidget extends StatelessWidget {
             },
             itemBuilder: (context, index) {
               final compensatoryOff = controller.compensatoryOffData[index];
+                final isExpanded =
+                                  controller.isCardExpanded(index);
               return CustomCompensatoryOffCardWidget(
                 compensatoryOffData: compensatoryOff,
-                index: index,
+                index: index, isExpanded: isExpanded,
+                                  onToggle: () =>
+                                      controller.toggleCardExpansion(index),
               );
             },
             shimmer: const Padding(
