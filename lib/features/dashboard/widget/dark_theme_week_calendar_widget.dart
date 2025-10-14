@@ -128,7 +128,7 @@ class DarkThemeWeekCalendarWidget extends StatelessWidget {
         'label': 'Absent',
         'color': const Color(0xffDC3545),
       },
-      {'label': 'Late Mark', 'color': Color(0xffff8c00)},
+      {'label': 'Late mark', 'color': Color(0xffff8c00)},
       {
         'label': 'Holiday',
         'color': const Color(0xff4fc3f7),
@@ -142,7 +142,7 @@ class DarkThemeWeekCalendarWidget extends StatelessWidget {
         'color': const Color(0xff6dffde),
       },
       {
-        'label': 'Comp Off',
+        'label': 'Comp off',
         'color': const Color(0xff7c4dff),
       },
     ];

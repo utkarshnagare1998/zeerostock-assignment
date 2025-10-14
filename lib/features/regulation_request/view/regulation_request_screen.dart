@@ -105,7 +105,7 @@ class RegulationRequestScreen extends StatelessWidget {
                   10.height,
                   Expanded(
                     child: GetBuilder<RegulationController>(
-                      id: controller.uiUpdate,
+                      id: RegulationController.uiUpdate,
                       builder: (_) {
                         if (controller.isLoading &&
                             controller.allregularizationrequests.isEmpty) {
@@ -120,9 +120,13 @@ class RegulationRequestScreen extends StatelessWidget {
                             controller.allregularizationrequests;
 
                         if (!controller.isLoading && allRequests.isEmpty) {
-                          return const Center(child: DataNotFoundButtonWidget(title: "No request available", des: "",),
+                          return const Center(
+                            child: DataNotFoundButtonWidget(
+                              title: "No requests available",
+                              des: "No information available at this time.",
+                            ),
                           );
-                      }
+                        }
 
                         final totalRecords = controller.totalRequests;
                         return RefreshIndicator(
@@ -153,24 +157,27 @@ class RegulationRequestScreen extends StatelessWidget {
                             itemBuilder: (context, index) {
                               final request = allRequests[index];
                               final date = request.date != null
-                                 ? DateTimeConversion.formatBackendDateWithIST(request.date.toString())
-                                  : "--";
- 
+                                  ? DateTimeConversion.formatBackendDateWithIST(
+                                      request.date.toString())
+                                  : "-";
+
                               DateTime? inUtc = request.inTime;
                               DateTime? outUtc = request.outTime;
                               final Duration istOffset = const Duration(hours: 5, minutes: 30);
- 
+
                               final inTime = inUtc != null
                                   ? DateFormat('hh:mm a').format(
-                                      (inUtc.isUtc ? inUtc : inUtc.toUtc()).add(istOffset),
+                                      (inUtc.isUtc ? inUtc : inUtc.toUtc())
+                                          .add(istOffset),
                                     )
-                                  : "--";
- 
+                                  : "-";
+
                               final outTime = outUtc != null
                                   ? DateFormat('hh:mm a').format(
-                                      (outUtc.isUtc ? outUtc : outUtc.toUtc()).add(istOffset),
+                                      (outUtc.isUtc ? outUtc : outUtc.toUtc())
+                                          .add(istOffset),
                                     )
-                                  : "--";
+                                  : "-";
 
                               final isApproved =
                                   request.status?.toLowerCase() == "approved";
@@ -181,12 +188,17 @@ class RegulationRequestScreen extends StatelessWidget {
                                   .hasPermissionAction('RR', 'Approve');
                               final canReject = bottomNavController
                                   .hasPermissionAction('RR', 'Reject');
-
+                              final isExpanded =
+                                  controller.isCardExpanded(index);
                               return Padding(
                                 padding: const EdgeInsets.only(bottom: 15.0),
                                 child: RegulationWidget(
-                                  employeeName: request.user?.name ??
-                                      "Unknown Employee",
+                                  isExpanded: isExpanded,
+                                  onToggle: () =>
+                                      controller.toggleCardExpansion(index),
+                                  index: index,
+                                  employeeName:
+                                      request.user?.name ?? "Unknown Employee",
                                   // status:
                                   //     request.status?.capitalize ?? "Unknown",
                                   date: date,

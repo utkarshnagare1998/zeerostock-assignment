@@ -186,14 +186,14 @@ class AttendaceDashboardWidget extends StatelessWidget {
                     CustomTimeTrackerWidget(
                       title: AppStrings.lnTimeText,
                       time: inTime == null
-                          ? "--"
+                          ? "-"
                           : _formatToHoursMinutes(DateTimeConversion.formatIsoTime(inTime.toString())),
                     ),
                     10.width,
                     CustomTimeTrackerWidget(
                       title: AppStrings.outTimeText,
                       time: outTime == null
-                          ? "--"
+                          ? "-"
                           : _formatToHoursMinutes(DateTimeConversion.formatIsoTime(outTime.toString())),
                     ),
                     10.width,
@@ -201,14 +201,14 @@ class AttendaceDashboardWidget extends StatelessWidget {
                       title: AppStrings.totalBreakTimeText,
                       time: attendance?.totalBreak!= null
                           ? _formatDurationToHoursMinutes(attendance?.totalBreak)
-                          : "--",
+                          : "-",
                     ),
                     10.width,
                     CustomTimeTrackerWidget(
                       title: AppStrings.totalTimeText,
                       time: attendance?.totalHours != null
                           ? _formatDurationToHoursMinutes(attendance?.totalHours)
-                          : "--",
+                          : "-",
                     ),
                   ],
                 );

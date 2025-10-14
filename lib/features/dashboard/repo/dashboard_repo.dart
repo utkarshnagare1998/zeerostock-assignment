@@ -6,6 +6,7 @@
     import '../../../utils/networks/end_point.dart';
     import '../../../utils/networks/network_service.dart';
     import '../model/attendance_response_model.dart';
+import '../model/shift_response_model.dart';
 
 
     abstract class IDashboardRepo {
@@ -13,6 +14,8 @@
   Future<AttendenaceResponseModel?> getAttendanceData({required Map<String, dynamic> data});
   Future<bool> regulationalRequest({required Map<String, dynamic> data});
   Future<bool> applyCompOff({required Map<String, dynamic> data});
+    Future<ShiftResponseModel?> getShiftData({required String clientId ,required String userId  });
+
 }
 
 
@@ -83,6 +86,18 @@ class DashboardRepo implements IDashboardRepo {
       throw dioError;
     } catch (e) {
       throw Exception("Unknown error: $e");
+    }
+  }
+
+  @override
+  Future<ShiftResponseModel?> getShiftData({required String clientId ,required String userId  }) async {
+    try {
+      final response = await _service.getRequest(
+        "${EndPoint.shiftGetUrl}$clientId/users/$userId",
+      );
+      return ShiftResponseModel.fromJson(response);
+    } catch (e) {
+      return null;
     }
   }
 }

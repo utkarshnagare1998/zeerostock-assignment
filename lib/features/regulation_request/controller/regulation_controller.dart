@@ -11,11 +11,10 @@ import '../repo/regulation_repo.dart';
 
 class RegulationController extends GetxController {
   // widget rebuild key - USE SINGLE KEY FOR CONSISTENCY
-  final String uiUpdate = 'regulationUpdate';
-  final String regularizetionWidgetKey = 'regulationTimePickerWidgetKey';
+  static String uiUpdate = 'regulationUpdate';
 
   bool isLoading = false;
-  bool isPaginationLoading = false; 
+  bool isPaginationLoading = false;
   int currentPage = 1;
   int pageSize = 10;
   int totalRequests = 0;
@@ -32,24 +31,31 @@ class RegulationController extends GetxController {
   }
   Map<String, bool> isExpandedMap = {};
 
-  void toggle(String widgetId) {
-    isExpandedMap.keys.forEach((key) {
-      if (key != widgetId) isExpandedMap[key] = false;
-    });
-
-    isExpandedMap[widgetId] = !(isExpandedMap[widgetId] ?? false);
-
-    update([...isExpandedMap.keys]);
+  void dispose() {
+    resetCardExpansion();
+    super.dispose();
   }
 
-  bool isExpanded(String widgetId) {
-    return isExpandedMap[widgetId] ?? false; 
+  int? expandedCardIndex;
+
+  void toggleCardExpansion(int index) {
+    if (expandedCardIndex == index) {
+      expandedCardIndex = null;
+    } else {
+      expandedCardIndex = index;
+    }
+    update([uiUpdate]);
   }
 
-  void clearAllOnTabChange() {
-    isExpandedMap.clear();
-    update(); 
+  bool isCardExpanded(int index) {
+    return expandedCardIndex == index;
   }
+
+  void resetCardExpansion() {
+    expandedCardIndex = null;
+    update([uiUpdate]);
+  }
+
   final IRegulationRepo _regulationRepo = RegulationRepo();
   RegulationRequestResponseModel? _requestResponseModelData;
 
@@ -75,7 +81,7 @@ class RegulationController extends GetxController {
           GetStorage().read(LocalStorageKeyStrings.clientId.toString());
       String? currentUserId =
           GetStorage().read(LocalStorageKeyStrings.loggedInUserId);
-      
+
       Map<String, dynamic> queryParams = {
         "status": "pending",
         "page": page.toString(),
@@ -97,6 +103,7 @@ class RegulationController extends GetxController {
         hasMoreData = allregularizationrequests.length < totalRequests;
         currentPage = page;
       }
+      resetCardExpansion();
     } catch (e) {
       ToastServices.error(
           "Error", "Something went wrong. Please try again later!");
@@ -198,7 +205,7 @@ class RegulationController extends GetxController {
       );
     }
     finally{
-       hideLoadingDialog();
+      hideLoadingDialog();
     }
   }
 }

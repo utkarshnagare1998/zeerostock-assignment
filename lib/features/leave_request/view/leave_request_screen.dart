@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:office_book_app/features/leave/controller/leave_controller.dart';
 import 'package:office_book_app/utils/extension/sized_box_extension.dart';
 import 'package:office_book_app/utils/logger_service.dart';
- 
+
 import '../../../utils/constants/app_colors.dart';
 import '../../../utils/constants/app_images.dart';
 import '../../../utils/date_conversion.dart';
@@ -17,34 +18,36 @@ import '../../shimmer/leave_request_shimmer_lodder.dart';
 import '../controller/leave_request_controller.dart';
 import '../widget/comment_bottom_sheet_widget.dart';
 import '../../leave/widget/enhanced_cancel_reason_sheet.dart';
- 
+
 class LeaveRequest extends StatefulWidget {
   const LeaveRequest({super.key});
- 
+
   @override
   State<LeaveRequest> createState() => _LeaveRequestState();
 }
- 
+
 class _LeaveRequestState extends State<LeaveRequest> {
   late LeaveRequestController leaveRequestController;
   late BottomNavBarController bottomNavController;
   bool _hasInitialized = false;
- 
+
   @override
   void initState() {
     super.initState();
- 
+
     leaveRequestController = Get.find<LeaveRequestController>();
     bottomNavController = Get.find<BottomNavBarController>();
- 
+
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!_hasInitialized) {
         _hasInitialized = true;
         leaveRequestController.getAllLeaveRequest();
       }
+          leaveRequestController.resetCardExpansion();
+
     });
   }
- 
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -95,7 +98,7 @@ class _LeaveRequestState extends State<LeaveRequest> {
                                 child: const LeaveRequestShimmerLoader(),
                               );
                             }
- 
+
                             return Expanded(
                               child: SafeArea(
                                 bottom: true,
@@ -116,15 +119,14 @@ class _LeaveRequestState extends State<LeaveRequest> {
                                     final request =
                                         controller.allLeaveRequests[index];
 
-                                    final fromDate = request.dateFrom != null
+                                    final fromDate = request.leaveFrom != null
                                         ? DateTimeConversion.formatDateString(
-                                            request.dateFrom.toString())
-                                        : "N/A";
-                                    final toDate = request.dateTo != null
+                                            request.leaveFrom.toString())
+                                        : "-";
+                                    final toDate = request.leaveTill != null
                                         ? DateTimeConversion.formatDateString(
-                                            request.dateTo.toString())
-                                        : "N/A";
-
+                                            request.leaveTill.toString())
+                                        : "-";
 
                                     final String statusName = request.status?.toLowerCase() ?? "";
                                     final bool isApproved = statusName == "approved";
@@ -142,10 +144,15 @@ class _LeaveRequestState extends State<LeaveRequest> {
                                                 'LRT', 'read') ||
                                         bottomNavController.hasPermissionAction(
                                             'LRT', 'reject');
+final isExpanded = controller.isCardExpanded(index);
 
                                     return Padding(
-                                      padding: const EdgeInsets.only(bottom: 16),
+                                      padding:
+                                          const EdgeInsets.only(bottom: 16),
                                       child: LeaveRequestContainerWidget(
+                                        isExpanded: isExpanded,
+  onToggle: () => controller.toggleCardExpansion(index),
+                                        index: index,
                                         firstname: request.user?.firstName ??
                                             "Unknown User",
                                         lastname: request.user?.lastName ??
@@ -158,7 +165,7 @@ class _LeaveRequestState extends State<LeaveRequest> {
                                         reason: request.leaveReason ??
                                             "No reason provided",
                                         showApprovalButtons: showApprovalButtons &&
-                                            (canApprove || canReject),
+                                                (canApprove || canReject),
                                         isApproved: isApproved,
                                         onApprove: canApprove
                                             ? () {
@@ -181,17 +188,27 @@ class _LeaveRequestState extends State<LeaveRequest> {
                                                 );
                                               }
                                             : () {},
-                                        noOfDays: request.noOfDays.toString(),
+                                        noOfDays: (request.noOfDays ==
+                                                request.noOfDays
+                                                    ?.truncateToDouble())
+                                            ? request.noOfDays!
+                                                .toInt()
+                                                .toString()
+                                            : request.noOfDays.toString(),
                                         leaveRequest: request,
                                         showCancelButton: showCancelButton,
                                         showCancelIcon: showCancelIcon,
                                         onCancel: showCancelButton
                                             ? () {
-                                                EnhancedCancelReasonSheet.showCancelSheet(
-                                                  leaveType: request.leaveType ?? "Leave",
-                                                  leaveDate: request.dateFrom!,
+                                                EnhancedCancelReasonSheet
+                                                    .showCancelSheet(
+                                                  leaveType:
+                                                      request.leaveType ??
+                                                          "Leave",
+                                                  leaveDate: request.leaveFrom!,
                                                   addCallBack: (reason) async {
-                                                    if (reason.isNotEmpty && request.id != null) {
+                                                    if (reason.isNotEmpty &&
+                                                        request.id != null) {
                                                       // Manager cancellation - directly set status to canceled
                                                       controller.approveLeave(request.id, "canceled", reason: reason);
                                                     }

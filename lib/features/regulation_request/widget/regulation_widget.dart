@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
+import 'package:office_book_app/features/regulation_request/controller/regulation_controller.dart';
 import 'package:office_book_app/utils/extension/sized_box_extension.dart';
 
 import '../../../utils/constants/app_colors.dart';
@@ -15,18 +17,24 @@ class RegulationWidget extends StatelessWidget {
   final VoidCallback? onApprove;
   final VoidCallback? onReject;
   final bool showInAndOutTime;
+  final int index;
+  final bool isExpanded;
+final VoidCallback onToggle;
+
 
   const RegulationWidget({
     super.key,
     required this.employeeName,
-     this.status,
+    this.status,
     required this.date,
     required this.inTime,
     required this.outTime,
     required this.reason,
     required this.isApproved,
     this.onApprove,
-    this.onReject, required this.showInAndOutTime,
+    this.onReject,
+    required this.showInAndOutTime,
+    required this.index, required this.isExpanded, required this.onToggle,
   });
 
   @override
@@ -43,110 +51,88 @@ class RegulationWidget extends StatelessWidget {
         children: [
           Row(
             crossAxisAlignment: CrossAxisAlignment.center,
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Expanded(
-                child: Text(
-                  employeeName,
-                  overflow: TextOverflow.ellipsis,
-                  style: AppTextStyle.mediumNormalText.copyWith(
-                    fontSize: 16,
-                    fontWeight: FontWeight.bold,
-                    color: AppColors.white,
-                  ),
+              Text(
+                employeeName,
+                overflow: TextOverflow.ellipsis,
+                style: AppTextStyle.mediumNormalText.copyWith(
+                  fontSize: 16,
+                  fontWeight: FontWeight.bold,
+                  color: AppColors.white,
                 ),
               ),
-              10.width,
-              
-              // Container(
-              //   padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-              //   decoration: BoxDecoration(
-              //     color: isApproved
-              //         ? AppColors.parentBgColor
-              //         : AppColors.regularizationPendingColor,
-              //     borderRadius: BorderRadius.circular(5),
-              //   ),
-              //   child: Text(
-              //     status ?? "",
-              //     style: AppTextStyle.mediumNormalText.copyWith(
-              //       fontSize: 14,
-              //       color: isApproved ? AppColors.white : AppColors.black,
-              //       fontWeight: FontWeight.bold,
-              //     ),
-              //   ),
-              // ),
+              _buildTimeColumn("Date", date),
+
             ],
           ),
           10.height,
 
           // Date, In, Out Row
-          if(showInAndOutTime)
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              _buildTimeColumn("Date", date),
-              _buildTimeColumn("In", inTime),
-              _buildTimeColumn("Out", outTime),
-            ],
-          )
-           else
-            _buildTimeColumn("Date", date), 
-          12.height,
+          if (showInAndOutTime)
+           
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  mainAxisAlignment: MainAxisAlignment.start,
+                  children: [
+                    // _buildTimeColumn("Date", date),
+                    Expanded(child: _buildTimeColumn("In", inTime)),
+                    _buildTimeColumn("Out", outTime),
+                                              14.width,
 
-          // Reason Section - single reason section only
-          Text(
-            "Reason",
-            style: AppTextStyle.mediumNormalText.copyWith(
-              fontSize: 13,
-              color: Colors.grey[400],
-            ),
-          ),
-          4.height,
-          InkWell(
-            onTap: () {
-              showDialog(
-                context: context,
-                builder: (context) {
-                  return AlertDialog(
-                    backgroundColor: AppColors.bottomBarBackColor,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    title: Text(
-                      'Reason',
-                      style: AppTextStyle.mediumNormalText.copyWith(
-                        color: AppColors.white,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                    content: SingleChildScrollView(
-                      child: Text(
-                        reason,
-                        style: AppTextStyle.mediumNormalText.copyWith(
-                          color: AppColors.white,
-                          fontSize: 14,
-                        ),
-                      ),
-                    ),
-                    actions: [
-                      TextButton(
-                        onPressed: () => Navigator.of(context).pop(),
-                        child:  Text('Close',style: AppTextStyle.hintStyle.copyWith(color: AppColors.redColorDark),),
-                      ),
-                    ],
-                  );
-                },
-              );
-            },
-            child: Text(
-              reason,
-              style: AppTextStyle.mediumNormalText.copyWith(
-                fontSize: 14,
-                color: Colors.white,
+                  ],
+                )
+                    else
+            _buildTimeColumn("Date", date),
+                10.height,
+
+      
+
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                "Reason: ",
+                style: AppTextStyle.mediumNormalText.copyWith(
+                  fontSize: 13,
+                  color: Colors.grey[400],
+                ),
               ),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-            ),
+              4.width,
+              Expanded(
+                child: 
+                  
+
+                     GestureDetector(
+                     onTap: onToggle,
+                      child: AnimatedCrossFade(
+                        firstChild: Text(
+                          reason.isNotEmpty ? reason : 'No reason provided',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: AppTextStyle.mediumNormalText.copyWith(
+                            fontSize: 14,
+                            color: Colors.white,
+                          ),
+                        ),
+                        secondChild: Text(
+                          reason.isNotEmpty ? reason : 'No reason provided',
+                          style: AppTextStyle.mediumNormalText.copyWith(
+                            fontSize: 14,
+                            color: Colors.white,
+                          ),
+                        ),
+                        crossFadeState: isExpanded
+                            ? CrossFadeState.showSecond
+                            : CrossFadeState.showFirst,
+                        duration: const Duration(milliseconds: 300),
+                      ),
+                    ),
+                 
+              ),
+            ],
           ),
+
           12.height,
 
           // Approve / Reject Buttons
@@ -163,11 +149,22 @@ class RegulationWidget extends StatelessWidget {
                   ),
                 if (onReject != null) 10.width,
                 if (onApprove != null)
-                  _actionButton(
-                    "Approve",
-                    AppColors.buttonBackgroundColor,
-                    AppColors.parentBgColor,
-                    onApprove,
+
+
+                  ElevatedButton(
+                    onPressed: onApprove,
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: Colors.green,
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 14, vertical: 8),
+                      minimumSize: Size.zero,
+                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                      shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(8)),
+                    ),
+                    child: Text("Approve",
+                        style: AppTextStyle.largeHeader
+                            .copyWith(fontSize: 12, color: AppColors.white)),
                   ),
               ],
             ),
@@ -177,11 +174,10 @@ class RegulationWidget extends StatelessWidget {
   }
 
   Widget _buildTimeColumn(String label, String time) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+    return Row(
       children: [
         Text(
-          label,
+          '$label: ',
           style: AppTextStyle.mediumNormalText.copyWith(
             fontSize: 13,
             color: AppColors.textGreyColor,
@@ -198,33 +194,34 @@ class RegulationWidget extends StatelessWidget {
       ],
     );
   }
-
-  Widget _actionButton(String text, Color bgColor, Color textColor, VoidCallback? onPressed) {
-    return ElevatedButton(
+  Widget _actionButton(
+    String text,
+    Color color,
+    Color buttonTextColor,
+    VoidCallback? onPressed,
+  ) {
+    return OutlinedButton(
       onPressed: onPressed,
-      style: ElevatedButton.styleFrom(
-        backgroundColor: bgColor,
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+      style: OutlinedButton.styleFrom(
+        backgroundColor: AppColors.backgroundColor,
+        foregroundColor: buttonTextColor,
+        side: BorderSide(
+          color: buttonTextColor,
+        ),
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+        minimumSize: const Size(60, 32),
+        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(8),
         ),
       ),
-      child: Row(
-        children: [
-          Text(
-            text,
-            style: AppTextStyle.mediumNormalText.copyWith(
-              color: textColor,
-              fontWeight: FontWeight.bold,
-            ),
-          ),
-          5.width,
-          Icon(
-            Icons.arrow_forward,
-            color: textColor,
-            size: 16,
-          ),
-        ],
+      child: Text(
+        text,
+        style: AppTextStyle.largeHeader.copyWith(
+          fontSize: 12,
+          fontWeight: FontWeight.bold,
+          color: buttonTextColor,
+        ),
       ),
     );
   }
