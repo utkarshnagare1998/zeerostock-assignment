@@ -671,6 +671,10 @@ class CustomDrawer extends StatelessWidget {
                 ),
               ),
             ),
+                      Padding(
+                        padding: const EdgeInsets.only(left: 16),
+                        child: _buildSectionHeader("(${GetStorage().read(LocalStorageKeyStrings.clientName)})"),
+                      ),
 
             if (GroupHelper.hasMultipleGroups())
               Padding(
@@ -924,13 +928,7 @@ class CustomDrawer extends StatelessWidget {
                               fontSize: 12,
                             ),
                           ),
-                          Text(
-                            ", ${GetStorage().read(LocalStorageKeyStrings.clientName)}",
-                            style: AppTextStyle.smallNormalText.copyWith(
-                              color: Colors.white.withOpacity(0.7),
-                              fontSize: 12,
-                            ),
-                          ),
+                        
                         ],
                       ),
                     ],
@@ -1201,7 +1199,7 @@ class CustomDrawer extends StatelessWidget {
     } catch (e) {
       LoggerService.log("Error reading designationName name: $e");
     }
-    return "User";
+    return "";
   }
 
   /// Safe method to get user name with fallback

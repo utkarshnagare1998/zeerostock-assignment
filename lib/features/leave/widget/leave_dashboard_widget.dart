@@ -153,7 +153,7 @@ class LeaveDashboardWidget extends StatelessWidget {
                         return const SizedBox();
                       }
                       return CustomLeaveBalanceCardWidget(
-                        title: group.leaveType ?? "Unknown Leave",
+                        title: _displayLeaveType(group.leaveType),
                          used: (group.taken ?? 0).toDouble(),
                           total: group.total?.toDouble()?? 0,
                       );
@@ -177,7 +177,7 @@ class LeaveDashboardWidget extends StatelessWidget {
                       return const SizedBox();
                     }
                     return CustomLeaveBalanceCardWidget(
-                      title: group.leaveType ?? "Unknown Leave",
+                      title: _displayLeaveType(group.leaveType),
                       used: (group.taken ?? 0).toDouble(),
                       total: group.total?.toDouble() ?? 0,
                     );
@@ -344,6 +344,7 @@ isExpanded: isExpanded,
   child: DataNotFoundButtonWidget(
     buttonActive: false,
     title: "No leave requests available.",
+    des: "",
   ),
 ),
 
@@ -369,7 +370,7 @@ isExpanded: isExpanded,
             color: AppColors.parentBgColor,
             child: const SingleChildScrollView(
               physics: AlwaysScrollableScrollPhysics(),
-              child: DataNotFoundButtonWidget(buttonActive: false, title: "No regularization requests available.",),
+              child: DataNotFoundButtonWidget(buttonActive: false, title: "No regularization requests available.", des:""),
             ),
           );
         }
@@ -403,7 +404,7 @@ isExpanded: isExpanded,
               ),
             ),
             noResultFound: const SingleChildScrollView(
-              child: DataNotFoundButtonWidget(buttonActive: false, title: "No regularization requests available.",),
+              child: DataNotFoundButtonWidget(buttonActive: false, title: "No regularization requests available.",des: "",),
             ),
             shrinkWrap: true,
           ),
@@ -430,7 +431,7 @@ isExpanded: isExpanded,
             color: AppColors.parentBgColor,
             child: const SingleChildScrollView(
               physics: AlwaysScrollableScrollPhysics(),
-              child: DataNotFoundButtonWidget(buttonActive: false, title: "No compensatoryoff requests available.",),
+              child: DataNotFoundButtonWidget(buttonActive: false, title: "No compensatoryOf requests available.",des:""),
             ),
           );
         }
@@ -468,12 +469,29 @@ isExpanded: isExpanded,
               ),
             ),
             noResultFound: const SingleChildScrollView(
-              child: DataNotFoundButtonWidget(buttonActive: false, title: "No CompensatoryOff requests available.",),
+              child: DataNotFoundButtonWidget(buttonActive: false, title: "No CompensatoryOf requests available.",des:""),
             ),
             shrinkWrap: true,
           ),
         );
       },
     );
+  }
+}
+
+String _displayLeaveType(String? raw) {
+  final key = (raw ?? '').toLowerCase().trim();
+  switch (key) {
+    case 'unpaid_leave':
+      return 'Unpaid Leave';
+    case 'compensatory_off':
+      return 'Compensatory Off';
+    default:
+      if (key.isEmpty) return 'Unknown Leave';
+      // Fallback: title-case generic names like 'paid leave'
+      return key
+          .split('_')
+          .map((w) => w.isEmpty ? w : (w[0].toUpperCase() + w.substring(1)))
+          .join(' ');
   }
 }

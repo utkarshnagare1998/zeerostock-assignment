@@ -366,7 +366,7 @@ class DashboardScreen extends StatelessWidget with BackNavigationHandler {
         // Add the single final Out event (it will sort to the end naturally)
       allEvents.add({
         'time': attendance.outTime,
-        'buttonText': "Out",
+        'buttonText': "Punch Out",
         'displayText': "Final Check Out",
         'color': AppColors.outButtonColor,
         'status': "Out",  
