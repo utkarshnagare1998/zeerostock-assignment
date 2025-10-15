@@ -46,6 +46,10 @@ final VoidCallback onToggle;
               decoration: BoxDecoration(
                 color: AppColors.bottomBarBackColor,
                 borderRadius: BorderRadius.circular(10),
+                border: Border.all(
+                  color: controller.getStatusColor(status, cancelReason: leaveRequest?.cancelReason),
+                  width: 1,
+                ),
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,

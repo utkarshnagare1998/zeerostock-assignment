@@ -136,82 +136,106 @@ class _ApplyLeaveWidgetState extends State<ApplyLeaveWidget> {
                               ),
                             ),
                             20.height,
+                             Padding(
+                               padding: const EdgeInsets.only(bottom: 7),
+                               child: Text("Leave from", style: AppTextStyle.hintStyle.copyWith(
+                                    color: AppColors.textGreyColor,
+                                    fontSize: 16,
+                                  ),),
+                             ),
                             DatePickerField(
                               id: 'startDate',
                               hint: 'Leave Start Date',
                               controller: controller,
                             ),
                             20.height,
+                             Padding(
+                               padding: const EdgeInsets.only(bottom: 7),
+                               child: Text("Leave till", style: AppTextStyle.hintStyle.copyWith(
+                                    color: AppColors.textGreyColor,
+                                    fontSize: 16,
+                                  ),),
+                             ),
                             DatePickerField(
                               id: 'endDate',
                               hint: 'Leave End Date',
                               controller: controller,
                             ),
                             20.height,
-                            // 20.height,
+                            // New Half Selection Tabs
                             GetBuilder<LeaveController>(
-                              id: 'halfDay',
-                              builder: (controller) => Row(
-                                mainAxisAlignment: MainAxisAlignment.end,
-                                children: [
-                                  Text(
-                                    "Half Day Leave",
-                                    style: AppTextStyle.mediumNormalText.copyWith(
-                                      color: AppColors.textGreyColor,
-                                      fontSize: 14,
-                                      fontWeight: FontWeight.w500,
+                              id: 'halfMode',
+                              builder: (c) {
+                                return Row(
+                                  children: [
+                                    _HalfModeTab(
+                                      label: 'Full Days',
+                                      selected: c.halfSelectionMode == 0,
+                                      onTap: () => c.setHalfMode(0),
                                     ),
-                                  ),
-                                  Checkbox(
-                                    value: controller.isHalfDay,
-                                    onChanged: (value) {
-                                      controller.setHalfDay(value ?? false);
-                                    },
-                                    activeColor: AppColors.parentBgColor,
-                                    checkColor: AppColors.white,
-                                  ),
-                                ],
-                              ),
+                                    const SizedBox(width: 10),
+                                    _HalfModeTab(
+                                      label: 'Custom',
+                                      selected: c.halfSelectionMode == 1,
+                                      onTap: () => c.setHalfMode(1),
+                                    ),
+                                  ],
+                                );
+                              },
                             ),
                             GetBuilder<LeaveController>(
-                              id: 'halfDay',
-                              builder: (controller) {
-                                if (!controller.isHalfDay) return const SizedBox.shrink();
-                                final String? selected = controller.halfDayType; // 'F' or 'S'
+                              id: 'customHalf',
+                              builder: (c) {
+                                if (c.halfSelectionMode != 1) return const SizedBox.shrink();
+                                // final fromDate = c.startDate;
+                                // final toDate = c.endDate;
                                 return Column(
-                                  crossAxisAlignment: CrossAxisAlignment.end,
+                                  crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
-                                    const SizedBox(height: 6),
-                                    Container(
-                                      padding: const EdgeInsets.all(4),
-                                      decoration: BoxDecoration(
-                                        color: const Color(0xFF383A40),
-                                        borderRadius: BorderRadius.circular(12),
-                                      ),
-                                      child: Row(
-                                        mainAxisSize: MainAxisSize.min,
+                                    const SizedBox(height: 12),
+                                    Builder(builder: (_) {
+                                      final sameDay = c.startDate != null && c.endDate != null &&
+                                          DateUtils.isSameDay(c.startDate, c.endDate);
+                                      if (sameDay) {
+                                        return Row(
+                                          children: [
+                                            Expanded(
+                                              child: _HalfDropdown(
+                                                label: 'From',
+                                                value: c.startHalfDayType == 'F' ? 'First Half' : 'Second Half',
+                                                onChanged: (val) => c.setStartHalfFromLabel(val),
+                                              ),
+                                            ),
+                                          ],
+                                        );
+                                      }
+                                      return Row(
                                         children: [
-                                          _HalfChip(
-                                            label: 'First Half',
-                                            selected: selected == 'F',
-                                            onTap: () => controller.setHalfDayType('First Half'),
+                                          Expanded(
+                                            child: _HalfDropdown(
+                                              label: 'From',
+                                              value: c.startHalfDayType == 'F' ? 'First Half' : 'Second Half',
+                                              onChanged: (val) => c.setStartHalfFromLabel(val),
+                                            ),
                                           ),
-                                          const SizedBox(width: 8),
-                                          _HalfChip(
-                                            label: 'Second Half',
-                                            selected: selected == 'S',
-                                            onTap: () => controller.setHalfDayType('Second Half'),
+                                          const SizedBox(width: 12),
+                                          Expanded(
+                                            child: _HalfDropdown(
+                                              label: 'To',
+                                              value: c.endHalfDayType == 'F' ? 'First Half' : 'Second Half',
+                                              onChanged: (val) => c.setEndHalfFromLabel(val),
+                                            ),
                                           ),
                                         ],
-                                      ),
-                                    ),
+                                      );
+                                    }),
                                     GetBuilder<LeaveController>(
-                                      id: 'halfDayTypeError',
-                                      builder: (_) => controller.halfDayTypeError.isNotEmpty
+                                      id: 'customHalfError',
+                                      builder: (_) => c.customHalfError.isNotEmpty
                                           ? Padding(
                                               padding: const EdgeInsets.only(top: 6.0),
                                               child: Text(
-                                                controller.halfDayTypeError,
+                                                c.customHalfError,
                                                 style: AppTextStyle.hintStyle.copyWith(color: AppColors.redColor),
                                               ),
                                             )
@@ -377,4 +401,120 @@ class _HalfChip extends StatelessWidget {
       ),
     );
   }
+}
+
+class _HalfModeTab extends StatelessWidget {
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+  const _HalfModeTab({required this.label, required this.selected, required this.onTap});
+  @override
+  Widget build(BuildContext context) {
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(10),
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 180),
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+        decoration: BoxDecoration(
+          color: selected ? AppColors.parentBgColor : AppColors.cardBackgroundColor,
+          borderRadius: BorderRadius.circular(10),
+          border: Border.all(
+            color: selected ? AppColors.parentBgColor : AppColors.textGreyColor,
+            width: 1,
+          ),
+        ),
+        child: Text(
+          label,
+          style: AppTextStyle.mediumNormalText.copyWith(
+            color: selected ? AppColors.white : AppColors.white.withOpacity(0.8),
+            fontSize: 13,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _HalfDropdown extends StatelessWidget {
+  final String label;
+  final String value;
+  final ValueChanged<String?> onChanged;
+  const _HalfDropdown({required this.label, required this.value, required this.onChanged});
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          label,
+          style: AppTextStyle.mediumNormalText.copyWith(
+            color: AppColors.textGreyColor,
+            fontSize: 12,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+        const SizedBox(height: 6),
+        SizedBox(
+          height: 36,
+          width: 130,
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 10),
+            decoration: BoxDecoration(
+              color: AppColors.cardBackgroundColor,
+              borderRadius: BorderRadius.circular(10),
+              border: Border.all(color: AppColors.textGreyColor.withOpacity(0.4), width: 1),
+            ),
+            child: DropdownButtonHideUnderline(
+              child: DropdownButton<String>(
+                value: value,
+                isExpanded: true,
+                isDense: true,
+                iconEnabledColor: AppColors.white,
+                iconDisabledColor: AppColors.white,
+                dropdownColor: AppColors.cardBackgroundColor,
+                style: AppTextStyle.mediumNormalText.copyWith(
+                  color: AppColors.white,
+                  fontSize: 12,
+                  fontWeight: FontWeight.w600,
+                ),
+                items: [
+                  DropdownMenuItem(
+                    value: 'First Half',
+                    child: Text(
+                      'First Half',
+                      style: AppTextStyle.mediumNormalText.copyWith(
+                        color: AppColors.white,
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                  DropdownMenuItem(
+                    value: 'Second Half',
+                    child: Text(
+                      'Second Half',
+                      style: AppTextStyle.mediumNormalText.copyWith(
+                        color: AppColors.white,
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                ],
+                onChanged: onChanged,
+                menuMaxHeight: 180,
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+String _fmt(DateTime d) {
+  return "${d.day.toString().padLeft(2, '0')}-${d.month.toString().padLeft(2, '0')}-${d.year}";
 }

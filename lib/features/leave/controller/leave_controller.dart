@@ -124,10 +124,31 @@ class LeaveController extends GetxController {
 
   List<String> get leaveTypeNames {
     return _leaveResponseDataCount?.leaveStatistics
-            ?.map((leaveConfig) => leaveConfig.leaveType ?? '')
+            ?.map((leaveConfig) {
+              final name = _displayLeaveTypeName(leaveConfig.leaveType);
+              final remaining = leaveConfig.remaining ?? 0;
+              final remainingStr = remaining.toString();
+              return name.isEmpty ? '' : '${name.padRight(1)}  $remainingStr';
+            })
             .where((name) => name.isNotEmpty)
             .toList() ??
         [];
+  }
+
+  String _displayLeaveTypeName(String? raw) {
+    final key = (raw ?? '').toLowerCase().trim();
+    switch (key) {
+      case 'unpaid_leave':
+        return 'Unpaid Leave';
+      case 'compensatory_off':
+        return 'Compensatory Off';
+      default:
+        if (key.isEmpty) return '';
+        return key
+            .split('_')
+            .map((w) => w.isEmpty ? w : (w[0].toUpperCase() + w.substring(1)))
+            .join(' ');
+    }
   }
 
   LeaveRequestResponseModel? _leaveRequestResponse;
@@ -278,11 +299,14 @@ class LeaveController extends GetxController {
   String? selectedManager;
   String? selectedManagerId;
 
-  // Half Day Implementation
-  bool isHalfDay = false;
+  // New Half Selection Model
+  // 0 = Full Days, 1 = Custom (per-endpoint half selection)
+  int halfSelectionMode = 0;
+  // Defaults per requirements
+  String startHalfDayType = 'S'; // Default: From = Second Half
+  String endHalfDayType = 'F';   // Default: To = First Half
+  String customHalfError = '';
   double noOfDays = 1.0;
-  String? halfDayType; // 'F' or 'S'
-  String halfDayTypeError = '';
 
   List<String> selectedManagers = [];
   String leaveTypeError = '';
@@ -291,20 +315,19 @@ class LeaveController extends GetxController {
   String endDateError = '';
   String managerError = '';
 
-  void selectLeaveType(String? type) {
-    selectedLeaveType = type;
-
-    if (type != null && _leaveResponseDataCount?.leaveStatistics != null) {
-    final matchingConfig = _leaveResponseDataCount!.leaveStatistics!.firstWhere(
-        (config) => config.leaveType == type,
+  void selectLeaveType(String? displayType) {
+    selectedLeaveType = displayType;
+    if (displayType != null && _leaveResponseDataCount?.leaveStatistics != null) {
+      // Strip trailing count to match display name
+      final nameOnly = displayType.split(RegExp(r"\s+\d+(?:\.\d+)?\s*$")).first.trim();
+      final matchingConfig = _leaveResponseDataCount!.leaveStatistics!.firstWhere(
+        (config) => _displayLeaveTypeName(config.leaveType) == nameOnly,
         orElse: () => LeaveStatistic(leaveType: null),
       );
-
-      selectedLeaveTypeId = matchingConfig.leaveType;
+      selectedLeaveTypeId = matchingConfig.leaveType; // raw code for API
     } else {
       selectedLeaveTypeId = null;
     }
-
     validateLeaveType();
     update(['leaveType']);
   }
@@ -319,48 +342,44 @@ class LeaveController extends GetxController {
     startDate = date;
     validateStartDate();
     if (endDate != null) validateEndDate();
-    update(['startDate', 'endDate']);
+    update(['startDate', 'endDate', 'customHalf']);
   }
 
   void setEndDate(DateTime? date) {
     endDate = date;
     validateEndDate();
-    update(['endDate']);
+    update(['endDate', 'customHalf']);
   }
 
-  void setHalfDay(bool value) {
-    isHalfDay = value;
-    if (!isHalfDay) {
-      halfDayType = null;
-      halfDayTypeError = '';
-      update(['halfDay', 'halfDayType', 'halfDayTypeError']);
-    } else {
-      update(['halfDay', 'halfDayType']);
-    }
+  void setHalfMode(int mode) {
+    halfSelectionMode = mode; // 0 Full, 1 Custom
+    // Reset errors on mode change
+    customHalfError = '';
+    update(['halfMode', 'customHalf', 'customHalfError']);
   }
 
-  void setHalfDayType(String? value) {
+  void setStartHalfFromLabel(String? value) {
     if (value == null) return;
-    // Map UI label to API code
-    if (value.toLowerCase().contains('first')) {
-      halfDayType = 'F';
-    } else if (value.toLowerCase().contains('second')) {
-      halfDayType = 'S';
-    } else {
-      halfDayType = null;
-    }
-    validateHalfDayType();
-    update(['halfDay', 'halfDayType', 'halfDayTypeError']);
+    startHalfDayType = value.toLowerCase().contains('first') ? 'F' : 'S';
+    update(['customHalf', 'customHalfError']);
   }
 
-  bool validateHalfDayType() {
-    if (isHalfDay && (halfDayType == null || halfDayType!.isEmpty)) {
-      halfDayTypeError = 'Please select half day type';
-      update(['halfDayTypeError']);
-      return false;
+  void setEndHalfFromLabel(String? value) {
+    if (value == null) return;
+    endHalfDayType = value.toLowerCase().contains('first') ? 'F' : 'S';
+    update(['customHalf', 'customHalfError']);
+  }
+
+  bool validateCustomHalves() {
+    if (halfSelectionMode == 1) {
+      final valid = (startHalfDayType == 'F' || startHalfDayType == 'S') &&
+          (endHalfDayType == 'F' || endHalfDayType == 'S');
+      customHalfError = valid ? '' : 'Please select both halves';
+      update(['customHalfError']);
+      return valid;
     }
-    halfDayTypeError = '';
-    update(['halfDayTypeError']);
+    customHalfError = '';
+    update(['customHalfError']);
     return true;
   }
 
@@ -451,9 +470,9 @@ class LeaveController extends GetxController {
     bool reasonValid = validateReason();
     bool startDateValid = validateStartDate();
     bool endDateValid = validateEndDate();
-    bool halfTypeValid = validateHalfDayType();
+    bool customValid = validateCustomHalves();
 
-    return leaveTypeValid && reasonValid && startDateValid && endDateValid && halfTypeValid;
+    return leaveTypeValid && reasonValid && startDateValid && endDateValid && customValid;
   }
 
   bool get hasSelfLeaveApproverPermission {
@@ -476,17 +495,17 @@ class LeaveController extends GetxController {
     bool reasonValid = validateReason();
     bool startDateValid = validateStartDate();
     bool endDateValid = validateEndDate();
-    bool halfTypeValid = validateHalfDayType();
+    bool customValid = validateCustomHalves();
     bool leaveTypeValid = validateLeaveType();
 
-  if (reasonValid && startDateValid && endDateValid && halfTypeValid && leaveTypeNames.isEmpty) {
+  if (reasonValid && startDateValid && endDateValid && customValid && leaveTypeNames.isEmpty) {
       ToastServices.error(
         'Error',
         'No leave types available! Please contact administrator.',
       );
       return;
     }
-  if (leaveTypeValid && reasonValid && startDateValid && endDateValid && halfTypeValid) {
+  if (leaveTypeValid && reasonValid && startDateValid && endDateValid && customValid) {
       leaveCreate();
     }
   }
@@ -513,20 +532,26 @@ class LeaveController extends GetxController {
       double calculatedDays = _calculateDays();
       Map<String, dynamic> data = {
         "leave_type": selectedLeaveTypeId.toString(),
-        "date_from": DateFormat('yyyy-MM-dd').format(startDate!).toString(),
-        "date_to": DateFormat('yyyy-MM-dd').format(endDate!).toString(),
+        "leave_from": DateFormat('yyyy-MM-dd').format(startDate!).toString(),
+        "leave_till": DateFormat('yyyy-MM-dd').format(endDate!).toString(),
         "leave_reason": reason.toString(),
         "search_approver_array": [searchManagerId.toString()],
         "client_id":
             GetStorage().read(LocalStorageKeyStrings.clientId).toString(),
         "created_by":
             GetStorage().read(LocalStorageKeyStrings.loggedInUserId).toString(),
-        "is_half_day": isHalfDay,
         "no_of_days": calculatedDays,
       };
 
-      if (isHalfDay && halfDayType != null) {
-        data["half_day_type"] = halfDayType;
+      // Include half day types ONLY when Custom is selected
+      if (halfSelectionMode == 1) {
+        data["start_half_day_type"] = startHalfDayType;
+        // If start and end dates are the same, do not send end_half_day_type
+        final bool sameDay = startDate != null && endDate != null &&
+            DateUtils.isSameDay(startDate, endDate);
+        if (!sameDay) {
+          data["end_half_day_type"] = endHalfDayType;
+        }
       }
 
       LoggerService.log("payload data : $data");
@@ -559,9 +584,6 @@ class LeaveController extends GetxController {
     if (startDate == null || endDate == null) return 1.0;
     int daysDifference = endDate!.difference(startDate!).inDays + 1;
     double baseDays = daysDifference.toDouble();
-    if (isHalfDay) {
-      return baseDays - 0.5;
-    }
     return baseDays;
   }
 
@@ -576,10 +598,11 @@ class LeaveController extends GetxController {
     selectedManagers = [];
     searchManagerId = '';
     selectedManagerId = '';
-    isHalfDay = false;
     noOfDays = 1.0;
-    halfDayType = null;
-    halfDayTypeError = '';
+    halfSelectionMode = 0;
+    startHalfDayType = 'S';
+    endHalfDayType = 'F';
+    customHalfError = '';
     leaveTypeError = '';
     reasonError = '';
     startDateError = '';
@@ -592,9 +615,9 @@ class LeaveController extends GetxController {
       'reason',
       'startDate',
       'endDate',
-      'halfDay',
-      'halfDayType',
-      'halfDayTypeError',
+      'halfMode',
+      'customHalf',
+      'customHalfError',
       managerDropdownKey
     ]);
   }
