@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:office_book_app/utils/extension/sized_box_extension.dart';
 import '../../../utils/constants/app_colors.dart';
 import '../../../utils/themes/app_text_style.dart';
 import '../controller/leave_controller.dart';
@@ -89,6 +90,9 @@ class _CustomDropdownState extends State<CustomDropdown> {
                       padding: EdgeInsets.zero,
                       shrinkWrap: true,
                       children: widget.items.map<Widget>((String item) {
+                        final match = RegExp(r"^(.*?)(?:\s+(\d+(?:\.\d+)?))?\s*$").firstMatch(item);
+                        final String left = (match?.group(1) ?? item).trim();
+                        final String right = (match?.group(2) ?? '').trim();
                         return InkWell(
                           onTap: () {
                             widget.onChanged(item);
@@ -97,13 +101,31 @@ class _CustomDropdownState extends State<CustomDropdown> {
                           child: Container(
                             padding: const EdgeInsets.all(15),
                             width: double.infinity,
-                            child: Text(
-                              item,
-                              style: AppTextStyle.hintStyle.copyWith(
-                                color: AppColors.whiteColor,
-                                fontWeight: FontWeight.bold,
-                                fontSize: 18,
-                              ),
+                            child: Row(
+                              children: [
+                                Expanded(
+                                  child: Text(
+                                    left,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: AppTextStyle.hintStyle.copyWith(
+                                      color: AppColors.whiteColor,
+                                      fontWeight: FontWeight.bold,
+                                      fontSize: 16,
+                                    ),
+                                  ),
+                                ),
+                                if (right.isNotEmpty) ...[
+                                  12.width,
+                                  Text(
+                                    right,
+                                    style: AppTextStyle.hintStyle.copyWith(
+                                      color: AppColors.whiteColor,
+                                      fontWeight: FontWeight.bold,
+                                      fontSize: 14,
+                                    ),
+                                  ),
+                                ],
+                              ],
                             ),
                           ),
                         );
@@ -137,28 +159,57 @@ class _CustomDropdownState extends State<CustomDropdown> {
               decoration: BoxDecoration(
                 border: Border(bottom: BorderSide(color: Colors.grey.shade600)),
               ),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Expanded(
-                    child: Text(
-                      currentValue.isEmpty ? widget.hint : currentValue,
-                      style: currentValue.isEmpty
-                          ? AppTextStyle.hintStyle
-                          : AppTextStyle.mediumNormalText.copyWith(
-                            color: AppColors.white,
-                            fontWeight: FontWeight.bold,
-                            fontSize: 18,
-                          ),
-                      overflow: TextOverflow.ellipsis,
+              child: Builder(builder: (context) {
+                if (currentValue.isEmpty) {
+                  return Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Expanded(
+                        child: Text(
+                          widget.hint,
+                          style: AppTextStyle.hintStyle,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                      const Icon(Icons.keyboard_arrow_down, color: Colors.white),
+                    ],
+                  );
+                }
+                final match = RegExp(r"^(.*?)(?:\s+(\d+(?:\.\d+)?))?\s*$").firstMatch(currentValue);
+                final String left = (match?.group(1) ?? currentValue).trim();
+                final String right = (match?.group(2) ?? '').trim();
+                return Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        left,
+                        overflow: TextOverflow.ellipsis,
+                        style: AppTextStyle.mediumNormalText.copyWith(
+                          color: AppColors.white,
+                          fontWeight: FontWeight.bold,
+                          fontSize: 16,
+                        ),
+                      ),
                     ),
-                  ),
-                  Icon(
-                    _isOpen ? Icons.keyboard_arrow_up : Icons.keyboard_arrow_down,
-                    color: Colors.white,
-                  ),
-                ],
-              ),
+                    if (right.isNotEmpty) ...[
+                     8.width,
+                      Text(
+                        right,
+                        style: AppTextStyle.mediumNormalText.copyWith(
+                          color: AppColors.white,
+                          fontWeight: FontWeight.bold,
+                          fontSize: 14,
+                        ),
+                      ),
+                    ],
+                    6.width,
+                    Icon(
+                      _isOpen ? Icons.keyboard_arrow_up : Icons.keyboard_arrow_down,
+                      color: Colors.white,
+                    ),
+                  ],
+                );
+              }),
             ),
           ),
         ),

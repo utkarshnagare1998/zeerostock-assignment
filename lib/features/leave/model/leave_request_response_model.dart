@@ -1,25 +1,33 @@
+import 'dart:convert';
+
+LeaveRequestResponseModel leaveRequestResponseModelFromJson(String str) =>
+    LeaveRequestResponseModel.fromJson(json.decode(str));
+
+String leaveRequestResponseModelToJson(LeaveRequestResponseModel data) =>
+    json.encode(data.toJson());
+
 class LeaveRequestResponseModel {
-    String? message;
-    List<LeaveRequest>? leaveRequests;
-    int? totalLeaveRequests;
-    int? totalPages;
-    int? currentPage;
+  String? message;
+  List<LeaveRequest>? leaveRequests;
+  int? totalLeaveRequests;
+  int? totalPages;
+  int? currentPage;
 
-    LeaveRequestResponseModel({
-        this.message,
-        this.leaveRequests,
-        this.totalLeaveRequests,
-        this.totalPages,
-        this.currentPage,
-    });
+  LeaveRequestResponseModel({
+    this.message,
+    this.leaveRequests,
+    this.totalLeaveRequests,
+    this.totalPages,
+    this.currentPage,
+  });
 
-    factory LeaveRequestResponseModel.fromJson(Map<String, dynamic> json) =>
-        LeaveRequestResponseModel(
-          message: json["message"],
-          leaveRequests: json["leave_requests"] == null
-              ? []
-              : List<LeaveRequest>.from(
-                  json["leave_requests"]!.map((x) => LeaveRequest.fromJson(x))),
+  factory LeaveRequestResponseModel.fromJson(Map<String, dynamic> json) =>
+      LeaveRequestResponseModel(
+        message: json["message"],
+        leaveRequests: json["leave_requests"] == null
+            ? []
+            : List<LeaveRequest>.from(
+                json["leave_requests"].map((x) => LeaveRequest.fromJson(x))),
         totalLeaveRequests: json["total_leave_requests"],
         totalPages: json["total_pages"],
         currentPage: json["current_page"],
@@ -46,14 +54,17 @@ class LeaveRequest {
   String? status;
   String? clientId;
   String? userId;
-  dynamic actionTakenBy;
+  String? actionTakenBy;
+  bool? isHalfDay;
+  String? startHalfDayType;
+  String? endHalfDayType;
+  dynamic noOfDays;
   String? createdBy;
-  dynamic updatedBy;
+  String? updatedBy;
   DateTime? createdAt;
   DateTime? updatedAt;
   User? user;
-  dynamic approvedBy;
-  num? noOfDays;
+  ApprovedBy? approvedBy;
 
   LeaveRequest({
     this.id,
@@ -66,57 +77,92 @@ class LeaveRequest {
     this.clientId,
     this.userId,
     this.actionTakenBy,
+    this.isHalfDay,
+    this.startHalfDayType,
+    this.endHalfDayType,
+    this.noOfDays,
     this.createdBy,
     this.updatedBy,
     this.createdAt,
     this.updatedAt,
     this.user,
     this.approvedBy,
-    this.noOfDays,
   });
 
   factory LeaveRequest.fromJson(Map<String, dynamic> json) => LeaveRequest(
         id: json["id"],
         leaveType: json["leave_type"],
-        leaveFrom: json["leave_from"] == null ? null : DateTime.parse(json["leave_from"]),
-        leaveTill: json["leave_till"] == null ? null : DateTime.parse(json["leave_till"]),
+        leaveFrom: json["leave_from"] == null
+            ? null
+            : DateTime.tryParse(json["leave_from"]),
+        leaveTill: json["leave_till"] == null
+            ? null
+            : DateTime.tryParse(json["leave_till"]),
         leaveReason: json["leave_reason"],
         cancelReason: json["cancel_reason"],
         status: json["status"],
         clientId: json["client_id"],
         userId: json["user_id"],
         actionTakenBy: json["action_taken_by"],
+        isHalfDay: json["is_half_day"],
+        startHalfDayType: json["start_half_day_type"],
+        endHalfDayType: json["end_half_day_type"],
+        noOfDays: json["no_of_days"],
         createdBy: json["created_by"],
         updatedBy: json["updated_by"],
         createdAt: json["created_at"] == null
             ? null
-            : DateTime.parse(json["created_at"]),
+            : DateTime.tryParse(json["created_at"]),
         updatedAt: json["updated_at"] == null
             ? null
-            : DateTime.parse(json["updated_at"]),
+            : DateTime.tryParse(json["updated_at"]),
         user: json["user"] == null ? null : User.fromJson(json["user"]),
-        approvedBy: json["approved_by"],
-        noOfDays: json["no_of_days"],
+        approvedBy: json["approved_by"] == null
+            ? null
+            : ApprovedBy.fromJson(json["approved_by"]),
       );
 
   Map<String, dynamic> toJson() => {
         "id": id,
         "leave_type": leaveType,
-        "leave_from": "${leaveFrom!.year.toString().padLeft(4, '0')}-${leaveFrom!.month.toString().padLeft(2, '0')}-${leaveFrom!.day.toString().padLeft(2, '0')}",
-        "leave_till": "${leaveTill!.year.toString().padLeft(4, '0')}-${leaveTill!.month.toString().padLeft(2, '0')}-${leaveTill!.day.toString().padLeft(2, '0')}",
+        "leave_from": leaveFrom?.toIso8601String(),
+        "leave_till": leaveTill?.toIso8601String(),
         "leave_reason": leaveReason,
         "cancel_reason": cancelReason,
         "status": status,
         "client_id": clientId,
         "user_id": userId,
         "action_taken_by": actionTakenBy,
+        "is_half_day": isHalfDay,
+        "start_half_day_type": startHalfDayType,
+        "end_half_day_type": endHalfDayType,
+        "no_of_days": noOfDays,
         "created_by": createdBy,
         "updated_by": updatedBy,
         "created_at": createdAt?.toIso8601String(),
         "updated_at": updatedAt?.toIso8601String(),
         "user": user?.toJson(),
-        "approved_by": approvedBy,
-        "no_of_days": noOfDays,
+        "approved_by": approvedBy?.toJson(),
+      };
+}
+
+class ApprovedBy {
+  String? firstName;
+  String? lastName;
+
+  ApprovedBy({
+    this.firstName,
+    this.lastName,
+  });
+
+  factory ApprovedBy.fromJson(Map<String, dynamic> json) => ApprovedBy(
+        firstName: json["first_name"],
+        lastName: json["last_name"],
+      );
+
+  Map<String, dynamic> toJson() => {
+        "first_name": firstName,
+        "last_name": lastName,
       };
 }
 
@@ -140,7 +186,7 @@ class User {
         userMappings: json["user_mappings"] == null
             ? []
             : List<UserMapping>.from(
-                json["user_mappings"]!.map((x) => UserMapping.fromJson(x))),
+                json["user_mappings"].map((x) => UserMapping.fromJson(x))),
       );
 
   Map<String, dynamic> toJson() => {

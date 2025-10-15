@@ -373,12 +373,30 @@ class CustomAttendanceLogWidget extends StatelessWidget {
                       buttonText: log.buttonText,
                       location: log.location,
                       onTap: log.onTap,
-                      title: log.time,
+                      title: _formatLogTimeToHoursMinutes(log.time),
                     ),
                   );
                 }).toList(),
               ),
       ],
     );
+  }
+}
+
+String _formatLogTimeToHoursMinutes(String time) {
+  try {
+    final t = time.trim();
+    if (t.isEmpty || t == 'N/A' || t == '--') return '--';
+    final parts = t.split(' ');
+    final timePart = parts[0];
+    final hm = timePart.split(':');
+    if (hm.length >= 2) {
+      final hour = hm[0];
+      final minute = hm[1];
+      return parts.length > 1 ? '$hour:$minute ${parts[1]}' : '$hour:$minute';
+    }
+    return t;
+  } catch (_) {
+    return time;
   }
 }
