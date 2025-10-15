@@ -3,6 +3,7 @@ import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:intl/intl.dart';
 import 'package:office_book_app/features/configuration/controller/configuration_controller.dart';
+import 'package:office_book_app/features/dashboard/controller/shift_controller.dart';
 import 'package:office_book_app/features/profile/controller/profile_controller.dart';
 import '../../../utils/constants/app_colors.dart';
 import '../../../utils/constants/app_images.dart';
@@ -36,6 +37,8 @@ class DashboardScreen extends StatelessWidget with BackNavigationHandler {
  
     final BottomNavBarController bottomNavBarController =
         Get.find<BottomNavBarController>();
+         final ShiftController shiftController =
+        Get.find<ShiftController>();
  
     final ProfileController profileController = Get.put(ProfileController());
  
@@ -52,6 +55,9 @@ class DashboardScreen extends StatelessWidget with BackNavigationHandler {
         Get.find<DashboardController>()
             .update([DashboardController.punchInKey]);
         await profileController.getAllProfileUserData();
+        await shiftController.fetchShifts();
+        shiftController.update([ShiftController.shiftDropdownKey]);
+        
       });
     });
  

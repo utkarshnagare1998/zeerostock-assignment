@@ -389,9 +389,12 @@ isExpanded: isExpanded,
             },
             itemBuilder: (context, index) {
               final regularization = controller.regularizationData[index];
+              final isExpanded = controller.isCardExpanded(index);
               return CustomRegularizationCardWidget(
                 regularizationData: regularization,
                 index: index,
+                isExpanded: isExpanded,
+                onToggle: () => controller.toggleCardExpansion(index),
               );
             },
             shimmer: const Padding(

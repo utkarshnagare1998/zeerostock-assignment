@@ -9,6 +9,7 @@ import 'package:office_book_app/features/asset_managment/view/add_allocation_scr
 import 'package:office_book_app/features/asset_managment/view/assets_requiest_screen.dart';
 import 'package:office_book_app/features/assignment/controller/assignment_controller.dart';
 import 'package:office_book_app/features/assignment/view/assignment_screen.dart';
+import 'package:office_book_app/features/dashboard/controller/shift_controller.dart';
 import 'package:office_book_app/features/document/controller/document_controller.dart';
 import 'package:office_book_app/features/document/view/document_screen.dart';
 import 'package:office_book_app/features/holiday_calendar/controller/holiday_calendar_controller.dart';
@@ -115,6 +116,9 @@ class AppRouter {
             Get.lazyPut<ProfileController>(
               () => ProfileController(),
             );
+             Get.lazyPut<ShiftController>(
+              () => ShiftController(),
+            );
             Get.lazyPut<ConfigurationController>(() => ConfigurationController());
             return const DashboardScreen();
           } else {
@@ -215,6 +219,9 @@ class AppRouter {
           );
           Get.lazyPut<ProfileController>(
             () => ProfileController(),
+          );
+           Get.lazyPut<ShiftController>(
+            () => ShiftController(),
           );
           Get.lazyPut<ImageUploadController>(() => ImageUploadController());
           return hcCustomTransitionPage(const DashboardScreen());

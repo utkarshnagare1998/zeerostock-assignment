@@ -69,6 +69,7 @@ class AppStrings {
   static const String success = 'Success';
   static const String gatePassGenerated = 'Gate pass generated successfully';
   static const String rightsReserved = 'All rights reserved @ baap company';
+  static const String shiftText = 'Shift';
 
   /// Validation Messages
   static const String nameRequired = 'Name is required';
