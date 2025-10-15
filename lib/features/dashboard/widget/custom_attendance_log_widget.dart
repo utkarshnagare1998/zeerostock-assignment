@@ -78,7 +78,19 @@ class CustomAttendanceLogWidget extends StatelessWidget {
                 final isPastDate = selectedDate.isBefore(today);
                 final status = attendance?.status?.toUpperCase() ?? '';
 
-                final showRegularize = attendance != null &&
+                // Determine if the day is marked Late for the selected date
+                final attendanceData = calendarController.getAttendanceForDate(
+                  DateTime.parse(calendarController.selectedDate.toString()),
+                );
+                final isLate = attendanceData?.isLate ?? false;
+
+                // Show Regularise when:
+                // - we have attendance
+                // - date is in the past
+                // - status is not PENDING
+                // - status is not RR
+                // - if status is P (Present), allow only when it's a Late Mark
+             final showRegularize = attendance != null &&
                     status != 'RR' &&
                     status != "PENDING" &&
                     // status != 'P' &&
@@ -182,13 +194,12 @@ class CustomAttendanceLogWidget extends StatelessWidget {
     final isLate = attendanceData?.isLate ?? false;
 
     String displayStatus = calendarController.getReadableStatus(rawStatus);
-    if (isLate) {
-      if (rawStatus.toUpperCase() == 'W') {
-        displayStatus = 'Working';
-      } else {
-        displayStatus = 'Late Mark';
-      }
+    if (isLate && (rawStatus.toUpperCase() == 'P' || rawStatus.toUpperCase() == 'RR')) {
+      displayStatus = 'Late Mark';
     }
+    final status = calendarController.getShiftStatus(calendarController.selectedDate);
+        Color statusColor = calendarController.getColorForStatus(status, isLate: isLate);
+
 
                 return Flexible(
                   child: Align(
@@ -206,7 +217,7 @@ class CustomAttendanceLogWidget extends StatelessWidget {
                             // color: AppColors.parentBgColor.withOpacity(0.15),
                             borderRadius: BorderRadius.circular(16),
                             border: Border.all(
-                                color: AppColors.textGreyColor.withOpacity(0.6),
+                                color: statusColor,
                                 width: 0.7),
                           ),
                           child: Text(
@@ -216,7 +227,7 @@ class CustomAttendanceLogWidget extends StatelessWidget {
                             overflow: TextOverflow.ellipsis,
                             softWrap: true,
                             style: AppTextStyle.mediumNormalText.copyWith(
-                              color: AppColors.white,
+                              color: statusColor,
                               fontSize: 12,
                               fontWeight: FontWeight.w600,
                             ),
@@ -239,18 +250,50 @@ class CustomAttendanceLogWidget extends StatelessWidget {
                 // Get the attendance data for selected date
                 final attendance = controller.selectedDateAttendance;
 
+                String _formatToHoursMinutes(String time) {
+                  try {
+                    final t = time.trim();
+                    if (t.isEmpty || t == 'N/A' || t == '--') return '--';
+                    // Handle formats like "HH:MM:SS" or "HH:MM:SS AM/PM"
+                    final parts = t.split(' ');
+                    final timePart = parts[0];
+                    final hm = timePart.split(':');
+                    if (hm.length >= 2) {
+                      final hour = hm[0];
+                      final minute = hm[1];
+                      return parts.length > 1 ? '$hour:$minute ${parts[1]}' : '$hour:$minute';
+                    }
+                    return t;
+                  } catch (_) {
+                    return time;
+                  }
+                }
+
+                String _formatDurationToHoursMinutes(String? value) {
+                  if (value == null || value.isEmpty || value == 'N/A') return '--';
+                  try {
+                    final parts = value.split(':');
+                    if (parts.length >= 2) {
+                      return '${parts[0]}:${parts[1]} Hrs';
+                    }
+                    return '$value Hrs';
+                  } catch (_) {
+                    return '$value Hrs';
+                  }
+                }
+
                 return Row(
                   children: [
                     CustomTimeTrackerWidget(
                       title: AppStrings.lnTimeText,
-                      time: (inTime.isEmpty || inTime == 'N/A') ? '--' : inTime,
+                      time: (inTime.isEmpty || inTime == 'N/A') ? '-' : _formatToHoursMinutes(inTime),
                     ),
                     10.width,
                     CustomTimeTrackerWidget(
                       title: AppStrings.outTimeText,
                       time: (outTime.isEmpty || outTime == 'N/A')
-                          ? '--'
-                          : outTime,
+                          ? '-'
+                          : _formatToHoursMinutes(outTime),
                     ),
                     10.width,
                     CustomTimeTrackerWidget(
@@ -258,15 +301,15 @@ class CustomAttendanceLogWidget extends StatelessWidget {
                       time: (attendance?.totalBreak == null ||
                               attendance?.totalBreak == '' ||
                               attendance?.totalBreak == 'N/A')
-                          ? '--'
-                          : '${attendance?.totalBreak} Hrs',
+                          ? '-'
+                          : _formatDurationToHoursMinutes(attendance?.totalBreak),
                     ),
                     10.width,
                     CustomTimeTrackerWidget(
                       title: AppStrings.totalTimeText,
                       time: (totalTime.isEmpty || totalTime == 'N/A'|| totalTime == '00:00')
-                          ? '--'
-                          : '$totalTime Hrs',
+                          ? '-'
+                          : _formatDurationToHoursMinutes(totalTime),
                     ),
                   ],
                 );
@@ -345,12 +388,30 @@ class CustomAttendanceLogWidget extends StatelessWidget {
                       buttonText: log.buttonText,
                       location: log.location,
                       onTap: log.onTap,
-                      title: log.time,
+                      title: _formatLogTimeToHoursMinutes(log.time),
                     ),
                   );
                 }).toList(),
               ),
       ],
     );
+  }
+}
+
+String _formatLogTimeToHoursMinutes(String time) {
+  try {
+    final t = time.trim();
+    if (t.isEmpty || t == 'N/A' || t == '--') return '--';
+    final parts = t.split(' ');
+    final timePart = parts[0];
+    final hm = timePart.split(':');
+    if (hm.length >= 2) {
+      final hour = hm[0];
+      final minute = hm[1];
+      return parts.length > 1 ? '$hour:$minute ${parts[1]}' : '$hour:$minute';
+    }
+    return t;
+  } catch (_) {
+    return time;
   }
 }

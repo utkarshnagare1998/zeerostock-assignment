@@ -540,7 +540,7 @@ class CustomDrawer extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         // Main Navigation Section
-                        _buildSectionHeader("Main Menu"),
+                        _buildSectionHeader("Main menu"),
 
                         // Scanner
                         // if (_hasModule(logic, 'My HRMS'))
@@ -625,6 +625,16 @@ class CustomDrawer extends StatelessWidget {
                                   context, AppRoutes.addAssetRequiestScreen);
                             },
                           ),
+                        _buildDrawerItem(
+                          title: "Holiday Calendar",
+                          icon: Icons.calendar_month,
+                          onTap: () {
+                            LocalStorageKeyStrings.appNavKey.currentContext
+                                ?.push(AppRoutes.holidayCalendarScreen);
+                          },
+                          // badge: "0", // Exa ple badge
+                        ),
+
 
                         // Add spacing between sections
                         // 24.height,
@@ -661,20 +671,96 @@ class CustomDrawer extends StatelessWidget {
                 ),
               ),
             ),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 20),
-              child: _buildSectionHeader("Settings"),
-            ),
+                      Padding(
+                        padding: const EdgeInsets.only(left: 16),
+                        child: _buildSectionHeader("(${GetStorage().read(LocalStorageKeyStrings.clientName)})"),
+                      ),
 
             if (GroupHelper.hasMultipleGroups())
-              _buildDrawerItem(
-                title: "Switch Group",
-                icon: Icons.group,
+              Padding(
+                padding: const EdgeInsets.only(left: 16,),
+                child: _buildDrawerItem(
+                  title: "Switch Group",
+                  icon: Icons.group,
+                  onTap: () {
+                    if (GetStorage().read(LocalStorageKeyStrings.tripsId) ==
+                        null) {
+                      LocalStorageKeyStrings.appNavKey.currentContext
+                          ?.go(AppRoutes.group);
+                    } else {
+                      showDialog(
+                        context: context,
+                        builder: (BuildContext context) {
+                          return AlertDialog(
+                            backgroundColor: AppColors.backgroundColor,
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(15),
+                            ),
+                            title: Container(
+                              padding: const EdgeInsets.symmetric(
+                                  vertical: 8, horizontal: 12),
+                              decoration: BoxDecoration(
+                                color: AppColors.parentBgColor,
+                                borderRadius: BorderRadius.circular(8),
+                              ),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  const Icon(Icons.directions_car,
+                                      color: Colors.white, size: 20),
+                                  8.width,
+                                  Text(
+                                    "Trip in Progress",
+                                    style: AppTextStyle.largeHeader.copyWith(
+                                      color: Colors.white,
+                                      fontWeight: FontWeight.bold,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            content: Text(
+                              "Your trip is not ended. Please end the trip then switch group.",
+                              style: AppTextStyle.mediumNormalText.copyWith(
+                                fontSize: 16,
+                                color: AppColors.white,
+                              ),
+                            ),
+                            actions: [
+                              TextButton(
+                                onPressed: () => Navigator.of(context).pop(),
+                                style: TextButton.styleFrom(
+                                  backgroundColor: AppColors.parentBgColor,
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(8),
+                                  ),
+                                ),
+                                child: Text(
+                                  "OK",
+                                  style: AppTextStyle.mediumNormalText.copyWith(
+                                    fontSize: 16,
+                                    color: Colors.white,
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          );
+                        },
+                      );
+                    }
+                  },
+                ),
+              ),
+
+            Padding(
+              padding: const EdgeInsets.only(left: 16),
+              child: _buildDrawerItem(
+                title: "Logout",
+                icon: Icons.logout_outlined,
                 onTap: () {
-                  if (GetStorage().read(LocalStorageKeyStrings.tripsId) ==
-                      null) {
-                    LocalStorageKeyStrings.appNavKey.currentContext
-                        ?.go(AppRoutes.group);
+                  if (GetStorage().read(LocalStorageKeyStrings.tripsId) == null) {
+                    _showLogoutDialog(context);
                   } else {
                     showDialog(
                       context: context,
@@ -694,8 +780,11 @@ class CustomDrawer extends StatelessWidget {
                             child: Row(
                               mainAxisSize: MainAxisSize.min,
                               children: [
-                                const Icon(Icons.directions_car,
-                                    color: Colors.white, size: 20),
+                                const Icon(
+                                  Icons.directions_car,
+                                  color: Colors.white,
+                                  size: 20,
+                                ),
                                 8.width,
                                 Text(
                                   "Trip in Progress",
@@ -708,7 +797,7 @@ class CustomDrawer extends StatelessWidget {
                             ),
                           ),
                           content: Text(
-                            "Your trip is not ended. Please end the trip then switch group.",
+                            "Your trip is not ended. Please end the trip then logout.",
                             style: AppTextStyle.mediumNormalText.copyWith(
                               fontSize: 16,
                               color: AppColors.white,
@@ -716,7 +805,9 @@ class CustomDrawer extends StatelessWidget {
                           ),
                           actions: [
                             TextButton(
-                              onPressed: () => Navigator.of(context).pop(),
+                              onPressed: () {
+                                Navigator.of(context).pop();
+                              },
                               style: TextButton.styleFrom(
                                 backgroundColor: AppColors.parentBgColor,
                                 shape: RoundedRectangleBorder(
@@ -738,83 +829,8 @@ class CustomDrawer extends StatelessWidget {
                     );
                   }
                 },
+                isDestructive: true,
               ),
-
-            _buildDrawerItem(
-              title: "Logout",
-              icon: Icons.logout_outlined,
-              onTap: () {
-                if (GetStorage().read(LocalStorageKeyStrings.tripsId) == null) {
-                  _showLogoutDialog(context);
-                } else {
-                  showDialog(
-                    context: context,
-                    builder: (BuildContext context) {
-                      return AlertDialog(
-                        backgroundColor: AppColors.backgroundColor,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(15),
-                        ),
-                        title: Container(
-                          padding: const EdgeInsets.symmetric(
-                              vertical: 8, horizontal: 12),
-                          decoration: BoxDecoration(
-                            color: AppColors.parentBgColor,
-                            borderRadius: BorderRadius.circular(8),
-                          ),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              const Icon(
-                                Icons.directions_car,
-                                color: Colors.white,
-                                size: 20,
-                              ),
-                              8.width,
-                              Text(
-                                "Trip in Progress",
-                                style: AppTextStyle.largeHeader.copyWith(
-                                  color: Colors.white,
-                                  fontWeight: FontWeight.bold,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                        content: Text(
-                          "Your trip is not ended. Please end the trip then logout.",
-                          style: AppTextStyle.mediumNormalText.copyWith(
-                            fontSize: 16,
-                            color: AppColors.white,
-                          ),
-                        ),
-                        actions: [
-                          TextButton(
-                            onPressed: () {
-                              Navigator.of(context).pop();
-                            },
-                            style: TextButton.styleFrom(
-                              backgroundColor: AppColors.parentBgColor,
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(8),
-                              ),
-                            ),
-                            child: Text(
-                              "OK",
-                              style: AppTextStyle.mediumNormalText.copyWith(
-                                fontSize: 16,
-                                color: Colors.white,
-                                fontWeight: FontWeight.bold,
-                              ),
-                            ),
-                          ),
-                        ],
-                      );
-                    },
-                  );
-                }
-              },
-              isDestructive: true,
             ),
             20.height,
             // Footer
@@ -912,13 +928,7 @@ class CustomDrawer extends StatelessWidget {
                               fontSize: 12,
                             ),
                           ),
-                          Text(
-                            ", ${GetStorage().read(LocalStorageKeyStrings.clientName)}",
-                            style: AppTextStyle.smallNormalText.copyWith(
-                              color: Colors.white.withOpacity(0.7),
-                              fontSize: 12,
-                            ),
-                          ),
+                        
                         ],
                       ),
                     ],
@@ -1087,48 +1097,60 @@ class CustomDrawer extends StatelessWidget {
 
       // Priority 1: Show file image if available (for instant preview)
       if (controller?.currentImageFile != null) {
-        return Image.file(
-          controller!.currentImageFile!,
-          fit: BoxFit.cover,
-          errorBuilder: (context, error, stackTrace) {
-            LoggerService.log("File image error: $error");
-            return _buildDefaultProfileContent();
-          },
+        return ClipOval(
+          child: Image.file(
+            controller!.currentImageFile!,
+            width: 50,
+            height: 50,
+            fit: BoxFit.cover,
+            errorBuilder: (context, error, stackTrace) {
+              LoggerService.log("File image error: $error");
+              return _buildDefaultProfileContent();
+            },
+          ),
         );
       }
 
       // Priority 2: Show network image if available
       if (profileImageUrl != null && profileImageUrl.isNotEmpty) {
         if (profileImageUrl.startsWith('http')) {
-          return Image.network(
-            profileImageUrl,
-            fit: BoxFit.cover,
-            errorBuilder: (context, error, stackTrace) {
-              LoggerService.log("Network image error: $error");
-              return _buildDefaultProfileContent();
-            },
-            loadingBuilder: (context, child, loadingProgress) {
-              if (loadingProgress == null) return child;
-              return const Center(
-                child: CircularProgressIndicator(
-                  strokeWidth: 2,
-                  valueColor: AlwaysStoppedAnimation<Color>(
-                    AppColors.parentBgColor,
+          return ClipOval(
+            child: Image.network(
+              profileImageUrl,
+              width: 50,
+              height: 50,
+              fit: BoxFit.cover,
+              errorBuilder: (context, error, stackTrace) {
+                LoggerService.log("Network image error: $error");
+                return _buildDefaultProfileContent();
+              },
+              loadingBuilder: (context, child, loadingProgress) {
+                if (loadingProgress == null) return child;
+                return const Center(
+                  child: CircularProgressIndicator(
+                    strokeWidth: 2,
+                    valueColor: AlwaysStoppedAnimation<Color>(
+                      AppColors.parentBgColor,
+                    ),
                   ),
-                ),
-              );
-            },
+                );
+              },
+            ),
           );
         } else {
           final file = File(profileImageUrl);
           if (file.existsSync()) {
-            return Image.file(
-              file,
-              fit: BoxFit.cover,
-              errorBuilder: (context, error, stackTrace) {
-                LoggerService.log("File image error: $error");
-                return _buildDefaultProfileContent();
-              },
+            return ClipOval(
+              child: Image.file(
+                file,
+                width: 56,
+                height: 56,
+                fit: BoxFit.cover,
+                errorBuilder: (context, error, stackTrace) {
+                  LoggerService.log("File image error: $error");
+                  return _buildDefaultProfileContent();
+                },
+              ),
             );
           }
         }
@@ -1177,7 +1199,7 @@ class CustomDrawer extends StatelessWidget {
     } catch (e) {
       LoggerService.log("Error reading designationName name: $e");
     }
-    return "User";
+    return "";
   }
 
   /// Safe method to get user name with fallback
@@ -1234,7 +1256,7 @@ class CustomDrawer extends StatelessWidget {
           onTap: onTap,
           borderRadius: BorderRadius.circular(12),
           child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+            padding: const EdgeInsets.symmetric(horizontal: 0, vertical: 6),
             child: Row(
               children: [
                 Container(

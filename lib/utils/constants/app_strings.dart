@@ -22,8 +22,8 @@ class AppStrings {
   static const String regularizeText = "Regularize";
   static const String inOfficeText = "In Office";
   static const String outTimeText = "Out time";
-  static const String totalTimeText = "Total Hours";
-  static const String totalBreakTimeText = "Total Break";
+  static const String totalTimeText = "Total hours";
+  static const String totalBreakTimeText = "Total break";
   static const String punchOutText = "Punch Out";
   static const String attendanceRegularizationText ="Attendance Regularization";
   static const String startTimeText = "Start Time";
@@ -69,6 +69,7 @@ class AppStrings {
   static const String success = 'Success';
   static const String gatePassGenerated = 'Gate pass generated successfully';
   static const String rightsReserved = 'All rights reserved @ baap company';
+  static const String shiftText = 'Shift';
 
   /// Validation Messages
   static const String nameRequired = 'Name is required';

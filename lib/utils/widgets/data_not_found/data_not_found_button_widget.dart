@@ -11,8 +11,9 @@ import 'package:go_router/go_router.dart';
 class DataNotFoundButtonWidget extends StatelessWidget {
   final bool buttonActive;
   final String? title;
+  final String? des;
   
-const DataNotFoundButtonWidget({super.key, this.buttonActive = true,this.title});
+const DataNotFoundButtonWidget({super.key, this.buttonActive = true,this.title, this.des});
 
   @override
   Widget build(BuildContext context) {
@@ -38,7 +39,7 @@ const DataNotFoundButtonWidget({super.key, this.buttonActive = true,this.title})
           ),
           10.height,
           Text(
-            "No information is available at this time.",
+           des ?? "No information is available at this time.",
             style: AppTextStyle.mediumNormalText.copyWith(
                 color: AppColors.lightGreyColor,
                 fontSize: 16,
@@ -46,7 +47,7 @@ const DataNotFoundButtonWidget({super.key, this.buttonActive = true,this.title})
           ),
           20.height,
           if (buttonActive) PrimaryElevatedButton(
-            label: "Go To DashBoard",
+            label: "Go to dashboard",
             buttonColor: AppColors.parentBgColor,
             onPressed: () {
               LocalStorageKeyStrings.appNavKey.currentContext?.pop();

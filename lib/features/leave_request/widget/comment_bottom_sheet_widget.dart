@@ -44,7 +44,7 @@ class _BottomSheetContentState extends State<BottomSheetContent> {
     super.initState();
     isButtonEnabled = ValueNotifier(false);
     _textController.addListener(() {
-      isButtonEnabled.value = _textController.text.isNotEmpty;
+      isButtonEnabled.value = _textController.text.trim().isNotEmpty;
     });
   }
 
@@ -108,9 +108,9 @@ class _BottomSheetContentState extends State<BottomSheetContent> {
                   mainAxisAlignment: MainAxisAlignment.end,
                   children: [
                     PrimaryOutlinedButton(
-                      borderColor: AppColors.parentBgColor,
+                      borderColor: AppColors.redColor,
                       label: 'Close',
-                      textColor: AppColors.parentBgColor,
+                      textColor: AppColors.redColor,
                       padding: const EdgeInsets.symmetric(
                           horizontal: 30, vertical: 5),
                       onPressed: () {
@@ -140,6 +140,34 @@ class _BottomSheetContentState extends State<BottomSheetContent> {
               ),
             ],
           ),
+        ),
+      ),
+    );
+  }
+
+  Widget _actionButton(String text, Color color, Color buttonTextColor,
+      VoidCallback? onPressed, BuildContext context) {
+    return OutlinedButton(
+      onPressed: onPressed,
+      style: OutlinedButton.styleFrom(
+        backgroundColor: AppColors.backgroundColor,
+        foregroundColor: buttonTextColor,
+        side: BorderSide(
+          color: buttonTextColor,
+        ),
+        padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 6),
+        minimumSize: const Size(60, 32),
+        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(8),
+        ),
+      ),
+      child: Text(
+        text,
+        style: AppTextStyle.largeHeader.copyWith(
+          fontSize: 12,
+          fontWeight: FontWeight.bold,
+          color: buttonTextColor,
         ),
       ),
     );

@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:go_router/go_router.dart';
+import 'package:office_book_app/features/leave/view/leave_types_screen.dart';
 import 'package:office_book_app/features/profile/controller/profile_controller.dart';
+import 'package:office_book_app/utils/constants/local_storage_key_strings.dart';
 import 'package:office_book_app/utils/extension/sized_box_extension.dart';
 import 'package:office_book_app/utils/pagination/pagination_widget.dart';
 import '../../../utils/constants/app_colors.dart';
@@ -30,7 +32,7 @@ class LeaveDashboardWidget extends StatelessWidget {
         Get.find<BottomNavBarController>();
     final ProfileController profileController = Get.put(ProfileController());
     final LeaveController leaveController = Get.find<LeaveController>();
-
+ 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -84,9 +86,23 @@ class LeaveDashboardWidget extends StatelessWidget {
               children: [
                 if (leaveStatistics != null && leaveStatistics.length > 2)
                   GestureDetector(
-                    onTap: () {
-                      controller.toggleLeaveTypesExpansion();
-                    },
+                     onTap: () {
+                        if (controller.isLeaveTypesExpanded) {
+                        controller.toggleLeaveTypesExpansion();
+                      } else {
+                        // Navigator.of(context).push(
+                        //   MaterialPageRoute(
+                        //     builder: (_) => const LeaveTypesScreen(),
+                        //   ),
+                        // );
+                         LocalStorageKeyStrings.appNavKey.currentContext
+                                    ?.push(
+                                  AppRoutes.leaveTypeScreen,
+                                );
+                      }
+                               
+                              },
+                   
                     child: Text(
                       controller.isLeaveTypesExpanded
                           ? "View Less"
@@ -137,7 +153,7 @@ class LeaveDashboardWidget extends StatelessWidget {
                         return const SizedBox();
                       }
                       return CustomLeaveBalanceCardWidget(
-                        title: group.leaveType ?? "Unknown Leave",
+                        title: _displayLeaveType(group.leaveType),
                          used: (group.taken ?? 0).toDouble(),
                           total: group.total?.toDouble()?? 0,
                       );
@@ -161,7 +177,7 @@ class LeaveDashboardWidget extends StatelessWidget {
                       return const SizedBox();
                     }
                     return CustomLeaveBalanceCardWidget(
-                      title: group.leaveType ?? "Unknown Leave",
+                      title: _displayLeaveType(group.leaveType),
                       used: (group.taken ?? 0).toDouble(),
                       total: group.total?.toDouble() ?? 0,
                     );
@@ -284,21 +300,35 @@ class LeaveDashboardWidget extends StatelessWidget {
                 },
                 itemBuilder: (context, index) {
                   final leave = controller.paginatedLeaveRequests[index];
-                  final formattedDateFrom = leave.dateFrom != null
-              ? DateTimeConversion.formatDateTimeWithIST(leave.dateFrom)
+                  final formattedDateFrom = leave.leaveFrom != null
+              ? DateTimeConversion.formatDateTimeWithIST(leave.leaveFrom)
                       : "";
-                  final formattedDateTo = leave.dateTo != null
-              ? DateTimeConversion.formatDateTimeWithIST(leave.dateTo)
+                  final formattedDateTo = leave.leaveTill != null
+              ? DateTimeConversion.formatDateTimeWithIST(leave.leaveTill)
                       : "";
-
+                       final fromDate = leave.leaveFrom;
+  final toDate = leave.leaveTill;
+                       final bool isSameDate = fromDate != null &&
+      toDate != null &&
+      fromDate.year == toDate.year &&
+      fromDate.month == toDate.month &&
+      fromDate.day == toDate.day;
+ final dateRangeDisplay = isSameDate
+      ? formattedDateFrom
+      : '$formattedDateFrom to $formattedDateTo';
+  final isExpanded =
+                                  controller.isCardExpanded(index);
                   return CustomLeaveHistoryCardWidget(
                     title: leave.leaveType ?? '',
                     days: leave.noOfDays?.toString() ?? '',
-                    dateRange: "$formattedDateFrom, $formattedDateTo",
+                    dateRange: dateRangeDisplay.toString(),
                     status: leave.status ?? '',
                     reason: leave.leaveReason ?? '',
                     index: index,
                     leaveRequest: leave,
+isExpanded: isExpanded,
+                                  onToggle: () =>
+                                      controller.toggleCardExpansion(index),
                   );
                 },
                 shimmer: const Padding(
@@ -311,8 +341,13 @@ class LeaveDashboardWidget extends StatelessWidget {
           ),
         ),
         noResultFound: const SingleChildScrollView(
-          child: DataNotFoundButtonWidget(buttonActive: false),
-        ),
+  child: DataNotFoundButtonWidget(
+    buttonActive: false,
+    title: "No leave requests available.",
+    des: "",
+  ),
+),
+
       ),
     );
   }
@@ -335,7 +370,7 @@ class LeaveDashboardWidget extends StatelessWidget {
             color: AppColors.parentBgColor,
             child: const SingleChildScrollView(
               physics: AlwaysScrollableScrollPhysics(),
-              child: DataNotFoundButtonWidget(buttonActive: false),
+              child: DataNotFoundButtonWidget(buttonActive: false, title: "No regularization requests available.", des:""),
             ),
           );
         }
@@ -354,9 +389,12 @@ class LeaveDashboardWidget extends StatelessWidget {
             },
             itemBuilder: (context, index) {
               final regularization = controller.regularizationData[index];
+              final isExpanded = controller.isCardExpanded(index);
               return CustomRegularizationCardWidget(
                 regularizationData: regularization,
                 index: index,
+                isExpanded: isExpanded,
+                onToggle: () => controller.toggleCardExpansion(index),
               );
             },
             shimmer: const Padding(
@@ -369,7 +407,7 @@ class LeaveDashboardWidget extends StatelessWidget {
               ),
             ),
             noResultFound: const SingleChildScrollView(
-              child: DataNotFoundButtonWidget(buttonActive: false),
+              child: DataNotFoundButtonWidget(buttonActive: false, title: "No regularization requests available.",des: "",),
             ),
             shrinkWrap: true,
           ),
@@ -396,7 +434,7 @@ class LeaveDashboardWidget extends StatelessWidget {
             color: AppColors.parentBgColor,
             child: const SingleChildScrollView(
               physics: AlwaysScrollableScrollPhysics(),
-              child: DataNotFoundButtonWidget(buttonActive: false),
+              child: DataNotFoundButtonWidget(buttonActive: false, title: "No compensatoryOf requests available.",des:""),
             ),
           );
         }
@@ -415,9 +453,13 @@ class LeaveDashboardWidget extends StatelessWidget {
             },
             itemBuilder: (context, index) {
               final compensatoryOff = controller.compensatoryOffData[index];
+                final isExpanded =
+                                  controller.isCardExpanded(index);
               return CustomCompensatoryOffCardWidget(
                 compensatoryOffData: compensatoryOff,
-                index: index,
+                index: index, isExpanded: isExpanded,
+                                  onToggle: () =>
+                                      controller.toggleCardExpansion(index),
               );
             },
             shimmer: const Padding(
@@ -430,12 +472,29 @@ class LeaveDashboardWidget extends StatelessWidget {
               ),
             ),
             noResultFound: const SingleChildScrollView(
-              child: DataNotFoundButtonWidget(buttonActive: false),
+              child: DataNotFoundButtonWidget(buttonActive: false, title: "No CompensatoryOf requests available.",des:""),
             ),
             shrinkWrap: true,
           ),
         );
       },
     );
+  }
+}
+
+String _displayLeaveType(String? raw) {
+  final key = (raw ?? '').toLowerCase().trim();
+  switch (key) {
+    case 'unpaid_leave':
+      return 'Unpaid Leave';
+    case 'compensatory_off':
+      return 'Compensatory Off';
+    default:
+      if (key.isEmpty) return 'Unknown Leave';
+      // Fallback: title-case generic names like 'paid leave'
+      return key
+          .split('_')
+          .map((w) => w.isEmpty ? w : (w[0].toUpperCase() + w.substring(1)))
+          .join(' ');
   }
 }

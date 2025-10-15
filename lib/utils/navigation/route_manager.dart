@@ -9,11 +9,14 @@ import 'package:office_book_app/features/asset_managment/view/add_allocation_scr
 import 'package:office_book_app/features/asset_managment/view/assets_requiest_screen.dart';
 import 'package:office_book_app/features/assignment/controller/assignment_controller.dart';
 import 'package:office_book_app/features/assignment/view/assignment_screen.dart';
+import 'package:office_book_app/features/dashboard/controller/shift_controller.dart';
 import 'package:office_book_app/features/document/controller/document_controller.dart';
 import 'package:office_book_app/features/document/view/document_screen.dart';
-import 'package:office_book_app/features/fees/model/fees_details_reponse_components_model.dart';
+import 'package:office_book_app/features/holiday_calendar/controller/holiday_calendar_controller.dart';
+import 'package:office_book_app/features/holiday_calendar/view/holiday_screen.dart';
 import 'package:office_book_app/features/hostel/hoste_fees/controller/hostel_fee_controller.dart';
 import 'package:office_book_app/features/hostel/hoste_fees/view/hoste_fees_screen.dart';
+import 'package:office_book_app/features/leave/view/leave_types_screen.dart';
 import 'package:office_book_app/features/login/controller/forgot_controller.dart';
 import 'package:office_book_app/features/login/view/forgot_password_screen.dart';
 import 'package:office_book_app/features/notice_board/view/notice_screen.dart';
@@ -112,6 +115,9 @@ class AppRouter {
             );
             Get.lazyPut<ProfileController>(
               () => ProfileController(),
+            );
+             Get.lazyPut<ShiftController>(
+              () => ShiftController(),
             );
             Get.lazyPut<ConfigurationController>(() => ConfigurationController());
             return const DashboardScreen();
@@ -213,6 +219,9 @@ class AppRouter {
           );
           Get.lazyPut<ProfileController>(
             () => ProfileController(),
+          );
+           Get.lazyPut<ShiftController>(
+            () => ShiftController(),
           );
           Get.lazyPut<ImageUploadController>(() => ImageUploadController());
           return hcCustomTransitionPage(const DashboardScreen());
@@ -516,6 +525,14 @@ class AppRouter {
           return hcCustomTransitionPage(const AddNewAssetWidget());
         },
       ),
+
+        GoRoute(
+        path: AppRoutes.leaveTypeScreen,
+        pageBuilder: (context, state) {
+          Get.lazyPut<LeaveController>(() => LeaveController());
+          return hcCustomTransitionPage(const LeaveTypesScreen());
+        },
+      ),
       GoRoute(
         path: AppRoutes.addAllocationScreen,
         pageBuilder: (context, state) {
@@ -532,6 +549,13 @@ class AppRouter {
             assetType: assetType,
             assetRequestId: assetRequestId,
           ));
+        },
+      ),
+       GoRoute(
+        path: AppRoutes.holidayCalendarScreen,
+        pageBuilder: (context, state) {
+          Get.lazyPut<HolidayController>(() => HolidayController());
+          return hcCustomTransitionPage(const HolidayScreen());
         },
       ),
     ],

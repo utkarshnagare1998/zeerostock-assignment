@@ -41,7 +41,7 @@ class LeaveController extends GetxController {
 
   // Tab management
   int selectedTabIndex = 0;
-  
+
   // Regularization data
   List<RegularizationData> regularizationData = [];
   bool isLoadingRegularization = false;
@@ -49,7 +49,7 @@ class LeaveController extends GetxController {
   int regularizationCurrentPage = 1;
   int regularizationLastFetchedPage = 0;
   bool isFetchingMoreRegularization = false;
-  
+
   // Compensatory Off data
   List<CompensatoryOffData> compensatoryOffData = [];
   bool isLoadingCompensatoryOff = false;
@@ -62,7 +62,7 @@ class LeaveController extends GetxController {
   void onInit() {
     // Reset tab selection to default (Leave tab)
     selectedTabIndex = 0;
-    
+
     getAllLeaveRequest();
     getAllManagerResponse();
     getAllLeaveCount();
@@ -122,13 +122,34 @@ class LeaveController extends GetxController {
     return [];
   }
 
- List<String> get leaveTypeNames {
-  return _leaveResponseDataCount?.leaveStatistics
-          ?.map((leaveConfig) => leaveConfig.leaveType ?? '')
-          .where((name) => name.isNotEmpty)
-          .toList() ??
-      [];
-}
+  List<String> get leaveTypeNames {
+    return _leaveResponseDataCount?.leaveStatistics
+            ?.map((leaveConfig) {
+              final name = _displayLeaveTypeName(leaveConfig.leaveType);
+              final remaining = leaveConfig.remaining ?? 0;
+              final remainingStr = remaining.toString();
+              return name.isEmpty ? '' : '${name.padRight(1)}  $remainingStr';
+            })
+            .where((name) => name.isNotEmpty)
+            .toList() ??
+        [];
+  }
+
+  String _displayLeaveTypeName(String? raw) {
+    final key = (raw ?? '').toLowerCase().trim();
+    switch (key) {
+      case 'unpaid_leave':
+        return 'Unpaid Leave';
+      case 'compensatory_off':
+        return 'Compensatory Off';
+      default:
+        if (key.isEmpty) return '';
+        return key
+            .split('_')
+            .map((w) => w.isEmpty ? w : (w[0].toUpperCase() + w.substring(1)))
+            .join(' ');
+    }
+  }
 
   LeaveRequestResponseModel? _leaveRequestResponse;
 
@@ -188,7 +209,7 @@ class LeaveController extends GetxController {
 
         totalItems = response.totalLeaveRequests ?? totalItems;
       }
-
+      resetCardExpansion();
       isoading = false;
       isFetchingMore = false;
       update([LeaveController.leaveRequestWidgetKey]);
@@ -255,7 +276,6 @@ class LeaveController extends GetxController {
   }
 
   int? expandedCardIndex;
-  static const String leaveHistoryCardKey = 'leaveHistoryCardKey';
 
   void toggleCardExpansion(int index) {
     if (expandedCardIndex == index) {
@@ -263,7 +283,7 @@ class LeaveController extends GetxController {
     } else {
       expandedCardIndex = index;
     }
-    update([leaveHistoryCardKey]);
+    update([compensatoryOffWidgetKey, leaveRequestWidgetKey, regularizationWidgetKey]);
   }
 
   bool isCardExpanded(int index) {
@@ -279,11 +299,14 @@ class LeaveController extends GetxController {
   String? selectedManager;
   String? selectedManagerId;
 
-  // Half Day Implementation
-  bool isHalfDay = false;
+  // New Half Selection Model
+  // 0 = Full Days, 1 = Custom (per-endpoint half selection)
+  int halfSelectionMode = 0;
+  // Defaults per requirements
+  String startHalfDayType = 'S'; // Default: From = Second Half
+  String endHalfDayType = 'F';   // Default: To = First Half
+  String customHalfError = '';
   double noOfDays = 1.0;
-  String? halfDayType; // 'F' or 'S'
-  String halfDayTypeError = '';
 
   List<String> selectedManagers = [];
   String leaveTypeError = '';
@@ -292,23 +315,22 @@ class LeaveController extends GetxController {
   String endDateError = '';
   String managerError = '';
 
-void selectLeaveType(String? type) {
-  selectedLeaveType = type;
-
-  if (type != null && _leaveResponseDataCount?.leaveStatistics != null) {
-    final matchingConfig = _leaveResponseDataCount!.leaveStatistics!.firstWhere(
-      (config) => config.leaveType == type,
-      orElse: () => LeaveStatistic(leaveType: null),
-    );
-
-    selectedLeaveTypeId = matchingConfig.leaveType;
-  } else {
-    selectedLeaveTypeId = null;
+  void selectLeaveType(String? displayType) {
+    selectedLeaveType = displayType;
+    if (displayType != null && _leaveResponseDataCount?.leaveStatistics != null) {
+      // Strip trailing count to match display name
+      final nameOnly = displayType.split(RegExp(r"\s+\d+(?:\.\d+)?\s*$")).first.trim();
+      final matchingConfig = _leaveResponseDataCount!.leaveStatistics!.firstWhere(
+        (config) => _displayLeaveTypeName(config.leaveType) == nameOnly,
+        orElse: () => LeaveStatistic(leaveType: null),
+      );
+      selectedLeaveTypeId = matchingConfig.leaveType; // raw code for API
+    } else {
+      selectedLeaveTypeId = null;
+    }
+    validateLeaveType();
+    update(['leaveType']);
   }
-
-  validateLeaveType();
-  update(['leaveType']);
-}
 
   void setReason(String value) {
     reason = value;
@@ -320,48 +342,44 @@ void selectLeaveType(String? type) {
     startDate = date;
     validateStartDate();
     if (endDate != null) validateEndDate();
-    update(['startDate', 'endDate']);
+    update(['startDate', 'endDate', 'customHalf']);
   }
 
   void setEndDate(DateTime? date) {
     endDate = date;
     validateEndDate();
-    update(['endDate']);
+    update(['endDate', 'customHalf']);
   }
 
-  void setHalfDay(bool value) {
-    isHalfDay = value;
-    if (!isHalfDay) {
-      halfDayType = null;
-      halfDayTypeError = '';
-      update(['halfDay', 'halfDayType', 'halfDayTypeError']);
-    } else {
-      update(['halfDay', 'halfDayType']);
-    }
+  void setHalfMode(int mode) {
+    halfSelectionMode = mode; // 0 Full, 1 Custom
+    // Reset errors on mode change
+    customHalfError = '';
+    update(['halfMode', 'customHalf', 'customHalfError']);
   }
 
-  void setHalfDayType(String? value) {
+  void setStartHalfFromLabel(String? value) {
     if (value == null) return;
-    // Map UI label to API code
-    if (value.toLowerCase().contains('first')) {
-      halfDayType = 'F';
-    } else if (value.toLowerCase().contains('second')) {
-      halfDayType = 'S';
-    } else {
-      halfDayType = null;
-    }
-    validateHalfDayType();
-    update(['halfDay', 'halfDayType', 'halfDayTypeError']);
+    startHalfDayType = value.toLowerCase().contains('first') ? 'F' : 'S';
+    update(['customHalf', 'customHalfError']);
   }
 
-  bool validateHalfDayType() {
-    if (isHalfDay && (halfDayType == null || halfDayType!.isEmpty)) {
-      halfDayTypeError = 'Please select half day type';
-      update(['halfDayTypeError']);
-      return false;
+  void setEndHalfFromLabel(String? value) {
+    if (value == null) return;
+    endHalfDayType = value.toLowerCase().contains('first') ? 'F' : 'S';
+    update(['customHalf', 'customHalfError']);
+  }
+
+  bool validateCustomHalves() {
+    if (halfSelectionMode == 1) {
+      final valid = (startHalfDayType == 'F' || startHalfDayType == 'S') &&
+          (endHalfDayType == 'F' || endHalfDayType == 'S');
+      customHalfError = valid ? '' : 'Please select both halves';
+      update(['customHalfError']);
+      return valid;
     }
-    halfDayTypeError = '';
-    update(['halfDayTypeError']);
+    customHalfError = '';
+    update(['customHalfError']);
     return true;
   }
 
@@ -452,9 +470,9 @@ void selectLeaveType(String? type) {
     bool reasonValid = validateReason();
     bool startDateValid = validateStartDate();
     bool endDateValid = validateEndDate();
-    bool halfTypeValid = validateHalfDayType();
+    bool customValid = validateCustomHalves();
 
-    return leaveTypeValid && reasonValid && startDateValid && endDateValid && halfTypeValid;
+    return leaveTypeValid && reasonValid && startDateValid && endDateValid && customValid;
   }
 
   bool get hasSelfLeaveApproverPermission {
@@ -474,13 +492,21 @@ void selectLeaveType(String? type) {
   }
 
   void submitApplication() {
-    if (validateAll()) {
-      leaveCreate();
-    } else {
+    bool reasonValid = validateReason();
+    bool startDateValid = validateStartDate();
+    bool endDateValid = validateEndDate();
+    bool customValid = validateCustomHalves();
+    bool leaveTypeValid = validateLeaveType();
+
+  if (reasonValid && startDateValid && endDateValid && customValid && leaveTypeNames.isEmpty) {
       ToastServices.error(
         'Error',
-        'Please fill in all required fields!',
+        'No leave types available! Please contact administrator.',
       );
+      return;
+    }
+  if (leaveTypeValid && reasonValid && startDateValid && endDateValid && customValid) {
+      leaveCreate();
     }
   }
 
@@ -506,20 +532,26 @@ void selectLeaveType(String? type) {
       double calculatedDays = _calculateDays();
       Map<String, dynamic> data = {
         "leave_type": selectedLeaveTypeId.toString(),
-        "date_from": DateFormat('yyyy-MM-dd').format(startDate!).toString(),
-        "date_to": DateFormat('yyyy-MM-dd').format(endDate!).toString(),
+        "leave_from": DateFormat('yyyy-MM-dd').format(startDate!).toString(),
+        "leave_till": DateFormat('yyyy-MM-dd').format(endDate!).toString(),
         "leave_reason": reason.toString(),
         "search_approver_array": [searchManagerId.toString()],
         "client_id":
             GetStorage().read(LocalStorageKeyStrings.clientId).toString(),
         "created_by":
             GetStorage().read(LocalStorageKeyStrings.loggedInUserId).toString(),
-        "is_half_day": isHalfDay,
         "no_of_days": calculatedDays,
       };
 
-      if (isHalfDay && halfDayType != null) {
-        data["half_day_type"] = halfDayType;
+      // Include half day types ONLY when Custom is selected
+      if (halfSelectionMode == 1) {
+        data["start_half_day_type"] = startHalfDayType;
+        // If start and end dates are the same, do not send end_half_day_type
+        final bool sameDay = startDate != null && endDate != null &&
+            DateUtils.isSameDay(startDate, endDate);
+        if (!sameDay) {
+          data["end_half_day_type"] = endHalfDayType;
+        }
       }
 
       LoggerService.log("payload data : $data");
@@ -542,7 +574,7 @@ void selectLeaveType(String? type) {
         ToastServices.error("Error", response['message'].toString());
       }
     } catch (e) {
-        ToastServices.error("Error", e.toString());
+      ToastServices.error("Error", e.toString());
     } finally {
       hideLoadingDialog();
     }
@@ -552,9 +584,6 @@ void selectLeaveType(String? type) {
     if (startDate == null || endDate == null) return 1.0;
     int daysDifference = endDate!.difference(startDate!).inDays + 1;
     double baseDays = daysDifference.toDouble();
-    if (isHalfDay) {
-      return baseDays - 0.5;
-    }
     return baseDays;
   }
 
@@ -569,10 +598,11 @@ void selectLeaveType(String? type) {
     selectedManagers = [];
     searchManagerId = '';
     selectedManagerId = '';
-    isHalfDay = false;
     noOfDays = 1.0;
-    halfDayType = null;
-    halfDayTypeError = '';
+    halfSelectionMode = 0;
+    startHalfDayType = 'S';
+    endHalfDayType = 'F';
+    customHalfError = '';
     leaveTypeError = '';
     reasonError = '';
     startDateError = '';
@@ -585,9 +615,9 @@ void selectLeaveType(String? type) {
       'reason',
       'startDate',
       'endDate',
-      'halfDay',
-      'halfDayType',
-      'halfDayTypeError',
+      'halfMode',
+      'customHalf',
+      'customHalfError',
       managerDropdownKey
     ]);
   }
@@ -632,6 +662,11 @@ void selectLeaveType(String? type) {
       managerError = error;
       update([managerErrorId]);
     }
+  }
+
+  void resetCardExpansion() {
+    expandedCardIndex = null;
+    update([compensatoryOffWidgetKey, leaveRequestWidgetKey, regularizationWidgetKey]);
   }
 
   Map<String, List<String>> selectedItemsMap = {};
@@ -721,8 +756,8 @@ void selectLeaveType(String? type) {
         status = "canceled";
         successMessage = "Leave cancelled successfully";
       } else {
-        if (leaveRequest != null && leaveRequest.dateFrom != null) {
-          final leaveDate = leaveRequest.dateFrom!;
+        if (leaveRequest != null && leaveRequest.leaveFrom != null) {
+          final leaveDate = leaveRequest.leaveFrom!;
           final currentDate = DateTime.now();
 
           final isFutureDate = leaveDate.isAfter(DateTime(currentDate.year, currentDate.month, currentDate.day));
@@ -765,7 +800,7 @@ void selectLeaveType(String? type) {
   }
 
   bool shouldShowCancelButton(LeaveRequest leave) {
-    if (leave.status == null || leave.dateFrom == null) return false;
+    if (leave.status == null || leave.leaveFrom == null) return false;
 
     final status = leave.status!.toLowerCase();
 
@@ -784,9 +819,10 @@ void selectLeaveType(String? type) {
 
   // Tab management methods
   void selectTab(int index) {
+    resetCardExpansion();
     selectedTabIndex = index;
     update([leaveRequestWidgetKey, regularizationWidgetKey, compensatoryOffWidgetKey]);
-    
+
     // Fetch data based on selected tab
     switch (index) {
       case 0: // Leave
@@ -917,6 +953,7 @@ void selectLeaveType(String? type) {
           ToastServices.error("Error", "Failed to load compensatory off data");
         }
       }
+      resetCardExpansion();
     } catch (e) {
       LoggerService.log("Error in getCompensatoryOffData: $e");
       if (isInitial) {

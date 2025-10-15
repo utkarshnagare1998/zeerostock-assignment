@@ -3,6 +3,7 @@ import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:intl/intl.dart';
 import 'package:office_book_app/features/configuration/controller/configuration_controller.dart';
+import 'package:office_book_app/features/dashboard/controller/shift_controller.dart';
 import 'package:office_book_app/features/profile/controller/profile_controller.dart';
 import '../../../utils/constants/app_colors.dart';
 import '../../../utils/constants/app_images.dart';
@@ -36,6 +37,8 @@ class DashboardScreen extends StatelessWidget with BackNavigationHandler {
  
     final BottomNavBarController bottomNavBarController =
         Get.find<BottomNavBarController>();
+         final ShiftController shiftController =
+        Get.find<ShiftController>();
  
     final ProfileController profileController = Get.put(ProfileController());
  
@@ -52,6 +55,9 @@ class DashboardScreen extends StatelessWidget with BackNavigationHandler {
         Get.find<DashboardController>()
             .update([DashboardController.punchInKey]);
         await profileController.getAllProfileUserData();
+        await shiftController.fetchShifts();
+        shiftController.update([ShiftController.shiftDropdownKey]);
+        
       });
     });
  
@@ -205,7 +211,7 @@ class DashboardScreen extends StatelessWidget with BackNavigationHandler {
       return [
         HistoryLogModel(
           buttonText: fullName,
-          location: "School",
+          location: "Biometric Machine",
           time: "All Day",
           buttonColor: displayStatus == "P"
       ? const Color(0xFF3fe817)  // Late-Mark color
@@ -240,8 +246,8 @@ class DashboardScreen extends StatelessWidget with BackNavigationHandler {
         punchInCount++;
         allEvents.add({
           'time': attendance.inTime,
-          'buttonText': "Punch In 1",
-          'displayText': "Punch In $punchInCount",
+          'buttonText': "Punch In",
+          'displayText': "Punch In",
           'color': Colors.green.withOpacity(0.7),
           'status': "punch_in",
           'statusIndex': punchInCount,
@@ -260,7 +266,7 @@ class DashboardScreen extends StatelessWidget with BackNavigationHandler {
           allEvents.add({
             'time': period.punchInTime,
             'buttonText': "Punch In",
-            'displayText': "Work Period ${i + 1} Start",
+            'displayText': "Work Start",
             'color': Colors.green.withOpacity(0.7),
             'status': "punch_in",
             'statusIndex': punchInCount,
@@ -286,7 +292,7 @@ class DashboardScreen extends StatelessWidget with BackNavigationHandler {
           allEvents.add({
             'time': effectivePunchOut,
             'buttonText': "Punch Out",
-            'displayText': "Work Period ${i + 1} End",
+            'displayText': "Work End",
             'color': Colors.orange.withOpacity(0.7),
             'status': "punch_out",
             'statusIndex': punchOutCount,
@@ -308,7 +314,7 @@ class DashboardScreen extends StatelessWidget with BackNavigationHandler {
           allEvents.add({
             'time': breakItem.breakTime,
             'buttonText': "Break",
-            'displayText': "Break ${i + 1} Start",
+            'displayText': "Break Start",
             'color': const Color.fromARGB(255, 216, 21, 7),
             'status': "break",
             'statusIndex': breakStartCount,
@@ -320,7 +326,7 @@ class DashboardScreen extends StatelessWidget with BackNavigationHandler {
           allEvents.add({
             'time': breakItem.resumeTime,
             'buttonText': "Resume",
-            'displayText': "Break ${i + 1} End",
+            'displayText': "Break End",
             'color': Colors.green,
             'status': "resume",
             'statusIndex': breakEndCount,
@@ -366,7 +372,7 @@ class DashboardScreen extends StatelessWidget with BackNavigationHandler {
         // Add the single final Out event (it will sort to the end naturally)
       allEvents.add({
         'time': attendance.outTime,
-        'buttonText': "Out",
+        'buttonText': "Punch Out",
         'displayText': "Final Check Out",
         'color': AppColors.outButtonColor,
         'status': "Out",  
@@ -414,27 +420,14 @@ class DashboardScreen extends StatelessWidget with BackNavigationHandler {
       }
     }
  
-    // Convert to HistoryLogModel list
+    // Convert to HistoryLogModel list without numeric suffixes
     List<HistoryLogModel> logs = [];
     for (var event in uniqueEvents) {
-      // Create button text with index for display
-      String displayButtonText = event['buttonText'];
- 
-      if (event['status'] == "punch_in") {
-        displayButtonText = "Punch In ${event['statusIndex']}";
-      } else if (event['status'] == "punch_out") {
-        displayButtonText = "Punch Out ${event['statusIndex']}";
-      } else if (event['status'] == "break") {
-        displayButtonText = "Break ${event['statusIndex']}";
-      } else if (event['status'] == "resume") {
-        displayButtonText = "Resume ${event['statusIndex']}";
-      }
       final isRemote = GetStorage().read(LocalStorageKeyStrings.isRemoteLocation) == true;
-
       final location = isRemote ? "Remote" : "Office";
       logs.add(
         HistoryLogModel(
-          buttonText: displayButtonText,
+          buttonText: event['buttonText'],
           location: location,
           time: DateTimeConversion.formatIsoTime(event['time'].toString()),
           buttonColor: event['color'],

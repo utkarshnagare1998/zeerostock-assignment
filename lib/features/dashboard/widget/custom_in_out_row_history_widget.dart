@@ -48,12 +48,13 @@ class CustomInOutRowHistoryWidget extends StatelessWidget {
           ],
         ),
         SizedBox(
-          width: 140,
+          width: 90,
           child: PrimaryElevatedButton(
             label: buttonText,
             onPressed: onTap,
+            fontSize: 12,
             buttonColor: buttonColor,
-            borderRadius: 10,
+            borderRadius: 22,
           ),
         ),
       ],

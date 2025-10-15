@@ -11,10 +11,10 @@ import '../repo/regulation_repo.dart';
 
 class RegulationController extends GetxController {
   // widget rebuild key - USE SINGLE KEY FOR CONSISTENCY
-  final String uiUpdate = 'regulationUpdate';
+  static String uiUpdate = 'regulationUpdate';
 
   bool isLoading = false;
-  bool isPaginationLoading = false; 
+  bool isPaginationLoading = false;
   int currentPage = 1;
   int pageSize = 10;
   int totalRequests = 0;
@@ -28,6 +28,33 @@ class RegulationController extends GetxController {
   void onInit() {
     selectedType = 'regularization';
     super.onInit();
+  }
+  Map<String, bool> isExpandedMap = {};
+
+@override
+  void dispose() {
+    resetCardExpansion();
+    super.dispose();
+  }
+
+  int? expandedCardIndex;
+
+  void toggleCardExpansion(int index) {
+    if (expandedCardIndex == index) {
+      expandedCardIndex = null;
+    } else {
+      expandedCardIndex = index;
+    }
+    update([uiUpdate]);
+  }
+
+  bool isCardExpanded(int index) {
+    return expandedCardIndex == index;
+  }
+
+  void resetCardExpansion() {
+    expandedCardIndex = null;
+    update([uiUpdate]);
   }
 
   final IRegulationRepo _regulationRepo = RegulationRepo();
@@ -55,14 +82,14 @@ class RegulationController extends GetxController {
           GetStorage().read(LocalStorageKeyStrings.clientId.toString());
       String? currentUserId =
           GetStorage().read(LocalStorageKeyStrings.loggedInUserId);
-      
+
       Map<String, dynamic> queryParams = {
         "status": "pending",
         "page": page.toString(),
         "limit": pageSize.toString(),
         "client_id": clientId,
         "type": selectedType,
-        "approver_id": currentUserId, // Show requests where current user is the approver
+        // approver_id is not required by new endpoint
       };
 
       final response =
@@ -77,6 +104,7 @@ class RegulationController extends GetxController {
         hasMoreData = allregularizationrequests.length < totalRequests;
         currentPage = page;
       }
+      resetCardExpansion();
     } catch (e) {
       ToastServices.error(
           "Error", "Something went wrong. Please try again later!");
@@ -131,9 +159,18 @@ class RegulationController extends GetxController {
         data["reason"] = reason;
       }
 
+      // Get client ID from storage
+      final clientId = GetStorage().read(LocalStorageKeyStrings.clientId);
+      if (clientId == null || clientId.isEmpty) {
+        hideLoadingDialog();
+        ToastServices.error("Error", "Client ID is missing");
+        return;
+      }
+
       final response = await _regulationRepo.updateRegulizationRequest(
         data: data,
-        regulizationId: regulizationId.toString(),
+        clientId: clientId,
+        ids: [regulizationId.toString()],
       );
 
       // If we reach here, the API call was successful
@@ -169,7 +206,7 @@ class RegulationController extends GetxController {
       );
     }
     finally{
-       hideLoadingDialog();
+      hideLoadingDialog();
     }
   }
 }
