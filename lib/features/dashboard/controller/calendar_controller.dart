@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:intl/intl.dart';
+import 'package:office_book_app/features/dashboard/model/attendance_regularizetion_configration_model.dart';
 import 'package:office_book_app/utils/logger_service.dart';
 
 import '../../../utils/constants/local_storage_key_strings.dart';
@@ -129,6 +130,7 @@ class CalendarController extends GetxController {
     final String year = date.year.toString();
     final String dayOnly = DateFormat('dd').format(date);
     await fetchAttendanceForMonth(month, year, date: dayOnly);
+    await fetchRegularizetionConfigration();
 
     update([calendarWidgetKey]);
   }
@@ -139,6 +141,11 @@ class CalendarController extends GetxController {
 
   Attendance? _selectedDateAttendance;
   Attendance? get selectedDateAttendance => _selectedDateAttendance;
+
+   RegularizetionConfigrationResponseModel? _regularizetionConfigration;
+
+  RegularizetionConfigrationResponseModel? get regularizetionConfigration => _regularizetionConfigration;
+
 
   void debugPrintAttendanceForDate(DateTime date) {
     String monthKey = "${date.year}-${date.month.toString().padLeft(2, '0')}";
@@ -625,6 +632,21 @@ Color getColorForStatus(String status, {bool isLate = false}) {
       return Colors.white; // Default / Unknown status
   }
 }
+   Future<void> fetchRegularizetionConfigration() async {
+    try {
+      String? userId = GetStorage().read(LocalStorageKeyStrings.loggedInUserId.toString());
+      Map<String, dynamic> data = {"user_id": userId};
+
+      final response = await dashboardRepo.getRegularizetionconfigration(data: data);
+
+      if (response != null) {
+        _regularizetionConfigration = response;
+        debugPrint("Enabled: ${response.data?.first.regularizationRequestEnabled}");
+        update(); 
+      }
+    } catch (e) {
+    }
+  }
 
  }
 
