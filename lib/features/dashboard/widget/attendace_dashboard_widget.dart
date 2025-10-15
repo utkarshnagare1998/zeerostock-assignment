@@ -14,6 +14,8 @@ import '../../../utils/widgets/buttons/primary_elevated_button.dart';
 import '../../profile/controller/profile_controller.dart';
 import '../controller/dashboard_controller.dart';
 import '../controller/calendar_controller.dart';
+import '../controller/shift_controller.dart';
+import '../model/shift_response_model.dart';
 import '../../../features/bottom_nav_bar/bottom_nav_bar_controller.dart';
 import '../model/attendance_response_model.dart';
 import 'custom_time_tracker_widget.dart';
@@ -24,7 +26,10 @@ class AttendaceDashboardWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-   final DashboardController dashboardController = Get.find<DashboardController>();
+    final DashboardController dashboardController =
+        Get.find<DashboardController>();
+    final ShiftController shiftController = Get.find<ShiftController>();
+
     final CalendarController calendarController =
         Get.find<CalendarController>();
     final BottomNavBarController bottomNavController =
@@ -33,6 +38,13 @@ class AttendaceDashboardWidget extends StatelessWidget {
     final ProfileController profileController = Get.find<ProfileController>();
     // Ensure attendance data is loaded
     calendarController.getAttendanceData();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (shiftController.availableShifts.isEmpty &&
+          !(shiftController.isShiftsLoading)) {
+        shiftController.fetchShifts();
+      }
+    });
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -53,10 +65,11 @@ class AttendaceDashboardWidget extends StatelessWidget {
           ],
         ),
         10.height,
-        if(GetStorage().read(LocalStorageKeyStrings.tripsId) != null)
+        if (GetStorage().read(LocalStorageKeyStrings.tripsId) != null)
           InkWell(
-            onTap: (){
-            bottomNavController.navigateToTabByRoute(AppRoutes.tripMainScreen);
+            onTap: () {
+              bottomNavController
+                  .navigateToTabByRoute(AppRoutes.tripMainScreen);
             },
             child: Container(
               margin: const EdgeInsets.only(bottom: 15),
@@ -138,7 +151,114 @@ class AttendaceDashboardWidget extends StatelessWidget {
             ),
           ),
         DarkThemeWeekCalendarWidget(),
-        30.height,
+        15.height,
+      GetBuilder<ShiftController>(
+  id: ShiftController.shiftDropdownKey,
+  builder: (_) {
+    if (_.availableShifts.isEmpty) return SizedBox.shrink();
+
+    final String? storedShiftId =
+        GetStorage().read(LocalStorageKeyStrings.shiftId)?.toString();
+    final String? storedShiftName =
+        GetStorage().read(LocalStorageKeyStrings.shiftName)?.toString();
+
+    Shift? selectedShift;
+    if (storedShiftId != null && storedShiftId.isNotEmpty) {
+      selectedShift = _.availableShifts.firstWhereOrNull(
+        (s) => (s.id?.toString() ?? '') == storedShiftId,
+      );
+    }
+    if (selectedShift == null && _.availableShifts.length == 1) {
+      selectedShift = _.availableShifts.first;
+    }
+    final String displayName =
+        selectedShift?.shiftType ?? storedShiftName ?? '-';
+    final inTimeRaw = selectedShift?.inTime ?? '-';
+    final outTimeRaw = selectedShift?.outTime ?? '-';
+
+    final String displayIn = _.formatToHoursMinutess(
+        DateTimeConversion.formatTimeStringWithIST(inTimeRaw));
+    final String displayOut = _.formatToHoursMinutess(
+        DateTimeConversion.formatTimeStringWithIST(outTimeRaw));
+
+    bool isEmptyDisplay(String? value) =>
+        value == null ||
+        value.trim().isEmpty ||
+        value == '-' ||
+        value == '--';
+
+    return (isEmptyDisplay(displayName) &&
+            isEmptyDisplay(displayIn) &&
+            isEmptyDisplay(displayOut))
+        ? const SizedBox.shrink()
+        : Container(
+            decoration: BoxDecoration(
+              color: AppColors.bottomBarBackColor,
+              borderRadius: BorderRadius.circular(8),
+            ),
+            child: Padding(
+              padding: const EdgeInsets.all(12),
+              child: Row(
+                children: [
+                  Text(
+                    '${AppStrings.shiftText}: ',
+                    style: AppTextStyle.mediumNormalText.copyWith(
+                      color: AppColors.white,
+                      fontSize: 15,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  Expanded(
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Text(
+                          displayName,
+                          style: AppTextStyle.mediumNormalText.copyWith(
+                            color: AppColors.white,
+                            fontSize: 15,
+                            fontWeight: FontWeight.w400,
+                          ),
+                        ),
+                        Row(
+                          children: [
+                            Text(
+                              displayIn,
+                              style: AppTextStyle.mediumNormalText.copyWith(
+                                color: AppColors.white,
+                                fontSize: 13,
+                              ),
+                            ),
+                            4.width,
+                            Text(
+                              '-',
+                              style: AppTextStyle.mediumNormalText.copyWith(
+                                color: AppColors.white,
+                                fontSize: 13,
+                                fontWeight: FontWeight.w500,
+                              ),
+                            ),
+                            4.width,
+                            Text(
+                              displayOut,
+                              style: AppTextStyle.mediumNormalText.copyWith(
+                                color: AppColors.white,
+                                fontSize: 13,
+                              ),
+                            ),
+                          ],
+                        )
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          );
+  },
+),
+
+        15.height,
         SingleChildScrollView(
           scrollDirection: Axis.horizontal,
           physics: const BouncingScrollPhysics(),
@@ -146,7 +266,7 @@ class AttendaceDashboardWidget extends StatelessWidget {
               id: calendarController.calendarWidgetKey,
               builder: (controller) {
                 final attendance = controller.selectedDateAttendance;
-                
+
                 final inTime = dashboardController.getEffectiveInTime(attendance);
                 final outTime = dashboardController.getEffectiveOutTime(attendance);
 
@@ -326,176 +446,155 @@ class AttendaceDashboardWidget extends StatelessWidget {
             }
 
             return SingleChildScrollView(
-              child: isMachinePunch
-
-                  ? SizedBox(
-                     width: MediaQuery.of(context).size.width ,
-                      child: Container(
-                      padding:const EdgeInsets.symmetric(vertical: 10,horizontal: 10   ),
-                      decoration: BoxDecoration(borderRadius: BorderRadius.circular(8) ,color: AppColors.bottomBarBackColor,),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                          Text('Machine Punch Enabled',style: AppTextStyle.largeHeader.copyWith(color: AppColors.white),),
-                          Text('Please use the biometric device for attendence',style: AppTextStyle.hintStyle.copyWith(color: AppColors.white),)
-                          ],
-                        ),
-                      ),
-                    )
-                  : SingleChildScrollView(
-                      child: Wrap(
-                        alignment: WrapAlignment.start,
-                        crossAxisAlignment: WrapCrossAlignment.start,
-                        spacing: 15,
-                        runSpacing: 10,
-                        children: [
-                          PrimaryElevatedButton(
-                            label: statusLabel,
-                            buttonColor: AppColors.parentBgColor,
-                            onPressed: () {},
-                          ),
-                          if (!controller.isPunchIn &&
+              child:
+                  SingleChildScrollView(
+                child: Wrap(
+                  alignment: WrapAlignment.start,
+                  crossAxisAlignment: WrapCrossAlignment.start,
+                  spacing: 15,
+                  runSpacing: 10,
+                  children: [
+                    PrimaryElevatedButton(
+                      label: statusLabel,
+                      buttonColor: AppColors.parentBgColor,
+                      onPressed: () {},
+                    ),
+                    if (!controller.isPunchIn &&
                       bottomNavController.hasPermissionAction('AT', 'Clock In'))
-                            PrimaryElevatedButton(
-                              buttonColor: const Color(0xff767676),
-                              label: ButtonStrings.punchInText,
-                              onPressed: () async {
-                                await controller
-                                    .puntchInOut("in_time", "punch_in")
-                                    .then((success) {
-                                  if (success) {
-                                    controller.punchIn();
-                                  }
-                                });
-                              },
-                            )
-                          else if (!controller.isPunchIn)
-                            const PrimaryElevatedButton(
-                              buttonColor: AppColors.textGreyColor,
-                              label: ButtonStrings.punchInText,
-                              onPressed: null,
-                            ),
-                          if (controller.isPunchIn &&
-                              !controller.isOnBreak &&
-                      bottomNavController.hasPermissionAction('AT', 'Break'))
-                            PrimaryElevatedButton(
-                              buttonColor: const Color(0xff767676),
-                              label: "Break",
-                              onPressed: () async {
-                                await controller
-                                    .puntchInOut("break_time", "break")
-                                    .then((success) {
-                                  if (success) {
-                                    controller.toggleBreak();
-                                  }
-                                });
-                              },
-                            )
-                        else if (controller.isPunchIn && !controller.isOnBreak)
-                            const PrimaryElevatedButton(
-                              buttonColor: AppColors.textGreyColor,
-                              label: "Break",
-                              onPressed: null,
-                            ),
-                          if (controller.isPunchIn &&
-                              controller.isOnBreak &&
-                      bottomNavController.hasPermissionAction('AT', 'Resume'))
-                            PrimaryElevatedButton(
-                              buttonColor: const Color(0xff767676),
-                              label: "Resume",
-                              onPressed: () async {
-                                await controller
-                                    .puntchInOut("resume_time", "resumed")
-                                    .then((success) {
-                                  if (success) {
-                                    controller.toggleBreak();
-                                  }
-                                });
-                              },
-                            )
-                          else if (controller.isPunchIn && controller.isOnBreak)
-                            const PrimaryElevatedButton(
-                              buttonColor: AppColors.textGreyColor,
-                              label: "Resume",
-                              onPressed: null,
-                            ),
-                          if (shouldShowUnifiedPunchOutButton())
+                      PrimaryElevatedButton(
+                        buttonColor: const Color(0xff767676),
+                        label: ButtonStrings.punchInText,
+                        onPressed: () async {
+                          await controller.handlePunchIn(context);
+                        },
+                      )
+                    else if (!controller.isPunchIn)
+                      const PrimaryElevatedButton(
+                        buttonColor: AppColors.textGreyColor,
+                        label: ButtonStrings.punchInText,
+                        onPressed: null,
+                      ),
+                    if (controller.isPunchIn &&
+                        !controller.isOnBreak &&
+                        bottomNavController.hasPermissionAction('AT', 'Break'))
+                      PrimaryElevatedButton(
+                        buttonColor: const Color(0xff767676),
+                        label: "Break",
+                        onPressed: () async {
+                          await controller
+                              .puntchInOut("break_time", "break")
+                              .then((success) {
+                            if (success) {
+                              controller.toggleBreak();
+                            }
+                          });
+                        },
+                      )
+                    else if (controller.isPunchIn && !controller.isOnBreak)
+                      const PrimaryElevatedButton(
+                        buttonColor: AppColors.textGreyColor,
+                        label: "Break",
+                        onPressed: null,
+                      ),
+                    if (controller.isPunchIn &&
+                        controller.isOnBreak &&
+                        bottomNavController.hasPermissionAction('AT', 'Resume'))
+                      PrimaryElevatedButton(
+                        buttonColor: const Color(0xff767676),
+                        label: "Resume",
+                        onPressed: () async {
+                          await controller
+                              .puntchInOut("resume_time", "resumed")
+                              .then((success) {
+                            if (success) {
+                              controller.toggleBreak();
+                            }
+                          });
+                        },
+                      )
+                    else if (controller.isPunchIn && controller.isOnBreak)
+                      const PrimaryElevatedButton(
+                        buttonColor: AppColors.textGreyColor,
+                        label: "Resume",
+                        onPressed: null,
+                      ),
+                    if (shouldShowUnifiedPunchOutButton())
                           if (shouldShowUnifiedPunchOutButton() && !controller.isOnBreak)
                             if (bottomNavController.hasPermissionAction('AT', 'Clock Out'))
-                                PrimaryElevatedButton(
-                                  label: ButtonStrings.punchOutText,
-                                  onPressed: () async {
-                                    if (nightShift?.isOvernight == true) {
-                                      final today = DateTime.now();
+                          PrimaryElevatedButton(
+                            label: ButtonStrings.punchOutText,
+                            onPressed: () async {
+                              if (nightShift?.isOvernight == true) {
+                                final today = DateTime.now();
                                     final yesterday = today.subtract(const Duration(days: 1));
                                     final yesterdayAttendance = _getAttendanceForDate(yesterday);
 
-                                      bool shouldPunchOutYesterday(
-                                          Attendance? attendance) {
-                                        if (attendance == null) return false;
-                                        final bool outTimeNull =
-                                            attendance.outTime == null;
-                                        bool lastPunchOutNull = false;
-                                        final periods = attendance.workPeriods;
+                                bool shouldPunchOutYesterday(
+                                    Attendance? attendance) {
+                                  if (attendance == null) return false;
+                                  final bool outTimeNull =
+                                      attendance.outTime == null;
+                                  bool lastPunchOutNull = false;
+                                  final periods = attendance.workPeriods;
                                         if (periods != null &&
                                             periods.isNotEmpty) {
-                                          final lastPeriod = periods.last;
-                                          lastPunchOutNull =
-                                              lastPeriod.punchOutTime == null;
-                                        } else {
-                                          lastPunchOutNull = false;
-                                        }
-                                        return outTimeNull && lastPunchOutNull;
-                                      }
+                                    final lastPeriod = periods.last;
+                                    lastPunchOutNull =
+                                        lastPeriod.punchOutTime == null;
+                                  } else {
+                                    lastPunchOutNull = false;
+                                  }
+                                  return outTimeNull && lastPunchOutNull;
+                                }
 
-                                      if (shouldPunchOutYesterday(
-                                          yesterdayAttendance)) {
+                                if (shouldPunchOutYesterday(
+                                    yesterdayAttendance)) {
                                         final success = await controller
                                             .punchOutPreviousShift();
-                                        if (success) {
-                                          controller.punchOut();
-                                          controller.update();
-                                          calendarController
+                                  if (success) {
+                                    controller.punchOut();
+                                    controller.update();
+                                    calendarController
                                               .refreshAttendanceForDate(
                                                   yesterday);
                                           calendarController
                                               .resetToCurrentDate();
-                                          controller.update();
+                                    controller.update();
                                           calendarController.update([
                                             calendarController.calendarWidgetKey
                                           ]);
-                                        }
-                                      } else {
-                                        await controller
+                                  }
+                                } else {
+                                  await controller
                                             .puntchInOut(
                                                 "out_time", "punch_out")
-                                            .then((success) {
-                                          if (success) {
-                                            controller.punchOut();
-                                          }
-                                        });
-                                      }
-                                    } else {
-                                      await controller
-                                          .puntchInOut("out_time", "punch_out")
-                                          .then((success) {
-                                        if (success) {
-                                          controller.punchOut();
-                                        }
-                                      });
+                                      .then((success) {
+                                    if (success) {
+                                      controller.punchOut();
                                     }
-                                  },
-                                  buttonColor: const Color(0xff767676),
-                                )
-                              else
-                                const PrimaryElevatedButton(
+                                  });
+                                }
+                              } else {
+                                await controller
+                                    .puntchInOut("out_time", "punch_out")
+                                    .then((success) {
+                                  if (success) {
+                                    controller.punchOut();
+                                  }
+                                });
+                              }
+                            },
+                            buttonColor: const Color(0xff767676),
+                          )
+                        else
+                          const PrimaryElevatedButton(
                                 label:ButtonStrings.punchOutText,
-                                  onPressed: null,
-                                  buttonColor: AppColors.textGreyColor,
-                                ),
-                        ],
-                      ),
-                    ),
+                            onPressed: null,
+                            buttonColor: AppColors.textGreyColor,
+                          ),
+                  ],
+                ),
+              ),
             );
           },
         ),

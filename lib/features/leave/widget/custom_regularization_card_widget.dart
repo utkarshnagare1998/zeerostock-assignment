@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:get/get_core/src/get_main.dart';
 import 'package:get/get_state_manager/src/simple/get_state.dart';
-import 'package:office_book_app/features/regulation_request/controller/regulation_controller.dart';
 import 'package:office_book_app/utils/constants/app_colors.dart';
 import 'package:office_book_app/utils/extension/sized_box_extension.dart';
 import 'package:office_book_app/utils/themes/app_text_style.dart';
@@ -12,11 +11,15 @@ import '../model/regularization_response_model.dart';
 class CustomRegularizationCardWidget extends StatelessWidget {
   final RegularizationData regularizationData;
   final int index;
+  final bool isExpanded;
+  final VoidCallback onToggle;
 
   CustomRegularizationCardWidget({
     Key? key,
     required this.regularizationData,
     required this.index,
+    required this.isExpanded,
+    required this.onToggle,
   }) : super(key: key);
 
   @override
@@ -76,7 +79,7 @@ class CustomRegularizationCardWidget extends StatelessWidget {
               ),
             ],
           ),
-         12.height,
+          12.height,
 
           // In & Out Time Row
           _buildInfoRow(
@@ -95,38 +98,42 @@ class CustomRegularizationCardWidget extends StatelessWidget {
                     regularizationData.approverNames!.isNotEmpty)
                   Row(
                     children: [
-                     Expanded(
-  child: Text.rich(
-    TextSpan(
-      children: [
-        TextSpan(
-          text: "Approver: ",
-          style: AppTextStyle.smallNormalText.copyWith(
-            color: AppColors.white.withOpacity(0.7), // lighter color for label
-            fontSize: 16,
-            fontWeight: FontWeight.w500,
-          ),
-        ),
-        TextSpan(
-          text: regularizationData.approverNames!.join(", "),
-          style: AppTextStyle.smallNormalText.copyWith(
-            color:AppColors.white, 
-            fontSize: 16,
-            fontWeight: FontWeight.w500,
-          ),
-        ),
-      ],
-    ),
-  ),
-),
-
+                      Expanded(
+                        child: Text.rich(
+                          TextSpan(
+                            children: [
+                              TextSpan(
+                                text: "Approver: ",
+                                style: AppTextStyle.smallNormalText.copyWith(
+                                  color: AppColors.white.withOpacity(
+                                      0.7), // lighter color for label
+                                  fontSize: 15,
+                                  fontWeight: FontWeight.w500,
+                                ),
+                              ),
+                              TextSpan(
+                                text: regularizationData.approverNames!
+                                    .join(", "),
+                                style: AppTextStyle.smallNormalText.copyWith(
+                                  color: AppColors.white,
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.w500,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
                     ],
                   ),
                 8.height,
-       ReasonTextWidget(
-       reason: regularizationData.reason!,
-         widgetId: "reason_$index", index: index,
-)              ],
+                ReasonTextWidget(
+                  reason:
+                      regularizationData.reason ?? 'No reason provided',
+                  isExpanded: isExpanded,
+                  onToggle: onToggle,
+                )
+              ],
             ),
         ],
       ),
@@ -216,13 +223,14 @@ class CustomRegularizationCardWidget extends StatelessWidget {
 
 class ReasonTextWidget extends StatelessWidget {
   final String reason;
-  final String widgetId;
-  final int index;
+  final bool isExpanded;
+  final VoidCallback onToggle;
 
   ReasonTextWidget({
     Key? key,
     required this.reason,
-    required this.widgetId, required this.index,
+    required this.isExpanded,
+    required this.onToggle,
   }) : super(key: key);
 
   final TextStyle _style = AppTextStyle.mediumNormalText.copyWith(
@@ -232,43 +240,37 @@ class ReasonTextWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GetBuilder<RegulationController>(
-      id: RegulationController.uiUpdate,
-      builder: (controller) {
-        final isExpanded = controller.isCardExpanded(index);
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            GestureDetector(
-              onTap: () => controller.toggleCardExpansion(index),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    "Reason:",
-                    style: AppTextStyle.smallNormalText.copyWith(
-                      color: AppColors.white.withOpacity(0.7),
-                      fontSize: 12,
-                      fontWeight: FontWeight.w500,
-                    ),
-                  ),
-                 6.width,
-                  Expanded(
-                    child: Text(
-                      reason,
-                      style: _style,
-                      maxLines: isExpanded ? null : 1,
+    return Column(
+      children: [
+        GestureDetector(
+          onTap: onToggle,
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisAlignment: MainAxisAlignment.start,
+            children: [
+              Text(
+                "Reason:",
+                style: AppTextStyle.smallNormalText.copyWith(
+                  color: AppColors.white.withOpacity(0.7),
+                  fontSize: 12,
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
+              6.width,
+              Expanded(
+                child: Text(
+                  reason,
+                  style: _style,
+                  maxLines: isExpanded ? null : 1,
                       overflow: isExpanded
                           ? TextOverflow.visible
                           : TextOverflow.ellipsis,
-                    ),
-                  ),
-                ],
+                ),
               ),
-            ),
-          ],
-        );
-      },
+            ],
+          ),
+        ),
+      ],
     );
   }
 }

@@ -3,6 +3,7 @@ import 'package:geolocator/geolocator.dart';
 import 'package:get/get.dart';
 import 'package:intl/intl.dart';
 import 'package:get_storage/get_storage.dart';
+import 'package:office_book_app/features/dashboard/controller/shift_controller.dart';
 import 'package:office_book_app/utils/constants/app_colors.dart';
 import 'package:office_book_app/utils/extension/sized_box_extension.dart';
 import 'package:office_book_app/utils/mic/location_utility_helper.dart';
@@ -12,6 +13,7 @@ import 'package:office_book_app/features/dashboard/model/attendance_response_mod
 import 'dart:async';
 
 import '../../../utils/constants/local_storage_key_strings.dart';
+import '../../../utils/date_conversion.dart';
 import '../../../utils/networks/toast_services/toast_services.dart';
 import '../../../utils/widgets/loader/show_loading_dialog.dart';
 import '../../bottom_nav_bar/bottom_nav_bar_controller.dart';
@@ -22,6 +24,8 @@ import 'calendar_controller.dart';
 class DashboardController extends GetxController {
   final IDashboardRepo dashboardRepo = DashboardRepo();
   final CalendarController calendarController = Get.find<CalendarController>();
+    final ShiftController shiftController = Get.find<ShiftController>();
+
 
   // Widget rebuild keys
   final String dashboardUiChangeKey = "leaveUi";
@@ -39,6 +43,77 @@ class DashboardController extends GetxController {
     "2023-03-10": "leave",
     "2023-03-15": "pending",
   };
+
+Future<void> handlePunchIn(BuildContext context) async {
+  try {
+    final String? clientId = GetStorage().read(LocalStorageKeyStrings.clientId)?.toString();
+    final String? userId = GetStorage().read(LocalStorageKeyStrings.loggedInUserId)?.toString();
+
+    if (clientId == null || userId == null) {
+      ToastServices.error("Error", "Missing client or user.");
+      return;
+    }
+
+    final ShiftResponseModel? resp = await dashboardRepo.getShiftData(
+      clientId: clientId,
+      userId: userId,
+    );
+
+    final List<Shift> allShifts = resp?.shifts ?? [];
+
+    if (allShifts.length == 1) {
+      final Shift onlyShift = allShifts.first;
+
+      if (onlyShift.id != null) {
+        GetStorage().write(LocalStorageKeyStrings.shiftId.toString(), onlyShift.id);
+      }
+      if ((onlyShift.shiftType ?? '').isNotEmpty) {
+        GetStorage().write(LocalStorageKeyStrings.shiftName.toString(), onlyShift.shiftType);
+      }
+
+      final bool success = await puntchInOut("in_time", "punch_in");
+
+      if (!success) {
+        ToastServices.error("Error", "Punch In Failed");
+      }
+
+      await shiftController.fetchShifts();
+      update([ShiftController.shiftDropdownKey]);
+      return;
+    }
+
+    final Shift? current = allShifts.firstWhereOrNull((s) => s.isCurrent == true);
+    final String? preSelectId = current?.id;
+
+    final Shift? selected = await shiftController.showShiftSelectionSheet(
+      context,
+      allShifts,
+      preSelectedShiftId: preSelectId,
+    );
+
+    if (selected == null) return;
+
+    final bool success = await puntchInOut("in_time", "punch_in");
+
+    if (success) {
+      if (selected.id != null) {
+        GetStorage().write(LocalStorageKeyStrings.shiftId.toString(), selected.id);
+      }
+      if ((selected.shiftType ?? '').isNotEmpty) {
+        GetStorage().write(LocalStorageKeyStrings.shiftName.toString(), selected.shiftType);
+      }
+
+      await shiftController.fetchShifts();
+      update([ShiftController.shiftDropdownKey]);
+    } else {
+      ToastServices.error("Error", "Punch In Failed");
+    }
+  } finally {
+    if (Get.isDialogOpen ?? false) hideLoadingDialog();
+  }
+}
+
+
 
   @override
   void onInit() {
