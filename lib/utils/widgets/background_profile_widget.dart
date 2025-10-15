@@ -192,7 +192,7 @@ class BackgroundProfileWidget extends StatelessWidget {
         ),
 
         Positioned(
-          bottom: 140,
+          bottom: 120,
           child: Container(
             width: 140,
             height: 140,
