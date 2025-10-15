@@ -15,6 +15,7 @@ import '../../../utils/widgets/data_not_found/data_not_found_button_widget.dart'
 import '../controller/attendance_regularization_controller.dart';
 import '../controller/calendar_controller.dart';
 import '../controller/dashboard_controller.dart';
+import '../controller/shift_controller.dart';
 import '../model/history_log_model.dart';
 import 'attendance_regulization_bottomsheet_widget.dart';
 import '../../comp_off/widget/comp_off_apply_sheet.dart';
@@ -28,13 +29,14 @@ class CustomAttendanceLogWidget extends StatelessWidget {
   final String totalTime;
   final List<HistoryLogModel> historyLogs;
 
-  const CustomAttendanceLogWidget(
-      {super.key,
-      required this.date,
-      required this.inTime,
-      required this.outTime,
-      required this.totalTime,
-      required this.historyLogs});
+  const CustomAttendanceLogWidget({
+    super.key,
+    required this.date,
+    required this.inTime,
+    required this.outTime,
+    required this.totalTime,
+    required this.historyLogs,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -45,6 +47,8 @@ class CustomAttendanceLogWidget extends StatelessWidget {
     final ProfileController profileController = Get.put(ProfileController());
     final BottomNavBarController bottomNavController =
         Get.find<BottomNavBarController>();
+    final ShiftController shiftController = Get.put(ShiftController());
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -65,99 +69,73 @@ class CustomAttendanceLogWidget extends StatelessWidget {
               ),
             ),
             const Spacer(),
-            Builder(
-              builder: (context) {
-                final attendance = calendarController.selectedDateAttendance;
+   GetBuilder<CalendarController>(
+     builder: (calendarController) {
+    final attendance = calendarController.selectedDateAttendance;
+    final regularizetion = calendarController.regularizetionConfigration;
 
-                final now = DateTime.now();
-                final today = DateTime(now.year, now.month, now.day);
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    final selected = calendarController.selectedDate;
+    final selectedDate = DateTime(selected.year, selected.month, selected.day);
+    final isPastDate = selectedDate.isBefore(today);
+    final status = attendance?.status?.toUpperCase() ?? '';
 
-                final selected = calendarController.selectedDate;
-              final selectedDate = DateTime(selected.year, selected.month, selected.day);
+    final isRegularizationEnabled = (regularizetion?.data != null &&
+        regularizetion!.data!.isNotEmpty &&
+        regularizetion.data!.first.regularizationRequestEnabled == true);
 
-                final isPastDate = selectedDate.isBefore(today);
-                final status = attendance?.status?.toUpperCase() ?? '';
+    final showRegularize = isRegularizationEnabled &&
+        attendance != null &&
+        status != 'RR' &&
+        status != 'PENDING' &&
+        isPastDate;
 
-                // Determine if the day is marked Late for the selected date
-                final attendanceData = calendarController.getAttendanceForDate(
-                  DateTime.parse(calendarController.selectedDate.toString()),
-                );
-                final isLate = attendanceData?.isLate ?? false;
+    return showRegularize
+        ? InkWell(
+            onTap: () async {
+              final regularizationController = Get.find<AttendanceRegularizationController>();
 
-                // Show Regularise when:
-                // - we have attendance
-                // - date is in the past
-                // - status is not PENDING
-                // - status is not RR
-                // - if status is P (Present), allow only when it's a Late Mark
-             final showRegularize = attendance != null &&
-                    status != 'RR' &&
-                    status != "PENDING" &&
-                    // status != 'P' &&
-                    (isPastDate);
+              TimeOfDay? parseInTime(String value) {
+                if (value.isEmpty || value == '--' || value.toUpperCase() == 'N/A') return null;
+                final parts = value.split(' ');
+                int hour = int.parse(parts[0].split(':')[0]);
+                int minute = int.parse(parts[0].split(':')[1]);
+                final ampm = parts.length > 1 ? parts[1].toUpperCase() : '';
+                if (ampm == 'PM' && hour < 12) hour += 12;
+                if (ampm == 'AM' && hour == 12) hour = 0;
+                return TimeOfDay(hour: hour, minute: minute);
+              }
 
-                return showRegularize
-                    ? InkWell(
-                        onTap: () async {
-                          final AttendanceRegularizationController
-                              regularizationController =
-                              Get.find<AttendanceRegularizationController>();
+              regularizationController.startTime = parseInTime(inTime);
+              regularizationController.endTime = regularizationController.endTime;
+              regularizationController.update([regularizationController.timePickerWidgetKey]);
 
-                          TimeOfDay? parseInTime(String value) {
-                            final String time = value.trim();
-                            if (time.isEmpty ||
-                                time == '--' ||
-                                time.toUpperCase() == 'N/A') {
-                              return null;
-                            }
-                            try {
-                              final parts = time.split(' ');
-                              final timePart = parts[0];
-                              final ampm = parts.length > 1
-                                  ? parts[1].toUpperCase()
-                                  : '';
-                              final hm = timePart.split(':');
-                              int hour = int.parse(hm[0]);
-                              final int minute = int.parse(hm[1]);
-                              if (ampm == 'PM' && hour < 12) hour += 12;
-                              if (ampm == 'AM' && hour == 12) hour = 0;
-                              return TimeOfDay(hour: hour, minute: minute);
-                            } catch (_) {
-                              return null;
-                            }
-                          }
+              await shiftController.fetchShifts();
+              await profileController.getAllProfileUserData();
 
-                          regularizationController.startTime =
-                              parseInTime(inTime);
-                          regularizationController.endTime =
-                              regularizationController.endTime;
-                          regularizationController.update(
-                              [regularizationController.timePickerWidgetKey]);
-
-                          CommonBottomSheet.show(
-                            body: AttendanceRegularizationBottomSheet(),
-                            constraints: BoxConstraints(
-                              maxWidth: MediaQuery.of(context).size.width,
-                              maxHeight: MediaQuery.of(context).size.height,
-                            ),
-                          ).whenComplete(() {
-                            Get.find<AttendanceRegularizationController>()
-                                .resetForm();
-                          });
-                          await profileController.getAllProfileUserData();
-                        },
-                        child: Text(
-                          AppStrings.regularizeText,
-                          style: AppTextStyle.mediumNormalText.copyWith(
-                            color: AppColors.parentBgColor,
-                            fontSize: 15,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                      )
-                    : const SizedBox.shrink();
-              },
+              CommonBottomSheet.show(
+                body: const AttendanceRegularizationBottomSheet(),
+                constraints: BoxConstraints(
+                  maxWidth: MediaQuery.of(context).size.width,
+                  maxHeight: MediaQuery.of(context).size.height,
+                ),
+              ).whenComplete(() {
+                Get.find<AttendanceRegularizationController>().resetForm();
+              });
+            },
+            child: Text(
+              AppStrings.regularizeText,
+              style: AppTextStyle.mediumNormalText.copyWith(
+                color: AppColors.parentBgColor,
+                fontSize: 15,
+                fontWeight: FontWeight.bold,
+              ),
             ),
+          )
+        : const SizedBox.shrink();
+  },
+)
           ],
         ),
         10.height,
@@ -182,24 +160,28 @@ class CustomAttendanceLogWidget extends StatelessWidget {
               ),
             ),
             8.width,
-        GetBuilder<CalendarController>(
-  id: calendarController.calendarWidgetKey,
-  builder: (_) {
-    final String rawStatus =
-        calendarController.getShiftStatus(calendarController.selectedDate);
+            GetBuilder<CalendarController>(
+              id: calendarController.calendarWidgetKey,
+              builder: (_) {
+                final String rawStatus = calendarController
+                    .getShiftStatus(calendarController.selectedDate);
 
-    final attendanceData = calendarController.getAttendanceForDate(
-      DateTime.parse(calendarController.selectedDate.toString()),
-    );
-    final isLate = attendanceData?.isLate ?? false;
+                final attendanceData = calendarController.getAttendanceForDate(
+                  DateTime.parse(calendarController.selectedDate.toString()),
+                );
+                final isLate = attendanceData?.isLate ?? false;
 
-    String displayStatus = calendarController.getReadableStatus(rawStatus);
-    if (isLate && (rawStatus.toUpperCase() == 'P' || rawStatus.toUpperCase() == 'RR')) {
-      displayStatus = 'Late Mark';
-    }
-    final status = calendarController.getShiftStatus(calendarController.selectedDate);
-        Color statusColor = calendarController.getColorForStatus(status, isLate: isLate);
-
+                String displayStatus =
+                    calendarController.getReadableStatus(rawStatus);
+                if (isLate &&
+                    (rawStatus.toUpperCase() == 'P' ||
+                        rawStatus.toUpperCase() == 'RR')) {
+                  displayStatus = 'Late Mark';
+                }
+                final status = calendarController
+                    .getShiftStatus(calendarController.selectedDate);
+                Color statusColor =
+                    calendarController.getColorForStatus(status, isLate: isLate);
 
                 return Flexible(
                   child: Align(
@@ -214,11 +196,8 @@ class CustomAttendanceLogWidget extends StatelessWidget {
                           padding: const EdgeInsets.symmetric(
                               horizontal: 10, vertical: 6),
                           decoration: BoxDecoration(
-                            // color: AppColors.parentBgColor.withOpacity(0.15),
                             borderRadius: BorderRadius.circular(16),
-                            border: Border.all(
-                                color: statusColor,
-                                width: 0.7),
+                            border: Border.all(color: statusColor, width: 0.7),
                           ),
                           child: Text(
                             displayStatus,
@@ -247,21 +226,21 @@ class CustomAttendanceLogWidget extends StatelessWidget {
           child: GetBuilder<CalendarController>(
               id: calendarController.calendarWidgetKey,
               builder: (controller) {
-                // Get the attendance data for selected date
                 final attendance = controller.selectedDateAttendance;
 
-                String _formatToHoursMinutes(String time) {
+                String formatToHoursMinutes(String time) {
                   try {
                     final t = time.trim();
                     if (t.isEmpty || t == 'N/A' || t == '--') return '--';
-                    // Handle formats like "HH:MM:SS" or "HH:MM:SS AM/PM"
                     final parts = t.split(' ');
                     final timePart = parts[0];
                     final hm = timePart.split(':');
                     if (hm.length >= 2) {
                       final hour = hm[0];
                       final minute = hm[1];
-                      return parts.length > 1 ? '$hour:$minute ${parts[1]}' : '$hour:$minute';
+                      return parts.length > 1
+                          ? '$hour:$minute ${parts[1]}'
+                          : '$hour:$minute';
                     }
                     return t;
                   } catch (_) {
@@ -269,8 +248,9 @@ class CustomAttendanceLogWidget extends StatelessWidget {
                   }
                 }
 
-                String _formatDurationToHoursMinutes(String? value) {
-                  if (value == null || value.isEmpty || value == 'N/A') return '--';
+                String formatDurationToHoursMinutes(String? value) {
+                  if (value == null || value.isEmpty || value == 'N/A')
+                    return '--';
                   try {
                     final parts = value.split(':');
                     if (parts.length >= 2) {
@@ -286,14 +266,16 @@ class CustomAttendanceLogWidget extends StatelessWidget {
                   children: [
                     CustomTimeTrackerWidget(
                       title: AppStrings.lnTimeText,
-                      time: (inTime.isEmpty || inTime == 'N/A') ? '-' : _formatToHoursMinutes(inTime),
+                      time: (inTime.isEmpty || inTime == 'N/A')
+                          ? '-'
+                          : formatToHoursMinutes(inTime),
                     ),
                     10.width,
                     CustomTimeTrackerWidget(
                       title: AppStrings.outTimeText,
                       time: (outTime.isEmpty || outTime == 'N/A')
                           ? '-'
-                          : _formatToHoursMinutes(outTime),
+                          : formatToHoursMinutes(outTime),
                     ),
                     10.width,
                     CustomTimeTrackerWidget(
@@ -302,14 +284,16 @@ class CustomAttendanceLogWidget extends StatelessWidget {
                               attendance?.totalBreak == '' ||
                               attendance?.totalBreak == 'N/A')
                           ? '-'
-                          : _formatDurationToHoursMinutes(attendance?.totalBreak),
+                          : formatDurationToHoursMinutes(attendance?.totalBreak),
                     ),
                     10.width,
                     CustomTimeTrackerWidget(
                       title: AppStrings.totalTimeText,
-                      time: (totalTime.isEmpty || totalTime == 'N/A'|| totalTime == '00:00')
+                      time: (totalTime.isEmpty ||
+                              totalTime == 'N/A' ||
+                              totalTime == '00:00')
                           ? '-'
-                          : _formatDurationToHoursMinutes(totalTime),
+                          : formatDurationToHoursMinutes(totalTime),
                     ),
                   ],
                 );
@@ -328,7 +312,8 @@ class CustomAttendanceLogWidget extends StatelessWidget {
             ),
             GetBuilder<CalendarController>(
               builder: (controller) {
-                final status = calendarController.getShiftStatus(calendarController.selectedDate);
+                final status = calendarController
+                    .getShiftStatus(calendarController.selectedDate);
                 if (status != 'CO' && status != "pending") {
                   return InkWell(
                     onTap: () {
