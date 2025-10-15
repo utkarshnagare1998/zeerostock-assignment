@@ -283,7 +283,7 @@ class LeaveController extends GetxController {
     } else {
       expandedCardIndex = index;
     }
-    update([compensatoryOffWidgetKey, leaveRequestWidgetKey]);
+    update([compensatoryOffWidgetKey, leaveRequestWidgetKey, regularizationWidgetKey]);
   }
 
   bool isCardExpanded(int index) {
@@ -666,7 +666,7 @@ class LeaveController extends GetxController {
 
   void resetCardExpansion() {
     expandedCardIndex = null;
-    update([compensatoryOffWidgetKey, leaveRequestWidgetKey]);
+    update([compensatoryOffWidgetKey, leaveRequestWidgetKey, regularizationWidgetKey]);
   }
 
   Map<String, List<String>> selectedItemsMap = {};

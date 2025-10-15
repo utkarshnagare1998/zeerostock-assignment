@@ -31,6 +31,7 @@ class RegulationController extends GetxController {
   }
   Map<String, bool> isExpandedMap = {};
 
+@override
   void dispose() {
     resetCardExpansion();
     super.dispose();
