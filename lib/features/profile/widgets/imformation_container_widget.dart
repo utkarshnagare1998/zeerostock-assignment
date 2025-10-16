@@ -48,11 +48,11 @@ class InformationContainerWidget extends StatelessWidget {
   /// Builds a text row for info
   Widget _buildInfoRow(String label, String value, {double? maxWidth}) {
     if (!_isValidValue(value)) return const SizedBox.shrink();
- 
+
     final controller = Get.find<ProfileController>();
     final key = GlobalKey();
     final LayerLink localLink = LayerLink();
- 
+
     return GetBuilder<ProfileController>(
       id: controller.topTooltip,
       builder: (_) {
@@ -68,14 +68,66 @@ class InformationContainerWidget extends StatelessWidget {
                 overflow: TextOverflow.ellipsis,
                 maxLines: 1,
               ),
-              Text(
-                value,
-                style: AppTextStyle.veryLargeHeader.copyWith(
-                  color: AppColors.white,
-                  fontSize: 14,
-                ),
-                overflow: TextOverflow.ellipsis,
-                maxLines: 1,
+              LayoutBuilder(
+                builder: (context, constraints) {
+                  final textPainter = TextPainter(
+                    text: TextSpan(
+                      text: value,
+                      style: AppTextStyle.veryLargeHeader.copyWith(
+                        color: AppColors.white,
+                        fontSize: 14,
+                      ),
+                    ),
+                    maxLines: 1,
+                    textDirection: TextDirection.ltr,
+                  );
+                  textPainter.layout(maxWidth: constraints.maxWidth);
+                  final isOverflowing = textPainter.didExceedMaxLines;
+
+                  return Stack(
+                    clipBehavior: Clip.none,
+                    children: [
+                      CompositedTransformTarget(
+                        link: localLink,
+                        child: GestureDetector(
+                          behavior: HitTestBehavior.translucent,
+                          onTap: () {
+                            if (isOverflowing) {
+                              final RenderBox box = key.currentContext!
+                                  .findRenderObject() as RenderBox;
+                              final Offset position =
+                                  box.localToGlobal(Offset.zero);
+
+                              controller.toggleTooltip(
+                                context: context,
+                                value: value,
+                                maxWidth: constraints.maxWidth,
+                                layerLink: localLink,
+                              );
+                            }
+                          },
+                          child: Container(
+                            key: key,
+                            width: maxWidth,
+                            alignment: Alignment.centerLeft,
+                            child: Text(
+                              value,
+                              style: AppTextStyle.veryLargeHeader.copyWith(
+                                color: AppColors.white,
+                                fontSize: 14,
+                              ),
+                              overflow: isOverflowing
+                                  ? TextOverflow.ellipsis
+                                  : TextOverflow.visible,
+                              maxLines: 1,
+                              softWrap: false,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  );
+                },
               ),
             ],
           ),

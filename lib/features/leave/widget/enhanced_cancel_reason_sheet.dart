@@ -58,9 +58,26 @@ class _EnhancedCancelBottomSheetContentState
     });
   }
 
+  String _displayLeaveType(String? raw) {
+    final key = (raw ?? '').toLowerCase().trim();
+    switch (key) {
+      case 'unpaid_leave':
+        return 'Unpaid Leave';
+      case 'compensatory_off':
+        return 'Compensatory Off';
+      default:
+        if (key.isEmpty) return 'Unknown Leave';
+        return key
+            .split('_')
+            .map((w) => w.isEmpty ? w : (w[0].toUpperCase() + w.substring(1)))
+            .join(' ');
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final formattedDate = DateFormat('dd MMM yyyy').format(widget.leaveDate);
+    final formattedLeaveType = _displayLeaveType(widget.leaveType);
     
     return Padding(
       padding: MediaQuery.of(context).viewInsets,
@@ -100,7 +117,7 @@ class _EnhancedCancelBottomSheetContentState
                   border: Border.all(color: AppColors.lightGreyColor),
                 ),
                 child: Text(
-                  widget.leaveType,
+                  formattedLeaveType,
                   style: AppTextStyle.mediumNormalText.copyWith(
                     color: AppColors.white,
                     fontSize: 15,
@@ -205,7 +222,7 @@ class _EnhancedCancelBottomSheetContentState
                         builder: (context, value, child) {
                           return PrimaryElevatedButton(
                             buttonColor: AppColors.redColorDark,
-                            label: 'Submit Cancel Request',
+                            label: 'Submit cancel request',
                             padding: const EdgeInsets.symmetric(
                                 horizontal: 25, vertical: 5),
                             onPressed: value

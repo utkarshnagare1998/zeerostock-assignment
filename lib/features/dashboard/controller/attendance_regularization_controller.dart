@@ -106,7 +106,6 @@ class AttendanceRegularizationController extends GetxController {
           final endDateTime =
               DateTime(2000, 1, 1, endTime!.hour, endTime!.minute);
 
-          // If end time is on the next day (i.e., before start time), consider it valid
           if (endDateTime.isBefore(pickedDateTime) ||
               endDateTime.isAtSameMomentAs(pickedDateTime)) {
             endTime = null;
@@ -156,14 +155,17 @@ class AttendanceRegularizationController extends GetxController {
       update([errorWidgetkey]);
       return false;
     }
+    final regularizetion = calencontroller.regularizetionConfigration;
+    final isRegularizationEnabled = (regularizetion?.data != null &&
+        regularizetion!.data!.isNotEmpty &&
+        regularizetion.data!.first.regularizationReasonRequired == true);
 
-    if (reasonControllerr.text.trim().isEmpty) {
-      errorMessage = "Please enter a reason for regularization";
-      update([errorWidgetkey]);
-      return false;
-    }
+if (isRegularizationEnabled && reasonControllerr.text.trim().isEmpty) {
+  errorMessage = "Please enter a reason for regularization";
+  update([errorWidgetkey]);
+  return false;
+}
 
-    // Check for mapped manager first, then self-approval permission
     final String? mappedManagerId = GetStorage().read(LocalStorageKeyStrings.searchManagerId);
     final bool hasMappedManager = (mappedManagerId != null && mappedManagerId.trim().isNotEmpty);
     
@@ -202,7 +204,19 @@ class AttendanceRegularizationController extends GetxController {
     return '$hour:$minute';
   }
 
-  // Reset all form values
+  TimeOfDay? parseTimeString(String timeStr) {
+    try {
+      final parts = timeStr.split(':');
+      if (parts.length == 2) {
+        int hour = int.parse(parts[0]);
+        int minute = int.parse(parts[1].split(' ')[0]);
+        return TimeOfDay(hour: hour, minute: minute);
+      }
+    } catch (e) {
+    }
+    return null;
+  }
+
   void resetForm() {
     reasonControllerr.clear();
     startTime = TimeOfDay.now();
@@ -211,59 +225,83 @@ class AttendanceRegularizationController extends GetxController {
     update([timePickerWidgetKey, errorWidgetkey]);
   }
 
-  void regularizationRequest(String date) async {
+  void regularizationRequest(
+    String date, {
+    String? shiftId,
+    List<Map<String, String>>? adjustmentTimes,
+  }) async {
     if (!validate()) {
       return;
     }
 
-    // ignore: unused_local_variable
+    if (shiftId == null || shiftId.isEmpty) {
+      ToastServices.error("Error", "Please select a shift");
+      return;
+    }
+
     String formattedDate = date;
     if (!date.contains("T00:00:00.000Z")) {
       try {
         DateTime parsedDate = DateTime.parse(date);
-        formattedDate =
-            DateFormat("yyyy-MM-dd'T00:00:00.000Z'").format(parsedDate);
-        // ignore: empty_catches
-      } catch (e) {}
+        formattedDate = DateFormat("yyyy-MM-dd'T00:00:00.000Z'").format(parsedDate);
+      } catch (e) {
+      }
     }
 
-    // Get approver ID - Priority: mapped manager, fallback: self-approval
+    // Get approver ID
     String? approverId;
     final String? mappedManagerId = GetStorage().read(LocalStorageKeyStrings.searchManagerId);
     
     if (mappedManagerId != null && mappedManagerId.trim().isNotEmpty) {
-      approverId = mappedManagerId; // ✅ Use mapped manager if available
+      approverId = mappedManagerId;
     } else if (hasSelfLeaveApproverPermission) {
-      approverId = GetStorage().read(LocalStorageKeyStrings.loggedInUserId); // ✅ Fallback to self-approval only if no manager
+      approverId = GetStorage().read(LocalStorageKeyStrings.loggedInUserId);
     } else {
-      approverId = null; // ✅ No approver available
+      approverId = null;
     }
 
-    // Get client ID
     String? clientId = GetStorage().read(LocalStorageKeyStrings.clientId);
 
-    // Check if we have valid IDs
     if (approverId == null || approverId.isEmpty) {
       LocalStorageKeyStrings.appNavKey.currentContext?.pop();
-      ToastServices.error(
-          "Error", "No approver found. Please contact your administrator.");
+      ToastServices.error("Error", "No approver found. Please contact your administrator.");
       return;
     }
 
     if (clientId == null || clientId.isEmpty) {
       LocalStorageKeyStrings.appNavKey.currentContext?.pop();
-      ToastServices.error("Error",
-          "Client information missing. Please contact your administrator.");
+      ToastServices.error("Error", "Client information missing. Please contact your administrator.");
       return;
+    }
+
+    List<Map<String, String>> logsList = [
+      {
+        "in_time": formatTimeOfDayToUTC(startTime),
+        "out_time": formatTimeOfDayToUTC(endTime),
+      }
+    ];
+
+    if (adjustmentTimes != null && adjustmentTimes.isNotEmpty) {
+      for (var adjustment in adjustmentTimes) {
+        TimeOfDay? inTime = parseTimeString(adjustment['inTime'] ?? '');
+        TimeOfDay? outTime = parseTimeString(adjustment['outTime'] ?? '');
+        
+        if (inTime != null && outTime != null) {
+          logsList.add({
+            "in_time": formatTimeOfDayToUTC(inTime),
+            "out_time": formatTimeOfDayToUTC(outTime),
+          });
+        }
+      }
     }
 
     Map<String, dynamic> payload = {
       "client_id": clientId,
       "approved_by": [approverId],
-      "in_time": formatTimeOfDayToUTC(startTime),
-      "out_time": formatTimeOfDayToUTC(endTime),
+      "logs": logsList, 
       "date": formatDateToISO(calencontroller.selectedDate),
       "reason": reasonControllerr.text.trim(),
+      "shift_id": [shiftId],
     };
 
     showLoadingDialog();
@@ -272,12 +310,10 @@ class AttendanceRegularizationController extends GetxController {
       if (response) {
         resetForm();
         LocalStorageKeyStrings.appNavKey.currentContext?.pop();
-        ToastServices.success(
-            AppStrings.successText, AppStrings.regularizationRequestText);
+        ToastServices.success(AppStrings.successText, AppStrings.regularizationRequestText);
       } else {
         LocalStorageKeyStrings.appNavKey.currentContext?.pop();
-        ToastServices.error(
-            "Error", "Something went wrong. Please try again later!");
+        ToastServices.error("Error", "Something went wrong. Please try again later!");
       }
     } on DioException catch (dioError) {
       LocalStorageKeyStrings.appNavKey.currentContext?.pop();
@@ -290,8 +326,7 @@ class AttendanceRegularizationController extends GetxController {
       ToastServices.error("Error", errorMessage);
     } catch (e) {
       LocalStorageKeyStrings.appNavKey.currentContext?.pop();
-      ToastServices.error(
-          "Error", "Something went wrong. Please try again later!");
+      ToastServices.error("Error", "Something went wrong. Please try again later!");
     } finally {
       hideLoadingDialog();
     }

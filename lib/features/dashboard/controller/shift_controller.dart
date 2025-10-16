@@ -14,7 +14,8 @@ import '../repo/dashboard_repo.dart';
 
 class ShiftController extends GetxController {
   static const String shiftDropdownKey = "shiftDropdownKey";
-
+  String? selectedShiftForRegularization;
+  bool hasCurrentShifts = false;
   bool isShiftsLoading = false;
   List<Shift> availableShifts = [];
   String? selectShift;
@@ -257,4 +258,46 @@ class ShiftController extends GetxController {
 
     return completer.future;
   }
+   void initializeShiftForRegularization() {
+    selectedShiftForRegularization = null;
+    hasCurrentShifts = false;   
+    final Shift? currentShift = availableShifts.firstWhere(
+      (s) => s.isCurrent == true,
+      orElse: () => Shift(),
+    );
+    if (currentShift?.id != null && currentShift!.id!.isNotEmpty) {
+      selectedShiftForRegularization = currentShift.id.toString();
+      hasCurrentShifts = true;
+    } else {
+      hasCurrentShifts = false;
+    }
+    
+    update([shiftDropdownKey]);
+  }
+  void updateShiftForRegularization(String? shiftId) {
+    if (!hasCurrentShift) {
+      selectedShiftForRegularization = shiftId;
+      update([shiftDropdownKey]);
+    }
+  }
+  String? getSelectedShiftId() {
+    return selectedShiftForRegularization;
+  }
+
+  String getShiftNameById(String? shiftId) {
+    if (shiftId == null) return 'Unknown Shift';
+    final shift = availableShifts.firstWhere(
+      (s) => s.id?.toString() == shiftId,
+      orElse: () => Shift(),
+    );
+    return shift?.shiftType ?? 'Unknown Shift';
+  }
+
+  bool isShiftDropdownEnabled() {
+    return !hasCurrentShift;
+  }
 }
+
+
+  
+

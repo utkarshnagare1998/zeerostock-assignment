@@ -1,23 +1,31 @@
-    import 'dart:developer';
+import 'dart:developer';
+import 'package:dio/dio.dart';
+import 'package:get_storage/get_storage.dart' show GetStorage;
 
-    import 'package:dio/dio.dart';
-
-    import '../../../utils/dependency_locator.dart';
-    import '../../../utils/networks/end_point.dart';
-    import '../../../utils/networks/network_service.dart';
-    import '../model/attendance_response_model.dart';
+import '../../../utils/constants/local_storage_key_strings.dart';
+import '../../../utils/dependency_locator.dart';
+import '../../../utils/networks/end_point.dart';
+import '../../../utils/networks/network_service.dart';
+import '../model/attendance_regularizetion_configration_model.dart';
+import '../model/attendance_response_model.dart';
 import '../model/shift_response_model.dart';
 
-
-    abstract class IDashboardRepo {
-  Future<Map<String, dynamic>> puntchInOut({required Map<String, dynamic> data});
-  Future<AttendenaceResponseModel?> getAttendanceData({required Map<String, dynamic> data});
+abstract class IDashboardRepo {
+  Future<Map<String, dynamic>> puntchInOut(
+      {required Map<String, dynamic> data});
+  Future<AttendenaceResponseModel?> getAttendanceData(
+      {required Map<String, dynamic> data});
+  Future<RegularizetionConfigrationResponseModel?>
+      getRegularizetionconfigration({
+    required Map<String, dynamic> data,
+  });
   Future<bool> regulationalRequest({required Map<String, dynamic> data});
   Future<bool> applyCompOff({required Map<String, dynamic> data});
-    Future<ShiftResponseModel?> getShiftData({required String clientId ,required String userId  });
-
+  Future<ShiftResponseModel?> getShiftData({
+    required String clientId,
+    required String userId,
+  });
 }
-
 
 class DashboardRepo implements IDashboardRepo {
   static final _instance = DashboardRepo._internal();
@@ -27,7 +35,8 @@ class DashboardRepo implements IDashboardRepo {
   final NetworkService _service = getIt<NetworkService>();
 
   @override
-  Future<Map<String, dynamic>> puntchInOut({required Map<String, dynamic> data}) async {
+  Future<Map<String, dynamic>> puntchInOut(
+      {required Map<String, dynamic> data}) async {
     try {
       final response =
           await _service.postRequest(EndPoint.attendanceInOut, body: data);
@@ -36,7 +45,6 @@ class DashboardRepo implements IDashboardRepo {
     } catch (e) {
       log("Error in punchInOut: $e");
 
-      // ignore: deprecated_member_use
       if (e is DioError && e.response != null) {
         final responseData = e.response!.data;
         log("Error response: $responseData");
@@ -76,6 +84,31 @@ class DashboardRepo implements IDashboardRepo {
       throw Exception("Unknown error: $e");
     }
   }
+  @override
+  Future<RegularizetionConfigrationResponseModel?>
+      getRegularizetionconfigration({
+    required Map<String, dynamic> data,
+  }) async {
+    try {
+      String? clientId =
+          GetStorage().read(LocalStorageKeyStrings.clientId.toString());
+
+      final response = await _service.getRequest(
+        "${EndPoint.regularizationConfigUrl}client/$clientId",
+        queryParameters: data,
+      );
+
+      log("Regularization Config Response: $response");
+
+      return RegularizetionConfigrationResponseModel.fromJson(response);
+    } on DioException catch (dioError) {
+      log("Dio Error: ${dioError.message}");
+      return null;
+    } catch (e) {
+      log("Unknown error in getRegularizetionconfigration: $e");
+      return null;
+    }
+  }
 
   @override
   Future<bool> applyCompOff({required Map<String, dynamic> data}) async {
@@ -90,7 +123,8 @@ class DashboardRepo implements IDashboardRepo {
   }
 
   @override
-  Future<ShiftResponseModel?> getShiftData({required String clientId ,required String userId  }) async {
+  Future<ShiftResponseModel?> getShiftData({required String clientId ,required String userId,
+  }) async {
     try {
       final response = await _service.getRequest(
         "${EndPoint.shiftGetUrl}$clientId/users/$userId",
