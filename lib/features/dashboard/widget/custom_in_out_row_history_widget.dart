@@ -52,7 +52,7 @@ class CustomInOutRowHistoryWidget extends StatelessWidget {
           child: PrimaryElevatedButton(
             label: buttonText,
             onPressed: onTap,
-            fontSize: 12,
+            fontSize: 13,
             buttonColor: buttonColor,
             borderRadius: 22,
           ),

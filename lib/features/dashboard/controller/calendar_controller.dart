@@ -602,6 +602,12 @@ Color getColorForStatus(String status, {bool isLate = false}) {
         return const Color(0xff6dffde);
       case 'co':
         return const Color(0xff7c4dff);
+      case 'ul':
+        return const Color(0xffFFC107); 
+        case 'ob':
+        return const Color(0xffFFC107); 
+        case 'a':
+        return const Color(0xffDC3545); 
       default:
         return const Color(0xffff8c00); // Late Mark default
     }
@@ -623,7 +629,11 @@ Color getColorForStatus(String status, {bool isLate = false}) {
     case 'pending':
       return const Color(0xff6dffde); // Pending
     case 'hfd':
-      return Colors.amber.shade700;   // Half Day
+      return Color(0xffff8c00);   // Half Day
+       case 'ul':
+      return const Color(0xffFFC107);
+      case 'ob':
+      return const Color(0xffFFC107);
     case 'h':
       return const Color(0xff4fc3f7); // Holiday
     case 'co':
