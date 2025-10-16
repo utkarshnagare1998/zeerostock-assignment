@@ -374,7 +374,7 @@ class DashboardScreen extends StatelessWidget with BackNavigationHandler {
         'time': attendance.outTime,
         'buttonText': "Punch Out",
         'displayText': "Final Check Out",
-        'color': AppColors.outButtonColor,
+        'color': Colors.orange.withOpacity(0.7),
         'status': "Out",  
         'statusIndex': 1,
       });

@@ -135,258 +135,260 @@ bool get isSaveButtonEnabled {
         bottom: MediaQuery.of(context).viewInsets.bottom,
       ),
       child: SingleChildScrollView(
-        child: Container(
-          padding: const EdgeInsets.all(16),
-          decoration: const BoxDecoration(
-            color: AppColors.bottomBarBackColor,
-            borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(
-                AppStrings.attendanceRegularizationText,
-                style: AppTextStyle.mediumNormalText.copyWith(
-                    fontSize: 24,
-                    fontWeight: FontWeight.bold,
-                    color: AppColors.white),
-              ),
-              10.height,
-              Text(
-                DateTimeConversion.formatDateTime(calencontroller.selectedDate),
-                style: AppTextStyle.mediumNormalText.copyWith(
-                    fontWeight: FontWeight.bold, color: AppColors.white),
-              ),
-              20.height,
-              _buildShiftDropdown(),
-              15.height,
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  _buildTimePicker(AppStrings.startTimeText, true, context),
-                  _buildTimePicker(AppStrings.endTimeText, false, context),
-                ],
-              ),
-              
-              // if (attendanceAdjustmentEntry) ...[
-              //   Row(
-              //     mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              //     children: [
-              //       Text(
-              //         'Attendance Adjustment',
-              //         style: AppTextStyle.largeHeader.copyWith(
-              //           fontSize: 14,
-              //           color: Colors.white,
-              //         ),
-              //       ),
-              //       InkWell(
-              //         onTap: addAdjustmentEntry,
-              //         child: Container(
-              //           padding: const EdgeInsets.all(6),
-              //           decoration: BoxDecoration(
-              //             color: AppColors.parentBgColor,
-              //             shape: BoxShape.circle,
-              //           ),
-              //           child: const Icon(
-              //             Icons.add,
-              //             color: Colors.white,
-              //             size: 15,
-              //           ),
-              //         ),
-              //       ),
-              //     ],
-              //   ),
-              // ],
-             
-              Obx(() {
-                if (adjustmentEntries.isEmpty) return const SizedBox.shrink();
-                return Column(
-                  children: [
-                    10.height,
-                    ListView.builder(
-                      shrinkWrap: true,
-                      physics: const NeverScrollableScrollPhysics(),
-                      itemCount: adjustmentEntries.length,
-                      itemBuilder: (context, index) {
-                        return _buildAdjustmentEntry(index, context);
-                      },
-                    ),
-                  ],
-                );
-              }),
-
-              15.height,
-
-              if (isRegularizationEnabled) ...[
-                GetBuilder<AttendanceRegularizationController>(
-                  id: controller.errorWidgetkey,
-                  builder: (controller) => TitleTextFormField(
-                    isStarTitleRequired: true,
-                    title: AppStrings.reasonForRegularizationText,
-                    hintText: AppStrings.enterReasonText,
-                    borderColor: AppColors.textGreyColor,
-                    maxLines: 3,
-                    controller: controller.reasonControllerr,
-                    onChanged: (_) => updateSaveButtonState(),
-                    validator: (value) {
-                      if (value == null || value.isEmpty) {
-                        return AppStrings.pleaseenterAReasonText;
-                      }
-                      return null;
-                    },
-                  ),
+        child: SafeArea(
+          child: Container(
+            padding: const EdgeInsets.all(16),
+            decoration: const BoxDecoration(
+              color: AppColors.bottomBarBackColor,
+              borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  AppStrings.attendanceRegularizationText,
+                  style: AppTextStyle.mediumNormalText.copyWith(
+                      fontSize: 24,
+                      fontWeight: FontWeight.bold,
+                      color: AppColors.white),
                 ),
                 10.height,
-              ],
-              GetBuilder<ProfileController>(
-                id: ProfileController.profileUserDataWidgetKey,
-                builder: (controller) {
-                  UserMapping? getCurrentUserMapping(
-                      String clientId, List<UserMapping> userMappings) {
-                    if (userMappings.isEmpty) return null;
-                    try {
-                      return userMappings.firstWhere(
-                        (mapping) => mapping.clientId == clientId,
-                      );
-                    } catch (e) {
-                      return userMappings.first;
-                    }
-                  }
-
-                  String clientId =
-                      GetStorage().read(LocalStorageKeyStrings.clientId);
-                  final data = controller.profileUserDataResponse;
-                  final currentMapping = getCurrentUserMapping(
-                      clientId, data?.user?.userMappings ?? []);
-                  final BottomNavBarController bottomNavController =
-                      Get.find<BottomNavBarController>();
-                  final bool hasSelfApproval =
-                      bottomNavController.hasPermissionAction(
-                          'MP', 'self_leave_approver');
-
-                  String managerDisplay = 'Manager Not Assigned...';
-                  if (currentMapping?.managers != null) {
-                    managerDisplay =
-                        "${currentMapping!.managers!.firstName?.toString() ?? ''} ${currentMapping.managers!.lastName ?? ''}"
-                            .trim();
-                    if (managerDisplay.isEmpty) {
-                      managerDisplay = 'Manager Not Assigned...';
-                    }
-                  } else if (hasSelfApproval) {
-                    managerDisplay = GetStorage()
-                            .read(LocalStorageKeyStrings.userName) ??
-                        'Manager Not Assigned...';
-                  }
-
-                  return TitleTextFormField(
-                    readOnly: true,
-                    title: currentMapping?.managers != null
-                        ? 'Manager Name'
-                        : (hasSelfApproval ? 'Self Approval' : 'Manager Name'),
-                    hintText: managerDisplay,
-                    borderColor: AppColors.textGreyColor,
-                    hintTextColor: (currentMapping?.managers != null)
-                        ? AppColors.white
-                        : (hasSelfApproval
-                            ? AppColors.parentBgColor
-                            : AppColors.white),
-                  );
-                },
-              ),
-              15.height,
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                     InkWell(
-      onTap: () {
-        LocalStorageKeyStrings.appNavKey.currentContext
-            ?.push(AppRoutes.leaveApplyScreen);
-      },
-      borderRadius: BorderRadius.circular(8),
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-        decoration: BoxDecoration(
-          color: AppColors.parentBgColor, // You can customize the color
-          borderRadius: BorderRadius.circular(8),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black12,
-              blurRadius: 4,
-              offset: Offset(0, 2),
-            ),
-          ],
-        ),
-        child: Text(
-          AppStrings.applyIeaveInsteadText,
-          style: AppTextStyle.mediumHeader.copyWith(
-            color: Colors.white, // Text color
-            fontWeight: FontWeight.w600,
-          ),
-        ),
-      ),
-    ),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                Text(
+                  DateTimeConversion.formatDateTime(calencontroller.selectedDate),
+                  style: AppTextStyle.mediumNormalText.copyWith(
+                      fontWeight: FontWeight.bold, color: AppColors.white),
+                ),
+                20.height,
+                _buildShiftDropdown(),
+                15.height,
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    _buildTimePicker(AppStrings.startTimeText, true, context),
+                    _buildTimePicker(AppStrings.endTimeText, false, context),
+                  ],
+                ),
+                
+                // if (attendanceAdjustmentEntry) ...[
+                //   Row(
+                //     mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                //     children: [
+                //       Text(
+                //         'Attendance Adjustment',
+                //         style: AppTextStyle.largeHeader.copyWith(
+                //           fontSize: 14,
+                //           color: Colors.white,
+                //         ),
+                //       ),
+                //       InkWell(
+                //         onTap: addAdjustmentEntry,
+                //         child: Container(
+                //           padding: const EdgeInsets.all(6),
+                //           decoration: BoxDecoration(
+                //             color: AppColors.parentBgColor,
+                //             shape: BoxShape.circle,
+                //           ),
+                //           child: const Icon(
+                //             Icons.add,
+                //             color: Colors.white,
+                //             size: 15,
+                //           ),
+                //         ),
+                //       ),
+                //     ],
+                //   ),
+                // ],
+               
+                Obx(() {
+                  if (adjustmentEntries.isEmpty) return const SizedBox.shrink();
+                  return Column(
                     children: [
-                      /// Cancel Button
-                     PrimaryElevatedButton(
-                          label:"Cancel",
-                          borderColor: 
-                               Colors.red,                                                        
-                              fontSize: 12,
-                              textColor: Colors.red,
-                              borderRadius: 8,
-                          onPressed: 
-                               ()async {
-                                  Navigator.pop(context);
-                                }                           
-                        ),
-                      10.width,
-                      GetBuilder<AttendanceRegularizationController>(
-                        id: controller.timePickerWidgetKey,
-                        builder: (controller) => PrimaryElevatedButton(
-                          label: ButtonStrings.saveText,
-                          borderColor: isSaveButtonEnabled
-                              ? Colors.green
-                              : AppColors.textGreyColor.withOpacity(0.7),
-                          buttonColor: isSaveButtonEnabled
-                              ? Colors.green
-                              : AppColors.textGreyColor.withOpacity(0.5),
-                              fontSize: 12,
-                              textColor: AppColors.white,
-                              borderRadius: 8,
-                          onPressed: isSaveButtonEnabled
-                              ? () {
-                                  if (controller.validate()) {
-                                    // Prepare adjustment times data
-                                    List<Map<String, String>> adjustmentTimes = [];
-                                    for (var entry in adjustmentEntries) {
-                                      if (entry.inTime != null && entry.outTime != null) {
-                                        adjustmentTimes.add({
-                                          'inTime': entry.inTime!.format(context),
-                                          'outTime': entry.outTime!.format(context),
-                                        });
-                                      }
-                                    }
-
-                                    controller.regularizationRequest(
-                                      DateTimeConversion.formatHeaderDate(
-                                          calencontroller.selectedDate),
-                                      shiftId: shiftController.getSelectedShiftId(),
-                                      adjustmentTimes: adjustmentTimes,
-                                    );
-                                  }
-                                }
-                              : null,
-                        ),
+                      10.height,
+                      ListView.builder(
+                        shrinkWrap: true,
+                        physics: const NeverScrollableScrollPhysics(),
+                        itemCount: adjustmentEntries.length,
+                        itemBuilder: (context, index) {
+                          return _buildAdjustmentEntry(index, context);
+                        },
                       ),
                     ],
+                  );
+                }),
+          
+                15.height,
+          
+                if (isRegularizationEnabled) ...[
+                  GetBuilder<AttendanceRegularizationController>(
+                    id: controller.errorWidgetkey,
+                    builder: (controller) => TitleTextFormField(
+                      isStarTitleRequired: true,
+                      title: AppStrings.reasonForRegularizationText,
+                      hintText: AppStrings.enterReasonText,
+                      borderColor: AppColors.textGreyColor,
+                      maxLines: 3,
+                      controller: controller.reasonControllerr,
+                      onChanged: (_) => updateSaveButtonState(),
+                      validator: (value) {
+                        if (value == null || value.isEmpty) {
+                          return AppStrings.pleaseenterAReasonText;
+                        }
+                        return null;
+                      },
+                    ),
                   ),
+                  10.height,
                 ],
+                GetBuilder<ProfileController>(
+                  id: ProfileController.profileUserDataWidgetKey,
+                  builder: (controller) {
+                    UserMapping? getCurrentUserMapping(
+                        String clientId, List<UserMapping> userMappings) {
+                      if (userMappings.isEmpty) return null;
+                      try {
+                        return userMappings.firstWhere(
+                          (mapping) => mapping.clientId == clientId,
+                        );
+                      } catch (e) {
+                        return userMappings.first;
+                      }
+                    }
+          
+                    String clientId =
+                        GetStorage().read(LocalStorageKeyStrings.clientId);
+                    final data = controller.profileUserDataResponse;
+                    final currentMapping = getCurrentUserMapping(
+                        clientId, data?.user?.userMappings ?? []);
+                    final BottomNavBarController bottomNavController =
+                        Get.find<BottomNavBarController>();
+                    final bool hasSelfApproval =
+                        bottomNavController.hasPermissionAction(
+                            'MP', 'self_leave_approver');
+          
+                    String managerDisplay = 'Manager Not Assigned...';
+                    if (currentMapping?.managers != null) {
+                      managerDisplay =
+                          "${currentMapping!.managers!.firstName?.toString() ?? ''} ${currentMapping.managers!.lastName ?? ''}"
+                              .trim();
+                      if (managerDisplay.isEmpty) {
+                        managerDisplay = 'Manager Not Assigned...';
+                      }
+                    } else if (hasSelfApproval) {
+                      managerDisplay = GetStorage()
+                              .read(LocalStorageKeyStrings.userName) ??
+                          'Manager Not Assigned...';
+                    }
+          
+                    return TitleTextFormField(
+                      readOnly: true,
+                      title: currentMapping?.managers != null
+                          ? 'Manager Name'
+                          : (hasSelfApproval ? 'Self Approval' : 'Manager Name'),
+                      hintText: managerDisplay,
+                      borderColor: AppColors.textGreyColor,
+                      hintTextColor: (currentMapping?.managers != null)
+                          ? AppColors.white
+                          : (hasSelfApproval
+                              ? AppColors.parentBgColor
+                              : AppColors.white),
+                    );
+                  },
+                ),
+                15.height,
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                       InkWell(
+                onTap: () {
+          LocalStorageKeyStrings.appNavKey.currentContext
+              ?.push(AppRoutes.leaveApplyScreen);
+                },
+                borderRadius: BorderRadius.circular(8),
+                child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+          decoration: BoxDecoration(
+            color: AppColors.parentBgColor, // You can customize the color
+            borderRadius: BorderRadius.circular(8),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black12,
+                blurRadius: 4,
+                offset: Offset(0, 2),
               ),
-              20.height,
             ],
+          ),
+          child: Text(
+            AppStrings.applyIeaveInsteadText,
+            style: AppTextStyle.mediumHeader.copyWith(
+              color: Colors.white, // Text color
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+                ),
+              ),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        /// Cancel Button
+                       PrimaryElevatedButton(
+                            label:"Cancel",
+                            borderColor: 
+                                 Colors.red,                                                        
+                                fontSize: 12,
+                                textColor: Colors.red,
+                                borderRadius: 8,
+                            onPressed: 
+                                 ()async {
+                                    Navigator.pop(context);
+                                  }                           
+                          ),
+                        10.width,
+                        GetBuilder<AttendanceRegularizationController>(
+                          id: controller.timePickerWidgetKey,
+                          builder: (controller) => PrimaryElevatedButton(
+                            label: ButtonStrings.saveText,
+                            borderColor: isSaveButtonEnabled
+                                ? Colors.green
+                                : AppColors.textGreyColor.withOpacity(0.7),
+                            buttonColor: isSaveButtonEnabled
+                                ? Colors.green
+                                : AppColors.textGreyColor.withOpacity(0.5),
+                                fontSize: 12,
+                                textColor: AppColors.white,
+                                borderRadius: 8,
+                            onPressed: isSaveButtonEnabled
+                                ? () {
+                                    if (controller.validate()) {
+                                      // Prepare adjustment times data
+                                      List<Map<String, String>> adjustmentTimes = [];
+                                      for (var entry in adjustmentEntries) {
+                                        if (entry.inTime != null && entry.outTime != null) {
+                                          adjustmentTimes.add({
+                                            'inTime': entry.inTime!.format(context),
+                                            'outTime': entry.outTime!.format(context),
+                                          });
+                                        }
+                                      }
+          
+                                      controller.regularizationRequest(
+                                        DateTimeConversion.formatHeaderDate(
+                                            calencontroller.selectedDate),
+                                        shiftId: shiftController.getSelectedShiftId(),
+                                        adjustmentTimes: adjustmentTimes,
+                                      );
+                                    }
+                                  }
+                                : null,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+                20.height,
+              ],
+            ),
           ),
         ),
       ),

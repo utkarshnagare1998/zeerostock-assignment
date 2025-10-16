@@ -59,7 +59,7 @@ final VoidCallback onToggle;
                     children: [
                       Expanded(
                         child: Text(
-                          '$title ($days)',
+                          days.isEmpty ? title : '$title ($days)',
                           style: AppTextStyle.mediumNormalText.copyWith(
                             color: AppColors.white,
                             fontSize: 16,

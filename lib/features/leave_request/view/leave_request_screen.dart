@@ -155,7 +155,7 @@ class _LeaveRequestState extends State<LeaveRequest> {
                                     ),
                                   ),
                                   noResultFound: const DataNotFoundButtonWidget(
-                                    title: "No leave request available",
+                                    title: "No leave request available",des: "",
                                   ),
                                   shrinkWrap: false,
                                   itemBuilder: (context, index) {

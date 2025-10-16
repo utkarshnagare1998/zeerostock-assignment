@@ -127,7 +127,9 @@ class LeaveController extends GetxController {
             ?.map((leaveConfig) {
               final name = _displayLeaveTypeName(leaveConfig.leaveType);
               final remaining = leaveConfig.remaining ?? 0;
-              final remainingStr = remaining.toString();
+              final remainingStr = (remaining % 1 == 0)
+                  ? remaining.toInt().toString()
+                  : remaining.toString();
               return name.isEmpty ? '' : '${name.padRight(1)}  $remainingStr';
             })
             .where((name) => name.isNotEmpty)

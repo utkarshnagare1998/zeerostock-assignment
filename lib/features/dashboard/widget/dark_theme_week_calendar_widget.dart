@@ -37,7 +37,7 @@ class DarkThemeWeekCalendarWidget extends StatelessWidget {
   Widget _buildHeader(BuildContext context) {
     return InkWell(
       onTap: (){
-         LocalStorageKeyStrings.appNavKey.currentState?.push(
+        LocalStorageKeyStrings.appNavKey.currentState?.push(
           MaterialPageRoute(
             builder: (_) => AttendanceDetailPage(),
           ),);
@@ -256,25 +256,34 @@ class DarkThemeWeekCalendarWidget extends StatelessWidget {
                 textColor = Colors.white;
               } else if (isDisabled) {
                 textColor = AppColors.textGreyColor;
-              } 
-              else if (isLate && status.toUpperCase() == "W") {
-               textColor = const Color(0xff3fe817); 
-               } 
-               else if (isLate && status.toLowerCase() == "pending") {
+              } else if (isLate && status.toUpperCase() == "W") {
+                textColor = const Color(0xff3fe817);
+              } else if (isLate && status.toLowerCase() == "pending") {
                 textColor = const Color(0xff6dffde);
-              } 
-               else if (isLate && status.toUpperCase() == "CO") {
+              } else if (isLate && status.toUpperCase() == "CO") {
                 textColor = const Color(0xff7c4dff);
+              } else if (isLate && status.toUpperCase().contains("UL")) {
+                textColor = const Color(0xffFFC107);
               } 
-              else if (isLate) {
+               else if (isLate && status.toUpperCase() == "OB") {
+                textColor = const Color(0xffFFC107);
+              }
+              else if (isLate && status.toUpperCase() == "A") {
+                textColor = const Color(0xffDC3545);
+              }else if (isLate) {
                 textColor = const Color(0xffff8c00);
-              } 
-             
-              else {
+              } else {
                 final status = attendanceStatus.toString();
 
                 if (status.contains("PL")) {
                   textColor = const Color(0xffFFC107); // PL (Paid Leave) color
+                } else if (status.contains("UL")) {
+                  textColor =
+                      const Color(0xffFFC107); // UL (unpaid Leave) color
+                }
+                else if (status.contains("OB")) {
+                  textColor =
+                      const Color(0xffFFC107); // UL (unpaid Leave) color
                 } else if (status.contains("A")) {
                   textColor = const Color(0xffDC3545); // Absent
                 } else if (status.contains("late-mark")) {
@@ -285,12 +294,9 @@ class DarkThemeWeekCalendarWidget extends StatelessWidget {
                   textColor = const Color(0xff6dffde);
                 } else if (status.contains("HFD")) {
                   textColor = Colors.amber.shade700;
-                  
-                } 
-                else if (status.contains("W")) {
-               textColor = const Color(0xff3fe817); 
-               }
-                else if (status.contains("L")) {
+                } else if (status.contains("W")) {
+                  textColor = const Color(0xff3fe817);
+                } else if (status.contains("L")) {
                   textColor = const Color(0xffFFC107); // Leave
                 } else if (status.contains("H")) {
                   textColor = const Color(0xff4fc3f7); // Holiday
