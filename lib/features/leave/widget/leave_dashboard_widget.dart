@@ -491,7 +491,6 @@ String _displayLeaveType(String? raw) {
       return 'Compensatory Off';
     default:
       if (key.isEmpty) return 'Unknown Leave';
-      // Fallback: title-case generic names like 'paid leave'
       return key
           .split('_')
           .map((w) => w.isEmpty ? w : (w[0].toUpperCase() + w.substring(1)))
@@ -500,17 +499,14 @@ String _displayLeaveType(String? raw) {
 }
 
 String _formatDays(dynamic value) {
-  // Coerce any input (double/int/String) into a double
   final numValue = _toDouble(value);
   final isWhole = numValue % 1 == 0;
   if (isWhole) {
     return numValue.toInt().toString();
   }
-  // Keep fractional as-is
   return numValue.toString();
 }
 
-// Returns label content for inside parentheses. Empty string when zero.
 String _formatDaysLabel(dynamic value) {
   final numValue = _toDouble(value);
   if (numValue == 0) return '';
@@ -520,7 +516,6 @@ String _formatDaysLabel(dynamic value) {
     final unit = intVal == 1 ? 'day' : 'days';
     return '$intVal $unit';
   }
-  // fractional - treat as plural
   return '${numValue.toString()} days';
 }
 
