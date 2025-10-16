@@ -26,7 +26,7 @@ class LeaveDashboardWidget extends StatelessWidget {
   const LeaveDashboardWidget({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) { 
     // Get the controller for permission checking
     final BottomNavBarController bottomNavController =
         Get.find<BottomNavBarController>();
@@ -154,8 +154,8 @@ class LeaveDashboardWidget extends StatelessWidget {
                       }
                       return CustomLeaveBalanceCardWidget(
                         title: _displayLeaveType(group.leaveType),
-                         used: (group.taken ?? 0).toDouble(),
-                          total: group.total?.toDouble()?? 0,
+                        used: _toDouble(group.taken),
+                        total: _toDouble(group.total),
                       );
                     }).toList(),
                   ],
@@ -178,8 +178,8 @@ class LeaveDashboardWidget extends StatelessWidget {
                     }
                     return CustomLeaveBalanceCardWidget(
                       title: _displayLeaveType(group.leaveType),
-                      used: (group.taken ?? 0).toDouble(),
-                      total: group.total?.toDouble() ?? 0,
+                      used: _toDouble(group.taken),
+                      total: _toDouble(group.total),
                     );
                   },
                 ),
@@ -319,8 +319,8 @@ class LeaveDashboardWidget extends StatelessWidget {
   final isExpanded =
                                   controller.isCardExpanded(index);
                   return CustomLeaveHistoryCardWidget(
-                    title: leave.leaveType ?? '',
-                    days: leave.noOfDays?.toString() ?? '',
+                    title: _displayLeaveType(leave.leaveType),
+                    days: _formatDaysLabel(leave.noOfDays),
                     dateRange: dateRangeDisplay.toString(),
                     status: leave.status ?? '',
                     reason: leave.leaveReason ?? '',
@@ -497,4 +497,40 @@ String _displayLeaveType(String? raw) {
           .map((w) => w.isEmpty ? w : (w[0].toUpperCase() + w.substring(1)))
           .join(' ');
   }
+}
+
+String _formatDays(dynamic value) {
+  // Coerce any input (double/int/String) into a double
+  final numValue = _toDouble(value);
+  final isWhole = numValue % 1 == 0;
+  if (isWhole) {
+    return numValue.toInt().toString();
+  }
+  // Keep fractional as-is
+  return numValue.toString();
+}
+
+// Returns label content for inside parentheses. Empty string when zero.
+String _formatDaysLabel(dynamic value) {
+  final numValue = _toDouble(value);
+  if (numValue == 0) return '';
+  final isWhole = numValue % 1 == 0;
+  if (isWhole) {
+    final intVal = numValue.toInt();
+    final unit = intVal == 1 ? 'day' : 'days';
+    return '$intVal $unit';
+  }
+  // fractional - treat as plural
+  return '${numValue.toString()} days';
+}
+
+double _toDouble(dynamic value) {
+  if (value == null) return 0;
+  if (value is double) return value;
+  if (value is int) return value.toDouble();
+  if (value is String) {
+    final parsed = double.tryParse(value);
+    return parsed ?? 0;
+  }
+  return 0;
 }
