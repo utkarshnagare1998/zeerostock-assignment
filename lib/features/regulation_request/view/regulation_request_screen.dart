@@ -123,7 +123,7 @@ class RegulationRequestScreen extends StatelessWidget {
                           return const Center(
                             child: DataNotFoundButtonWidget(
                               title: "No requests available",
-                              des: "No information available at this time.",
+                              des: "",
                             ),
                           );
                         }

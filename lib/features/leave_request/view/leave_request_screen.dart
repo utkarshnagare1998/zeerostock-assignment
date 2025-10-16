@@ -108,7 +108,7 @@ class _LeaveRequestState extends State<LeaveRequest> {
                                   pageSize: controller.pageSize,
                                   fetchData: controller.fetchLeaveRequestsForPagination,
                                   shimmer:const Center(child: CircularProgressIndicator(color: AppColors.parentBgColor,)),
-                                  noResultFound: const DataNotFoundButtonWidget(title: "No leave request avilable",),
+                                  noResultFound: const DataNotFoundButtonWidget(title: "No leave request avilable",des: "",),
                                   shrinkWrap: false,
                                   itemBuilder: (context, index) {
                                     if (index >=
