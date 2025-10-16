@@ -155,12 +155,16 @@ class AttendanceRegularizationController extends GetxController {
       update([errorWidgetkey]);
       return false;
     }
+    final regularizetion = calencontroller.regularizetionConfigration;
+    final isRegularizationEnabled = (regularizetion?.data != null &&
+        regularizetion!.data!.isNotEmpty &&
+        regularizetion.data!.first.regularizationReasonRequired == true);
 
-    if (reasonControllerr.text.trim().isEmpty) {
-      errorMessage = "Please enter a reason for regularization";
-      update([errorWidgetkey]);
-      return false;
-    }
+if (isRegularizationEnabled && reasonControllerr.text.trim().isEmpty) {
+  errorMessage = "Please enter a reason for regularization";
+  update([errorWidgetkey]);
+  return false;
+}
 
     final String? mappedManagerId = GetStorage().read(LocalStorageKeyStrings.searchManagerId);
     final bool hasMappedManager = (mappedManagerId != null && mappedManagerId.trim().isNotEmpty);
