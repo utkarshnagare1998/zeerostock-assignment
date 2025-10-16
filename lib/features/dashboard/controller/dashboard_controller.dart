@@ -20,6 +20,7 @@ import '../../bottom_nav_bar/bottom_nav_bar_controller.dart';
 import '../repo/dashboard_repo.dart';
 import '../model/shift_response_model.dart';
 import 'calendar_controller.dart';
+import '../../profile/controller/profile_controller.dart';
 
 class DashboardController extends GetxController {
   final IDashboardRepo dashboardRepo = DashboardRepo();
@@ -93,16 +94,16 @@ Future<void> handlePunchIn(BuildContext context) async {
 
     if (selected == null) return;
 
+    if (selected.id != null) {
+      GetStorage().write(LocalStorageKeyStrings.shiftId.toString(), selected.id);
+    }
+    if ((selected.shiftType ?? '').isNotEmpty) {
+      GetStorage().write(LocalStorageKeyStrings.shiftName.toString(), selected.shiftType);
+    }
+
     final bool success = await puntchInOut("in_time", "punch_in");
 
     if (success) {
-      if (selected.id != null) {
-        GetStorage().write(LocalStorageKeyStrings.shiftId.toString(), selected.id);
-      }
-      if ((selected.shiftType ?? '').isNotEmpty) {
-        GetStorage().write(LocalStorageKeyStrings.shiftName.toString(), selected.shiftType);
-      }
-
       await shiftController.fetchShifts();
       update([ShiftController.shiftDropdownKey]);
     } else {
@@ -277,24 +278,54 @@ Future<void> handlePunchIn(BuildContext context) async {
       showLoadingDialog();
 
     String? shiftId = GetStorage().read(LocalStorageKeyStrings.shiftId);
+      if (shiftId == null || (shiftId is String && shiftId.trim().isEmpty)) {
+        final List<Shift> shifts = shiftController.availableShifts;
+        String? derivedId = shifts.firstWhereOrNull((s) => s.isCurrent == true)?.id?.toString();
+        derivedId ??= (shifts.length == 1 ? shifts.first.id?.toString() : null);
+        if (derivedId != null && derivedId.isNotEmpty) {
+          shiftId = derivedId;
+          GetStorage().write(LocalStorageKeyStrings.shiftId.toString(), derivedId);
+        }
+      }
       final DateTime nowUtc = DateTime.now().toUtc();
-      final String hhmmss = DateFormat('HH:mm:ss').format(nowUtc);
+      final String hhmmss = nowUtc.toIso8601String();
       final String isoDate = DateFormat('yyyy-MM-dd').format(nowUtc);
 
       Map<String, dynamic> data = {
         "client_id": GetStorage().read(LocalStorageKeyStrings.clientId),
         "action": action,
         "date_in_iso_format": isoDate,
+        "shift_id": null,
+        "latitude": null,
+        "longitude": null,
       };
 
     if (shiftId != null && shiftId.isNotEmpty) {
         data["shift_id"] = shiftId;
       }
 
-    final bool isRemote = GetStorage().read(LocalStorageKeyStrings.isRemoteLocation) == true;
+    final bool isRemote = GetStorage().read(LocalStorageKeyStrings.isRemoteLocation) == true; // may be true alongside geofencing
+      try {
+        ProfileController? profileController = Get.isRegistered<ProfileController>()
+            ? Get.find<ProfileController>()
+            : null;
+        final mappings = profileController?.profileUserDataResponse?.user?.userMappings;
+        final mappingLocation = (mappings != null && mappings.isNotEmpty)
+            ? mappings.first.location
+            : null;
 
-      if (!isRemote) {
-      final Position? position = await LocationUtilityHelper().getCurrentLocation();
+        if (mappingLocation?.latitude != null && mappingLocation?.longitude != null) {
+          data["latitude"] = mappingLocation!.latitude!.toString();
+          data["longitude"] = mappingLocation.longitude!.toString();
+        } else {
+          final Position? position = await LocationUtilityHelper().getCurrentLocation();
+          if (position != null) {
+            data["latitude"] = position.latitude.toString();
+            data["longitude"] = position.longitude.toString();
+          }
+        }
+      } catch (_) {
+        final Position? position = await LocationUtilityHelper().getCurrentLocation();
         if (position != null) {
           data["latitude"] = position.latitude.toString();
           data["longitude"] = position.longitude.toString();
@@ -303,7 +334,6 @@ Future<void> handlePunchIn(BuildContext context) async {
 
       switch (action.toLowerCase().trim()) {
         case 'punch_in':
-          data["location_type"] = isRemote ? "remote" : "office";
           data["in_time"] = hhmmss;
           break;
         case 'break':
@@ -317,7 +347,6 @@ Future<void> handlePunchIn(BuildContext context) async {
           break;
         default:
           if (mode == "in_time") {
-            data["location_type"] = isRemote ? "remote" : "office";
             data["in_time"] = hhmmss;
           }
           break;
