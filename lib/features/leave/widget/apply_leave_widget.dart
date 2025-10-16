@@ -62,7 +62,7 @@ class _ApplyLeaveWidgetState extends State<ApplyLeaveWidget> {
                   "APPLY FOR LEAVE",
                   style: AppTextStyle.mediumNormalText.copyWith(
                       color: AppColors.white,
-                      fontSize: 15,
+                      fontSize: 13,
                       fontWeight: FontWeight.bold),
                 ),
               ),
