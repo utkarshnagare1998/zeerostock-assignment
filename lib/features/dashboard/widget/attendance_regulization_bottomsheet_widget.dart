@@ -61,40 +61,35 @@ class _AttendanceRegularizationBottomSheetState
     });
   }
 
-  bool get isSaveButtonEnabled {
-    final reasonFilled = controller.reasonControllerr.text.trim().isNotEmpty;
-    final startTimeSet = controller.startTime != null;
-    final endTimeSet = controller.endTime != null;
-    final shiftSelected =
-        shiftController.selectedShiftForRegularization != null &&
-            shiftController.selectedShiftForRegularization!.isNotEmpty;
-
-    bool allAdjustmentsValid = true;
-    if (adjustmentEntries.isNotEmpty) {
-      for (var entry in adjustmentEntries) {
-        if (entry.inTime == null || entry.outTime == null) {
-          allAdjustmentsValid = false;
-          break;
-        }
-        if (entry.outTimeError != null && entry.outTimeError!.isNotEmpty) {
-          allAdjustmentsValid = false;
-          break;
-        }
-      }
-    }
-
-    final attendance = calencontroller.selectedDateAttendance;
+bool get isSaveButtonEnabled {
     final regularizetion = calencontroller.regularizetionConfigration;
     final isRegularizationEnabled = (regularizetion?.data != null &&
         regularizetion!.data!.isNotEmpty &&
-        regularizetion.data!.first.regularizationRequestEnabled == true);
+        regularizetion.data!.first.regularizationReasonRequired == true);
 
-    return (isRegularizationEnabled ? reasonFilled : true) &&
-        startTimeSet &&
-        endTimeSet &&
-        shiftSelected &&
-        allAdjustmentsValid;
+  final reasonFilled = !isRegularizationEnabled || controller.reasonControllerr.text.trim().isNotEmpty;
+  final startTimeSet = controller.startTime != null;
+  final endTimeSet = controller.endTime != null;
+  final shiftSelected = shiftController.selectedShiftForRegularization != null &&
+      shiftController.selectedShiftForRegularization!.isNotEmpty;
+
+  bool allAdjustmentsValid = true;
+  if (adjustmentEntries.isNotEmpty) {
+    for (var entry in adjustmentEntries) {
+      if (entry.inTime == null || entry.outTime == null) {
+        allAdjustmentsValid = false;
+        break;
+      }
+      if (entry.outTimeError != null && entry.outTimeError!.isNotEmpty) {
+        allAdjustmentsValid = false;
+        break;
+      }
+    }
   }
+
+  return reasonFilled && startTimeSet && endTimeSet && shiftSelected && allAdjustmentsValid;
+}
+
 
   void updateSaveButtonState() {
     controller.isSaveButtonEnable = isSaveButtonEnabled;
@@ -131,7 +126,6 @@ class _AttendanceRegularizationBottomSheetState
     final isRegularizationEnabled = (regularizetion?.data != null &&
         regularizetion!.data!.isNotEmpty &&
         regularizetion.data!.first.regularizationReasonRequired == true);
-
     final attendanceAdjustmentEntry = (regularizetion?.data != null &&
         regularizetion!.data!.isNotEmpty &&
         regularizetion.data!.first.attendanceAdjustmentAllowed == true);
@@ -174,36 +168,36 @@ class _AttendanceRegularizationBottomSheetState
                   _buildTimePicker(AppStrings.endTimeText, false, context),
                 ],
               ),
-
-              if (attendanceAdjustmentEntry) ...[
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Text(
-                      'Attendance Adjustment',
-                      style: AppTextStyle.largeHeader.copyWith(
-                        fontSize: 14,
-                        color: Colors.white,
-                      ),
-                    ),
-                    InkWell(
-                      onTap: addAdjustmentEntry,
-                      child: Container(
-                        padding: const EdgeInsets.all(6),
-                        decoration: BoxDecoration(
-                          color: AppColors.parentBgColor,
-                          shape: BoxShape.circle,
-                        ),
-                        child: const Icon(
-                          Icons.add,
-                          color: Colors.white,
-                          size: 15,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ],
+              
+              // if (attendanceAdjustmentEntry) ...[
+              //   Row(
+              //     mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              //     children: [
+              //       Text(
+              //         'Attendance Adjustment',
+              //         style: AppTextStyle.largeHeader.copyWith(
+              //           fontSize: 14,
+              //           color: Colors.white,
+              //         ),
+              //       ),
+              //       InkWell(
+              //         onTap: addAdjustmentEntry,
+              //         child: Container(
+              //           padding: const EdgeInsets.all(6),
+              //           decoration: BoxDecoration(
+              //             color: AppColors.parentBgColor,
+              //             shape: BoxShape.circle,
+              //           ),
+              //           child: const Icon(
+              //             Icons.add,
+              //             color: Colors.white,
+              //             size: 15,
+              //           ),
+              //         ),
+              //       ),
+              //     ],
+              //   ),
+              // ],
              
               Obx(() {
                 if (adjustmentEntries.isEmpty) return const SizedBox.shrink();
@@ -304,38 +298,64 @@ class _AttendanceRegularizationBottomSheetState
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  InkWell(
-                    onTap: () {
-                      LocalStorageKeyStrings.appNavKey.currentContext
-                          ?.push(AppRoutes.leaveApplyScreen);
-                    },
-                    child: Text(AppStrings.applyIeaveInsteadText,
-                        style: AppTextStyle.mediumHeader
-                            .copyWith(color: AppColors.textGreyColor)),
-                  ),
+                     InkWell(
+      onTap: () {
+        LocalStorageKeyStrings.appNavKey.currentContext
+            ?.push(AppRoutes.leaveApplyScreen);
+      },
+      borderRadius: BorderRadius.circular(8),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+        decoration: BoxDecoration(
+          color: AppColors.parentBgColor, // You can customize the color
+          borderRadius: BorderRadius.circular(8),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black12,
+              blurRadius: 4,
+              offset: Offset(0, 2),
+            ),
+          ],
+        ),
+        child: Text(
+          AppStrings.applyIeaveInsteadText,
+          style: AppTextStyle.mediumHeader.copyWith(
+            color: Colors.white, // Text color
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+      ),
+    ),
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       /// Cancel Button
-                      PrimaryElevatedButton(
-                        label: 'Cancel',
-                        borderColor: AppColors.textGreyColor.withOpacity(0.7),
-                        buttonColor: AppColors.textGreyColor.withOpacity(0.5),
-                        onPressed: () {
-                          Navigator.of(context).pop();
-                        },
-                      ),
+                     PrimaryElevatedButton(
+                          label:"Cancel",
+                          borderColor: 
+                               Colors.red,                                                        
+                              fontSize: 12,
+                              textColor: Colors.red,
+                              borderRadius: 8,
+                          onPressed: 
+                               ()async {
+                                  Navigator.pop(context);
+                                }                           
+                        ),
                       10.width,
                       GetBuilder<AttendanceRegularizationController>(
                         id: controller.timePickerWidgetKey,
                         builder: (controller) => PrimaryElevatedButton(
                           label: ButtonStrings.saveText,
                           borderColor: isSaveButtonEnabled
-                              ? AppColors.parentBgColor
+                              ? Colors.green
                               : AppColors.textGreyColor.withOpacity(0.7),
                           buttonColor: isSaveButtonEnabled
-                              ? const Color(0xFF98BE12)
+                              ? Colors.green
                               : AppColors.textGreyColor.withOpacity(0.5),
+                              fontSize: 12,
+                              textColor: AppColors.white,
+                              borderRadius: 8,
                           onPressed: isSaveButtonEnabled
                               ? () {
                                   if (controller.validate()) {
@@ -373,58 +393,58 @@ class _AttendanceRegularizationBottomSheetState
     );
   }
 
-  Widget _buildAdjustmentEntry(int index, BuildContext context) {
-    return Obx(() {
-      final entry = adjustmentEntries[index];
-      return Container(
-        margin: const EdgeInsets.only(bottom: 15),
-        padding: const EdgeInsets.all(12),
-        decoration: BoxDecoration(
-          color: AppColors.bottomBarBackColor,
-          border: Border.all(color: AppColors.textGreyColor.withOpacity(0.5)),
-          borderRadius: BorderRadius.circular(8),
-        ),
-        child: Column(
-          children: [
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Text(
-                  'Adjustment ${index + 1}',
-                  style: AppTextStyle.mediumNormalText.copyWith(
-                    color: AppColors.white,
-                    fontWeight: FontWeight.bold,
+ Widget _buildAdjustmentEntry(int index, BuildContext context) {
+  return Obx(() {
+    final entry = adjustmentEntries[index];
+    return Container(
+      margin: EdgeInsets.only(bottom: index == adjustmentEntries.length - 1 ? 0 : 10), 
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: AppColors.bottomBarBackColor,
+        border: Border.all(color: AppColors.textGreyColor.withOpacity(0.5)),
+        borderRadius: BorderRadius.circular(8),
+      ),
+      child: Column(
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text(
+                'Adjustment ${index + 1}',
+                style: AppTextStyle.mediumNormalText.copyWith(
+                  color: AppColors.white,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+              InkWell(
+                onTap: () => removeAdjustmentEntry(index),
+                child: Container(
+                  padding: const EdgeInsets.all(4),
+                  decoration: const BoxDecoration(
+                    color: Colors.red,
+                    shape: BoxShape.circle,
+                  ),
+                  child: const Icon(
+                    Icons.remove,
+                    color: Colors.white,
+                    size: 16,
                   ),
                 ),
-                InkWell(
-                  onTap: () => removeAdjustmentEntry(index),
-                  child: Container(
-                    padding: const EdgeInsets.all(4),
-                    decoration: BoxDecoration(
-                      color: Colors.red,
-                      shape: BoxShape.circle,
-                    ),
-                    child: const Icon(
-                      Icons.remove,
-                      color: Colors.white,
-                      size: 16,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-            10.height,
-            Row(
-              children: [
-                _buildAdjustmentTimePicker('In Time', index, true, context),
-                _buildAdjustmentTimePicker('Out Time', index, false, context),
-              ],
-            ),
-          ],
-        ),
-      );
-    });
-  }
+              ),
+            ],
+          ),
+          8.height,
+          Row(
+            children: [
+              _buildAdjustmentTimePicker('In Time', index, true, context),
+              _buildAdjustmentTimePicker('Out Time', index, false, context),
+            ],
+          ),
+        ],
+      ),
+    );
+  });
+}
 
   Widget _buildAdjustmentTimePicker(
       String label, int index, bool isInTime, BuildContext context) {

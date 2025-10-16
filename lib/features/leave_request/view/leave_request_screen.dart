@@ -43,9 +43,51 @@ class _LeaveRequestState extends State<LeaveRequest> {
         _hasInitialized = true;
         leaveRequestController.getAllLeaveRequest();
       }
-          leaveRequestController.resetCardExpansion();
-
+      leaveRequestController.resetCardExpansion();
     });
+  }
+  String _formatNoOfDays(dynamic noOfDays) {
+    if (noOfDays == null) return "0";
+    
+    if (noOfDays is String) {
+      try {
+        final doubleValue = double.parse(noOfDays);
+        if (doubleValue == doubleValue.truncateToDouble()) {
+          return doubleValue.toInt().toString();
+        }
+        return doubleValue.toString();
+      } catch (e) {
+        return noOfDays;
+      }
+    }
+    
+    if (noOfDays is int) {
+      return noOfDays.toString();
+    }
+    
+    if (noOfDays is double) {
+      if (noOfDays == noOfDays.truncateToDouble()) {
+        return noOfDays.toInt().toString();
+      }
+      return noOfDays.toString();
+    }
+    
+    return noOfDays.toString();
+  }
+
+  String _formatLeaveType(String? leaveType) {
+    if (leaveType == null || leaveType.isEmpty) {
+      return "Unknown Leave Type";
+    }
+    
+    final words = leaveType.split(RegExp(r'[\s_-]+'));
+    
+    final formattedWords = words.map((word) {
+      if (word.isEmpty) return word;
+      return word[0].toUpperCase() + word.substring(1).toLowerCase();
+    });
+    
+    return formattedWords.join(' ');
   }
 
   @override
@@ -107,8 +149,14 @@ class _LeaveRequestState extends State<LeaveRequest> {
                                   itemCount: controller.allLeaveRequests.length,
                                   pageSize: controller.pageSize,
                                   fetchData: controller.fetchLeaveRequestsForPagination,
-                                  shimmer:const Center(child: CircularProgressIndicator(color: AppColors.parentBgColor,)),
-                                  noResultFound: const DataNotFoundButtonWidget(title: "No leave request avilable",),
+                                  shimmer: const Center(
+                                    child: CircularProgressIndicator(
+                                      color: AppColors.parentBgColor,
+                                    ),
+                                  ),
+                                  noResultFound: const DataNotFoundButtonWidget(
+                                    title: "No leave request available",
+                                  ),
                                   shrinkWrap: false,
                                   itemBuilder: (context, index) {
                                     if (index >=
@@ -128,11 +176,19 @@ class _LeaveRequestState extends State<LeaveRequest> {
                                             request.leaveTill.toString())
                                         : "-";
 
-                                    final String statusName = request.status?.toLowerCase() ?? "";
-                                    final bool isApproved = statusName == "approved";
-                                    final bool showApprovalButtons = statusName == "pending" && controller.shouldShowAnyActionButtons(request);
-                                    final bool showCancelButton = controller.shouldShowManagerCancelButton(request);
-                                    final bool showCancelIcon = controller.shouldShowCancelIcon(request);
+                                    final String statusName =
+                                        request.status?.toLowerCase() ?? "";
+                                    final bool isApproved =
+                                        statusName == "approved";
+                                    final bool showApprovalButtons =
+                                        statusName == "pending" &&
+                                            controller
+                                                .shouldShowAnyActionButtons(
+                                                    request);
+                                    final bool showCancelButton = controller
+                                        .shouldShowManagerCancelButton(request);
+                                    final bool showCancelIcon = controller
+                                        .shouldShowCancelIcon(request);
 
                                     final bool canApprove = bottomNavController
                                             .hasPermissionAction(
@@ -144,28 +200,30 @@ class _LeaveRequestState extends State<LeaveRequest> {
                                                 'LRT', 'read') ||
                                         bottomNavController.hasPermissionAction(
                                             'LRT', 'reject');
-final isExpanded = controller.isCardExpanded(index);
+                                    final isExpanded =
+                                        controller.isCardExpanded(index);
 
                                     return Padding(
                                       padding:
                                           const EdgeInsets.only(bottom: 16),
                                       child: LeaveRequestContainerWidget(
                                         isExpanded: isExpanded,
-  onToggle: () => controller.toggleCardExpansion(index),
+                                        onToggle: () =>
+                                            controller.toggleCardExpansion(
+                                                index),
                                         index: index,
                                         firstname: request.user?.firstName ??
                                             "Unknown User",
                                         lastname: request.user?.lastName ??
                                             "Unknown User",
-                                        leaveType: request.leaveType ??
-                                            "Unknown Leave Type",
+                                        leaveType: _formatLeaveType(request.leaveType),
                                         status: request.status ?? "",
                                         fromDate: fromDate,
                                         toDate: toDate,
                                         reason: request.leaveReason ??
                                             "No reason provided",
                                         showApprovalButtons: showApprovalButtons &&
-                                                (canApprove || canReject),
+                                            (canApprove || canReject),
                                         isApproved: isApproved,
                                         onApprove: canApprove
                                             ? () {
@@ -176,25 +234,22 @@ final isExpanded = controller.isCardExpanded(index);
                                         onReject: canReject
                                             ? () {
                                                 AddReasonSheet.showCommentSheet(
-                                                  addCallBack: (value) async {
+                                                  addCallBack:
+                                                      (value) async {
                                                     if (value.isNotEmpty) {
                                                       LoggerService.log(
-                                                          "📝 Reject reason provided: $value");
+                                                          "Reject reason provided: $value");
                                                       controller.approveLeave(
-                                                          request.id, "rejected",
+                                                          request.id,
+                                                          "rejected",
                                                           reason: value);
                                                     }
                                                   },
                                                 );
                                               }
                                             : () {},
-                                        noOfDays: (request.noOfDays ==
-                                                request.noOfDays
-                                                    ?.truncateToDouble())
-                                            ? request.noOfDays!
-                                                .toInt()
-                                                .toString()
-                                            : request.noOfDays.toString(),
+                                        noOfDays: _formatNoOfDays(
+                                            request.noOfDays),
                                         leaveRequest: request,
                                         showCancelButton: showCancelButton,
                                         showCancelIcon: showCancelIcon,
@@ -203,30 +258,37 @@ final isExpanded = controller.isCardExpanded(index);
                                                 EnhancedCancelReasonSheet
                                                     .showCancelSheet(
                                                   leaveType:
-                                                      request.leaveType ??
-                                                          "Leave",
-                                                  leaveDate: request.leaveFrom!,
-                                                  addCallBack: (reason) async {
+                                                      _formatLeaveType(request.leaveType),
+                                                  leaveDate:
+                                                      request.leaveFrom!,
+                                                  addCallBack:
+                                                      (reason) async {
                                                     if (reason.isNotEmpty &&
                                                         request.id != null) {
-                                                      // Manager cancellation - directly set status to canceled
-                                                      controller.approveLeave(request.id, "canceled", reason: reason);
+                                                      controller.approveLeave(
+                                                          request.id,
+                                                          "canceled",
+                                                          reason: reason);
                                                     }
                                                   },
                                                 );
                                               }
                                             : null,
-                                        onCancelIconPressed: showCancelIcon
-                                            ? () {
-                                                // Direct cancel for pending_for_cancel status
-                                                controller.approveLeave(request.id, "canceled");
-                                              }
-                                            : null,
-                                            approvedBy: '${request.approvedBy?.firstName} ${request.approvedBy?.lastName}',
+                                        onCancelIconPressed:
+                                            showCancelIcon
+                                                ? () {
+                                                    controller.approveLeave(
+                                                        request.id,
+                                                        "canceled");
+                                                  }
+                                                : null,
+                                        approvedBy:
+                                            '${request.approvedBy?.firstName ?? ""} ${request.approvedBy?.lastName ?? ""}',
                                       ),
                                     );
                                   },
-                                  separatorBuilder: (context, index) => 10.height,
+                                  separatorBuilder: (context, index) =>
+                                      10.height,
                                 ),
                               ),
                             );
