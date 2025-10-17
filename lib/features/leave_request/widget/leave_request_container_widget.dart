@@ -75,96 +75,94 @@ class LeaveRequestContainerWidget extends StatelessWidget {
           return Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              /// Leave Details Table
-              Table(
-                columnWidths: const {
-                  0: FlexColumnWidth(2.7),
-                  1: FlexColumnWidth(2),
-                },
+              /// Employee Name
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 8.0),
+                child: Text(
+                  "$firstname $lastname",
+                  style: AppTextStyle.largeHeader.copyWith(
+                    color: Colors.white,
+                    fontSize: 16,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ),
+              Row(
                 children: [
-                  TableRow(children: [
-                    Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 8.0),
-                      child: Text(
-                        "$firstname $lastname",
-                        style: AppTextStyle.largeHeader.copyWith(
-                          color: Colors.white,
-                          fontSize: 16,
-                          fontWeight: FontWeight.bold,
+                  Expanded(
+                    child: _buildLabeledText("Leave from", fromDate, AppColors.parentBgColor),
+                  ),
+              16.width,
+                  Expanded(
+                    child: _buildLabeledText("Leave till", toDate, AppColors.parentBgColor),
+                  ),
+                ],
+              ),             
+              Row(
+                children: [
+                  Expanded(
+                    child: GestureDetector(
+                      onTap: onToggleLeaveType,
+                      child: AnimatedCrossFade(
+                        duration: const Duration(milliseconds: 300),
+                        crossFadeState: isLeaveTypeExpanded
+                            ? CrossFadeState.showSecond
+                            : CrossFadeState.showFirst,
+                        firstChild: RichText(
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          text: TextSpan(
+                            children: [
+                              TextSpan(
+                                text: "Leave Type: ",
+                                style: AppTextStyle.largeHeader.copyWith(
+                                  color: AppColors.textGreyColor,
+                                  fontSize: 13,
+                                ),
+                              ),
+                              TextSpan(
+                                text: leaveType,
+                                style: AppTextStyle.largeHeader.copyWith(
+                                  color: AppColors.orangeColor,
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        secondChild: RichText(
+                          text: TextSpan(
+                            children: [
+                              TextSpan(
+                                text: "Leave Type: ",
+                                style: AppTextStyle.largeHeader.copyWith(
+                                  color: AppColors.textGreyColor,
+                                  fontSize: 13,
+                                ),
+                              ),
+                              TextSpan(
+                                text: leaveType,
+                                style: AppTextStyle.largeHeader.copyWith(
+                                  color: AppColors.orangeColor,
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                            ],
+                          ),
                         ),
                       ),
                     ),
-                    const SizedBox.shrink(),
-                  ]),
-                  TableRow(children: [
-                    _buildLabeledText("Leave from", fromDate, AppColors.parentBgColor),
-                    _buildLabeledText("Leave till", toDate, AppColors.parentBgColor),
-                  ]),
-                  TableRow(children: [
-                    GestureDetector(
-  onTap: onToggleLeaveType,
-  child: AnimatedCrossFade(
-    duration: const Duration(milliseconds: 300),
-    crossFadeState: isLeaveTypeExpanded
-        ? CrossFadeState.showSecond
-        : CrossFadeState.showFirst,
-    firstChild: RichText(
-      maxLines: 1,
-      overflow: TextOverflow.ellipsis,
-      text: TextSpan(
-        children: [
-          TextSpan(
-            text: "Leave Type: ",
-            style: AppTextStyle.largeHeader.copyWith(
-              color: AppColors.textGreyColor,
-              fontSize: 13,
-            ),
-          ),
-          TextSpan(
-            text: leaveType,
-            style: AppTextStyle.largeHeader.copyWith(
-              color: AppColors.orangeColor,
-              fontSize: 14,
-              fontWeight: FontWeight.bold,
-            ),
-          ),
-        ],
-      ),
-    ),
-    secondChild: RichText(
-      text: TextSpan(
-        children: [
-          TextSpan(
-            text: "Leave Type: ",
-            style: AppTextStyle.largeHeader.copyWith(
-              color: AppColors.textGreyColor,
-              fontSize: 13,
-            ),
-          ),
-          TextSpan(
-            text: leaveType,
-            style: AppTextStyle.largeHeader.copyWith(
-              color: AppColors.orangeColor,
-              fontSize: 14,
-              fontWeight: FontWeight.bold,
-            ),
-          ),
-        ],
-      ),
-    ),
-  ),
-),
-
-                    _buildLabeledText("No of Days", noOfDays, AppColors.orangeColor),
-                  ]),
-                  TableRow(children: [
-                    _buildLabeledText("Approved By", approvedBy, AppColors.parentBgColor),
-                    const SizedBox(),
-                  ]),
+                  ),
+                 16.width,
+                  Expanded(
+                    child: _buildLabeledText("No of Days", noOfDays, AppColors.orangeColor),
+                  ),
                 ],
               ),
-
-              /// Reason & Cancel Reason (Expandable)
+              
+              _buildLabeledText("Approved By", approvedBy, AppColors.parentBgColor),
               Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -223,7 +221,6 @@ class LeaveRequestContainerWidget extends StatelessWidget {
 
                   6.height,
 
-                  /// Cancel Reason (Same behavior)
                   if (leaveRequest != null &&
                       leaveRequest!.cancelReason != null &&
                       leaveRequest!.cancelReason!.isNotEmpty &&
@@ -391,15 +388,27 @@ class LeaveRequestContainerWidget extends StatelessWidget {
     }
 
     if (showCancelIcon) {
-      return IconButton(
-        padding: const EdgeInsets.only(bottom: 20),
+      return OutlinedButton(
         onPressed: onCancelIconPressed,
-        icon: const Icon(
-          Icons.cancel,
-          color: AppColors.redColorDark,
-          size: 28,
+        style: OutlinedButton.styleFrom(
+          backgroundColor: AppColors.backgroundColor,
+          foregroundColor: AppColors.redColorDark,
+          side: BorderSide(color: AppColors.redColorDark),
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+          minimumSize: const Size(60, 32),
+          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(8),
+          ),
         ),
-        tooltip: 'Cancel Leave Request',
+        child: Text(
+          "Cancel",
+          style: AppTextStyle.largeHeader.copyWith(
+            fontSize: 12,
+            fontWeight: FontWeight.bold,
+            color: AppColors.redColorDark,
+          ),
+        ),
       );
     } else if (showApprovalButtons) {
       return Row(

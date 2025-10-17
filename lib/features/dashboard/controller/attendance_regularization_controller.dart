@@ -159,10 +159,9 @@ class AttendanceRegularizationController extends GetxController {
       update([errorWidgetkey]);
       return false;
     }
-    final regularizetion = calencontroller.regularizetionConfigration;
-    final isRegularizationEnabled = (regularizetion?.data != null &&
-        regularizetion!.data!.isNotEmpty &&
-        regularizetion.data!.first.regularizationReasonRequired == true);
+  final regularizetion = calencontroller.regularizetionConfigration;
+   final isRegularizationEnabled = (regularizetion?.configuration != null &&
+    regularizetion?.configuration?.regularizationReasonRequired == true);
 
 if (isRegularizationEnabled && reasonControllerr.text.trim().isEmpty) {
   errorMessage = "Please enter a reason for regularization";

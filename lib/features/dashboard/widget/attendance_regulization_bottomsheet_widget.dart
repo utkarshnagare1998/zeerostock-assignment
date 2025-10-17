@@ -122,10 +122,8 @@ class _AttendanceRegularizationBottomSheetState
 
 bool get isSaveButtonEnabled {
     final regularizetion = calencontroller.regularizetionConfigration;
-    final isRegularizationEnabled = (regularizetion?.data != null &&
-        regularizetion!.data!.isNotEmpty &&
-        regularizetion.data!.first.regularizationReasonRequired == true);
-
+    final isRegularizationEnabled = (regularizetion?.configuration!= null &&
+    regularizetion!.configuration!.regularizationReasonRequired == true);
   final reasonFilled = !isRegularizationEnabled || controller.reasonControllerr.text.trim().isNotEmpty;
   final startTimeSet = controller.startTime != null;
   final endTimeSet = controller.endTime != null;
@@ -182,12 +180,11 @@ bool get isSaveButtonEnabled {
   Widget build(BuildContext context) {
     final attendance = calencontroller.selectedDateAttendance;
     final regularizetion = calencontroller.regularizetionConfigration;
-    final isRegularizationEnabled = (regularizetion?.data != null &&
-        regularizetion!.data!.isNotEmpty &&
-        regularizetion.data!.first.regularizationReasonRequired == true);
-    final attendanceAdjustmentEntry = (regularizetion?.data != null &&
-        regularizetion!.data!.isNotEmpty &&
-        regularizetion.data!.first.attendanceAdjustmentAllowed == true);
+final isRegularizationEnabled = (regularizetion?.configuration != null &&
+    regularizetion!.configuration!.regularizationReasonRequired == true);
+
+final attendanceAdjustmentEntry = (regularizetion?.configuration != null &&
+    regularizetion!.configuration!.attendanceAdjustmentAllowed == true);  
 
     return Padding(
       padding: EdgeInsets.only(

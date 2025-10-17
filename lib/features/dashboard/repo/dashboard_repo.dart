@@ -16,9 +16,7 @@ abstract class IDashboardRepo {
   Future<AttendenaceResponseModel?> getAttendanceData(
       {required Map<String, dynamic> data});
   Future<RegularizetionConfigrationResponseModel?>
-      getRegularizetionconfigration({
-    required Map<String, dynamic> data,
-  });
+      getRegularizetionconfigration();
   Future<bool> regulationalRequest({required Map<String, dynamic> data});
   Future<bool> applyCompOff({required Map<String, dynamic> data});
   Future<ShiftResponseModel?> getShiftData({
@@ -86,17 +84,15 @@ class DashboardRepo implements IDashboardRepo {
   }
   @override
   Future<RegularizetionConfigrationResponseModel?>
-      getRegularizetionconfigration({
-    required Map<String, dynamic> data,
-  }) async {
+      getRegularizetionconfigration() async {
     try {
       String? clientId =
           GetStorage().read(LocalStorageKeyStrings.clientId.toString());
+           String? userId=
+          GetStorage().read(LocalStorageKeyStrings.loggedInUserId.toString());
 
       final response = await _service.getRequest(
-        "${EndPoint.regularizationConfigUrl}client/$clientId",
-        queryParameters: data,
-      );
+        "${EndPoint.regularizationConfigUrl}client/$clientId/user/$userId",);
 
       log("Regularization Config Response: $response");
 

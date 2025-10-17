@@ -2,54 +2,38 @@
 class RegularizetionConfigrationResponseModel {
     bool? success;
     String? message;
-    List<Datum>? data;
-    int? totalRecords;
-    int? currentPage;
-    int? currentLimit;
-    int? totalPages;
+    Configuration? configuration;
 
     RegularizetionConfigrationResponseModel({
         this.success,
         this.message,
-        this.data,
-        this.totalRecords,
-        this.currentPage,
-        this.currentLimit,
-        this.totalPages,
+        this.configuration,
     });
 
     factory RegularizetionConfigrationResponseModel.fromJson(Map<String, dynamic> json) => RegularizetionConfigrationResponseModel(
         success: json["success"],
         message: json["message"],
-        data: json["data"] == null ? [] : List<Datum>.from(json["data"]!.map((x) => Datum.fromJson(x))),
-        totalRecords: json["totalRecords"],
-        currentPage: json["currentPage"],
-        currentLimit: json["currentLimit"],
-        totalPages: json["totalPages"],
+        configuration: json["configuration"] == null ? null : Configuration.fromJson(json["configuration"]),
     );
 
     Map<String, dynamic> toJson() => {
         "success": success,
         "message": message,
-        "data": data == null ? [] : List<dynamic>.from(data!.map((x) => x.toJson())),
-        "totalRecords": totalRecords,
-        "currentPage": currentPage,
-        "currentLimit": currentLimit,
-        "totalPages": totalPages,
+        "configuration": configuration?.toJson(),
     };
 }
 
-class Datum {
+class Configuration {
     String? id;
     String? type;
     String? clientId;
-    dynamic locationId;
+    String? locationId;
     dynamic departmentId;
-    bool?   regularizationRequestEnabled;
+    bool? regularizationRequestEnabled;
     List<RegularizationFrequency>? regularizationFrequency;
-    int? regularizationAllowedUptoDay;
-    int? regularizationLastDateForPastMonth;
-    int? regularizationLastDateForCurrentMonth;
+    dynamic regularizationAllowedUptoDay;
+    dynamic regularizationLastDateForPastMonth;
+    dynamic regularizationLastDateForCurrentMonth;
     bool? attendanceAdjustmentAllowed;
     bool? regularizationReasonRequired;
     bool? isDeleted;
@@ -58,10 +42,10 @@ class Datum {
     String? updatedBy;
     DateTime? createdAt;
     DateTime? updatedAt;
-    dynamic location;
+    Location? location;
     dynamic department;
 
-    Datum({
+    Configuration({
         this.id,
         this.type,
         this.clientId,
@@ -84,7 +68,7 @@ class Datum {
         this.department,
     });
 
-    factory Datum.fromJson(Map<String, dynamic> json) => Datum(
+    factory Configuration.fromJson(Map<String, dynamic> json) => Configuration(
         id: json["id"],
         type: json["type"],
         clientId: json["client_id"],
@@ -103,7 +87,7 @@ class Datum {
         updatedBy: json["updated_by"],
         createdAt: json["created_at"] == null ? null : DateTime.parse(json["created_at"]),
         updatedAt: json["updated_at"] == null ? null : DateTime.parse(json["updated_at"]),
-        location: json["location"],
+        location: json["location"] == null ? null : Location.fromJson(json["location"]),
         department: json["department"],
     );
 
@@ -126,14 +110,30 @@ class Datum {
         "updated_by": updatedBy,
         "created_at": createdAt?.toIso8601String(),
         "updated_at": updatedAt?.toIso8601String(),
-        "location": location,
+        "location": location?.toJson(),
         "department": department,
     };
 }
 
+class Location {
+    String? name;
+
+    Location({
+        this.name,
+    });
+
+    factory Location.fromJson(Map<String, dynamic> json) => Location(
+        name: json["name"],
+    );
+
+    Map<String, dynamic> toJson() => {
+        "name": name,
+    };
+}
+
 class RegularizationFrequency {
-    int? days;
-    String? frequencyType;
+    dynamic days;
+    dynamic frequencyType;
 
     RegularizationFrequency({
         this.days,
