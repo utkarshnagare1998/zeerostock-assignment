@@ -27,8 +27,12 @@ class LeaveRequestContainerWidget extends StatelessWidget {
   final VoidCallback? onCancelIconPressed;
   final String approvedBy;
   final int index;
-  final bool isExpanded;
-final VoidCallback onToggle;
+  final bool isReasonExpanded;
+  final bool isCancelExpanded;
+  final bool isLeaveTypeExpanded;
+  final VoidCallback onToggleReason;
+  final VoidCallback onToggleCancel;
+  final VoidCallback onToggleLeaveType;
   const LeaveRequestContainerWidget({
     super.key,
     required this.leaveType,
@@ -50,8 +54,12 @@ final VoidCallback onToggle;
     this.onCancelIconPressed,
     required this.approvedBy,
     required this.index,
-    required this.isExpanded,
-    required this.onToggle,
+    required this.isReasonExpanded,
+    required this.isCancelExpanded,
+    required this.isLeaveTypeExpanded,
+    required this.onToggleReason,
+    required this.onToggleCancel,
+    required this.onToggleLeaveType,
   });
 
   @override
@@ -93,7 +101,60 @@ final VoidCallback onToggle;
                     _buildLabeledText("Leave till", toDate, AppColors.parentBgColor),
                   ]),
                   TableRow(children: [
-                    _buildLabeledText("Leave Type", leaveType, AppColors.orangeColor),
+                    GestureDetector(
+  onTap: onToggleLeaveType,
+  child: AnimatedCrossFade(
+    duration: const Duration(milliseconds: 300),
+    crossFadeState: isLeaveTypeExpanded
+        ? CrossFadeState.showSecond
+        : CrossFadeState.showFirst,
+    firstChild: RichText(
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
+      text: TextSpan(
+        children: [
+          TextSpan(
+            text: "Leave Type: ",
+            style: AppTextStyle.largeHeader.copyWith(
+              color: AppColors.textGreyColor,
+              fontSize: 13,
+            ),
+          ),
+          TextSpan(
+            text: leaveType,
+            style: AppTextStyle.largeHeader.copyWith(
+              color: AppColors.orangeColor,
+              fontSize: 14,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+        ],
+      ),
+    ),
+    secondChild: RichText(
+      text: TextSpan(
+        children: [
+          TextSpan(
+            text: "Leave Type: ",
+            style: AppTextStyle.largeHeader.copyWith(
+              color: AppColors.textGreyColor,
+              fontSize: 13,
+            ),
+          ),
+          TextSpan(
+            text: leaveType,
+            style: AppTextStyle.largeHeader.copyWith(
+              color: AppColors.orangeColor,
+              fontSize: 14,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+        ],
+      ),
+    ),
+  ),
+),
+
                     _buildLabeledText("No of Days", noOfDays, AppColors.orangeColor),
                   ]),
                   TableRow(children: [
@@ -109,10 +170,10 @@ final VoidCallback onToggle;
                 children: [
                   /// Reason
                   GestureDetector(
-                    onTap: onToggle,
+                    onTap: onToggleReason,
                     child: AnimatedCrossFade(
                       duration: const Duration(milliseconds: 300),
-                      crossFadeState: isExpanded
+                      crossFadeState: isReasonExpanded
                           ? CrossFadeState.showSecond
                           : CrossFadeState.showFirst,
                       firstChild: RichText(
@@ -170,10 +231,10 @@ final VoidCallback onToggle;
                           leaveRequest!.status?.toLowerCase() == 'pending_for_cancel' ||
                           leaveRequest!.status?.toLowerCase() == 'pending'))
                     GestureDetector(
-                      onTap: onToggle,
+                      onTap: onToggleCancel,
                       child: AnimatedCrossFade(
                         duration: const Duration(milliseconds: 300),
-                        crossFadeState: isExpanded
+                        crossFadeState: isCancelExpanded
                             ? CrossFadeState.showSecond
                             : CrossFadeState.showFirst,
                         firstChild: RichText(
@@ -240,7 +301,7 @@ final VoidCallback onToggle;
     );
   }
 
-  Widget _buildLabeledText(String label, String value, Color valueColor) {
+  Widget _buildLabeledText(String label, String value, Color valueColor, {int maxLines = 1, bool ellipsis = true}) {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 6),
       child: Row(
@@ -256,8 +317,8 @@ final VoidCallback onToggle;
           Expanded(
             child: Text(
               value,
-              overflow: TextOverflow.ellipsis,
-              maxLines: 1,
+              overflow: ellipsis ? TextOverflow.ellipsis : TextOverflow.visible,
+              maxLines: maxLines,
               style: AppTextStyle.largeHeader.copyWith(
                 color: valueColor,
                 fontSize: 14,
