@@ -322,10 +322,12 @@ class _FeesDetailsScreenState extends State<FeesDetailsScreen>
                                     thickness: MaterialStateProperty.all(4),
                                   ),
                                 ),
-                                onChanged: (SessionData? newValue) {
-                                  controller.changeAcademicSession(newValue);
-                                },
-                                items: controller.academicSessions.isNotEmpty
+                                onChanged: controller.academicSessions.length > 1 
+                                    ? (SessionData? newValue) {
+                                        controller.changeAcademicSession(newValue);
+                                      }
+                                    : null,
+                                items: controller.academicSessions.length > 1
                                     ? controller.academicSessions
                                         .map((session) {
                                         return DropdownMenuItem<SessionData>(
@@ -377,16 +379,62 @@ class _FeesDetailsScreenState extends State<FeesDetailsScreen>
                                           ),
                                         );
                                       }).toList()
-                                    : [
-                                        const DropdownMenuItem<SessionData>(
-                                          enabled: false,
-                                          child: Text(
-                                            "No sessions available",
-                                            style:
-                                                TextStyle(color: Colors.grey),
-                                          ),
-                                        ),
-                                      ],
+                                    : controller.academicSessions.isNotEmpty
+                                        ? [
+                                            DropdownMenuItem<SessionData>(
+                                              value: controller.academicSessions.first,
+                                              child: SizedBox(
+                                                width: MediaQuery.of(context)
+                                                        .size
+                                                        .width *
+                                                    0.35,
+                                                child: SingleChildScrollView(
+                                                  scrollDirection: Axis.horizontal,
+                                                  child: Row(
+                                                    children: [
+                                                      if (controller.academicSessions.first.isCurrent == true)
+                                                        Container(
+                                                          width: 3,
+                                                          height: 8,
+                                                          margin:
+                                                              const EdgeInsets.only(
+                                                                  right: 6),
+                                                          decoration:
+                                                              const BoxDecoration(
+                                                            color: AppColors
+                                                                .parentBgColor,
+                                                            shape: BoxShape.circle,
+                                                          ),
+                                                        ),
+                                                      Text(
+                                                        controller.academicSessions.first.session ??
+                                                            "Unknown Session",
+                                                        style: AppTextStyle
+                                                            .mediumHeader
+                                                            .copyWith(
+                                                          fontSize: 14,
+                                                          color: AppColors.white,
+                                                          fontWeight: FontWeight.bold,
+                                                        ),
+                                                        overflow:
+                                                            TextOverflow.ellipsis,
+                                                      ),
+                                                    ],
+                                                  ),
+                                                ),
+                                              ),
+                                            ),
+                                          ]
+                                        : [
+                                            const DropdownMenuItem<SessionData>(
+                                              enabled: false,
+                                              child: Text(
+                                                "No sessions available",
+                                                style:
+                                                    TextStyle(color: Colors.grey),
+                                              ),
+                                            ),
+                                          ],
                               ),
                             ),
                           ],

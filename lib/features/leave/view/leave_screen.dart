@@ -60,6 +60,7 @@ class LeaveScreen extends StatelessWidget with BackNavigationHandler {
                           backgroundColor: AppColors.cardBackgroundColor,
                           onRefresh: () async {
                             await controller.refreshData();
+                            await controller.refreshLeaveData();
                           },
                           child: Padding(
                             padding: const EdgeInsets.symmetric(horizontal: 20),

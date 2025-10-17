@@ -386,51 +386,56 @@ bool get isSaveButtonEnabled {
           ),
                 ),
               ),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        /// Cancel Button
-                       PrimaryElevatedButton(
-                            label:"Cancel",
-                            borderColor: 
-                                 Colors.red,                                                        
-                                fontSize: 12,
-                                textColor: Colors.red,
-                                borderRadius: 8,
-                            onPressed: 
-                                 ()async {
-                                    Navigator.pop(context);
-                                  }                           
-                          ),
-                        10.width,
-                        GetBuilder<AttendanceRegularizationController>(
-                          id: controller.timePickerWidgetKey,
-                          builder: (controller) => PrimaryElevatedButton(
-                            label: ButtonStrings.saveText,
-                            borderColor: isSaveButtonEnabled
-                                ? Colors.green
-                                : AppColors.textGreyColor.withOpacity(0.7),
-                            buttonColor: isSaveButtonEnabled
-                                ? Colors.green
-                                : AppColors.textGreyColor.withOpacity(0.5),
-                                fontSize: 12,
-                                textColor: AppColors.white,
-                                borderRadius: 8,
-                            onPressed: isSaveButtonEnabled
-                                ? () {
-                                    if (controller.validate()) {
-                                      // Prepare adjustment times data
-                                      List<Map<String, String>> adjustmentTimes = [];
-                                      for (var entry in adjustmentEntries) {
-                                        if (entry.inTime != null && entry.outTime != null) {
-                                          adjustmentTimes.add({
-                                            'inTime': entry.inTime!.format(context),
-                                            'outTime': entry.outTime!.format(context),
-                                          });
+                    SafeArea(
+                      bottom: true,
+                      top: false,
+                      left: false,
+                      right: false,
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          /// Cancel Button
+                         PrimaryElevatedButton(
+                              label:"Cancel",
+                              borderColor: 
+                                   Colors.red,                                                        
+                                  fontSize: 12,
+                                  textColor: Colors.red,
+                                  borderRadius: 8,
+                              onPressed: 
+                                   ()async {
+                                      Navigator.pop(context);
+                                    }                           
+                            ),
+                          10.width,
+                          GetBuilder<AttendanceRegularizationController>(
+                            id: controller.timePickerWidgetKey,
+                            builder: (controller) => PrimaryElevatedButton(
+                              label: ButtonStrings.saveText,
+                              borderColor: isSaveButtonEnabled
+                                  ? Colors.green
+                                  : AppColors.textGreyColor.withOpacity(0.7),
+                              buttonColor: isSaveButtonEnabled
+                                  ? Colors.green
+                                  : AppColors.textGreyColor.withOpacity(0.5),
+                                  fontSize: 12,
+                                  textColor: AppColors.white,
+                                  borderRadius: 8,
+                              onPressed: isSaveButtonEnabled
+                                  ? () {
+                                      if (controller.validate()) {
+                                        // Prepare adjustment times data
+                                        List<Map<String, String>> adjustmentTimes = [];
+                                        for (var entry in adjustmentEntries) {
+                                          if (entry.inTime != null && entry.outTime != null) {
+                                            adjustmentTimes.add({
+                                              'inTime': entry.inTime!.format(context),
+                                              'outTime': entry.outTime!.format(context),
+                                            });
+                                          }
                                         }
-                                      }
-          
-                                      if (widget.isEditMode && widget.editData != null) {
+                                
+                                        if (widget.isEditMode && widget.editData != null) {
                                         controller.updateRegularizationRequest(
                                           regularizationId: widget.editData!.id!,
                                           date: DateTimeConversion.formatHeaderDate(
@@ -440,18 +445,19 @@ bool get isSaveButtonEnabled {
                                         );
                                       } else {
                                         controller.regularizationRequest(
-                                          DateTimeConversion.formatHeaderDate(
-                                              calencontroller.selectedDate),
-                                          shiftId: shiftController.getSelectedShiftId(),
-                                          adjustmentTimes: adjustmentTimes,
-                                        );
-                                      }
+                                            DateTimeConversion.formatHeaderDate(
+                                                calencontroller.selectedDate),
+                                            shiftId: shiftController.getSelectedShiftId(),
+                                            adjustmentTimes: adjustmentTimes,
+                                          );
+                                        }
                                     }
-                                  }
-                                : null,
+                                    }
+                                  : null,
+                            ),
                           ),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
                   ],
                 ),
