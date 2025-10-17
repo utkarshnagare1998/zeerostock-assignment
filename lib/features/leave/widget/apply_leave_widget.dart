@@ -3,6 +3,7 @@ import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:go_router/go_router.dart';
 import 'package:office_book_app/utils/constants/local_storage_key_strings.dart';
+import 'package:office_book_app/utils/date_conversion.dart';
 import 'package:office_book_app/utils/extension/sized_box_extension.dart';
 import '../../../utils/constants/app_colors.dart';
 import '../../../utils/constants/app_images.dart';
@@ -202,41 +203,41 @@ class _ApplyLeaveWidgetState extends State<ApplyLeaveWidget> {
                                 id: 'customHalf',
                                 builder: (c) {
                                 if (c.halfSelectionMode != 1) return const SizedBox.shrink();
-                                  // final fromDate = c.startDate;
-                                  // final toDate = c.endDate;
-                                  return Column(
+                                final fromDate = c.startDate;
+                                final toDate = c.endDate;
+                                return Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                     children: [
                                       const SizedBox(height: 12),
                                       Builder(builder: (_) {
                                       final sameDay = c.startDate != null && c.endDate != null &&
                                           DateUtils.isSameDay(c.startDate, c.endDate);
-                                        if (sameDay) {
-                                          return Row(
-                                            children: [
-                                              Expanded(
-                                                child: _HalfDropdown(
-                                                  label: 'From',
-                                                value: c.startHalfDayType == 'F' ? 'First Half' : 'Second Half',
-                                                onChanged: (val) => c.setStartHalfFromLabel(val),
-                                                ),
-                                              ),
-                                            ],
-                                          );
-                                        }
+                                      if (sameDay) {
                                         return Row(
                                           children: [
                                             Expanded(
                                               child: _HalfDropdown(
-                                                label: 'From',
-                                              value: c.startHalfDayType == 'F' ? 'First Half' : 'Second Half',
-                                              onChanged: (val) => c.setStartHalfFromLabel(val),
+                                                label: 'From ${DateTimeConversion.formatBackendDateWithIST(fromDate.toString())}',
+                                                value: c.startHalfDayType == 'F' ? 'First Half' : 'Second Half',
+                                                onChanged: (val) => c.setStartHalfFromLabel(val),
                                               ),
                                             ),
-                                            const SizedBox(width: 12),
-                                            Expanded(
-                                              child: _HalfDropdown(
-                                                label: 'To',
+                                          ],
+                                        );
+                                      }
+                                      return Row(
+                                        children: [
+                                          Expanded(
+                                            child: _HalfDropdown(
+                                              label: 'From',
+                                              value: c.startHalfDayType == 'F' ? 'First Half' : 'Second Half',
+                                              onChanged: (val) => c.setStartHalfFromLabel(val),
+                                            ),
+                                          ),
+                                          const SizedBox(width: 12),
+                                          Expanded(
+                                            child: _HalfDropdown(
+                                              label: 'To ${DateTimeConversion.formatBackendDateWithIST(toDate.toString())}',
                                               value: c.endHalfDayType == 'F' ? 'First Half' : 'Second Half',
                                               onChanged: (val) => c.setEndHalfFromLabel(val),
                                               ),

@@ -344,7 +344,7 @@ class LeaveRequestContainerWidget extends StatelessWidget {
         if (leaveRequest?.cancelReason != null &&
             leaveRequest!.cancelReason!.isNotEmpty) {
           statusColor = AppColors.orangeColor;
-          statusText = "Pending Cancel";
+          statusText = "Pending";
         } else {
           statusColor = AppColors.orangeColor;
           statusText = "Pending";
@@ -356,7 +356,7 @@ class LeaveRequestContainerWidget extends StatelessWidget {
         break;
       case 'pending_for_cancel':
         statusColor = AppColors.orangeColor;
-        statusText = "Pending Cancel";
+        statusText = "Pending";
         break;
       case 'canceled':
         statusColor = Colors.grey;
