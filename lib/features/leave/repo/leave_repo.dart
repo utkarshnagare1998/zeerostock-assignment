@@ -27,8 +27,11 @@ abstract class ILeaveRepo {
       {required Map<String, dynamic> data});
   Future<CompensatoryOffResponseModel?> getCompensatoryOffData(
       {required Map<String, dynamic> data});
-  Future<UpdateLeaveRequestModel?> updateLeaveRequest(
-      {required Map<String, dynamic> data, required String leaveId});
+  Future<UpdateLeaveRequestModel?> updateLeave({
+    required String leaveId,
+  });
+  Future<UpdateLeaveRequestModel?> submitUpdatedLeave(
+      {required String leaveId, required Map<String, dynamic> data});
 }
 
 class LeaveRepo implements ILeaveRepo {
@@ -153,15 +156,35 @@ class LeaveRepo implements ILeaveRepo {
   }
 
   @override
-  Future<UpdateLeaveRequestModel?> updateLeaveRequest(
-      {required Map<String, dynamic> data, required String leaveId}) async {
+  Future<UpdateLeaveRequestModel?> updateLeave({
+    required String leaveId,
+  }) async {
     try {
-      final response =
-          await _service.putRequest("${EndPoint.updateLeave}$leaveId", body: data);
-      LoggerService.log("Update Leave Response: $response");
+      final response = await _service.getRequest(
+        "${EndPoint.updateLeave}$leaveId",
+      );
+      LoggerService.log("Update Leave (GET prefill) Response: $response");
       return UpdateLeaveRequestModel.fromJson(response);
     } catch (e) {
-      LoggerService.log("Error in updateLeaveRequest: $e");
+      LoggerService.log("Error in updateLeave (prefill): $e");
+      return null;
+    }
+  }
+
+  @override
+  Future<UpdateLeaveRequestModel?> submitUpdatedLeave({
+    required String leaveId,
+    required Map<String, dynamic> data,
+  }) async {
+    try {
+      final response = await _service.putRequest(
+        "${EndPoint.updateLeave}$leaveId",
+        body: data,
+      );
+      LoggerService.log("Submit Updated Leave (PUT) Response: $response");
+      return UpdateLeaveRequestModel.fromJson(response);
+    } catch (e) {
+      LoggerService.log("Error in submitUpdatedLeave: $e");
       return null;
     }
   }

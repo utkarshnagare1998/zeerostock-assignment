@@ -242,7 +242,7 @@ class ReasonTextWidget extends StatelessWidget {
   Widget build(BuildContext context) {
     return Column(
       children: [
-        GestureDetector(
+        InkWell(
           onTap: onToggle,
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,

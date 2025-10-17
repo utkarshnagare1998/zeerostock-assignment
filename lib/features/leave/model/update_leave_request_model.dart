@@ -34,10 +34,9 @@ class LeaveRequest {
     String? clientId;
     String? userId;
     String? actionTakenBy;
-    bool? isHalfDay;
     dynamic startHalfDayType;
     dynamic endHalfDayType;
-    String? noOfDays;
+    int? noOfDays;
     String? createdBy;
     String? updatedBy;
     DateTime? createdAt;
@@ -54,7 +53,6 @@ class LeaveRequest {
         this.clientId,
         this.userId,
         this.actionTakenBy,
-        this.isHalfDay,
         this.startHalfDayType,
         this.endHalfDayType,
         this.noOfDays,
@@ -75,7 +73,6 @@ class LeaveRequest {
         clientId: json["client_id"],
         userId: json["user_id"],
         actionTakenBy: json["action_taken_by"],
-        isHalfDay: json["is_half_day"],
         startHalfDayType: json["start_half_day_type"],
         endHalfDayType: json["end_half_day_type"],
         noOfDays: json["no_of_days"],
@@ -96,7 +93,6 @@ class LeaveRequest {
         "client_id": clientId,
         "user_id": userId,
         "action_taken_by": actionTakenBy,
-        "is_half_day": isHalfDay,
         "start_half_day_type": startHalfDayType,
         "end_half_day_type": endHalfDayType,
         "no_of_days": noOfDays,

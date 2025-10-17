@@ -70,6 +70,28 @@ final bool isExpanded;
                           ),
                         ),
                       ),
+                       if (status.toLowerCase() == 'pending' && leaveRequest != null)
+                        GestureDetector(
+                          onTap: () {
+                            controller.editLeaveRequest(leaveRequest!);
+                          },
+                          child: Container(
+                            padding: const EdgeInsets.all(5),
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(8),
+                              border: Border.all(
+                                color: AppColors.textGreyColor,
+                                width: 1,
+                              ),
+                            ),
+                            child:const Icon(
+                              Icons.edit,
+                              color: AppColors.textGreyColor,
+                              size: 16,
+                            ),
+                          ),
+                        ),
+                        3.width,
                       Container(
                         padding: const EdgeInsets.symmetric(
                             horizontal: 8, vertical: 4),
@@ -98,28 +120,6 @@ final bool isExpanded;
                           ),
                         ),
                       ),
-                    3.width,
-                      if (status.toLowerCase() == 'pending' && leaveRequest != null)
-                        GestureDetector(
-                          onTap: () {
-                            controller.editLeaveRequest(leaveRequest!);
-                          },
-                          child: Container(
-                            padding: const EdgeInsets.all(5),
-                            decoration: BoxDecoration(
-                              borderRadius: BorderRadius.circular(8),
-                              border: Border.all(
-                                color: AppColors.textGreyColor,
-                                width: 1,
-                              ),
-                            ),
-                            child: Icon(
-                              Icons.edit,
-                              color: AppColors.textGreyColor,
-                              size: 16,
-                            ),
-                          ),
-                        ),
                     
                     ],
                   ),
