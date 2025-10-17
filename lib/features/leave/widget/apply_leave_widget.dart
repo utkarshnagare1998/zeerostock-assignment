@@ -366,7 +366,7 @@ class _ApplyLeaveWidgetState extends State<ApplyLeaveWidget> {
                   ),
                   20.width,
                   Text(
-                    controller.isEditMode ? 'Edit Leave' : 'Apply Leave',
+                    controller.isEditMode ? 'Update Leave' : 'Apply Leave',
                     style: AppTextStyle.largeHeader.copyWith(
                         color: AppColors.black,
                         fontSize: 20,

@@ -216,11 +216,24 @@ class LeaveRepo implements ILeaveRepo {
         "${EndPoint.updateLeave}$leaveId",
         body: data,
       );
-      LoggerService.log("Submit Updated Leave (PUT) Response: $response");
       return UpdateLeaveRequestModel.fromJson(response);
+    } on DioException catch (e) {
+      String errorMessage = 'Something went wrong';
+      if (e.response?.data != null) {
+        final responseData = e.response!.data;
+        if (responseData is Map<String, dynamic>) {
+          errorMessage = responseData['message'] ?? responseData['error'] ?? 'Something went wrong';
+        } else {
+          errorMessage = responseData.toString();
+        }
+      } else {
+        errorMessage = e.message ?? 'Unknown network error';
+      }
+      LoggerService.error(" API Error (submitUpdatedLeave): $errorMessage");
+      throw errorMessage;
     } catch (e) {
-      LoggerService.log("Error in submitUpdatedLeave: $e");
-      return null;
+      LoggerService.error(" Unexpected Error (submitUpdatedLeave): $e");
+      throw e.toString();
     }
   }
 }
