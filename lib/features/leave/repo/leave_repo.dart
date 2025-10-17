@@ -1,4 +1,3 @@
-
 import 'package:dio/dio.dart';
 import 'package:get_storage/get_storage.dart';
 
@@ -13,19 +12,24 @@ import '../model/leave_master_model.dart';
 import '../model/leave_request_response_model.dart';
 import '../model/regularization_response_model.dart';
 import '../model/compensatory_off_response_model.dart';
-
+import '../model/update_leave_request_model.dart';
 
 abstract class ILeaveRepo {
   Future<LeaveMasterResponseModel?> getLeaveData({required Map<String, dynamic> data});
   Future<LeaveRequestResponseModel?> getLeaveRequest({required Map<String, dynamic> data});
   Future<dynamic> applyLeave({required Map<String, dynamic> data});
   Future<GetManagerResponseModel?> getManagerResponse();
-  Future<LeaveCountResponseModel?> getLeaveRequestCount({required Map<String, dynamic> data});
-  Future<bool> updateLeaveStatus({required Map<String, dynamic> data, required String leaveId});
-  Future<RegularizationResponseModel?> getRegularizationData({required Map<String, dynamic> data});
-  Future<CompensatoryOffResponseModel?> getCompensatoryOffData({required Map<String, dynamic> data});
+  Future<LeaveCountResponseModel?> getLeaveRequestCount(
+      {required Map<String, dynamic> data});
+  Future<bool> updateLeaveStatus(
+      {required Map<String, dynamic> data, required String leaveId});
+  Future<RegularizationResponseModel?> getRegularizationData(
+      {required Map<String, dynamic> data});
+  Future<CompensatoryOffResponseModel?> getCompensatoryOffData(
+      {required Map<String, dynamic> data});
+  Future<UpdateLeaveRequestModel?> updateLeaveRequest(
+      {required Map<String, dynamic> data, required String leaveId});
 }
-
 
 class LeaveRepo implements ILeaveRepo {
   static final _instance = LeaveRepo._internal();
@@ -54,35 +58,35 @@ class LeaveRepo implements ILeaveRepo {
     }
   }
 
- @override
-Future applyLeave({required Map<String, dynamic> data}) async {
-  try {
+  @override
+  Future applyLeave({required Map<String, dynamic> data}) async {
+    try {
       final response = await _service.postRequest(EndPoint.leaveUrl, body: data);
       LoggerService.log("Apply Leave Response: $response");
-    return response;
-  } on DioException catch (e) {
-    String errorMessage = 'Something went wrong';
+      return response;
+    } on DioException catch (e) {
+      String errorMessage = 'Something went wrong';
 
-    if (e.response?.data != null) {
-      final responseData = e.response!.data;
-      if (responseData is Map<String, dynamic>) {
-        errorMessage = responseData['message'] ??
-                       responseData['error'] ??
-                       'Something went wrong';
+      if (e.response?.data != null) {
+        final responseData = e.response!.data;
+        if (responseData is Map<String, dynamic>) {
+          errorMessage = responseData['message'] ??
+              responseData['error'] ??
+              'Something went wrong';
+        } else {
+          errorMessage = responseData.toString();
+        }
       } else {
-        errorMessage = responseData.toString();
+        errorMessage = e.message ?? 'Unknown network error';
       }
-    } else {
-      errorMessage = e.message ?? 'Unknown network error';
-    }
 
-    LoggerService.error(" API Error (applyLeave): $errorMessage");
-    throw errorMessage;
-  } catch (e) {
-    LoggerService.error(" Unexpected Error (applyLeave): $e");
-    throw 'Failed to apply leave. Please try again.';
+      LoggerService.error(" API Error (applyLeave): $errorMessage");
+      throw errorMessage;
+    } catch (e) {
+      LoggerService.error(" Unexpected Error (applyLeave): $e");
+      throw 'Failed to apply leave. Please try again.';
+    }
   }
-}
 
   @override
   Future<GetManagerResponseModel?> getManagerResponse() async {
@@ -144,6 +148,20 @@ Future applyLeave({required Map<String, dynamic> data}) async {
       return CompensatoryOffResponseModel.fromJson(response);
     } catch (e) {
       LoggerService.log("Error in getCompensatoryOffData: $e");
+      return null;
+    }
+  }
+
+  @override
+  Future<UpdateLeaveRequestModel?> updateLeaveRequest(
+      {required Map<String, dynamic> data, required String leaveId}) async {
+    try {
+      final response =
+          await _service.putRequest("${EndPoint.updateLeave}$leaveId", body: data);
+      LoggerService.log("Update Leave Response: $response");
+      return UpdateLeaveRequestModel.fromJson(response);
+    } catch (e) {
+      LoggerService.log("Error in updateLeaveRequest: $e");
       return null;
     }
   }
