@@ -19,6 +19,7 @@ import '../controller/shift_controller.dart';
 import 'package:intl/intl.dart';
 import 'package:go_router/go_router.dart';
 import '../../bottom_nav_bar/bottom_nav_bar_controller.dart';
+import '../../leave/model/regularization_response_model.dart';
 
 class AttendanceAdjustmentEntry {
   TimeOfDay? inTime;
@@ -35,7 +36,14 @@ class AttendanceAdjustmentEntry {
 }
 
 class AttendanceRegularizationBottomSheet extends StatefulWidget {
-  const AttendanceRegularizationBottomSheet({super.key});
+  final RegularizationData? editData;
+  final bool isEditMode;
+  
+  const AttendanceRegularizationBottomSheet({
+    super.key,
+    this.editData,
+    this.isEditMode = false,
+  });
 
   @override
   State<AttendanceRegularizationBottomSheet> createState() =>
@@ -58,7 +66,58 @@ class _AttendanceRegularizationBottomSheetState
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       shiftController.initializeShiftForRegularization();
+      if (widget.isEditMode && widget.editData != null) {
+        _populateFormWithEditData();
+      }
     });
+  }
+
+  void _populateFormWithEditData() {
+    final editData = widget.editData!;
+    
+    controller.reasonControllerr.text = editData.reason ?? '';
+    
+    if (editData.inTime != null && editData.inTime!.isNotEmpty) {
+      final parsedIn = _parseTimeString(DateTimeConversion.formatTimeStringWithIST(editData.inTime!));
+      controller.startTime = parsedIn ?? controller.startTime;
+    }
+    if (editData.outTime != null && editData.outTime!.isNotEmpty) {
+      final parsedOut = _parseTimeString(DateTimeConversion.formatTimeStringWithIST(editData.outTime!));
+      controller.endTime = parsedOut ?? controller.endTime;
+    }
+
+    if (editData.shiftId != null && editData.shiftId!.isNotEmpty) {
+      shiftController.updateShiftForRegularization(editData.shiftId);
+    }
+    
+    controller.update([controller.timePickerWidgetKey]);
+  }
+
+  TimeOfDay? _parseTimeString(String timeStr) {
+    try {
+      final parts = timeStr.split(' ');
+      if (parts.length >= 1) {
+        final timePart = parts[0];
+        final timeComponents = timePart.split(':');
+        if (timeComponents.length == 2) {
+          int hour = int.parse(timeComponents[0]);
+          int minute = int.parse(timeComponents[1]);
+          
+          if (parts.length > 1) {
+            final period = parts[1].toUpperCase();
+            if (period == 'PM' && hour < 12) {
+              hour += 12;
+            } else if (period == 'AM' && hour == 12) {
+              hour = 0;
+            }
+          }
+          
+          return TimeOfDay(hour: hour, minute: minute);
+        }
+      }
+    } catch (e) {
+    }
+    return null;
   }
 
 bool get isSaveButtonEnabled {
@@ -371,12 +430,22 @@ bool get isSaveButtonEnabled {
                                         }
                                       }
           
-                                      controller.regularizationRequest(
-                                        DateTimeConversion.formatHeaderDate(
-                                            calencontroller.selectedDate),
-                                        shiftId: shiftController.getSelectedShiftId(),
-                                        adjustmentTimes: adjustmentTimes,
-                                      );
+                                      if (widget.isEditMode && widget.editData != null) {
+                                        controller.updateRegularizationRequest(
+                                          regularizationId: widget.editData!.id!,
+                                          date: DateTimeConversion.formatHeaderDate(
+                                              calencontroller.selectedDate),
+                                          shiftId: shiftController.getSelectedShiftId(),
+                                          adjustmentTimes: adjustmentTimes,
+                                        );
+                                      } else {
+                                        controller.regularizationRequest(
+                                          DateTimeConversion.formatHeaderDate(
+                                              calencontroller.selectedDate),
+                                          shiftId: shiftController.getSelectedShiftId(),
+                                          adjustmentTimes: adjustmentTimes,
+                                        );
+                                      }
                                     }
                                   }
                                 : null,
