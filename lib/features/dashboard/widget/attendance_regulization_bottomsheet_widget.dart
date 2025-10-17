@@ -275,7 +275,6 @@ final attendanceAdjustmentEntry = (regularizetion?.configuration != null &&
           
                 15.height,
           
-                if (isRegularizationEnabled) ...[
                   GetBuilder<AttendanceRegularizationController>(
                     id: controller.errorWidgetkey,
                     builder: (controller) => TitleTextFormField(
@@ -295,7 +294,6 @@ final attendanceAdjustmentEntry = (regularizetion?.configuration != null &&
                     ),
                   ),
                   10.height,
-                ],
                 GetBuilder<ProfileController>(
                   id: ProfileController.profileUserDataWidgetKey,
                   builder: (controller) {
