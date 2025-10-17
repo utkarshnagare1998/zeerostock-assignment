@@ -200,17 +200,20 @@ class _LeaveRequestState extends State<LeaveRequest> {
                                                 'LRT', 'read') ||
                                         bottomNavController.hasPermissionAction(
                                             'LRT', 'reject');
-                                    final isExpanded =
-                                        controller.isCardExpanded(index);
+                                    final isReasonExpanded = controller.isSectionExpanded(index, 'reason');
+                                    final isCancelExpanded = controller.isSectionExpanded(index, 'cancel');
+                                    final isLeaveTypeExpanded = controller.isSectionExpanded(index, 'leaveType');
 
                                     return Padding(
                                       padding:
                                           const EdgeInsets.only(bottom: 16),
                                       child: LeaveRequestContainerWidget(
-                                        isExpanded: isExpanded,
-                                        onToggle: () =>
-                                            controller.toggleCardExpansion(
-                                                index),
+                                        isReasonExpanded: isReasonExpanded,
+                                        isCancelExpanded: isCancelExpanded,
+                                        isLeaveTypeExpanded: isLeaveTypeExpanded,
+                                        onToggleReason: () => controller.toggleCardSection(index, 'reason'),
+                                        onToggleCancel: () => controller.toggleCardSection(index, 'cancel'),
+                                        onToggleLeaveType: () => controller.toggleCardSection(index, 'leaveType'),
                                         index: index,
                                         firstname: request.user?.firstName ??
                                             "Unknown User",
