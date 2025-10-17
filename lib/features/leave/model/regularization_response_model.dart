@@ -36,6 +36,7 @@ class RegularizationData {
   List<String>? approverNames;
   String? clientId;
   String? userId;
+  String? shiftId; 
   DateTime? createdAt;
   DateTime? updatedAt;
 
@@ -49,6 +50,7 @@ class RegularizationData {
     this.approverNames,
     this.clientId,
     this.userId,
+    this.shiftId,
     this.createdAt,
     this.updatedAt,
   });
@@ -66,6 +68,9 @@ class RegularizationData {
           : null,
       clientId: json['client_id'],
       userId: json['user_id'],
+      shiftId: json['shift_id'] is List
+          ? (json['shift_id']?.isNotEmpty == true ? json['shift_id'][0]?.toString() : null)
+          : json['shift_id']?.toString(),
       createdAt: json['created_at'] != null 
           ? DateTime.parse(json['created_at']) 
           : null,

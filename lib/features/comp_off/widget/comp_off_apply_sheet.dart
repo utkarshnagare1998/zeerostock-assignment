@@ -195,38 +195,44 @@ class _CompOffApplySheetState extends State<CompOffApplySheet> {
                   : const SizedBox.shrink(),
             ),
             20.height,
-            Row(
-              mainAxisAlignment: MainAxisAlignment.end,
-              children: [
-                 _actionButton(
-                  'Cancel',
-                  AppColors.backgroundColor,
-                  AppColors.redColorDark,
-                  () {
-                    Navigator.of(context).pop();
-                  },
-                  context,
-                ),
-               
-                Padding(
-                  padding: const EdgeInsets.only(left: 10),
-                  child: ElevatedButton(
-                    onPressed: controller.submit,
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: Colors.green,
-                      padding:
-                          const EdgeInsets.symmetric(horizontal: 19, vertical: 8),
-                      minimumSize: Size.zero,
-                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                      shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(8)),
-                    ),
-                    child: Text("Save",
-                        style: AppTextStyle.largeHeader
-                            .copyWith(fontSize: 12, color: AppColors.white)),
+            SafeArea(
+              bottom: true,
+              top: false,
+              right: false,
+              left: false,
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.end,
+                children: [
+                   _actionButton(
+                    'Cancel',
+                    AppColors.backgroundColor,
+                    AppColors.redColorDark,
+                    () {
+                      Navigator.of(context).pop();
+                    },
+                    context,
                   ),
-                ),
-              ],
+                 
+                  Padding(
+                    padding: const EdgeInsets.only(left: 10),
+                    child: ElevatedButton(
+                      onPressed: controller.submit,
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: Colors.green,
+                        padding:
+                            const EdgeInsets.symmetric(horizontal: 19, vertical: 8),
+                        minimumSize: Size.zero,
+                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                        shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(8)),
+                      ),
+                      child: Text("Save",
+                          style: AppTextStyle.largeHeader
+                              .copyWith(fontSize: 12, color: AppColors.white)),
+                    ),
+                  ),
+                ],
+              ),
             ),
           ],
         ),

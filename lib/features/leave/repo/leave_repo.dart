@@ -27,6 +27,8 @@ abstract class ILeaveRepo {
       {required Map<String, dynamic> data});
   Future<CompensatoryOffResponseModel?> getCompensatoryOffData(
       {required Map<String, dynamic> data});
+  Future<RegularizationData?> getRegularizationDetails({required String regularizationId});
+  Future<bool> updateRegularizationRequest({required Map<String, dynamic> data, required String regularizationId});
   Future<UpdateLeaveRequestModel?> updateLeave({
     required String leaveId,
   });
@@ -155,6 +157,39 @@ class LeaveRepo implements ILeaveRepo {
     }
   }
 
+  @override
+  Future<RegularizationData?> getRegularizationDetails({required String regularizationId}) async {
+    try {
+      String? clientId = GetStorage().read(LocalStorageKeyStrings.clientId.toString());
+      final response = await _service.getRequest(
+        "${EndPoint.regulizationRequestUrl}/client/$clientId/regularization/$regularizationId",
+      );
+      final Map<String, dynamic> map = response is Map<String, dynamic> ? response : {};
+      final dynamic data = map['data'] ?? response;
+      if (data is Map<String, dynamic>) {
+        return RegularizationData.fromJson(data);
+      }
+      return null;
+    } catch (e) {
+      LoggerService.log("Error in getRegularizationDetails: $e");
+      return null;
+    }
+  }
+
+  @override
+  Future<bool> updateRegularizationRequest({required Map<String, dynamic> data, required String regularizationId}) async {
+    try {
+      String? clientId = GetStorage().read(LocalStorageKeyStrings.clientId.toString());
+      await _service.putRequest(
+        "${EndPoint.regulizationRequestUrl}/client/$clientId/regularization/$regularizationId",
+        body: data,
+      );
+      return true;
+    } catch (e) {
+      LoggerService.log("Error in updateRegularizationRequest: $e");
+      return false;
+    }
+  }
   @override
   Future<UpdateLeaveRequestModel?> updateLeave({
     required String leaveId,

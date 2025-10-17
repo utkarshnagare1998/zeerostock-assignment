@@ -229,7 +229,7 @@ class _ApplyLeaveWidgetState extends State<ApplyLeaveWidget> {
                                         children: [
                                           Expanded(
                                             child: _HalfDropdown(
-                                              label: 'From',
+                                              label: 'From ${DateTimeConversion.formatBackendDateWithIST(fromDate.toString())}',
                                               value: c.startHalfDayType == 'F' ? 'First Half' : 'Second Half',
                                               onChanged: (val) => c.setStartHalfFromLabel(val),
                                             ),
