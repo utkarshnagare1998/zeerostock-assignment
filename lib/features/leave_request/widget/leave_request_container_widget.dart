@@ -92,12 +92,12 @@ class LeaveRequestContainerWidget extends StatelessWidget {
                   Expanded(
                     child: _buildLabeledText("Leave from", fromDate, AppColors.parentBgColor),
                   ),
-              16.width,
+                  16.width,
                   Expanded(
                     child: _buildLabeledText("Leave till", toDate, AppColors.parentBgColor),
                   ),
                 ],
-              ),             
+              ),
               Row(
                 children: [
                   Expanded(
@@ -155,13 +155,13 @@ class LeaveRequestContainerWidget extends StatelessWidget {
                       ),
                     ),
                   ),
-                 16.width,
+                  16.width,
                   Expanded(
                     child: _buildLabeledText("No of Days", noOfDays, AppColors.orangeColor),
                   ),
                 ],
               ),
-              
+
               _buildLabeledText("Approved By", approvedBy, AppColors.parentBgColor),
               Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -298,7 +298,8 @@ class LeaveRequestContainerWidget extends StatelessWidget {
     );
   }
 
-  Widget _buildLabeledText(String label, String value, Color valueColor, {int maxLines = 1, bool ellipsis = true}) {
+  Widget _buildLabeledText(String label, String value, Color valueColor,
+      {int maxLines = 1, bool ellipsis = true}) {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 6),
       child: Row(
@@ -391,7 +392,7 @@ class LeaveRequestContainerWidget extends StatelessWidget {
       return OutlinedButton(
         onPressed: onCancelIconPressed,
         style: OutlinedButton.styleFrom(
-          backgroundColor: AppColors.backgroundColor,
+          backgroundColor: AppColors.redColorDark,
           foregroundColor: AppColors.redColorDark,
           side: BorderSide(color: AppColors.redColorDark),
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
@@ -406,7 +407,7 @@ class LeaveRequestContainerWidget extends StatelessWidget {
           style: AppTextStyle.largeHeader.copyWith(
             fontSize: 12,
             fontWeight: FontWeight.bold,
-            color: AppColors.redColorDark,
+            color: AppColors.white,
           ),
         ),
       );
@@ -416,7 +417,7 @@ class LeaveRequestContainerWidget extends StatelessWidget {
         children: [
           _actionButton(
             "Reject",
-            AppColors.backgroundColor,
+            AppColors.redColorDark,
             AppColors.redColorDark,
             onReject,
             context,
@@ -446,7 +447,7 @@ class LeaveRequestContainerWidget extends StatelessWidget {
     } else if (showCancelButton) {
       return _actionButton(
         "Cancel",
-        AppColors.backgroundColor,
+        AppColors.redColorDark,
         AppColors.redColorDark,
         onCancel,
         context,
@@ -463,14 +464,13 @@ class LeaveRequestContainerWidget extends StatelessWidget {
     VoidCallback? onPressed,
     BuildContext context,
   ) {
-    return OutlinedButton(
+    return ElevatedButton(
       onPressed: onPressed,
-      style: OutlinedButton.styleFrom(
+      style: ElevatedButton.styleFrom(
         backgroundColor: color,
-        foregroundColor: buttonTextColor,
-        side: BorderSide(color: buttonTextColor),
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-        minimumSize: const Size(60, 32),
+        foregroundColor: color,
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+        minimumSize: Size.zero,
         tapTargetSize: MaterialTapTargetSize.shrinkWrap,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(8),
@@ -480,8 +480,7 @@ class LeaveRequestContainerWidget extends StatelessWidget {
         text,
         style: AppTextStyle.largeHeader.copyWith(
           fontSize: 12,
-          fontWeight: FontWeight.bold,
-          color: buttonTextColor,
+          color: AppColors.white,
         ),
       ),
     );
