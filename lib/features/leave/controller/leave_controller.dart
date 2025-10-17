@@ -893,28 +893,16 @@ class LeaveController extends GetxController {
       String status;
       String successMessage;
 
-      if (hasSelfLeaveApproverPermission) {
+      final DateTime leaveDate = leaveRequest?.leaveFrom ?? DateTime.now();
+      final DateTime today = DateTime.now();
+      final bool isFutureDate = leaveDate.isAfter(DateTime(today.year, today.month, today.day));
+
+      if (isFutureDate) {
         status = "canceled";
         successMessage = "Leave cancelled successfully";
       } else {
-        if (leaveRequest != null && leaveRequest.leaveFrom != null) {
-          final leaveDate = leaveRequest.leaveFrom!;
-          final currentDate = DateTime.now();
-
-          final isFutureDate = leaveDate.isAfter(DateTime(currentDate.year, currentDate.month, currentDate.day));
-
-          if (isFutureDate) {
-            status = "canceled";
-            successMessage = "Leave cancelled successfully";
-          } else {
-            // For current date and past dates: send pending status (becomes pending_for_cancel)
-            status = "pending";
-            successMessage = "Leave cancellation request submitted successfully";
-          }
-        } else {
-          status = "pending";
-          successMessage = "Leave cancellation request submitted successfully";
-        }
+        status = "pending";
+        successMessage = "Leave cancellation request submitted successfully";
       }
 
       Map<String, dynamic> data = {

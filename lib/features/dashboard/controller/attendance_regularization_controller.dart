@@ -1,3 +1,5 @@
+import 'dart:developer';
+
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -13,6 +15,8 @@ import '../../../utils/widgets/loader/show_loading_dialog.dart';
 import '../repo/dashboard_repo.dart';
 import 'calendar_controller.dart';
 import '../../bottom_nav_bar/bottom_nav_bar_controller.dart';
+import '../../leave/repo/leave_repo.dart';
+import '../../leave/controller/leave_controller.dart';
 
 class AttendanceRegularizationController extends GetxController {
   /// widget rebuild key
@@ -184,10 +188,8 @@ if (isRegularizationEnabled && reasonControllerr.text.trim().isEmpty) {
     return DateFormat("yyyy-MM-dd").format(date);
   }
 
-  // Helper method to format TimeOfDay to string (HH:MM)
   String formatTimeOfDayToUTC(TimeOfDay? time) {
     if (time == null) return '';
-
     final now = DateTime.now();
     final localDateTime = DateTime(
       now.year,
@@ -196,11 +198,16 @@ if (isRegularizationEnabled && reasonControllerr.text.trim().isEmpty) {
       time.hour,
       time.minute,
     );
-
     final utcDateTime = localDateTime.toUtc();
+    final String hour = utcDateTime.hour.toString().padLeft(2, '0');
+    final String minute = utcDateTime.minute.toString().padLeft(2, '0');
+    return '$hour:$minute';
+  }
 
-    String hour = utcDateTime.hour.toString().padLeft(2, '0');
-    String minute = utcDateTime.minute.toString().padLeft(2, '0');
+  String formatTimeOfDayToHHmmLocal(TimeOfDay? time) {
+    if (time == null) return '';
+    final String hour = time.hour.toString().padLeft(2, '0');
+    final String minute = time.minute.toString().padLeft(2, '0');
     return '$hour:$minute';
   }
 
@@ -302,13 +309,14 @@ if (isRegularizationEnabled && reasonControllerr.text.trim().isEmpty) {
       "date": formatDateToISO(calencontroller.selectedDate),
       "reason": reasonControllerr.text.trim(),
       "shift_id": [shiftId],
+      "type": "regularization",
+      "status": "RR",
     };
 
     showLoadingDialog();
     try {
       bool response = await dashboardRepo.regulationalRequest(data: payload);
       if (response) {
-        resetForm();
         LocalStorageKeyStrings.appNavKey.currentContext?.pop();
         ToastServices.success(AppStrings.successText, AppStrings.regularizationRequestText);
       } else {
@@ -326,6 +334,135 @@ if (isRegularizationEnabled && reasonControllerr.text.trim().isEmpty) {
       ToastServices.error("Error", errorMessage);
     } catch (e) {
       LocalStorageKeyStrings.appNavKey.currentContext?.pop();
+      ToastServices.error("Error", "Something went wrong. Please try again later!");
+    } finally {
+      hideLoadingDialog();
+    }
+  }
+
+  void updateRegularizationRequest({
+    required String regularizationId,
+    required String date,
+    String? shiftId,
+    List<Map<String, String>>? adjustmentTimes,
+  }) async {
+    if (!validate()) {
+      return;
+    }
+
+    if (shiftId == null || shiftId.isEmpty) {
+      ToastServices.error("Error", "Please select a shift");
+      return;
+    }
+
+    String formattedDate = date;
+    if (!date.contains("T00:00:00.000Z")) {
+      try {
+        DateTime parsedDate = DateTime.parse(date);
+        formattedDate = DateFormat("yyyy-MM-dd'T00:00:00.000Z'").format(parsedDate);
+      } catch (e) {
+      }
+    }
+
+    String? approverId;
+    final String? mappedManagerId = GetStorage().read(LocalStorageKeyStrings.searchManagerId);
+    
+    if (mappedManagerId != null && mappedManagerId.trim().isNotEmpty) {
+      approverId = mappedManagerId;
+    } else if (hasSelfLeaveApproverPermission) {
+      approverId = GetStorage().read(LocalStorageKeyStrings.loggedInUserId);
+    } else {
+      approverId = null;
+    }
+
+    String? clientId = GetStorage().read(LocalStorageKeyStrings.clientId);
+
+    if (approverId == null || approverId.isEmpty) {
+      LocalStorageKeyStrings.appNavKey.currentContext?.pop();
+      ToastServices.error("Error", "No approver found. Please contact your administrator.");
+      return;
+    }
+
+    if (clientId == null || clientId.isEmpty) {
+      LocalStorageKeyStrings.appNavKey.currentContext?.pop();
+      ToastServices.error("Error", "Client information missing. Please contact your administrator.");
+      return;
+    }
+
+    List<Map<String, String>> logsList = [
+      {
+        "in_time": formatTimeOfDayToUTC(startTime),
+        "out_time": formatTimeOfDayToUTC(endTime),
+      }
+    ];
+
+    if (adjustmentTimes != null && adjustmentTimes.isNotEmpty) {
+      for (var adjustment in adjustmentTimes) {
+        TimeOfDay? inTime = parseTimeString(adjustment['inTime'] ?? '');
+        TimeOfDay? outTime = parseTimeString(adjustment['outTime'] ?? '');
+        
+        if (inTime != null && outTime != null) {
+          logsList.add({
+            "in_time": formatTimeOfDayToUTC(inTime),
+            "out_time": formatTimeOfDayToUTC(outTime),
+          });
+        }
+      }
+    }
+
+    Map<String, dynamic> payload = {
+      "client_id": clientId,
+      "approved_by": [approverId],
+      "logs": logsList, 
+      "date": formatDateToISO(calencontroller.selectedDate),
+      "reason": reasonControllerr.text.trim(),
+      "shift_id": [shiftId],
+      "type": "regularization",
+      "status": "RR",
+    };
+
+    try {
+      log("[RegularizationUpdate] ID=$regularizationId payload=$payload");
+    } catch (_) {}
+
+    showLoadingDialog();
+    try {
+      final leaveRepo = LeaveRepo();
+      bool response = await leaveRepo.updateRegularizationRequest(
+        data: payload, 
+        regularizationId: regularizationId
+      );
+      
+      if (response) {
+        LocalStorageKeyStrings.appNavKey.currentContext?.pop();
+        ToastServices.success(AppStrings.successText, "Regularization request updated successfully");
+        try {
+          final leaveCtrl = Get.isRegistered<LeaveController>()
+              ? Get.find<LeaveController>()
+              : null;
+          await leaveCtrl?.refreshRegularizationData();
+        } catch (_) {}
+      } else {
+        LocalStorageKeyStrings.appNavKey.currentContext?.pop();
+        ToastServices.error("Error", "Something went wrong. Please try again later!");
+      }
+    } on DioException catch (dioError) {
+      LocalStorageKeyStrings.appNavKey.currentContext?.pop();
+      final errorData = dioError.response?.data;
+      try {
+        log("[RegularizationUpdate][DioError] status=${dioError.response?.statusCode} data=$errorData");
+      } catch (_) {}
+      final errorMessage = errorData?['error'] ??
+          errorData?['message'] ??
+          dioError.message ??
+          "Something went wrong. Please try again.";
+
+      ToastServices.error("Error", errorMessage);
+    } catch (e) {
+      LocalStorageKeyStrings.appNavKey.currentContext?.pop();
+      try {
+        log("[RegularizationUpdate][Error] $e");
+      } catch (_) {}
       ToastServices.error("Error", "Something went wrong. Please try again later!");
     } finally {
       hideLoadingDialog();
