@@ -192,42 +192,42 @@ class DashboardScreen extends StatelessWidget with BackNavigationHandler {
     }
  
     // Check if there are any time-based records (in_time, out_time, work_periods, or breaks)
-    final bool hasInTime = attendance.inTime != null;
-    final bool hasOutTime = attendance.outTime != null;
-    final bool hasWorkPeriods = attendance.workPeriods != null && attendance.workPeriods!.isNotEmpty;
-    final bool hasBreaks = attendance.breaks != null && attendance.breaks!.isNotEmpty;
-    if ((attendance.status == "A" ||
-            attendance.status == "H" ||
-            attendance.status == "L" ||
-            attendance.status == "RR" ||
-            attendance.status == "CO" ||
-            attendance.status == "P") &&
-        !hasInTime && !hasOutTime && !hasWorkPeriods && !hasBreaks) {
+    // final bool hasInTime = attendance.inTime != null;
+    // final bool hasOutTime = attendance.outTime != null;
+    // final bool hasWorkPeriods = attendance.workPeriods != null && attendance.workPeriods!.isNotEmpty;
+    // final bool hasBreaks = attendance.breaks != null && attendance.breaks!.isNotEmpty;
+    // if ((attendance.status == "A" ||
+    //         attendance.status == "H" ||
+    //         attendance.status == "L" ||
+    //         attendance.status == "RR" ||
+    //         attendance.status == "CO" ||
+    //         attendance.status == "P") &&
+    //     !hasInTime && !hasOutTime && !hasWorkPeriods && !hasBreaks) {
      
-      final displayStatus = attendance.status == "RR" ? "P" : attendance.status;
+    //   final displayStatus = attendance.status == "RR" ? "P" : attendance.status;
 
-      final fullName = calendarController.shiftStatusMap[displayStatus] ?? displayStatus ?? '--';
+    //   final fullName = calendarController.shiftStatusMap[displayStatus] ?? displayStatus ?? '--';
  
-      return [
-        HistoryLogModel(
-          buttonText: fullName,
-          location: "Biometric Machine",
-          time: "All Day",
-          buttonColor: displayStatus == "P"
-      ? const Color(0xFF3fe817)  // Late-Mark color
-              : displayStatus == "L"
-                  ? const Color(0xffFFC107)
-                  : displayStatus == "H"
-              ?const Color(0xff4fc3f7)
-                      : displayStatus == "CO"
-                          ? const Color(0xff7c4dff)
-              : const Color(0xffDC3545),  // Fallback color for "absent" or others
-          onTap: () {},
-          status: attendance.status ?? "",
-        )
+    //   return [
+    //     HistoryLogModel(
+    //       buttonText: fullName,
+    //       location: "Biometric Machine",
+    //       time: "All Day",
+    //       buttonColor: displayStatus == "P"
+    //   ? const Color(0xFF3fe817)  // Late-Mark color
+    //           : displayStatus == "L"
+    //               ? const Color(0xffFFC107)
+    //               : displayStatus == "H"
+    //           ?const Color(0xff4fc3f7)
+    //                   : displayStatus == "CO"
+    //                       ? const Color(0xff7c4dff)
+    //           : const Color(0xffDC3545),  // Fallback color for "absent" or others
+    //       onTap: () {},
+    //       status: attendance.status ?? "",
+    //     )
 
-      ];
-    }
+    //   ];
+    // }
  
     // Create a list of all events in chronological order
      List<Map<String, dynamic>> allEvents = [];
