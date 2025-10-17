@@ -34,9 +34,9 @@ class LeaveRequest {
     String? clientId;
     String? userId;
     String? actionTakenBy;
-    dynamic startHalfDayType;
-    dynamic endHalfDayType;
-    int? noOfDays;
+    String? startHalfDayType;
+    String? endHalfDayType;
+    double? noOfDays;
     String? createdBy;
     String? updatedBy;
     DateTime? createdAt;
@@ -75,7 +75,7 @@ class LeaveRequest {
         actionTakenBy: json["action_taken_by"],
         startHalfDayType: json["start_half_day_type"],
         endHalfDayType: json["end_half_day_type"],
-        noOfDays: json["no_of_days"],
+        noOfDays: json["no_of_days"]?.toDouble(),
         createdBy: json["created_by"],
         updatedBy: json["updated_by"],
         createdAt: json["created_at"] == null ? null : DateTime.parse(json["created_at"]),

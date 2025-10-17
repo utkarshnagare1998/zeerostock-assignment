@@ -336,13 +336,12 @@ final bool isExpanded;
                           ],
     ),
     if (leaveRequest != null && controller.shouldShowCancelButton(leaveRequest!))
-      Column(
-        children: [
-          const SizedBox(height: 16),
-          SizedBox(
-            width: double.infinity,
+     
+          Align(
+            alignment: Alignment.bottomRight,
             child: ElevatedButton.icon(
               onPressed: () {
+                
                 final DateTime from = leaveRequest!.leaveFrom!;
                 EnhancedCancelReasonSheet.showCancelSheet(
                   leaveType: leaveRequest!.leaveType ?? "Leave",
@@ -358,7 +357,7 @@ final bool isExpanded;
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppColors.redColorDark,
                 foregroundColor: AppColors.white,
-                padding: const EdgeInsets.symmetric(vertical: 12),
+                padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 12),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(8),
                 ),
@@ -366,8 +365,7 @@ final bool isExpanded;
             ),
           ),
         ],
-      ),
-  ],
+      
 ),
 
                 ],
