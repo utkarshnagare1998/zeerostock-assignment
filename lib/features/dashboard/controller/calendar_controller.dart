@@ -579,7 +579,7 @@ class CalendarController extends GetxController {
       return const Color(0xff4fc3f7);
     case 'Leave':
       return const Color(0xffFFC107);
-    case 'Pending':
+    case 'regularize_pending':
       return const Color(0xff6dffde);
     case 'Comp Off':
       return const Color(0xff7c4dff);
@@ -593,12 +593,15 @@ class CalendarController extends GetxController {
 
 Color getColorForStatus(String status, {bool isLate = false}) {
   final normalizedStatus = status.toLowerCase();
-
+ if (normalizedStatus == 'hr') {
+    return const Color(0xff3fe817);
+  }
   if (isLate) {
     switch (normalizedStatus) {
       case 'w':
         return const Color(0xff3fe817);
-      case 'pending':
+      case 'regularize_pending':
+      case 'comp_off_pending':
         return const Color(0xff6dffde);
       case 'co':
         return const Color(0xff7c4dff);
@@ -626,7 +629,8 @@ Color getColorForStatus(String status, {bool isLate = false}) {
     case 'w':
     case 'rr':
       return const Color(0xff3fe817); // Present
-    case 'pending':
+    case 'regularize_pending':
+    case 'comp_off_pending':
       return const Color(0xff6dffde); // Pending
     case 'hfd':
       return Color(0xffff8c00);   // Half Day
