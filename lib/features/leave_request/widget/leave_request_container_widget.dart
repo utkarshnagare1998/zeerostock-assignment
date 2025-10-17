@@ -283,7 +283,7 @@ final VoidCallback onToggle;
         if (leaveRequest?.cancelReason != null &&
             leaveRequest!.cancelReason!.isNotEmpty) {
           statusColor = AppColors.orangeColor;
-          statusText = "Pending Cancel";
+          statusText = "Pending";
         } else {
           statusColor = AppColors.orangeColor;
           statusText = "Pending";
@@ -295,7 +295,7 @@ final VoidCallback onToggle;
         break;
       case 'pending_for_cancel':
         statusColor = AppColors.orangeColor;
-        statusText = "Pending Cancel";
+        statusText = "Pending";
         break;
       case 'canceled':
         statusColor = Colors.grey;

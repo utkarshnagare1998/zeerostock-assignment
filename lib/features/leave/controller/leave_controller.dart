@@ -733,13 +733,13 @@ class LeaveController extends GetxController {
       case 'pending':
         // If cancelReason exists, it's a cancellation request
         if (cancelReason != null && cancelReason.isNotEmpty) {
-          return "Pending Cancel";
+          return "Pending";
         }
         return "Pending";
       case 'rejected':
         return "Rejected";
       case 'pending_for_cancel':
-        return "Pending Cancel";
+        return "Pending";
       case 'canceled':
         return "Canceled";
       default:
