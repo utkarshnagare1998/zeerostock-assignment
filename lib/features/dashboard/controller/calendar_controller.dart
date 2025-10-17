@@ -651,11 +651,11 @@ Color getColorForStatus(String status, {bool isLate = false}) {
       String? userId = GetStorage().read(LocalStorageKeyStrings.loggedInUserId.toString());
       Map<String, dynamic> data = {"user_id": userId};
 
-      final response = await dashboardRepo.getRegularizetionconfigration(data: data);
+      final response = await dashboardRepo.getRegularizetionconfigration();
 
       if (response != null) {
         _regularizetionConfigration = response;
-        debugPrint("Enabled: ${response.data?.first.regularizationRequestEnabled}");
+        debugPrint("Enabled: ${response.configuration?.regularizationRequestEnabled}");
         update(); 
       }
     } catch (e) {

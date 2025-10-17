@@ -330,16 +330,28 @@ final VoidCallback onToggle;
     }
 
     if (showCancelIcon) {
-      return IconButton(
-        padding: const EdgeInsets.only(bottom: 20),
-        onPressed: onCancelIconPressed,
-        icon: const Icon(
-          Icons.cancel,
-          color: AppColors.redColorDark,
-          size: 28,
+         return OutlinedButton(
+      onPressed: onCancelIconPressed,
+      style: OutlinedButton.styleFrom(
+        backgroundColor: AppColors.backgroundColor,
+        foregroundColor: AppColors.redColorDark,
+        side: BorderSide(color:AppColors.redColorDark,),
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+        minimumSize: const Size(60, 32),
+        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(8),
         ),
-        tooltip: 'Cancel Leave Request',
-      );
+      ),
+      child: Text(
+        "Cancel",
+        style: AppTextStyle.largeHeader.copyWith(
+          fontSize: 12,
+          fontWeight: FontWeight.bold,
+          color: AppColors.redColorDark,
+        ),
+      ),
+    );
     } else if (showApprovalButtons) {
       return Row(
         mainAxisAlignment: MainAxisAlignment.end,

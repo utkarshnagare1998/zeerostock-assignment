@@ -81,9 +81,8 @@ class CustomAttendanceLogWidget extends StatelessWidget {
     final isPastDate = selectedDate.isBefore(today);
     final status = attendance?.status?.toUpperCase() ?? '';
 
-    final isRegularizationEnabled = (regularizetion?.data != null &&
-        regularizetion!.data!.isNotEmpty &&
-        regularizetion.data!.first.regularizationRequestEnabled == true);
+   final isRegularizationEnabled = (regularizetion?.configuration != null &&
+    regularizetion?.configuration?.regularizationRequestEnabled == true);
 
     final showRegularize = isRegularizationEnabled &&
         attendance != null &&
@@ -176,13 +175,13 @@ class CustomAttendanceLogWidget extends StatelessWidget {
                 if (isLate &&
                     (rawStatus.toUpperCase() == 'P' ||
                         rawStatus.toUpperCase() == 'RR')) {
-                  displayStatus = 'Late Mark';
+                       displayStatus = 'Late Mark';
                 }
                  if (rawStatus.toUpperCase() == 'HR') {
                      displayStatus = 'Half Regularize';
                     }
                    if (rawStatus == 'regularize_pending') {
-                     displayStatus = 'pending';
+                     displayStatus = 'Regularize Pending';
                     }
                     if (rawStatus == 'comp_off_pending') {
                      displayStatus = 'Comp Off Pending';
