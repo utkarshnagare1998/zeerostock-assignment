@@ -564,6 +564,9 @@ String _formatDays(dynamic value) {
 String _formatDaysLabel(dynamic value) {
   final numValue = _toDouble(value);
   if (numValue == 0) return '';
+  if (numValue == 0.5) {
+    return 'Half day';
+  }
   final isWhole = numValue % 1 == 0;
   if (isWhole) {
     final intVal = numValue.toInt();
