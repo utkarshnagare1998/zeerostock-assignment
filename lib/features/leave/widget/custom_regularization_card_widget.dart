@@ -61,21 +61,20 @@ class CustomRegularizationCardWidget extends StatelessWidget {
                 GestureDetector(
                   onTap: onEdit,
                   child: Container(
-                    padding: const EdgeInsets.all(8),
-                    decoration: BoxDecoration(
-                      color: AppColors.parentBgColor.withOpacity(0.2),
-                      borderRadius: BorderRadius.circular(8),
-                      border: Border.all(
-                        color: AppColors.parentBgColor,
-                        width: 1,
-                      ),
-                    ),
-                    child: Icon(
-                      Icons.edit,
-                      color: AppColors.parentBgColor,
-                      size: 16,
-                    ),
-                  ),
+                            padding: const EdgeInsets.all(5),
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(8),
+                              border: Border.all(
+                                color: AppColors.textGreyColor,
+                                width: 1,
+                              ),
+                            ),
+                            child: Icon(
+                              Icons.edit,
+                              color: AppColors.textGreyColor,
+                              size: 16,
+                            ),
+                          ),
                 ),
              8.width,
               Container(
