@@ -299,19 +299,16 @@ final VoidCallback onToggle;
             width: double.infinity,
             child: ElevatedButton.icon(
               onPressed: () {
-                if (controller.hasSelfLeaveApproverPermission) {
-                                              controller.cancelLeave(leaveRequest!.id!, "Self-cancelled", leaveRequest: leaveRequest);
-                } else {
-                  EnhancedCancelReasonSheet.showCancelSheet(
-                    leaveType: leaveRequest!.leaveType ?? "Leave",
-                    leaveDate: leaveRequest!.leaveFrom!,
-                    addCallBack: (reason) async {
-                      if (reason.isNotEmpty && leaveRequest?.id != null) {
-                                                    await controller.cancelLeave(leaveRequest!.id!, reason, leaveRequest: leaveRequest);
-                      }
-                    },
-                  );
-                }
+                final DateTime from = leaveRequest!.leaveFrom!;
+                EnhancedCancelReasonSheet.showCancelSheet(
+                  leaveType: leaveRequest!.leaveType ?? "Leave",
+                  leaveDate: from,
+                  addCallBack: (reason) async {
+                    if (reason.isNotEmpty && leaveRequest?.id != null) {
+                      await controller.cancelLeave(leaveRequest!.id!, reason, leaveRequest: leaveRequest);
+                    }
+                  },
+                );
               },
               icon: const Icon(Icons.cancel, size: 18),
               label: const Text('Cancel Leave'),

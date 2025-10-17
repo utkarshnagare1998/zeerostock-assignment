@@ -222,7 +222,7 @@ class _EnhancedCancelBottomSheetContentState
                         builder: (context, value, child) {
                           return PrimaryElevatedButton(
                             buttonColor: AppColors.redColorDark,
-                            label: 'Submit cancel request',
+                            label: 'Cancel leave',
                             padding: const EdgeInsets.symmetric(
                                 horizontal: 25, vertical: 5),
                             onPressed: value
