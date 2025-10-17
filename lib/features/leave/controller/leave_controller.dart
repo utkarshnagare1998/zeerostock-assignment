@@ -362,6 +362,9 @@ class LeaveController extends GetxController {
 
   void setStartDate(DateTime? date) {
     startDate = date;
+    if (date != null && (endDate == null || (endDate != null && endDate!.isBefore(date)))) {
+      endDate = date;
+    }
     validateStartDate();
     if (endDate != null) validateEndDate();
     update(['startDate', 'endDate', 'customHalf']);
@@ -371,6 +374,23 @@ class LeaveController extends GetxController {
     endDate = date;
     validateEndDate();
     update(['endDate', 'customHalf']);
+  }
+
+  String _formatLabelDate(DateTime? date) {
+    if (date == null) return '';
+    return DateFormat('dd/MM/yyyy').format(date);
+  }
+
+  String get fromOnPrefix {
+    if (startDate != null && endDate != null &&
+        DateUtils.isSameDay(startDate, endDate)) {
+      return 'On';
+    }
+    return 'From';
+  }
+  String get startDateDisplayLabel {
+    if (startDate == null) return '';
+    return '${fromOnPrefix} ${_formatLabelDate(startDate)}';
   }
 
   void setHalfMode(int mode) {
@@ -557,6 +577,7 @@ class LeaveController extends GetxController {
         "leave_from": DateFormat('yyyy-MM-dd').format(startDate!).toString(),
         "leave_till": DateFormat('yyyy-MM-dd').format(endDate!).toString(),
         "leave_reason": reason.toString(),
+        "is_half_day": halfSelectionMode == 1,
         "search_approver_array": [searchManagerId.toString()],
         "client_id":
             GetStorage().read(LocalStorageKeyStrings.clientId).toString(),
@@ -647,7 +668,7 @@ class LeaveController extends GetxController {
     ]);
   }
 
-  void editLeaveRequest(LeaveRequest leaveRequest) {
+  Future<void> editLeaveRequest(LeaveRequest leaveRequest) async {
     isEditMode = true;
     editingLeaveId = leaveRequest.id;
         selectedLeaveType = _displayLeaveTypeName(leaveRequest.leaveType);
@@ -683,6 +704,10 @@ class LeaveController extends GetxController {
     LoggerService.log("Start Half Day Type: $startHalfDayType");
     LoggerService.log("End Half Day Type: $endHalfDayType");
     
+    try {
+      final String clientId = GetStorage().read(LocalStorageKeyStrings.clientId).toString();
+      await _leaveRepo.updateLeave(leaveId: editingLeaveId!);
+    } catch (_) {}
     LocalStorageKeyStrings.appNavKey.currentContext?.go(AppRoutes.leaveApplyScreen);
     
     update([
@@ -698,65 +723,68 @@ class LeaveController extends GetxController {
     ]);
   }
 
-  Future<void> updateLeaveRequest() async {
-    if (editingLeaveId == null) return;
-    
-    bool reasonValid = validateReason();
-    bool startDateValid = validateStartDate();
-    bool endDateValid = validateEndDate();
-    bool customValid = validateCustomHalves();
-    bool leaveTypeValid = validateLeaveType();
+Future<void> updateLeaveRequest() async {
+  if (editingLeaveId == null) return;
 
-    if (!reasonValid || !startDateValid || !endDateValid || !customValid || !leaveTypeValid) {
-      return;
-    }
+  bool reasonValid = validateReason();
+  bool startDateValid = validateStartDate();
+  bool endDateValid = validateEndDate();
+  bool customValid = validateCustomHalves();
+  bool leaveTypeValid = validateLeaveType();
 
-    showLoadingDialog();
-    try {
-      double calculatedDays = _calculateDays();
-      Map<String, dynamic> data = {
-        "leave_type": selectedLeaveTypeId.toString(),
-        "leave_from": DateFormat('yyyy-MM-dd').format(startDate!).toString(),
-        "leave_till": DateFormat('yyyy-MM-dd').format(endDate!).toString(),
-        "leave_reason": reason.toString(),
-        "client_id": GetStorage().read(LocalStorageKeyStrings.clientId).toString(),
-        "no_of_days": calculatedDays,
-      };
-
-      if (halfSelectionMode == 1) {
-        data["start_half_day_type"] = startHalfDayType;
-        final bool sameDay = startDate != null &&
-            endDate != null &&
-            DateUtils.isSameDay(startDate, endDate);
-        if (!sameDay) {
-          data["end_half_day_type"] = endHalfDayType;
-        }
-      }
-
-      LoggerService.log("Update payload data : $data");
-      LoggerService.log("Calculated days: $calculatedDays");
-
-      final response = await _leaveRepo.updateLeaveRequest(data: data, leaveId: editingLeaveId!);
-
-      if (response?.success == true) {
-        ToastServices.success("Success", "Leave request updated successfully");
-        LocalStorageKeyStrings.appNavKey.currentContext?.go(AppRoutes.leave);
-        currentPage = 1;
-        lastFetchedPage = 0;
-        paginatedLeaveRequests.clear();
-        totalItems = 0;
-        isFetchingMore = false;
-        getAllLeaveRequest(isInitial: true);
-        clearFormData();
-      } else {
-        ToastServices.error("Error", response?.message ?? "Failed to update leave request");
-      }
-    } catch (e) {
-      ToastServices.error("Error", e.toString());
-    } finally {
-      hideLoadingDialog();
-    }
+  if (!reasonValid || !startDateValid || !endDateValid || !customValid || !leaveTypeValid) {
+    return;
   }
+
+  showLoadingDialog();
+  try {
+    double calculatedDays = _calculateDays();
+    final clientId = GetStorage().read(LocalStorageKeyStrings.clientId).toString();
+    Map<String, dynamic> body = {
+      "client_id": clientId,
+      "leave_type": selectedLeaveTypeId.toString(),
+      "leave_from": DateFormat('yyyy-MM-dd').format(startDate!),
+      "leave_till": DateFormat('yyyy-MM-dd').format(endDate!),
+      "leave_reason": reason,
+      "no_of_days": calculatedDays,
+      "is_half_day": halfSelectionMode == 1,
+      "leave_request_id": editingLeaveId,
+    };
+
+    if (halfSelectionMode == 1) {
+      body["start_half_day_type"] = startHalfDayType;
+      if (!DateUtils.isSameDay(startDate!, endDate!)) {
+        body["end_half_day_type"] = endHalfDayType;
+      }
+    }
+
+    LoggerService.log("Update body: $body");
+
+    final response = await _leaveRepo.submitUpdatedLeave(
+      leaveId: editingLeaveId!,
+    data: body,
+    );
+
+    if (response != null && response.success == true) {
+      ToastServices.success("Success", response.message ?? "Leave request updated successfully");
+
+      LocalStorageKeyStrings.appNavKey.currentContext?.go(AppRoutes.leave);
+      currentPage = 1;
+      lastFetchedPage = 0;
+      paginatedLeaveRequests.clear();
+      totalItems = 0;
+      isFetchingMore = false;
+      getAllLeaveRequest(isInitial: true);
+      clearFormData();
+    } else {
+    ToastServices.error("Error", response?.message ?? "Failed to update leave request");
+    }
+  } catch (e) {
+    ToastServices.error("Error", e.toString());
+  } finally {
+    hideLoadingDialog();
+  }
+}
 
   static const String visitorImageId = 'visitor_image';
   static const String whomToMeetId = 'whom_to_meet';
