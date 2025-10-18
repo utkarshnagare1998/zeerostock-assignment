@@ -318,15 +318,16 @@ class CustomAttendanceLogWidget extends StatelessWidget {
                   fontSize: 15,
                   fontWeight: FontWeight.bold),
             ),
-        GetBuilder<CalendarController>(
+     GetBuilder<CalendarController>(
      builder: (controller) {
-      final selectedDate = controller.selectedDate;
-    final status = controller.getShiftStatus(selectedDate);
+    final selectedDate = controller.selectedDate;
+    final status = controller.getShiftStatus(selectedDate).trim().toUpperCase();
 
     final isSunday = selectedDate.weekday == DateTime.sunday;
-    final isHoliday = status.trim().toUpperCase() == 'H';
+    final isHoliday = status == 'H';
+    final isCompOff = status == 'CO'; 
 
-    if (isSunday || isHoliday) {
+    if ((isSunday || isHoliday) && !isCompOff) {
       return InkWell(
         onTap: () {
           CommonBottomSheet.show(
