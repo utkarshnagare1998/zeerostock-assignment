@@ -55,23 +55,15 @@ class LeaveScreen extends StatelessWidget with BackNavigationHandler {
                   child: Column(
                     children: [
                       Expanded(
-                        child: RefreshIndicator.adaptive(
-                          color: AppColors.parentBgColor,
-                          backgroundColor: AppColors.cardBackgroundColor,
-                          onRefresh: () async {
-                            await controller.refreshData();
-                            await controller.refreshLeaveData();
-                          },
-                          child: Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 20),
-                            child: GetBuilder<LeaveController>(
-                              id: LeaveController().leaveShimmerKey,
-                              builder: (controller) {
-                                return controller.isLoading
-                                    ? const LeaveShimmerLoader()
-                                    : const LeaveDashboardWidget();
-                              },
-                            ),
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 20),
+                          child: GetBuilder<LeaveController>(
+                            id: LeaveController().leaveShimmerKey,
+                            builder: (controller) {
+                              return controller.isLoading
+                                  ? const LeaveShimmerLoader()
+                                  : const LeaveDashboardWidget();
+                            },
                           ),
                         ),
                       ),
