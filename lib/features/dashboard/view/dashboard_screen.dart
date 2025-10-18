@@ -428,7 +428,7 @@ class DashboardScreen extends StatelessWidget with BackNavigationHandler {
       logs.add(
         HistoryLogModel(
           buttonText: event['buttonText'],
-          location: location,
+          location: '',
           time: DateTimeConversion.formatIsoTime(event['time'].toString()),
           buttonColor: event['color'],
           onTap: () {},
