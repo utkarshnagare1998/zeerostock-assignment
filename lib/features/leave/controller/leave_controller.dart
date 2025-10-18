@@ -139,18 +139,7 @@ class LeaveController extends GetxController {
     final stats = _leaveResponseDataCount?.leaveStatistics;
     if (stats == null || stats.isEmpty) return [];
 
-    double? requiredDays;
-    if (startDate != null && endDate != null) {
-      requiredDays = _calculateDays();
-      if (requiredDays < 0.5) requiredDays = 0.5;
-    }
     return stats
-    .where((leaveConfig) {
-      if (requiredDays == null) return true;
-      final remaining = (leaveConfig.remaining ?? 0).toDouble();
-      return remaining + 0.01 >= requiredDays!;
-    })
-
         .map((leaveConfig) {
           final name = _displayLeaveTypeName(leaveConfig.leaveType);
           final remaining = leaveConfig.remaining ?? 0;
@@ -380,35 +369,15 @@ class LeaveController extends GetxController {
     }
     validateStartDate();
     if (endDate != null) validateEndDate();
-    _maybeClearLeaveTypeIfInsufficient();
     update(['startDate', 'endDate', 'customHalf', leaveCountWidgetKey, 'leaveType']);
   }
 
   void setEndDate(DateTime? date) {
     endDate = date;
     validateEndDate();
-    _maybeClearLeaveTypeIfInsufficient();
     update(['endDate', 'customHalf', leaveCountWidgetKey, 'leaveType']);
   }
 
-  void _maybeClearLeaveTypeIfInsufficient() {
-    if (selectedLeaveTypeId == null) return;
-    if (_leaveResponseDataCount?.leaveStatistics == null) return;
-    if (startDate == null || endDate == null) return;
-
-    final double requiredDays = _calculateDays();
-    final stat = _leaveResponseDataCount!.leaveStatistics!
-        .firstWhere(
-          (s) => s.leaveType == selectedLeaveTypeId,
-          orElse: () => LeaveStatistic(leaveType: null, remaining: 0),
-        );
-    final double remaining = (stat.remaining ?? 0).toDouble();
-
-    if (remaining < requiredDays) {
-      selectedLeaveType = null;
-      selectedLeaveTypeId = null;
-    }
-  }
 
   String _formatLabelDate(DateTime? date) {
     if (date == null) return '';
@@ -574,14 +543,7 @@ class LeaveController extends GetxController {
     bool customValid = validateCustomHalves();
     bool leaveTypeValid = validateLeaveType();
 
-  if (reasonValid && startDateValid && endDateValid && customValid && leaveTypeNames.isEmpty) {
-      ToastServices.error(
-        'Error',
-        'No leave types available! Please contact administrator.',
-      );
-      return;
-    }
-  if (leaveTypeValid && reasonValid && startDateValid && endDateValid && customValid) {
+    if (leaveTypeValid && reasonValid && startDateValid && endDateValid && customValid) {
       leaveCreate();
     }
   }
