@@ -348,7 +348,7 @@ class CustomAttendanceLogWidget extends StatelessWidget {
             borderRadius: BorderRadius.circular(8),
           ),
           child: Text(
-            'Compensatory',
+            'Compensatory Off',
             style: AppTextStyle.mediumNormalText.copyWith(
               color: AppColors.white,
               fontSize: 15,

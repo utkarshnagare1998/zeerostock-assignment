@@ -44,7 +44,8 @@ class _CompOffApplySheetState extends State<CompOffApplySheet> {
   @override
   Widget build(BuildContext context) {
     return AnimatedPadding(
-      padding: EdgeInsets.only(bottom: MediaQuery.of(context).viewInsets.bottom),
+      padding:
+          EdgeInsets.only(bottom: MediaQuery.of(context).viewInsets.bottom),
       duration: const Duration(milliseconds: 200),
       curve: Curves.decelerate,
       child: SingleChildScrollView(
@@ -71,12 +72,28 @@ class _CompOffApplySheetState extends State<CompOffApplySheet> {
             ),
             const Divider(color: AppColors.textGreyColor),
             12.height,
-            Text('Select Date',
-                style: AppTextStyle.mediumNormalText.copyWith(
-                  color: AppColors.white,
-                  fontSize: 13,
-                  fontWeight: FontWeight.bold,
-                )),
+            RichText(
+              text: TextSpan(
+                children: [
+                  TextSpan(
+                    text: 'Select Date ',
+                    style: AppTextStyle.mediumNormalText.copyWith(
+                      color: AppColors.white,
+                      fontSize: 13,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  TextSpan(
+                    text: '*',
+                    style: AppTextStyle.mediumNormalText.copyWith(
+                      color: Colors.red,
+                      fontSize: 13,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ],
+              ),
+            ),
             8.height,
             GetBuilder<CompOffController>(
               id: controller.uiKey,
@@ -86,21 +103,27 @@ class _CompOffApplySheetState extends State<CompOffApplySheet> {
               ),
             ),
             16.height,
-            Row(
-              children: [
-                Text('Reason ',
+            RichText(
+              text: TextSpan(
+                children: [
+                  TextSpan(
+                    text: 'Reason ',
                     style: AppTextStyle.mediumNormalText.copyWith(
                       color: AppColors.white,
                       fontSize: 13,
                       fontWeight: FontWeight.bold,
-                    )),
-                Text('*',
+                    ),
+                  ),
+                  TextSpan(
+                    text: '*',
                     style: AppTextStyle.mediumNormalText.copyWith(
-                      color: AppColors.redColor,
+                      color: Colors.red,
                       fontSize: 13,
                       fontWeight: FontWeight.bold,
-                    )),
-              ],
+                    ),
+                  ),
+                ],
+              ),
             ),
             8.height,
             Container(
@@ -145,12 +168,37 @@ class _CompOffApplySheetState extends State<CompOffApplySheet> {
             GetBuilder<CompOffController>(
               id: 'managerLabel',
               builder: (controller) {
-                return Text(controller.hasSelfApproval ? 'Self Approval' : 'Manager',
-                    style: AppTextStyle.mediumNormalText.copyWith(
-                      color: AppColors.white,
-                      fontSize: 13,
-                      fontWeight: FontWeight.bold,
-                    ));
+                return controller.hasSelfApproval
+                    ? Text(
+                        'Self Approval',
+                        style: AppTextStyle.mediumNormalText.copyWith(
+                          color: AppColors.white,
+                          fontSize: 13,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      )
+                    : RichText(
+                        text: TextSpan(
+                          children: [
+                            TextSpan(
+                              text: 'Manager ',
+                              style: AppTextStyle.mediumNormalText.copyWith(
+                                color: AppColors.white,
+                                fontSize: 13,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                            TextSpan(
+                              text: '*',
+                              style: AppTextStyle.mediumNormalText.copyWith(
+                                color: Colors.red,
+                                fontSize: 13,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                          ],
+                        ),
+                      );
               },
             ),
             6.height,
@@ -160,6 +208,7 @@ class _CompOffApplySheetState extends State<CompOffApplySheet> {
                 final String managerDisplay =
                     controller.managerName ?? 'Manager not Assigned..';
 
+                // Check if we're using self-approval as fallback (no mapped manager)
                 final String? mappedManager =
                     GetStorage().read(LocalStorageKeyStrings.searchManagerName);
                 final bool isUsingSelfApproval =
