@@ -23,13 +23,33 @@ class CompOffController extends GetxController {
  
   String reasonError = '';
   String managerError = '';
+   bool isReasonFilled = false;
  
   @override
   void onInit() {
     super.onInit();
+    isReasonFilled = reasonController.text.trim().isNotEmpty;
     // Don't auto-reset form on init to allow reuse of controller
+      isReasonFilled = reasonController.text.trim().isNotEmpty;
+
+    reasonController.addListener(() {
+      final filled = reasonController.text.trim().isNotEmpty;
+      if (filled != isReasonFilled) {
+        isReasonFilled = filled;
+        update([uiKey]); // rebuild button
+      }
+    });
   }
- 
+   void updateReason(String value) {
+    reasonError = '';
+    isReasonFilled = value.trim().isNotEmpty;
+    update([uiKey]); // rebuild Save button
+  }
+   void clearReason() {
+    reasonController.clear();
+    isReasonFilled = false;
+    update([uiKey]);
+  }
   @override
   void onClose() {
     // Don't dispose reasonController here as it will be disposed by widget

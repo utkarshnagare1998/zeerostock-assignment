@@ -28,15 +28,18 @@ class CustomInOutRowHistoryWidget extends StatelessWidget {
         Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
-              title,
-              style: AppTextStyle.mediumNormalText.copyWith(
-                color: AppColors.white,
-                fontSize: 14,
-                fontWeight: FontWeight.bold,
+            Padding(
+              padding: const EdgeInsets.only(top: 12),
+              child: Text(
+                title,
+                style: AppTextStyle.mediumNormalText.copyWith(
+                  color: AppColors.white,
+                  fontSize: 14,
+                  fontWeight: FontWeight.bold,
+                ),
               ),
             ),
-            7.height,
+            // 7.height,
             Text(
               location,
               style: AppTextStyle.mediumNormalText.copyWith(

@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:office_book_app/utils/extension/sized_box_extension.dart';
-
 import '../../constants/app_colors.dart';
 import '../../themes/app_text_style.dart';
 
@@ -9,6 +8,7 @@ class TitleTextFormField extends StatelessWidget {
   final String? title;
   final bool? isStarTitleRequired;
   final bool? isOptional;
+  final bool? isRegularizationEnabled; 
   final List<TextInputFormatter>? inputFormatters;
   final String? Function(String?)? validator;
   final EdgeInsetsGeometry? contentPadding;
@@ -47,6 +47,7 @@ class TitleTextFormField extends StatelessWidget {
     this.title,
     this.isStarTitleRequired = false,
     this.isOptional = false,
+    this.isRegularizationEnabled = false, // ✅ Default false
     this.usertextStyle,
     this.errorTextstyle,
     this.readOnly,
@@ -61,39 +62,39 @@ class TitleTextFormField extends StatelessWidget {
       borderRadius: BorderRadius.circular(8),
       borderSide: BorderSide(color: borderColor ?? AppColors.textGreyColor),
     );
-    final OutlineInputBorder redBorder = OutlineInputBorder(
-        borderRadius: BorderRadius.circular(8),
-      borderSide: const BorderSide(color: AppColors.redColor),
 
+    final OutlineInputBorder redBorder = OutlineInputBorder(
+      borderRadius: BorderRadius.circular(8),
+      borderSide: const BorderSide(color: AppColors.redColor),
     );
+
     final InputDecoration inputDecoration = InputDecoration(
-        contentPadding: const EdgeInsets.all(10.0),
-        border: outlineInputBorder,
-        enabledBorder: outlineInputBorder,
-        disabledBorder: outlineInputBorder,
-        errorBorder: redBorder,
-        focusedBorder: outlineInputBorder,
-        errorMaxLines: 1,
-        focusedErrorBorder: redBorder,
-        suffixIcon: showCalenderIcon
-            ? IconButton(
-                icon: const Icon(Icons.calendar_today, color: Colors.grey),
-                onPressed: onTap,
-              )
-            : null,
-        hintText: hintText ?? "Write here...",
-        hintStyle: AppTextStyle.largeNormalText.copyWith(
-            fontWeight: FontWeight.w400,
-            color: hintTextColor ?? AppColors.textGreyColor));
+      contentPadding: const EdgeInsets.all(10.0),
+      border: outlineInputBorder,
+      enabledBorder: outlineInputBorder,
+      disabledBorder: outlineInputBorder,
+      errorBorder: redBorder,
+      focusedBorder: outlineInputBorder,
+      errorMaxLines: 1,
+      focusedErrorBorder: redBorder,
+      suffixIcon: showCalenderIcon
+          ? IconButton(
+              icon: const Icon(Icons.calendar_today, color: Colors.grey),
+              onPressed: onTap,
+            )
+          : suffixIcon,
+      hintText: hintText ?? "Write here...",
+      hintStyle: AppTextStyle.largeNormalText.copyWith(
+        fontWeight: FontWeight.w400,
+        color: hintTextColor ?? AppColors.textGreyColor,
+      ),
+    );
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Row(
           children: [
-            if (isStarTitleRequired ?? false)
-              Text("* ",
-                  style: AppTextStyle.largeNormalText
-                      .copyWith(color: AppColors.redColorDark)),
             Text(
               title ?? "",
               style: AppTextStyle.mediumNormalText
@@ -104,7 +105,13 @@ class TitleTextFormField extends StatelessWidget {
                 " (Optional)",
                 style: AppTextStyle.mediumNormalText
                     .copyWith(color: AppColors.textGreyColor),
-              )
+              ),
+            if ((isStarTitleRequired ?? false) && (isRegularizationEnabled ?? false))
+              Text(
+                " *",
+                style: AppTextStyle.largeNormalText
+                    .copyWith(color: AppColors.redColorDark),
+              ),
           ],
         ),
         8.height,
@@ -112,15 +119,13 @@ class TitleTextFormField extends StatelessWidget {
           readOnly: readOnly ?? false,
           autovalidateMode: AutovalidateMode.onUserInteraction,
           maxLines: maxLines ?? 1,
-          inputFormatters: inputFormatters ??
-              [FilteringTextInputFormatter.deny(RegExp(r'^\s+'))],
+          inputFormatters:
+              inputFormatters ?? [FilteringTextInputFormatter.deny(RegExp(r'^\s+'))],
           controller: controller,
           validator: validator,
           obscureText: obscureText ?? false,
           cursorColor: AppColors.parentBgColor,
           cursorErrorColor: AppColors.parentBgColor,
-
-          /// onTap: onTap,
           onChanged: onChanged,
           keyboardType: keyboardType,
           style: usertextStyle ??
@@ -128,8 +133,6 @@ class TitleTextFormField extends StatelessWidget {
                   color: hintTextColor ?? AppColors.white, fontSize: 14),
           decoration: inputDecoration,
         ),
-
-        /// const SizedBox(height: 16),
       ],
     );
   }

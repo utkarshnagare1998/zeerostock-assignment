@@ -18,25 +18,25 @@ class CompOffApplySheet extends StatefulWidget {
 
 class _CompOffApplySheetState extends State<CompOffApplySheet> {
   late CompOffController controller;
+  bool isReasonFilled = false;
 
   @override
   void initState() {
     super.initState();
-    // Initialize controller only once
+    
     if (Get.isRegistered<CompOffController>()) {
       controller = Get.find<CompOffController>();
     } else {
       controller = Get.put(CompOffController());
     }
 
-    // Set the selected date
     controller.selectedDate = widget.selectedDate;
     controller.update([controller.uiKey]);
+     controller.clearReason();
   }
 
   @override
   void dispose() {
-    // Clear form whenever the widget is disposed (bottom sheet closes)
     controller.resetForm();
     super.dispose();
   }
@@ -99,9 +99,7 @@ class _CompOffApplySheetState extends State<CompOffApplySheet> {
               id: controller.uiKey,
               builder: (controller) => _DateField(
                 date: controller.selectedDate,
-                onTap: () async {
-                  // Add date picker functionality here
-                },
+                onTap: () async {},
               ),
             ),
             16.height,
@@ -135,7 +133,11 @@ class _CompOffApplySheetState extends State<CompOffApplySheet> {
               ),
               child: TextField(
                 controller: controller.reasonController,
-                onChanged: (_) => controller.clearReasonError(),
+                onChanged: (value) {
+                  controller.clearReasonError();
+                 
+                    controller.updateReason(value); 
+                },
                 maxLines: 4,
                 decoration: InputDecoration(
                   hintText: 'Enter reason',
@@ -281,24 +283,33 @@ class _CompOffApplySheetState extends State<CompOffApplySheet> {
                     },
                     context,
                   ),
-                  Padding(
-                    padding: const EdgeInsets.only(left: 10),
-                    child: ElevatedButton(
-                      onPressed: controller.submit,
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: Colors.green,
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 19, vertical: 8),
-                        minimumSize: Size.zero,
-                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                        shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(8)),
-                      ),
-                      child: Text("Save",
-                          style: AppTextStyle.largeHeader
-                              .copyWith(fontSize: 12, color: AppColors.white)),
-                    ),
-                  ),
+           Padding(
+       padding: const EdgeInsets.only(left: 10),
+        child: GetBuilder<CompOffController>(
+    id: controller.uiKey,
+    builder: (controller) {
+      return ElevatedButton(
+        onPressed: controller.isReasonFilled ? controller.submit : null,
+        style: ElevatedButton.styleFrom(
+          backgroundColor:
+              controller.isReasonFilled ? Colors.green : Colors.grey,
+          side:  BorderSide( color:AppColors.textGreyColor.withOpacity(0.7), width: 1),
+          padding: const EdgeInsets.symmetric(horizontal: 19, vertical: 8),
+          minimumSize: Size.zero,
+          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(8),
+          ),
+        ),
+        child: Text(
+          "Save",
+          style: AppTextStyle.largeHeader
+              .copyWith(fontSize: 12, color: AppColors.white,),
+        ),
+      );
+    },
+  ),
+),
                 ],
               ),
             ),
@@ -316,9 +327,7 @@ Widget _actionButton(String text, Color color, Color buttonTextColor,
     style: OutlinedButton.styleFrom(
       backgroundColor: AppColors.backgroundColor,
       foregroundColor: buttonTextColor,
-      side: BorderSide(
-        color: buttonTextColor,
-      ),
+      side: BorderSide(color: buttonTextColor),
       padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 6),
       minimumSize: const Size(60, 32),
       tapTargetSize: MaterialTapTargetSize.shrinkWrap,
