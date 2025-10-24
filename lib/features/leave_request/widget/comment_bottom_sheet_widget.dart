@@ -107,17 +107,16 @@ class _BottomSheetContentState extends State<BottomSheetContent> {
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.end,
                   children: [
-                    PrimaryOutlinedButton(
-                      borderColor: AppColors.redColor,
-                      label: 'Close',
-                      textColor: AppColors.redColor,
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 30, vertical: 5),
-                      onPressed: () {
-                        Navigator.pop(context);
-                        widget.addCallBack('');
-                      },
-                    ),
+                    PrimaryElevatedButton(
+                        label: "Cancel",
+                        borderColor: Colors.red,
+                        fontSize: 12,
+                        textColor: Colors.red,
+                        borderRadius: 8,
+                        onPressed: () {
+                          Navigator.pop(context);
+                          widget.addCallBack('');
+                        }),
                     10.width,
                     ValueListenableBuilder<bool>(
                         valueListenable: isButtonEnabled,
