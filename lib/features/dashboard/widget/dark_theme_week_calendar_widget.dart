@@ -258,7 +258,16 @@ class DarkThemeWeekCalendarWidget extends StatelessWidget {
                 textColor = AppColors.textGreyColor;
               } else if (isLate && status.toUpperCase() == "W") {
                 textColor = const Color(0xff3fe817);
-              } else if (isLate && status.toLowerCase() == "pending") {
+              }else if (isLate && status.toUpperCase() == "HR"){
+                textColor = const Color(0xff3fe817);
+              }
+               else if (isLate && status.toLowerCase().contains("comp_off_pending")) {
+                textColor = const Color(0xff6dffde);
+              }
+               else if (isLate && status.toLowerCase().contains("regularize_pending")) {
+                textColor = const Color(0xff6dffde);
+              }
+               else if (isLate && status.toLowerCase() == "pending") {
                 textColor = const Color(0xff6dffde);
               } else if (isLate && status.toUpperCase() == "CO") {
                 textColor = const Color(0xff7c4dff);

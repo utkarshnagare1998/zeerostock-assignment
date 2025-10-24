@@ -81,9 +81,8 @@ class CustomAttendanceLogWidget extends StatelessWidget {
     final isPastDate = selectedDate.isBefore(today);
     final status = attendance?.status?.toUpperCase() ?? '';
 
-    final isRegularizationEnabled = (regularizetion?.data != null &&
-        regularizetion!.data!.isNotEmpty &&
-        regularizetion.data!.first.regularizationRequestEnabled == true);
+   final isRegularizationEnabled = (regularizetion?.configuration != null &&
+    regularizetion?.configuration?.regularizationRequestEnabled == true);
 
     final showRegularize = isRegularizationEnabled &&
         attendance != null &&
@@ -176,8 +175,17 @@ class CustomAttendanceLogWidget extends StatelessWidget {
                 if (isLate &&
                     (rawStatus.toUpperCase() == 'P' ||
                         rawStatus.toUpperCase() == 'RR')) {
-                  displayStatus = 'Late Mark';
+                       displayStatus = 'Late Mark';
                 }
+                 if (rawStatus.toUpperCase() == 'HR') {
+                     displayStatus = 'Half Regularize';
+                    }
+                   if (rawStatus == 'regularize_pending') {
+                     displayStatus = 'Regularize Pending';
+                    }
+                    if (rawStatus == 'comp_off_pending') {
+                     displayStatus = 'Comp Off Pending';
+                    }
                 final status = calendarController
                     .getShiftStatus(calendarController.selectedDate);
                 Color statusColor =
@@ -310,47 +318,50 @@ class CustomAttendanceLogWidget extends StatelessWidget {
                   fontSize: 15,
                   fontWeight: FontWeight.bold),
             ),
-            GetBuilder<CalendarController>(
-              builder: (controller) {
-                final status = calendarController
-                    .getShiftStatus(calendarController.selectedDate);
-                if (status != 'CO' && status != "pending") {
-                  return InkWell(
-                    onTap: () {
-                      CommonBottomSheet.show(
-                        body: CompOffApplySheet(
-                            selectedDate: calendarController.selectedDate),
-                        constraints: BoxConstraints(
-                          maxWidth: MediaQuery.of(context).size.width,
-                          maxHeight: MediaQuery.of(context).size.height,
-                        ),
-                      );
-                    },
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 8, vertical: 4),
-                      decoration: BoxDecoration(
-                        border: Border.all(
-                          color: AppColors.textGreyColor,
-                          width: 0.3,
-                        ),
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                      child: Text(
-                        'Compensatory',
-                        style: AppTextStyle.mediumNormalText.copyWith(
-                          color: AppColors.white,
-                          fontSize: 15,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                    ),
-                  );
-                } else {
-                  return const SizedBox.shrink();
-                }
-              },
+     GetBuilder<CalendarController>(
+     builder: (controller) {
+    final selectedDate = controller.selectedDate;
+    final status = controller.getShiftStatus(selectedDate).trim().toUpperCase();
+
+    final isSunday = selectedDate.weekday == DateTime.sunday;
+    final isHoliday = status == 'H';
+    final isCompOff = status == 'CO'; 
+
+    if ((isSunday || isHoliday) && !isCompOff) {
+      return InkWell(
+        onTap: () {
+          CommonBottomSheet.show(
+            body: CompOffApplySheet(selectedDate: selectedDate),
+            constraints: BoxConstraints(
+              maxWidth: MediaQuery.of(context).size.width,
+              maxHeight: MediaQuery.of(context).size.height,
             ),
+          );
+        },
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+          decoration: BoxDecoration(
+            border: Border.all(
+              color: AppColors.textGreyColor,
+              width: 0.3,
+            ),
+            borderRadius: BorderRadius.circular(8),
+          ),
+          child: Text(
+            'Compensatory Off',
+            style: AppTextStyle.mediumNormalText.copyWith(
+              color: AppColors.white,
+              fontSize: 15,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+        ),
+      );
+    } else {
+      return const SizedBox.shrink();
+    }
+  },
+),
           ],
         ),
         const Row(

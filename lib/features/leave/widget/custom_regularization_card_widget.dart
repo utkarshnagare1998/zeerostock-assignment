@@ -1,7 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:get/get.dart';
-import 'package:get/get_core/src/get_main.dart';
-import 'package:get/get_state_manager/src/simple/get_state.dart';
+
 import 'package:office_book_app/utils/constants/app_colors.dart';
 import 'package:office_book_app/utils/extension/sized_box_extension.dart';
 import 'package:office_book_app/utils/themes/app_text_style.dart';
@@ -13,6 +11,7 @@ class CustomRegularizationCardWidget extends StatelessWidget {
   final int index;
   final bool isExpanded;
   final VoidCallback onToggle;
+  final VoidCallback? onEdit;
 
   CustomRegularizationCardWidget({
     Key? key,
@@ -20,6 +19,7 @@ class CustomRegularizationCardWidget extends StatelessWidget {
     required this.index,
     required this.isExpanded,
     required this.onToggle,
+    this.onEdit,
   }) : super(key: key);
 
   @override
@@ -57,6 +57,26 @@ class CustomRegularizationCardWidget extends StatelessWidget {
                   ),
                 ),
               ),
+              if (regularizationData.status?.toLowerCase() == 'pending' && onEdit != null)
+                GestureDetector(
+                  onTap: onEdit,
+                  child: Container(
+                            padding: const EdgeInsets.all(5),
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(8),
+                              border: Border.all(
+                                color: AppColors.textGreyColor,
+                                width: 1,
+                              ),
+                            ),
+                            child: Icon(
+                              Icons.edit,
+                              color: AppColors.textGreyColor,
+                              size: 16,
+                            ),
+                          ),
+                ),
+             8.width,
               Container(
                 padding:
                     const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
@@ -242,7 +262,7 @@ class ReasonTextWidget extends StatelessWidget {
   Widget build(BuildContext context) {
     return Column(
       children: [
-        GestureDetector(
+        InkWell(
           onTap: onToggle,
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,

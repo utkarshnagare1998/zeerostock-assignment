@@ -155,14 +155,29 @@ class _EnhancedCancelBottomSheetContentState
               16.height,
               
               // Cancel Reason (Input)
-              Text(
-                "Cancel Reason *",
-                style: AppTextStyle.mediumNormalText.copyWith(
-                  color: AppColors.textGreyColor,
-                  fontSize: 14,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
+             RichText(
+  text: TextSpan(
+    children: [
+      TextSpan(
+        text: 'Cancel Reason ',
+        style: AppTextStyle.mediumNormalText.copyWith(
+          color: AppColors.textGreyColor,
+          fontSize: 14,
+          fontWeight: FontWeight.bold,
+        ),
+      ),
+      TextSpan(
+        text: '*',
+        style: AppTextStyle.mediumNormalText.copyWith(
+          color: Colors.red,
+          fontSize: 14,
+          fontWeight: FontWeight.bold,
+        ),
+      ),
+    ],
+  ),
+),
+
               8.height,
               TextFormField(
                 controller: _reasonController,
@@ -222,7 +237,7 @@ class _EnhancedCancelBottomSheetContentState
                         builder: (context, value, child) {
                           return PrimaryElevatedButton(
                             buttonColor: AppColors.redColorDark,
-                            label: 'Submit cancel request',
+                            label: 'Cancel leave',
                             padding: const EdgeInsets.symmetric(
                                 horizontal: 25, vertical: 5),
                             onPressed: value

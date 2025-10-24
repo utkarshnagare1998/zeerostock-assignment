@@ -18,25 +18,25 @@ class CompOffApplySheet extends StatefulWidget {
 
 class _CompOffApplySheetState extends State<CompOffApplySheet> {
   late CompOffController controller;
+  bool isReasonFilled = false;
 
   @override
   void initState() {
     super.initState();
-    // Initialize controller only once
+    
     if (Get.isRegistered<CompOffController>()) {
       controller = Get.find<CompOffController>();
     } else {
       controller = Get.put(CompOffController());
     }
 
-    // Set the selected date
     controller.selectedDate = widget.selectedDate;
     controller.update([controller.uiKey]);
+     controller.clearReason();
   }
 
   @override
   void dispose() {
-    // Clear form whenever the widget is disposed (bottom sheet closes)
     controller.resetForm();
     super.dispose();
   }
@@ -44,7 +44,8 @@ class _CompOffApplySheetState extends State<CompOffApplySheet> {
   @override
   Widget build(BuildContext context) {
     return AnimatedPadding(
-      padding: EdgeInsets.only(bottom: MediaQuery.of(context).viewInsets.bottom),
+      padding:
+          EdgeInsets.only(bottom: MediaQuery.of(context).viewInsets.bottom),
       duration: const Duration(milliseconds: 200),
       curve: Curves.decelerate,
       child: SingleChildScrollView(
@@ -71,29 +72,59 @@ class _CompOffApplySheetState extends State<CompOffApplySheet> {
             ),
             const Divider(color: AppColors.textGreyColor),
             12.height,
-            Text('Select Date*',
-                style: AppTextStyle.mediumNormalText.copyWith(
-                  color: AppColors.white,
-                  fontSize: 13,
-                  fontWeight: FontWeight.bold,
-                )),
+            RichText(
+              text: TextSpan(
+                children: [
+                  TextSpan(
+                    text: 'Select Date ',
+                    style: AppTextStyle.mediumNormalText.copyWith(
+                      color: AppColors.white,
+                      fontSize: 13,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  TextSpan(
+                    text: '*',
+                    style: AppTextStyle.mediumNormalText.copyWith(
+                      color: Colors.red,
+                      fontSize: 13,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ],
+              ),
+            ),
             8.height,
             GetBuilder<CompOffController>(
               id: controller.uiKey,
               builder: (controller) => _DateField(
                 date: controller.selectedDate,
-                onTap: () async {
-                  // Add date picker functionality here
-                },
+                onTap: () async {},
               ),
             ),
             16.height,
-            Text('Reason *',
-                style: AppTextStyle.mediumNormalText.copyWith(
-                  color: AppColors.white,
-                  fontSize: 13,
-                  fontWeight: FontWeight.bold,
-                )),
+            RichText(
+              text: TextSpan(
+                children: [
+                  TextSpan(
+                    text: 'Reason ',
+                    style: AppTextStyle.mediumNormalText.copyWith(
+                      color: AppColors.white,
+                      fontSize: 13,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  TextSpan(
+                    text: '*',
+                    style: AppTextStyle.mediumNormalText.copyWith(
+                      color: Colors.red,
+                      fontSize: 13,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ],
+              ),
+            ),
             8.height,
             Container(
               decoration: BoxDecoration(
@@ -102,15 +133,22 @@ class _CompOffApplySheetState extends State<CompOffApplySheet> {
               ),
               child: TextField(
                 controller: controller.reasonController,
-                onChanged: (_) => controller.clearReasonError(),
+                onChanged: (value) {
+                  controller.clearReasonError();
+                 
+                    controller.updateReason(value); 
+                },
                 maxLines: 4,
                 decoration: InputDecoration(
                   hintText: 'Enter reason',
-                  hintStyle: AppTextStyle.hintStyle.copyWith(color: AppColors.textGreyColor),
+                  hintStyle: AppTextStyle.hintStyle
+                      .copyWith(color: AppColors.textGreyColor),
                   border: InputBorder.none,
-                  contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                  contentPadding:
+                      const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
                 ),
-                style: AppTextStyle.mediumNormalText.copyWith(color: AppColors.white),
+                style: AppTextStyle.mediumNormalText
+                    .copyWith(color: AppColors.white),
               ),
             ),
             GetBuilder<CompOffController>(
@@ -120,7 +158,8 @@ class _CompOffApplySheetState extends State<CompOffApplySheet> {
                       padding: const EdgeInsets.only(top: 6.0),
                       child: Text(
                         controller.reasonError,
-                        style: AppTextStyle.hintStyle.copyWith(color: AppColors.redColor),
+                        style: AppTextStyle.hintStyle
+                            .copyWith(color: AppColors.redColor),
                       ),
                     )
                   : const SizedBox.shrink(),
@@ -129,23 +168,51 @@ class _CompOffApplySheetState extends State<CompOffApplySheet> {
             GetBuilder<CompOffController>(
               id: 'managerLabel',
               builder: (controller) {
-                return Text(controller.hasSelfApproval ? 'Self Approval' : 'Manager *',
-                    style: AppTextStyle.mediumNormalText.copyWith(
-                      color: AppColors.white,
-                      fontSize: 13,
-                      fontWeight: FontWeight.bold,
-                    ));
+                return controller.hasSelfApproval
+                    ? Text(
+                        'Self Approval',
+                        style: AppTextStyle.mediumNormalText.copyWith(
+                          color: AppColors.white,
+                          fontSize: 13,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      )
+                    : RichText(
+                        text: TextSpan(
+                          children: [
+                            TextSpan(
+                              text: 'Manager ',
+                              style: AppTextStyle.mediumNormalText.copyWith(
+                                color: AppColors.white,
+                                fontSize: 13,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                            TextSpan(
+                              text: '*',
+                              style: AppTextStyle.mediumNormalText.copyWith(
+                                color: Colors.red,
+                                fontSize: 13,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                          ],
+                        ),
+                      );
               },
             ),
             6.height,
             GetBuilder<CompOffController>(
               id: 'manager',
               builder: (controller) {
-                final String managerDisplay = controller.managerName ?? 'Manager not Assigned..';
+                final String managerDisplay =
+                    controller.managerName ?? 'Manager not Assigned..';
 
                 // Check if we're using self-approval as fallback (no mapped manager)
-                final String? mappedManager = GetStorage().read(LocalStorageKeyStrings.searchManagerName);
-                final bool isUsingSelfApproval = (mappedManager == null || mappedManager.trim().isEmpty) && 
+                final String? mappedManager =
+                    GetStorage().read(LocalStorageKeyStrings.searchManagerName);
+                final bool isUsingSelfApproval =
+                    (mappedManager == null || mappedManager.trim().isEmpty) &&
                         controller.hasSelfApproval;
 
                 return Column(
@@ -153,7 +220,8 @@ class _CompOffApplySheetState extends State<CompOffApplySheet> {
                   children: [
                     Container(
                       width: double.infinity,
-                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 12, vertical: 14),
                       decoration: BoxDecoration(
                         color: const Color(0xFF383A40),
                         borderRadius: BorderRadius.circular(8),
@@ -161,7 +229,9 @@ class _CompOffApplySheetState extends State<CompOffApplySheet> {
                       child: Text(
                         managerDisplay,
                         style: AppTextStyle.mediumNormalText.copyWith(
-                          color: isUsingSelfApproval ? AppColors.parentBgColor : AppColors.white,
+                          color: isUsingSelfApproval
+                              ? AppColors.parentBgColor
+                              : AppColors.white,
                           fontSize: 14,
                           fontWeight: FontWeight.w600,
                         ),
@@ -189,44 +259,59 @@ class _CompOffApplySheetState extends State<CompOffApplySheet> {
                       padding: const EdgeInsets.only(top: 6.0),
                       child: Text(
                         controller.managerError,
-                        style: AppTextStyle.hintStyle.copyWith(color: AppColors.redColor),
+                        style: AppTextStyle.hintStyle
+                            .copyWith(color: AppColors.redColor),
                       ),
                     )
                   : const SizedBox.shrink(),
             ),
             20.height,
-            Row(
-              mainAxisAlignment: MainAxisAlignment.end,
-              children: [
-                 _actionButton(
-                  'Cancel',
-                  AppColors.backgroundColor,
-                  AppColors.redColorDark,
-                  () {
-                    Navigator.of(context).pop();
-                  },
-                  context,
-                ),
-               
-                Padding(
-                  padding: const EdgeInsets.only(left: 10),
-                  child: ElevatedButton(
-                    onPressed: controller.submit,
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: Colors.green,
-                      padding:
-                          const EdgeInsets.symmetric(horizontal: 19, vertical: 8),
-                      minimumSize: Size.zero,
-                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                      shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(8)),
-                    ),
-                    child: Text("Save",
-                        style: AppTextStyle.largeHeader
-                            .copyWith(fontSize: 12, color: AppColors.white)),
+            SafeArea(
+              bottom: true,
+              top: false,
+              right: false,
+              left: false,
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.end,
+                children: [
+                  _actionButton(
+                    'Cancel',
+                    AppColors.backgroundColor,
+                    AppColors.redColorDark,
+                    () {
+                      Navigator.of(context).pop();
+                    },
+                    context,
                   ),
-                ),
-              ],
+           Padding(
+       padding: const EdgeInsets.only(left: 10),
+        child: GetBuilder<CompOffController>(
+    id: controller.uiKey,
+    builder: (controller) {
+      return ElevatedButton(
+        onPressed: controller.isReasonFilled ? controller.submit : null,
+        style: ElevatedButton.styleFrom(
+          backgroundColor:
+              controller.isReasonFilled ? Colors.green : Colors.grey,
+          side:  BorderSide( color:AppColors.textGreyColor.withOpacity(0.7), width: 1),
+          padding: const EdgeInsets.symmetric(horizontal: 19, vertical: 8),
+          minimumSize: Size.zero,
+          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(8),
+          ),
+        ),
+        child: Text(
+          "Save",
+          style: AppTextStyle.largeHeader
+              .copyWith(fontSize: 12, color: AppColors.white,),
+        ),
+      );
+    },
+  ),
+),
+                ],
+              ),
             ),
           ],
         ),
@@ -242,9 +327,7 @@ Widget _actionButton(String text, Color color, Color buttonTextColor,
     style: OutlinedButton.styleFrom(
       backgroundColor: AppColors.backgroundColor,
       foregroundColor: buttonTextColor,
-      side: BorderSide(
-        color: buttonTextColor,
-      ),
+      side: BorderSide(color: buttonTextColor),
       padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 6),
       minimumSize: const Size(60, 32),
       tapTargetSize: MaterialTapTargetSize.shrinkWrap,

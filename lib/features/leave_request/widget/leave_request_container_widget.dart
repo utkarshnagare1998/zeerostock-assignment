@@ -27,8 +27,12 @@ class LeaveRequestContainerWidget extends StatelessWidget {
   final VoidCallback? onCancelIconPressed;
   final String approvedBy;
   final int index;
-  final bool isExpanded;
-final VoidCallback onToggle;
+  final bool isReasonExpanded;
+  final bool isCancelExpanded;
+  final bool isLeaveTypeExpanded;
+  final VoidCallback onToggleReason;
+  final VoidCallback onToggleCancel;
+  final VoidCallback onToggleLeaveType;
   const LeaveRequestContainerWidget({
     super.key,
     required this.leaveType,
@@ -50,8 +54,12 @@ final VoidCallback onToggle;
     this.onCancelIconPressed,
     required this.approvedBy,
     required this.index,
-    required this.isExpanded,
-    required this.onToggle,
+    required this.isReasonExpanded,
+    required this.isCancelExpanded,
+    required this.isLeaveTypeExpanded,
+    required this.onToggleReason,
+    required this.onToggleCancel,
+    required this.onToggleLeaveType,
   });
 
   @override
@@ -67,52 +75,103 @@ final VoidCallback onToggle;
           return Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              /// Leave Details Table
-              Table(
-                columnWidths: const {
-                  0: FlexColumnWidth(2.7),
-                  1: FlexColumnWidth(2),
-                },
+              /// Employee Name
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 8.0),
+                child: Text(
+                  "$firstname $lastname",
+                  style: AppTextStyle.largeHeader.copyWith(
+                    color: Colors.white,
+                    fontSize: 16,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ),
+              Row(
                 children: [
-                  TableRow(children: [
-                    Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 8.0),
-                      child: Text(
-                        "$firstname $lastname",
-                        style: AppTextStyle.largeHeader.copyWith(
-                          color: Colors.white,
-                          fontSize: 16,
-                          fontWeight: FontWeight.bold,
+                  Expanded(
+                    child: _buildLabeledText("Leave from", fromDate, AppColors.parentBgColor),
+                  ),
+                  16.width,
+                  Expanded(
+                    child: _buildLabeledText("Leave till", toDate, AppColors.parentBgColor),
+                  ),
+                ],
+              ),
+              Row(
+                children: [
+                  Expanded(
+                    child: GestureDetector(
+                      onTap: onToggleLeaveType,
+                      child: AnimatedCrossFade(
+                        duration: const Duration(milliseconds: 300),
+                        crossFadeState: isLeaveTypeExpanded
+                            ? CrossFadeState.showSecond
+                            : CrossFadeState.showFirst,
+                        firstChild: RichText(
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          text: TextSpan(
+                            children: [
+                              TextSpan(
+                                text: "Leave Type: ",
+                                style: AppTextStyle.largeHeader.copyWith(
+                                  color: AppColors.textGreyColor,
+                                  fontSize: 13,
+                                ),
+                              ),
+                              TextSpan(
+                                text: leaveType,
+                                style: AppTextStyle.largeHeader.copyWith(
+                                  color: AppColors.orangeColor,
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        secondChild: RichText(
+                          text: TextSpan(
+                            children: [
+                              TextSpan(
+                                text: "Leave Type: ",
+                                style: AppTextStyle.largeHeader.copyWith(
+                                  color: AppColors.textGreyColor,
+                                  fontSize: 13,
+                                ),
+                              ),
+                              TextSpan(
+                                text: leaveType,
+                                style: AppTextStyle.largeHeader.copyWith(
+                                  color: AppColors.orangeColor,
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                            ],
+                          ),
                         ),
                       ),
                     ),
-                    const SizedBox.shrink(),
-                  ]),
-                  TableRow(children: [
-                    _buildLabeledText("Leave from", fromDate, AppColors.parentBgColor),
-                    _buildLabeledText("Leave till", toDate, AppColors.parentBgColor),
-                  ]),
-                  TableRow(children: [
-                    _buildLabeledText("Leave Type", leaveType, AppColors.orangeColor),
-                    _buildLabeledText("No of Days", noOfDays, AppColors.orangeColor),
-                  ]),
-                  TableRow(children: [
-                    _buildLabeledText("Approved By", approvedBy, AppColors.parentBgColor),
-                    const SizedBox(),
-                  ]),
+                  ),
+                  16.width,
+                  Expanded(
+                    child: _buildLabeledText("No of Days", noOfDays, AppColors.orangeColor),
+                  ),
                 ],
               ),
 
-              /// Reason & Cancel Reason (Expandable)
+              _buildLabeledText("Approved By", approvedBy, AppColors.parentBgColor),
               Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   /// Reason
                   GestureDetector(
-                    onTap: onToggle,
+                    onTap: onToggleReason,
                     child: AnimatedCrossFade(
                       duration: const Duration(milliseconds: 300),
-                      crossFadeState: isExpanded
+                      crossFadeState: isReasonExpanded
                           ? CrossFadeState.showSecond
                           : CrossFadeState.showFirst,
                       firstChild: RichText(
@@ -162,7 +221,6 @@ final VoidCallback onToggle;
 
                   6.height,
 
-                  /// Cancel Reason (Same behavior)
                   if (leaveRequest != null &&
                       leaveRequest!.cancelReason != null &&
                       leaveRequest!.cancelReason!.isNotEmpty &&
@@ -170,10 +228,10 @@ final VoidCallback onToggle;
                           leaveRequest!.status?.toLowerCase() == 'pending_for_cancel' ||
                           leaveRequest!.status?.toLowerCase() == 'pending'))
                     GestureDetector(
-                      onTap: onToggle,
+                      onTap: onToggleCancel,
                       child: AnimatedCrossFade(
                         duration: const Duration(milliseconds: 300),
-                        crossFadeState: isExpanded
+                        crossFadeState: isCancelExpanded
                             ? CrossFadeState.showSecond
                             : CrossFadeState.showFirst,
                         firstChild: RichText(
@@ -240,7 +298,8 @@ final VoidCallback onToggle;
     );
   }
 
-  Widget _buildLabeledText(String label, String value, Color valueColor) {
+  Widget _buildLabeledText(String label, String value, Color valueColor,
+      {int maxLines = 1, bool ellipsis = true}) {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 6),
       child: Row(
@@ -256,8 +315,8 @@ final VoidCallback onToggle;
           Expanded(
             child: Text(
               value,
-              overflow: TextOverflow.ellipsis,
-              maxLines: 1,
+              overflow: ellipsis ? TextOverflow.ellipsis : TextOverflow.visible,
+              maxLines: maxLines,
               style: AppTextStyle.largeHeader.copyWith(
                 color: valueColor,
                 fontSize: 14,
@@ -283,7 +342,7 @@ final VoidCallback onToggle;
         if (leaveRequest?.cancelReason != null &&
             leaveRequest!.cancelReason!.isNotEmpty) {
           statusColor = AppColors.orangeColor;
-          statusText = "Pending Cancel";
+          statusText = "Pending";
         } else {
           statusColor = AppColors.orangeColor;
           statusText = "Pending";
@@ -295,7 +354,7 @@ final VoidCallback onToggle;
         break;
       case 'pending_for_cancel':
         statusColor = AppColors.orangeColor;
-        statusText = "Pending Cancel";
+        statusText = "Pending";
         break;
       case 'canceled':
         statusColor = Colors.grey;
@@ -330,15 +389,27 @@ final VoidCallback onToggle;
     }
 
     if (showCancelIcon) {
-      return IconButton(
-        padding: const EdgeInsets.only(bottom: 20),
+      return OutlinedButton(
         onPressed: onCancelIconPressed,
-        icon: const Icon(
-          Icons.cancel,
-          color: AppColors.redColorDark,
-          size: 28,
+        style: OutlinedButton.styleFrom(
+          backgroundColor: AppColors.redColorDark,
+          foregroundColor: AppColors.redColorDark,
+          side: BorderSide(color: AppColors.redColorDark),
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+          minimumSize: const Size(60, 32),
+          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(8),
+          ),
         ),
-        tooltip: 'Cancel Leave Request',
+        child: Text(
+          "Cancel",
+          style: AppTextStyle.largeHeader.copyWith(
+            fontSize: 12,
+            fontWeight: FontWeight.bold,
+            color: AppColors.white,
+          ),
+        ),
       );
     } else if (showApprovalButtons) {
       return Row(
@@ -346,7 +417,7 @@ final VoidCallback onToggle;
         children: [
           _actionButton(
             "Reject",
-            AppColors.backgroundColor,
+            AppColors.redColorDark,
             AppColors.redColorDark,
             onReject,
             context,
@@ -376,7 +447,7 @@ final VoidCallback onToggle;
     } else if (showCancelButton) {
       return _actionButton(
         "Cancel",
-        AppColors.backgroundColor,
+        AppColors.redColorDark,
         AppColors.redColorDark,
         onCancel,
         context,
@@ -393,14 +464,13 @@ final VoidCallback onToggle;
     VoidCallback? onPressed,
     BuildContext context,
   ) {
-    return OutlinedButton(
+    return ElevatedButton(
       onPressed: onPressed,
-      style: OutlinedButton.styleFrom(
+      style: ElevatedButton.styleFrom(
         backgroundColor: color,
-        foregroundColor: buttonTextColor,
-        side: BorderSide(color: buttonTextColor),
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-        minimumSize: const Size(60, 32),
+        foregroundColor: color,
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+        minimumSize: Size.zero,
         tapTargetSize: MaterialTapTargetSize.shrinkWrap,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(8),
@@ -410,8 +480,7 @@ final VoidCallback onToggle;
         text,
         style: AppTextStyle.largeHeader.copyWith(
           fontSize: 12,
-          fontWeight: FontWeight.bold,
-          color: buttonTextColor,
+          color: AppColors.white,
         ),
       ),
     );

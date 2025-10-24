@@ -29,6 +29,7 @@ class LeaveRequestController extends GetxController {
   void onInit() {
     super.onInit();
       expandedCardIndex = null;
+      expandedSection = null;
     Timer(const Duration(seconds: 1), () {
       _safeUpdate(() {
         isLoading = false;
@@ -42,21 +43,25 @@ class LeaveRequestController extends GetxController {
   }
    void resetCardExpansion() {
   expandedCardIndex = null; 
+  expandedSection = null;
   update([leaveRequestWidgetKey]);
 }
    int? expandedCardIndex;
+   String? expandedSection;
 
-  void toggleCardExpansion(int index) {
-    if (expandedCardIndex == index) {
+  void toggleCardSection(int index, String section) {
+    if (expandedCardIndex == index && expandedSection == section) {
       expandedCardIndex = null;
+      expandedSection = null;
     } else {
       expandedCardIndex = index;
+      expandedSection = section;
     }
     update([leaveRequestWidgetKey]);
   }
 
-  bool isCardExpanded(int index) {
-    return expandedCardIndex == index;
+  bool isSectionExpanded(int index, String section) {
+    return expandedCardIndex == index && expandedSection == section;
   }
 
 

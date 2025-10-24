@@ -85,20 +85,6 @@ class DatePickerField extends StatelessWidget {
                       DateTime effectiveFirstDate = firstSelectableDate;
                       DateTime effectiveLastDate = DateTime(2030);
 
-                      if (id == 'endDate' && controller.startDate != null) {
-                        effectiveFirstDate = controller.startDate!;
-                        if (initialDate.isBefore(effectiveFirstDate)) {
-                          initialDate = effectiveFirstDate;
-                        }
-                      }
-
-                     
-                      if (id == 'startDate' && controller.endDate != null) {
-                        effectiveLastDate = controller.endDate!;
-                        if (initialDate.isAfter(effectiveLastDate)) {
-                          initialDate = effectiveLastDate;
-                        }
-                      }
 
                       final DateTime? picked = await showDatePicker(
                         context: context,
@@ -111,18 +97,6 @@ class DatePickerField extends StatelessWidget {
                                   DateTime(joiningDate.year, joiningDate.month,
                                       joiningDate.day))) {
                             return false;
-                          }
-
-                          if (id == 'endDate' && controller.startDate != null) {
-                            if (day.isBefore(controller.startDate!)) {
-                              return false;
-                            }
-                          }
-
-                          if (id == 'startDate' && controller.endDate != null) {
-                            if (day.isAfter(controller.endDate!)) {
-                              return false;
-                            }
                           }
                           return true;
                         },

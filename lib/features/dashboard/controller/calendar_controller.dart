@@ -4,6 +4,8 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:intl/intl.dart';
+import 'package:office_book_app/features/dashboard/model/shift_response_model.dart';
+import 'package:office_book_app/features/dashboard/controller/shift_controller.dart';
 import 'package:office_book_app/features/dashboard/model/attendance_regularizetion_configration_model.dart';
 import 'package:office_book_app/utils/logger_service.dart';
 
@@ -124,11 +126,30 @@ class CalendarController extends GetxController {
   Future<void> selectDate(DateTime date) async {
     selectedDate = date;
     updateDateField();
+    
     debugPrintAttendanceForDate(date);
-
+    
     final String month = date.month.toString().padLeft(2, '0');
     final String year = date.year.toString();
+    final String monthKey = "$year-$month";
     final String dayOnly = DateFormat('dd').format(date);
+    
+    final AttendenaceResponseModel? cachedData = _attendanceDataCache[monthKey];
+    if (cachedData != null && cachedData.attendances != null) {
+      final String formattedDate = DateFormat('yyyy-MM-dd').format(date);
+      final bool hasDateData = cachedData.attendances!.any(
+        (att) => att.dateInIsoFormat == formattedDate
+      );
+      
+      if (hasDateData) {
+        log("Using cached attendance data for selected date: $formattedDate");
+        await fetchRegularizetionConfigration();
+        update([calendarWidgetKey]);
+        return;
+      }
+    }
+    
+    log("No cached data found for date $dayOnly, making API call");
     await fetchAttendanceForMonth(month, year, date: dayOnly);
     await fetchRegularizetionConfigration();
 
@@ -170,6 +191,7 @@ class CalendarController extends GetxController {
       LoggerService.log("=== Attendance for $formattedDate ===");
       LoggerService.log("ID: ${_selectedDateAttendance?.id ?? 'N/A'}");
       LoggerService.log("Status: ${_selectedDateAttendance?.status?.toString() ?? 'N/A'}");
+      LoggerService.log("Shift ID: ${_selectedDateAttendance?.shiftId ?? 'N/A'}");
       LoggerService.log("In Time: ${_selectedDateAttendance?.inTime?.toString() ?? 'N/A'}");
       LoggerService.log("Out Time: ${_selectedDateAttendance?.outTime?.toString() ?? 'N/A'}");
       LoggerService.log("Total Hours: ${_selectedDateAttendance?.totalHours ?? 'N/A'}");
@@ -242,11 +264,11 @@ class CalendarController extends GetxController {
     "pending": "Pending",
     "working":"Working",
     // Individual half-day statuses
-    "HR": "Half_Regularise",
-    "HUL": "Half_Unpaid_Leave",
-    "HPL": "Half_Paid_Leave",
-    "HCO": "Half_Comp_Off",
-    "HP": "Half_Day_Present",
+    "HR": "Half Regularise",
+    "HUL": "Half Unpaid Leave",
+    "HPL": "Half Paid Leave",
+    "HCO": "Half Comp Off",
+    "HP": "Half Day Present",
     // Combined half-day statuses (updated format)
     "HPLHR": "Paid Leave + Regularization",
     "HRHPL": "Regularization + Paid Leave",
@@ -403,12 +425,35 @@ class CalendarController extends GetxController {
       String? clientId =
           GetStorage().read(LocalStorageKeyStrings.clientId.toString());
 
+      String? shiftId = GetStorage().read(LocalStorageKeyStrings.shiftId);
+      if (shiftId == null || (shiftId is String && shiftId.trim().isEmpty)) {
+        try {
+          final ShiftController? shiftController = Get.find<ShiftController>();
+          final List<Shift> shifts = shiftController!.availableShifts;
+          String? derivedId = shifts.firstWhereOrNull((s) => s.isCurrent == true)?.id?.toString();
+          derivedId ??= (shifts.length == 1 ? shifts.first.id?.toString() : null);
+          if (derivedId != null && derivedId.isNotEmpty) {
+            shiftId = derivedId;
+            GetStorage().write(LocalStorageKeyStrings.shiftId.toString(), derivedId);
+          }
+        } catch (e) {
+          log("ShiftController not available: $e");
+        }
+      }
+
       Map<String, dynamic> data = {
         "client_id": clientId,
         "month": month,
         "year": year,
         "date":date
       };
+
+      if (shiftId != null && shiftId.isNotEmpty) {
+        data["shift_id"] = shiftId;
+        log("Adding shift_id to attendance API request: $shiftId");
+      } else {
+        log("No shift_id available for attendance API request");
+      }
 
       if (date != null && date.isNotEmpty) {
         String dayOnly;
@@ -421,7 +466,8 @@ class CalendarController extends GetxController {
         data['date'] = dayOnly;
       }
 
-      log("Fetching attendance data for Month: $month, Year: $year");
+      log("Fetching attendance data for Month: $month, Year: $year, Date: ${date ?? 'all'}, ShiftId: ${shiftId ?? 'none'}");
+      log("API request data: $data");
 
       AttendenaceResponseModel? attendanceData =
           await dashboardRepo.getAttendanceData(data: data);
@@ -433,6 +479,35 @@ class CalendarController extends GetxController {
           if (existing != null && existing.attendances != null) {
             final List<Attendance> merged = List.from(existing.attendances!);
             for (final newAtt in attendanceData.attendances ?? <Attendance>[]) {
+              final existingAtt = merged.firstWhere(
+                (a) => a.dateInIsoFormat == newAtt.dateInIsoFormat,
+                orElse: () => Attendance(),
+              );
+              
+              if (existingAtt.dateInIsoFormat != null) {
+                log("MERGING attendance for date ${newAtt.dateInIsoFormat}:");
+                log("  Existing - Status: ${existingAtt.status}, ShiftId: ${existingAtt.shiftId}");
+                log("  New      - Status: ${newAtt.status}, ShiftId: ${newAtt.shiftId}");
+                
+                if (existingAtt.status != newAtt.status || existingAtt.shiftId != newAtt.shiftId) {
+                  log("  WARNING: Inconsistent data detected for same date!");
+                  log("  This will cause UI inconsistency between calendar view and detail view");
+                  
+                  String? correctShiftId = GetStorage().read(LocalStorageKeyStrings.shiftId);
+                  if (correctShiftId != null && correctShiftId.isNotEmpty) {
+                    if (existingAtt.shiftId == correctShiftId && newAtt.shiftId != correctShiftId) {
+                      log("  Keeping existing data as it matches current shift_id");
+                      continue; 
+                    } else if (newAtt.shiftId == correctShiftId && existingAtt.shiftId != correctShiftId) {
+                      log("  Using new data as it matches current shift_id");
+                    } else {
+                      log("  Neither record matches current shift_id, using existing");
+                      continue; 
+                    }
+                  }
+                }
+              }
+              
               merged.removeWhere((a) => a.dateInIsoFormat == newAtt.dateInIsoFormat);
               merged.add(newAtt);
             }
@@ -579,7 +654,7 @@ class CalendarController extends GetxController {
       return const Color(0xff4fc3f7);
     case 'Leave':
       return const Color(0xffFFC107);
-    case 'Pending':
+    case 'regularize_pending':
       return const Color(0xff6dffde);
     case 'Comp Off':
       return const Color(0xff7c4dff);
@@ -593,12 +668,15 @@ class CalendarController extends GetxController {
 
 Color getColorForStatus(String status, {bool isLate = false}) {
   final normalizedStatus = status.toLowerCase();
-
+ if (normalizedStatus == 'hr') {
+    return const Color(0xff3fe817);
+  }
   if (isLate) {
     switch (normalizedStatus) {
       case 'w':
         return const Color(0xff3fe817);
-      case 'pending':
+      case 'regularize_pending':
+      case 'comp_off_pending':
         return const Color(0xff6dffde);
       case 'co':
         return const Color(0xff7c4dff);
@@ -626,7 +704,8 @@ Color getColorForStatus(String status, {bool isLate = false}) {
     case 'w':
     case 'rr':
       return const Color(0xff3fe817); // Present
-    case 'pending':
+    case 'regularize_pending':
+    case 'comp_off_pending':
       return const Color(0xff6dffde); // Pending
     case 'hfd':
       return Color(0xffff8c00);   // Half Day
@@ -647,11 +726,11 @@ Color getColorForStatus(String status, {bool isLate = false}) {
       String? userId = GetStorage().read(LocalStorageKeyStrings.loggedInUserId.toString());
       Map<String, dynamic> data = {"user_id": userId};
 
-      final response = await dashboardRepo.getRegularizetionconfigration(data: data);
+      final response = await dashboardRepo.getRegularizetionconfigration();
 
       if (response != null) {
         _regularizetionConfigration = response;
-        debugPrint("Enabled: ${response.data?.first.regularizationRequestEnabled}");
+        debugPrint("Enabled: ${response.configuration?.regularizationRequestEnabled}");
         update(); 
       }
     } catch (e) {

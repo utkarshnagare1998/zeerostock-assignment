@@ -192,68 +192,68 @@ class DashboardScreen extends StatelessWidget with BackNavigationHandler {
     }
  
     // Check if there are any time-based records (in_time, out_time, work_periods, or breaks)
-    final bool hasInTime = attendance.inTime != null;
-    final bool hasOutTime = attendance.outTime != null;
-    final bool hasWorkPeriods = attendance.workPeriods != null && attendance.workPeriods!.isNotEmpty;
-    final bool hasBreaks = attendance.breaks != null && attendance.breaks!.isNotEmpty;
-    if ((attendance.status == "A" ||
-            attendance.status == "H" ||
-            attendance.status == "L" ||
-            attendance.status == "RR" ||
-            attendance.status == "CO" ||
-            attendance.status == "P") &&
-        !hasInTime && !hasOutTime && !hasWorkPeriods && !hasBreaks) {
+    // final bool hasInTime = attendance.inTime != null;
+    // final bool hasOutTime = attendance.outTime != null;
+    // final bool hasWorkPeriods = attendance.workPeriods != null && attendance.workPeriods!.isNotEmpty;
+    // final bool hasBreaks = attendance.breaks != null && attendance.breaks!.isNotEmpty;
+    // if ((attendance.status == "A" ||
+    //         attendance.status == "H" ||
+    //         attendance.status == "L" ||
+    //         attendance.status == "RR" ||
+    //         attendance.status == "CO" ||
+    //         attendance.status == "P") &&
+    //     !hasInTime && !hasOutTime && !hasWorkPeriods && !hasBreaks) {
      
-      final displayStatus = attendance.status == "RR" ? "P" : attendance.status;
+    //   final displayStatus = attendance.status == "RR" ? "P" : attendance.status;
 
-      final fullName = calendarController.shiftStatusMap[displayStatus] ?? displayStatus ?? '--';
+    //   final fullName = calendarController.shiftStatusMap[displayStatus] ?? displayStatus ?? '--';
  
-      return [
-        HistoryLogModel(
-          buttonText: fullName,
-          location: "Biometric Machine",
-          time: "All Day",
-          buttonColor: displayStatus == "P"
-      ? const Color(0xFF3fe817)  // Late-Mark color
-              : displayStatus == "L"
-                  ? const Color(0xffFFC107)
-                  : displayStatus == "H"
-              ?const Color(0xff4fc3f7)
-                      : displayStatus == "CO"
-                          ? const Color(0xff7c4dff)
-              : const Color(0xffDC3545),  // Fallback color for "absent" or others
-          onTap: () {},
-          status: attendance.status ?? "",
-        )
+    //   return [
+    //     HistoryLogModel(
+    //       buttonText: fullName,
+    //       location: "Biometric Machine",
+    //       time: "All Day",
+    //       buttonColor: displayStatus == "P"
+    //   ? const Color(0xFF3fe817)  // Late-Mark color
+    //           : displayStatus == "L"
+    //               ? const Color(0xffFFC107)
+    //               : displayStatus == "H"
+    //           ?const Color(0xff4fc3f7)
+    //                   : displayStatus == "CO"
+    //                       ? const Color(0xff7c4dff)
+    //           : const Color(0xffDC3545),  // Fallback color for "absent" or others
+    //       onTap: () {},
+    //       status: attendance.status ?? "",
+    //     )
 
-      ];
-    }
+    //   ];
+    // }
  
     // Create a list of all events in chronological order
      List<Map<String, dynamic>> allEvents = [];
     int punchInCount = 0;
     int punchOutCount = 0;
  
-    // Add top-level inTime only if it's not already equal to first workPeriod punchInTime
-    if (attendance.inTime != null) {
-      final firstWorkIn = attendance.workPeriods?.isNotEmpty == true
-          ? attendance.workPeriods!.first.punchInTime
-          : null;
- 
-  if (firstWorkIn == null ||
-      DateTime.parse(attendance.inTime.toString()) !=
-          DateTime.parse(firstWorkIn.toString())) {
-        punchInCount++;
-        allEvents.add({
-          'time': attendance.inTime,
-          'buttonText': "Punch In",
-          'displayText': "Punch In",
-          'color': Colors.green.withOpacity(0.7),
-          'status': "punch_in",
-          'statusIndex': punchInCount,
-        });
-      }
-    }
+    // Remove top-level inTime from history logs - only show work periods punch_in_time and punch_out_time
+    // if (attendance.inTime != null) {
+    //   final firstWorkIn = attendance.workPeriods?.isNotEmpty == true
+    //       ? attendance.workPeriods!.first.punchInTime
+    //       : null;
+
+    // if (firstWorkIn == null ||
+    //     DateTime.parse(attendance.inTime.toString()) !=
+    //         DateTime.parse(firstWorkIn.toString())) {
+    //       punchInCount++;
+    //       allEvents.add({
+    //         'time': attendance.inTime,
+    //         'buttonText': "Punch In",
+    //         'displayText': "Punch In",
+    //         'color': Colors.green.withOpacity(0.7),
+    //         'status': "punch_in",
+    //         'statusIndex': punchInCount,
+    //       });
+    //     }
+    // }
  
     // Add all work periods
     if (attendance.workPeriods != null) {
@@ -267,25 +267,25 @@ class DashboardScreen extends StatelessWidget with BackNavigationHandler {
             'time': period.punchInTime,
             'buttonText': "Punch In",
             'displayText': "Work Start",
-            'color': Colors.green.withOpacity(0.7),
+            'color': Color(0xFF1CE55A),
             'status': "punch_in",
             'statusIndex': punchInCount,
           });
         }
  
-        // Always include punch out.
-        // Fallback: if punch_out_time is null but attendance.outTime exists and is after this period's punch_in_time,
-        // use attendance.outTime as the effective punch out for this period.
+        // Only include punch out if punchOutTime exists in work periods - no fallback to attendance.outTime
         DateTime? effectivePunchOut = period.punchOutTime;
-        try {
-          if (effectivePunchOut == null && attendance.outTime != null && period.punchInTime != null) {
-            final DateTime outT = DateTime.parse(attendance.outTime.toString());
-            final DateTime inT = DateTime.parse(period.punchInTime.toString());
-            if (!outT.isBefore(inT)) {
-              effectivePunchOut = outT;
-            }
-          }
-        } catch (_) {}
+        
+        // Remove fallback logic - only show punch_out_time from work_periods
+        // try {
+        //   if (effectivePunchOut == null && attendance.outTime != null && period.punchInTime != null) {
+        //     final DateTime outT = DateTime.parse(attendance.outTime.toString());
+        //     final DateTime inT = DateTime.parse(period.punchInTime.toString());
+        //     if (!outT.isBefore(inT)) {
+        //       effectivePunchOut = outT;
+        //     }
+        //   }
+        // } catch (_) {}
  
         if (effectivePunchOut != null) {
           punchOutCount++;
@@ -293,7 +293,7 @@ class DashboardScreen extends StatelessWidget with BackNavigationHandler {
             'time': effectivePunchOut,
             'buttonText': "Punch Out",
             'displayText': "Work End",
-            'color': Colors.orange.withOpacity(0.7),
+            'color':const Color(0xFFE5801C),
             'status': "punch_out",
             'statusIndex': punchOutCount,
           });
@@ -315,7 +315,7 @@ class DashboardScreen extends StatelessWidget with BackNavigationHandler {
             'time': breakItem.breakTime,
             'buttonText': "Break",
             'displayText': "Break Start",
-            'color': const Color.fromARGB(255, 216, 21, 7),
+            'color': const Color(0xFFE5DD1C),
             'status': "break",
             'statusIndex': breakStartCount,
           });
@@ -327,7 +327,7 @@ class DashboardScreen extends StatelessWidget with BackNavigationHandler {
             'time': breakItem.resumeTime,
             'buttonText': "Resume",
             'displayText': "Break End",
-            'color': Colors.green,
+            'color':Color(0xFF1CE55A),
             'status': "resume",
             'statusIndex': breakEndCount,
           });
@@ -335,52 +335,53 @@ class DashboardScreen extends StatelessWidget with BackNavigationHandler {
       }
     }
  
+     // Remove top-level outTime from history logs - only show work periods punch_out_time
      // 4. Determine the single final "Out" only if it is chronologically last.
     //    - Prefer attendance.outTime; else use latest punch_out.
     //    - Only relabel as "Out" if no later event exists after that time.
-    if (attendance.outTime != null) {
-  try {
-    final candidateOutTime = DateTime.parse(attendance.outTime.toString());
+    // if (attendance.outTime != null) {
+  // try {
+    // final candidateOutTime = DateTime.parse(attendance.outTime.toString());
 
-    // Find the latest event time among all events
-    DateTime? latestEventTime;
-    for (final e in allEvents) {
-      try {
-        final dt = DateTime.parse(e['time'].toString());
-        if (latestEventTime == null || dt.isAfter(latestEventTime)) {
-          latestEventTime = dt;
-        }
-      } catch (_) {}
-    }
+    // // Find the latest event time among all events
+    // DateTime? latestEventTime;
+    // for (final e in allEvents) {
+    //   try {
+    //     final dt = DateTime.parse(e['time'].toString());
+    //     if (latestEventTime == null || dt.isAfter(latestEventTime)) {
+    //       latestEventTime = dt;
+    //     }
+    //   } catch (_) {}
+    // }
 
-    // Always ensure a final "Out" is present if candidateOutTime is the latest
-    if (latestEventTime == null ||
-        candidateOutTime.isAtSameMomentAs(latestEventTime) ||
-        candidateOutTime.isAfter(latestEventTime)) {
+    // // Always ensure a final "Out" is present if candidateOutTime is the latest
+    // if (latestEventTime == null ||
+    //     candidateOutTime.isAtSameMomentAs(latestEventTime) ||
+    //     candidateOutTime.isAfter(latestEventTime)) {
 
-      // Remove duplicate punch_out with same time
-      allEvents.removeWhere((e) {
-        if (e['status'] != "punch_out") return false;
-        try {
-          final dt = DateTime.parse(e['time'].toString());
-            return dt.isAtSameMomentAs(candidateOutTime!);
-        } catch (_) {
-          return false;
-        }
-      });
+    //   // Remove duplicate punch_out with same time
+    //   allEvents.removeWhere((e) {
+    //     if (e['status'] != "punch_out") return false;
+    //     try {
+    //       final dt = DateTime.parse(e['time'].toString());
+    //         return dt.isAtSameMomentAs(candidateOutTime!);
+    //     } catch (_) {
+    //       return false;
+    //     }
+    //   });
 
-        // Add the single final Out event (it will sort to the end naturally)
-      allEvents.add({
-        'time': attendance.outTime,
-        'buttonText': "Punch Out",
-        'displayText': "Final Check Out",
-        'color': Colors.orange.withOpacity(0.7),
-        'status': "Out",  
-        'statusIndex': 1,
-      });
-    }
-  } catch (_) {}
-}
+    //     // Add the single final Out event (it will sort to the end naturally)
+    //   allEvents.add({
+    //     'time': attendance.outTime,
+    //     'buttonText': "Punch Out",
+    //     'displayText': "Final Check Out",
+    //     'color': Colors.orange.withOpacity(0.7),
+    //     'status': "Out",  
+    //     'statusIndex': 1,
+    //   });
+    // }
+  // } catch (_) {}
+// }
  
     // Sort events by time
     allEvents.sort((a, b) {
@@ -428,7 +429,7 @@ class DashboardScreen extends StatelessWidget with BackNavigationHandler {
       logs.add(
         HistoryLogModel(
           buttonText: event['buttonText'],
-          location: location,
+          location: '',
           time: DateTimeConversion.formatIsoTime(event['time'].toString()),
           buttonColor: event['color'],
           onTap: () {},

@@ -596,7 +596,7 @@ class CustomDrawer extends StatelessWidget {
                         if (_hasModule(logic, 'My HRMS'))
                           EnhancedDrawerItem(
                             permissionCode: 'RR',
-                            title: "Regularization",
+                            title: "Team Regularization Request",
                             icon: Icons.schedule_outlined,
                             onTap: () {
                               _navigateAndPop(context,

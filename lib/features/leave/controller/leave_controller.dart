@@ -23,7 +23,7 @@ class LeaveController extends GetxController {
   final ILeaveRepo _leaveRepo = LeaveRepo();
   // widget rebuild key
   final String leaveShimmerKey = 'calendarShimmerKey';
-
+  final String uiUpdate = 'uiUpdate';
   static const String leaveDataWidgetKey = 'leaveDataWidgetKey';
   static const String checkApplyScreen = 'checkApplyScreen';
   static const String leaveRequestWidgetKey = 'leaveRequestWidgetKey';
@@ -78,6 +78,19 @@ class LeaveController extends GetxController {
     });
   }
 
+  void toggleCardExpansion(int index) {
+    if (expandedCardIndex == index) {
+      expandedCardIndex = null;
+    } else {
+      expandedCardIndex = index;
+    }
+    update([uiUpdate]);
+  }
+
+  bool isCardExpanded(int index) {
+    return expandedCardIndex == index;
+  }
+
   bool _isLeaveTypesExpanded = false;
 
   bool get isLeaveTypesExpanded => _isLeaveTypesExpanded;
@@ -123,18 +136,20 @@ class LeaveController extends GetxController {
   }
 
   List<String> get leaveTypeNames {
-    return _leaveResponseDataCount?.leaveStatistics
-            ?.map((leaveConfig) {
-              final name = _displayLeaveTypeName(leaveConfig.leaveType);
-              final remaining = leaveConfig.remaining ?? 0;
-              final remainingStr = (remaining % 1 == 0)
-                  ? remaining.toInt().toString()
-                  : remaining.toString();
-              return name.isEmpty ? '' : '${name.padRight(1)}  $remainingStr';
-            })
-            .where((name) => name.isNotEmpty)
-            .toList() ??
-        [];
+    final stats = _leaveResponseDataCount?.leaveStatistics;
+    if (stats == null || stats.isEmpty) return [];
+
+    return stats
+        .map((leaveConfig) {
+          final name = _displayLeaveTypeName(leaveConfig.leaveType);
+          final remaining = leaveConfig.remaining ?? 0;
+          final remainingStr = (remaining % 1 == 0)
+              ? remaining.toInt().toString()
+              : remaining.toString();
+          return name.isEmpty ? '' : '${name.padRight(1)}  $remainingStr';
+        })
+        .where((name) => name.isNotEmpty)
+        .toList();
   }
 
   String _displayLeaveTypeName(String? raw) {
@@ -278,18 +293,21 @@ class LeaveController extends GetxController {
   }
 
   int? expandedCardIndex;
+  String? expandedSection; 
 
-  void toggleCardExpansion(int index) {
-    if (expandedCardIndex == index) {
+  void toggleCardSection(int index, String section) {
+    if (expandedCardIndex == index && expandedSection == section) {
       expandedCardIndex = null;
+      expandedSection = null;
     } else {
       expandedCardIndex = index;
+      expandedSection = section;
     }
     update([compensatoryOffWidgetKey, leaveRequestWidgetKey, regularizationWidgetKey]);
   }
 
-  bool isCardExpanded(int index) {
-    return expandedCardIndex == index;
+  bool isSectionExpanded(int index, String section) {
+    return expandedCardIndex == index && expandedSection == section;
   }
 
   // Form Fields
@@ -300,6 +318,10 @@ class LeaveController extends GetxController {
   DateTime? endDate;
   String? selectedManager;
   String? selectedManagerId;
+  
+  // Edit mode fields
+  bool isEditMode = false;
+  String? editingLeaveId;
 
   // New Half Selection Model
   // 0 = Full Days, 1 = Custom (per-endpoint half selection)
@@ -342,15 +364,36 @@ class LeaveController extends GetxController {
 
   void setStartDate(DateTime? date) {
     startDate = date;
+    if (date != null && (endDate == null || (endDate != null && endDate!.isBefore(date)))) {
+      endDate = date;
+    }
     validateStartDate();
     if (endDate != null) validateEndDate();
-    update(['startDate', 'endDate', 'customHalf']);
+    update(['startDate', 'endDate', 'customHalf', leaveCountWidgetKey, 'leaveType']);
   }
 
   void setEndDate(DateTime? date) {
     endDate = date;
     validateEndDate();
-    update(['endDate', 'customHalf']);
+    update(['endDate', 'customHalf', leaveCountWidgetKey, 'leaveType']);
+  }
+
+
+  String _formatLabelDate(DateTime? date) {
+    if (date == null) return '';
+    return DateFormat('dd/MM/yyyy').format(date);
+  }
+
+  String get fromOnPrefix {
+    if (startDate != null && endDate != null &&
+        DateUtils.isSameDay(startDate, endDate)) {
+      return 'On';
+    }
+    return 'From';
+  }
+  String get startDateDisplayLabel {
+    if (startDate == null) return '';
+    return '${fromOnPrefix} ${_formatLabelDate(startDate)}';
   }
 
   void setHalfMode(int mode) {
@@ -500,14 +543,7 @@ class LeaveController extends GetxController {
     bool customValid = validateCustomHalves();
     bool leaveTypeValid = validateLeaveType();
 
-  if (reasonValid && startDateValid && endDateValid && customValid && leaveTypeNames.isEmpty) {
-      ToastServices.error(
-        'Error',
-        'No leave types available! Please contact administrator.',
-      );
-      return;
-    }
-  if (leaveTypeValid && reasonValid && startDateValid && endDateValid && customValid) {
+    if (leaveTypeValid && reasonValid && startDateValid && endDateValid && customValid) {
       leaveCreate();
     }
   }
@@ -537,6 +573,7 @@ class LeaveController extends GetxController {
         "leave_from": DateFormat('yyyy-MM-dd').format(startDate!).toString(),
         "leave_till": DateFormat('yyyy-MM-dd').format(endDate!).toString(),
         "leave_reason": reason.toString(),
+        "is_half_day": halfSelectionMode == 1,
         "search_approver_array": [searchManagerId.toString()],
         "client_id":
             GetStorage().read(LocalStorageKeyStrings.clientId).toString(),
@@ -584,9 +621,22 @@ class LeaveController extends GetxController {
 
   double _calculateDays() {
     if (startDate == null || endDate == null) return 1.0;
+    final bool sameDay = DateUtils.isSameDay(startDate, endDate);
     int daysDifference = endDate!.difference(startDate!).inDays + 1;
-    double baseDays = daysDifference.toDouble();
-    return baseDays;
+    double totalDays = daysDifference.toDouble();
+
+    if (halfSelectionMode == 1) {
+      if (sameDay) {
+        return 0.5; 
+      }
+      if (startHalfDayType == 'S') {
+        totalDays -= 0.5; 
+      }
+      if (endHalfDayType == 'F') {
+        totalDays -= 0.5;
+      }
+    }
+    return totalDays;
   }
 
   void clearFormData() {
@@ -611,6 +661,8 @@ class LeaveController extends GetxController {
     endDateError = '';
     managerError = '';
     reasonController.clear();
+    isEditMode = false;
+    editingLeaveId = null;
 
     update([
       'leaveType',
@@ -620,9 +672,142 @@ class LeaveController extends GetxController {
       'halfMode',
       'customHalf',
       'customHalfError',
-      managerDropdownKey
+      managerDropdownKey,
+      leaveRequestWidgetKey
     ]);
   }
+
+  Future<void> editLeaveRequest(LeaveRequest leaveRequest) async {
+    isEditMode = true;
+    editingLeaveId = leaveRequest.id;
+        selectedLeaveType = _displayLeaveTypeName(leaveRequest.leaveType);
+    selectedLeaveTypeId = leaveRequest.leaveType;
+    reason = leaveRequest.leaveReason ?? '';
+    reasonController.text = reason;
+    startDate = leaveRequest.leaveFrom;
+    endDate = leaveRequest.leaveTill;
+    
+if (leaveRequest.startHalfDayType != null || leaveRequest.endHalfDayType != null) {
+  halfSelectionMode = 1;
+  startHalfDayType = leaveRequest.startHalfDayType ?? 'S';
+  endHalfDayType = leaveRequest.endHalfDayType ?? 'F';
+} else {
+  halfSelectionMode = 0;
+  startHalfDayType = 'S';
+  endHalfDayType = 'F';
+}
+
+    leaveTypeError = '';
+    reasonError = '';
+    startDateError = '';
+    endDateError = '';
+    customHalfError = '';
+    managerError = '';
+    
+    LoggerService.log("Selected Leave Type: $selectedLeaveType");
+    LoggerService.log("Selected Leave Type ID: $selectedLeaveTypeId");
+    LoggerService.log("Reason: $reason");
+    LoggerService.log("Start Date: $startDate");
+    LoggerService.log("End Date: $endDate");
+    LoggerService.log("Half Selection Mode: $halfSelectionMode");
+    LoggerService.log("Start Half Day Type: $startHalfDayType");
+    LoggerService.log("End Half Day Type: $endHalfDayType");
+    
+    try {
+      final response = await _leaveRepo.updateLeave(leaveId: editingLeaveId!);
+      final fetched = response?.leaveRequest;
+      if (fetched != null) {
+        final dynamic fetchedStart = fetched.startHalfDayType;
+        final dynamic fetchedEnd = fetched.endHalfDayType;
+        if (fetchedStart != null || fetchedEnd != null) {
+          halfSelectionMode = 1;
+          if (fetchedStart is String && fetchedStart.isNotEmpty) {
+            startHalfDayType = fetchedStart;
+          }
+          if (fetchedEnd is String && fetchedEnd.isNotEmpty) {
+            endHalfDayType = fetchedEnd;
+          }
+          update(['halfMode', 'customHalf']);
+        }
+      }
+    } catch (_) {}
+    LocalStorageKeyStrings.appNavKey.currentContext?.go(AppRoutes.leaveApplyScreen);
+    
+    update([
+      'leaveType',
+      'reason',
+      'startDate',
+      'endDate',
+      'halfMode',
+      'customHalf',
+      'customHalfError',
+      managerDropdownKey,
+      leaveRequestWidgetKey
+    ]);
+  }
+
+Future<void> updateLeaveRequest() async {
+  if (editingLeaveId == null) return;
+
+  bool reasonValid = validateReason();
+  bool startDateValid = validateStartDate();
+  bool endDateValid = validateEndDate();
+  bool customValid = validateCustomHalves();
+  bool leaveTypeValid = validateLeaveType();
+
+  if (!reasonValid || !startDateValid || !endDateValid || !customValid || !leaveTypeValid) {
+    return;
+  }
+
+  showLoadingDialog();
+  try {
+    double calculatedDays = _calculateDays();
+    final clientId = GetStorage().read(LocalStorageKeyStrings.clientId).toString();
+    Map<String, dynamic> body = {
+      "client_id": clientId,
+      "leave_type": selectedLeaveTypeId.toString(),
+      "leave_from": DateFormat('yyyy-MM-dd').format(startDate!),
+      "leave_till": DateFormat('yyyy-MM-dd').format(endDate!),
+      "leave_reason": reason,
+      "no_of_days": calculatedDays,
+      "is_half_day": halfSelectionMode == 1,
+      "leave_request_id": editingLeaveId,
+    };
+
+    if (halfSelectionMode == 1) {
+      body["start_half_day_type"] = startHalfDayType;
+      if (!DateUtils.isSameDay(startDate!, endDate!)) {
+        body["end_half_day_type"] = endHalfDayType;
+      }
+    }
+
+    LoggerService.log("Update body: $body");
+
+    final response = await _leaveRepo.submitUpdatedLeave(
+      leaveId: editingLeaveId!,
+    data: body,
+    );
+
+    if (response != null && response.success == true) {
+      ToastServices.success("Success", response.message ?? "Leave request updated successfully");
+
+      LocalStorageKeyStrings.appNavKey.currentContext?.go(AppRoutes.leave);
+      currentPage = 1;
+      lastFetchedPage = 0;
+      paginatedLeaveRequests.clear();
+      totalItems = 0;
+      isFetchingMore = false;
+      getAllLeaveRequest(isInitial: true);
+      clearFormData();
+    } else {
+    ToastServices.error("Error", response?.message ?? "Failed to update leave request");
+    }
+  } catch (e) {
+    ToastServices.error("Error", e.toString());
+  } finally {
+    hideLoadingDialog();
+  }
+}
 
   static const String visitorImageId = 'visitor_image';
   static const String whomToMeetId = 'whom_to_meet';
@@ -668,7 +853,12 @@ class LeaveController extends GetxController {
 
   void resetCardExpansion() {
     expandedCardIndex = null;
-    update([compensatoryOffWidgetKey, leaveRequestWidgetKey, regularizationWidgetKey]);
+    expandedSection = null;
+    update([
+      compensatoryOffWidgetKey,
+      leaveRequestWidgetKey,
+      regularizationWidgetKey
+    ]);
   }
 
   Map<String, List<String>> selectedItemsMap = {};
@@ -733,13 +923,13 @@ class LeaveController extends GetxController {
       case 'pending':
         // If cancelReason exists, it's a cancellation request
         if (cancelReason != null && cancelReason.isNotEmpty) {
-          return "Pending Cancel";
+          return "Pending";
         }
         return "Pending";
       case 'rejected':
         return "Rejected";
       case 'pending_for_cancel':
-        return "Pending Cancel";
+        return "Pending";
       case 'canceled':
         return "Canceled";
       default:
@@ -754,28 +944,16 @@ class LeaveController extends GetxController {
       String status;
       String successMessage;
 
-      if (hasSelfLeaveApproverPermission) {
+      final DateTime leaveDate = leaveRequest?.leaveFrom ?? DateTime.now();
+      final DateTime today = DateTime.now();
+      final bool isFutureDate = leaveDate.isAfter(DateTime(today.year, today.month, today.day));
+
+      if (isFutureDate) {
         status = "canceled";
         successMessage = "Leave cancelled successfully";
       } else {
-        if (leaveRequest != null && leaveRequest.leaveFrom != null) {
-          final leaveDate = leaveRequest.leaveFrom!;
-          final currentDate = DateTime.now();
-
-          final isFutureDate = leaveDate.isAfter(DateTime(currentDate.year, currentDate.month, currentDate.day));
-
-          if (isFutureDate) {
-            status = "canceled";
-            successMessage = "Leave cancelled successfully";
-          } else {
-            // For current date and past dates: send pending status (becomes pending_for_cancel)
-            status = "pending";
-            successMessage = "Leave cancellation request submitted successfully";
-          }
-        } else {
-          status = "pending";
-          successMessage = "Leave cancellation request submitted successfully";
-        }
+        status = "pending";
+        successMessage = "Leave cancellation request submitted successfully";
       }
 
       Map<String, dynamic> data = {

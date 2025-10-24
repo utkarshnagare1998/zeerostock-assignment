@@ -1,3 +1,5 @@
+import 'dart:developer';
+
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:go_router/go_router.dart';
@@ -12,15 +14,21 @@ import '../../../utils/constants/app_strings.dart';
 import '../../../utils/constants/button_strings.dart';
 import '../../../utils/navigation/app_routes.dart';
 import '../../../utils/themes/app_text_style.dart';
+import '../../../utils/widgets/bottomSheet/common_bottom_sheet.dart';
 import '../../../utils/widgets/buttons/primary_elevated_button.dart';
 import '../../../utils/widgets/data_not_found/data_not_found_button_widget.dart';
+import '../../dashboard/controller/calendar_controller.dart';
 import '../controller/leave_controller.dart';
 import '../../../features/bottom_nav_bar/bottom_nav_bar_controller.dart';
 import '../../../utils/date_conversion.dart';
+import '../repo/leave_repo.dart';
 import 'custom_leave_balance_card_widget.dart';
 import 'custom_leave_history_card_widget.dart';
 import 'custom_regularization_card_widget.dart';
 import 'custom_compensatory_off_card_widget.dart';
+import '../../dashboard/widget/attendance_regulization_bottomsheet_widget.dart';
+import '../../dashboard/controller/attendance_regularization_controller.dart';
+import '../../dashboard/controller/shift_controller.dart';
 
 class LeaveDashboardWidget extends StatelessWidget {
   const LeaveDashboardWidget({super.key});
@@ -286,11 +294,12 @@ class LeaveDashboardWidget extends StatelessWidget {
   }
 
   Widget _buildLeaveContent(LeaveController controller) {
-    return RefreshIndicator(
-      onRefresh: () async {
-        await controller.refreshLeaveData();
-      },
-      color: AppColors.parentBgColor,
+    return RefreshIndicator.adaptive(
+            onRefresh: () async {
+              await controller.getAllLeaveRequest();                           
+              await controller.refreshData();
+              await controller.refreshLeaveData();
+            },
       child: PaginationWidget(
                 totalRecords: controller.totalItems,
                 itemCount: controller.paginatedLeaveRequests.length,
@@ -307,17 +316,19 @@ class LeaveDashboardWidget extends StatelessWidget {
               ? DateTimeConversion.formatDateTimeWithIST(leave.leaveTill)
                       : "";
                        final fromDate = leave.leaveFrom;
-  final toDate = leave.leaveTill;
+        final toDate = leave.leaveTill;
                        final bool isSameDate = fromDate != null &&
       toDate != null &&
       fromDate.year == toDate.year &&
       fromDate.month == toDate.month &&
       fromDate.day == toDate.day;
- final dateRangeDisplay = isSameDate
+       final dateRangeDisplay = isSameDate
       ? formattedDateFrom
       : '$formattedDateFrom to $formattedDateTo';
-  final isExpanded =
-                                  controller.isCardExpanded(index);
+        final isReasonExpanded = controller.isSectionExpanded(index, 'reason');
+        final isCancelExpanded = controller.isSectionExpanded(index, 'cancel');
+        final isExpanded = controller.isCardExpanded(index);
+      
                   return CustomLeaveHistoryCardWidget(
                     title: _displayLeaveType(leave.leaveType),
                     days: _formatDaysLabel(leave.noOfDays),
@@ -325,10 +336,12 @@ class LeaveDashboardWidget extends StatelessWidget {
                     status: leave.status ?? '',
                     reason: leave.leaveReason ?? '',
                     index: index,
+                     isExpanded: isExpanded,
                     leaveRequest: leave,
-isExpanded: isExpanded,
-                                  onToggle: () =>
-                                      controller.toggleCardExpansion(index),
+      isReasonExpanded: isReasonExpanded,
+      isCancelExpanded: isCancelExpanded,
+                                  onToggleReason: () => controller.toggleCardSection(index, 'reason'),
+                                  onToggleCancel: () => controller.toggleCardSection(index, 'cancel'), 
                   );
                 },
                 shimmer: const Padding(
@@ -341,13 +354,13 @@ isExpanded: isExpanded,
           ),
         ),
         noResultFound: const SingleChildScrollView(
-  child: DataNotFoundButtonWidget(
-    buttonActive: false,
-    title: "No leave requests available.",
-    des: "",
-  ),
-),
-
+        child: DataNotFoundButtonWidget(
+          buttonActive: false,
+          title: "No leave requests available.",
+          des: "",
+        ),
+      ),
+      
       ),
     );
   }
@@ -363,9 +376,11 @@ isExpanded: isExpanded,
         }
 
         if (controller.regularizationData.isEmpty) {
-          return RefreshIndicator(
+          return RefreshIndicator.adaptive(
             onRefresh: () async {
               await controller.refreshRegularizationData();
+              await controller.refreshData();
+              await controller.refreshLeaveData();
             },
             color: AppColors.parentBgColor,
             child: const SingleChildScrollView(
@@ -375,9 +390,11 @@ isExpanded: isExpanded,
           );
         }
 
-        return RefreshIndicator(
+        return RefreshIndicator.adaptive(
           onRefresh: () async {
             await controller.refreshRegularizationData();
+              await controller.refreshData();
+              await controller.refreshLeaveData();
           },
           color: AppColors.parentBgColor,
           child: PaginationWidget(
@@ -395,6 +412,7 @@ isExpanded: isExpanded,
                 index: index,
                 isExpanded: isExpanded,
                 onToggle: () => controller.toggleCardExpansion(index),
+                onEdit: () => _handleEditRegularization(regularization),
               );
             },
             shimmer: const Padding(
@@ -427,9 +445,12 @@ isExpanded: isExpanded,
         }
 
         if (controller.compensatoryOffData.isEmpty) {
-          return RefreshIndicator(
+          return RefreshIndicator.adaptive(
             onRefresh: () async {
               await controller.refreshCompensatoryOffData();
+              await controller.refreshData();
+              await controller.refreshLeaveData();
+
             },
             color: AppColors.parentBgColor,
             child: const SingleChildScrollView(
@@ -439,9 +460,11 @@ isExpanded: isExpanded,
           );
         }
 
-        return RefreshIndicator(
+        return RefreshIndicator.adaptive(
           onRefresh: () async {
             await controller.refreshCompensatoryOffData();
+            await controller.refreshData();
+            await controller.refreshLeaveData();
           },
           color: AppColors.parentBgColor,
           child: PaginationWidget(
@@ -480,6 +503,53 @@ isExpanded: isExpanded,
       },
     );
   }
+
+  void _handleEditRegularization(regularizationData) async {
+    try {
+      final attendanceController = Get.put(AttendanceRegularizationController());
+      final shiftController = Get.put(ShiftController());
+      final profileController = Get.put(ProfileController());
+      final calendarController = Get.put(CalendarController());
+      final leaveRepo = LeaveRepo();
+
+      final String regId = regularizationData.id?.toString() ?? '';
+      if (regId.isEmpty) return;
+      final details = await leaveRepo.getRegularizationDetails(regularizationId: regId);
+      final dataToUse = details ?? regularizationData;
+
+      final String? isoDate = dataToUse.date;
+      if (isoDate != null && isoDate.isNotEmpty) {
+        try {
+          final DateTime parsed = DateTime.parse(isoDate);
+          await calendarController.selectDate(parsed);
+        } catch (_) {}
+      }
+
+      await shiftController.fetchShifts();
+      await profileController.getAllProfileUserData();
+
+      if (dataToUse.shiftId != null && dataToUse.shiftId!.isNotEmpty) {
+        shiftController.updateShiftForRegularization(dataToUse.shiftId);
+      } else {
+        shiftController.initializeShiftForRegularization();
+      }
+
+      CommonBottomSheet.show(
+        body: AttendanceRegularizationBottomSheet(
+          editData: dataToUse,
+          isEditMode: true,
+        ),
+        constraints: BoxConstraints(
+          maxWidth: MediaQuery.of(LocalStorageKeyStrings.appNavKey.currentContext!).size.width,
+          maxHeight: MediaQuery.of(LocalStorageKeyStrings.appNavKey.currentContext!).size.height,
+        ),
+      ).whenComplete(() {
+        attendanceController.resetForm();
+      });
+    } catch (e) {
+      log("Error opening edit regularization: $e");
+    }
+  }
 }
 
 String _displayLeaveType(String? raw) {
@@ -510,6 +580,9 @@ String _formatDays(dynamic value) {
 String _formatDaysLabel(dynamic value) {
   final numValue = _toDouble(value);
   if (numValue == 0) return '';
+  if (numValue == 0.5) {
+    return 'Half day';
+  }
   final isWhole = numValue % 1 == 0;
   if (isWhole) {
     final intVal = numValue.toInt();

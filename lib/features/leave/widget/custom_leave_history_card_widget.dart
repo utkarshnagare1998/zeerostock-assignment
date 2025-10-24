@@ -7,15 +7,18 @@ import '../../../utils/themes/app_text_style.dart';
 import '../controller/leave_controller.dart';
 import '../model/leave_request_response_model.dart';
 import 'enhanced_cancel_reason_sheet.dart';
-import 'reason_popup_dialog.dart';
+// import removed: reason_popup_dialog.dart (popup behavior replaced with inline expand)
 
 class CustomLeaveHistoryCardWidget extends StatelessWidget {
   final String title, days, dateRange, status;
   final String reason;
   final int index; // Add index to identify which card this is
   final LeaveRequest? leaveRequest;
-    final bool isExpanded;
-final VoidCallback onToggle;
+    final bool isReasonExpanded;
+    final bool isCancelExpanded;
+final VoidCallback onToggleReason;
+final VoidCallback onToggleCancel;
+final bool isExpanded;
 
   const CustomLeaveHistoryCardWidget({
     super.key,
@@ -25,7 +28,7 @@ final VoidCallback onToggle;
     required this.status,
     this.reason = '',
     required this.index,
-    this.leaveRequest, required this.isExpanded, required this.onToggle,
+    this.leaveRequest, required this.isReasonExpanded, required this.isCancelExpanded, required this.onToggleReason, required this.onToggleCancel, required this.isExpanded,
   });
 
   @override
@@ -39,7 +42,7 @@ final VoidCallback onToggle;
         builder: (controller) {
 
           return GestureDetector(
-          onTap: onToggle,
+          onTap: onToggleReason,
             child: AnimatedContainer(
               duration: const Duration(milliseconds: 300),
               padding: const EdgeInsets.all(12),
@@ -67,6 +70,28 @@ final VoidCallback onToggle;
                           ),
                         ),
                       ),
+                       if (status.toLowerCase() == 'pending' && leaveRequest != null)
+                        GestureDetector(
+                          onTap: () {
+                            controller.editLeaveRequest(leaveRequest!);
+                          },
+                          child: Container(
+                            padding: const EdgeInsets.all(5),
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(8),
+                              border: Border.all(
+                                color: AppColors.textGreyColor,
+                                width: 1,
+                              ),
+                            ),
+                            child:const Icon(
+                              Icons.edit,
+                              color: AppColors.textGreyColor,
+                              size: 16,
+                            ),
+                          ),
+                        ),
+                        3.width,
                       Container(
                         padding: const EdgeInsets.symmetric(
                             horizontal: 8, vertical: 4),
@@ -124,51 +149,70 @@ final VoidCallback onToggle;
             leaveRequest!.status?.toLowerCase() == 'pending' ||
             leaveRequest!.status?.toLowerCase() == 'rejected'))
       Padding(
-        padding: const EdgeInsets.only(bottom: 8.0),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
+  padding: const EdgeInsets.only(bottom: 8.0),
+  child: GestureDetector(
+    onTap: onToggleCancel,
+    child: AnimatedCrossFade(
+      duration: const Duration(milliseconds: 300),
+      crossFadeState:
+          isCancelExpanded ? CrossFadeState.showSecond : CrossFadeState.showFirst,
+      firstChild: RichText(
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        text: TextSpan(
           children: [
-            Text(
-              "Cancel Reason: ",
+            TextSpan(
+              text: "Cancel Reason: ",
               style: AppTextStyle.mediumNormalText.copyWith(
                 color: AppColors.textGreyColor,
                 fontSize: 14,
                 fontWeight: FontWeight.bold,
               ),
             ),
-            Expanded(
-              child: GestureDetector(
-                onTap: () {
-                  ReasonPopupDialog.show(
-                    context: context,
-                    title: 'Cancel Reason',
-                    reason: leaveRequest!.cancelReason!,
-                  );
-                },
-                child: Text(
-                  leaveRequest!.cancelReason!,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: AppTextStyle.mediumNormalText.copyWith(
-                    color: AppColors.white,
-                    fontSize: 14,
-                    decorationColor: AppColors.white,
-                  ),
-                ),
+            TextSpan(
+              text: leaveRequest!.cancelReason!,
+              style: AppTextStyle.mediumNormalText.copyWith(
+                color: AppColors.white,
+                fontSize: 14,
               ),
             ),
           ],
         ),
       ),
+      secondChild: RichText(
+        text: TextSpan(
+          children: [
+            TextSpan(
+              text: "Cancel Reason: ",
+              style: AppTextStyle.mediumNormalText.copyWith(
+                color: AppColors.textGreyColor,
+                fontSize: 14,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+            TextSpan(
+              text: leaveRequest!.cancelReason!,
+              style: AppTextStyle.mediumNormalText.copyWith(
+                color: AppColors.white,
+                fontSize: 14,
+              ),
+            ),
+          ],
+        ),
+      ),
+    ),
+  ),
+),
+
 
     GestureDetector(
       onTap: () {
-        controller.toggleCardExpansion(index);
+        controller.toggleCardSection(index, 'reason');
       },
       child: AnimatedCrossFade(
         duration: const Duration(milliseconds: 300),
         crossFadeState:
-            isExpanded ? CrossFadeState.showSecond : CrossFadeState.showFirst,
+            isReasonExpanded ? CrossFadeState.showSecond : CrossFadeState.showFirst,
         firstChild: RichText(
           text: TextSpan(
             children: [
@@ -290,35 +334,30 @@ final VoidCallback onToggle;
                                 ),
                               ),
                           ],
-                        ),
+    ),
     if (leaveRequest != null && controller.shouldShowCancelButton(leaveRequest!))
-      Column(
-        children: [
-          const SizedBox(height: 16),
-          SizedBox(
-            width: double.infinity,
+     
+          Align(
+            alignment: Alignment.bottomRight,
             child: ElevatedButton.icon(
               onPressed: () {
-                if (controller.hasSelfLeaveApproverPermission) {
-                                              controller.cancelLeave(leaveRequest!.id!, "Self-cancelled", leaveRequest: leaveRequest);
-                } else {
-                  EnhancedCancelReasonSheet.showCancelSheet(
-                    leaveType: leaveRequest!.leaveType ?? "Leave",
-                    leaveDate: leaveRequest!.leaveFrom!,
-                    addCallBack: (reason) async {
-                      if (reason.isNotEmpty && leaveRequest?.id != null) {
-                                                    await controller.cancelLeave(leaveRequest!.id!, reason, leaveRequest: leaveRequest);
-                      }
-                    },
-                  );
-                }
+                
+                final DateTime from = leaveRequest!.leaveFrom!;
+                EnhancedCancelReasonSheet.showCancelSheet(
+                  leaveType: leaveRequest!.leaveType ?? "Leave",
+                  leaveDate: from,
+                  addCallBack: (reason) async {
+                    if (reason.isNotEmpty && leaveRequest?.id != null) {
+                      await controller.cancelLeave(leaveRequest!.id!, reason, leaveRequest: leaveRequest);
+                    }
+                  },
+                );
               },
-              icon: const Icon(Icons.cancel, size: 18),
               label: const Text('Cancel Leave'),
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppColors.redColorDark,
                 foregroundColor: AppColors.white,
-                padding: const EdgeInsets.symmetric(vertical: 12),
+                padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 12),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(8),
                 ),
@@ -326,8 +365,7 @@ final VoidCallback onToggle;
             ),
           ),
         ],
-      ),
-  ],
+      
 ),
 
                 ],
