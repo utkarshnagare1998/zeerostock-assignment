@@ -264,11 +264,11 @@ class CalendarController extends GetxController {
     "pending": "Pending",
     "working":"Working",
     // Individual half-day statuses
-    "HR": "Half_Regularise",
-    "HUL": "Half_Unpaid_Leave",
-    "HPL": "Half_Paid_Leave",
-    "HCO": "Half_Comp_Off",
-    "HP": "Half_Day_Present",
+    "HR": "Half Regularise",
+    "HUL": "Half Unpaid Leave",
+    "HPL": "Half Paid Leave",
+    "HCO": "Half Comp Off",
+    "HP": "Half Day Present",
     // Combined half-day statuses (updated format)
     "HPLHR": "Paid Leave + Regularization",
     "HRHPL": "Regularization + Paid Leave",

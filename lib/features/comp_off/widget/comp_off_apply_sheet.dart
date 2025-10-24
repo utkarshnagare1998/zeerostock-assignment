@@ -76,7 +76,7 @@ class _CompOffApplySheetState extends State<CompOffApplySheet> {
               text: TextSpan(
                 children: [
                   TextSpan(
-                    text: 'Select Date',
+                    text: 'Select Date ',
                     style: AppTextStyle.mediumNormalText.copyWith(
                       color: AppColors.white,
                       fontSize: 13,
