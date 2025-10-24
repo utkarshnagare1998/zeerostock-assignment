@@ -278,6 +278,7 @@ final attendanceAdjustmentEntry = (regularizetion?.configuration != null &&
                   GetBuilder<AttendanceRegularizationController>(
                     id: controller.errorWidgetkey,
                     builder: (controller) => TitleTextFormField(
+                      isRegularizationEnabled: isRegularizationEnabled,
                       isStarTitleRequired: true,
                       title: AppStrings.reasonForRegularizationText,
                       hintText: AppStrings.enterReasonText,
