@@ -236,7 +236,7 @@ class LeaveRequestController extends GetxController {
 
     final status = leave.status!.toLowerCase();
 
-    if (status == 'canceled') return false;
+    if (status == 'cancelled') return false;
 
     // Managers can cancel approved leaves regardless of date (past, current, or future)
     return status == 'approved';
@@ -255,7 +255,7 @@ class LeaveRequestController extends GetxController {
     if (leave.status == null) return false;
     final status = leave.status!.toLowerCase();
 
-    if (status == 'canceled') return false;
+    if (status == 'cancelled') return false;
 
     return true;
   }

@@ -144,7 +144,7 @@ final bool isExpanded;
     if (leaveRequest != null &&
         leaveRequest!.cancelReason != null &&
         leaveRequest!.cancelReason!.isNotEmpty &&
-        (leaveRequest!.status?.toLowerCase() == 'canceled' ||
+        (leaveRequest!.status?.toLowerCase() == 'cancelled' ||
             leaveRequest!.status?.toLowerCase() == 'pending_for_cancel' ||
             leaveRequest!.status?.toLowerCase() == 'pending' ||
             leaveRequest!.status?.toLowerCase() == 'rejected'))

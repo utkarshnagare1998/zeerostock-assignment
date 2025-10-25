@@ -270,7 +270,7 @@ class _LeaveRequestState extends State<LeaveRequest> {
                                                         request.id != null) {
                                                       controller.approveLeave(
                                                           request.id,
-                                                          "canceled",
+                                                          "cancelled",
                                                           reason: reason);
                                                     }
                                                   },
@@ -282,7 +282,7 @@ class _LeaveRequestState extends State<LeaveRequest> {
                                                 ? () {
                                                     controller.approveLeave(
                                                         request.id,
-                                                        "canceled");
+                                                        "cancelled");
                                                   }
                                                 : null,
                                         approvedBy:
