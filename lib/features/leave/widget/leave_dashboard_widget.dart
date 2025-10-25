@@ -207,8 +207,7 @@ class LeaveDashboardWidget extends StatelessWidget {
                 Row(
           children: [
                     Expanded(
-                      child: _buildTabButton(
-              "Leave",
+                      child: _buildTabButton("Leaves",
                         0,
                         controller.selectedTabIndex,
                         controller.selectTab,

@@ -350,7 +350,7 @@ class _ApplyLeaveWidgetState extends State<ApplyLeaveWidget> {
               ],
             ),
             Positioned(
-              top: 40,
+              top: 50,
               left: 20,
               right: 20,
               child: Row(

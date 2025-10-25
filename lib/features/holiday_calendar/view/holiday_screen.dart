@@ -158,21 +158,22 @@ class HolidayScreen extends StatelessWidget {
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceAround,
                   children: [
-                    _buildStatItem(
-                      'Total Holidays',
-                      '${ctrl.totalHolidays}',
-                      Icons.event_note_rounded,
+                   _buildStatItem(
+                      'Upcoming',
+                      '${ctrl.allHolidays.where((h) => ctrl.isHolidayInFuture(h.date)).length}',
+                      Icons.upcoming_rounded,
                     ),
                     Container(
                       width: 1,
                       height: 40,
                       color: Colors.white.withOpacity(0.2),
                     ),
-                    _buildStatItem(
-                      'Upcoming',
-                      '${ctrl.allHolidays.where((h) => ctrl.isHolidayInFuture(h.date)).length}',
-                      Icons.upcoming_rounded,
+                     _buildStatItem(
+                      'Total Holidays',
+                      '${ctrl.totalHolidays}',
+                      Icons.event_note_rounded,
                     ),
+                    
                   ],
                 ),
               ),
