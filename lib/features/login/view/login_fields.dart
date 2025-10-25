@@ -90,7 +90,7 @@ class LoginFields extends StatelessWidget {
                                     : AutovalidateMode.onUserInteraction,
                                 validator: (String? str) {
                                   if (str?.isEmpty ?? true) {
-                                    return ValidatorErrorMsg.emailRequired;
+                                    return ValidatorErrorMsg.emailRequiredwithPhoneNumber;
                                   } else if (!controller.isValidLoginIdentifier(str ?? '')) {
                                     return ValidatorErrorMsg.invalidEmail;
                                   }

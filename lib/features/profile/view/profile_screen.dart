@@ -72,7 +72,7 @@ class ProfileScreen extends StatelessWidget {
                      firstName: profileController.profileUserDataResponse?.user?.firstName,
                       lastName: profileController.profileUserDataResponse?.user?.lastName,
                     headerWidget: Padding(
-                      padding: const EdgeInsets.all(20.0),
+                      padding: const EdgeInsets.only( top: 30 , right: 20, left: 20,bottom: 20),
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
