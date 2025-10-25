@@ -222,9 +222,9 @@ class _EnhancedCancelBottomSheetContentState
                     mainAxisAlignment: MainAxisAlignment.end,
                     children: [
                       PrimaryOutlinedButton(
-                        borderColor: AppColors.parentBgColor,
+                        borderColor: AppColors.redColor,
                         label: 'Cancel',
-                        textColor: AppColors.parentBgColor,
+                        textColor: AppColors.redColor,
                         padding: const EdgeInsets.symmetric(
                             horizontal: 30, vertical: 5),
                         onPressed: () {
@@ -236,7 +236,7 @@ class _EnhancedCancelBottomSheetContentState
                         valueListenable: isButtonEnabled,
                         builder: (context, value, child) {
                           return PrimaryElevatedButton(
-                            buttonColor: AppColors.redColorDark,
+                            buttonColor: AppColors.redColor,
                             label: 'Cancel leave',
                             padding: const EdgeInsets.symmetric(
                                 horizontal: 25, vertical: 5),

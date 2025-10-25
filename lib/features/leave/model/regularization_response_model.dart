@@ -32,6 +32,7 @@ class RegularizationData {
   String? inTime;
   String? outTime;
   String? reason;
+  String? cancelReason; 
   String? status;
   List<String>? approverNames;
   String? clientId;
@@ -46,6 +47,7 @@ class RegularizationData {
     this.inTime,
     this.outTime,
     this.reason,
+    this.cancelReason, 
     this.status,
     this.approverNames,
     this.clientId,
@@ -62,6 +64,7 @@ class RegularizationData {
       inTime: json['in_time'],
       outTime: json['out_time'],
       reason: json['reason'],
+      cancelReason: json['cancel_reason'], 
       status: json['status'],
       approverNames: json['approver_names'] != null 
           ? List<String>.from(json['approver_names'])
@@ -78,6 +81,24 @@ class RegularizationData {
           ? DateTime.parse(json['updated_at']) 
           : null,
     );
+  }
+  
+  Map<String, dynamic> toJson() {
+    return {
+      'id': id,
+      'date': date,
+      'in_time': inTime,
+      'out_time': outTime,
+      'reason': reason,
+      'cancel_reason': cancelReason, 
+      'status': status,
+      'approver_names': approverNames,
+      'client_id': clientId,
+      'user_id': userId,
+      'shift_id': shiftId,
+      'created_at': createdAt?.toIso8601String(),
+      'updated_at': updatedAt?.toIso8601String(),
+    };
   }
 }
 

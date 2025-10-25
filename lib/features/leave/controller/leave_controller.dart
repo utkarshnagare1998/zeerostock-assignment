@@ -84,7 +84,7 @@ class LeaveController extends GetxController {
     } else {
       expandedCardIndex = index;
     }
-    update([uiUpdate]);
+    update([regularizationWidgetKey, compensatoryOffWidgetKey, leaveRequestWidgetKey]);
   }
 
   bool isCardExpanded(int index) {
@@ -909,7 +909,7 @@ Future<void> updateLeaveRequest() async {
         return Colors.red;
       case 'pending_for_cancel':
         return Colors.amber;
-      case 'canceled':
+      case 'cancelled':
         return Colors.grey;
       default:
         return Colors.orange;
@@ -930,8 +930,8 @@ Future<void> updateLeaveRequest() async {
         return "Rejected";
       case 'pending_for_cancel':
         return "Pending";
-      case 'canceled':
-        return "Canceled";
+      case 'cancelled':
+        return "cancelled";
       default:
         return "Empty";
     }
@@ -949,7 +949,7 @@ Future<void> updateLeaveRequest() async {
       final bool isFutureDate = leaveDate.isAfter(DateTime(today.year, today.month, today.day));
 
       if (isFutureDate) {
-        status = "canceled";
+        status = "cancelled";
         successMessage = "Leave cancelled successfully";
       } else {
         status = "pending";
@@ -984,7 +984,7 @@ Future<void> updateLeaveRequest() async {
 
     final status = leave.status!.toLowerCase();
 
-    if (status == 'canceled') return false;
+    if (status == 'cancelled') return false;
 
     if (status == 'pending') {
       // For pending status: NO cancel button for any date (wait for approval first)
