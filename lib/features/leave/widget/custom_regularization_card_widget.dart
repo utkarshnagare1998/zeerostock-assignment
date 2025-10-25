@@ -146,12 +146,14 @@ class CustomRegularizationCardWidget extends StatelessWidget {
                       ),
                     ],
                   ),
-                8.height,
-                ReasonTextWidget(
-                  reason:
-                      regularizationData.reason ?? 'No reason provided',
-                  isExpanded: isExpanded,
-                  onToggle: onToggle,
+                                 8.height,
+                InkWell(
+                  onTap: onToggle,
+                  child: ReasonTextWidget(
+                    reason:
+                        regularizationData.reason ?? 'No reason provided',
+                    isExpanded: isExpanded,
+                  ),
                 )
               ],
             ),
@@ -248,13 +250,11 @@ class CustomRegularizationCardWidget extends StatelessWidget {
 class ReasonTextWidget extends StatelessWidget {
   final String reason;
   final bool isExpanded;
-  final VoidCallback onToggle;
 
   ReasonTextWidget({
     Key? key,
     required this.reason,
     required this.isExpanded,
-    required this.onToggle,
   }) : super(key: key);
 
   final TextStyle _style = AppTextStyle.mediumNormalText.copyWith(
@@ -264,34 +264,27 @@ class ReasonTextWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Column(
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisAlignment: MainAxisAlignment.start,
       children: [
-        InkWell(
-          onTap: onToggle,
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisAlignment: MainAxisAlignment.start,
-            children: [
-              Text(
-                "Reason:",
-                style: AppTextStyle.smallNormalText.copyWith(
-                  color: AppColors.white.withOpacity(0.7),
-                  fontSize: 12,
-                  fontWeight: FontWeight.w500,
-                ),
-              ),
-              6.width,
-              Expanded(
-                child: Text(
-                  reason,
-                  style: _style,
-                  maxLines: isExpanded ? null : 1,
-                      overflow: isExpanded
-                          ? TextOverflow.visible
-                          : TextOverflow.ellipsis,
-                ),
-              ),
-            ],
+        Text(
+          "Reason:",
+          style: AppTextStyle.smallNormalText.copyWith(
+            color: AppColors.white.withOpacity(0.7),
+            fontSize: 12,
+            fontWeight: FontWeight.w500,
+          ),
+        ),
+        6.width,
+        Expanded(
+          child: Text(
+            reason,
+            style: _style,
+            maxLines: isExpanded ? null : 1,
+            overflow: isExpanded
+                ? TextOverflow.visible
+                : TextOverflow.ellipsis,
           ),
         ),
       ],

@@ -84,7 +84,7 @@ class LeaveController extends GetxController {
     } else {
       expandedCardIndex = index;
     }
-    update([uiUpdate]);
+    update([regularizationWidgetKey, compensatoryOffWidgetKey, leaveRequestWidgetKey]);
   }
 
   bool isCardExpanded(int index) {
