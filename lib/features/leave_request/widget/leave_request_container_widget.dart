@@ -225,6 +225,7 @@ class LeaveRequestContainerWidget extends StatelessWidget {
                       leaveRequest!.cancelReason != null &&
                       leaveRequest!.cancelReason!.isNotEmpty &&
                       (leaveRequest!.status?.toLowerCase() == 'canceled' ||
+                          leaveRequest!.status?.toLowerCase() == 'cancelled' ||
                           leaveRequest!.status?.toLowerCase() == 'pending_for_cancel' ||
                           leaveRequest!.status?.toLowerCase() == 'pending'))
                     GestureDetector(
@@ -360,6 +361,10 @@ class LeaveRequestContainerWidget extends StatelessWidget {
         statusColor = Colors.grey;
         statusText = "Canceled";
         break;
+      case 'cancelled':
+        statusColor = Colors.grey;
+        statusText = "Cancelled";
+        break;
       default:
         statusColor = AppColors.regularizationPendingColor;
         break;
@@ -384,7 +389,7 @@ class LeaveRequestContainerWidget extends StatelessWidget {
   }
 
   Widget _buildActionButtons(BuildContext context) {
-    if (status.toLowerCase() == 'canceled') {
+    if (status.toLowerCase() == 'canceled' || status.toLowerCase() == 'cancelled') {
       return const SizedBox.shrink();
     }
 
