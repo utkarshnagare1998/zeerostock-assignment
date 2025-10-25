@@ -15,9 +15,9 @@ class BottomNavBarStatic extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(titleText ?? AppStrings.getStartedWithText,
-            style: AppTextStyle.mediumNormalText
-                .copyWith(color: AppColors.textGreyColor, fontSize: 15)),
+        // Text(titleText ?? AppStrings.getStartedWithText,
+        //     style: AppTextStyle.mediumNormalText
+        //         .copyWith(color: AppColors.textGreyColor, fontSize: 15)),
         10.height,
         Align(
           alignment: Alignment.centerLeft,

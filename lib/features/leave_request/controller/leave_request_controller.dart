@@ -236,7 +236,7 @@ class LeaveRequestController extends GetxController {
 
     final status = leave.status!.toLowerCase();
 
-    if (status == 'canceled') return false;
+    if (status == 'cancelled' || status == 'canceled') return false;
 
     // Managers can cancel approved leaves regardless of date (past, current, or future)
     return status == 'approved';
@@ -244,9 +244,11 @@ class LeaveRequestController extends GetxController {
 
   bool shouldShowCancelIcon(LeaveRequest leave) {
     if (leave.status == null) return false;
+    final status = leave.status!.toLowerCase();
     // Show cancel icon for pending_for_cancel OR pending with cancelReason
-    return leave.status!.toLowerCase() == 'pending_for_cancel' ||
-           (leave.status!.toLowerCase() == 'pending' &&
+    if (status == 'cancelled' || status == 'canceled') return false;
+    return status == 'pending_for_cancel' ||
+           (status == 'pending' &&
             leave.cancelReason != null &&
             leave.cancelReason!.isNotEmpty);
   }
@@ -255,7 +257,7 @@ class LeaveRequestController extends GetxController {
     if (leave.status == null) return false;
     final status = leave.status!.toLowerCase();
 
-    if (status == 'canceled') return false;
+    if (status == 'cancelled') return false;
 
     return true;
   }

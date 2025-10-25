@@ -128,7 +128,7 @@ class AttendanceRegularizationController extends GetxController {
                 startTime!.period == DayPeriod.pm) {
               endDateTime = endDateTime.add(const Duration(days: 1));
             } else {
-              errorMessage = "End time must be later than Start time";
+              errorMessage = "End time should be after start time";
               endTime = null;
               update([timePickerWidgetKey, errorWidgetkey]);
               return;
@@ -139,7 +139,7 @@ class AttendanceRegularizationController extends GetxController {
             endTime = pickedTime;
             errorMessage = "";
           } else {
-            errorMessage = "End time must be later than Start time";
+            errorMessage = "End time should be after start time";
           }
         } else {
           endTime = pickedTime;

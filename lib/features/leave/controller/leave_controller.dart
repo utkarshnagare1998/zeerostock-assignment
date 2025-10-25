@@ -984,7 +984,7 @@ Future<void> updateLeaveRequest() async {
 
     final status = leave.status!.toLowerCase();
 
-    if (status == 'cancelled') return false;
+    if (status == 'cancelled' || status == 'canceled') return false;
 
     if (status == 'pending') {
       // For pending status: NO cancel button for any date (wait for approval first)
