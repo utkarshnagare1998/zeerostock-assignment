@@ -61,7 +61,7 @@ class _BottomSheetContentState extends State<BottomSheetContent> {
             mainAxisSize: MainAxisSize.min,
             children: [
               Text(
-                "Add Reason",
+                "Confirm Reject",
                 style: AppTextStyle.largeHeader.copyWith(
                   color: Colors.white,
                   fontSize: 16,
@@ -83,7 +83,7 @@ class _BottomSheetContentState extends State<BottomSheetContent> {
                 ),
                 cursorColor: AppColors.parentBgColor,
                 decoration: InputDecoration(
-                  hintText: "Reason",
+                  hintText: "Enter reason for rejection",
                   hintStyle: AppTextStyle.hintStyle,
                   border: const OutlineInputBorder(
                     borderSide: BorderSide(color: AppColors.lightGreyColor),

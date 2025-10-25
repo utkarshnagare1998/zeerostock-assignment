@@ -91,7 +91,7 @@ final bool isExpanded;
                             ),
                           ),
                         ),
-                        3.width,
+                        8.width,
                       Container(
                         padding: const EdgeInsets.symmetric(
                             horizontal: 8, vertical: 4),

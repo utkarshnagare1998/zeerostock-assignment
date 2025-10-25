@@ -142,7 +142,7 @@ class _ApplyLeaveWidgetState extends State<ApplyLeaveWidget> {
                               GetBuilder<LeaveController>(
                                 id: 'reason',
                                 builder: (controller) => CustomTextField(
-                                  hintText: 'Reason',
+                                  hintText: 'Reason for leave',
                                   controller: controller.reasonController,
                                   onChanged: controller.setReason,
                                   errorText: controller.reasonError.isNotEmpty
@@ -184,7 +184,7 @@ class _ApplyLeaveWidgetState extends State<ApplyLeaveWidget> {
                                   return Row(
                                     children: [
                                       _HalfModeTab(
-                                        label: 'Full Days',
+                                        label: 'Full Day',
                                         selected: c.halfSelectionMode == 0,
                                         onTap: () => c.setHalfMode(0),
                                       ),
