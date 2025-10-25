@@ -52,6 +52,7 @@ class RegulationRepo implements IRegulationRepo {
       body: {
         "ids": ids,
         "status": data["status"],
+        "cancel_reason":data["reason"]
       },
     );
     return true;
