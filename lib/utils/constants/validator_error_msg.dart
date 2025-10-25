@@ -12,4 +12,5 @@ class ValidatorErrorMsg {
   static const String lastNameRequired = "Please Enter Your Last Name";
   static const String lettersAllow = "Only letters are allowed";
   static const String assetType = 'Please select asset type';
+  static const String emailRequiredwithPhoneNumber = "Email or phone number is required";
 }
