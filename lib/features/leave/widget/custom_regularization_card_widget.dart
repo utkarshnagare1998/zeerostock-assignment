@@ -31,7 +31,7 @@ class CustomRegularizationCardWidget extends StatelessWidget {
         color: AppColors.cardBackgroundColor,
         borderRadius: BorderRadius.circular(12),
         border: Border.all(
-          color: _getStatusColor().withOpacity(0.3),
+          color: _getStatusColor(),
           width: 1,
         ),
       ),
@@ -109,52 +109,68 @@ class CustomRegularizationCardWidget extends StatelessWidget {
                 regularizationData.outTime),
           ),
           10.height,
+          if (regularizationData.approverNames != null &&
+              regularizationData.approverNames!.isNotEmpty)
+            Column(
+              children: [
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text.rich(
+                        TextSpan(
+                          children: [
+                            TextSpan(
+                              text: "Approver: ",
+                              style: AppTextStyle.smallNormalText.copyWith(
+                                color: AppColors.white.withOpacity(0.7),
+                                fontSize: 15,
+                                fontWeight: FontWeight.w500,
+                              ),
+                            ),
+                            TextSpan(
+                              text: regularizationData.approverNames!.join(", "),
+                              style: AppTextStyle.smallNormalText.copyWith(
+                                color: AppColors.white,
+                                fontSize: 14,
+                                fontWeight: FontWeight.w500,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                8.height,
+              ],
+            ),
+          
           if (regularizationData.reason != null &&
               regularizationData.reason!.trim().isNotEmpty)
             Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                if (regularizationData.approverNames != null &&
-                    regularizationData.approverNames!.isNotEmpty)
-                  Row(
-                    children: [
-                      Expanded(
-                        child: Text.rich(
-                          TextSpan(
-                            children: [
-                              TextSpan(
-                                text: "Approver: ",
-                                style: AppTextStyle.smallNormalText.copyWith(
-                                  color: AppColors.white.withOpacity(
-                                      0.7), // lighter color for label
-                                  fontSize: 15,
-                                  fontWeight: FontWeight.w500,
-                                ),
-                              ),
-                              TextSpan(
-                                text: regularizationData.approverNames!
-                                    .join(", "),
-                                style: AppTextStyle.smallNormalText.copyWith(
-                                  color: AppColors.white,
-                                  fontSize: 14,
-                                  fontWeight: FontWeight.w500,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                                 8.height,
-                InkWell(
-                  onTap: onToggle,
-                  child: ReasonTextWidget(
-                    reason:
-                        regularizationData.reason ?? 'No reason provided',
-                    isExpanded: isExpanded,
-                  ),
-                )
+                          if (regularizationData.cancelReason != null &&
+              regularizationData.cancelReason!.trim().isNotEmpty)
+            Column(
+              children: [
+                ReasonTextWidget(
+                  label: "Cancel Reason:",
+                  text: regularizationData.cancelReason!,
+                  isExpanded: isExpanded,
+                  onToggle: onToggle,
+                  labelColor: AppColors.white.withOpacity(0.7),
+                ),
+              ],
+            ),
+                8.height,
+                ReasonTextWidget(
+                  label: "Reason:",
+                  text: regularizationData.reason ?? 'No reason provided',
+                  isExpanded: isExpanded,
+                  onToggle: onToggle,
+                  labelColor: AppColors.white.withOpacity(0.7),
+                ),
+                8.height,
               ],
             ),
         ],
@@ -248,46 +264,53 @@ class CustomRegularizationCardWidget extends StatelessWidget {
 }
 
 class ReasonTextWidget extends StatelessWidget {
-  final String reason;
+  final String label;
+  final String text;
   final bool isExpanded;
+  final VoidCallback onToggle;
+  final Color labelColor;
 
   ReasonTextWidget({
     Key? key,
-    required this.reason,
+    required this.label,
+    required this.text,
     required this.isExpanded,
+    required this.onToggle,
+    required this.labelColor,
   }) : super(key: key);
-
-  final TextStyle _style = AppTextStyle.mediumNormalText.copyWith(
-    color: AppColors.white,
-    fontSize: 14,
-  );
 
   @override
   Widget build(BuildContext context) {
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      mainAxisAlignment: MainAxisAlignment.start,
-      children: [
-        Text(
-          "Reason:",
-          style: AppTextStyle.smallNormalText.copyWith(
-            color: AppColors.white.withOpacity(0.7),
-            fontSize: 12,
-            fontWeight: FontWeight.w500,
+    return InkWell(
+      onTap: onToggle,
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisAlignment: MainAxisAlignment.start,
+        children: [
+          Text(
+            label,
+            style: AppTextStyle.smallNormalText.copyWith(
+              color: labelColor,
+              fontSize: 12,
+              fontWeight: FontWeight.w500,
+            ),
           ),
-        ),
-        6.width,
-        Expanded(
-          child: Text(
-            reason,
-            style: _style,
-            maxLines: isExpanded ? null : 1,
-            overflow: isExpanded
-                ? TextOverflow.visible
-                : TextOverflow.ellipsis,
+          6.width,
+          Expanded(
+            child: Text(
+              text,
+              style: AppTextStyle.mediumNormalText.copyWith(
+                color: AppColors.white,
+                fontSize: 14,
+              ),
+              maxLines: isExpanded ? null : 1,
+              overflow: isExpanded
+                  ? TextOverflow.visible
+                  : TextOverflow.ellipsis,
+            ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 }
