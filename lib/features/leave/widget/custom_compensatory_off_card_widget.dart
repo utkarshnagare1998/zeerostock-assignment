@@ -29,7 +29,7 @@ final VoidCallback onToggle;
           color: AppColors.cardBackgroundColor,
           borderRadius: BorderRadius.circular(12),
           border: Border.all(
-            color: _getStatusColor().withOpacity(0.3),
+            color: _getStatusColor(),
             width: 1,
           ),
         ),
