@@ -187,11 +187,12 @@ class NetworkService {
 
   Future<dynamic> deleteRequest(
     String url, {
+    Map<String, dynamic>? body,
     bool unauthorizedFallback = false,
   }) async {
     final dioInstance = _createDioInstance(unauthorizedFallback);
     Uri endpoint = Uri.https(_baseUrl, url);
-    Response response = await dioInstance.deleteUri(endpoint);
+    Response response = await dioInstance.deleteUri(endpoint, data: body ?? {});
     return response.data;
   }
 

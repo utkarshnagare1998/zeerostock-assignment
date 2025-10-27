@@ -18,6 +18,7 @@ import '../model/leave_request_response_model.dart';
 import '../model/regularization_response_model.dart';
 import '../model/compensatory_off_response_model.dart';
 import '../repo/leave_repo.dart';
+import '../widget/delete_confirmation_dialog.dart';
 
 class LeaveController extends GetxController {
   final ILeaveRepo _leaveRepo = LeaveRepo();
@@ -1204,6 +1205,49 @@ Future<void> updateLeaveRequest() async {
     // Fetch fresh data
     await getCompensatoryOffData(isInitial: true);
     update([compensatoryOffWidgetKey]);
+  }
+
+  Future<void> deleteLeave(String leaveId) async {
+    try {
+      showLoadingDialog();
+      
+      String? clientId = GetStorage().read(LocalStorageKeyStrings.clientId.toString());
+      if (clientId == null || clientId.isEmpty) {
+        ToastServices.error("Error", "Client ID not found");
+        hideLoadingDialog();
+        return;
+      }
+
+      Map<String, dynamic> data = {"client_id": clientId};
+
+      final response = await _leaveRepo.deleteLeave(leaveId: leaveId, data: data);
+
+      if (response == true) {
+        ToastServices.success("Success", "Leave request deleted successfully");
+        await refreshLeaveData();
+        getAllLeaveCount();
+      } else {
+        ToastServices.error("Error", "Failed to delete leave request");
+      }
+    } catch (e) {
+      LoggerService.log("Error in deleteLeave: $e");
+      ToastServices.error("Error", "Something went wrong. Please try again later!");
+    } finally {
+      hideLoadingDialog();
+    }
+  }
+
+  void showDeleteConfirmationDialog(BuildContext context, String leaveId) {
+    DeleteConfirmationDialog.show(
+      context: context,
+      title: "Confirm Delete",
+      message: "Are you sure you want to delete this leave request?",
+      onCancel: () {
+      },
+      onConfirm: () {
+        deleteLeave(leaveId);
+      },
+    );
   }
 
 }

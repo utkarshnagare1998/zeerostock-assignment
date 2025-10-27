@@ -580,7 +580,7 @@ String _formatDaysLabel(dynamic value) {
   final numValue = _toDouble(value);
   if (numValue == 0) return '';
   if (numValue == 0.5) {
-    return 'Half day';
+    return '0.5 day';
   }
   final isWhole = numValue % 1 == 0;
   if (isWhole) {
