@@ -1,6 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:get/get.dart';
-import 'package:office_book_app/features/regulation_request/controller/regulation_controller.dart';
 import 'package:office_book_app/utils/extension/sized_box_extension.dart';
 
 import '../../../utils/constants/app_colors.dart';
@@ -63,30 +61,24 @@ final VoidCallback onToggle;
                 ),
               ),
               _buildTimeColumn("Date", date),
-
             ],
           ),
           10.height,
 
           // Date, In, Out Row
           if (showInAndOutTime)
-           
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.center,
-                  mainAxisAlignment: MainAxisAlignment.start,
-                  children: [
-                    // _buildTimeColumn("Date", date),
-                    Expanded(child: _buildTimeColumn("In", inTime)),
-                    _buildTimeColumn("Out", outTime),
-                                              14.width,
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.center,
+              mainAxisAlignment: MainAxisAlignment.start,
+              children: [
+                Expanded(child: _buildTimeColumn("In", inTime)),
+                _buildTimeColumn("Out", outTime),
+                14.width,
+              ],
+            ),
+          // 10.height,
 
-                  ],
-                )
-                    else
-            _buildTimeColumn("Date", date),
-                10.height,
 
-      
 
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -101,7 +93,6 @@ final VoidCallback onToggle;
               4.width,
               Expanded(
                 child: 
-                  
 
                      GestureDetector(
                      onTap: onToggle,
@@ -128,7 +119,6 @@ final VoidCallback onToggle;
                         duration: const Duration(milliseconds: 300),
                       ),
                     ),
-                 
               ),
             ],
           ),

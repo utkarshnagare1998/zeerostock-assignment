@@ -70,26 +70,56 @@ final bool isExpanded;
                           ),
                         ),
                       ),
-                       if (status.toLowerCase() == 'pending' && leaveRequest != null)
-                        GestureDetector(
-                          onTap: () {
-                            controller.editLeaveRequest(leaveRequest!);
-                          },
-                          child: Container(
-                            padding: const EdgeInsets.all(5),
-                            decoration: BoxDecoration(
-                              borderRadius: BorderRadius.circular(8),
-                              border: Border.all(
-                                color: AppColors.textGreyColor,
-                                width: 1,
+                       if (status.toLowerCase() == 'pending' && 
+                           leaveRequest != null && 
+                           (leaveRequest!.cancelReason == null || leaveRequest!.cancelReason!.isEmpty))
+                        Row(
+                          children: [
+                            GestureDetector(
+                              onTap: () {
+                                controller.editLeaveRequest(leaveRequest!);
+                              },
+                              child: Container(
+                                padding: const EdgeInsets.all(5),
+                                decoration: BoxDecoration(
+                                  borderRadius: BorderRadius.circular(8),
+                                  border: Border.all(
+                                    color: AppColors.textGreyColor,
+                                    width: 1,
+                                  ),
+                                ),
+                                child: const Icon(
+                                  Icons.edit,
+                                  color: AppColors.textGreyColor,
+                                  size: 16,
+                                ),
                               ),
                             ),
-                            child:const Icon(
-                              Icons.edit,
-                              color: AppColors.textGreyColor,
-                              size: 16,
+                            8.width,
+                            GestureDetector(
+                              onTap: () {
+                                controller.showDeleteConfirmationDialog(
+                                  context, 
+                                  leaveRequest!.id!
+                                );
+                              },
+                              child: Container(
+                                padding: const EdgeInsets.all(5),
+                                decoration: BoxDecoration(
+                                  borderRadius: BorderRadius.circular(8),
+                                  border: Border.all(
+                                    color: AppColors.redColor,
+                                    width: 1,
+                                  ),
+                                ),
+                                child: const Icon(
+                                  Icons.delete,
+                                  color: AppColors.redColor,
+                                  size: 16,
+                                ),
+                              ),
                             ),
-                          ),
+                          ],
                         ),
                         8.width,
                       Container(
