@@ -59,16 +59,7 @@ class PrimaryElevatedButton extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          if (showIcon && iconPath != null) ...[
-            SvgPicture.asset(
-              iconPath!,
-              colorFilter: ColorFilter.mode(
-                textColor ?? Colors.white,
-                BlendMode.srcIn,
-              ),
-            ),
-            10.width,
-          ],
+         
           Text(
             label,
             textAlign: TextAlign.center,
@@ -79,6 +70,19 @@ class PrimaryElevatedButton extends StatelessWidget {
               fontSize: fontSize ?? 18,
             ),
           ),
+           6.width,
+           if (showIcon && iconPath != null) ...[
+            SvgPicture.asset(
+              iconPath!,
+              width: 18 ,
+              colorFilter: ColorFilter.mode(
+                textColor ?? Colors.white,
+                BlendMode.srcIn,
+              ),
+              
+            ),
+           
+          ],
         ],
       ),
     );

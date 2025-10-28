@@ -2,6 +2,7 @@ import 'dart:async';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:get_storage/get_storage.dart';
 import '../../../utils/constants/local_storage_key_strings.dart';
 import '../../../utils/dependency_locator.dart';
 import '../../../utils/logger_service.dart';
@@ -76,7 +77,7 @@ class ForgotPasswordController extends GetxController {
   void onInit() {
     super.onInit();
     // Add listeners
-    phoneController.addListener(_checkPhoneValidity);
+    phoneController.addListener(checkPhoneValidity);
     otpController.addListener(_checkOtpValidity);
     newPasswordController.addListener(_checkPasswordValidity);
     confirmPasswordController.addListener(_checkConfirmPasswordValidity);
@@ -96,9 +97,9 @@ class ForgotPasswordController extends GetxController {
     super.onClose();
   }
 
-  void _checkPhoneValidity() {
+  void checkPhoneValidity() {
     final String phone = phoneController.text;
-    final RegExp regExp = RegExp(r'^[6-9]\d{9}(\+\d+)?$');
+    final RegExp regExp = RegExp(r'^[6-9]\d{9}([+-]\d+)?$');
     isPhoneValid = regExp.hasMatch(phone);
     showNextButton = isPhoneValid && currentStep == ForgotPasswordStep.sendOtp;
 
@@ -128,6 +129,9 @@ class ForgotPasswordController extends GetxController {
     }
 
     update([otpValidationKey, buttonVisibilityKey]);
+  }
+  void checkOtpValidity() {
+    _checkOtpValidity();
   }
 
   // Password validation
@@ -214,6 +218,7 @@ class ForgotPasswordController extends GetxController {
   // Step 1: Send OTP for forgot password
   Future<void> sendOtp() async {
     showLoadingDialog();
+    bool otpSentSuccessfully = false;
     try {
       Map<String, dynamic> data = {"phone": phoneController.text};
 
@@ -230,14 +235,13 @@ class ForgotPasswordController extends GetxController {
       });
 
       if (resp != null) {
+        currentStep = ForgotPasswordStep.verifyOtp;
         otpController.clear();
         isOtpValid = false;
         showNextButton = false;
         hasUnfocusedAfterOtp = false; // Reset focus tracking
-        
-        currentStep = ForgotPasswordStep.verifyOtp;
         startOtpTimer();
-        update([stepKey, otpValidationKey, buttonVisibilityKey]);
+        otpSentSuccessfully = true;    
         ToastServices.success("Success", "OTP sent successfully.");
       } else {
         ToastServices.error("Error", "Failed to send OTP. Please try again.");
@@ -253,6 +257,11 @@ class ForgotPasswordController extends GetxController {
       ToastServices.error("Error", errorMessage);
     } finally {
       hideLoadingDialog();
+    }
+        if (otpSentSuccessfully) {
+      Future.microtask(() {
+        update([stepKey, buttonVisibilityKey, otpValidationKey, otpTimerKey]);
+      });
     }
   }
 
@@ -316,6 +325,9 @@ class ForgotPasswordController extends GetxController {
     }
 
     showLoadingDialog();
+    dynamic resp;
+    bool passwordResetSuccess = false;
+    
     try {
       Map<String, dynamic> data = {
         "new_password": newPasswordController.text,
@@ -323,7 +335,7 @@ class ForgotPasswordController extends GetxController {
         "token": resetToken!
       };
 
-      final resp = await _service
+      resp = await _service
           .postRequest(
         EndPoint.forgotPasswordResetUrl,
         body: data,
@@ -336,8 +348,10 @@ class ForgotPasswordController extends GetxController {
 
       if (resp != null) {
         ToastServices.success("Success", "Password reset successfully.");
-        LocalStorageKeyStrings.appNavKey.currentContext?.go(AppRoutes.login);
+        GetStorage().remove("prefillForgotPhone");
+        GetStorage().write("prefillForgotPhoneReadOnly", false);
         _resetAllFields();
+        passwordResetSuccess = true;
       } else {
         ToastServices.error(
             "Error", "Failed to reset password. Please try again.");
@@ -353,6 +367,11 @@ class ForgotPasswordController extends GetxController {
       ToastServices.error("Error", errorMessage);
     } finally {
       hideLoadingDialog();
+    }
+        if (passwordResetSuccess) {
+      Future.delayed(const Duration(milliseconds: 500), () {
+        LocalStorageKeyStrings.appNavKey.currentContext?.go(AppRoutes.login);
+      });
     }
   }
 
@@ -429,9 +448,13 @@ class ForgotPasswordController extends GetxController {
   }
 
   void goBack() {
+    FocusScope.of(LocalStorageKeyStrings.appNavKey.currentContext!).unfocus();
     switch (currentStep) {
       case ForgotPasswordStep.sendOtp:
         _resetAllFields();
+        GetStorage().remove("prefillForgotPhone");
+        GetStorage().write("prefillForgotPhoneReadOnly", false);
+        GetStorage().write("comingFromForgotPassword", true);
         LocalStorageKeyStrings.appNavKey.currentContext?.pop();
         break;
       case ForgotPasswordStep.verifyOtp:
