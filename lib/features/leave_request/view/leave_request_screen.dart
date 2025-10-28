@@ -131,7 +131,7 @@ class _LeaveRequestState extends State<LeaveRequest> {
                         ),
                         20.height,
                         GetBuilder<LeaveRequestController>(
-                          id: leaveRequestController.leaveRequestWidgetKey,
+                          id: LeaveRequestController.leaveRequestWidgetKey,
                           builder: (controller) {
                             if (controller.isLoading) {
                               return SizedBox(

@@ -321,18 +321,18 @@ final attendanceAdjustmentEntry = (regularizetion?.configuration != null &&
                         bottomNavController.hasPermissionAction(
                             'MP', 'self_leave_approver');
           
-                    String managerDisplay = 'Manager Not Assigned...';
+                    String managerDisplay = 'Manager Not Assigned';
                     if (currentMapping?.managers != null) {
                       managerDisplay =
                           "${currentMapping!.managers!.firstName?.toString() ?? ''} ${currentMapping.managers!.lastName ?? ''}"
                               .trim();
                       if (managerDisplay.isEmpty) {
-                        managerDisplay = 'Manager Not Assigned...';
+                        managerDisplay = 'Manager Not Assigned';
                       }
                     } else if (hasSelfApproval) {
                       managerDisplay = GetStorage()
                               .read(LocalStorageKeyStrings.userName) ??
-                          'Manager Not Assigned...';
+                          'Manager Not Assigned';
                     }
           
                     return TitleTextFormField(
