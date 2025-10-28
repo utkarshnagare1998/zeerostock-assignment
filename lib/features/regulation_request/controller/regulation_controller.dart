@@ -6,6 +6,7 @@ import 'package:get_storage/get_storage.dart';
 import '../../../utils/constants/local_storage_key_strings.dart';
 import '../../../utils/networks/toast_services/toast_services.dart';
 import '../../../utils/widgets/loader/show_loading_dialog.dart';
+import '../model/comoff_request_responce_model.dart' show ComOffResponseModel, CompensatoryOffRequest;
 import '../model/regulation_request_response_model.dart';
 import '../repo/regulation_repo.dart';
 
@@ -23,6 +24,7 @@ class RegulationController extends GetxController {
   String selectedType = 'regularization';
 
   final List<RegularizationRequest> allregularizationrequests = [];
+  final List<CompensatoryOffRequest> allcompensatoryOffRequests = [];
 
   @override
   void onInit() {
@@ -62,6 +64,10 @@ class RegulationController extends GetxController {
 
   RegulationRequestResponseModel? get regulationResponseData =>
       _requestResponseModelData;
+ ComOffResponseModel? _comOffResponseModelData;
+
+  ComOffResponseModel? get comOffResponseModelData =>
+      _comOffResponseModelData;
 
   Future<void> getAllRegulizationRequest({
     required int page,
@@ -88,8 +94,6 @@ class RegulationController extends GetxController {
         "page": page.toString(),
         "limit": pageSize.toString(),
         "client_id": clientId,
-        "type": selectedType,
-        // approver_id is not required by new endpoint
       };
 
       final response =
@@ -114,11 +118,63 @@ class RegulationController extends GetxController {
       update([uiUpdate]);
     }
   }
+ Future<void> getAllComOffRequest({
+  required int page,
+  required int pageSize,
+  bool reset = false,
+}) async {
+  try {
+    if (page == 1 || reset) {
+      isLoading = true;
+      allcompensatoryOffRequests.clear();
+    } else {
+      isPaginationLoading = true;
+    }
+    update([uiUpdate]);
+
+    String? clientId =
+        GetStorage().read(LocalStorageKeyStrings.clientId.toString());
+
+    Map<String, dynamic> queryParams = {
+      "status": "pending",
+      "page": page.toString(),
+      "limit": pageSize.toString(),
+      "client_id": clientId,
+    };
+
+    final response =
+        await _regulationRepo.getAllComOffRequests(data: queryParams);
+
+    if (response != null && response.compensatoryOffRequest != null) {
+      _comOffResponseModelData = response;
+
+      allcompensatoryOffRequests.addAll(response.compensatoryOffRequest!);
+      totalRequests = response.totalCompensatoryOffRequest ??
+          allcompensatoryOffRequests.length;
+      hasMoreData = allcompensatoryOffRequests.length < totalRequests;
+      currentPage = page;
+    }
+    resetCardExpansion();
+  } catch (e) {
+    ToastServices.error(
+        "Error", "Something went wrong. Please try again later!");
+  } finally {
+    isLoading = false;
+    isPaginationLoading = false;
+    update([uiUpdate]);
+  }
+}
   // Fetch requests for pagination
   Future<void> fetchRegularizationRequests(int page, int limit) async {
     if (isPaginationLoading || !hasMoreData) return;
 
     await getAllRegulizationRequest(page: page, pageSize: limit);
+  }
+
+    Future<void> fetchComOffRequests(int page, int limit) async {
+    if (isPaginationLoading || !hasMoreData) return;
+
+    await getAllComOffRequest(page: page, pageSize: limit);
   }
 
   // Change selected type and refresh list
@@ -186,6 +242,71 @@ class RegulationController extends GetxController {
     } on DioException catch (dioError) {
       final data = dioError.response?.data;
       // Extract error message from API response
+      String errorMessage = 'Failed to $status regularization request';
+      if (data != null) {
+        if (data['message'] != null) {
+          errorMessage = data['message'].toString();
+        } else if (data['error'] != null) {
+          errorMessage = data['error'].toString();
+        } else if (data['detail'] != null) {
+          errorMessage = data['detail'].toString();
+        }
+      } else if (dioError.message != null && dioError.message!.isNotEmpty) {
+        errorMessage = dioError.message!;
+      }
+      ToastServices.error('Error', errorMessage);
+    } catch (e) {
+      ToastServices.error(
+        "Error",
+        "Something went wrong. Please try again later!",
+      );
+    }
+    finally{
+      hideLoadingDialog();
+    }
+  }
+ Future<void> updateComOffRequest(
+    String? comoffId,
+    String status, {
+    String? reason,
+  }) async {
+    if (comoffId == null) {
+      ToastServices.error("Error", "Comoff ID is missing");
+      return;
+    }
+
+    try {
+      showLoadingDialog();
+
+      Map<String, dynamic> data = {"status": status};
+      if (reason != null && reason.isNotEmpty) {
+        data["reason"] = reason;
+      }
+
+      final clientId = GetStorage().read(LocalStorageKeyStrings.clientId);
+      if (clientId == null || clientId.isEmpty) {
+        hideLoadingDialog();
+        ToastServices.error("Error", "Client ID is missing");
+        return;
+      }
+
+      final response = await _regulationRepo.updateComOffRequest(
+        data: data,
+        clientId: clientId,
+        ids: [comoffId.toString()],
+      );
+
+      await getAllComOffRequest(
+        page: 1,
+        pageSize: pageSize,
+        reset: true,
+      );
+      ToastServices.success(
+        "Success",
+        "Comoff request $status successfully",
+      );
+    } on DioException catch (dioError) {
+      final data = dioError.response?.data;
       String errorMessage = 'Failed to $status regularization request';
       if (data != null) {
         if (data['message'] != null) {

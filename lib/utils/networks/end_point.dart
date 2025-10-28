@@ -33,6 +33,7 @@ class EndPoint {
   static const String regularizationConfigUrl = '/auth/api/regularization-configuration/';
   // For pending regularizations list: /auth/api/regularizations/client/{clientId}/pending
   static const String regulizationPendingRequestBase = '/auth/api/regularizations/client/';
+  static const String comoffRequestUrl = '/auth/api/compensatory-off/client/';
   static const String regulizationApproveRejectUrl = '/auth/api/regularizations/client/';
   static const String compOffUrl = '/auth/api/compensatory-off';
   static const String compOffApproveRejectUrl = '/auth/api/compensatory-off/client/';

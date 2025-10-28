@@ -30,6 +30,7 @@ class User {
   String? profileImage;
   List<UserMapping>? userMappings;
   List<UserEmergencyContact>? userEmergencyContacts;
+  List<UserLocationDepartment>? userLocationDepartment; 
 
   User({
     this.id,
@@ -43,6 +44,7 @@ class User {
     this.profileImage,
     this.userMappings,
     this.userEmergencyContacts,
+    this.userLocationDepartment, 
   });
 
   factory User.fromJson(Map<String, dynamic> json) => User(
@@ -63,6 +65,9 @@ class User {
         userEmergencyContacts: json["user_emergency_contacts"] == null 
             ? [] 
             : List<UserEmergencyContact>.from(json["user_emergency_contacts"]!.map((x) => UserEmergencyContact.fromJson(x))),
+        userLocationDepartment: json["user_location_department"] == null 
+            ? [] 
+            : List<UserLocationDepartment>.from(json["user_location_department"]!.map((x) => UserLocationDepartment.fromJson(x))),
       );
 
   Map<String, dynamic> toJson() => {
@@ -81,6 +86,9 @@ class User {
         "user_emergency_contacts": userEmergencyContacts == null 
             ? [] 
             : List<dynamic>.from(userEmergencyContacts!.map((x) => x.toJson())),
+        "user_location_department": userLocationDepartment == null 
+            ? [] 
+            : List<dynamic>.from(userLocationDepartment!.map((x) => x.toJson())), // NEW
       };
 }
 
@@ -105,6 +113,25 @@ class UserEmergencyContact {
         "name": name,
         "relationship": relationship,
         "phone_number": phoneNumber,
+      };
+}
+class UserLocationDepartment {
+  UserLocationDepartmentLocation? location;
+  Department? department;
+
+  UserLocationDepartment({
+    this.location,
+    this.department,
+  });
+
+  factory UserLocationDepartment.fromJson(Map<String, dynamic> json) => UserLocationDepartment(
+        location: json["location"] == null ? null : UserLocationDepartmentLocation.fromJson(json["location"]),
+        department: json["department"] == null ? null : Department.fromJson(json["department"]),
+      );
+
+  Map<String, dynamic> toJson() => {
+        "location": location?.toJson(),
+        "department": department?.toJson(),
       };
 }
 
@@ -158,7 +185,7 @@ class UserMapping {
         "location": location?.toJson(),
         "managers": managers?.toJson(),
         "is_machine_punch": isMachinePunch,
-         "shift": shift?.toJson(),
+        "shift": shift?.toJson(),
       };
 }
 
@@ -198,6 +225,37 @@ class UserMappingLocation {
   });
 
   factory UserMappingLocation.fromJson(Map<String, dynamic> json) => UserMappingLocation(
+        id: json["id"],
+        name: json["name"],
+        address: json["address"],
+        latitude: json["latitude"]?.toDouble(),
+        longitude: json["longitude"]?.toDouble(),
+      );
+
+  Map<String, dynamic> toJson() => {
+        "id": id,
+        "name": name,
+        "address": address,
+        "latitude": latitude,
+        "longitude": longitude,
+      };
+}
+class UserLocationDepartmentLocation {
+  String? id;
+  String? name;
+  String? address;
+  double? latitude;
+  double? longitude;
+
+  UserLocationDepartmentLocation({
+    this.id,
+    this.name,
+    this.address,
+    this.latitude,
+    this.longitude,
+  });
+
+  factory UserLocationDepartmentLocation.fromJson(Map<String, dynamic> json) => UserLocationDepartmentLocation(
         id: json["id"],
         name: json["name"],
         address: json["address"],
@@ -271,23 +329,23 @@ class Role {
 }
 
 class Shift {
-    String? id;
-    String? shiftType;
-    bool? isOvernight;
+  String? id;
+  String? shiftType;
+  bool? isOvernight;
 
-    Shift({
-        this.id,
-        this.shiftType,
-        this.isOvernight,
-    });
+  Shift({
+    this.id,
+    this.shiftType,
+    this.isOvernight,
+  });
 
-    factory Shift.fromJson(Map<String, dynamic> json) => Shift(
+  factory Shift.fromJson(Map<String, dynamic> json) => Shift(
         id: json["id"],
         shiftType: json["shift_type"],
         isOvernight: json["is_overnight"],
-    );
+      );
 
-    Map<String, dynamic> toJson() => {
+  Map<String, dynamic> toJson() => {
         "id": id,
         "shift_type": shiftType,
         "is_overnight": isOvernight,
