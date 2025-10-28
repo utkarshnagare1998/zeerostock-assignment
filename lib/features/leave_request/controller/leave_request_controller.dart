@@ -13,7 +13,7 @@ import '../repo/leave_request_repo.dart';
 class LeaveRequestController extends GetxController {
   // widget rebuild key
   final String leaveRequestShimmerKey = 'leaveRequestShimmerKey';
-  final String leaveRequestWidgetKey = 'leaveRequestWidgetKey';
+  static const String leaveRequestWidgetKey = 'leaveRequestWidgetKey';
 
   bool isLoading = true;
   bool isPaginationLoading = false;

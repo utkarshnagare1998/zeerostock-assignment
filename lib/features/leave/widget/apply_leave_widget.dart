@@ -48,7 +48,7 @@ class _ApplyLeaveWidgetState extends State<ApplyLeaveWidget> {
   Widget build(BuildContext context) {
     // Get manager name based on permission
     String? managerName = controller.getManagerName;
-    String displayText = managerName ?? "Manager not Assigned..";
+    String displayText = managerName ?? "Manager not Assigned";
     // Check if we're using self-approval as fallback (no mapped manager)
     final String? mappedManager = GetStorage().read(LocalStorageKeyStrings.searchManagerName);
     final bool isUsingSelfApproval = (mappedManager == null || mappedManager.trim().isEmpty) &&

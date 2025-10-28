@@ -206,7 +206,7 @@ class _CompOffApplySheetState extends State<CompOffApplySheet> {
               id: 'manager',
               builder: (controller) {
                 final String managerDisplay =
-                    controller.managerName ?? 'Manager not Assigned..';
+                    controller.managerName ?? 'Manager not Assigned';
 
                 // Check if we're using self-approval as fallback (no mapped manager)
                 final String? mappedManager =

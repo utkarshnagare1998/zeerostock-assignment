@@ -1,4 +1,6 @@
 import 'package:geolocator/geolocator.dart';
+import 'package:get_storage/get_storage.dart';
+import 'package:office_book_app/utils/constants/local_storage_key_strings.dart';
 
 import '../logger_service.dart';
 import '../networks/toast_services/toast_services.dart';
@@ -11,7 +13,10 @@ class LocationUtilityHelper {
     try {
       bool serviceEnabled = await Geolocator.isLocationServiceEnabled();
       if (!serviceEnabled) {
-        ToastServices.error("Error", "Location services are disabled.");
+        final bool isRemote = GetStorage().read(LocalStorageKeyStrings.isRemoteLocation) == true;
+        if (!isRemote) {
+          ToastServices.error("Error", "Location services are disabled.");
+        }
         return null;
       }
       LocationPermission permission = await Geolocator.checkPermission();
