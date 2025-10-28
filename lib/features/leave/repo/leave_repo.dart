@@ -34,6 +34,7 @@ abstract class ILeaveRepo {
   });
   Future<UpdateLeaveRequestModel?> submitUpdatedLeave(
       {required String leaveId, required Map<String, dynamic> data});
+  Future<bool> deleteLeave({required String leaveId, required Map<String, dynamic> data});
 }
 
 class LeaveRepo implements ILeaveRepo {
@@ -234,6 +235,34 @@ class LeaveRepo implements ILeaveRepo {
     } catch (e) {
       LoggerService.error(" Unexpected Error (submitUpdatedLeave): $e");
       throw e.toString();
+    }
+  }
+
+  @override
+  Future<bool> deleteLeave({required String leaveId, required Map<String, dynamic> data}) async {
+    try {
+      await _service.deleteRequest(
+        "${EndPoint.deleteLeaveUrl}$leaveId",
+        body: data,
+      );
+      return true;
+    } on DioException catch (e) {
+      String errorMessage = 'Something went wrong';
+      if (e.response?.data != null) {
+        final responseData = e.response!.data;
+        if (responseData is Map<String, dynamic>) {
+          errorMessage = responseData['message'] ?? responseData['error'] ?? 'Something went wrong';
+        } else {
+          errorMessage = responseData.toString();
+        }
+      } else {
+        errorMessage = e.message ?? 'Unknown network error';
+      }
+      LoggerService.error(" API Error (deleteLeave): $errorMessage");
+      throw errorMessage;
+    } catch (e) {
+      LoggerService.error(" Unexpected Error (deleteLeave): $e");
+      throw 'Failed to delete leave. Please try again.';
     }
   }
 }
