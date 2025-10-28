@@ -1,6 +1,7 @@
 import '../../../utils/dependency_locator.dart';
 import '../../../utils/networks/end_point.dart';
 import '../../../utils/networks/network_service.dart';
+import '../model/comoff_request_responce_model.dart';
 import '../model/regulation_request_response_model.dart';
 
 abstract class IRegulationRepo {
@@ -8,7 +9,17 @@ abstract class IRegulationRepo {
     required Map<String, dynamic> data,
   });
 
+   Future<ComOffResponseModel?> getAllComOffRequests({
+    required Map<String, dynamic> data,
+  });
+
   Future<bool> updateRegulizationRequest({
+    required Map<String, dynamic> data,
+    required String clientId,
+    required List<String> ids,
+  });
+  
+  Future<bool> updateComOffRequest({
     required Map<String, dynamic> data,
     required String clientId,
     required List<String> ids,
@@ -40,7 +51,22 @@ class RegulationRepo implements IRegulationRepo {
       return null;
     }
   }
-
+  @override
+  Future<ComOffResponseModel?> getAllComOffRequests({
+    required Map<String, dynamic> data,
+  }) async {
+    try {
+      final String clientId = data.remove('client_id')?.toString() ?? '';
+      final String path = '${EndPoint.comoffRequestUrl}$clientId';
+      final response = await _service.getRequest(
+        path,
+        queryParameters: data,
+      );
+      return ComOffResponseModel.fromJson(response);
+    } catch (e) {
+      return null;
+    }
+  }
   @override
   Future<bool> updateRegulizationRequest({
     required Map<String, dynamic> data,
@@ -51,6 +77,22 @@ class RegulationRepo implements IRegulationRepo {
       "${EndPoint.regulizationApproveRejectUrl}$clientId/approve",
       body: {
         "ids": ids,
+        "status": data["status"],
+        "cancel_reason":data["reason"]
+      },
+    );
+    return true;
+  }
+   @override
+  Future<bool> updateComOffRequest({
+    required Map<String, dynamic> data,
+    required String clientId,
+    required List<String> ids,
+  }) async {
+    await _service.putRequest(
+      "${EndPoint.comoffRequestUrl}$clientId/approve",
+      body: {
+        "comp_off_id": ids,
         "status": data["status"],
         "cancel_reason":data["reason"]
       },

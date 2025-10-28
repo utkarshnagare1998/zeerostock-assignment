@@ -17,8 +17,9 @@ class RegulationWidget extends StatelessWidget {
   final bool showInAndOutTime;
   final int index;
   final bool isExpanded;
-final VoidCallback onToggle;
-
+  final VoidCallback onToggle;
+  final String? totalHours;
+  final String? shiftTotalTime;
 
   const RegulationWidget({
     super.key,
@@ -32,8 +33,42 @@ final VoidCallback onToggle;
     this.onApprove,
     this.onReject,
     required this.showInAndOutTime,
-    required this.index, required this.isExpanded, required this.onToggle,
+    required this.index,
+    required this.isExpanded,
+    required this.onToggle,
+    this.totalHours,
+    this.shiftTotalTime,
   });
+
+  Color _getTotalHoursColor() {
+    if (totalHours == null || shiftTotalTime == null) {
+      return AppColors.white;
+    }
+
+    try {
+      final totalMinutes = _parseTimeToMinutes(totalHours!);
+      final shiftMinutes = _parseTimeToMinutes(shiftTotalTime!);
+      if (totalMinutes > shiftMinutes) {
+        return AppColors.parentBgColor;
+      } else if (totalMinutes < shiftMinutes) {
+        return AppColors.redColorDark;
+      } else {
+        return AppColors.parentBgColor;
+      }
+    } catch (e) {
+      return AppColors.white;
+    }
+  }
+
+  int _parseTimeToMinutes(String time) {
+    final parts = time.split(':');
+    if (parts.length >= 2) {
+      final hours = int.parse(parts[0]);
+      final minutes = int.parse(parts[1]);
+      return (hours * 60) + minutes;
+    }
+    return 0;
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -44,20 +79,22 @@ final VoidCallback onToggle;
         borderRadius: BorderRadius.circular(10),
       ),
       child: Column(
-        mainAxisSize: MainAxisSize.min, // Add this to constrain the Column
+        mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             crossAxisAlignment: CrossAxisAlignment.center,
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(
-                employeeName,
-                overflow: TextOverflow.ellipsis,
-                style: AppTextStyle.mediumNormalText.copyWith(
-                  fontSize: 16,
-                  fontWeight: FontWeight.bold,
-                  color: AppColors.white,
+              Expanded(
+                child: Text(
+                  employeeName,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppTextStyle.mediumNormalText.copyWith(
+                    fontSize: 16,
+                    fontWeight: FontWeight.bold,
+                    color: AppColors.white,
+                  ),
                 ),
               ),
               _buildTimeColumn("Date", date),
@@ -65,7 +102,6 @@ final VoidCallback onToggle;
           ),
           10.height,
 
-          // Date, In, Out Row
           if (showInAndOutTime)
             Row(
               crossAxisAlignment: CrossAxisAlignment.center,
@@ -76,9 +112,12 @@ final VoidCallback onToggle;
                 14.width,
               ],
             ),
-          // 10.height,
 
-
+          if (showInAndOutTime && totalHours != null && totalHours!.isNotEmpty) ...[
+            6.height,
+            _buildTotalHoursRow("Total Hours", totalHours!),
+            4.height,
+          ],
 
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -92,33 +131,31 @@ final VoidCallback onToggle;
               ),
               4.width,
               Expanded(
-                child: 
-
-                     GestureDetector(
-                     onTap: onToggle,
-                      child: AnimatedCrossFade(
-                        firstChild: Text(
-                          reason.isNotEmpty ? reason : 'No reason provided',
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: AppTextStyle.mediumNormalText.copyWith(
-                            fontSize: 14,
-                            color: Colors.white,
-                          ),
-                        ),
-                        secondChild: Text(
-                          reason.isNotEmpty ? reason : 'No reason provided',
-                          style: AppTextStyle.mediumNormalText.copyWith(
-                            fontSize: 14,
-                            color: Colors.white,
-                          ),
-                        ),
-                        crossFadeState: isExpanded
-                            ? CrossFadeState.showSecond
-                            : CrossFadeState.showFirst,
-                        duration: const Duration(milliseconds: 300),
+                child: GestureDetector(
+                  onTap: onToggle,
+                  child: AnimatedCrossFade(
+                    firstChild: Text(
+                      reason.isNotEmpty ? reason : 'No reason provided',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppTextStyle.mediumNormalText.copyWith(
+                        fontSize: 14,
+                        color: Colors.white,
                       ),
                     ),
+                    secondChild: Text(
+                      reason.isNotEmpty ? reason : 'No reason provided',
+                      style: AppTextStyle.mediumNormalText.copyWith(
+                        fontSize: 14,
+                        color: Colors.white,
+                      ),
+                    ),
+                    crossFadeState: isExpanded
+                        ? CrossFadeState.showSecond
+                        : CrossFadeState.showFirst,
+                    duration: const Duration(milliseconds: 300),
+                  ),
+                ),
               ),
             ],
           ),
@@ -139,8 +176,6 @@ final VoidCallback onToggle;
                   ),
                 if (onReject != null) 10.width,
                 if (onApprove != null)
-
-
                   ElevatedButton(
                     onPressed: onApprove,
                     style: ElevatedButton.styleFrom(
@@ -184,6 +219,30 @@ final VoidCallback onToggle;
       ],
     );
   }
+
+  Widget _buildTotalHoursRow(String label, String time) {
+    final color = _getTotalHoursColor();    
+    return Row(
+      children: [
+        Text(
+          '$label: ',
+          style: AppTextStyle.mediumNormalText.copyWith(
+            fontSize: 13,
+            color: AppColors.textGreyColor,
+          ),
+        ),
+        Text(
+          time,
+          style: AppTextStyle.mediumNormalText.copyWith(
+            fontSize: 14,
+            fontWeight: FontWeight.bold,
+            color: color,
+          ),
+        ),
+      ],
+    );
+  }
+
   Widget _actionButton(
     String text,
     Color color,

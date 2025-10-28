@@ -57,6 +57,19 @@ class ProfileScreen extends StatelessWidget {
             return userMappings.first;
           }
         }
+        Map<String, String> getLocationAndDepartment(User? user) {
+          if (user?.userLocationDepartment == null || 
+              user!.userLocationDepartment!.isEmpty) {
+            return {'location': '-', 'department': '-'};
+          }
+
+          final locationDept = user.userLocationDepartment!.first;
+          
+          return {
+            'location': locationDept.location?.name ?? '-',
+            'department': locationDept.department?.name ?? '-',
+          };
+        }
 
         return Scaffold(
           body:  GetBuilder<ProfileController>(
@@ -91,34 +104,6 @@ class ProfileScreen extends StatelessWidget {
                                 onTap: () => controller.showImagePickerDialog(LocalStorageKeyStrings.appNavKey.currentContext!),
                                 child: SvgPicture.asset(AppImages.cameraIcon),
                               ),
-                              //15.width,
-                              // GestureDetector(
-                              //   onTap: () {
-                              // final userId = controller.profileUserDataResponse?.user?.id;
-                              //     LoggerService.log("user id $userId");
-
-                              //     if (userId != null) {
-                              //   controller.navigateToEditProfile(userId.toString());
-                              //     } else {
-                              //       LoggerService.log(
-                              //           "Error: userId is null - profile data not loaded");
-                              //       ToastServices.error("Error",
-                              //           "Profile data is loading. Please try again.");
-                              //     }
-                              //   },
-                              //   child: Container(
-                              //     padding: const EdgeInsets.all(8),
-                              //     decoration: BoxDecoration(
-                              //       color: AppColors.white.withOpacity(0.2),
-                              //       shape: BoxShape.circle,
-                              //     ),
-                              //     child: const Icon(
-                              //       Icons.edit,
-                              //       color: AppColors.white,
-                              //       size: 20,
-                              //     ),
-                              //   ),
-                              // ),
                             ],
                           ),
                         ],
@@ -168,6 +153,8 @@ class ProfileScreen extends StatelessWidget {
                                                 getCurrentUserMapping(clientId,
                                                     profileData.user?.userMappings ?? []);
 
+                                            final locationDeptData = 
+                                                getLocationAndDepartment(profileData.user);
                                             return InformationContainerWidget(
                                               phonenumbervalue:
                                                   profileData.user?.phone ?? '-',
@@ -178,13 +165,9 @@ class ProfileScreen extends StatelessWidget {
                                                     '-',
                                               ),
                                               emailvalue: profileData.user?.email ?? '-',
-                                              // Location from current user mapping
-                                              locationvalue:
-                                                  currentMapping?.location?.name ??
-                                                      '-',
-                                              deptvalue:
-                                                  currentMapping?.department?.name.toString().capitalizeFirst() ??
-                                                      '-',
+                                              locationvalue: locationDeptData['location']!,
+                                              deptvalue: locationDeptData['department']!
+                                                  .capitalizeFirst(),
                                               managervalue: currentMapping?.managers !=
                                                       null
                                                   ? "${currentMapping!.managers!.firstName.toString().capitalizeFirst() ?? ''} ${currentMapping.managers!.lastName.toString().capitalizeFirst() ?? ''}"
