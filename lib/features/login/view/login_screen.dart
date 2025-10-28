@@ -28,6 +28,22 @@ class LoginScreen extends StatelessWidget {
    Widget build(BuildContext context) {
     final LoginController loginController = Get.find<LoginController>();
     final GlobalKey<FormState> formKey = GlobalKey<FormState>();
+    final bool cameBackFromForgot = GetStorage().read("comingFromForgotPassword") == true;
+    if (cameBackFromForgot) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        FocusScope.of(context).unfocus();
+        loginController.resetEmailPassword();
+        loginController.proceedToPassword = false;
+        loginController.autovalidateMode = false;
+        formKey.currentState?.reset();
+        loginController.update([
+          loginController.emailValidationKey,
+          loginController.passValidationKey,
+          loginController.emailPassVisibilityKey,
+        ]);
+        GetStorage().remove("comingFromForgotPassword");
+      });
+    }
  
     return Scaffold(
       resizeToAvoidBottomInset: false,
@@ -77,8 +93,11 @@ class LoginScreen extends StatelessWidget {
                                 controller: controller.emailController,
                                 inputFormatters: [
                                   TextInputFormatter.withFunction((oldValue, newValue) {
-                                    if (RegExp(r'^\d*�?$').hasMatch(newValue.text)) {
-                                      return newValue;
+                                    final text = newValue.text;
+                                    if (RegExp(r'^[0-9+]*$').hasMatch(text)) {
+                                      final match = RegExp(r'^[6-9]\d{0,9}(\+\d{0,3})?$').hasMatch(text);
+                                      if (match || text.isEmpty) return newValue;
+                                      return oldValue;
                                     }
                                     return controller.processEmailInput(oldValue, newValue);
                                   }),
@@ -238,8 +257,8 @@ class LoginScreen extends StatelessWidget {
                               InkWell(
                                 onTap: () {
                                   final currentValue = loginController.emailController.text.trim();
-                                  if (currentValue.isNotEmpty && RegExp(r'^\d+$').hasMatch(currentValue)) {
-                                    final RegExp phonePattern = RegExp(r'^[6-9]\d{9}(\+\d+)?$');
+                                  if (currentValue.isNotEmpty && RegExp(r'^[0-9+]+$').hasMatch(currentValue)) {
+                                    final RegExp phonePattern = RegExp(r'^[6-9]\d{9}(\+\d{1,3})?$');
                                     if (phonePattern.hasMatch(currentValue)) {
                                       GetStorage().write("prefillForgotPhone", currentValue);
                                       GetStorage().write("prefillForgotPhoneReadOnly", true);

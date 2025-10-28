@@ -500,8 +500,8 @@ Future<void> _autoSelectSingleGroup(dynamic group, dynamic orgnDetails) async {
   }
 
   bool isValidPhone(String value) {
-    final String digits = value.trim();
-    return RegExp(r'^\d{10}$').hasMatch(digits);
+    final String trimmed = value.trim();
+    return RegExp(r'^[6-9]\d{9}(\+\d{1,3})?$').hasMatch(trimmed);
   }
 
   bool isValidLoginIdentifier(String value) {
