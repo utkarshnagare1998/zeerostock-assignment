@@ -74,9 +74,6 @@ Future<void> handlePunchIn(BuildContext context) async {
 
       final bool success = await puntchInOut("in_time", "punch_in");
 
-      if (!success) {
-        ToastServices.error("Error", "Punch In Failed");
-      }
 
       await shiftController.fetchShifts();
       update([ShiftController.shiftDropdownKey]);
@@ -107,7 +104,6 @@ Future<void> handlePunchIn(BuildContext context) async {
       await shiftController.fetchShifts();
       update([ShiftController.shiftDropdownKey]);
     } else {
-      ToastServices.error("Error", "Punch In Failed");
     }
   } finally {
     if (Get.isDialogOpen ?? false) hideLoadingDialog();
@@ -134,7 +130,6 @@ Future<void> handlePunchIn(BuildContext context) async {
   Future<void> enforceLocationPermission() async {
     while (true) {
       if (!await Geolocator.isLocationServiceEnabled()) {
-        await Geolocator.openLocationSettings();
         await Future.delayed(const Duration(seconds: 1));
         continue;
       }
@@ -274,7 +269,7 @@ Future<void> handlePunchIn(BuildContext context) async {
   /// Punch In/Out API Call
   /// -------------------------------
   Future<bool> puntchInOut(String mode, String action) async {
-    try {
+    try {   
       showLoadingDialog();
 
     String? shiftId = GetStorage().read(LocalStorageKeyStrings.shiftId);
@@ -371,7 +366,7 @@ Future<void> handlePunchIn(BuildContext context) async {
   }
 
   Future<bool> punchOutPreviousShift() async {
-    try {
+    try {  
       showLoadingDialog();
 
       String? shiftId = GetStorage().read(LocalStorageKeyStrings.shiftId);

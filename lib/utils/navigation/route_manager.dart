@@ -384,6 +384,7 @@ class AppRouter {
         path: AppRoutes.regularizationRequestScreen,
         pageBuilder: (context, state) {
           Get.lazyPut<RegulationController>(() => RegulationController());
+           Get.lazyPut<LeaveRequestController>(() => LeaveRequestController());
           return hcCustomTransitionPage(
             const RegulationRequestScreen(),
           );
