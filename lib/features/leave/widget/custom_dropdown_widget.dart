@@ -11,15 +11,19 @@ class CustomDropdown extends StatefulWidget {
   final List<String> items;
   final dynamic Function(String?) onChanged;
   final LeaveController controller;
+  final bool border;
+  final String? label;
 
-  const CustomDropdown({
-    super.key,
-    required this.id,
-    required this.hint,
-    required this.items,
-    required this.onChanged,
-    required this.controller,
-  });
+  const CustomDropdown(
+      {super.key,
+      required this.id,
+      required this.hint,
+      required this.items,
+      required this.onChanged,
+      required this.controller,
+      this.border = false,
+      this.label ,
+      });
 
   @override
   State<CustomDropdown> createState() => _CustomDropdownState();
@@ -61,7 +65,7 @@ class _CustomDropdownState extends State<CustomDropdown> {
     final RenderBox renderBox = context.findRenderObject() as RenderBox;
     final size = renderBox.size;
     final offset = renderBox.localToGlobal(Offset.zero);
- 
+
     return OverlayEntry(
       builder: (context) => GestureDetector(
         behavior: HitTestBehavior.translucent,
@@ -150,14 +154,49 @@ class _CustomDropdownState extends State<CustomDropdown> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
+       if (widget.label != null && widget.label!.isNotEmpty) ...[
+  RichText(
+    text: TextSpan(
+      children: [
+        TextSpan(
+          text: widget.label!,
+          style: AppTextStyle.mediumNormalText.copyWith(
+            color: AppColors.textGreyColor,
+            fontWeight: FontWeight.w500,
+            fontSize: 16,
+          ),
+        ),
+        TextSpan(
+          text: " *",
+          style: AppTextStyle.mediumNormalText.copyWith(
+            color: AppColors.redColorDark,
+            fontWeight: FontWeight.bold,
+            fontSize: 16,
+          ),
+        ),
+      ],
+    ),
+  ),
+  5.height,
+],
+
         CompositedTransformTarget(
           link: _layerLink,
           child: GestureDetector(
             onTap: _toggleDropdown,
             child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 0, vertical: 4),
+              padding: const EdgeInsets.all(7),
+             
               decoration: BoxDecoration(
-                border: Border(bottom: BorderSide(color: Colors.grey.shade600)),
+                border: widget.border
+                    ? Border.all(
+                        color: Colors.grey.shade600,
+                        width: 1.2,
+                      )
+                    : Border(
+                        bottom: BorderSide(color: Colors.grey.shade600),
+                      ),
+                borderRadius: widget.border ? BorderRadius.circular(8) : null,
               ),
               child: Builder(builder: (context) {
                 if (currentValue.isEmpty) {
@@ -192,7 +231,7 @@ class _CustomDropdownState extends State<CustomDropdown> {
                       ),
                     ),
                     if (right.isNotEmpty) ...[
-                     8.width,
+                      8.width,
                       Text(
                         right,
                         style: AppTextStyle.mediumNormalText.copyWith(

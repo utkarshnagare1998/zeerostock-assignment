@@ -372,20 +372,16 @@ class CustomAttendanceLogWidget extends StatelessWidget {
             ))
           ],
         ),
-        10.height,
         historyLogs.isEmpty
             ? const DataNotFoundButtonWidget(buttonActive: false)
             : Column(
                 children: historyLogs.map((log) {
-                  return Padding(
-                    padding: const EdgeInsets.only(bottom: 20),
-                    child: CustomInOutRowHistoryWidget(
-                      buttonColor: log.buttonColor,
-                      buttonText: log.buttonText,
-                      location: log.location,
-                      onTap: log.onTap,
-                      title: _formatLogTimeToHoursMinutes(log.time),
-                    ),
+                  return CustomInOutRowHistoryWidget(
+                    buttonColor: log.buttonColor,
+                    buttonText: log.buttonText,
+                    location: log.location,
+                    onTap: log.onTap,
+                    title: _formatLogTimeToHoursMinutes(log.time),
                   );
                 }).toList(),
               ),

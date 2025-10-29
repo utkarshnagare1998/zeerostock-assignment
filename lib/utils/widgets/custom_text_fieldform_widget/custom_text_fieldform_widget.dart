@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:office_book_app/utils/extension/sized_box_extension.dart';
 
 import '../../../utils/constants/app_colors.dart';
 import '../../../utils/themes/app_text_style.dart';
@@ -27,38 +28,67 @@ class CustomTextField extends StatelessWidget {
   final double? suffixIconHeight;
   final String? errorText;
   final bool? enabled; // NEW LINE
+  final bool border;
+  final String? labelText;
 
 
   const CustomTextField({
     super.key,
-    required this.hintText,
-    this.controller,
-    this.isPassword = false,
-    this.suffixIconPath,
-    this.suffixIcon,
-    this.keyboardType = TextInputType.text,
-    this.cursorColor = Colors.green,
-    this.onChanged,
-    this.validator,
-    this.inputFormatters,
-    this.autovalidateMode,
-    this.ontap,
-    this.obscureText = true,
-    this.toggleObscureText,
-    this.focusNode,
-    this.maxLines = 1,
-    this.expands = false,
-    this.readOnly,
-    this.suffixIconHeight,
-    this.errorText,
-    this.enabled
-  });
+      required this.hintText,
+      this.controller,
+      this.isPassword = false,
+      this.suffixIconPath,
+      this.suffixIcon,
+      this.keyboardType = TextInputType.text,
+      this.cursorColor = Colors.green,
+      this.onChanged,
+      this.validator,
+      this.inputFormatters,
+      this.autovalidateMode,
+      this.ontap,
+      this.obscureText = false,
+      this.toggleObscureText,
+      this.focusNode,
+      this.maxLines = 1,
+      this.expands = false,
+      this.readOnly,
+      this.suffixIconHeight,
+      this.errorText,
+      this.enabled,
+      this.border = false, this.labelText});
 
   @override
   Widget build(BuildContext context) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
+     
+        if (labelText != null && labelText!.isNotEmpty) ...[
+  RichText(
+    text: TextSpan(
+      children: [
+        TextSpan(
+          text: labelText,
+          style: AppTextStyle.mediumNormalText.copyWith(
+            color: AppColors.textGreyColor,
+            fontWeight: FontWeight.w500,
+            fontSize: 16,
+          ),
+        ),
+        TextSpan(
+          text: " *",
+          style: AppTextStyle.mediumNormalText.copyWith(
+            color: AppColors.redColorDark,
+            fontWeight: FontWeight.bold,
+            fontSize: 16,
+          ),
+        ),
+      ],
+    ),
+  ),
+  5.height,
+],
+
         TextFormField(
           readOnly: readOnly ?? false,
           inputFormatters: inputFormatters ??
@@ -69,7 +99,7 @@ class CustomTextField extends StatelessWidget {
           obscureText: isPassword ? obscureText : false,
           cursorColor: cursorColor,
           keyboardType: keyboardType,
-           enabled: enabled ?? true,
+          enabled: enabled ?? true,
           style: AppTextStyle.mediumNormalText.copyWith(
             color: AppColors.white,
             fontWeight: FontWeight.bold,
@@ -80,12 +110,43 @@ class CustomTextField extends StatelessWidget {
           maxLines: isPassword ? 1 : maxLines,
           expands: expands,
           decoration: InputDecoration(
-            enabledBorder: const UnderlineInputBorder(
-              borderSide: BorderSide(color: Colors.grey),
-            ),
-            focusedBorder: const UnderlineInputBorder(
-              borderSide: BorderSide(color: AppColors.parentBgColor),
-            ),
+            enabledBorder: border
+                ? OutlineInputBorder(
+                    borderSide:
+                        const BorderSide(color: AppColors.greyTextColor, width: 1.2),
+                    borderRadius: BorderRadius.circular(8),
+                  )
+                : const UnderlineInputBorder(
+                    borderSide: BorderSide(color: AppColors.greyTextColor),
+                  ),
+              focusedBorder: border
+                ? OutlineInputBorder(
+                    borderSide: const BorderSide(
+                        color: AppColors.greyTextColor, width: 1.5),
+                    borderRadius: BorderRadius.circular(8),
+                  )
+                : const UnderlineInputBorder(
+                    borderSide:
+                        BorderSide(color: AppColors.greyTextColor, width: 1.5),
+                  ),
+            errorBorder: border
+                ? OutlineInputBorder(
+                    borderSide: const BorderSide(
+                        color: AppColors.redColor, width: 1.2),
+                    borderRadius: BorderRadius.circular(8),
+                  )
+                : const UnderlineInputBorder(
+                    borderSide: BorderSide(color: AppColors.redColor),
+                  ),
+            focusedErrorBorder: border
+                ? OutlineInputBorder(
+                    borderSide: const BorderSide(
+                        color: AppColors.redColor, width: 1.5),
+                    borderRadius: BorderRadius.circular(8),
+                  )
+                : const UnderlineInputBorder(
+                    borderSide: BorderSide(color: AppColors.redColor, width: 1.5),
+                  ),
             hintText: hintText,
             hintStyle: AppTextStyle.mediumNormalText.copyWith(
               color: AppColors.textGreyColor,

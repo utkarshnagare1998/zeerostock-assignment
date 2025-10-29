@@ -56,10 +56,10 @@ class _ApplyLeaveWidgetState extends State<ApplyLeaveWidget> {
     return WillPopScope(
       onWillPop: () async {
         _handleBackNavigation();
-        return false; 
+        return false;
       },
       child: Scaffold(
-        resizeToAvoidBottomInset: false,
+        resizeToAvoidBottomInset: true,
         backgroundColor: AppColors.backgroundColor,
         body: Stack(
           children: [
@@ -77,7 +77,7 @@ class _ApplyLeaveWidgetState extends State<ApplyLeaveWidget> {
                     "APPLY FOR LEAVE",
                     style: AppTextStyle.mediumNormalText.copyWith(
                         color: AppColors.white,
-                        fontSize: 13,
+                        fontSize: 17,
                         fontWeight: FontWeight.bold),
                   ),
                 ),
@@ -131,50 +131,113 @@ class _ApplyLeaveWidgetState extends State<ApplyLeaveWidget> {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               20.height,
+                             
+                                  Padding(
+                                    padding:
+                                        const EdgeInsets.only(bottom: 7),
+                                    child: RichText(
+                                      text: TextSpan(
+                                        children: [
+                                          TextSpan(
+                                            text: "Leave from ",
+                                            style: AppTextStyle.hintStyle
+                                                .copyWith(
+                                              color:
+                                                  AppColors.textGreyColor,
+                                              fontSize: 16,
+                                            ),
+                                          ),
+                                          TextSpan(
+                                            text: "*",
+                                            style: AppTextStyle.hintStyle
+                                                .copyWith(
+                                              color: AppColors.redColorDark,
+                                              fontSize: 19,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                  ),
+                                  DatePickerField(
+                                    id: 'startDate',
+                                    hint: 'Leave Start Date',
+                                    controller: controller,
+                                  ),
+                                  20.height,
+                                  Padding(
+                                    padding:
+                                        const EdgeInsets.only(bottom: 7),
+                                    child: RichText(
+                                      text: TextSpan(
+                                        children: [
+                                          TextSpan(
+                                            text: "Leave till ",
+                                            style: AppTextStyle.hintStyle
+                                                .copyWith(
+                                              color:
+                                                  AppColors.textGreyColor,
+                                              fontSize: 16,
+                                            ),
+                                          ),
+                                          TextSpan(
+                                            text: "*",
+                                            style: AppTextStyle.hintStyle
+                                                .copyWith(
+                                              color: AppColors
+                                                  .redColorDark, 
+                                              fontSize: 19,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                  ),
+                                  DatePickerField(
+                                    id: 'endDate',
+                                    hint: 'Leave End Date',
+                                    controller: controller,
+                                  ),
+                                
+                              15.height,
+                              
+                              GetBuilder<LeaveController>(
+  id: LeaveController.uiUpdate,
+  builder: (controller) {
+    final days = controller.getCalculatedDays();
+    final hasSelectedDates = controller.startDate != null && controller.endDate != null;
+    final formattedDays = (days % 1 == 0)
+        ? days.toInt().toString()
+        : days.toStringAsFixed(1);
+
+    return Visibility(
+      visible: hasSelectedDates, 
+      child: Row(
+        children: [
+          Text(
+            'Total Days: $formattedDays',
+            style: AppTextStyle.mediumNormalText.copyWith(
+              color: AppColors.white,
+              fontSize: 16,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+        ],
+      ),
+    );
+  },
+),
+
+                              15.height,
                               CustomDropdown(
+                                label: "Select Leave Type",
                                 id: 'leaveType',
                                 hint: 'Leave Type',
                                 items: controller.leaveTypeNames,
                                 onChanged: controller.selectLeaveType,
                                 controller: controller,
-                              ),
-                              20.height,
-                              GetBuilder<LeaveController>(
-                                id: 'reason',
-                                builder: (controller) => CustomTextField(
-                                  hintText: 'Reason for leave',
-                                  controller: controller.reasonController,
-                                  onChanged: controller.setReason,
-                                  errorText: controller.reasonError.isNotEmpty
-                                      ? controller.reasonError
-                                      : null,
-                                ),
-                              ),
-                              20.height,
-                              Padding(
-                                padding: const EdgeInsets.only(bottom: 7),
-                               child: Text("Leave from", style: AppTextStyle.hintStyle.copyWith(
-                                    color: AppColors.textGreyColor,
-                                    fontSize: 16,
-                                  ),),
-                              ),
-                              DatePickerField(
-                                id: 'startDate',
-                                hint: 'Leave Start Date',
-                                controller: controller,
-                              ),
-                              20.height,
-                              Padding(
-                                padding: const EdgeInsets.only(bottom: 7),
-                               child: Text("Leave till", style: AppTextStyle.hintStyle.copyWith(
-                                    color: AppColors.textGreyColor,
-                                    fontSize: 16,
-                                  ),),
-                              ),
-                              DatePickerField(
-                                id: 'endDate',
-                                hint: 'Leave End Date',
-                                controller: controller,
+                                border: true,
+                                
                               ),
                               20.height,
                               // New Half Selection Tabs
@@ -202,40 +265,46 @@ class _ApplyLeaveWidgetState extends State<ApplyLeaveWidget> {
                                 id: 'customHalf',
                                 builder: (c) {
                                 if (c.halfSelectionMode != 1) return const SizedBox.shrink();
-                                final fromDate = c.startDate;
-                                final toDate = c.endDate;
-                                return Column(
+                                  final fromDate = c.startDate;
+                                  final toDate = c.endDate;
+                                  return Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                     children: [
                                       const SizedBox(height: 12),
                                       Builder(builder: (_) {
                                       final sameDay = c.startDate != null && c.endDate != null &&
                                           DateUtils.isSameDay(c.startDate, c.endDate);
-                                      if (sameDay) {
+                                        if (sameDay) {
+                                          return Row(
+                                            children: [
+                                              Expanded(
+                                                child: _HalfDropdown(
+                                                  label:
+                                                      'On (${DateTimeConversion.formatBackendDateWithIST(fromDate.toString())})',
+                                                  value:
+                                                      c.startHalfDayType == 'F'
+                                                          ? 'First Half'
+                                                          : 'Second Half',
+                                                  onChanged: (val) =>
+                                                      c.setStartHalfFromLabel(
+                                                          val),
+                                                ),
+                                              ),
+                                            ],
+                                          );
+                                        }
                                         return Row(
                                           children: [
                                             Expanded(
                                               child: _HalfDropdown(
-                                                label: 'From ${DateTimeConversion.formatBackendDateWithIST(fromDate.toString())}',
-                                                value: c.startHalfDayType == 'F' ? 'First Half' : 'Second Half',
-                                                onChanged: (val) => c.setStartHalfFromLabel(val),
-                                              ),
-                                            ),
-                                          ],
-                                        );
-                                      }
-                                      return Row(
-                                        children: [
-                                          Expanded(
-                                            child: _HalfDropdown(
                                               label: 'From ${DateTimeConversion.formatBackendDateWithIST(fromDate.toString())}',
                                               value: c.startHalfDayType == 'F' ? 'First Half' : 'Second Half',
                                               onChanged: (val) => c.setStartHalfFromLabel(val),
+                                              ),
                                             ),
-                                          ),
-                                          const SizedBox(width: 12),
-                                          Expanded(
-                                            child: _HalfDropdown(
+                                            const SizedBox(width: 12),
+                                            Expanded(
+                                              child: _HalfDropdown(
                                               label: 'To ${DateTimeConversion.formatBackendDateWithIST(toDate.toString())}',
                                               value: c.endHalfDayType == 'F' ? 'First Half' : 'Second Half',
                                               onChanged: (val) => c.setEndHalfFromLabel(val),
@@ -260,16 +329,32 @@ class _ApplyLeaveWidgetState extends State<ApplyLeaveWidget> {
                                   );
                                 },
                               ),
-                              10.height,
-                              // 20.height,
+                              20.height,
+                              GetBuilder<LeaveController>(
+                                id: 'reason',
+                                builder: (controller) => CustomTextField(
+                                obscureText: false,
+                                  labelText: "Reason For Leave",
+                                  
+                                  border: true,
+                                  hintText: 'Reason for leave',
+                                  controller: controller.reasonController,
+                                  onChanged: controller.setReason,
+                                  errorText: controller.reasonError.isNotEmpty
+                                      ? controller.reasonError
+                                      : null,
+                                  maxLines: 3,
+                                ),
+                              ),
+                              20.height,
                               Text(
                                   isUsingSelfApproval
                                       ? "Self Approval"
                                       : "Manager Name",
                                   style: AppTextStyle.mediumNormalText.copyWith(
                                       color: AppColors.textGreyColor,
-                                      fontSize: 15,
-                                      fontWeight: FontWeight.bold)),
+                                      fontSize: 16,
+                                      )),
                               5.height,
                               TextField(
                               controller: TextEditingController(text: displayText),
@@ -284,14 +369,14 @@ class _ApplyLeaveWidgetState extends State<ApplyLeaveWidget> {
                                     borderSide: BorderSide(
                                         color: isUsingSelfApproval
                                             ? AppColors.parentBgColor
-                                            : AppColors.bottomBarBackColor,
+                                            : AppColors.greyTextColor,
                                         width: 2),
                                   ),
                                   focusedBorder: OutlineInputBorder(
                                     borderSide: BorderSide(
                                         color: isUsingSelfApproval
                                             ? AppColors.parentBgColor
-                                            : AppColors.bottomBarBackColor,
+                                            : AppColors.greyTextColor,
                                         width: 2),
                                   ),
                                   contentPadding: const EdgeInsets.symmetric(
@@ -300,7 +385,7 @@ class _ApplyLeaveWidgetState extends State<ApplyLeaveWidget> {
                                       ? const Icon(Icons.verified_user,
                                           color: AppColors.parentBgColor)
                                       : null,
-                                ),
+                                ),    
                               ),
                               if (isUsingSelfApproval)
                                 Padding(
@@ -311,7 +396,7 @@ class _ApplyLeaveWidgetState extends State<ApplyLeaveWidget> {
                                       color: AppColors.parentBgColor, fontSize: 12),
                                   ),
                                 ),
-                              70.height,
+                              30.height,
                               Row(
                                 mainAxisAlignment: MainAxisAlignment.end,
                                 children: [

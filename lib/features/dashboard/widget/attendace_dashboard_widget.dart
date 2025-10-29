@@ -366,13 +366,27 @@ class AttendaceDashboardWidget extends StatelessWidget {
                 controller.setBreakState(isOnBreak);
               }
             }
-            // Determine status label based on current state
-            String statusLabel;
-            if (!controller.isPunchIn) {
-              statusLabel = "Not In";
-            } else {
-              statusLabel = controller.isOnBreak ? "On Break" : "In Office";
+            final String rawStatus = calendarController.getShiftStatus(
+              calendarController.selectedDate,
+            );
+            final bool isLateMark = (attendance?.isLate ?? false) &&
+                (rawStatus.toUpperCase() == 'P' || rawStatus.toUpperCase() == 'RR');
+            String statusLabel = isLateMark
+                ? 'Late Mark'
+                : calendarController.getReadableStatus(rawStatus);
+            if (rawStatus.toUpperCase() == 'HR') {
+              statusLabel = 'Half Regularize';
             }
+            if (rawStatus == 'regularize_pending') {
+              statusLabel = 'Regularize Pending';
+            }
+            if (rawStatus == 'comp_off_pending') {
+              statusLabel = 'Comp Off Pending';
+            }
+            final Color statusColor = calendarController.getColorForStatus(
+              rawStatus,
+              isLate: attendance?.isLate ?? false,
+            );
            final userMappings = profileController
     .profileUserDataResponse?.user?.userMappings;
 
@@ -451,12 +465,12 @@ class AttendaceDashboardWidget extends StatelessWidget {
                 child: Wrap(
                   alignment: WrapAlignment.start,
                   crossAxisAlignment: WrapCrossAlignment.start,
-                  spacing: 15,
+                  spacing: 10,
                   runSpacing: 10,
                   children: [
                     PrimaryElevatedButton(
                       label: statusLabel,
-                      buttonColor: AppColors.parentBgColor,
+                      buttonColor: statusColor,
                       onPressed: () {},
                     ),
                     if (!controller.isPunchIn &&
