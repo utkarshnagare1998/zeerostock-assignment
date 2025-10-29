@@ -148,7 +148,7 @@ class LeaveRepo implements ILeaveRepo {
     try {
       String? clientId = GetStorage().read(LocalStorageKeyStrings.clientId.toString());
       final response = await _service.getRequest(
-        "${EndPoint.regulizationRequestUrl}/client/$clientId/myown",
+        "${EndPoint.comoffRequestUrl}$clientId/myowncompoff",
         queryParameters: data,
       );
       return CompensatoryOffResponseModel.fromJson(response);

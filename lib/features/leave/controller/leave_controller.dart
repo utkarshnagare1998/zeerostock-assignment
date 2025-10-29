@@ -1115,7 +1115,7 @@ Future<void> updateLeaveRequest() async {
       }
 
       Map<String, dynamic> data = {
-        "type": "comp-off",
+        // "type": "comp-off",
         "page": compensatoryOffCurrentPage.toString(),
         "limit": pageSize.toString(),
       };
