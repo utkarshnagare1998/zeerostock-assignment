@@ -10,7 +10,6 @@ import '../../../utils/constants/app_images.dart';
 import '../../../utils/constants/app_strings.dart';
 import '../../../utils/constants/button_strings.dart';
 import '../../../utils/constants/local_storage_key_strings.dart';
-import '../../../utils/constants/regex_strings.dart';
 import '../../../utils/constants/validator_error_msg.dart';
 import '../../../utils/navigation/app_routes.dart';
 import '../../../utils/themes/app_text_style.dart';
