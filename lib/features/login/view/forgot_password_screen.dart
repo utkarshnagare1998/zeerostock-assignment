@@ -109,7 +109,7 @@ class ForgotPasswordScreen extends StatelessWidget {
                                           enabled: true,
                                           onChanged: (value) {
                                             // Enable button if valid pattern
-                                            final match = RegExp(r'^[6-9]\d{9}([+-]\d+)?$').hasMatch(value.trim());
+                                            final match = RegExp(r'^[6-9]\d{9}(\+\d{1,3})?$').hasMatch(value.trim());
                                             controller.showNextButton = match;
                                             controller.update([controller.buttonVisibilityKey]);
                                           },
@@ -130,7 +130,7 @@ class ForgotPasswordScreen extends StatelessWidget {
                                             if (!regExp.hasMatch(mainPhone)) {
                                               return ValidatorErrorMsg.mobileValidMessage;
                                             }
-                                            const fullPattern = r'^[6-9]\d{9}(\+\d+)?$';
+                                            const fullPattern = r'^[6-9]\d{9}(\+\d{1,3})?$';
                                             final fullRegExp = RegExp(fullPattern);
                                             if (!fullRegExp.hasMatch(value.trim())) {
                                               return "Invalid format. Use: 10-digit number optionally followed by '+' and digits";
@@ -140,7 +140,7 @@ class ForgotPasswordScreen extends StatelessWidget {
                                           ontap: () {
                                             // Enable button if valid pattern
                                             final value = controller.phoneController.text.trim();
-                                            final match = RegExp(r'^[6-9]\d{9}(\+\d+)?$').hasMatch(value);
+                                            final match = RegExp(r'^[6-9]\d{9}(\+\d{1,3})?$').hasMatch(value);
                                             controller.showNextButton = match;
                                             controller.update([controller.buttonVisibilityKey]);
                                             if (formKey.currentState!.validate() && match) {

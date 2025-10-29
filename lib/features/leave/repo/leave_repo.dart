@@ -120,7 +120,8 @@ class LeaveRepo implements ILeaveRepo {
   @override
   Future<bool> updateLeaveStatus({required Map<String, dynamic> data, required String leaveId}) async {
     try {
-      await _service.putRequest("${EndPoint.leaveApproveRejectUrl}/$leaveId", body: data);
+      final String? clientId = GetStorage().read(LocalStorageKeyStrings.clientId.toString());
+      await _service.putRequest("${EndPoint.leaveApproveRejectRequestsUrl}$clientId/status/$leaveId", body: data);
       return true;
     } catch (e) {
       LoggerService.log("Error in updateLeaveStatus: $e");
