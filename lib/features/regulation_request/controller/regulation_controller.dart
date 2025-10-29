@@ -179,11 +179,18 @@ class RegulationController extends GetxController {
 
   // Change selected type and refresh list
   void setSelectedType(String type) {
-    if (selectedType == type) return;
     selectedType = type;
     currentPage = 1;
     hasMoreData = true;
-    getAllRegulizationRequest(page: 1, pageSize: pageSize, reset: true);
+    if (type == 'regularization') {
+      allregularizationrequests.clear();
+      getAllRegulizationRequest(page: 1, pageSize: pageSize, reset: true);
+    } else if (type == 'comp-off') {
+      allcompensatoryOffRequests.clear();
+      getAllComOffRequest(page: 1, pageSize: pageSize, reset: true);
+    } else if (type == 'leaves') {
+      update([uiUpdate]);
+    }
   }
 
   // Reset tab selection to default (Regularization tab)
