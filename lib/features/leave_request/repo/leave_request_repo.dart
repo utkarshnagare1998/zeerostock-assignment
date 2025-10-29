@@ -35,6 +35,10 @@ class LeaveRequestRepo implements ILeaveRequestRepo {
         'page': data['page'] ?? '1',
         'limit': data['limit'] ?? '10',
       };
+      final status = data['status'];
+      if (status != null && status.isNotEmpty) {
+        queryParams['status'] = status;
+      }
       
       final response = await _service.getRequest(
         "${EndPoint.leaveApproveRejectRequestsUrl}$clientId/myown",

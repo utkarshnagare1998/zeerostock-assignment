@@ -18,8 +18,14 @@ import '../controller/regulation_controller.dart';
 import '../widget/regulation_widget.dart';
 import '../model/regulation_request_response_model.dart';
 
-class RegulationRequestScreen extends StatelessWidget {
+class RegulationRequestScreen extends StatefulWidget {
   const RegulationRequestScreen({super.key});
+
+  @override
+  State<RegulationRequestScreen> createState() => _RegulationRequestScreenState();
+}
+
+class _RegulationRequestScreenState extends State<RegulationRequestScreen> {
 
   String? _getTotalHours(RegularizationRequest request) {
     try {
@@ -60,10 +66,26 @@ class RegulationRequestScreen extends StatelessWidget {
   }
 
   @override
+  void initState() {
+    super.initState();
+    final RegulationController controller = Get.find<RegulationController>();
+    final LeaveRequestController leaveController = Get.find<LeaveRequestController>();
+    controller.selectedType = 'regularization';
+    controller.resetAllStatusesToPending();
+    controller.allregularizationrequests.clear();
+    controller.allcompensatoryOffRequests.clear();
+    controller.totalRequests = 0;
+    controller.hasMoreData = true;
+    // Reset Leaves tab to pending and clear cached list
+    leaveController.resetToPendingDefault();
+    controller.getAllRegulizationRequest(page: 1, pageSize: controller.pageSize, reset: true);
+  }
+
+  @override
   Widget build(BuildContext context) {
-  final RegulationController controller = Get.find<RegulationController>();
-  final BottomNavBarController bottomNavController =
-      Get.find<BottomNavBarController>();
+    final RegulationController controller = Get.find<RegulationController>();
+    final BottomNavBarController bottomNavController =
+        Get.find<BottomNavBarController>();
     final double screenHeight = MediaQuery.of(context).size.height;
     final double headerHeight = screenHeight * 0.17;
      if (controller.selectedType != 'regularization') {
@@ -72,21 +94,17 @@ class RegulationRequestScreen extends StatelessWidget {
 
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (controller.allregularizationrequests.isEmpty) {
-      controller.getAllRegulizationRequest(
-        page: 1,
-        pageSize: controller.pageSize,
-        reset: true,
-      );
-    }      final LeaveRequestController leaveRequestController =
+      final LeaveRequestController leaveRequestController =
           Get.find<LeaveRequestController>();
-       if (leaveRequestController.allLeaveRequests.isEmpty) {
-      leaveRequestController.getAllLeaveRequest();
-    }
+      if (leaveRequestController.allLeaveRequests.isEmpty) {
+        leaveRequestController.getAllLeaveRequest();
+      }
     });
 
     return Scaffold(
       backgroundColor: AppColors.backgroundColor,
+      floatingActionButton: _buildFilterFab(context),
+      floatingActionButtonLocation: FloatingActionButtonLocation.startFloat,
       body: Stack(
         children: [
           const Column(
@@ -112,7 +130,9 @@ class RegulationRequestScreen extends StatelessWidget {
                                 crossAxisAlignment: CrossAxisAlignment.start,
                       
                 children: [
-                    HcNormalAppbarWidget(title: 'Team Requests'),
+                     HcNormalAppbarWidget(
+                      title: 'Team Requests',
+                    ),
               SizedBox(height: headerHeight - 20),
                   TabBar(
                     padding:
@@ -148,7 +168,7 @@ class RegulationRequestScreen extends StatelessWidget {
                       Tab(
                         child: Container(
                           padding: const EdgeInsets.symmetric(
-                              horizontal: 10, vertical: 3),
+                              vertical: 2),
                           margin: const EdgeInsets.symmetric(horizontal: 3),
                           decoration: BoxDecoration(
                             borderRadius: BorderRadius.circular(22),
@@ -161,7 +181,7 @@ class RegulationRequestScreen extends StatelessWidget {
                       Tab(
                         child: Container(
                           padding: const EdgeInsets.symmetric(
-                              horizontal: 10, vertical: 3),
+                              vertical: 2),
                           margin: const EdgeInsets.symmetric(horizontal: 3),
                           decoration: BoxDecoration(
                             borderRadius: BorderRadius.circular(22),
@@ -174,7 +194,7 @@ class RegulationRequestScreen extends StatelessWidget {
                       Tab(
                         child: Container(
                           padding: const EdgeInsets.symmetric(
-                              horizontal: 10, vertical: 3),
+                              vertical: 2),
                           margin: const EdgeInsets.symmetric(horizontal: 3),
                           decoration: BoxDecoration(
                             borderRadius: BorderRadius.circular(22),
@@ -331,6 +351,7 @@ class RegulationRequestScreen extends StatelessWidget {
                         onToggle: () => controller.toggleCardExpansion(index),
                         index: index,
                         employeeName: request.user?.name ?? "Unknown Employee",
+                        status: request.status,
                         date: date,
                         inTime: inTime,
                         outTime: outTime,
@@ -376,6 +397,365 @@ class RegulationRequestScreen extends StatelessWidget {
     );
   }
 
+
+Widget _buildFilterFab(BuildContext context) {
+  return Container(
+    decoration: BoxDecoration(
+      borderRadius: BorderRadius.circular(16),
+      gradient: LinearGradient(
+        colors: [
+          AppColors.parentBgColor,
+          AppColors.parentBgColor.withOpacity(0.8),
+        ],
+        begin: Alignment.topLeft,
+        end: Alignment.bottomRight,
+      ),
+      boxShadow: [
+        BoxShadow(
+          color: AppColors.parentBgColor.withOpacity(0.4),
+          blurRadius: 12,
+          offset: const Offset(0, 4),
+        ),
+      ],
+    ),
+    child: Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: () => _openFilterBottomSheet(context),
+        borderRadius: BorderRadius.circular(16),
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Icon(
+                Icons.tune_rounded,
+                color: Colors.white,
+                size: 24,
+              ),
+             
+            ],
+          ),
+        ),
+      ),
+    ),
+  );
+}
+
+void _openFilterBottomSheet(BuildContext context) {
+  final RegulationController regCtrl = Get.find<RegulationController>();
+  final LeaveRequestController leaveCtrl = Get.find<LeaveRequestController>();
+
+  final List<Map<String, dynamic>> statuses = [
+    {
+      'value': 'all',
+      'label': 'All Requests',
+      'icon': Icons.list_alt_rounded,
+      'color': Colors.blue,
+    },
+    {
+      'value': 'approved',
+      'label': 'Approved',
+      'icon': Icons.check_circle_rounded,
+      'color': Colors.green,
+    },
+    {
+      'value': 'pending',
+      'label': 'Pending',
+      'icon': Icons.schedule_rounded,
+      'color': Colors.orange,
+    },
+    {
+      'value': 'rejected',
+      'label': 'Rejected',
+      'icon': Icons.cancel_rounded,
+      'color': Colors.red,
+    },
+    {
+      'value': 'cancelled',
+      'label': 'Cancelled',
+      'icon': Icons.block_rounded,
+      'color': Colors.grey,
+    },
+  ];
+
+  String current = regCtrl.selectedType == 'leaves'
+      ? leaveCtrl.selectedStatus
+      : regCtrl.currentSelectedStatus;
+
+  showModalBottomSheet(
+    context: context,
+    backgroundColor: Colors.transparent,
+    isScrollControlled: true,
+    builder: (_) {
+      String tempSelection = current;
+      return StatefulBuilder(
+        builder: (context, setState) {
+          return Container(
+            decoration: BoxDecoration(
+              color: AppColors.cardBackgroundColor,
+              borderRadius: const BorderRadius.vertical(
+                top: Radius.circular(28),
+              ),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withOpacity(0.3),
+                  blurRadius: 20,
+                  offset: const Offset(0, -5),
+                ),
+              ],
+            ),
+            child: SafeArea(
+              child: Padding(
+                padding: EdgeInsets.only(
+                  left: 20,
+                  right: 20,
+                  top: 8,
+                  bottom: MediaQuery.of(context).viewInsets.bottom + 20,
+                ),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Container(
+                      width: 40,
+                      height: 4,
+                      margin: const EdgeInsets.only(bottom: 20),
+                      decoration: BoxDecoration(
+                        color: Colors.white.withOpacity(0.3),
+                        borderRadius: BorderRadius.circular(2),
+                      ),
+                    ),
+
+                    Row(
+                      children: [
+                        Container(
+                          padding: const EdgeInsets.all(10),
+                          decoration: BoxDecoration(
+                            color: AppColors.parentBgColor.withOpacity(0.15),
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          child: Icon(
+                            Icons.filter_list_rounded,
+                            color: AppColors.parentBgColor,
+                            size: 24,
+                          ),
+                        ),
+                        12.width,
+                        Text(
+                          'Filter Requests',
+                          style: AppTextStyle.mediumHeader.copyWith(
+                            color: AppColors.white,
+                            fontSize: 20,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                        const Spacer(),
+                        IconButton(
+                          onPressed: () => Navigator.of(context).pop(),
+                          icon: Container(
+                            padding: const EdgeInsets.all(6),
+                            decoration: BoxDecoration(
+                              color: Colors.white.withOpacity(0.1),
+                              shape: BoxShape.circle,
+                            ),
+                            child: const Icon(
+                              Icons.close_rounded,
+                              color: Colors.white,
+                              size: 20,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+
+                    20.height,
+
+                    ConstrainedBox(
+                      constraints: BoxConstraints(
+                        maxHeight: MediaQuery.of(context).size.height * 0.5,
+                      ),
+                      child: ListView.builder(
+                        shrinkWrap: true,
+                        itemCount: statuses.length,
+                        itemBuilder: (context, i) {
+                          final statusData = statuses[i];
+                          final statusValue = statusData['value'] as String;
+                          final selected = tempSelection == statusValue;
+
+                          return Padding(
+                            padding: const EdgeInsets.only(bottom: 12),
+                            child: Material(
+                              color: Colors.transparent,
+                              child: InkWell(
+                                onTap: () {
+                                  setState(() => tempSelection = statusValue);
+                                },
+                                borderRadius: BorderRadius.circular(16),
+                                child: AnimatedContainer(
+                                  duration: const Duration(milliseconds: 200),
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 16,
+                                    vertical: 16,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    color: selected
+                                        ? AppColors.parentBgColor.withOpacity(0.15)
+                                        : Colors.white.withOpacity(0.05),
+                                    borderRadius: BorderRadius.circular(16),
+                                    border: Border.all(
+                                      color: selected
+                                          ? AppColors.parentBgColor
+                                          : Colors.white.withOpacity(0.1),
+                                      width: selected ? 2 : 1,
+                                    ),
+                                  ),
+                                  child: Row(
+                                    children: [
+                                      Container(
+                                        padding: const EdgeInsets.all(10),
+                                        decoration: BoxDecoration(
+                                          color: (statusData['color'] as Color)
+                                              .withOpacity(0.15),
+                                          borderRadius: BorderRadius.circular(12),
+                                        ),
+                                        child: Icon(
+                                          statusData['icon'] as IconData,
+                                          color: statusData['color'] as Color,
+                                          size: 22,
+                                        ),
+                                      ),
+                                      16.width,
+
+                                      Expanded(
+                                        child: Text(
+                                          statusData['label'] as String,
+                                          style: AppTextStyle.mediumNormalText.copyWith(
+                                            color: AppColors.white,
+                                            fontSize: 15,
+                                            fontWeight: selected
+                                                ? FontWeight.w600
+                                                : FontWeight.normal,
+                                          ),
+                                        ),
+                                      ),
+
+                                      AnimatedContainer(
+                                        duration: const Duration(milliseconds: 200),
+                                        width: 24,
+                                        height: 24,
+                                        decoration: BoxDecoration(
+                                          shape: BoxShape.circle,
+                                          color: selected
+                                              ? AppColors.parentBgColor
+                                              : Colors.transparent,
+                                          border: Border.all(
+                                            color: selected
+                                                ? AppColors.parentBgColor
+                                                : Colors.white.withOpacity(0.4),
+                                            width: 2,
+                                          ),
+                                        ),
+                                        child: selected
+                                            ? const Icon(
+                                                Icons.check,
+                                                color: Colors.white,
+                                                size: 16,
+                                              )
+                                            : null,
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            ),
+                          );
+                        },
+                      ),
+                    ),
+
+                    20.height,
+
+                    SizedBox(
+                      width: double.infinity,
+                      child: Container(
+                        decoration: BoxDecoration(
+                          gradient: LinearGradient(
+                            colors: [
+                              AppColors.parentBgColor,
+                              AppColors.parentBgColor.withOpacity(0.8),
+                            ],
+                          ),
+                          borderRadius: BorderRadius.circular(16),
+                          boxShadow: [
+                            BoxShadow(
+                              color: AppColors.parentBgColor.withOpacity(0.4),
+                              blurRadius: 12,
+                              offset: const Offset(0, 4),
+                            ),
+                          ],
+                        ),
+                        child: ElevatedButton(
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: Colors.transparent,
+                            shadowColor: Colors.transparent,
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(16),
+                            ),
+                            padding: const EdgeInsets.symmetric(vertical: 16),
+                          ),
+                          onPressed: () async {
+                            if (regCtrl.selectedType == 'leaves') {
+                              leaveCtrl.setSelectedStatus(tempSelection);
+                              await leaveCtrl.getAllLeaveRequest();
+                            } else if (regCtrl.selectedType == 'regularization') {
+                              regCtrl.setSelectedStatusForCurrentTab(tempSelection);
+                              await regCtrl.getAllRegulizationRequest(
+                                page: 1,
+                                pageSize: regCtrl.pageSize,
+                                reset: true,
+                              );
+                            } else if (regCtrl.selectedType == 'comp-off') {
+                              regCtrl.setSelectedStatusForCurrentTab(tempSelection);
+                              await regCtrl.getAllComOffRequest(
+                                page: 1,
+                                pageSize: regCtrl.pageSize,
+                                reset: true,
+                              );
+                            }
+                            if (context.mounted) Navigator.of(context).pop();
+                          },
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              const Icon(
+                                Icons.check_circle_rounded,
+                                color: Colors.white,
+                                size: 20,
+                              ),
+                              8.width,
+                              Text(
+                                'Apply Filter',
+                                style: AppTextStyle.mediumNormalText.copyWith(
+                                  color: AppColors.white,
+                                  fontWeight: FontWeight.bold,
+                                  fontSize: 16,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          );
+        },
+      );
+    },
+  );
+}
   // Compensatory Off Tab Content
 Widget _buildCompensatoryOffTab(
     RegulationController controller,
@@ -383,8 +763,10 @@ Widget _buildCompensatoryOffTab(
   ) {
   return Padding(
     padding: const EdgeInsets.only(top: 15),
-    child: Expanded(
-      child: GetBuilder<RegulationController>(
+    child: Column(
+      children: [
+        Expanded(
+          child: GetBuilder<RegulationController>(
         id: RegulationController.uiUpdate,
         builder: (_) {
           if (controller.isLoading &&
@@ -497,6 +879,8 @@ Widget _buildCompensatoryOffTab(
           );
         },
       ),
+        ),
+      ],
     ),
   );
 }
