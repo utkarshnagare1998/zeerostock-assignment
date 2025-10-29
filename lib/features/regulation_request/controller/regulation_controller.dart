@@ -22,6 +22,22 @@ class RegulationController extends GetxController {
   bool hasMoreData = true;
 
   String selectedType = 'regularization';
+  final Map<String, String> _selectedStatusByTab = {
+    'regularization': 'pending',
+    'comp-off': 'pending',
+    'leaves': 'pending',
+  };
+
+  String getSelectedStatusForTab(String tab) {
+    return _selectedStatusByTab[tab] ?? 'pending';
+  }
+
+  String get currentSelectedStatus => getSelectedStatusForTab(selectedType);
+
+  void setSelectedStatusForCurrentTab(String status) {
+    _selectedStatusByTab[selectedType] = status;
+    update([uiUpdate]);
+  }
 
   final List<RegularizationRequest> allregularizationrequests = [];
   final List<CompensatoryOffRequest> allcompensatoryOffRequests = [];
@@ -90,9 +106,9 @@ class RegulationController extends GetxController {
           GetStorage().read(LocalStorageKeyStrings.loggedInUserId);
 
       Map<String, dynamic> queryParams = {
-        "status": "pending",
         "page": page.toString(),
         "limit": pageSize.toString(),
+        "status": getSelectedStatusForTab('regularization'),
         "client_id": clientId,
       };
 
@@ -136,9 +152,9 @@ class RegulationController extends GetxController {
         GetStorage().read(LocalStorageKeyStrings.clientId.toString());
 
     Map<String, dynamic> queryParams = {
-      "status": "pending",
       "page": page.toString(),
       "limit": pageSize.toString(),
+      "status": getSelectedStatusForTab('comp-off'),
       "client_id": clientId,
     };
 

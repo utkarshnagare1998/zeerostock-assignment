@@ -160,6 +160,8 @@ class RegulationWidget extends StatelessWidget {
             ],
           ),
 
+          8.height,
+          if (status != null && status!.isNotEmpty) _buildStatusBadge(status!),
           12.height,
 
           // Approve / Reject Buttons
@@ -270,6 +272,52 @@ class RegulationWidget extends StatelessWidget {
           fontSize: 12,
           fontWeight: FontWeight.bold,
           color: buttonTextColor,
+        ),
+      ),
+    );
+  }
+
+  Widget _buildStatusBadge(String rawStatus) {
+    final s = rawStatus.toLowerCase();
+    Color statusColor;
+    String statusText;
+
+    switch (s) {
+      case 'approved':
+        statusColor = AppColors.parentBgColor;
+        statusText = 'Approved';
+        break;
+      case 'pending':
+        statusColor = AppColors.orangeColor;
+        statusText = 'Pending';
+        break;
+      case 'rejected':
+        statusColor = AppColors.redColorDark;
+        statusText = 'Rejected';
+        break;
+      case 'canceled':
+      case 'cancelled':
+        statusColor = Colors.grey;
+        statusText = s == 'canceled' ? 'Canceled' : 'Cancelled';
+        break;
+      default:
+        statusColor = AppColors.regularizationPendingColor;
+        statusText = rawStatus;
+    }
+
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+      decoration: BoxDecoration(
+        color: statusColor.withOpacity(0.2),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: statusColor, width: 1),
+      ),
+      child: Text(
+        statusText.toUpperCase(),
+        style: AppTextStyle.smallNormalText.copyWith(
+          color: statusColor,
+          fontSize: 12,
+          fontWeight: FontWeight.w600,
         ),
       ),
     );

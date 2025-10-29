@@ -87,6 +87,8 @@ class RegulationRequestScreen extends StatelessWidget {
 
     return Scaffold(
       backgroundColor: AppColors.backgroundColor,
+      floatingActionButton: _buildFilterFab(context),
+      floatingActionButtonLocation: FloatingActionButtonLocation.startFloat,
       body: Stack(
         children: [
           const Column(
@@ -112,7 +114,9 @@ class RegulationRequestScreen extends StatelessWidget {
                                 crossAxisAlignment: CrossAxisAlignment.start,
                       
                 children: [
-                    HcNormalAppbarWidget(title: 'Team Requests'),
+                     HcNormalAppbarWidget(
+                      title: 'Team Requests',
+                    ),
               SizedBox(height: headerHeight - 20),
                   TabBar(
                     padding:
@@ -148,7 +152,7 @@ class RegulationRequestScreen extends StatelessWidget {
                       Tab(
                         child: Container(
                           padding: const EdgeInsets.symmetric(
-                              horizontal: 10, vertical: 3),
+                              vertical: 2),
                           margin: const EdgeInsets.symmetric(horizontal: 3),
                           decoration: BoxDecoration(
                             borderRadius: BorderRadius.circular(22),
@@ -161,7 +165,7 @@ class RegulationRequestScreen extends StatelessWidget {
                       Tab(
                         child: Container(
                           padding: const EdgeInsets.symmetric(
-                              horizontal: 10, vertical: 3),
+                              vertical: 2),
                           margin: const EdgeInsets.symmetric(horizontal: 3),
                           decoration: BoxDecoration(
                             borderRadius: BorderRadius.circular(22),
@@ -174,7 +178,7 @@ class RegulationRequestScreen extends StatelessWidget {
                       Tab(
                         child: Container(
                           padding: const EdgeInsets.symmetric(
-                              horizontal: 10, vertical: 3),
+                              vertical: 2),
                           margin: const EdgeInsets.symmetric(horizontal: 3),
                           decoration: BoxDecoration(
                             borderRadius: BorderRadius.circular(22),
@@ -331,6 +335,7 @@ class RegulationRequestScreen extends StatelessWidget {
                         onToggle: () => controller.toggleCardExpansion(index),
                         index: index,
                         employeeName: request.user?.name ?? "Unknown Employee",
+                        status: request.status,
                         date: date,
                         inTime: inTime,
                         outTime: outTime,
@@ -376,6 +381,175 @@ class RegulationRequestScreen extends StatelessWidget {
     );
   }
 
+  Widget _buildFilterFab(BuildContext context) {
+    return FloatingActionButton(
+      backgroundColor: AppColors.parentBgColor,
+      onPressed: () => _openFilterBottomSheet(context),
+      child: const Icon(Icons.filter_list, color: Colors.white),
+    );
+  }
+
+  void _openFilterBottomSheet(BuildContext context) {
+    final RegulationController regCtrl = Get.find<RegulationController>();
+    final LeaveRequestController leaveCtrl = Get.find<LeaveRequestController>();
+
+    final List<String> statuses = ['all', 'approved', 'pending', 'rejected', 'cancelled'];
+    String current = regCtrl.selectedType == 'leaves'
+        ? leaveCtrl.selectedStatus
+        : regCtrl.currentSelectedStatus;
+
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: AppColors.cardBackgroundColor,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
+      ),
+      isScrollControlled: true,
+      builder: (_) {
+        String tempSelection = current;
+        return StatefulBuilder(
+          builder: (context, setState) {
+            return SafeArea(
+              child: Padding(
+                padding: EdgeInsets.only(
+                  left: 16,
+                  right: 16,
+                  top: 10,
+                  bottom: MediaQuery.of(context).viewInsets.bottom + 10,
+                ),
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(
+                    maxHeight: MediaQuery.of(context).size.height * 0.6,
+                  ),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                    Row(
+                      children: [
+                        Text(
+                          'Filter',
+                          style: AppTextStyle.mediumHeader.copyWith(
+                            color: AppColors.white,
+                            fontSize: 18,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                        const Spacer(),
+                        IconButton(
+                          onPressed: () => Navigator.of(context).pop(),
+                          icon: const Icon(Icons.close, color: Colors.white),
+                        )
+                      ],
+                    ),
+                   8.height,
+                    Expanded(
+                      child: ListView.builder(
+                        shrinkWrap: true,
+                        itemCount: statuses.length,
+                        itemBuilder: (context, i) {
+                          final s = statuses[i];
+                      final letter = s.isNotEmpty ? s.substring(0, 1).toUpperCase() : '?';
+                          final selected = tempSelection == s;
+                          return Padding(
+                            padding: const EdgeInsets.symmetric(vertical: 6),
+                            child: Row(
+                              children: [
+                                Container(
+                                  width: 28,
+                                  height: 28,
+                                  decoration: BoxDecoration(
+                                    shape: BoxShape.circle,
+                                    color: AppColors.parentBgColor.withOpacity(0.15),
+                                    border: Border.all(color: AppColors.parentBgColor, width: 1),
+                                  ),
+                                  alignment: Alignment.center,
+                                  child: Text(
+                                    letter,
+                                    style: AppTextStyle.mediumNormalText.copyWith(
+                                      color: AppColors.white,
+                                      fontWeight: FontWeight.bold,
+                                    ),
+                                  ),
+                                ),
+                                12.width,
+                                Expanded(
+                                  child: Text(
+                                    s[0].toUpperCase() + s.substring(1),
+                                    style: AppTextStyle.mediumNormalText.copyWith(
+                                      color: AppColors.white,
+                                      fontSize: 14,
+                                    ),
+                                  ),
+                                ),
+                                Checkbox(
+                                  value: selected,
+                                  onChanged: (_) {
+                                    setState(() => tempSelection = s);
+                                  },
+                                  shape: const CircleBorder(),
+                                  side: const BorderSide(color: Colors.white70),
+                                  activeColor: AppColors.parentBgColor,
+                                  checkColor: Colors.white,
+                                ),
+                              ],
+                            ),
+                          );
+                        },
+                      ),
+                    ),
+                    7.height,
+                    SizedBox(
+                      width: double.infinity,
+                      child: ElevatedButton(
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: AppColors.parentBgColor,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(8),
+                          ),
+                          padding: const EdgeInsets.symmetric(vertical: 12),
+                        ),
+                        onPressed: () async {
+                          if (regCtrl.selectedType == 'leaves') {
+                            leaveCtrl.setSelectedStatus(tempSelection);
+                            await leaveCtrl.getAllLeaveRequest();
+                          } else if (regCtrl.selectedType == 'regularization') {
+                            regCtrl.setSelectedStatusForCurrentTab(tempSelection);
+                            await regCtrl.getAllRegulizationRequest(
+                              page: 1,
+                              pageSize: regCtrl.pageSize,
+                              reset: true,
+                            );
+                          } else if (regCtrl.selectedType == 'comp-off') {
+                            regCtrl.setSelectedStatusForCurrentTab(tempSelection);
+                            await regCtrl.getAllComOffRequest(
+                              page: 1,
+                              pageSize: regCtrl.pageSize,
+                              reset: true,
+                            );
+                          }
+                          if (context.mounted) Navigator.of(context).pop();
+                        },
+                        child: Text(
+                          'Apply',
+                          style: AppTextStyle.mediumNormalText.copyWith(
+                            color: AppColors.white,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                      ),
+                    ),
+                    8.height,
+                  ],
+                  ),
+                ),
+              ),
+            );
+          },
+        );
+      },
+    );
+  }
+
   // Compensatory Off Tab Content
 Widget _buildCompensatoryOffTab(
     RegulationController controller,
@@ -383,8 +557,10 @@ Widget _buildCompensatoryOffTab(
   ) {
   return Padding(
     padding: const EdgeInsets.only(top: 15),
-    child: Expanded(
-      child: GetBuilder<RegulationController>(
+    child: Column(
+      children: [
+        Expanded(
+          child: GetBuilder<RegulationController>(
         id: RegulationController.uiUpdate,
         builder: (_) {
           if (controller.isLoading &&
@@ -497,6 +673,8 @@ Widget _buildCompensatoryOffTab(
           );
         },
       ),
+        ),
+      ],
     ),
   );
 }

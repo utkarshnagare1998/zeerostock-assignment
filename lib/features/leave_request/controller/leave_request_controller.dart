@@ -90,6 +90,13 @@ class LeaveRequestController extends GetxController {
     });
   }
 
+  String _selectedStatus = 'pending';
+  String get selectedStatus => _selectedStatus;
+  void setSelectedStatus(String status) {
+    _selectedStatus = status;
+    update([leaveRequestWidgetKey]);
+  }
+
   /// Initial load of leave requests (first page)
   Future<void> getAllLeaveRequest() async {
     try {
@@ -149,6 +156,9 @@ class LeaveRequestController extends GetxController {
       "page": page.toString(),
       "limit": pageSize.toString(),
     };
+    if (_selectedStatus.isNotEmpty && _selectedStatus.toLowerCase() != 'all') {
+      data["status"] = _selectedStatus;
+    }
     
     try {     
        final response = await leaveRequestRepo.getLeaveRequestData(data: data);
