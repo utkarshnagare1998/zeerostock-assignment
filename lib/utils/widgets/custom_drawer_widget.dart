@@ -583,16 +583,16 @@ class CustomDrawer extends StatelessWidget {
                               _navigateAndPop(context, AppRoutes.profileScreen);
                             },
                           ),
-                        if (_hasModule(logic, 'My HRMS'))
-                          EnhancedDrawerItem(
-                            permissionCode: 'LRT',
-                            requiredActions: const ['read'],
-                            title: "Leave Application",
-                            icon: Icons.calendar_month_outlined,
-                            onTap: () {
-                              _navigateAndPop(context, AppRoutes.leaveRequest);
-                            },
-                          ),
+                        // if (_hasModule(logic, 'My HRMS'))
+                        //   EnhancedDrawerItem(
+                        //     permissionCode: 'LRT',
+                        //     requiredActions: const ['read'],
+                        //     title: "Leave Application",
+                        //     icon: Icons.calendar_month_outlined,
+                        //     onTap: () {
+                        //       _navigateAndPop(context, AppRoutes.leaveRequest);
+                        //     },
+                        //   ),
                         if (_hasModule(logic, 'My HRMS'))
                           EnhancedDrawerItem(
                             permissionCode: 'RR',

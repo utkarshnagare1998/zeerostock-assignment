@@ -97,6 +97,15 @@ class LeaveRequestController extends GetxController {
     update([leaveRequestWidgetKey]);
   }
 
+  void resetToPendingDefault() {
+    _selectedStatus = 'pending';
+    _allLeaveRequests.clear();
+    _currentPage = 1;
+    _totalPages = 1;
+    _totalLeaveRequests = 0;
+    update([leaveRequestWidgetKey]);
+  }
+
   /// Initial load of leave requests (first page)
   Future<void> getAllLeaveRequest() async {
     try {

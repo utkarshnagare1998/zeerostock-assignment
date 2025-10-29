@@ -39,6 +39,11 @@ class RegulationController extends GetxController {
     update([uiUpdate]);
   }
 
+  void resetAllStatusesToPending() {
+    _selectedStatusByTab.updateAll((key, value) => 'pending');
+    update([uiUpdate]);
+  }
+
   final List<RegularizationRequest> allregularizationrequests = [];
   final List<CompensatoryOffRequest> allcompensatoryOffRequests = [];
 

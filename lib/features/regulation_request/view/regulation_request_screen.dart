@@ -18,8 +18,14 @@ import '../controller/regulation_controller.dart';
 import '../widget/regulation_widget.dart';
 import '../model/regulation_request_response_model.dart';
 
-class RegulationRequestScreen extends StatelessWidget {
+class RegulationRequestScreen extends StatefulWidget {
   const RegulationRequestScreen({super.key});
+
+  @override
+  State<RegulationRequestScreen> createState() => _RegulationRequestScreenState();
+}
+
+class _RegulationRequestScreenState extends State<RegulationRequestScreen> {
 
   String? _getTotalHours(RegularizationRequest request) {
     try {
@@ -60,10 +66,26 @@ class RegulationRequestScreen extends StatelessWidget {
   }
 
   @override
+  void initState() {
+    super.initState();
+    final RegulationController controller = Get.find<RegulationController>();
+    final LeaveRequestController leaveController = Get.find<LeaveRequestController>();
+    controller.selectedType = 'regularization';
+    controller.resetAllStatusesToPending();
+    controller.allregularizationrequests.clear();
+    controller.allcompensatoryOffRequests.clear();
+    controller.totalRequests = 0;
+    controller.hasMoreData = true;
+    // Reset Leaves tab to pending and clear cached list
+    leaveController.resetToPendingDefault();
+    controller.getAllRegulizationRequest(page: 1, pageSize: controller.pageSize, reset: true);
+  }
+
+  @override
   Widget build(BuildContext context) {
-  final RegulationController controller = Get.find<RegulationController>();
-  final BottomNavBarController bottomNavController =
-      Get.find<BottomNavBarController>();
+    final RegulationController controller = Get.find<RegulationController>();
+    final BottomNavBarController bottomNavController =
+        Get.find<BottomNavBarController>();
     final double screenHeight = MediaQuery.of(context).size.height;
     final double headerHeight = screenHeight * 0.17;
      if (controller.selectedType != 'regularization') {
@@ -72,17 +94,11 @@ class RegulationRequestScreen extends StatelessWidget {
 
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (controller.allregularizationrequests.isEmpty) {
-      controller.getAllRegulizationRequest(
-        page: 1,
-        pageSize: controller.pageSize,
-        reset: true,
-      );
-    }      final LeaveRequestController leaveRequestController =
+      final LeaveRequestController leaveRequestController =
           Get.find<LeaveRequestController>();
-       if (leaveRequestController.allLeaveRequests.isEmpty) {
-      leaveRequestController.getAllLeaveRequest();
-    }
+      if (leaveRequestController.allLeaveRequests.isEmpty) {
+        leaveRequestController.getAllLeaveRequest();
+      }
     });
 
     return Scaffold(
