@@ -187,28 +187,22 @@ if (isRegularizationEnabled && reasonControllerr.text.trim().isEmpty) {
     return DateFormat("yyyy-MM-dd").format(date);
   }
 
-  String formatTimeOfDayToUTC(TimeOfDay? time) {
-    if (time == null) return '';
-    final now = DateTime.now();
-    final localDateTime = DateTime(
-      now.year,
-      now.month,
-      now.day,
-      time.hour,
-      time.minute,
-    );
-    final utcDateTime = localDateTime.toUtc();
-    final String hour = utcDateTime.hour.toString().padLeft(2, '0');
-    final String minute = utcDateTime.minute.toString().padLeft(2, '0');
-    return '$hour:$minute';
-  }
-
-  String formatTimeOfDayToHHmmLocal(TimeOfDay? time) {
-    if (time == null) return '';
-    final String hour = time.hour.toString().padLeft(2, '0');
-    final String minute = time.minute.toString().padLeft(2, '0');
-    return '$hour:$minute';
-  }
+String formatTimeOfDayToUTC(TimeOfDay? time) {
+  if (time == null) return '';
+  final selectedDate = calencontroller.selectedDate; 
+  final localDateTime = DateTime(
+    selectedDate.year,
+    selectedDate.month,
+    selectedDate.day,
+    time.hour,
+    time.minute,
+    0,
+    0,
+  );
+  final utcDateTime = localDateTime.toUtc();
+  
+  return utcDateTime.toIso8601String();
+}
 
   TimeOfDay? parseTimeString(String timeStr) {
     try {
@@ -304,6 +298,8 @@ if (isRegularizationEnabled && reasonControllerr.text.trim().isEmpty) {
     Map<String, dynamic> payload = {
       "client_id": clientId,
       "approved_by": [approverId],
+      "in_time": formatTimeOfDayToUTC(startTime),
+      "out_time": formatTimeOfDayToUTC(endTime),
       "logs": logsList, 
       "date": formatDateToISO(calencontroller.selectedDate),
       "reason": reasonControllerr.text.trim(),

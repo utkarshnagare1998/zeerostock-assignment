@@ -78,7 +78,7 @@ class CustomAttendanceLogWidget extends StatelessWidget {
     final today = DateTime(now.year, now.month, now.day);
     final selected = calendarController.selectedDate;
     final selectedDate = DateTime(selected.year, selected.month, selected.day);
-    final isPastDate = selectedDate.isBefore(today);
+     final isPastDate = selectedDate.isBefore(today);
     final status = attendance?.status?.toUpperCase() ?? '';
 
    final isRegularizationEnabled = (regularizetion?.configuration != null &&
@@ -87,8 +87,9 @@ class CustomAttendanceLogWidget extends StatelessWidget {
     final showRegularize = isRegularizationEnabled &&
         attendance != null &&
         status != 'RR' &&
-        status != 'REGULARIZE_PENDING' &&
-        isPastDate;
+        status != 'REGULARIZE_PENDING';
+        // &&
+        // isPastDate;
     return showRegularize
         ? InkWell(
             onTap: () async {
