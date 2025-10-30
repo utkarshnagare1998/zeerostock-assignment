@@ -678,7 +678,7 @@ class CustomDrawer extends StatelessWidget {
 
             if (GroupHelper.hasMultipleGroups())
               Padding(
-                padding: const EdgeInsets.only(left: 16,),
+                padding: const EdgeInsets.only(left: 16,right: 16),
                 child: _buildDrawerItem(
                   title: "Switch Group",
                   icon: Icons.group,
@@ -754,7 +754,7 @@ class CustomDrawer extends StatelessWidget {
               ),
 
             Padding(
-              padding: const EdgeInsets.only(left: 16),
+              padding: const EdgeInsets.only(left: 16,right: 16),
               child: _buildDrawerItem(
                 title: "Logout",
                 icon: Icons.logout_outlined,

@@ -16,12 +16,16 @@ class EnhancedCancelReasonSheet {
     required Function(String) addCallBack,
     required String leaveType,
     required DateTime leaveDate,
+     DateTime? leaveFrom,
+     DateTime? leaveTill,
   }) {
     CommonBottomSheet.show(
       body: EnhancedCancelBottomSheetContent(
         addCallBack: addCallBack,
         leaveType: leaveType,
         leaveDate: leaveDate,
+         leaveFrom: leaveFrom,
+        leaveTill: leaveTill,
       ),
     );
   }
@@ -31,12 +35,16 @@ class EnhancedCancelBottomSheetContent extends StatefulWidget {
   final Function(String) addCallBack;
   final String leaveType;
   final DateTime leaveDate;
+    final DateTime? leaveFrom;
+  final DateTime? leaveTill;
 
   const EnhancedCancelBottomSheetContent({
     super.key,
     required this.addCallBack,
     required this.leaveType,
     required this.leaveDate,
+      required this.leaveFrom,
+    required this.leaveTill,
   });
 
   @override
@@ -75,10 +83,17 @@ class _EnhancedCancelBottomSheetContentState
   }
 
   @override
-  Widget build(BuildContext context) {
-    final formattedDate = DateFormat('dd MMM yyyy').format(widget.leaveDate);
+  Widget build(BuildContext context) { 
+    final String formattedRange;
+if (widget.leaveFrom!.isAtSameMomentAs(widget.leaveTill!)) {
+  formattedRange = DateFormat("dd/MM/yyyy").format(widget.leaveFrom!);
+} else {
+  formattedRange =
+      '${DateFormat("dd/MM/yyyy").format(widget.leaveFrom!)} to ${DateFormat("dd/MM/yyyy").format(widget.leaveTill!)}';
+}
+
     final formattedLeaveType = _displayLeaveType(widget.leaveType);
-    
+
     return Padding(
       padding: MediaQuery.of(context).viewInsets,
       child: SingleChildScrollView(
@@ -97,7 +112,7 @@ class _EnhancedCancelBottomSheetContentState
                 ),
               ),
               20.height,
-              
+
               // Leave Type (Read-only)
               Text(
                 "Leave Type",
@@ -125,7 +140,7 @@ class _EnhancedCancelBottomSheetContentState
                 ),
               ),
               16.height,
-              
+
               // Leave Date (Read-only)
               Text(
                 "Leave Date",
@@ -145,7 +160,7 @@ class _EnhancedCancelBottomSheetContentState
                   border: Border.all(color: AppColors.lightGreyColor),
                 ),
                 child: Text(
-                  formattedDate,
+                  formattedRange,
                   style: AppTextStyle.mediumNormalText.copyWith(
                     color: AppColors.white,
                     fontSize: 15,
@@ -153,30 +168,30 @@ class _EnhancedCancelBottomSheetContentState
                 ),
               ),
               16.height,
-              
+
               // Cancel Reason (Input)
-             RichText(
-  text: TextSpan(
-    children: [
-      TextSpan(
-        text: 'Cancel Reason ',
-        style: AppTextStyle.mediumNormalText.copyWith(
-          color: AppColors.textGreyColor,
-          fontSize: 14,
-          fontWeight: FontWeight.bold,
-        ),
-      ),
-      TextSpan(
-        text: '*',
-        style: AppTextStyle.mediumNormalText.copyWith(
-          color: Colors.red,
-          fontSize: 14,
-          fontWeight: FontWeight.bold,
-        ),
-      ),
-    ],
-  ),
-),
+              RichText(
+                text: TextSpan(
+                  children: [
+                    TextSpan(
+                      text: 'Cancel Reason ',
+                      style: AppTextStyle.mediumNormalText.copyWith(
+                        color: AppColors.textGreyColor,
+                        fontSize: 14,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    TextSpan(
+                      text: '*',
+                      style: AppTextStyle.mediumNormalText.copyWith(
+                        color: Colors.red,
+                        fontSize: 14,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
 
               8.height,
               TextFormField(
@@ -212,13 +227,13 @@ class _EnhancedCancelBottomSheetContentState
                 minLines: 2,
               ),
               20.height,
-              
+
               SafeArea(
                 bottom: kIsWeb ? true : Platform.isAndroid,
                 maintainBottomViewPadding: true,
                 child: SingleChildScrollView(
                   scrollDirection: Axis.horizontal,
-                  child: Row(       
+                  child: Row(
                     mainAxisAlignment: MainAxisAlignment.end,
                     children: [
                       PrimaryOutlinedButton(
