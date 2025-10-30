@@ -160,39 +160,44 @@ class RegulationWidget extends StatelessWidget {
             ],
           ),
 
-          8.height,
-          if (status != null && status!.isNotEmpty) _buildStatusBadge(status!),
-          12.height,
+           12.height,
 
           // Approve / Reject Buttons
           if (onApprove != null || onReject != null)
             Row(
-              mainAxisAlignment: MainAxisAlignment.end,
+mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                if (onReject != null)
-                  _actionButton(
-                    "Reject",
-                    AppColors.buttonBackgroundColor,
-                    AppColors.redColorDark,
-                    onReject,
-                  ),
-                if (onReject != null) 10.width,
-                if (onApprove != null)
-                  ElevatedButton(
-                    onPressed: onApprove,
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: Colors.green,
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 14, vertical: 8),
-                      minimumSize: Size.zero,
-                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                      shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(8)),
-                    ),
-                    child: Text("Approve",
-                        style: AppTextStyle.largeHeader
-                            .copyWith(fontSize: 12, color: AppColors.white)),
-                  ),
+                          if (status != null && status!.isNotEmpty) _buildStatusBadge(status!),
+
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.end,
+                  children: [
+                    if (onReject != null)
+                      _actionButton(
+                        "Reject",
+                        AppColors.buttonBackgroundColor,
+                        AppColors.redColorDark,
+                        onReject,
+                      ),
+                    if (onReject != null) 10.width,
+                    if (onApprove != null)
+                      ElevatedButton(
+                        onPressed: onApprove,
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: Colors.green,
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 14, vertical: 8),
+                          minimumSize: Size.zero,
+                          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                          shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(8)),
+                        ),
+                        child: Text("Approve",
+                            style: AppTextStyle.largeHeader
+                                .copyWith(fontSize: 12, color: AppColors.white)),
+                      ),
+                  ],
+                ),
               ],
             ),
         ],
