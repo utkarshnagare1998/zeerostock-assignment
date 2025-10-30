@@ -113,6 +113,30 @@ class CustomRegularizationCardWidget extends StatelessWidget {
               regularizationData.approverNames!.isNotEmpty)
             Column(
               children: [
+          if (regularizationData.logs != null &&
+    regularizationData.logs!.isNotEmpty &&
+    (regularizationData.logs!.last.totalHours != null &&
+        regularizationData.logs!.last.totalHours!.trim().isNotEmpty))
+  Row(
+    children: [
+      Text(
+        "Total Hours : ",
+        style: AppTextStyle.smallNormalText.copyWith(
+          color: AppColors.white.withOpacity(0.7),
+          fontSize: 15,
+          fontWeight: FontWeight.w500,
+        ),
+      ),
+      Text(
+        regularizationData.logs!.last.totalHours!,
+        style: AppTextStyle.smallNormalText.copyWith(
+          color: AppColors.white,
+          fontSize: 14,
+        ),
+      ),
+    ],
+  ),
+           8.height,
                 Row(
                   children: [
                     Expanded(
