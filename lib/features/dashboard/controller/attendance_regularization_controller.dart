@@ -408,7 +408,9 @@ String formatTimeOfDayToUTC(TimeOfDay? time) {
     Map<String, dynamic> payload = {
       "client_id": clientId,
       "approved_by": [approverId],
-      "logs": logsList, 
+      "logs": logsList,
+      "in_time": formatTimeOfDayToUTC(startTime),
+      "out_time": formatTimeOfDayToUTC(endTime), 
       "date": formatDateToISO(calencontroller.selectedDate),
       "reason": reasonControllerr.text.trim(),
       "shift_id": [shiftId],
