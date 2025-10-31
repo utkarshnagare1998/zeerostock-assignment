@@ -237,7 +237,7 @@ class _ApplyLeaveWidgetState extends State<ApplyLeaveWidget> {
                                 onChanged: controller.selectLeaveType,
                                 controller: controller,
                                 border: true,
-                                
+                                errorText: controller.leaveTypeError.isNotEmpty ? controller.leaveTypeError : null,
                               ),
                               20.height,
                               // New Half Selection Tabs

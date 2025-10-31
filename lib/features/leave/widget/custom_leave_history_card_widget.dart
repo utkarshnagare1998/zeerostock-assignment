@@ -128,6 +128,34 @@ class CustomLeaveHistoryCardWidget extends StatelessWidget {
                             ),
                           ],
                         ),
+                          if (leaveRequest != null &&
+                          leaveRequest!.cancelReason != null &&
+                          leaveRequest!.cancelReason!.isNotEmpty &&
+                          (
+                              leaveRequest!.status?.toLowerCase() ==
+                                  'pending_for_cancel' ||
+                              leaveRequest!.status?.toLowerCase() ==
+                                  'pending' ))
+                                  GestureDetector(
+                              onTap: () {
+                                controller.editLeaveRequest(leaveRequest!);
+                              },
+                              child: Container(
+                                padding: const EdgeInsets.all(5),
+                                decoration: BoxDecoration(
+                                  borderRadius: BorderRadius.circular(8),
+                                  border: Border.all(
+                                    color: AppColors.textGreyColor,
+                                    width: 1,
+                                  ),
+                                ),
+                                child: const Icon(
+                                  Icons.edit,
+                                  color: AppColors.textGreyColor,
+                                  size: 16,
+                                ),
+                              ),
+                            ),
                       8.width,
                       Container(
                         padding: const EdgeInsets.symmetric(
@@ -372,8 +400,9 @@ class CustomLeaveHistoryCardWidget extends StatelessWidget {
                               ),
                           ],
                         ),
-    if (leaveRequest != null && controller.shouldShowCancelButton(leaveRequest!))
-     
+                        10.height,
+                      if (leaveRequest != null &&
+                          controller.shouldShowCancelButton(leaveRequest!))
                         Align(
                           alignment: Alignment.bottomRight,
                           child: ElevatedButton.icon(
@@ -384,8 +413,8 @@ class CustomLeaveHistoryCardWidget extends StatelessWidget {
                               EnhancedCancelReasonSheet.showCancelSheet(
                                 leaveType: leaveRequest!.leaveType ?? "Leave",
                                leaveDate:from,
-                               leaveFrom: from,
-                               leaveTill: till,
+                                leaveFrom: from,
+                                leaveTill: till,
                                 addCallBack: (reason) async {
                                   if (reason.isNotEmpty &&
                                       leaveRequest?.id != null) {
