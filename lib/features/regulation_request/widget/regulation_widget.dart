@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:office_book_app/utils/extension/sized_box_extension.dart';
-
 import '../../../utils/constants/app_colors.dart';
 import '../../../utils/themes/app_text_style.dart';
 
@@ -11,6 +10,7 @@ class RegulationWidget extends StatelessWidget {
   final String inTime;
   final String outTime;
   final String reason;
+  final String? cancelReason;
   final bool isApproved;
   final VoidCallback? onApprove;
   final VoidCallback? onReject;
@@ -18,6 +18,8 @@ class RegulationWidget extends StatelessWidget {
   final int index;
   final bool isExpanded;
   final VoidCallback onToggle;
+  final bool isCancelReasonExpanded;
+  final VoidCallback onCancelReasonToggle;
   final String? totalHours;
   final String? shiftTotalTime;
 
@@ -29,6 +31,7 @@ class RegulationWidget extends StatelessWidget {
     required this.inTime,
     required this.outTime,
     required this.reason,
+    this.cancelReason,
     required this.isApproved,
     this.onApprove,
     this.onReject,
@@ -36,6 +39,8 @@ class RegulationWidget extends StatelessWidget {
     required this.index,
     required this.isExpanded,
     required this.onToggle,
+    required this.isCancelReasonExpanded,
+    required this.onCancelReasonToggle,
     this.totalHours,
     this.shiftTotalTime,
   });
@@ -109,16 +114,17 @@ class RegulationWidget extends StatelessWidget {
               children: [
                 Expanded(child: _buildTimeColumn("In", inTime)),
                 _buildTimeColumn("Out", outTime),
-                14.width,
               ],
             ),
 
-          if (showInAndOutTime && totalHours != null && totalHours!.isNotEmpty) ...[
-            6.height,
+          if (showInAndOutTime &&
+              totalHours != null &&
+              totalHours!.isNotEmpty) ...[
+            8.height,
             _buildTotalHoursRow("Total Hours", totalHours!),
-            4.height,
           ],
 
+          8.height,
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -160,12 +166,52 @@ class RegulationWidget extends StatelessWidget {
             ],
           ),
 
-          8.height,
-          if (status != null && status!.isNotEmpty) _buildStatusBadge(status!),
-          12.height,
+          if (cancelReason != null && cancelReason!.isNotEmpty) ...[
+            10.height,
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  "Cancel Reason: ",
+                  style: AppTextStyle.mediumNormalText.copyWith(
+                    fontSize: 13,
+                    color: Colors.grey[400],
+                  ),
+                ),
+                4.width,
+                Expanded(
+                  child: GestureDetector(
+                    onTap: onCancelReasonToggle,
+                    child: AnimatedCrossFade(
+                      firstChild: Text(
+                        cancelReason!,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: AppTextStyle.mediumNormalText
+                            .copyWith(fontSize: 14, color: Colors.white),
+                      ),
+                      secondChild: Text(
+                        cancelReason!,
+                        style: AppTextStyle.mediumNormalText
+                            .copyWith(fontSize: 14, color: Colors.white),
+                      ),
+                      crossFadeState: isCancelReasonExpanded
+                          ? CrossFadeState.showSecond
+                          : CrossFadeState.showFirst,
+                      duration: const Duration(milliseconds: 300),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ],
 
-          // Approve / Reject Buttons
-          if (onApprove != null || onReject != null)
+          10.height,
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+          if (status != null && status!.isNotEmpty) _buildStatusBadge(status!),
+   if (onApprove != null || onReject != null) ...[
             Row(
               mainAxisAlignment: MainAxisAlignment.end,
               children: [
@@ -176,7 +222,7 @@ class RegulationWidget extends StatelessWidget {
                     AppColors.redColorDark,
                     onReject,
                   ),
-                if (onReject != null) 10.width,
+                if (onReject != null && onApprove != null) 10.width,
                 if (onApprove != null)
                   ElevatedButton(
                     onPressed: onApprove,
@@ -189,12 +235,19 @@ class RegulationWidget extends StatelessWidget {
                       shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(8)),
                     ),
-                    child: Text("Approve",
-                        style: AppTextStyle.largeHeader
-                            .copyWith(fontSize: 12, color: AppColors.white)),
+                    child: Text(
+                      "Approve",
+                      style: AppTextStyle.largeHeader.copyWith(
+                        fontSize: 12,
+                        color: AppColors.white,
+                      ),
+                    ),
                   ),
               ],
             ),
+          ],
+            ],
+          ),
         ],
       ),
     );

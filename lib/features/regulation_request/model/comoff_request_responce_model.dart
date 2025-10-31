@@ -1,4 +1,3 @@
-
 class ComOffResponseModel {
     bool? success;
     String? message;
@@ -41,6 +40,7 @@ class CompensatoryOffRequest {
     String? userId;
     DateTime? date;
     String? reason;
+    String? cancelReason;  
     String? status;
     String? createdBy;
     dynamic updatedBy;
@@ -54,6 +54,7 @@ class CompensatoryOffRequest {
         this.userId,
         this.date,
         this.reason,
+        this.cancelReason,  
         this.status,
         this.createdBy,
         this.updatedBy,
@@ -68,6 +69,7 @@ class CompensatoryOffRequest {
         userId: json["user_id"],
         date: json["date"] == null ? null : DateTime.parse(json["date"]),
         reason: json["reason"],
+        cancelReason: json["cancel_reason"],  
         status: json["status"],
         createdBy: json["created_by"],
         updatedBy: json["updated_by"],
@@ -82,6 +84,7 @@ class CompensatoryOffRequest {
         "user_id": userId,
         "date": "${date!.year.toString().padLeft(4, '0')}-${date!.month.toString().padLeft(2, '0')}-${date!.day.toString().padLeft(2, '0')}",
         "reason": reason,
+        "cancel_reason": cancelReason,  
         "status": status,
         "created_by": createdBy,
         "updated_by": updatedBy,
