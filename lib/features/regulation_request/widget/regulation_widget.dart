@@ -213,7 +213,7 @@ class RegulationWidget extends StatelessWidget {
           if (status != null && status!.isNotEmpty) _buildStatusBadge(status!),
    if (onApprove != null || onReject != null) ...[
             Row(
-              mainAxisAlignment: MainAxisAlignment.end,
+mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 if (onReject != null)
                   _actionButton(

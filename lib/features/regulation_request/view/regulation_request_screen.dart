@@ -6,11 +6,13 @@ import 'package:office_book_app/utils/extension/sized_box_extension.dart';
 import 'package:office_book_app/utils/pagination/pagination_widget.dart';
 import '../../../utils/constants/app_colors.dart';
 import '../../../utils/constants/app_images.dart';
+import '../../../utils/logger_service.dart';
 import '../../../utils/themes/app_text_style.dart';
 import '../../../utils/widgets/backgourn_image_widget.dart';
 import '../../../utils/widgets/data_not_found/data_not_found_button_widget.dart';
 import '../../../utils/widgets/hc_normal_appbar_widget.dart';
 import '../../../features/bottom_nav_bar/bottom_nav_bar_controller.dart';
+import '../../leave/widget/enhanced_cancel_reason_sheet.dart';
 import '../../leave_request/controller/leave_request_controller.dart';
 import '../../leave_request/widget/comment_bottom_sheet_widget.dart';
 import '../../leave_request/widget/leave_request_container_widget.dart';
@@ -937,82 +939,138 @@ Widget _buildCompensatoryOffTab(
                     await controller.fetchLeaveRequestsForPagination(
                         page, limit);
                   },
-                  itemBuilder: (context, index) {
-                    final leave = controller.allLeaveRequests[index];
-                    final formattedDateFrom = leave.leaveFrom != null
-                        ? DateTimeConversion.formatDateTimeWithIST(
-                            leave.leaveFrom)
-                        : "";
-                    final formattedDateTo = leave.leaveTill != null
-                        ? DateTimeConversion.formatDateTimeWithIST(
-                            leave.leaveTill)
-                        : "";
-                    final fromDate = leave.leaveFrom;
-                    final toDate = leave.leaveTill;
-                    final bool isSameDate = fromDate != null &&
-                        toDate != null &&
-                        fromDate.year == toDate.year &&
-                        fromDate.month == toDate.month &&
-                        fromDate.day == toDate.day;
-                    final dateRangeDisplay = isSameDate
-                        ? formattedDateFrom
-                        : '$formattedDateFrom to $formattedDateTo';
-                    final isReasonExpanded =
-                        controller.isSectionExpanded(index, 'reason');
-                    final isCancelExpanded =
-                        controller.isSectionExpanded(index, 'cancel');
-                    final isLeaveTypeExpanded =
-                        controller.isSectionExpanded(index, 'leaveType');
-                           final request =
+                   itemBuilder: (context, index) {
+                                    if (index >=
+                                        controller.allLeaveRequests.length) {
+                                      return const SizedBox.shrink();
+                                    }
+
+                                    final request =
                                         controller.allLeaveRequests[index];
 
-                    return LeaveRequestContainerWidget(
-                      firstname: leave.user?.firstName ?? "Unknown",
-                      lastname: leave.user?.lastName ?? "",
-                      leaveType: _formatLeaveType(leave.leaveType),
-                      fromDate: formattedDateFrom,
-                      toDate: formattedDateTo,
-                      reason: leave.leaveReason ?? '',
-                      status: leave.status ?? '',
-                      noOfDays: _formatNoOfDays(leave.noOfDays),
-                      leaveRequest: leave,
-                      index: index,
-                      isReasonExpanded: isReasonExpanded,
-                      isCancelExpanded: isCancelExpanded,
-                      isLeaveTypeExpanded: isLeaveTypeExpanded,
-                      onToggleReason: () =>
-                          controller.toggleCardSection(index, 'reason'),
-                      onToggleCancel: () =>
-                          controller.toggleCardSection(index, 'cancel'),
-                      onToggleLeaveType: () =>
-                          controller.toggleCardSection(index, 'leaveType'),
-                      showApprovalButtons: bottomNavController
-                          .hasPermissionAction('LR', 'Approve'),
-                      isApproved: leave.status?.toLowerCase() == 'approved',
-                      onApprove: leave.status?.toLowerCase() == 'pending'
-                          ? () => controller.approveLeave(leave.id, 'approved')
-                          : null,
-                      onReject: leave.status?.toLowerCase() == 'pending'
-                          ? () => AddReasonSheet.showCommentSheet(
-                                addCallBack: (value) async {
-                                  if (value != null && value.isNotEmpty) {
-                                    await controller.approveLeave(
-                                        leave.id, 'rejected',
-                                        reason: value);
-                                  }
-                                },
-                              )
-                          : null,
-                      showCancelButton:
-                          controller.shouldShowManagerCancelButton(leave),
-                      showCancelIcon: controller.shouldShowCancelIcon(leave),
-                      onCancel: controller.shouldShowManagerCancelButton(leave)
-                          ? () => controller.approveLeave(leave.id, 'cancelled')
-                          : null,
-                      approvedBy:
+                                    final fromDate = request.leaveFrom != null
+                                        ? DateTimeConversion.formatDateString(
+                                            request.leaveFrom.toString())
+                                        : "-";
+                                    final toDate = request.leaveTill != null
+                                        ? DateTimeConversion.formatDateString(
+                                            request.leaveTill.toString())
+                                        : "-";
+
+                                    final String statusName =
+                                        request.status?.toLowerCase() ?? "";
+                                    final bool isApproved =
+                                        statusName == "approved";
+                                    final bool showApprovalButtons =
+                                        statusName == "pending" &&
+                                            controller
+                                                .shouldShowAnyActionButtons(
+                                                    request);
+                                    final bool showCancelButton = controller
+                                        .shouldShowManagerCancelButton(request);
+                                    final bool showCancelIcon = controller
+                                        .shouldShowCancelIcon(request);
+
+                                    final bool canApprove = bottomNavController
+                                            .hasPermissionAction(
+                                                'LRT', 'read') ||
+                                        bottomNavController.hasPermissionAction(
+                                            'LRT', 'approve');
+                                    final bool canReject = bottomNavController
+                                            .hasPermissionAction(
+                                                'LRT', 'read') ||
+                                        bottomNavController.hasPermissionAction(
+                                            'LRT', 'reject');
+                                    final isReasonExpanded = controller.isSectionExpanded(index, 'reason');
+                                    final isCancelExpanded = controller.isSectionExpanded(index, 'cancel');
+                                    final isLeaveTypeExpanded = controller.isSectionExpanded(index, 'leaveType');
+
+                                    return Padding(
+                                      padding:
+                                          const EdgeInsets.only(bottom: 16),
+                                      child: LeaveRequestContainerWidget(
+                                        isReasonExpanded: isReasonExpanded,
+                                        isCancelExpanded: isCancelExpanded,
+                                        isLeaveTypeExpanded: isLeaveTypeExpanded,
+                                        onToggleReason: () => controller.toggleCardSection(index, 'reason'),
+                                        onToggleCancel: () => controller.toggleCardSection(index, 'cancel'),
+                                        onToggleLeaveType: () => controller.toggleCardSection(index, 'leaveType'),
+                                        index: index,
+                                        firstname: request.user?.firstName ??
+                                            "Unknown User",
+                                        lastname: request.user?.lastName ??
+                                            "Unknown User",
+                                        leaveType: _formatLeaveType(request.leaveType),
+                                        status: request.status ?? "",
+                                        fromDate: fromDate,
+                                        toDate: toDate,
+                                        reason: request.leaveReason ??
+                                            "No reason provided",
+                                        showApprovalButtons: showApprovalButtons &&
+                                            (canApprove || canReject),
+                                        isApproved: isApproved,
+                                        onApprove: canApprove
+                                            ? () {
+                                                controller.approveLeave(
+                                                    request.id, "approved");
+                                              }
+                                            : () {},
+                                        onReject: canReject
+                                            ? () {
+                                                AddReasonSheet.showCommentSheet(
+                                                  addCallBack:
+                                                      (value) async {
+                                                    if (value.isNotEmpty) {
+                                                      LoggerService.log(
+                                                          "Reject reason provided: $value");
+                                                      controller.approveLeave(
+                                                          request.id,
+                                                          "rejected",
+                                                          reason: value);
+                                                    }
+                                                  },
+                                                );
+                                              }
+                                            : () {},
+                                        noOfDays: _formatNoOfDays(
+                                            request.noOfDays),
+                                        leaveRequest: request,
+                                        showCancelButton: showCancelButton,
+                                        showCancelIcon: showCancelIcon,
+                                        onCancel: showCancelButton
+                                            ? () {
+                                                EnhancedCancelReasonSheet
+                                                    .showCancelSheet(
+                                                  leaveType:
+                                                      _formatLeaveType(request.leaveType),
+                                                  leaveDate:
+                                                      request.leaveFrom!,
+                                                  addCallBack:
+                                                      (reason) async {
+                                                    if (reason.isNotEmpty &&
+                                                        request.id != null) {
+                                                      controller.approveLeave(
+                                                          request.id,
+                                                          "cancelled",
+                                                          reason: reason);
+                                                    }
+                                                  },
+                                                );
+                                              }
+                                            : null,
+                                        onCancelIconPressed:
+                                            showCancelIcon
+                                                ? () {
+                                                    controller.approveLeave(
+                                                        request.id,
+                                                        "cancelled");
+                                                  }
+                                                : null,
+                                        approvedBy:
                                             '${request.approvedBy?.firstName ?? ""} ${request.approvedBy?.lastName ?? ""}',
-                    );
-                  },
+                                      ),
+                                    );
+                                  },
                   noResultFound: const DataNotFoundButtonWidget(),
                   shimmer: const Center(
                       child: CircularProgressIndicator(
