@@ -26,19 +26,27 @@ class DatePickerField extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Container(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 5),
-          decoration: BoxDecoration(
-            color: const Color(0xFF383A40),
-            borderRadius: BorderRadius.circular(8),
-          ),
-          child: GetBuilder<LeaveController>(
-            id: id,
-            builder: (_) {
-              DateTime? date =
-                  id == 'startDate' ? controller.startDate : controller.endDate;
+        GetBuilder<LeaveController>(
+          id: id,
+          builder: (_) {
+            DateTime? date =
+                id == 'startDate' ? controller.startDate : controller.endDate;
+            String errorText = id == 'startDate'
+                ? controller.startDateError
+                : controller.endDateError;
 
-              return Row(
+            return Container(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 5),
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(8),
+                border: Border.all(
+                  color: errorText.isNotEmpty
+                      ? AppColors.redColor
+                      : AppColors.textGreyColor.withOpacity(0.4),
+                  width: 1.5,
+                ),
+              ),
+              child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Text(
@@ -59,58 +67,56 @@ class DatePickerField extends StatelessWidget {
                   IconButton(
                       icon: const Icon(Icons.calendar_today,
                           color: AppColors.textGreyColor),
-                      onPressed: () async {
-                        final String? joiningDateStr = profileController
-                            .profileUserDataResponse
-                            ?.user
-                            ?.userMappings
-                            ?.first
-                            .joiningDate
-                            ?.toString();
+                    onPressed: () async {
+                      final String? joiningDateStr = profileController
+                          .profileUserDataResponse
+                          ?.user
+                          ?.userMappings
+                          ?.first
+                          .joiningDate
+                          ?.toString();
 
-                        DateTime? joiningDate;
+                      DateTime? joiningDate;
                         if (joiningDateStr != null &&
                             joiningDateStr.isNotEmpty) {
-                          try {
-                            joiningDate = DateTime.parse(joiningDateStr);
-                          } catch (_) {
-                            joiningDate = null;
-                          }
+                        try {
+                          joiningDate = DateTime.parse(joiningDateStr);
+                        } catch (_) {
+                          joiningDate = null;
                         }
+                      }
 
-                        final DateTime firstSelectableDate =
-                            joiningDate ?? DateTime(2020);
+                      final DateTime firstSelectableDate =
+                          joiningDate ?? DateTime(2020);
 
-                        DateTime initialDate = date ?? DateTime.now();
+                      DateTime initialDate = date ?? DateTime.now();
+                      DateTime effectiveLastDate = DateTime(2030);
 
-                        DateTime effectiveFirstDate = firstSelectableDate;
-                        DateTime effectiveLastDate = DateTime(2030);
+                      final DateTime? startDate = controller.startDate;
+                      final bool isEndDatePicker = id == 'endDate';
 
-                        final DateTime? startDate = controller.startDate;
-                        final bool isEndDatePicker = id == 'endDate';
+                      final DateTime? picked = await showDatePicker(
+                        context: context,
+                        initialDate: initialDate,
+                        firstDate: firstSelectableDate,
+                        lastDate: effectiveLastDate,
+                        selectableDayPredicate: (day) {
+                          if (joiningDate != null) {
+                            final d = DateTime(day.year, day.month, day.day);
+                            final j = DateTime(joiningDate.year,
+                                joiningDate.month, joiningDate.day);
+                            if (d.isBefore(j)) return false;
+                          }
 
-                        final DateTime? picked = await showDatePicker(
-                          context: context,
-                          initialDate: initialDate,
-                          firstDate: effectiveFirstDate,
-                          lastDate: effectiveLastDate,
-                          selectableDayPredicate: (day) {
-                            if (joiningDate != null) {
-                              final d = DateTime(day.year, day.month, day.day);
-                              final j = DateTime(joiningDate.year,
-                                  joiningDate.month, joiningDate.day);
-                              if (d.isBefore(j)) return false;
+                          if (isEndDatePicker && startDate != null) {
+                            final dayDate =
+                                DateTime(day.year, day.month, day.day);
+                            final startDateOnly = DateTime(startDate.year,
+                                startDate.month, startDate.day);
+                            if (dayDate.isBefore(startDateOnly)) {
+                              return false;
                             }
-
-                            if (isEndDatePicker && startDate != null) {
-                              final dayDate =
-                                  DateTime(day.year, day.month, day.day);
-                              final startDateOnly = DateTime(startDate.year,
-                                  startDate.month, startDate.day);
-                              if (dayDate.isBefore(startDateOnly)) {
-                                return false;
-                              }
-                            }
+                          }
 
                             final now = DateTime.now();
                             final dayDate =
@@ -130,39 +136,39 @@ class DatePickerField extends StatelessWidget {
                                     day.month == 12);
 
                             if (isCurrentMonth || isPreviousMonth) {
-                              return true;
+                          return true;
                             }
                             return false;
-                          },
-                          builder: (BuildContext context, Widget? child) {
-                            return Theme(
-                              data: ThemeData.dark().copyWith(
-                                colorScheme: const ColorScheme.dark(
-                                  primary: AppColors.parentBgColor,
-                                  surface: AppColors.bottomBarBackColor,
-                                  onSurface: Colors.white,
-                                ),
-                                dialogTheme: const DialogThemeData(
-                                  backgroundColor: AppColors.backgroundColor,
-                                ),
+                        },
+                        builder: (BuildContext context, Widget? child) {
+                          return Theme(
+                            data: ThemeData.dark().copyWith(
+                              colorScheme: const ColorScheme.dark(
+                                primary: AppColors.parentBgColor,
+                                surface: AppColors.bottomBarBackColor,
+                                onSurface: Colors.white,
                               ),
-                              child: child!,
-                            );
-                          },
-                        );
+                              dialogTheme: const DialogThemeData(
+                                backgroundColor: AppColors.backgroundColor,
+                              ),
+                            ),
+                            child: child!,
+                          );
+                        },
+                      );
 
-                        if (picked != null) {
-                          if (id == 'startDate') {
-                            controller.setStartDate(picked);
-                          } else {
-                            controller.setEndDate(picked);
-                          }
+                      if (picked != null) {
+                        if (id == 'startDate') {
+                          controller.setStartDate(picked);
+                        } else {
+                          controller.setEndDate(picked);
                         }
+                      }
                       }),
                 ],
-              );
-            },
-          ),
+              ),
+            );
+          },
         ),
         GetBuilder<LeaveController>(
           id: '${id}Error',

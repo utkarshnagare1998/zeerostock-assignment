@@ -22,6 +22,18 @@ import '../../comp_off/widget/comp_off_apply_sheet.dart';
 import 'custom_in_out_row_history_widget.dart';
 import 'custom_time_tracker_widget.dart';
 
+class ColorPair {
+  final Color left;
+  final Color right;
+  const ColorPair(this.left, this.right);
+}
+
+class _StatusHalf {
+  final String label;
+  final Color color;
+  const _StatusHalf(this.label, this.color);
+}
+
 class CustomAttendanceLogWidget extends StatelessWidget {
   final String date;
   final String inTime;
@@ -191,6 +203,41 @@ class CustomAttendanceLogWidget extends StatelessWidget {
                 Color statusColor =
                     calendarController.getColorForStatus(status, isLate: isLate);
 
+                ColorPair? underlineColors(String status) {
+                  final code = status.trim().toUpperCase();
+                  const yellow = Color(0xffFFC107); 
+                  const green = Color(0xff28A745);  
+                  const red = Color(0xffDC3545);    
+
+                  Color? mapHalf(String half) {
+                    switch (half) {
+                      case 'HPL':
+                        return yellow;
+                      case 'HUL':
+                        return red;
+                      case 'HR':
+                        return green;
+                      default:
+                        return null;
+                    }
+                  }
+
+                  String? first;
+                  String? second;
+                  if (code.startsWith('HPL') || code.startsWith('HUL')) {
+                    first = code.substring(0, 3);
+                    second = code.substring(3);
+                  } else if (code.startsWith('HR')) {
+                    first = 'HR';
+                    second = code.substring(2);
+                  }
+                  if (first == null || second == null) return null;
+                  final c1 = mapHalf(first);
+                  final c2 = mapHalf(second);
+                  if (c1 == null || c2 == null) return null;
+                  return ColorPair(c1, c2);
+                }
+
                 return Flexible(
                   child: Align(
                     alignment: Alignment.centerRight,
@@ -200,26 +247,110 @@ class CustomAttendanceLogWidget extends StatelessWidget {
                         constraints: BoxConstraints(
                           maxWidth: MediaQuery.of(context).size.width * 0.6,
                         ),
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(
-                              horizontal: 10, vertical: 6),
-                          decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(16),
-                            border: Border.all(color: statusColor, width: 0.7),
-                          ),
-                          child: Text(
-                            displayStatus,
-                            textAlign: TextAlign.right,
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
-                            softWrap: true,
-                            style: AppTextStyle.mediumNormalText.copyWith(
+                        child: Builder(builder: (_) {
+                          List<_StatusHalf>? parseCombined(String code) {
+                            final s = code.trim().toUpperCase();
+                            const yellow = Color(0xffFFC107); // Paid Leave
+                            const green = Color(0xff28A745);  // Regularize
+                            const red = Color(0xffDC3545);    // Unpaid Leave
+
+                            _StatusHalf? mapHalf(String half) {
+                              switch (half) {
+                                case 'HPL':
+                                  return _StatusHalf('Paid Leave', yellow);
+                                case 'HUL':
+                                  return _StatusHalf('Unpaid Leave', red);
+                                case 'HR':
+                                  return _StatusHalf('Regularize', green);
+                                default:
+                                  return null;
+                              }
+                            }
+
+                            String? first;
+                            String? second;
+                            if (s.startsWith('HPL') || s.startsWith('HUL')) {
+                              first = s.substring(0, 3);
+                              second = s.substring(3);
+                            } else if (s.startsWith('HR')) {
+                              first = 'HR';
+                              second = s.substring(2);
+                            }
+                            if (first == null || second == null) return null;
+                            final left = mapHalf(first);
+                            final right = mapHalf(second);
+                            if (left == null || right == null) return null;
+                            return [left, right];
+                          }
+
+                          final half = parseCombined(status);
+                          if (half == null) {
+                            return Container(
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: 10, vertical: 6),
+                              decoration: BoxDecoration(
+                                borderRadius: BorderRadius.circular(16),
+                                border: Border.all(color: statusColor, width: 0.7),
+                              ),
+                              child: Text(
+                                displayStatus,
+                                textAlign: TextAlign.right,
+                                maxLines: 2,
+                                overflow: TextOverflow.ellipsis,
+                                softWrap: true,
+                                style: AppTextStyle.mediumNormalText.copyWith(
                               color: statusColor,
-                              fontSize: 12,
-                              fontWeight: FontWeight.w600,
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                            );
+                          }
+
+                          return Container(
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(16),
                             ),
-                          ),
-                        ),
+                            clipBehavior: Clip.antiAlias,
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Container(
+                                  decoration: BoxDecoration(
+                               border: Border.all(color: half[0].color, width: 0.7),
+
+                                  ),
+                                  padding: const EdgeInsets.symmetric(
+                                      horizontal: 10, vertical: 6),
+                                  child: Text(
+                                    half[0].label,
+                                    style: AppTextStyle.mediumNormalText.copyWith(
+                                      color: half[0].color,
+                                      fontSize: 12,
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                  ),
+                                ),
+                                Container(
+                                   decoration: BoxDecoration(
+                               border: Border.all(color: half[1].color, width: 0.7),
+
+                                  ),
+                                  padding: const EdgeInsets.symmetric(
+                                      horizontal: 10, vertical: 6),
+                                  child: Text(
+                                    half[1].label,
+                                    style: AppTextStyle.mediumNormalText.copyWith(
+                                      color: half[1].color,
+                                      fontSize: 12,
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          );
+                        }),
                       ),
                     ),
                   ),

@@ -13,6 +13,8 @@ class CustomDropdown extends StatefulWidget {
   final LeaveController controller;
   final bool border;
   final String? label;
+  final String? errorText;
+
 
   const CustomDropdown(
       {super.key,
@@ -22,7 +24,7 @@ class CustomDropdown extends StatefulWidget {
       required this.onChanged,
       required this.controller,
       this.border = false,
-      this.label ,
+      this.label, this.errorText ,
       });
 
   @override
@@ -179,79 +181,101 @@ class _CustomDropdownState extends State<CustomDropdown> {
   ),
   5.height,
 ],
+        GetBuilder<LeaveController>(
+  id: '${widget.id}Error',
+  builder: (_) {
+    bool hasError = false;
+    if (widget.id == 'leaveType') {
+      hasError = widget.controller.leaveTypeError.isNotEmpty;
+    } else if (widget.id == 'manager') {
+      hasError = widget.controller.managerError.isNotEmpty;
+    }
 
-        CompositedTransformTarget(
-          link: _layerLink,
-          child: GestureDetector(
-            onTap: _toggleDropdown,
-            child: Container(
-              padding: const EdgeInsets.all(7),
+    return CompositedTransformTarget(
+      link: _layerLink,
+      child: GestureDetector(
+        onTap: _toggleDropdown,
+        child: Container(
+          padding: const EdgeInsets.all(7),
              
-              decoration: BoxDecoration(
-                border: widget.border
-                    ? Border.all(
-                        color: Colors.grey.shade600,
-                        width: 1.2,
-                      )
-                    : Border(
-                        bottom: BorderSide(color: Colors.grey.shade600),
-                      ),
-                borderRadius: widget.border ? BorderRadius.circular(8) : null,
-              ),
-              child: Builder(builder: (context) {
-                if (currentValue.isEmpty) {
-                  return Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Expanded(
-                        child: Text(
-                          widget.hint,
-                          style: AppTextStyle.hintStyle,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ),
-                      const Icon(Icons.keyboard_arrow_down, color: Colors.white),
-                    ],
-                  );
-                }
-                final match = RegExp(r"^(.*?)(?:\s+(\d+(?:\.\d+)?))?\s*$").firstMatch(currentValue);
-                final String left = (match?.group(1) ?? currentValue).trim();
-                final String right = (match?.group(2) ?? '').trim();
+          decoration: BoxDecoration(
+            border: widget.border
+                ? Border.all(
+                    color: hasError ? AppColors.redColor : Colors.grey.shade600,
+                    width: 1.2,
+                  )
+                : Border(
+                    bottom: BorderSide(
+                      color: hasError
+                          ? AppColors.redColor
+                          : Colors.grey.shade600,
+                    ),
+                  ),
+            borderRadius: widget.border ? BorderRadius.circular(8) : null,
+          ),
+          child: Builder(
+            builder: (context) {
+              String currentValue = widget.id == 'leaveType'
+                  ? widget.controller.selectedLeaveType ?? ''
+                  : widget.controller.selectedManager ?? '';
+
+              if (currentValue.isEmpty) {
                 return Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     Expanded(
                       child: Text(
-                        left,
+                        widget.hint,
+                        style: AppTextStyle.hintStyle,
                         overflow: TextOverflow.ellipsis,
-                        style: AppTextStyle.mediumNormalText.copyWith(
-                          color: AppColors.white,
-                          fontWeight: FontWeight.bold,
-                          fontSize: 16,
-                        ),
                       ),
                     ),
-                    if (right.isNotEmpty) ...[
-                      8.width,
-                      Text(
-                        right,
-                        style: AppTextStyle.mediumNormalText.copyWith(
-                          color: AppColors.white,
-                          fontWeight: FontWeight.bold,
-                          fontSize: 14,
-                        ),
-                      ),
-                    ],
-                    6.width,
-                    Icon(
-                      _isOpen ? Icons.keyboard_arrow_up : Icons.keyboard_arrow_down,
-                      color: Colors.white,
-                    ),
+                      const Icon(Icons.keyboard_arrow_down, color: Colors.white),
                   ],
                 );
-              }),
-            ),
+              }
+                final match = RegExp(r"^(.*?)(?:\s+(\d+(?:\.\d+)?))?\s*$").firstMatch(currentValue);
+                final String left = (match?.group(1) ?? currentValue).trim();
+              final String right = (match?.group(2) ?? '').trim();
+              return Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      left,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppTextStyle.mediumNormalText.copyWith(
+                        color: AppColors.white,
+                        fontWeight: FontWeight.bold,
+                        fontSize: 16,
+                      ),
+                    ),
+                  ),
+                  if (right.isNotEmpty) ...[
+                    8.width,
+                    Text(
+                      right,
+                      style: AppTextStyle.mediumNormalText.copyWith(
+                        color: AppColors.white,
+                        fontWeight: FontWeight.bold,
+                        fontSize: 14,
+                      ),
+                    ),
+                  ],
+                  6.width,
+                  Icon(
+                      _isOpen ? Icons.keyboard_arrow_up : Icons.keyboard_arrow_down,
+                    color: Colors.white,
+                  ),
+                ],
+              );
+            },
           ),
         ),
+      ),
+    );
+  },
+),
+
         GetBuilder<LeaveController>(
           id: '${widget.id}Error',
           builder: (_) {
