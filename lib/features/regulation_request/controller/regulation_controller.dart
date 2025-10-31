@@ -54,37 +54,42 @@ class RegulationController extends GetxController {
   }
   Map<String, bool> isExpandedMap = {};
 
-  @override
-  void dispose() {
-    resetCardExpansion();
-    super.dispose();
-  }
+  int expandedReasonIndex = -1;
+  int expandedCancelIndex = -1;
 
-  final RxInt expandedReasonIndex = (-1).obs;
-  final RxInt expandedCancelIndex = (-1).obs;
-  bool isCardExpanded(int index) => expandedReasonIndex.value == index;
+  bool isCardExpanded(int index) => expandedReasonIndex == index;
+
   void toggleCardExpansion(int index) {
-    if (expandedReasonIndex.value == index) {
-      expandedReasonIndex.value = -1;
+    if (expandedReasonIndex == index) {
+      expandedReasonIndex = -1;
     } else {
-      expandedReasonIndex.value = index;
+      expandedReasonIndex = index;
     }
-    update([RegulationController.uiUpdate]);
-  }
-
-  void resetCardExpansion() {
-    expandedReasonIndex.value = -1;
     update([uiUpdate]);
   }
 
-  bool isCancelReasonExpanded(int index) => expandedCancelIndex.value == index;
+  void resetCardExpansion() {
+    expandedReasonIndex = -1;
+    expandedCancelIndex = -1;
+    update([uiUpdate]);
+  }
+
+  bool isCancelReasonExpanded(int index) => expandedCancelIndex == index;
 
   void toggleCancelReasonExpansion(int index) {
-    if (expandedCancelIndex.value == index)
-      expandedCancelIndex.value = -1;
-    else
-      expandedCancelIndex.value = index;
-    update([RegulationController.uiUpdate]);
+    if (expandedCancelIndex == index) {
+      expandedCancelIndex = -1;
+    } else {
+      expandedCancelIndex = index;
+    }
+    update([uiUpdate]);
+  }
+
+  @override
+  void dispose() {
+    expandedReasonIndex = -1;
+    expandedCancelIndex = -1;
+    super.dispose();
   }
 
   final IRegulationRepo _regulationRepo = RegulationRepo();
@@ -249,7 +254,6 @@ class RegulationController extends GetxController {
         data["reason"] = reason;
       }
 
-      // Get client ID from storage
       final clientId = GetStorage().read(LocalStorageKeyStrings.clientId);
       if (clientId == null || clientId.isEmpty) {
         hideLoadingDialog();
@@ -263,7 +267,6 @@ class RegulationController extends GetxController {
         ids: [regulizationId.toString()],
       );
 
-      // If we reach here, the API call was successful
       await getAllRegulizationRequest(
         page: 1,
         pageSize: pageSize,
@@ -275,7 +278,6 @@ class RegulationController extends GetxController {
       );
     } on DioException catch (dioError) {
       final data = dioError.response?.data;
-      // Extract error message from API response
       String errorMessage = 'Failed to $status regularization request';
       if (data != null) {
         if (data['message'] != null) {
