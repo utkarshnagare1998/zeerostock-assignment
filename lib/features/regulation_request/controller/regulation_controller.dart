@@ -6,7 +6,7 @@ import 'package:get_storage/get_storage.dart';
 import '../../../utils/constants/local_storage_key_strings.dart';
 import '../../../utils/networks/toast_services/toast_services.dart';
 import '../../../utils/widgets/loader/show_loading_dialog.dart';
-import '../model/comoff_request_responce_model.dart' show ComOffResponseModel, CompensatoryOffRequest;
+import '../model/comoff_request_responce_model.dart';
 import '../model/regulation_request_response_model.dart';
 import '../repo/regulation_repo.dart';
 
@@ -54,30 +54,42 @@ class RegulationController extends GetxController {
   }
   Map<String, bool> isExpandedMap = {};
 
-@override
-  void dispose() {
-    resetCardExpansion();
-    super.dispose();
-  }
+  int expandedReasonIndex = -1;
+  int expandedCancelIndex = -1;
 
-  int? expandedCardIndex;
+  bool isCardExpanded(int index) => expandedReasonIndex == index;
 
   void toggleCardExpansion(int index) {
-    if (expandedCardIndex == index) {
-      expandedCardIndex = null;
+    if (expandedReasonIndex == index) {
+      expandedReasonIndex = -1;
     } else {
-      expandedCardIndex = index;
+      expandedReasonIndex = index;
     }
     update([uiUpdate]);
   }
 
-  bool isCardExpanded(int index) {
-    return expandedCardIndex == index;
+  void resetCardExpansion() {
+    expandedReasonIndex = -1;
+    expandedCancelIndex = -1;
+    update([uiUpdate]);
   }
 
-  void resetCardExpansion() {
-    expandedCardIndex = null;
+  bool isCancelReasonExpanded(int index) => expandedCancelIndex == index;
+
+  void toggleCancelReasonExpansion(int index) {
+    if (expandedCancelIndex == index) {
+      expandedCancelIndex = -1;
+    } else {
+      expandedCancelIndex = index;
+    }
     update([uiUpdate]);
+  }
+
+  @override
+  void dispose() {
+    expandedReasonIndex = -1;
+    expandedCancelIndex = -1;
+    super.dispose();
   }
 
   final IRegulationRepo _regulationRepo = RegulationRepo();
@@ -85,10 +97,9 @@ class RegulationController extends GetxController {
 
   RegulationRequestResponseModel? get regulationResponseData =>
       _requestResponseModelData;
- ComOffResponseModel? _comOffResponseModelData;
+  ComOffResponseModel? _comOffResponseModelData;
 
-  ComOffResponseModel? get comOffResponseModelData =>
-      _comOffResponseModelData;
+  ComOffResponseModel? get comOffResponseModelData => _comOffResponseModelData;
 
   Future<void> getAllRegulizationRequest({
     required int page,
@@ -139,52 +150,52 @@ class RegulationController extends GetxController {
       update([uiUpdate]);
     }
   }
- Future<void> getAllComOffRequest({
-  required int page,
-  required int pageSize,
-  bool reset = false,
-}) async {
-  try {
-    if (page == 1 || reset) {
-      isLoading = true;
-      allcompensatoryOffRequests.clear();
-    } else {
-      isPaginationLoading = true;
+  Future<void> getAllComOffRequest({
+    required int page,
+    required int pageSize,
+    bool reset = false,
+  }) async {
+    try {
+      if (page == 1 || reset) {
+        isLoading = true;
+        allcompensatoryOffRequests.clear();
+      } else {
+        isPaginationLoading = true;
+      }
+      update([uiUpdate]);
+
+      String? clientId =
+          GetStorage().read(LocalStorageKeyStrings.clientId.toString());
+
+      Map<String, dynamic> queryParams = {
+        "page": page.toString(),
+        "limit": pageSize.toString(),
+        "status": getSelectedStatusForTab('comp-off'),
+        "client_id": clientId,
+      };
+
+      final response =
+          await _regulationRepo.getAllComOffRequests(data: queryParams);
+
+      if (response != null && response.compensatoryOffRequest != null) {
+        _comOffResponseModelData = response;
+
+        allcompensatoryOffRequests.addAll(response.compensatoryOffRequest!);
+        totalRequests = response.totalCompensatoryOffRequest ??
+            allcompensatoryOffRequests.length;
+        hasMoreData = allcompensatoryOffRequests.length < totalRequests;
+        currentPage = page;
+      }
+      resetCardExpansion();
+    } catch (e) {
+      ToastServices.error(
+          "Error", "Something went wrong. Please try again later!");
+    } finally {
+      isLoading = false;
+      isPaginationLoading = false;
+      update([uiUpdate]);
     }
-    update([uiUpdate]);
-
-    String? clientId =
-        GetStorage().read(LocalStorageKeyStrings.clientId.toString());
-
-    Map<String, dynamic> queryParams = {
-      "page": page.toString(),
-      "limit": pageSize.toString(),
-      "status": getSelectedStatusForTab('comp-off'),
-      "client_id": clientId,
-    };
-
-    final response =
-        await _regulationRepo.getAllComOffRequests(data: queryParams);
-
-    if (response != null && response.compensatoryOffRequest != null) {
-      _comOffResponseModelData = response;
-
-      allcompensatoryOffRequests.addAll(response.compensatoryOffRequest!);
-      totalRequests = response.totalCompensatoryOffRequest ??
-          allcompensatoryOffRequests.length;
-      hasMoreData = allcompensatoryOffRequests.length < totalRequests;
-      currentPage = page;
-    }
-    resetCardExpansion();
-  } catch (e) {
-    ToastServices.error(
-        "Error", "Something went wrong. Please try again later!");
-  } finally {
-    isLoading = false;
-    isPaginationLoading = false;
-    update([uiUpdate]);
   }
-}
   // Fetch requests for pagination
   Future<void> fetchRegularizationRequests(int page, int limit) async {
     if (isPaginationLoading || !hasMoreData) return;
@@ -192,7 +203,7 @@ class RegulationController extends GetxController {
     await getAllRegulizationRequest(page: page, pageSize: limit);
   }
 
-    Future<void> fetchComOffRequests(int page, int limit) async {
+  Future<void> fetchComOffRequests(int page, int limit) async {
     if (isPaginationLoading || !hasMoreData) return;
 
     await getAllComOffRequest(page: page, pageSize: limit);
@@ -243,7 +254,6 @@ class RegulationController extends GetxController {
         data["reason"] = reason;
       }
 
-      // Get client ID from storage
       final clientId = GetStorage().read(LocalStorageKeyStrings.clientId);
       if (clientId == null || clientId.isEmpty) {
         hideLoadingDialog();
@@ -257,7 +267,6 @@ class RegulationController extends GetxController {
         ids: [regulizationId.toString()],
       );
 
-      // If we reach here, the API call was successful
       await getAllRegulizationRequest(
         page: 1,
         pageSize: pageSize,
@@ -269,7 +278,6 @@ class RegulationController extends GetxController {
       );
     } on DioException catch (dioError) {
       final data = dioError.response?.data;
-      // Extract error message from API response
       String errorMessage = 'Failed to $status regularization request';
       if (data != null) {
         if (data['message'] != null) {
@@ -288,8 +296,7 @@ class RegulationController extends GetxController {
         "Error",
         "Something went wrong. Please try again later!",
       );
-    }
-    finally{
+    } finally{
       hideLoadingDialog();
     }
   }
@@ -353,8 +360,7 @@ class RegulationController extends GetxController {
         "Error",
         "Something went wrong. Please try again later!",
       );
-    }
-    finally{
+    } finally {
       hideLoadingDialog();
     }
   }

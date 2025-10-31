@@ -346,6 +346,7 @@ class _RegulationRequestScreenState extends State<RegulationRequestScreen> {
                       final totalHours = _getTotalHours(request);
                               final shiftTotalTime = _getShiftTotalTime(request);
 
+                     final isCancelExpanded = controller.isCancelReasonExpanded(index);
                     return Padding(
                       padding: const EdgeInsets.only(bottom: 15.0),
                       child: RegulationWidget(
@@ -354,6 +355,9 @@ class _RegulationRequestScreenState extends State<RegulationRequestScreen> {
                         index: index,
                         employeeName: request.user?.name ?? "Unknown Employee",
                         status: request.status,
+                        cancelReason: request.cancelReason ?? "",
+                        isCancelReasonExpanded: isCancelExpanded,
+                         onCancelReasonToggle: () => controller.toggleCancelReasonExpansion(index),
                         date: date,
                         inTime: inTime,
                         outTime: outTime,
@@ -834,13 +838,17 @@ Widget _buildCompensatoryOffTab(
                 final canReject =
                     bottomNavController.hasPermissionAction('RR', 'Reject');
                 final isExpanded = controller.isCardExpanded(index);
-    
+                 final isCancelExpanded = controller.isCancelReasonExpanded(index);
                 return Padding(
                   padding: const EdgeInsets.only(bottom: 15.0),
                   child: RegulationWidget(
                     isExpanded: isExpanded,
                     onToggle: () => controller.toggleCardExpansion(index),
                     index: index,
+                    status: request.status,
+                    cancelReason: request.cancelReason ?? "",
+                    isCancelReasonExpanded: isCancelExpanded,
+                    onCancelReasonToggle: () => controller.toggleCancelReasonExpansion(index),
                     employeeName: request.user?.name ?? "Unknown Employee",
                     date: date,
                     inTime: '',
