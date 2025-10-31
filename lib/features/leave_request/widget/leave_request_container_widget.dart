@@ -307,28 +307,47 @@ class LeaveRequestContainerWidget extends StatelessWidget {
     }
 
     if (showCancelIcon) {
-      return OutlinedButton(
-        onPressed: onCancelIconPressed,
-        style: OutlinedButton.styleFrom(
-          backgroundColor: AppColors.redColorDark,
-          foregroundColor: AppColors.redColorDark,
-          side: BorderSide(color: AppColors.redColorDark),
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-          minimumSize: const Size(60, 32),
-          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(8),
-          ),
-        ),
-        child: Text(
-          "Cancel",
-          style: AppTextStyle.largeHeader.copyWith(
-            fontSize: 12,
-            fontWeight: FontWeight.bold,
-            color: AppColors.white,
-          ),
-        ),
-      );
+       return  ElevatedButton(
+            onPressed: onCancelIconPressed,
+            style: ElevatedButton.styleFrom(
+              backgroundColor: Colors.green,
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+              minimumSize: Size.zero,
+              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(8),
+              ),
+            ),
+            child: Text(
+              "Approve",
+              style: AppTextStyle.largeHeader.copyWith(
+                fontSize: 12,
+                color: AppColors.white,
+              ),
+            ),
+          );
+      // OutlinedButton(
+      //   onPressed: onCancelIconPressed,
+      //   style: OutlinedButton.styleFrom(
+      //     backgroundColor: AppColors.redColorDark,
+      //     foregroundColor: AppColors.redColorDark,
+      //     side: BorderSide(color: AppColors.redColorDark),
+      //     padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+      //     minimumSize: const Size(60, 32),
+      //     tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+      //     shape: RoundedRectangleBorder(
+      //       borderRadius: BorderRadius.circular(8),
+      //     ),
+      //   ),
+      //   child: Text(
+      //     "Cancel",
+      //     style: AppTextStyle.largeHeader.copyWith(
+      //       fontSize: 12,
+      //       fontWeight: FontWeight.bold,
+      //       color: AppColors.white,
+      //     ),
+      //   ),
+      // );
     } else if (showApprovalButtons) {
       return Row(
         mainAxisAlignment: MainAxisAlignment.end,
