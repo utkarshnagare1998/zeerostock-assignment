@@ -1031,12 +1031,19 @@ Widget _buildCompensatoryOffTab(
                                         showCancelIcon: showCancelIcon,
                                         onCancel: showCancelButton
                                             ? () {
+                                                final DateTime safeDate =
+                                                    request.leaveFrom ??
+                                                    request.leaveTill ??
+                                                    DateTime.now();
                                                 EnhancedCancelReasonSheet
                                                     .showCancelSheet(
                                                   leaveType:
                                                       _formatLeaveType(request.leaveType),
-                                                  leaveDate:
-                                                      request.leaveFrom!,
+                                                  leaveDate: safeDate,
+                                                  leaveFrom:
+                                                      request.leaveFrom ?? safeDate,
+                                                  leaveTill:
+                                                      request.leaveTill ?? safeDate,
                                                   addCallBack:
                                                       (reason) async {
                                                     if (reason.isNotEmpty &&
