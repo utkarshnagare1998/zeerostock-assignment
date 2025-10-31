@@ -30,24 +30,20 @@ class RegulationRequestScreen extends StatefulWidget {
 class _RegulationRequestScreenState extends State<RegulationRequestScreen> {
 
   String? _getTotalHours(RegularizationRequest request) {
-    try {
-      final logs = request.logs;
-      if (logs != null && logs is List && logs.isNotEmpty) {
-        for (var log in logs) {
-          if (log is Map && log.containsKey('total_hours')) {
-            String totalHours = log['total_hours'].toString();
-            final parts = totalHours.split(':');
-            if (parts.length >= 2) {
-              return '${parts[0].padLeft(2, '0')}:${parts[1].padLeft(2, '0')}';
-            }
-            return totalHours;
-          }
+  try {
+    final logs = request.logs;
+    if (logs != null && logs is List && logs.isNotEmpty) {
+      for (var log in logs) {
+        if (log is Map && log.containsKey('total_hours')) {
+          return log['total_hours']?.toString();
         }
       }
-    } catch (e) {
     }
-    return null;
+  } catch (e) {
+    print("Error while getting total hours: $e");
   }
+  return null;
+}
 
   String? _getShiftTotalTime(RegularizationRequest request) {
     try {

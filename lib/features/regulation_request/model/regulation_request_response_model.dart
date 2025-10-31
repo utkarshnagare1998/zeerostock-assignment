@@ -85,6 +85,7 @@ class RegularizationRequest {
         outTime: json["out_time"] == null ? null : DateTime.parse(json["out_time"]),
         date: json["date"] == null ? null : DateTime.parse(json["date"]),
         reason: json["reason"],
+        logs: json["logs"], 
         cancelReason: json["cancel_reason"],
         type: json["type"],
         status: json["status"],
