@@ -44,6 +44,7 @@ class RegularizationRequest {
     DateTime? outTime;
     DateTime? date;
     String? reason;
+    String? cancelReason;  
     List<dynamic>? logs;
     String? type;
     String? status;
@@ -63,6 +64,7 @@ class RegularizationRequest {
         this.outTime,
         this.date,
         this.reason,
+        this.cancelReason,  
         this.logs, 
         this.type,
         this.status,
@@ -84,12 +86,13 @@ class RegularizationRequest {
         date: json["date"] == null ? null : DateTime.parse(json["date"]),
         reason: json["reason"],
         logs: json["logs"], 
+        cancelReason: json["cancel_reason"],
         type: json["type"],
         status: json["status"],
         createdAt: json["created_at"] == null ? null : DateTime.parse(json["created_at"]),
         updatedAt: json["updated_at"] == null ? null : DateTime.parse(json["updated_at"]),
         userId: json["user_id"],
-        shift: json["shift"] == null ? null : Shift.fromJson(json["shift"]), // ⭐ ADDED
+        shift: json["shift"] == null ? null : Shift.fromJson(json["shift"]),
         user: json["user"] == null ? null : User.fromJson(json["user"]),
     );
 
@@ -103,13 +106,14 @@ class RegularizationRequest {
         "out_time": outTime?.toIso8601String(),
         "date": date?.toIso8601String(),
         "reason": reason,
+        "cancel_reason": cancelReason,  
         "logs": logs, 
         "type": type,
         "status": status,
         "created_at": createdAt?.toIso8601String(),
         "updated_at": updatedAt?.toIso8601String(),
         "user_id": userId,
-        "shift": shift?.toJson(), // ⭐ ADDED
+        "shift": shift?.toJson(),
         "user": user?.toJson(),
     };
 }

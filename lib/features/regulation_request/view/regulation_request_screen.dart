@@ -30,24 +30,20 @@ class RegulationRequestScreen extends StatefulWidget {
 class _RegulationRequestScreenState extends State<RegulationRequestScreen> {
 
   String? _getTotalHours(RegularizationRequest request) {
-    try {
-      final logs = request.logs;
-      if (logs != null && logs is List && logs.isNotEmpty) {
-        for (var log in logs) {
-          if (log is Map && log.containsKey('total_hours')) {
-            String totalHours = log['total_hours'].toString();
-            final parts = totalHours.split(':');
-            if (parts.length >= 2) {
-              return '${parts[0].padLeft(2, '0')}:${parts[1].padLeft(2, '0')}';
-            }
-            return totalHours;
-          }
+  try {
+    final logs = request.logs;
+    if (logs != null && logs is List && logs.isNotEmpty) {
+      for (var log in logs) {
+        if (log is Map && log.containsKey('total_hours')) {
+          return log['total_hours']?.toString();
         }
       }
-    } catch (e) {
     }
-    return null;
+  } catch (e) {
+    print("Error while getting total hours: $e");
   }
+  return null;
+}
 
   String? _getShiftTotalTime(RegularizationRequest request) {
     try {
@@ -346,6 +342,7 @@ class _RegulationRequestScreenState extends State<RegulationRequestScreen> {
                       final totalHours = _getTotalHours(request);
                               final shiftTotalTime = _getShiftTotalTime(request);
 
+                     final isCancelExpanded = controller.isCancelReasonExpanded(index);
                     return Padding(
                       padding: const EdgeInsets.only(bottom: 15.0),
                       child: RegulationWidget(
@@ -354,6 +351,9 @@ class _RegulationRequestScreenState extends State<RegulationRequestScreen> {
                         index: index,
                         employeeName: request.user?.name ?? "Unknown Employee",
                         status: request.status,
+                        cancelReason: request.cancelReason ?? "",
+                        isCancelReasonExpanded: isCancelExpanded,
+                         onCancelReasonToggle: () => controller.toggleCancelReasonExpansion(index),
                         date: date,
                         inTime: inTime,
                         outTime: outTime,
@@ -834,13 +834,17 @@ Widget _buildCompensatoryOffTab(
                 final canReject =
                     bottomNavController.hasPermissionAction('RR', 'Reject');
                 final isExpanded = controller.isCardExpanded(index);
-    
+                 final isCancelExpanded = controller.isCancelReasonExpanded(index);
                 return Padding(
                   padding: const EdgeInsets.only(bottom: 15.0),
                   child: RegulationWidget(
                     isExpanded: isExpanded,
                     onToggle: () => controller.toggleCardExpansion(index),
                     index: index,
+                    status: request.status,
+                    cancelReason: request.cancelReason ?? "",
+                    isCancelReasonExpanded: isCancelExpanded,
+                    onCancelReasonToggle: () => controller.toggleCancelReasonExpansion(index),
                     employeeName: request.user?.name ?? "Unknown Employee",
                     date: date,
                     inTime: '',
