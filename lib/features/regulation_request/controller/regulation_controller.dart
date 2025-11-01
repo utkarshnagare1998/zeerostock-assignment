@@ -12,7 +12,6 @@ import '../model/regulation_request_response_model.dart';
 import '../repo/regulation_repo.dart';
 
 class RegulationController extends GetxController {
-  // widget rebuild key - USE SINGLE KEY FOR CONSISTENCY
   static String uiUpdate = 'regulationUpdate';
 
   bool isLoading = false;
@@ -197,7 +196,6 @@ class RegulationController extends GetxController {
       update([uiUpdate]);
     }
   }
-  // Fetch requests for pagination
   Future<void> fetchRegularizationRequests(int page, int limit) async {
     if (isPaginationLoading || !hasMoreData) return;
 
@@ -210,15 +208,12 @@ class RegulationController extends GetxController {
     await getAllComOffRequest(page: page, pageSize: limit);
   }
 
-  // Change selected type and refresh list
   void setSelectedType(String type) {
     selectedType = type;
-    // Reset status to pending when switching tabs - do this FIRST
     _selectedStatusByTab[type] = 'pending';
     currentPage = 1;
     hasMoreData = true;
     
-    // Clear all lists before switching to ensure fresh data
     allregularizationrequests.clear();
     allcompensatoryOffRequests.clear();
     
@@ -227,7 +222,6 @@ class RegulationController extends GetxController {
     } else if (type == 'comp-off') {
       getAllComOffRequest(page: 1, pageSize: pageSize, reset: true);
     } else if (type == 'leaves') {
-      // For leaves tab, reset status and fetch data with pending status
       final LeaveRequestController leaveCtrl = Get.find<LeaveRequestController>();
       leaveCtrl.setSelectedStatus('pending');
       leaveCtrl.getAllLeaveRequest();
@@ -235,7 +229,6 @@ class RegulationController extends GetxController {
     update([uiUpdate]);
   }
 
-  // Reset tab selection to default (Regularization tab)
   void resetToDefaultTab() {
     selectedType = 'regularization';
     currentPage = 1;
@@ -245,7 +238,6 @@ class RegulationController extends GetxController {
     update([uiUpdate]);
   }
 
-  // Update regularization request (approve/reject)
   Future<void> updateRegulizationRequest(
     String? regulizationId,
     String status, {

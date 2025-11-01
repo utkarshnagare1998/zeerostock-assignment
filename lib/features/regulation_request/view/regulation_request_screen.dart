@@ -67,10 +67,8 @@ class _RegulationRequestScreenState extends State<RegulationRequestScreen> with 
   @override
   void initState() {
     super.initState();
-    // Initialize TabController with 3 tabs
     _tabController = TabController(length: 3, vsync: this);
     
-    // Listen to tab changes (both tap and swipe)
     _tabController.addListener(_handleTabChange);
     
     final RegulationController controller = Get.find<RegulationController>();
@@ -81,14 +79,12 @@ class _RegulationRequestScreenState extends State<RegulationRequestScreen> with 
     controller.allcompensatoryOffRequests.clear();
     controller.totalRequests = 0;
     controller.hasMoreData = true;
-    // Reset Leaves tab to pending and clear cached list
     leaveController.resetToPendingDefault();
     controller.getAllRegulizationRequest(page: 1, pageSize: controller.pageSize, reset: true);
   }
 
   void _handleTabChange() {
     if (!_tabController.indexIsChanging) {
-      // Tab change is complete (handles both tap and swipe)
       final RegulationController controller = Get.find<RegulationController>();
       final int index = _tabController.index;
       
@@ -184,8 +180,6 @@ class _RegulationRequestScreenState extends State<RegulationRequestScreen> with 
                     dividerColor: Colors.transparent,
                     overlayColor: MaterialStatePropertyAll(Colors.transparent),
                     onTap: (index) {
-                      // onTap is still called for taps, but listener handles both tap and swipe
-                      // The setSelectedType will be called by _handleTabChange listener
                     },
                   
                     tabs: [
@@ -235,19 +229,16 @@ class _RegulationRequestScreenState extends State<RegulationRequestScreen> with 
               child: TabBarView(
                 controller: _tabController,
                 children: [
-                  // Regularization Tab
                   Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 9, ),
                     child: _buildRegularizationTab(
                         controller, bottomNavController),
                   ),
-                  // Compensatory Off Tab
                   Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 9),
                     child: _buildCompensatoryOffTab(
                         controller, bottomNavController),
                   ),
-                  // Leave Requests Tab
                   Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 9),
                     child: _buildLeaveRequestsTab(
@@ -266,7 +257,6 @@ class _RegulationRequestScreenState extends State<RegulationRequestScreen> with 
     );
   }
 
-  // Regularization Tab Content
   Widget _buildRegularizationTab(RegulationController controller,
       BottomNavBarController bottomNavController) {
     return Column(
@@ -513,7 +503,6 @@ void _openFilterBottomSheet(BuildContext context) {
     backgroundColor: Colors.transparent,
     isScrollControlled: true,
     builder: (_) {
-      // Always default to "pending" when filter opens
       String tempSelection = 'pending';
       return StatefulBuilder(
         builder: (context, setState) {
@@ -782,7 +771,6 @@ void _openFilterBottomSheet(BuildContext context) {
     },
   );
 }
-  // Compensatory Off Tab Content
 Widget _buildCompensatoryOffTab(
     RegulationController controller,
     BottomNavBarController bottomNavController,
@@ -915,7 +903,6 @@ Widget _buildCompensatoryOffTab(
   );
 }
 
-  // Leave Requests Tab Content
   Widget _buildLeaveRequestsTab(RegulationController controller,
       BottomNavBarController bottomNavController ) {
     return Column(
