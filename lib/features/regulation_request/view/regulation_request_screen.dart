@@ -27,7 +27,8 @@ class RegulationRequestScreen extends StatefulWidget {
   State<RegulationRequestScreen> createState() => _RegulationRequestScreenState();
 }
 
-class _RegulationRequestScreenState extends State<RegulationRequestScreen> {
+class _RegulationRequestScreenState extends State<RegulationRequestScreen> with SingleTickerProviderStateMixin {
+  late TabController _tabController;
 
   String? _getTotalHours(RegularizationRequest request) {
   try {
@@ -66,6 +67,12 @@ class _RegulationRequestScreenState extends State<RegulationRequestScreen> {
   @override
   void initState() {
     super.initState();
+    // Initialize TabController with 3 tabs
+    _tabController = TabController(length: 3, vsync: this);
+    
+    // Listen to tab changes (both tap and swipe)
+    _tabController.addListener(_handleTabChange);
+    
     final RegulationController controller = Get.find<RegulationController>();
     final LeaveRequestController leaveController = Get.find<LeaveRequestController>();
     controller.selectedType = 'regularization';
@@ -77,6 +84,29 @@ class _RegulationRequestScreenState extends State<RegulationRequestScreen> {
     // Reset Leaves tab to pending and clear cached list
     leaveController.resetToPendingDefault();
     controller.getAllRegulizationRequest(page: 1, pageSize: controller.pageSize, reset: true);
+  }
+
+  void _handleTabChange() {
+    if (!_tabController.indexIsChanging) {
+      // Tab change is complete (handles both tap and swipe)
+      final RegulationController controller = Get.find<RegulationController>();
+      final int index = _tabController.index;
+      
+      if (index == 0) {
+        controller.setSelectedType('regularization');
+      } else if (index == 1) {
+        controller.setSelectedType('comp-off');
+      } else if (index == 2) {
+        controller.setSelectedType('leaves');
+      }
+    }
+  }
+
+  @override
+  void dispose() {
+    _tabController.removeListener(_handleTabChange);
+    _tabController.dispose();
+    super.dispose();
   }
 
   @override
@@ -133,6 +163,7 @@ class _RegulationRequestScreenState extends State<RegulationRequestScreen> {
                     ),
               SizedBox(height: headerHeight - 20),
                   TabBar(
+                    controller: _tabController,
                     padding:
                         const EdgeInsets.symmetric(horizontal: 5, vertical: 3),
                     labelPadding: const EdgeInsets.symmetric(horizontal: 1),
@@ -153,13 +184,8 @@ class _RegulationRequestScreenState extends State<RegulationRequestScreen> {
                     dividerColor: Colors.transparent,
                     overlayColor: MaterialStatePropertyAll(Colors.transparent),
                     onTap: (index) {
-                      if (index == 0) {
-                        controller.setSelectedType('regularization');
-                      } else if (index == 1) {
-                        controller.setSelectedType('comp-off');
-                      } else {
-                        controller.setSelectedType('leaves');
-                      }
+                      // onTap is still called for taps, but listener handles both tap and swipe
+                      // The setSelectedType will be called by _handleTabChange listener
                     },
                   
                     tabs: [
@@ -207,6 +233,7 @@ class _RegulationRequestScreenState extends State<RegulationRequestScreen> {
                   ),
                    Expanded(
               child: TabBarView(
+                controller: _tabController,
                 children: [
                   // Regularization Tab
                   Padding(
@@ -481,16 +508,13 @@ void _openFilterBottomSheet(BuildContext context) {
     },
   ];
 
-  String current = regCtrl.selectedType == 'leaves'
-      ? leaveCtrl.selectedStatus
-      : regCtrl.currentSelectedStatus;
-
   showModalBottomSheet(
     context: context,
     backgroundColor: Colors.transparent,
     isScrollControlled: true,
     builder: (_) {
-      String tempSelection = current;
+      // Always default to "pending" when filter opens
+      String tempSelection = 'pending';
       return StatefulBuilder(
         builder: (context, setState) {
           return Container(

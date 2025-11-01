@@ -1,11 +1,12 @@
 import 'dart:async';
 import 'package:dio/dio.dart';
-import 'package:get/state_manager.dart';
+import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
 
 import '../../../utils/constants/local_storage_key_strings.dart';
 import '../../../utils/networks/toast_services/toast_services.dart';
 import '../../../utils/widgets/loader/show_loading_dialog.dart';
+import '../../leave_request/controller/leave_request_controller.dart';
 import '../model/comoff_request_responce_model.dart';
 import '../model/regulation_request_response_model.dart';
 import '../repo/regulation_repo.dart';
@@ -212,17 +213,26 @@ class RegulationController extends GetxController {
   // Change selected type and refresh list
   void setSelectedType(String type) {
     selectedType = type;
+    // Reset status to pending when switching tabs - do this FIRST
+    _selectedStatusByTab[type] = 'pending';
     currentPage = 1;
     hasMoreData = true;
+    
+    // Clear all lists before switching to ensure fresh data
+    allregularizationrequests.clear();
+    allcompensatoryOffRequests.clear();
+    
     if (type == 'regularization') {
-      allregularizationrequests.clear();
       getAllRegulizationRequest(page: 1, pageSize: pageSize, reset: true);
     } else if (type == 'comp-off') {
-      allcompensatoryOffRequests.clear();
       getAllComOffRequest(page: 1, pageSize: pageSize, reset: true);
     } else if (type == 'leaves') {
-      update([uiUpdate]);
+      // For leaves tab, reset status and fetch data with pending status
+      final LeaveRequestController leaveCtrl = Get.find<LeaveRequestController>();
+      leaveCtrl.setSelectedStatus('pending');
+      leaveCtrl.getAllLeaveRequest();
     }
+    update([uiUpdate]);
   }
 
   // Reset tab selection to default (Regularization tab)
