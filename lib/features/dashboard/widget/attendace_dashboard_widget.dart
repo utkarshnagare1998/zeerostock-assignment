@@ -158,40 +158,40 @@ class AttendaceDashboardWidget extends StatelessWidget {
           ),
         DarkThemeWeekCalendarWidget(),
         15.height,
-        GetBuilder<ShiftController>(
-          id: ShiftController.shiftDropdownKey,
-          builder: (_) {
-            if (_.availableShifts.isEmpty) return SizedBox.shrink();
+      GetBuilder<ShiftController>(
+  id: ShiftController.shiftDropdownKey,
+  builder: (_) {
+    if (_.availableShifts.isEmpty) return SizedBox.shrink();
 
-            final String? storedShiftId =
-                GetStorage().read(LocalStorageKeyStrings.shiftId)?.toString();
-            final String? storedShiftName =
-                GetStorage().read(LocalStorageKeyStrings.shiftName)?.toString();
+    final String? storedShiftId =
+        GetStorage().read(LocalStorageKeyStrings.shiftId)?.toString();
+    final String? storedShiftName =
+        GetStorage().read(LocalStorageKeyStrings.shiftName)?.toString();
 
-            Shift? selectedShift;
-            if (storedShiftId != null && storedShiftId.isNotEmpty) {
-              selectedShift = _.availableShifts.firstWhereOrNull(
-                (s) => (s.id?.toString() ?? '') == storedShiftId,
-              );
-            }
-            if (selectedShift == null && _.availableShifts.length == 1) {
-              selectedShift = _.availableShifts.first;
-            }
-            final String displayName =
-                selectedShift?.shiftType ?? storedShiftName ?? '-';
-            final inTimeRaw = selectedShift?.inTime ?? '-';
-            final outTimeRaw = selectedShift?.outTime ?? '-';
+    Shift? selectedShift;
+    if (storedShiftId != null && storedShiftId.isNotEmpty) {
+      selectedShift = _.availableShifts.firstWhereOrNull(
+        (s) => (s.id?.toString() ?? '') == storedShiftId,
+      );
+    }
+    if (selectedShift == null && _.availableShifts.length == 1) {
+      selectedShift = _.availableShifts.first;
+    }
+    final String displayName =
+        selectedShift?.shiftType ?? storedShiftName ?? '-';
+    final inTimeRaw = selectedShift?.inTime ?? '-';
+    final outTimeRaw = selectedShift?.outTime ?? '-';
 
-            final String displayIn = _.formatToHoursMinutess(
-                DateTimeConversion.formatTimeStringWithIST(inTimeRaw));
-            final String displayOut = _.formatToHoursMinutess(
-                DateTimeConversion.formatTimeStringWithIST(outTimeRaw));
+    final String displayIn = _.formatToHoursMinutess(
+        DateTimeConversion.formatTimeStringWithIST(inTimeRaw));
+    final String displayOut = _.formatToHoursMinutess(
+        DateTimeConversion.formatTimeStringWithIST(outTimeRaw));
 
-            bool isEmptyDisplay(String? value) =>
-                value == null ||
-                value.trim().isEmpty ||
-                value == '-' ||
-                value == '--';
+    bool isEmptyDisplay(String? value) =>
+        value == null ||
+        value.trim().isEmpty ||
+        value == '-' ||
+        value == '--';
 
             return (isEmptyDisplay(displayName) &&
                     isEmptyDisplay(displayIn) &&
@@ -372,9 +372,16 @@ class AttendaceDashboardWidget extends StatelessWidget {
                 controller.setBreakState(isOnBreak);
               }
             }
-            final String rawStatus = calendarController.getShiftStatus(
+            String rawStatus = calendarController.getShiftStatus(
               calendarController.selectedDate,
             );
+            // Default to "A" (Absent) if status is null, empty, or unavailable
+            // if (rawStatus == null || 
+            //     rawStatus.trim().isEmpty || 
+            //     rawStatus == "unavailable" || 
+            //     rawStatus.trim() == "null") {
+            //   rawStatus = "A";
+            // }
             final bool isLateMark = (attendance?.isLate ?? false) &&
                 (rawStatus.toUpperCase() == 'P' || rawStatus.toUpperCase() == 'RR');
             String statusLabel = isLateMark
@@ -393,6 +400,7 @@ class AttendaceDashboardWidget extends StatelessWidget {
               rawStatus,
               isLate: attendance?.isLate ?? false,
             );
+
            final userMappings = profileController
     .profileUserDataResponse?.user?.userMappings;
 
@@ -406,6 +414,11 @@ class AttendaceDashboardWidget extends StatelessWidget {
             final nightShift = (userMappings != null && userMappings.isNotEmpty)
                 ? userMappings.first.shift
                 : null;
+                final bool isRemote = (userMappings != null &&
+    userMappings.isNotEmpty &&
+    (userMappings.first.isRemote == true ||
+        userMappings.first.isRemote == "true" ||
+        userMappings.first.isRemote == 1));
 
             Attendance? _getAttendanceForDate(DateTime date) {
   String monthKey = "${date.year}-${date.month.toString().padLeft(2, '0')}";
@@ -556,7 +569,7 @@ class AttendaceDashboardWidget extends StatelessWidget {
                         ),
                       );
                     }),
-                    if (!isMachinePunch) ...[
+                    if (!isMachinePunch || (isMachinePunch && isRemote)) ...[
                       if (!controller.isPunchIn &&
                       bottomNavController.hasPermissionAction('AT', 'Clock In'))
                         PrimaryElevatedButton(
