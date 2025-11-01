@@ -400,6 +400,11 @@ class AttendaceDashboardWidget extends StatelessWidget {
             final nightShift = (userMappings != null && userMappings.isNotEmpty)
                 ? userMappings.first.shift
                 : null;
+                  final bool isRemote = (userMappings != null &&
+    userMappings.isNotEmpty &&
+    (userMappings.first.isRemote == true ||
+        userMappings.first.isRemote == "true" ||
+        userMappings.first.isRemote == 1));
 
             Attendance? _getAttendanceForDate(DateTime date) {
   String monthKey = "${date.year}-${date.month.toString().padLeft(2, '0')}";
@@ -473,6 +478,7 @@ class AttendaceDashboardWidget extends StatelessWidget {
                       buttonColor: statusColor,
                       onPressed: () {},
                     ),
+                    if (!isMachinePunch || (isMachinePunch && isRemote))
                     if (!controller.isPunchIn &&
                       bottomNavController.hasPermissionAction('AT', 'Clock In'))
                       PrimaryElevatedButton(

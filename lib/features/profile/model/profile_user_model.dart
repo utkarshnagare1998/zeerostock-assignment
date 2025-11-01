@@ -147,6 +147,7 @@ class UserMapping {
   bool? isMachinePunch;
   bool isGeofencing;
   Shift? shift;
+    bool isRemote;
 
   UserMapping({
     this.id,
@@ -160,6 +161,7 @@ class UserMapping {
     this.isMachinePunch,
     required this.isGeofencing,
     this.shift,
+        required this.isRemote,
   });
 
   factory UserMapping.fromJson(Map<String, dynamic> json) => UserMapping(
@@ -176,6 +178,7 @@ class UserMapping {
         isMachinePunch: json["is_machine_punch"],
         isGeofencing: json["is_geofencing"],
         shift: json["shift"] == null ? null : Shift.fromJson(json["shift"]),
+           isRemote: json["is_remote"],
       );
 
   Map<String, dynamic> toJson() => {
@@ -190,6 +193,7 @@ class UserMapping {
         "is_machine_punch": isMachinePunch,
         "shift": shift?.toJson(),
         "is_geofencing": isGeofencing,
+             "is_remote": isRemote,
       };
 }
 
