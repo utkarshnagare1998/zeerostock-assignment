@@ -695,6 +695,7 @@ Color getColorForStatus(String status, {bool isLate = false}) {
     case 'pl':
     case 'l':
     case 'hpl':
+    case 'hul':
       return const Color(0xffFFC107); // Leave
     case 'a':
       return const Color(0xffDC3545); // Absent

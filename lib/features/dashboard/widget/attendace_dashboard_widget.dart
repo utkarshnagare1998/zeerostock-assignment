@@ -478,7 +478,7 @@ class AttendaceDashboardWidget extends StatelessWidget {
                       buttonColor: statusColor,
                       onPressed: () {},
                     ),
-                    if (!isMachinePunch || (isMachinePunch && isRemote))
+                          if (!isMachinePunch || (isMachinePunch && isRemote))
                     if (!controller.isPunchIn &&
                       bottomNavController.hasPermissionAction('AT', 'Clock In'))
                       PrimaryElevatedButton(
