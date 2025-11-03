@@ -1082,6 +1082,17 @@ Widget _buildCompensatoryOffTab(
                                                 : null,
                                         approvedBy:
                                             '${request.approvedBy?.firstName ?? ""} ${request.approvedBy?.lastName ?? ""}',
+                                        showViewButton: request.leaveAttachment != null && 
+                                            request.leaveAttachment!.isNotEmpty &&
+                                            (canApprove || canReject),
+                                        onViewAttachment: (request.leaveAttachment != null && 
+                                            request.leaveAttachment!.isNotEmpty)
+                                            ? () {
+                                                controller.viewLeaveAttachment(
+                                                  request.leaveAttachment!,
+                                                );
+                                              }
+                                            : null,
                                       ),
                                     );
                                   },
