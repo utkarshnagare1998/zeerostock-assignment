@@ -27,6 +27,7 @@ class EndPoint {
   //     '/auth/api/leave-management/pending-approvals';
 
   static const String   leaveApproveRejectRequestsUrl ='/auth/api/leave-management/client/';
+  static const String leaveBulkApproveBase = '/auth/api/leave-management/client/';
   static const String leaveApproveRejectUrl ='/auth/api/leave-management/status';
   static const String deleteLeaveUrl = '/auth/api/leave-management/';
   static const String getManagerResponseUrl = '/auth/api/users';
