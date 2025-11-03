@@ -84,13 +84,19 @@ class _EnhancedCancelBottomSheetContentState
 
   @override
   Widget build(BuildContext context) { 
+    final DateTime? rangeStart = widget.leaveFrom ?? widget.leaveTill ?? widget.leaveDate;
+    final DateTime? rangeEnd = widget.leaveTill ?? widget.leaveFrom ?? widget.leaveDate;
     final String formattedRange;
-if (widget.leaveFrom!.isAtSameMomentAs(widget.leaveTill!)) {
-  formattedRange = DateFormat("dd/MM/yyyy").format(widget.leaveFrom!);
-} else {
-  formattedRange =
-      '${DateFormat("dd/MM/yyyy").format(widget.leaveFrom!)} to ${DateFormat("dd/MM/yyyy").format(widget.leaveTill!)}';
-}
+    if (rangeStart != null && rangeEnd != null) {
+      if (rangeStart.isAtSameMomentAs(rangeEnd)) {
+        formattedRange = DateFormat("dd/MM/yyyy").format(rangeStart);
+      } else {
+        formattedRange =
+            '${DateFormat("dd/MM/yyyy").format(rangeStart)} to ${DateFormat("dd/MM/yyyy").format(rangeEnd)}';
+      }
+    } else {
+      formattedRange = DateFormat("dd/MM/yyyy").format(widget.leaveDate);
+    }
 
     final formattedLeaveType = _displayLeaveType(widget.leaveType);
 
