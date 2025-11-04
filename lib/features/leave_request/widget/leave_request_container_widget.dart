@@ -33,6 +33,10 @@ class LeaveRequestContainerWidget extends StatelessWidget {
   final VoidCallback onToggleReason;
   final VoidCallback onToggleCancel;
   final VoidCallback onToggleLeaveType;
+  final bool showSelection;
+  final bool isSelected;
+  final ValueChanged<bool?>? onSelectionChanged;
+
   const LeaveRequestContainerWidget({
     super.key,
     required this.leaveType,
@@ -60,6 +64,9 @@ class LeaveRequestContainerWidget extends StatelessWidget {
     required this.onToggleReason,
     required this.onToggleCancel,
     required this.onToggleLeaveType,
+    this.showSelection = false,
+    this.isSelected = false,
+    this.onSelectionChanged,
   });
 
   @override
@@ -69,22 +76,58 @@ class LeaveRequestContainerWidget extends StatelessWidget {
       decoration: BoxDecoration(
         color: AppColors.bottomBarBackColor,
         borderRadius: BorderRadius.circular(12),
+        border: showSelection && isSelected
+            ? Border.all(color: AppColors.parentBgColor, width: 2)
+            : null,
       ),
       child: LayoutBuilder(
         builder: (context, constraints) {
           return Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Padding(
-                padding: const EdgeInsets.symmetric(vertical: 8.0),
-                child: Text(
-                  "$firstname $lastname",
-                  style: AppTextStyle.largeHeader.copyWith(
-                    color: Colors.white,
-                    fontSize: 16,
-                    fontWeight: FontWeight.bold,
+              Row(
+                children: [
+                  if (showSelection) ...[
+                    GestureDetector(
+                      onTap: () => onSelectionChanged?.call(!isSelected),
+                      child: AnimatedContainer(
+                        duration: const Duration(milliseconds: 200),
+                        curve: Curves.easeInOut,
+                        width: 24,
+                        height: 24,
+                        decoration: BoxDecoration(
+                          color: isSelected ? AppColors.parentBgColor : Colors.transparent,
+                          border: Border.all(
+                            color: isSelected ? AppColors.parentBgColor : Colors.grey.shade600,
+                            width: 2,
+                          ),
+                          borderRadius: BorderRadius.circular(6),
+                        ),
+                        child: isSelected
+                            ? Icon(
+                                Icons.check_rounded,
+                                size: 16,
+                                color: Colors.white,
+                              )
+                            : null,
+                      ),
+                    ),
+                    10.width,
+                  ],
+                  Expanded(
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 8.0),
+                      child: Text(
+                        "$firstname $lastname",
+                        style: AppTextStyle.largeHeader.copyWith(
+                          color: Colors.white,
+                          fontSize: 16,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ),
                   ),
-                ),
+                ],
               ),
               Row(
                 children: [

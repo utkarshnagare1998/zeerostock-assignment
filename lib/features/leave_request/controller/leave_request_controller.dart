@@ -94,6 +94,7 @@ class LeaveRequestController extends GetxController {
   String get selectedStatus => _selectedStatus;
   void setSelectedStatus(String status) {
     _selectedStatus = status;
+    clearSelections();
     update([leaveRequestWidgetKey]);
   }
 

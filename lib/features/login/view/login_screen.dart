@@ -143,7 +143,7 @@ class LoginScreen extends StatelessWidget {
                                   await Future.delayed(const Duration(milliseconds: 50));
                                   FocusScope.of(context).requestFocus(controller.passwordFocusNode);
                                 },
-                                suffixIconHeight: 18,
+                                suffixIconHeight: 13,
                               );
                             },
                           ),
@@ -233,9 +233,6 @@ class LoginScreen extends StatelessWidget {
                               );
                             },
                           ),
- 
-                          50.height,
-                         
                           // Bottom navigation links
                           Row(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,

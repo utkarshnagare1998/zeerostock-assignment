@@ -22,6 +22,9 @@ class RegulationWidget extends StatelessWidget {
   final VoidCallback onCancelReasonToggle;
   final String? totalHours;
   final String? shiftTotalTime;
+  final bool showSelection;
+  final bool isSelected;
+  final ValueChanged<bool?>? onSelectionChanged;
 
   const RegulationWidget({
     super.key,
@@ -43,6 +46,9 @@ class RegulationWidget extends StatelessWidget {
     required this.onCancelReasonToggle,
     this.totalHours,
     this.shiftTotalTime,
+    this.showSelection = false,
+    this.isSelected = false,
+    this.onSelectionChanged,
   });
 
   Color _getTotalHoursColor() {
@@ -82,6 +88,9 @@ class RegulationWidget extends StatelessWidget {
       decoration: BoxDecoration(
         color: AppColors.bottomBarBackColor,
         borderRadius: BorderRadius.circular(10),
+        border: showSelection && isSelected
+            ? Border.all(color: AppColors.parentBgColor, width: 2)
+            : null,
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -91,6 +100,33 @@ class RegulationWidget extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.center,
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
+              if (showSelection) ...[
+                GestureDetector(
+                  onTap: () => onSelectionChanged?.call(!isSelected),
+                  child: AnimatedContainer(
+                    duration: const Duration(milliseconds: 200),
+                    curve: Curves.easeInOut,
+                    width: 24,
+                    height: 24,
+                    decoration: BoxDecoration(
+                      color: isSelected ? AppColors.parentBgColor : Colors.transparent,
+                      border: Border.all(
+                        color: isSelected ? AppColors.parentBgColor : Colors.grey.shade600,
+                        width: 2,
+                      ),
+                      borderRadius: BorderRadius.circular(6),
+                    ),
+                    child: isSelected
+                        ? Icon(
+                            Icons.check_rounded,
+                            size: 16,
+                            color: Colors.white,
+                          )
+                        : null,
+                  ),
+                ),
+                12.width,
+              ],
               Expanded(
                 child: Text(
                   employeeName,
@@ -210,42 +246,42 @@ class RegulationWidget extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-          if (status != null && status!.isNotEmpty) _buildStatusBadge(status!),
-   if (onApprove != null || onReject != null) ...[
-            Row(
-mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                if (onReject != null)
-                  _actionButton(
-                    "Reject",
-                    AppColors.buttonBackgroundColor,
-                    AppColors.redColorDark,
-                    onReject,
-                  ),
-                if (onReject != null && onApprove != null) 10.width,
-                if (onApprove != null)
-                  ElevatedButton(
-                    onPressed: onApprove,
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: Colors.green,
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 14, vertical: 8),
-                      minimumSize: Size.zero,
-                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                      shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(8)),
-                    ),
-                    child: Text(
-                      "Approve",
-                      style: AppTextStyle.largeHeader.copyWith(
-                        fontSize: 12,
-                        color: AppColors.white,
+              if (status != null && status!.isNotEmpty) _buildStatusBadge(status!),
+              if (onApprove != null || onReject != null) ...[
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    if (onReject != null)
+                      _actionButton(
+                        "Reject",
+                        AppColors.buttonBackgroundColor,
+                        AppColors.redColorDark,
+                        onReject,
                       ),
-                    ),
-                  ),
+                    if (onReject != null && onApprove != null) 10.width,
+                    if (onApprove != null)
+                      ElevatedButton(
+                        onPressed: onApprove,
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: Colors.green,
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 14, vertical: 8),
+                          minimumSize: Size.zero,
+                          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                          shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(8)),
+                        ),
+                        child: Text(
+                          "Approve",
+                          style: AppTextStyle.largeHeader.copyWith(
+                            fontSize: 12,
+                            color: AppColors.white,
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
               ],
-            ),
-          ],
             ],
           ),
         ],
