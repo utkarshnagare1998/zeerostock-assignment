@@ -78,7 +78,7 @@ class LoginScreen extends StatelessWidget {
                             AppStrings.authenticateYourselfText,
                             style: AppTextStyle.mediumNormalText.copyWith(
                               color: AppColors.textGreyColor,
-                              fontSize: 15,
+                              fontSize: 13,
                             ),
                           ),
                           20.height,
@@ -201,7 +201,7 @@ class LoginScreen extends StatelessWidget {
                           GetBuilder<LoginController>(
                             id: loginController.emailPassVisibilityKey,
                             builder: (controller) {
-                              return controller.showLoginButton ? 100.height : 200.height;
+                              return controller.showLoginButton ? 100.height : 170.height;
                             },
                           ),
  
@@ -234,6 +234,7 @@ class LoginScreen extends StatelessWidget {
                             },
                           ),
                           // Bottom navigation links
+                          30.height,
                           Row(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
