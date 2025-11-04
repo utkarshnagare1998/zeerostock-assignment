@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:dio/dio.dart';
 import 'package:get_storage/get_storage.dart';
 
@@ -34,7 +36,17 @@ abstract class ILeaveRepo {
   });
   Future<UpdateLeaveRequestModel?> submitUpdatedLeave(
       {required String leaveId, required Map<String, dynamic> data});
-  Future<bool> deleteLeave({required String leaveId, required Map<String, dynamic> data});
+  Future<bool> deleteLeave(
+      {required String leaveId, required Map<String, dynamic> data});
+  Future<DocumentUploadData?> documentAttachment({
+    required String clientId,
+    required String leaveId,
+    required File file,
+    Function(double progress)? onProgress,
+  });
+  Future<String?> getPresignedUrl({
+    required String leaveDocumentUrl,
+  });
 }
 
 class LeaveRepo implements ILeaveRepo {
@@ -265,5 +277,105 @@ class LeaveRepo implements ILeaveRepo {
       LoggerService.error(" Unexpected Error (deleteLeave): $e");
       throw 'Failed to delete leave. Please try again.';
     }
+  }
+
+  @override
+Future<DocumentUploadData?> documentAttachment({
+  required String clientId,
+  required String leaveId,
+  required File file,
+  Function(double progress)? onProgress,
+}) async {
+  try {
+    final response = await _service.postFileRequest(
+      '${EndPoint.leaveApproveRejectRequestsUrl}$clientId/leave/$leaveId/attachments',
+      filePath: file.path,
+      onProgress: onProgress,
+    );
+
+    if (response == null) {
+      throw Exception("No response from server");
+    }
+
+    if (response is Map<String, dynamic>) {
+      if (response['success'] == false) {
+        final message = response['message'] ?? "Upload failed.";
+        throw Exception(message);
+      }
+    }
+
+    return DocumentUploadData.fromJson(response);
+    
+  } catch (e) {
+    LoggerService.error("Upload failed: $e");
+    rethrow;
+  }
+}
+
+  Future<String?> getPresignedUrl({
+    required String leaveDocumentUrl,
+  }) async {
+    try {
+      LoggerService.log(
+          "Requesting presigned URL for document: $leaveDocumentUrl");
+
+      final response = await _service.postRequest(
+        "/auth/api/assignments/presigned-url",
+        body: {
+          "key": leaveDocumentUrl,
+        },
+      );
+
+      if (response != null && response['data'] != null) {
+        LoggerService.log("Presigned URL received: ${response['data']}");
+        return response['data'];
+      }
+
+      LoggerService.error("Failed to get presigned URL - no data in response");
+      return null;
+    } catch (e) {
+      LoggerService.error("Failed to get presigned URL: $e");
+      return null;
+    }
+  }
+}
+
+class DocumentUploadData {
+  final String url;
+  final String key;
+  final String filename;
+  final String mimetype;
+
+  DocumentUploadData({
+    required this.url,
+    required this.key,
+    required this.filename,
+    required this.mimetype,
+  });
+
+  factory DocumentUploadData.fromJson(Map<String, dynamic> json) {
+    final data = json['data'] ?? json;
+
+    final key = data['key'] ??
+        data['attachment_key'] ??
+        data['file_key'] ??
+        data['key_value'] ??
+        '';
+
+    return DocumentUploadData(
+      url: data['url'] ?? '',
+      key: key,
+      filename: data['filename'] ?? '',
+      mimetype: data['mimetype'] ?? '',
+    );
+  }
+
+  Map<String, dynamic> toJson() {
+    return {
+      "url": url,
+      "key": key,
+      "filename": filename,
+      "mimetype": mimetype,
+    };
   }
 }

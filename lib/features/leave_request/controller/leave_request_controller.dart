@@ -5,8 +5,10 @@ import 'package:get_storage/get_storage.dart';
 
 import '../../../utils/constants/local_storage_key_strings.dart';
 import '../../../utils/logger_service.dart';
+import '../../../utils/mic/office_book_webluncher.dart';
 import '../../../utils/networks/toast_services/toast_services.dart';
 import '../../../utils/widgets/loader/show_loading_dialog.dart';
+import '../../leave/repo/leave_repo.dart';
 import '../model/leave_approve_reject_model.dart';
 import '../repo/leave_request_repo.dart';
 
@@ -279,6 +281,31 @@ class LeaveRequestController extends GetxController {
     if (status == 'cancelled') return false;
 
     return true;
+  }
+
+  /// View leave attachment
+  Future<void> viewLeaveAttachment(String attachmentKey) async {
+    LoggerService.log("Opening leave attachment: $attachmentKey");
+    try {
+      final leaveRepo = LeaveRepo();
+      final presignedUrl = await leaveRepo.getPresignedUrl(
+        leaveDocumentUrl: attachmentKey,
+      );
+
+      if (presignedUrl != null &&
+          presignedUrl is String &&
+          presignedUrl.isNotEmpty) {
+        LoggerService.log("Presigned URL to launch: $presignedUrl");
+        await launchWebUrl(presignedUrl);
+      } else {
+        ToastServices.error("Error", "Unable to load attachment");
+        LoggerService.log("Invalid or empty presigned URL");
+      }
+    } catch (e, stackTrace) {
+      LoggerService.log("Failed to open attachment: $e");
+      LoggerService.log(stackTrace.toString());
+      ToastServices.error("Error", "Failed to open attachment");
+    }
   }
 
   @override

@@ -407,20 +407,24 @@ class CustomLeaveHistoryCardWidget extends StatelessWidget {
                           alignment: Alignment.bottomRight,
                           child: ElevatedButton.icon(
                             onPressed: () {
-                
-                              final DateTime from = leaveRequest!.leaveFrom!;
-                              final DateTime till = leaveRequest!.leaveTill!;
+                              if (leaveRequest == null) return;
+                              final DateTime? from = leaveRequest!.leaveFrom ?? leaveRequest!.leaveTill;
+                              final DateTime? till = leaveRequest!.leaveTill ?? leaveRequest!.leaveFrom ?? from;
+                              if (from == null || till == null) {
+                                return;
+                              }
                               EnhancedCancelReasonSheet.showCancelSheet(
                                 leaveType: leaveRequest!.leaveType ?? "Leave",
-                               leaveDate:from,
+                                leaveDate: from,
                                 leaveFrom: from,
                                 leaveTill: till,
                                 addCallBack: (reason) async {
-                                  if (reason.isNotEmpty &&
-                                      leaveRequest?.id != null) {
+                                  if (reason.isNotEmpty && leaveRequest!.id != null) {
                                     await controller.cancelLeave(
-                                        leaveRequest!.id!, reason,
-                                        leaveRequest: leaveRequest);
+                                      leaveRequest!.id!,
+                                      reason,
+                                      leaveRequest: leaveRequest,
+                                    );
                                   }
                                 },
                               );

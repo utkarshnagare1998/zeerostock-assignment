@@ -57,6 +57,7 @@ class LeaveStatistic {
     dynamic? total;
     dynamic? taken;
     double? remaining;
+    bool? attachmentRequired;
 
     LeaveStatistic({
         this.leaveTypeId,
@@ -64,6 +65,7 @@ class LeaveStatistic {
         this.total,
         this.taken,
         this.remaining,
+        this.attachmentRequired,
     });
 
     factory LeaveStatistic.fromJson(Map<String, dynamic> json) => LeaveStatistic(
@@ -72,6 +74,7 @@ class LeaveStatistic {
         total: json["total"]?.toDouble(),
         taken: json["taken"]?.toDouble(),
         remaining: json["remaining"]?.toDouble(),
+        attachmentRequired: json["attachment_required"],
     );
 
     Map<String, dynamic> toJson() => {
@@ -80,5 +83,6 @@ class LeaveStatistic {
         "total": total,
         "taken": taken,
         "remaining": remaining,
+        "attachment_required": attachmentRequired,
     };
 }
