@@ -263,7 +263,7 @@ class CustomRegularizationCardWidget extends StatelessWidget {
       case 'pending':
         return AppColors.orangeColor;
       case 'rejected':
-        return AppColors.redColor;
+        return Colors.red;
       case 'cancelled':
         return AppColors.textGreyColor;
       default:
