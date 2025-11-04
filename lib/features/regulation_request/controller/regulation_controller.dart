@@ -183,29 +183,25 @@ class RegulationController extends GetxController {
 
   void toggleCardSelection(String id, bool selected) {
     if (selectedType == 'regularization') {
-      _regularizationSelectionMode = true; // Enable selection mode
+      _regularizationSelectionMode = true; 
       if (selected) {
         _selectedRegularizationIds.add(id);
       } else {
         _selectedRegularizationIds.remove(id);
       }
-      // Update master checkbox state based on remaining selections
       _updateMasterCheckboxState();
-      // If all selections are cleared, disable selection mode
       if (_selectedRegularizationIds.isEmpty) {
         _regularizationSelectionMode = false;
         _masterRegularizationChecked = false;
       }
     } else if (selectedType == 'comp-off') {
-      _comOffSelectionMode = true; // Enable selection mode
+      _comOffSelectionMode = true; 
       if (selected) {
         _selectedComOffIds.add(id);
       } else {
         _selectedComOffIds.remove(id);
       }
-      // Update master checkbox state based on remaining selections
       _updateMasterCheckboxState();
-      // If all selections are cleared, disable selection mode
       if (_selectedComOffIds.isEmpty) {
         _comOffSelectionMode = false;
         _masterComOffChecked = false;
@@ -376,7 +372,6 @@ class RegulationController extends GetxController {
   }
 
   void setSelectedType(String type) {
-    // Clear selections when switching tabs
     clearSelectionsForCurrentTab();
     
     selectedType = type;
@@ -394,7 +389,7 @@ class RegulationController extends GetxController {
     } else if (type == 'leaves') {
       final LeaveRequestController leaveCtrl = Get.find<LeaveRequestController>();
       leaveCtrl.setSelectedStatus('pending');
-      leaveCtrl.clearSelections(); // Clear leave selections too
+      leaveCtrl.clearSelections(); 
       leaveCtrl.getAllLeaveRequest();
     }
     update([uiUpdate]);

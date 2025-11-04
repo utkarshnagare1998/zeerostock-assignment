@@ -253,10 +253,10 @@ class LeaveRequestController extends GetxController {
     }
   }
 
-  // Bulk selection state for Leaves
+
   final Set<String> _selectedLeaveIds = {};
   bool _masterChecked = false;
-  bool _selectionMode = false; // Track if selection mode is active
+  bool _selectionMode = false; 
 
   bool get hasAnySelection => _selectedLeaveIds.isNotEmpty;
   bool get masterChecked => _masterChecked;
@@ -273,22 +273,19 @@ class LeaveRequestController extends GetxController {
     _masterChecked = value;
     _selectedLeaveIds.clear();
     if (value) {
-      _selectionMode = true; // Enable selection mode only when checked
+      _selectionMode = true; 
       for (final r in _allLeaveRequests) {
         if ((r.status ?? '').toLowerCase() == 'pending' && r.id != null) {
           _selectedLeaveIds.add(r.id!);
         }
       }
     } else {
-      // When unchecked, disable selection mode if no selections exist
       _selectionMode = false;
     }
-    // Update master state based on actual selections
     _updateMasterCheckboxState();
     update([leaveRequestWidgetKey]);
   }
 
-  // Update master checkbox to reflect if ALL eligible items are selected
   void _updateMasterCheckboxState() {
     final eligibleIds = <String>[];
     for (final r in _allLeaveRequests) {
@@ -309,9 +306,8 @@ class LeaveRequestController extends GetxController {
     } else {
       _selectedLeaveIds.remove(id);
     }
-    // Update master checkbox state based on remaining selections
+ 
     _updateMasterCheckboxState();
-    // If all selections are cleared, disable selection mode
     if (_selectedLeaveIds.isEmpty) {
       _selectionMode = false;
       _masterChecked = false;
