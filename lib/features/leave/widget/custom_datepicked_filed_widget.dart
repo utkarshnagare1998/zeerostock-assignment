@@ -101,45 +101,24 @@ class DatePickerField extends StatelessWidget {
                         firstDate: firstSelectableDate,
                         lastDate: effectiveLastDate,
                         selectableDayPredicate: (day) {
-                          if (joiningDate != null) {
-                            final d = DateTime(day.year, day.month, day.day);
-                            final j = DateTime(joiningDate.year,
-                                joiningDate.month, joiningDate.day);
-                            if (d.isBefore(j)) return false;
-                          }
+  if (joiningDate != null) {
+    final j = DateTime(joiningDate.year, joiningDate.month, joiningDate.day);
 
-                          if (isEndDatePicker && startDate != null) {
-                            final dayDate =
-                                DateTime(day.year, day.month, day.day);
-                            final startDateOnly = DateTime(startDate.year,
-                                startDate.month, startDate.day);
-                            if (dayDate.isBefore(startDateOnly)) {
-                              return false;
-                            }
-                          }
+    if (day.isBefore(j)) {
+      return false;
+    }
+  }
 
-                            final now = DateTime.now();
-                            final dayDate =
-                                DateTime(day.year, day.month, day.day);
+  if (isEndDatePicker && startDate != null) {
+    final startDateOnly =
+        DateTime(startDate.year, startDate.month, startDate.day);
+    if (day.isBefore(startDateOnly)) {
+      return false;
+    }
+  }
 
-                            final dayMonth = DateTime(day.year, day.month);
-                            final currentMonth = DateTime(now.year, now.month);
-                            if (dayMonth.isAfter(currentMonth)) {
-                              return true;
-                            }
-                            final isCurrentMonth =
-                                day.year == now.year && day.month == now.month;
-                            final isPreviousMonth = (day.year == now.year &&
-                                    day.month == now.month - 1) ||
-                                (now.month == 1 &&
-                                    day.year == now.year - 1 &&
-                                    day.month == 12);
-
-                            if (isCurrentMonth || isPreviousMonth) {
-                          return true;
-                            }
-                            return false;
-                        },
+  return true;
+},
                         builder: (BuildContext context, Widget? child) {
                           return Theme(
                             data: ThemeData.dark().copyWith(

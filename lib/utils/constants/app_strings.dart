@@ -2,7 +2,7 @@ class AppStrings {
     const AppStrings._();
   static const String welcome = "Welcome";
   static const String loginText = "Login";
-  static const String authenticateYourselfText ="Authenticate yourself with your phone number";
+  static const String authenticateYourselfText ="Authenticate yourself with your phone number or email";
   static const String enterNumberText = "Enter your phone number";
   static const String enterPasswordText = "Enter OTP";
   static const String enterEmailText = "Enter your Email or phone number";

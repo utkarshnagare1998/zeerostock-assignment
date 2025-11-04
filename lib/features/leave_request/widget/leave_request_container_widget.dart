@@ -33,6 +33,8 @@ class LeaveRequestContainerWidget extends StatelessWidget {
   final VoidCallback onToggleReason;
   final VoidCallback onToggleCancel;
   final VoidCallback onToggleLeaveType;
+  final VoidCallback? onViewAttachment;
+  final bool showViewButton;
   const LeaveRequestContainerWidget({
     super.key,
     required this.leaveType,
@@ -60,6 +62,8 @@ class LeaveRequestContainerWidget extends StatelessWidget {
     required this.onToggleReason,
     required this.onToggleCancel,
     required this.onToggleLeaveType,
+    this.onViewAttachment,
+    this.showViewButton = false,
   });
 
   @override
@@ -208,7 +212,36 @@ class LeaveRequestContainerWidget extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Align(alignment: Alignment.centerLeft, child: _buildStatusWidget()),
-                  Align(alignment: Alignment.centerRight, child: _buildActionButtons(context)),
+                  Align(alignment: Alignment.centerRight, child: Row(
+                    children: [
+                      if (showViewButton && onViewAttachment != null)
+                Row(
+                  children: [
+                    ElevatedButton.icon(
+                      onPressed: onViewAttachment,
+                      label: Text(
+                        'View',
+                        style: AppTextStyle.largeHeader.copyWith(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
+                          color: Colors.white,
+                        ),
+                      ),
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: AppColors.parentBgColor,
+                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                        minimumSize: Size.zero,
+                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),8.width,
+                      _buildActionButtons(context),
+                    ],
+                  )),
                 ],
               ),
             ],
@@ -307,28 +340,47 @@ class LeaveRequestContainerWidget extends StatelessWidget {
     }
 
     if (showCancelIcon) {
-      return OutlinedButton(
-        onPressed: onCancelIconPressed,
-        style: OutlinedButton.styleFrom(
-          backgroundColor: AppColors.redColorDark,
-          foregroundColor: AppColors.redColorDark,
-          side: BorderSide(color: AppColors.redColorDark),
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-          minimumSize: const Size(60, 32),
-          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(8),
-          ),
-        ),
-        child: Text(
-          "Cancel",
-          style: AppTextStyle.largeHeader.copyWith(
-            fontSize: 12,
-            fontWeight: FontWeight.bold,
-            color: AppColors.white,
-          ),
-        ),
-      );
+       return  ElevatedButton(
+            onPressed: onCancelIconPressed,
+            style: ElevatedButton.styleFrom(
+              backgroundColor: Colors.green,
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+              minimumSize: Size.zero,
+              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(8),
+              ),
+            ),
+            child: Text(
+              "Approve",
+              style: AppTextStyle.largeHeader.copyWith(
+                fontSize: 12,
+                color: AppColors.white,
+              ),
+            ),
+          );
+      // OutlinedButton(
+      //   onPressed: onCancelIconPressed,
+      //   style: OutlinedButton.styleFrom(
+      //     backgroundColor: AppColors.redColorDark,
+      //     foregroundColor: AppColors.redColorDark,
+      //     side: BorderSide(color: AppColors.redColorDark),
+      //     padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+      //     minimumSize: const Size(60, 32),
+      //     tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+      //     shape: RoundedRectangleBorder(
+      //       borderRadius: BorderRadius.circular(8),
+      //     ),
+      //   ),
+      //   child: Text(
+      //     "Cancel",
+      //     style: AppTextStyle.largeHeader.copyWith(
+      //       fontSize: 12,
+      //       fontWeight: FontWeight.bold,
+      //       color: AppColors.white,
+      //     ),
+      //   ),
+      // );
     } else if (showApprovalButtons) {
       return Row(
         mainAxisAlignment: MainAxisAlignment.end,

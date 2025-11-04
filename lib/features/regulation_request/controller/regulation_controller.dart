@@ -1,17 +1,17 @@
 import 'dart:async';
 import 'package:dio/dio.dart';
-import 'package:get/state_manager.dart';
+import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
 
 import '../../../utils/constants/local_storage_key_strings.dart';
 import '../../../utils/networks/toast_services/toast_services.dart';
 import '../../../utils/widgets/loader/show_loading_dialog.dart';
+import '../../leave_request/controller/leave_request_controller.dart';
 import '../model/comoff_request_responce_model.dart';
 import '../model/regulation_request_response_model.dart';
 import '../repo/regulation_repo.dart';
 
 class RegulationController extends GetxController {
-  // widget rebuild key - USE SINGLE KEY FOR CONSISTENCY
   static String uiUpdate = 'regulationUpdate';
 
   bool isLoading = false;
@@ -196,7 +196,6 @@ class RegulationController extends GetxController {
       update([uiUpdate]);
     }
   }
-  // Fetch requests for pagination
   Future<void> fetchRegularizationRequests(int page, int limit) async {
     if (isPaginationLoading || !hasMoreData) return;
 
@@ -209,23 +208,27 @@ class RegulationController extends GetxController {
     await getAllComOffRequest(page: page, pageSize: limit);
   }
 
-  // Change selected type and refresh list
   void setSelectedType(String type) {
     selectedType = type;
+    _selectedStatusByTab[type] = 'pending';
     currentPage = 1;
     hasMoreData = true;
+    
+    allregularizationrequests.clear();
+    allcompensatoryOffRequests.clear();
+    
     if (type == 'regularization') {
-      allregularizationrequests.clear();
       getAllRegulizationRequest(page: 1, pageSize: pageSize, reset: true);
     } else if (type == 'comp-off') {
-      allcompensatoryOffRequests.clear();
       getAllComOffRequest(page: 1, pageSize: pageSize, reset: true);
     } else if (type == 'leaves') {
-      update([uiUpdate]);
+      final LeaveRequestController leaveCtrl = Get.find<LeaveRequestController>();
+      leaveCtrl.setSelectedStatus('pending');
+      leaveCtrl.getAllLeaveRequest();
     }
+    update([uiUpdate]);
   }
 
-  // Reset tab selection to default (Regularization tab)
   void resetToDefaultTab() {
     selectedType = 'regularization';
     currentPage = 1;
@@ -235,7 +238,6 @@ class RegulationController extends GetxController {
     update([uiUpdate]);
   }
 
-  // Update regularization request (approve/reject)
   Future<void> updateRegulizationRequest(
     String? regulizationId,
     String status, {

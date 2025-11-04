@@ -164,7 +164,7 @@ class _ApplyLeaveWidgetState extends State<ApplyLeaveWidget> {
                                     hint: 'Leave Start Date',
                                     controller: controller,
                                   ),
-                                  20.height,
+                                  10.height,
                                   Padding(
                                     padding:
                                         const EdgeInsets.only(bottom: 7),
@@ -199,7 +199,7 @@ class _ApplyLeaveWidgetState extends State<ApplyLeaveWidget> {
                                     controller: controller,
                                   ),
                                 
-                              15.height,
+                              10.height,
                               
                               GetBuilder<LeaveController>(
   id: LeaveController.uiUpdate,
@@ -228,7 +228,7 @@ class _ApplyLeaveWidgetState extends State<ApplyLeaveWidget> {
   },
 ),
 
-                              15.height,
+                              8.height,
                               CustomDropdown(
                                 label: "Select Leave Type",
                                 id: 'leaveType',
@@ -239,7 +239,107 @@ class _ApplyLeaveWidgetState extends State<ApplyLeaveWidget> {
                                 border: true,
                                 errorText: controller.leaveTypeError.isNotEmpty ? controller.leaveTypeError : null,
                               ),
-                              20.height,
+                              GetBuilder<LeaveController>(
+                                id: 'leaveAttachment',
+                                builder: (c) {
+                                  if (!c.isAttachmentRequiredForSelectedType) {
+                                    return const SizedBox.shrink();
+                                  }
+                                  return Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      12.height,
+                                      RichText(
+                                      text: TextSpan(
+                                        children: [
+                                          TextSpan(
+                                            text: "Attachment Upload",
+                                            style: AppTextStyle.hintStyle
+                                                .copyWith(
+                                              color:
+                                                  AppColors.textGreyColor,
+                                              fontSize: 16,
+                                            ),
+                                          ),
+                                          TextSpan(
+                                            text: " *",
+                                            style: AppTextStyle.hintStyle
+                                                .copyWith(
+                                              color: AppColors
+                                                  .redColorDark, 
+                                              fontSize: 19,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                      5.height,
+                                      Column(
+                                        crossAxisAlignment: CrossAxisAlignment.start,
+                                        children: [
+                                         
+SizedBox(
+  width: double.infinity,
+  child: PrimaryElevatedButton(
+    label: c.uploadedFiles.isNotEmpty
+        ? c.uploadedFiles.last.filename
+        : (c.selectedFileName ?? 'Select File'), 
+    onPressed: c.isFileButtonDisabled ? null : c.pickLeaveAttachment,
+    buttonColor: AppColors.parentBgColor,
+    fontSize: 14,
+  ),
+),
+
+
+
+                                          10.height,
+                                          if (c.attachmentFileNames.isNotEmpty)
+                                          Wrap(
+                                            spacing: 8,
+                                            runSpacing: 8,
+                                            children: List.generate(
+                                              c.attachmentFileNames.length,
+                                              (index) {
+                                                final fileName = c.attachmentFileNames[index];
+                                                return Row(
+                                                mainAxisAlignment: MainAxisAlignment.start,
+                                                  children: [
+                                                    Flexible(
+                                                      child: Text(
+                                                        fileName,
+                                                        overflow: TextOverflow.ellipsis,
+                                                        style: AppTextStyle.hintStyle.copyWith(
+                                                          color: AppColors.white,
+                                                          fontSize: 12,
+                                                        ),
+                                                      ),
+                                                    ),
+                                                    6.width,
+                                                    InkWell(
+                                                      onTap: () => c.removeUploadedFile(index),
+                                                      child: const Icon(Icons.close, color: Colors.white, size: 16),
+                                                    ),
+                                                  ],
+                                                );
+                                              },
+                                            ),
+                                          ),
+                                          if (c.isUploading)
+                                            Padding(
+                                              padding: const EdgeInsets.only(top: 8.0),
+                                              child: LinearProgressIndicator(
+                                                value: c.uploadProgress,
+                                                backgroundColor: Colors.grey.shade700,
+                                                valueColor: AlwaysStoppedAnimation<Color>(AppColors.parentBgColor),
+                                              ),
+                                            ),
+                                        ],
+                                      ),
+                                    ],
+                                  );
+                                },
+                              ),
+                              15.height,
                               // New Half Selection Tabs
                               GetBuilder<LeaveController>(
                                 id: 'halfMode',

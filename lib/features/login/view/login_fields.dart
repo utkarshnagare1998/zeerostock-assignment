@@ -70,7 +70,7 @@ WidgetsBinding.instance.addPostFrameCallback((_) {
                             AppStrings.authenticateYourselfText,
                             style: AppTextStyle.mediumNormalText.copyWith(
                               color: AppColors.textGreyColor,
-                              fontSize: 15,
+                              fontSize: 13,
                             ),
                           ),
                           20.height,
@@ -89,6 +89,10 @@ WidgetsBinding.instance.addPostFrameCallback((_) {
                                   PhoneWithOptionalPlusFormatter(),
                                 ],
                                 onChanged: (value) {
+                                  String previousDigits = controller.phoneNumberEditingController.text
+                                  .replaceAll(RegExp(r'[^0-9]'), '');
+                                  int previousLength = previousDigits.length;
+
                                   controller.showLoginButton = false;
                                   controller.isPhoneValid = false;
                                   controller.isOtpValid = false;
@@ -112,16 +116,15 @@ WidgetsBinding.instance.addPostFrameCallback((_) {
                                   String digitsOnly =
                                       value.replaceAll(RegExp(r'[^0-9]'), '');
 
-                                  if (digitsOnly.length == 10 &&
-                                      !controller.hasUnfocusedAfterPhone &&
+                                 if (digitsOnly.length == 10 &&
+                                      previousLength == 9 &&
                                       controller.phoneFocusNode.hasFocus) {
-                                    controller.hasUnfocusedAfterPhone = true;
-                                    FocusScope.of(LocalStorageKeyStrings
-                                            .appNavKey.currentContext!)
+                                    Future.delayed(const Duration(milliseconds: 150), () {
+                                      if (controller.phoneFocusNode.hasFocus) {
+                                        FocusScope.of(LocalStorageKeyStrings.appNavKey.currentContext!)
                                         .unfocus();
-                                  } else if (digitsOnly.length < 10 &&
-                                      controller.hasUnfocusedAfterPhone) {
-                                    controller.hasUnfocusedAfterPhone = false;
+                                      }
+                                    });
                                   }
                                 },
                                 autovalidateMode: controller.autovalidateMode
@@ -308,7 +311,7 @@ WidgetsBinding.instance.addPostFrameCallback((_) {
                                   : const SizedBox();
                             },
                           ),
-                          50.height,
+                          79.height,
                           Row(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [

@@ -45,18 +45,25 @@ class _CustomDropdownState extends State<CustomDropdown> {
   void _removeOverlay() {
     _overlayEntry?.remove();
     _overlayEntry = null;
+    widget.controller.isDropdownOpen = false;
+    widget.controller.update(['leaveType']);
   }
 
+
   void _toggleDropdown() {
-    if (_isOpen) {
-      _removeOverlay();
-    } else {
-      _createOverlay();
-    }
-    setState(() {
-      _isOpen = !_isOpen;
-    });
+  if (_isOpen) {
+    _removeOverlay();
+    widget.controller.isDropdownOpen = false;
+  } else {
+    _createOverlay();
+    widget.controller.isDropdownOpen = true;
   }
+
+  setState(() {
+    _isOpen = !_isOpen;
+  });
+  widget.controller.update(['leaveType']);
+}
 
   void _createOverlay() {
     _overlayEntry = _buildOverlayEntry();
@@ -96,46 +103,49 @@ class _CustomDropdownState extends State<CustomDropdown> {
                       padding: EdgeInsets.zero,
                       shrinkWrap: true,
                       children: widget.items.map<Widget>((String item) {
-                        final match = RegExp(r"^(.*?)(?:\s+(\d+(?:\.\d+)?))?\s*$").firstMatch(item);
-                        final String left = (match?.group(1) ?? item).trim();
-                        final String right = (match?.group(2) ?? '').trim();
-                        return InkWell(
-                          onTap: () {
-                            widget.onChanged(item);
-                            _toggleDropdown();
-                          },
-                          child: Container(
-                            padding: const EdgeInsets.all(15),
-                            width: double.infinity,
-                            child: Row(
-                              children: [
-                                Expanded(
-                                  child: Text(
-                                    left,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: AppTextStyle.hintStyle.copyWith(
-                                      color: AppColors.whiteColor,
-                                      fontWeight: FontWeight.bold,
-                                      fontSize: 16,
-                                    ),
-                                  ),
-                                ),
-                                if (right.isNotEmpty) ...[
-                                  12.width,
-                                  Text(
-                                    right,
-                                    style: AppTextStyle.hintStyle.copyWith(
-                                      color: AppColors.whiteColor,
-                                      fontWeight: FontWeight.bold,
-                                      fontSize: 14,
-                                    ),
-                                  ),
-                                ],
-                              ],
-                            ),
-                          ),
-                        );
-                      }).toList(),
+  final match = RegExp(r"^(.*?)(?:\s+(\d+(?:\.\d+)?))?\s*$").firstMatch(item);
+  final String left = (match?.group(1) ?? item).trim();
+  final String right = (match?.group(2) ?? '').trim();
+
+final bool showCount = widget.controller.isDropdownOpen;
+
+  return InkWell(
+    onTap: () {
+      widget.onChanged(item);
+      _toggleDropdown();
+    },
+    child: Container(
+      padding: const EdgeInsets.all(15),
+      width: double.infinity,
+      child: Row(
+        children: [
+          Expanded(
+            child: Text(
+              left,
+              overflow: TextOverflow.ellipsis,
+              style: AppTextStyle.hintStyle.copyWith(
+                color: AppColors.whiteColor,
+                fontWeight: FontWeight.bold,
+                fontSize: 16,
+              ),
+            ),
+          ),
+          if (showCount && right.isNotEmpty) ...[
+            12.width,
+            Text(
+              right,
+              style: AppTextStyle.hintStyle.copyWith(
+                color: AppColors.whiteColor,
+                fontWeight: FontWeight.bold,
+                fontSize: 14,
+              ),
+            ),
+          ],
+        ],
+      ),
+    ),
+  );
+}).toList(),
                     ),
                   ),
                 ),
@@ -220,39 +230,46 @@ class _CustomDropdownState extends State<CustomDropdown> {
                   : widget.controller.selectedManager ?? '';
 
               if (currentValue.isEmpty) {
-                return Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Expanded(
-                      child: Text(
-                        widget.hint,
-                        style: AppTextStyle.hintStyle,
-                        overflow: TextOverflow.ellipsis,
+                return Padding(
+                  padding: const EdgeInsets.all(8.0),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Expanded(
+                        child: Text(
+                          widget.hint,
+                          style: AppTextStyle.hintStyle,
+                          overflow: TextOverflow.ellipsis,
+                        ),
                       ),
-                    ),
-                      const Icon(Icons.keyboard_arrow_down, color: Colors.white),
-                  ],
+                        const Icon(Icons.keyboard_arrow_down, color: Colors.white),
+                    ],
+                  ),
                 );
               }
                 final match = RegExp(r"^(.*?)(?:\s+(\d+(?:\.\d+)?))?\s*$").firstMatch(currentValue);
                 final String left = (match?.group(1) ?? currentValue).trim();
               final String right = (match?.group(2) ?? '').trim();
-              return Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      left,
-                      overflow: TextOverflow.ellipsis,
-                      style: AppTextStyle.mediumNormalText.copyWith(
-                        color: AppColors.white,
-                        fontWeight: FontWeight.bold,
-                        fontSize: 16,
+              return Padding(
+                padding: const EdgeInsets.all(8.0),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        left,
+                        overflow: TextOverflow.ellipsis,
+                        style: AppTextStyle.mediumNormalText.copyWith(
+                          color: AppColors.white,
+                          fontWeight: FontWeight.bold,
+                          fontSize: 16,
+                        ),
                       ),
                     ),
-                  ),
-                  if (right.isNotEmpty) ...[
-                    8.width,
-                    Text(
+                if (widget.controller.selectedLeaveType == null && right.isNotEmpty) ...[
+                  8.width,
+                  Padding(
+                    padding: const EdgeInsets.all(8.0),
+                    child: Text(
                       right,
                       style: AppTextStyle.mediumNormalText.copyWith(
                         color: AppColors.white,
@@ -260,13 +277,15 @@ class _CustomDropdownState extends State<CustomDropdown> {
                         fontSize: 14,
                       ),
                     ),
-                  ],
-                  6.width,
-                  Icon(
-                      _isOpen ? Icons.keyboard_arrow_up : Icons.keyboard_arrow_down,
-                    color: Colors.white,
                   ),
-                ],
+                ],           
+                    6.width,
+                    Icon(
+                        _isOpen ? Icons.keyboard_arrow_up : Icons.keyboard_arrow_down,
+                      color: Colors.white,
+                    ),
+                  ],
+                ),
               );
             },
           ),
