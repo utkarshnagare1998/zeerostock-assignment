@@ -311,7 +311,7 @@ WidgetsBinding.instance.addPostFrameCallback((_) {
                                   : const SizedBox();
                             },
                           ),
-                          75.height,
+                          79.height,
                           Row(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
