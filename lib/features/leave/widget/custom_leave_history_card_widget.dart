@@ -210,9 +210,9 @@ class CustomLeaveHistoryCardWidget extends StatelessWidget {
                           leaveRequest!.cancelReason != null &&
                           leaveRequest!.cancelReason!.isNotEmpty &&
                           (leaveRequest!.status?.toLowerCase() == 'cancelled' ||
-            leaveRequest!.status?.toLowerCase() == 'pending_for_cancel' ||
-            leaveRequest!.status?.toLowerCase() == 'pending' ||
-            leaveRequest!.status?.toLowerCase() == 'rejected'))
+               leaveRequest!.status?.toLowerCase() == 'pending_for_cancel' &&
+                           leaveRequest!.status?.toLowerCase() == 'pending'||
+                         leaveRequest!.status?.toLowerCase() == 'rejected'))
                         Padding(
                           padding: const EdgeInsets.only(bottom: 8.0),
                           child: GestureDetector(

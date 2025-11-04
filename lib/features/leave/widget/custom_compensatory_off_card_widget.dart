@@ -223,7 +223,7 @@ final VoidCallback onToggle;
       case 'pending':
         return AppColors.orangeColor;
       case 'rejected':
-        return AppColors.redColorDark;
+        return Colors.red;
       default:
         return AppColors.textGreyColor;
     }
