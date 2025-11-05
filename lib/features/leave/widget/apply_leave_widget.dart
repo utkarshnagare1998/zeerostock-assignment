@@ -74,7 +74,7 @@ class _ApplyLeaveWidgetState extends State<ApplyLeaveWidget> {
                 Padding(
                   padding: const EdgeInsets.only(left: 20.0),
                   child: Text(
-                    "APPLY FOR LEAVE",
+                    controller.isEditMode ? "UPDATE LEAVE" :"APPLY FOR LEAVE",
                     style: AppTextStyle.mediumNormalText.copyWith(
                         color: AppColors.white,
                         fontSize: 17,

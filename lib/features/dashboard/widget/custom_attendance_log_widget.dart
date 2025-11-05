@@ -171,192 +171,213 @@ class CustomAttendanceLogWidget extends StatelessWidget {
               ),
             ),
             8.width,
-            GetBuilder<CalendarController>(
-              id: calendarController.calendarWidgetKey,
-              builder: (_) {
-                final String rawStatus = calendarController
-                    .getShiftStatus(calendarController.selectedDate);
+           GetBuilder<CalendarController>(
+  id: calendarController.calendarWidgetKey,
+  builder: (_) {
+    final String rawStatus = calendarController
+        .getShiftStatus(calendarController.selectedDate);
 
-                final attendanceData = calendarController.getAttendanceForDate(
-                  DateTime.parse(calendarController.selectedDate.toString()),
-                );
-                final isLate = attendanceData?.isLate ?? false;
+    final attendanceData = calendarController.getAttendanceForDate(
+      DateTime.parse(calendarController.selectedDate.toString()),
+    );
+    final isLate = attendanceData?.isLate ?? false;
+    
+    String normalizedStatus = rawStatus;
 
-                String displayStatus =
-                    calendarController.getReadableStatus(rawStatus);
-                if (isLate &&
-                    (rawStatus.toUpperCase() == 'P' ||
-                        rawStatus.toUpperCase() == 'RR')) {
-                       displayStatus = 'Late Mark';
-                }
-                 if (rawStatus.toUpperCase() == 'HR') {
-                     displayStatus = 'Half Regularize';
-                    }
-                   if (rawStatus == 'regularize_pending') {
-                     displayStatus = 'Regularize Pending';
-                    }
-                    if (rawStatus == 'comp_off_pending') {
-                     displayStatus = 'Comp Off Pending';
-                    }
-                final status = calendarController
-                    .getShiftStatus(calendarController.selectedDate);
-                Color statusColor =
-                    calendarController.getColorForStatus(status, isLate: isLate);
+    // Check if status is missing, empty, or invalid - default to "A" (Absent)
+    bool hasNoValidStatus = normalizedStatus.isEmpty || 
+        normalizedStatus.trim().isEmpty || 
+        normalizedStatus == "unavailable" || 
+        normalizedStatus.toLowerCase() == "null" ||
+        normalizedStatus == "N/A" ||
+        normalizedStatus == "null" ||
+        normalizedStatus.toLowerCase() == "error" ||
+        normalizedStatus.toLowerCase().contains("error") ||
+        normalizedStatus == "-" ||
+        normalizedStatus == "--" ||
+        attendanceData == null;  // If API fails, attendanceData will be null
 
-                ColorPair? underlineColors(String status) {
-                  final code = status.trim().toUpperCase();
-                  const yellow = Color(0xffFFC107); 
-                  const green = Color(0xff28A745);  
-                  const red = Color(0xffDC3545);    
+    if (hasNoValidStatus) {
+      normalizedStatus = "A";  // Default to Absent
+    }
 
-                  Color? mapHalf(String half) {
-                    switch (half) {
-                      case 'HPL':
-                        return yellow;
-                      case 'HUL':
-                        return red;
-                      case 'HR':
-                        return green;
-                      default:
-                        return null;
-                    }
+    // Use normalizedStatus instead of rawStatus here
+    String displayStatus =
+        calendarController.getReadableStatus(normalizedStatus);
+    
+    if (isLate &&
+        (normalizedStatus.toUpperCase() == 'P' ||
+            normalizedStatus.toUpperCase() == 'RR')) {
+      displayStatus = 'Late Mark';
+    }
+    if (normalizedStatus.toUpperCase() == 'HR') {
+      displayStatus = 'Half Regularize';
+    }
+    if (normalizedStatus == 'regularize_pending') {
+      displayStatus = 'Regularize Pending';
+    }
+    if (normalizedStatus == 'comp_off_pending') {
+      displayStatus = 'Comp Off Pending';
+    }
+
+    final status = normalizedStatus;
+    Color statusColor =
+        calendarController.getColorForStatus(status, isLate: isLate);
+
+    ColorPair? underlineColors(String status) {
+      final code = status.trim().toUpperCase();
+      const yellow = Color(0xffFFC107); 
+      const green = Color(0xff28A745);  
+      const red = Color(0xffDC3545);    
+
+      Color? mapHalf(String half) {
+        switch (half) {
+          case 'HPL':
+            return yellow;
+          case 'HUL':
+            return red;
+          case 'HR':
+            return green;
+          default:
+            return null;
+        }
+      }
+
+      String? first;
+      String? second;
+      if (code.startsWith('HPL') || code.startsWith('HUL')) {
+        first = code.substring(0, 3);
+        second = code.substring(3);
+      } else if (code.startsWith('HR')) {
+        first = 'HR';
+        second = code.substring(2);
+      }
+      if (first == null || second == null) return null;
+      final c1 = mapHalf(first);
+      final c2 = mapHalf(second);
+      if (c1 == null || c2 == null) return null;
+      return ColorPair(c1, c2);
+    }
+
+    return Flexible(
+      child: Align(
+        alignment: Alignment.centerRight,
+        child: Padding(
+          padding: const EdgeInsets.only(right: 4),
+          child: ConstrainedBox(
+            constraints: BoxConstraints(
+              maxWidth: MediaQuery.of(context).size.width * 0.6,
+            ),
+            child: Builder(builder: (_) {
+              List<_StatusHalf>? parseCombined(String code) {
+                final s = code.trim().toUpperCase();
+                const yellow = Color(0xffFFC107); // Paid Leave
+                const green = Color(0xff28A745);  // Regularize
+                const red = Color(0xffDC3545);    // Unpaid Leave
+
+                _StatusHalf? mapHalf(String half) {
+                  switch (half) {
+                    case 'HPL':
+                      return _StatusHalf('Paid Leave', yellow);
+                    case 'HUL':
+                      return _StatusHalf('Unpaid Leave', red);
+                    case 'HR':
+                      return _StatusHalf('Regularize', green);
+                    default:
+                      return null;
                   }
-
-                  String? first;
-                  String? second;
-                  if (code.startsWith('HPL') || code.startsWith('HUL')) {
-                    first = code.substring(0, 3);
-                    second = code.substring(3);
-                  } else if (code.startsWith('HR')) {
-                    first = 'HR';
-                    second = code.substring(2);
-                  }
-                  if (first == null || second == null) return null;
-                  final c1 = mapHalf(first);
-                  final c2 = mapHalf(second);
-                  if (c1 == null || c2 == null) return null;
-                  return ColorPair(c1, c2);
                 }
 
-                return Flexible(
-                  child: Align(
-                    alignment: Alignment.centerRight,
-                    child: Padding(
-                      padding: const EdgeInsets.only(right: 4),
-                      child: ConstrainedBox(
-                        constraints: BoxConstraints(
-                          maxWidth: MediaQuery.of(context).size.width * 0.6,
-                        ),
-                        child: Builder(builder: (_) {
-                          List<_StatusHalf>? parseCombined(String code) {
-                            final s = code.trim().toUpperCase();
-                            const yellow = Color(0xffFFC107); // Paid Leave
-                            const green = Color(0xff28A745);  // Regularize
-                            const red = Color(0xffDC3545);    // Unpaid Leave
+                String? first;
+                String? second;
+                if (s.startsWith('HPL') || s.startsWith('HUL')) {
+                  first = s.substring(0, 3);
+                  second = s.substring(3);
+                } else if (s.startsWith('HR')) {
+                  first = 'HR';
+                  second = s.substring(2);
+                }
+                if (first == null || second == null) return null;
+                final left = mapHalf(first);
+                final right = mapHalf(second);
+                if (left == null || right == null) return null;
+                return [left, right];
+              }
 
-                            _StatusHalf? mapHalf(String half) {
-                              switch (half) {
-                                case 'HPL':
-                                  return _StatusHalf('Paid Leave', yellow);
-                                case 'HUL':
-                                  return _StatusHalf('Unpaid Leave', red);
-                                case 'HR':
-                                  return _StatusHalf('Regularize', green);
-                                default:
-                                  return null;
-                              }
-                            }
-
-                            String? first;
-                            String? second;
-                            if (s.startsWith('HPL') || s.startsWith('HUL')) {
-                              first = s.substring(0, 3);
-                              second = s.substring(3);
-                            } else if (s.startsWith('HR')) {
-                              first = 'HR';
-                              second = s.substring(2);
-                            }
-                            if (first == null || second == null) return null;
-                            final left = mapHalf(first);
-                            final right = mapHalf(second);
-                            if (left == null || right == null) return null;
-                            return [left, right];
-                          }
-
-                          final half = parseCombined(status);
-                          if (half == null) {
-                            return Container(
-                              padding: const EdgeInsets.symmetric(
-                                  horizontal: 10, vertical: 6),
-                              decoration: BoxDecoration(
-                                borderRadius: BorderRadius.circular(16),
-                                border: Border.all(color: statusColor, width: 0.7),
-                              ),
-                              child: Text(
-                                displayStatus,
-                                textAlign: TextAlign.right,
-                                maxLines: 2,
-                                overflow: TextOverflow.ellipsis,
-                                softWrap: true,
-                                style: AppTextStyle.mediumNormalText.copyWith(
-                              color: statusColor,
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.w600,
-                                ),
-                              ),
-                            );
-                          }
-
-                          return Container(
-                            decoration: BoxDecoration(
-                              borderRadius: BorderRadius.circular(16),
-                            ),
-                            clipBehavior: Clip.antiAlias,
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Container(
-                                  decoration: BoxDecoration(
-                               border: Border.all(color: half[0].color, width: 0.7),
-
-                                  ),
-                                  padding: const EdgeInsets.symmetric(
-                                      horizontal: 10, vertical: 6),
-                                  child: Text(
-                                    half[0].label,
-                                    style: AppTextStyle.mediumNormalText.copyWith(
-                                      color: half[0].color,
-                                      fontSize: 12,
-                                      fontWeight: FontWeight.w600,
-                                    ),
-                                  ),
-                                ),
-                                Container(
-                                   decoration: BoxDecoration(
-                               border: Border.all(color: half[1].color, width: 0.7),
-
-                                  ),
-                                  padding: const EdgeInsets.symmetric(
-                                      horizontal: 10, vertical: 6),
-                                  child: Text(
-                                    half[1].label,
-                                    style: AppTextStyle.mediumNormalText.copyWith(
-                                      color: half[1].color,
-                                      fontSize: 12,
-                                      fontWeight: FontWeight.w600,
-                                    ),
-                                  ),
-                                ),
-                              ],
-                            ),
-                          );
-                        }),
-                      ),
+              final half = parseCombined(status);
+              if (half == null) {
+                return Container(
+                  padding: const EdgeInsets.symmetric(
+                      horizontal: 10, vertical: 6),
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(16),
+                    border: Border.all(color: statusColor, width: 0.7),
+                  ),
+                  child: Text(
+                    displayStatus,
+                    textAlign: TextAlign.right,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    softWrap: true,
+                    style: AppTextStyle.mediumNormalText.copyWith(
+                      color: statusColor,
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
                     ),
                   ),
                 );
-              },
-            ),
+              }
+
+              return Container(
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(16),
+                ),
+                clipBehavior: Clip.antiAlias,
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Container(
+                      decoration: BoxDecoration(
+                        border: Border.all(color: half[0].color, width: 0.7),
+
+                      ),
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 10, vertical: 6),
+                      child: Text(
+                        half[0].label,
+                        style: AppTextStyle.mediumNormalText.copyWith(
+                          color: half[0].color,
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                    Container(
+                      decoration: BoxDecoration(
+                        border: Border.all(color: half[1].color, width: 0.7),
+
+                      ),
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 10, vertical: 6),
+                      child: Text(
+                        half[1].label,
+                        style: AppTextStyle.mediumNormalText.copyWith(
+                          color: half[1].color,
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              );
+            }),
+          ),
+        ),
+      ),
+    );
+  },
+),
           ],
         ),
         10.height,
