@@ -36,6 +36,8 @@ class RegulationController extends GetxController {
 
   void setSelectedStatusForCurrentTab(String status) {
     _selectedStatusByTab[selectedType] = status;
+    // Always clear selections when filter changes
+    clearSelectionsForCurrentTab();
     update([uiUpdate]);
   }
 
@@ -46,6 +48,167 @@ class RegulationController extends GetxController {
 
   final List<RegularizationRequest> allregularizationrequests = [];
   final List<CompensatoryOffRequest> allcompensatoryOffRequests = [];
+
+  // Bulk selection state per tab
+  final Set<String> _selectedRegularizationIds = {};
+  final Set<String> _selectedComOffIds = {};
+  bool _masterRegularizationChecked = false;
+  bool _masterComOffChecked = false;
+  // Track if selection mode is active (checkboxes should be visible)
+  bool _regularizationSelectionMode = false;
+  bool _comOffSelectionMode = false;
+
+  bool get masterCheckedForCurrentTab =>
+      selectedType == 'regularization' ? _masterRegularizationChecked : _masterComOffChecked;
+
+  bool get hasAnySelectionInCurrentTab =>
+      selectedType == 'regularization' ? _selectedRegularizationIds.isNotEmpty : _selectedComOffIds.isNotEmpty;
+
+  // Checkboxes should be visible if selection mode is active
+  bool get shouldShowCheckboxesForCurrentTab =>
+      selectedType == 'regularization' ? _regularizationSelectionMode : _comOffSelectionMode;
+
+  void clearSelectionsForCurrentTab() {
+    if (selectedType == 'regularization') {
+      _selectedRegularizationIds.clear();
+      _masterRegularizationChecked = false;
+      _regularizationSelectionMode = false;
+    } else if (selectedType == 'comp-off') {
+      _selectedComOffIds.clear();
+      _masterComOffChecked = false;
+      _comOffSelectionMode = false;
+    }
+    update([uiUpdate]);
+  }
+
+  bool _isRegularizationEligibleForBulk(RegularizationRequest r) {
+    if ((r.status ?? '').toLowerCase() != 'pending') return false;
+    final logs = r.logs;
+    String? totalHours;
+    if (logs != null && logs is List && logs.isNotEmpty) {
+      for (final log in logs) {
+        if (log is Map && log.containsKey('total_hours')) {
+          totalHours = log['total_hours']?.toString();
+          break;
+        }
+      }
+    }
+    final shiftTotalTime = r.shift?.totalTime;
+    if (totalHours == null || shiftTotalTime == null || totalHours.isEmpty || shiftTotalTime.isEmpty) {
+      return true; // no red condition if missing
+    }
+    int parseMinutes(String t) {
+      final parts = t.split(':');
+      if (parts.length >= 2) {
+        final h = int.tryParse(parts[0]) ?? 0;
+        final m = int.tryParse(parts[1]) ?? 0;
+        return h * 60 + m;
+      }
+      return 0;
+    }
+    final totalMin = parseMinutes(totalHours);
+    final shiftMin = parseMinutes(shiftTotalTime);
+    // If hours are red (total < shift) it's NOT eligible
+    return totalMin >= shiftMin;
+  }
+
+  // Expose for UI
+  bool canSelectRegularization(RegularizationRequest r) => _isRegularizationEligibleForBulk(r);
+
+  void toggleMasterCheckboxForCurrentTab(bool value) {
+    if (selectedType == 'regularization') {
+      _masterRegularizationChecked = value;
+      _selectedRegularizationIds.clear();
+      if (value) {
+        _regularizationSelectionMode = true; // Enable selection mode only when checked
+        for (final r in allregularizationrequests) {
+          if (_isRegularizationEligibleForBulk(r) && (r.id != null)) {
+            _selectedRegularizationIds.add(r.id!);
+          }
+        }
+      } else {
+        // When unchecked, disable selection mode if no selections exist
+        _regularizationSelectionMode = false;
+      }
+      // Update master state based on actual selections
+      _updateMasterCheckboxState();
+    } else if (selectedType == 'comp-off') {
+      _masterComOffChecked = value;
+      _selectedComOffIds.clear();
+      if (value) {
+        _comOffSelectionMode = true; // Enable selection mode only when checked
+        for (final r in allcompensatoryOffRequests) {
+          if ((r.status ?? '').toLowerCase() == 'pending' && (r.id != null)) {
+            _selectedComOffIds.add(r.id!);
+          }
+        }
+      } else {
+        // When unchecked, disable selection mode if no selections exist
+        _comOffSelectionMode = false;
+      }
+      // Update master state based on actual selections
+      _updateMasterCheckboxState();
+    }
+    update([uiUpdate]);
+  }
+
+  // Update master checkbox to reflect if ALL eligible items are selected
+  void _updateMasterCheckboxState() {
+    if (selectedType == 'regularization') {
+      final eligibleIds = <String>[];
+      for (final r in allregularizationrequests) {
+        if (_isRegularizationEligibleForBulk(r) && (r.id != null)) {
+          eligibleIds.add(r.id!);
+        }
+      }
+      _masterRegularizationChecked = eligibleIds.isNotEmpty && 
+          eligibleIds.every((id) => _selectedRegularizationIds.contains(id));
+    } else if (selectedType == 'comp-off') {
+      final eligibleIds = <String>[];
+      for (final r in allcompensatoryOffRequests) {
+        if ((r.status ?? '').toLowerCase() == 'pending' && (r.id != null)) {
+          eligibleIds.add(r.id!);
+        }
+      }
+      _masterComOffChecked = eligibleIds.isNotEmpty && 
+          eligibleIds.every((id) => _selectedComOffIds.contains(id));
+    }
+  }
+
+  bool isCardSelected(String id) {
+    return selectedType == 'regularization'
+        ? _selectedRegularizationIds.contains(id)
+        : _selectedComOffIds.contains(id);
+  }
+
+  void toggleCardSelection(String id, bool selected) {
+    if (selectedType == 'regularization') {
+      _regularizationSelectionMode = true; 
+      if (selected) {
+        _selectedRegularizationIds.add(id);
+      } else {
+        _selectedRegularizationIds.remove(id);
+      }
+      _updateMasterCheckboxState();
+      if (_selectedRegularizationIds.isEmpty) {
+        _regularizationSelectionMode = false;
+        _masterRegularizationChecked = false;
+      }
+    } else if (selectedType == 'comp-off') {
+      _comOffSelectionMode = true; 
+      if (selected) {
+        _selectedComOffIds.add(id);
+      } else {
+        _selectedComOffIds.remove(id);
+      }
+      _updateMasterCheckboxState();
+      if (_selectedComOffIds.isEmpty) {
+        _comOffSelectionMode = false;
+        _masterComOffChecked = false;
+      }
+    }
+    update([uiUpdate]);
+  }
 
   @override
   void onInit() {
@@ -209,6 +372,8 @@ class RegulationController extends GetxController {
   }
 
   void setSelectedType(String type) {
+    clearSelectionsForCurrentTab();
+    
     selectedType = type;
     _selectedStatusByTab[type] = 'pending';
     currentPage = 1;
@@ -224,6 +389,7 @@ class RegulationController extends GetxController {
     } else if (type == 'leaves') {
       final LeaveRequestController leaveCtrl = Get.find<LeaveRequestController>();
       leaveCtrl.setSelectedStatus('pending');
+      leaveCtrl.clearSelections(); 
       leaveCtrl.getAllLeaveRequest();
     }
     update([uiUpdate]);
@@ -235,6 +401,7 @@ class RegulationController extends GetxController {
     hasMoreData = true;
     allregularizationrequests.clear();
     totalRequests = 0;
+    clearSelectionsForCurrentTab();
     update([uiUpdate]);
   }
 
@@ -362,6 +529,44 @@ class RegulationController extends GetxController {
         "Error",
         "Something went wrong. Please try again later!",
       );
+    } finally {
+      hideLoadingDialog();
+    }
+  }
+
+  Future<void> bulkApproveSelected() async {
+    final clientId = GetStorage().read(LocalStorageKeyStrings.clientId);
+    if (clientId == null || clientId.isEmpty) {
+      ToastServices.error("Error", "Client ID is missing");
+      return;
+    }
+    try {
+      showLoadingDialog();
+      if (selectedType == 'regularization') {
+        final ids = _selectedRegularizationIds.toList();
+        if (ids.isEmpty) return;
+        await _regulationRepo.updateRegulizationRequest(
+          data: {"status": "approved"},
+          clientId: clientId,
+          ids: ids,
+        );
+        await getAllRegulizationRequest(page: 1, pageSize: pageSize, reset: true);
+      } else if (selectedType == 'comp-off') {
+        final ids = _selectedComOffIds.toList();
+        if (ids.isEmpty) return;
+        await _regulationRepo.updateComOffRequest(
+          data: {"status": "approved"},
+          clientId: clientId,
+          ids: ids,
+        );
+        await getAllComOffRequest(page: 1, pageSize: pageSize, reset: true);
+      }
+      clearSelectionsForCurrentTab();
+      ToastServices.success("Success", "Requests approved successfully");
+    } on DioException catch (e) {
+      ToastServices.error('Error', e.message ?? 'Approval failed');
+    } catch (_) {
+      ToastServices.error('Error', 'Something went wrong. Please try again later!');
     } finally {
       hideLoadingDialog();
     }

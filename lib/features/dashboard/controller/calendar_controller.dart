@@ -255,6 +255,7 @@ class CalendarController extends GetxController {
     "A": "Absent",
     "P": "Present",
     "W": "Working",
+    "WO": "Weekly Off",
     "out": "Out",
     "O": "Out",
     "RR": "Present",
@@ -657,6 +658,8 @@ class CalendarController extends GetxController {
       return const Color(0xff6dffde);
     case 'Comp Off':
       return const Color(0xff7c4dff);
+    case 'Weekly Off':
+      return const Color(0xffD4C4A8);
     default:
       return Colors.grey; 
   }
@@ -672,6 +675,8 @@ Color getColorForStatus(String status, {bool isLate = false}) {
   }
   if (isLate) {
     switch (normalizedStatus) {
+      case 'wo':
+        return const Color(0xFFF4E9E4); 
       case 'w':
         return const Color(0xff3fe817);
       case 'regularize_pending':
@@ -700,6 +705,8 @@ Color getColorForStatus(String status, {bool isLate = false}) {
       return const Color(0xffDC3545); // Absent
     case 'late-mark':
       return const Color(0xffff8c00); // Late Mark
+    case 'wo':
+      return const Color(0xFFF4E9E4); 
     case 'p':
     case 'w':
     case 'rr':

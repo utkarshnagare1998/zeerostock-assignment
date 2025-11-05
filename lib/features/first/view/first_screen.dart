@@ -49,7 +49,7 @@ class FirstScreen extends StatelessWidget {
                   mainAxisAlignment: MainAxisAlignment.end,
                   children: [
                     PrimaryElevatedButton(
-                      label: ButtonStrings.loggedInBtnText,
+                      label: ButtonStrings.loginBtnText,
                       fontSize: 15,
                       iconPath: AppImages.coreArrowRight,
                       showIcon: true,

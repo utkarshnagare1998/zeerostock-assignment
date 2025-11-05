@@ -58,16 +58,20 @@ class PrimaryElevatedButton extends StatelessWidget {
       onPressed: onPressed,
       child: Row(
         mainAxisSize: MainAxisSize.min,
+        mainAxisAlignment: MainAxisAlignment.center,
         children: [
-         
-          Text(
-            label,
-            textAlign: TextAlign.center,
-            style: AppTextStyle.mediumHeader.copyWith(
-              color: isDisabled
-                  ? AppColors.disabledForegroundColor
-                  : (textColor ?? Colors.white),
-              fontSize: fontSize ?? 18,
+          Flexible(
+            child: Text(
+              label,
+              textAlign: TextAlign.center,
+              overflow: TextOverflow.ellipsis,
+              maxLines: 1,
+              style: AppTextStyle.mediumHeader.copyWith(
+                color: isDisabled
+                    ? AppColors.disabledForegroundColor
+                    : (textColor ?? Colors.white),
+                fontSize: fontSize ?? 18,
+              ),
             ),
           ),
            6.width,

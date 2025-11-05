@@ -96,6 +96,7 @@ class LeaveRequestController extends GetxController {
   String get selectedStatus => _selectedStatus;
   void setSelectedStatus(String status) {
     _selectedStatus = status;
+    clearSelections();
     update([leaveRequestWidgetKey]);
   }
 
@@ -105,6 +106,8 @@ class LeaveRequestController extends GetxController {
     _currentPage = 1;
     _totalPages = 1;
     _totalLeaveRequests = 0;
+    _selectedLeaveIds.clear();
+    _masterChecked = false;
     update([leaveRequestWidgetKey]);
   }
 
@@ -247,6 +250,93 @@ class LeaveRequestController extends GetxController {
       print("Error in approveLeave: $e");
       ToastServices.error(
           "Error", "Something went wrong. Please try again later!");
+    } finally {
+      hideLoadingDialog();
+    }
+  }
+
+
+  final Set<String> _selectedLeaveIds = {};
+  bool _masterChecked = false;
+  bool _selectionMode = false; 
+
+  bool get hasAnySelection => _selectedLeaveIds.isNotEmpty;
+  bool get masterChecked => _masterChecked;
+  bool get shouldShowCheckboxes => _selectionMode;
+
+  void clearSelections() {
+    _selectedLeaveIds.clear();
+    _masterChecked = false;
+    _selectionMode = false;
+    update([leaveRequestWidgetKey]);
+  }
+
+  void toggleMasterCheckbox(bool value) {
+    _masterChecked = value;
+    _selectedLeaveIds.clear();
+    if (value) {
+      _selectionMode = true; 
+      for (final r in _allLeaveRequests) {
+        if ((r.status ?? '').toLowerCase() == 'pending' && r.id != null) {
+          _selectedLeaveIds.add(r.id!);
+        }
+      }
+    } else {
+      _selectionMode = false;
+    }
+    _updateMasterCheckboxState();
+    update([leaveRequestWidgetKey]);
+  }
+
+  void _updateMasterCheckboxState() {
+    final eligibleIds = <String>[];
+    for (final r in _allLeaveRequests) {
+      if ((r.status ?? '').toLowerCase() == 'pending' && r.id != null) {
+        eligibleIds.add(r.id!);
+      }
+    }
+    _masterChecked = eligibleIds.isNotEmpty && 
+        eligibleIds.every((id) => _selectedLeaveIds.contains(id));
+  }
+
+  bool isCardSelected(String id) => _selectedLeaveIds.contains(id);
+
+  void toggleCardSelection(String id, bool selected) {
+    _selectionMode = true; // Enable selection mode
+    if (selected) {
+      _selectedLeaveIds.add(id);
+    } else {
+      _selectedLeaveIds.remove(id);
+    }
+ 
+    _updateMasterCheckboxState();
+    if (_selectedLeaveIds.isEmpty) {
+      _selectionMode = false;
+      _masterChecked = false;
+    }
+    update([leaveRequestWidgetKey]);
+  }
+
+  Future<void> bulkApproveSelected() async {
+    final String? clientId = GetStorage().read(LocalStorageKeyStrings.clientId.toString());
+    if (clientId == null || clientId.isEmpty) {
+      ToastServices.error("Error", "Client ID not found. Please login again.");
+      return;
+    }
+    try {
+      showLoadingDialog();
+      final ids = _selectedLeaveIds.toList();
+      if (ids.isEmpty) return;
+      final ok = await leaveRequestRepo.bulkApproveLeaves(clientId: clientId, ids: ids, status: 'approved');
+      if (ok) {
+        clearSelections();
+        await refreshLeaveRequests();
+        ToastServices.success("Success", "Requests approved successfully");
+      } else {
+        ToastServices.error("Error", "Failed to approve selected requests");
+      }
+    } catch (e) {
+      ToastServices.error("Error", "Something went wrong. Please try again later!");
     } finally {
       hideLoadingDialog();
     }
