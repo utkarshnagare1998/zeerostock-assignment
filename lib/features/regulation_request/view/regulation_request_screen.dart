@@ -247,7 +247,7 @@ class _RegulationRequestScreenState extends State<RegulationRequestScreen> with 
               ),
               20.height,
               Text(
-                'Approve Requests',
+                'Confirm Approve',
                 style: AppTextStyle.largeHeader.copyWith(
                   color: Colors.white,
                   fontSize: 22,
@@ -256,7 +256,7 @@ class _RegulationRequestScreenState extends State<RegulationRequestScreen> with 
               ),
               12.height,
               Text(
-                'Are you sure you want to approve $count selected request${count > 1 ? 's' : ''}?',
+                'Are you sure you want to approve the selected requests?',
                 textAlign: TextAlign.center,
                 style: AppTextStyle.mediumNormalText.copyWith(
                   color: Colors.white.withOpacity(0.8),
@@ -1049,6 +1049,17 @@ class _RegulationRequestScreenState extends State<RegulationRequestScreen> with 
                             controller.toggleCardSelection(id, v ?? false);
                           }
                         },
+                         showViewButton: request.leaveAttachment != null &&
+                                            request.leaveAttachment!.isNotEmpty &&
+                                            (canApprove || canReject),
+                                        onViewAttachment: (request.leaveAttachment != null &&
+                                            request.leaveAttachment!.isNotEmpty)
+                                            ? () {
+                                                controller.viewLeaveAttachment(
+                                                  request.leaveAttachment!,
+                                                );
+                                              }
+                                            : null,
                       ),
                     );
                   },

@@ -282,8 +282,12 @@ SizedBox(
   width: double.infinity,
   child: PrimaryElevatedButton(
     label: c.uploadedFiles.isNotEmpty
-        ? c.uploadedFiles.last.filename
-        : (c.selectedFileName ?? 'Select File'), 
+        ? (c.uploadedFiles.last.filename.length > 30 
+            ? '${c.uploadedFiles.last.filename.substring(0, 27)}...'
+            : c.uploadedFiles.last.filename)
+        : (c.selectedFileName != null && c.selectedFileName!.length > 30
+            ? '${c.selectedFileName!.substring(0, 27)}...'
+            : (c.selectedFileName ?? 'Select File')), 
     onPressed: c.isFileButtonDisabled ? null : c.pickLeaveAttachment,
     buttonColor: AppColors.parentBgColor,
     fontSize: 14,
@@ -294,34 +298,43 @@ SizedBox(
 
                                           10.height,
                                           if (c.attachmentFileNames.isNotEmpty)
-                                          Wrap(
-                                            spacing: 8,
-                                            runSpacing: 8,
-                                            children: List.generate(
-                                              c.attachmentFileNames.length,
-                                              (index) {
-                                                final fileName = c.attachmentFileNames[index];
-                                                return Row(
-                                                mainAxisAlignment: MainAxisAlignment.start,
-                                                  children: [
-                                                    Flexible(
-                                                      child: Text(
-                                                        fileName,
-                                                        overflow: TextOverflow.ellipsis,
-                                                        style: AppTextStyle.hintStyle.copyWith(
-                                                          color: AppColors.white,
-                                                          fontSize: 12,
+                                          Builder(
+                                            builder: (builderContext) => Wrap(
+                                              spacing: 8,
+                                              runSpacing: 8,
+                                              children: List.generate(
+                                                c.attachmentFileNames.length,
+                                                (index) {
+                                                  final fileName = c.attachmentFileNames[index];
+                                                  return ConstrainedBox(
+                                                    constraints: BoxConstraints(
+                                                      maxWidth: MediaQuery.of(builderContext).size.width - 40, // Account for padding
+                                                    ),
+                                                    child: Row(
+                                                      mainAxisSize: MainAxisSize.min,
+                                                      mainAxisAlignment: MainAxisAlignment.start,
+                                                      children: [
+                                                        Expanded(
+                                                          child: Text(
+                                                            fileName,
+                                                            overflow: TextOverflow.ellipsis,
+                                                            maxLines: 1,
+                                                            style: AppTextStyle.hintStyle.copyWith(
+                                                              color: AppColors.white,
+                                                              fontSize: 12,
+                                                            ),
+                                                          ),
                                                         ),
-                                                      ),
+                                                        6.width,
+                                                        InkWell(
+                                                          onTap: () => c.removeUploadedFile(index),
+                                                          child: const Icon(Icons.close, color: Colors.white, size: 16),
+                                                        ),
+                                                      ],
                                                     ),
-                                                    6.width,
-                                                    InkWell(
-                                                      onTap: () => c.removeUploadedFile(index),
-                                                      child: const Icon(Icons.close, color: Colors.white, size: 16),
-                                                    ),
-                                                  ],
-                                                );
-                                              },
+                                                  );
+                                                },
+                                              ),
                                             ),
                                           ),
                                           if (c.isUploading)
@@ -331,6 +344,17 @@ SizedBox(
                                                 value: c.uploadProgress,
                                                 backgroundColor: Colors.grey.shade700,
                                                 valueColor: AlwaysStoppedAnimation<Color>(AppColors.parentBgColor),
+                                              ),
+                                            ),
+                                          if (c.attachmentError.isNotEmpty)
+                                            Padding(
+                                              padding: const EdgeInsets.only(top: 8.0),
+                                              child: Text(
+                                                c.attachmentError,
+                                                style: AppTextStyle.hintStyle.copyWith(
+                                                  color: AppColors.redColorDark,
+                                                  fontSize: 12,
+                                                ),
                                               ),
                                             ),
                                         ],

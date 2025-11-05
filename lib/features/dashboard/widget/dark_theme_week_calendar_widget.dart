@@ -145,6 +145,10 @@ class DarkThemeWeekCalendarWidget extends StatelessWidget {
         'label': 'Comp off',
         'color': const Color(0xff7c4dff),
       },
+      {
+        'label': 'Weekly Off',
+        'color': const Color(0xFFFFA1AD),
+      },
     ];
 
     return Container(
@@ -256,6 +260,8 @@ class DarkThemeWeekCalendarWidget extends StatelessWidget {
                 textColor = Colors.white;
               } else if (isDisabled) {
                 textColor = AppColors.textGreyColor;
+              } else if (isLate && status.toUpperCase() == "WO") {
+                textColor = const Color(0xFFFFA1AD); 
               } else if (isLate && status.toUpperCase() == "W") {
                 textColor = const Color(0xff3fe817);
               }else if (isLate && status.toUpperCase() == "HR"){
@@ -284,7 +290,9 @@ class DarkThemeWeekCalendarWidget extends StatelessWidget {
               } else {
                 final status = attendanceStatus.toString();
 
-                if (status.contains("PL")) {
+                if (status.contains("WO")) {
+                  textColor = const Color(0xFFFFA1AD); // Weekly Off - check before W
+                } else if (status.contains("PL")) {
                   textColor = const Color(0xffFFC107); // PL (Paid Leave) color
                 } else if (status.contains("UL")) {
                   textColor =

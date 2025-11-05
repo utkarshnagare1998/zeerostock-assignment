@@ -69,6 +69,7 @@ class LeaveController extends GetxController {
   // Tab management
   int selectedTabIndex = 0;
   final List<DocumentUploadData> uploadedFiles = [];
+  String? existingAttachmentKey; 
 
   // Regularization data
   List<RegularizationData> regularizationData = [];
@@ -389,6 +390,7 @@ class LeaveController extends GetxController {
   String startDateError = '';
   String endDateError = '';
   String managerError = '';
+  String attachmentError = '';
 
   List<String> attachmentFileNames = [];
 
@@ -417,6 +419,7 @@ class LeaveController extends GetxController {
     isFileButtonDisabled = false;
     isUploading = false;
     uploadProgress = 0.0;
+    existingAttachmentKey = null;
     update(['leaveAttachment']);
   }
 
@@ -442,6 +445,9 @@ class LeaveController extends GetxController {
 
   Future<void> pickLeaveAttachment() async {
     try {
+      attachmentError = '';
+      update(['leaveAttachment']);
+      
       if (isUploading) {
         ToastServices.error("Wait", "A file is already uploading...");
         return;
@@ -552,10 +558,19 @@ class LeaveController extends GetxController {
         throw Exception("Upload failed — no response from server.");
       }
 
+      if (isEditMode && existingAttachmentKey != null) {
+        uploadedFiles.clear();
+        attachmentFileNames.clear();
+        existingAttachmentKey = null; 
+      }
+      
       uploadedFiles.add(uploadResponse);
       attachmentFileNames.add(fileName);
       selectedFileName = fileName; 
       isFileButtonDisabled = true;
+      
+      attachmentError = '';
+      update(['leaveAttachment']);
 
       ToastServices.success("Success", "File uploaded successfully");
     } catch (e) {
@@ -679,11 +694,20 @@ class LeaveController extends GetxController {
             : mimeType,
       );
 
+      if (isEditMode && existingAttachmentKey != null) {
+        uploadedFiles.clear();
+        attachmentFileNames.clear();
+        existingAttachmentKey = null; 
+      }
+      
       uploadedFiles.add(uploadData);
       attachmentFileNames.add(fileName);
 
       selectedFileName = fileName;
       isFileButtonDisabled = true;
+      
+      attachmentError = '';
+      update(['leaveAttachment']);
 
       LoggerService.log(
           "File uploaded successfully. Total files: ${uploadedFiles.length}");
@@ -722,7 +746,8 @@ class LeaveController extends GetxController {
     } finally {
       isUploading = false;
       uploadProgress = 0.0;
-      isFileButtonDisabled = uploadedFiles.isNotEmpty;
+
+      isFileButtonDisabled = uploadedFiles.isNotEmpty && !isEditMode;
       update(['leaveAttachment']);
     }
   }
@@ -740,16 +765,26 @@ class LeaveController extends GetxController {
 
 
   void removeUploadedFile(int index) {
-    if (index >= 0 &&
-        index < uploadedFiles.length &&
-        index < attachmentFileNames.length) {
-      uploadedFiles.removeAt(index);
+    if (index >= 0 && index < attachmentFileNames.length) {
+      if (index < uploadedFiles.length) {
+        uploadedFiles.removeAt(index);
+      }
       attachmentFileNames.removeAt(index);
-      update(['leaveAttachment']);
-    }
-    if (uploadedFiles.isEmpty) {
+      
+      existingAttachmentKey = null;
+      
+      attachmentError = '';
+      
       isFileButtonDisabled = false;
       selectedFileName = null;
+      
+      update(['leaveAttachment']);
+    }
+    
+    if (uploadedFiles.isEmpty && attachmentFileNames.isEmpty) {
+      isFileButtonDisabled = false;
+      selectedFileName = null;
+      existingAttachmentKey = null;
     }
     update(['leaveAttachment']);
   }
@@ -758,6 +793,8 @@ class LeaveController extends GetxController {
     attachmentFileNames.clear();
     uploadedFiles.clear();
     uploadProgress = 0.0;
+    existingAttachmentKey = null;
+    attachmentError = '';
     update(['leaveAttachment']);
   }
 
@@ -925,6 +962,21 @@ class LeaveController extends GetxController {
     }
     startDateError = '';
     update(['startDateError']);
+    return true;
+  }
+
+  bool validateAttachment() {
+    attachmentError = '';
+    if (!isAttachmentRequiredForSelectedType) {
+      return true; 
+    }
+    
+    if (uploadedFiles.isEmpty && (existingAttachmentKey == null || existingAttachmentKey!.isEmpty)) {
+      attachmentError = 'Attachment is required';
+      update(['leaveAttachment']);
+      return false;
+    }
+    
     return true;
   }
 
@@ -1217,6 +1269,24 @@ if (leaveRequest.startHalfDayType != null || leaveRequest.endHalfDayType != null
       endHalfDayType = 'F';
     }
 
+    if (leaveRequest.leaveAttachment != null && leaveRequest.leaveAttachment!.isNotEmpty) {
+      final attachmentPath = leaveRequest.leaveAttachment!;
+      existingAttachmentKey = attachmentPath;
+      final fileName = attachmentPath.split('/').last;
+      if (fileName.isNotEmpty) {
+        selectedFileName = fileName;
+        attachmentFileNames.clear();
+        attachmentFileNames.add(fileName);
+        isFileButtonDisabled = true;
+        LoggerService.log("Leave attachment loaded: $fileName");
+      }
+    } else {
+      existingAttachmentKey = null;
+      clearLeaveAttachment();
+    }
+    
+    attachmentError = '';
+
     leaveTypeError = '';
     reasonError = '';
     startDateError = '';
@@ -1249,6 +1319,21 @@ if (leaveRequest.startHalfDayType != null || leaveRequest.endHalfDayType != null
           }
           update(['halfMode', 'customHalf']);
         }
+        
+        if (fetched.leaveAttachment != null && fetched.leaveAttachment!.isNotEmpty) {
+          if (attachmentFileNames.isEmpty || selectedFileName == null) {
+            final attachmentPath = fetched.leaveAttachment!;
+            existingAttachmentKey = attachmentPath;
+            final fileName = attachmentPath.split('/').last;
+            if (fileName.isNotEmpty) {
+              selectedFileName = fileName;
+              attachmentFileNames.clear();
+              attachmentFileNames.add(fileName);
+              isFileButtonDisabled = true;
+              LoggerService.log("Leave attachment loaded from API response: $fileName");
+            }
+          }
+        }
       }
     } catch (_) {}
     LocalStorageKeyStrings.appNavKey.currentContext?.go(AppRoutes.leaveApplyScreen);
@@ -1262,7 +1347,8 @@ if (leaveRequest.startHalfDayType != null || leaveRequest.endHalfDayType != null
       'customHalf',
       'customHalfError',
       managerDropdownKey,
-      leaveRequestWidgetKey
+      leaveRequestWidgetKey,
+      'leaveAttachment'
     ]);
   }
 
@@ -1274,8 +1360,9 @@ if (leaveRequest.startHalfDayType != null || leaveRequest.endHalfDayType != null
     bool endDateValid = validateEndDate();
     bool customValid = validateCustomHalves();
     bool leaveTypeValid = validateLeaveType();
+    bool attachmentValid = validateAttachment();
 
-  if (!reasonValid || !startDateValid || !endDateValid || !customValid || !leaveTypeValid) {
+  if (!reasonValid || !startDateValid || !endDateValid || !customValid || !leaveTypeValid || !attachmentValid) {
       return;
     }
 
@@ -1302,6 +1389,14 @@ if (leaveRequest.startHalfDayType != null || leaveRequest.endHalfDayType != null
         if (!DateUtils.isSameDay(startDate!, endDate!)) {
           body["end_half_day_type"] = endHalfDayType;
         }
+      }
+
+      if (uploadedFiles.isNotEmpty) {
+        body["leave_attachment"] = uploadedFiles.last.key;
+      } else if (existingAttachmentKey != null && attachmentFileNames.isNotEmpty) {
+        body["leave_attachment"] = existingAttachmentKey;
+      } else if (attachmentFileNames.isEmpty) {
+        body["leave_attachment"] = null;
       }
 
       LoggerService.log("Update body: $body");
