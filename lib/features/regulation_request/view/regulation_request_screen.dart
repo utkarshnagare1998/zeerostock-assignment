@@ -1049,6 +1049,17 @@ class _RegulationRequestScreenState extends State<RegulationRequestScreen> with 
                             controller.toggleCardSelection(id, v ?? false);
                           }
                         },
+                         showViewButton: request.leaveAttachment != null &&
+                                            request.leaveAttachment!.isNotEmpty &&
+                                            (canApprove || canReject),
+                                        onViewAttachment: (request.leaveAttachment != null &&
+                                            request.leaveAttachment!.isNotEmpty)
+                                            ? () {
+                                                controller.viewLeaveAttachment(
+                                                  request.leaveAttachment!,
+                                                );
+                                              }
+                                            : null,
                       ),
                     );
                   },
