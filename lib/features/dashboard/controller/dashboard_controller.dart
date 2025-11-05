@@ -298,6 +298,8 @@ Future<void> handlePunchIn(BuildContext context) async {
     if (shiftId != null && shiftId.isNotEmpty) {
         data["shift_id"] = shiftId;
       }
+              String clientID = GetStorage().read(LocalStorageKeyStrings.clientId);
+
 
     final bool isRemote = GetStorage().read(LocalStorageKeyStrings.isRemoteLocation) == true; // may be true alongside geofencing
       try {
@@ -347,7 +349,7 @@ Future<void> handlePunchIn(BuildContext context) async {
           break;
       }
 
-      final response = await dashboardRepo.puntchInOut(data: data);
+      final response = await dashboardRepo.puntchInOut(data: data,clientID:clientID);
       if (response['success'] == true) {
         ToastServices.success("Success", response['message'].toString());
         await calendarController.getAttendanceData();
@@ -454,6 +456,8 @@ Future<void> handlePunchIn(BuildContext context) async {
       if (shiftId != null && shiftId.isNotEmpty) {
         data["shift_id"] = shiftId;
       }
+              String clientID = GetStorage().read(LocalStorageKeyStrings.clientId);
+
 
       if (!isRemote) {
       final Position? position = await LocationUtilityHelper().getCurrentLocation();
@@ -463,7 +467,7 @@ Future<void> handlePunchIn(BuildContext context) async {
         }
       }
 
-      final response = await dashboardRepo.puntchInOut(data: data);
+      final response = await dashboardRepo.puntchInOut(data: data,clientID: clientID);
 
       if (response['success'] == true) {
         ToastServices.success("Success", response['message'].toString());

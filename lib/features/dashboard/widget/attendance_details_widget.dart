@@ -1,16 +1,21 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:get_storage/get_storage.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
+import 'package:office_book_app/features/dashboard/controller/shift_controller.dart';
 import 'package:office_book_app/utils/constants/local_storage_key_strings.dart';
 import 'package:office_book_app/utils/extension/sized_box_extension.dart';
 import '../../../utils/constants/app_colors.dart';
+import '../../../utils/date_conversion.dart';
 import '../../../utils/themes/app_text_style.dart';
 import '../controller/calendar_controller.dart';
 import '../model/attendance_response_model.dart';
+import '../model/shift_response_model.dart';
 
 class AttendanceDetailPage extends StatelessWidget {
   final CalendarController controller = Get.find<CalendarController>();
+  final ShiftController shiftController = Get.find<ShiftController>();
 
   AttendanceDetailPage({super.key});
 
@@ -35,7 +40,8 @@ class AttendanceDetailPage extends StatelessWidget {
         ),
         leading: IconButton(
           icon: const Icon(Icons.arrow_back_ios, color: Colors.white),
-          onPressed: () => LocalStorageKeyStrings.appNavKey.currentContext?.pop(),
+          onPressed: () =>
+              LocalStorageKeyStrings.appNavKey.currentContext?.pop(),
         ),
         actions: [
           IconButton(
@@ -50,8 +56,8 @@ class AttendanceDetailPage extends StatelessWidget {
         builder: (controller) {
           final attendanceResponse = controller.attendanceResponse;
 
-          if (attendanceResponse == null || 
-              attendanceResponse.attendances == null || 
+          if (attendanceResponse == null ||
+              attendanceResponse.attendances == null ||
               attendanceResponse.attendances!.isEmpty) {
             return Center(
               child: Column(
@@ -84,7 +90,7 @@ class AttendanceDetailPage extends StatelessWidget {
           }
 
           final attendances = attendanceResponse.attendances!;
-          
+
           return Column(
             children: [
               _buildSummaryCard(attendances),
@@ -334,18 +340,18 @@ class AttendanceDetailPage extends StatelessWidget {
             ],
           ),
           children: [
-            _buildDetailedInfo(attendance),
+            _buildDetailedInfo(attendance, shiftController),
           ],
         ),
       ),
     );
   }
 
-  Widget _buildDetailedInfo(Attendance attendance) {
+  Widget _buildDetailedInfo(Attendance attendance, ShiftController controller) {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: AppColors.backgroundColor,
+          color: AppColors.backgroundColor,
         borderRadius: BorderRadius.all(Radius.circular(16))
       ),
       child: Column(
@@ -362,26 +368,133 @@ class AttendanceDetailPage extends StatelessWidget {
               _buildInfoRow(Icons.schedule, 'Overtime', attendance.overtime ?? 'N/A'),
             ],
           ),
-          
+
           // Work Periods
           if (attendance.workPeriods != null && attendance.workPeriods!.isNotEmpty) ...[
             16.height,
             _buildWorkPeriodsSection(attendance.workPeriods!),
           ],
-          
+
           // Breaks
           if (attendance.breaks != null && attendance.breaks!.isNotEmpty) ...[
             16.height,
             _buildBreaksSection(attendance.breaks!),
           ],
-          
+
           // Additional Info
           16.height,
           _buildInfoSection(
             'Additional Details',
             [
               if (attendance.shiftId != null)
-                _buildInfoRow(Icons.schedule_outlined, 'Shift ID', attendance.shiftId!),
+                GetBuilder<ShiftController>(
+                  id: ShiftController.shiftDropdownKey,
+                  builder: (_) {
+                    if (_.availableShifts.isEmpty) return SizedBox.shrink();
+
+                    final String? storedShiftId = GetStorage()
+                        .read(LocalStorageKeyStrings.shiftId)
+                        ?.toString();
+                    final String? storedShiftName = GetStorage()
+                        .read(LocalStorageKeyStrings.shiftName)
+                        ?.toString();
+
+                    Shift? selectedShift;
+                    if (storedShiftId != null && storedShiftId.isNotEmpty) {
+                      selectedShift = _.availableShifts.firstWhereOrNull(
+                        (s) => (s.id?.toString() ?? '') == storedShiftId,
+                      );
+                    }
+                    if (selectedShift == null &&
+                        _.availableShifts.length == 1) {
+                      selectedShift = _.availableShifts.first;
+                    }
+                    final String displayName =
+                        selectedShift?.shiftType ?? storedShiftName ?? '-';
+                    final inTimeRaw = selectedShift?.inTime ?? '-';
+                    final outTimeRaw = selectedShift?.outTime ?? '-';
+
+                    final String displayIn = _.formatToHoursMinutess(
+                        DateTimeConversion.formatTimeStringWithIST(inTimeRaw));
+                    final String displayOut = _.formatToHoursMinutess(
+                        DateTimeConversion.formatTimeStringWithIST(outTimeRaw));
+
+                    bool isEmptyDisplay(String? value) =>
+                        value == null ||
+                        value.trim().isEmpty ||
+                        value == '-' ||
+                        value == '--';
+
+                    return (isEmptyDisplay(displayName) &&
+                            isEmptyDisplay(displayIn) &&
+                            isEmptyDisplay(displayOut))
+                        ? const SizedBox.shrink()
+                        : Container(
+                            decoration: BoxDecoration(
+                              color: AppColors.bottomBarBackColor,
+                              borderRadius: BorderRadius.circular(8),
+                            ),
+                            child: Padding(
+                              padding: const EdgeInsets.all(12),
+                              child: Row(
+                                children: [
+                                  Expanded(
+                                    child: Row(
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.spaceBetween,
+                                      children: [
+                                        Text(
+                                          displayName,
+                                          style: AppTextStyle.mediumNormalText
+                                              .copyWith(
+                                            color: AppColors.white,
+                                            fontSize: 15,
+                                            fontWeight: FontWeight.w400,
+                                          ),
+                                        ),
+                                        Row(
+                                          children: [
+                                            Text(
+                                              displayIn,
+                                              style: AppTextStyle
+                                                  .mediumNormalText
+                                                  .copyWith(
+                                                color: AppColors.white,
+                                                fontSize: 13,
+                                              ),
+                                            ),
+                                            4.width,
+                                            Text(
+                                              '-',
+                                              style: AppTextStyle
+                                                  .mediumNormalText
+                                                  .copyWith(
+                                                color: AppColors.white,
+                                                fontSize: 13,
+                                                fontWeight: FontWeight.w500,
+                                              ),
+                                            ),
+                                            4.width,
+                                            Text(
+                                              displayOut,
+                                              style: AppTextStyle
+                                                  .mediumNormalText
+                                                  .copyWith(
+                                                color: AppColors.white,
+                                                fontSize: 13,
+                                              ),
+                                            ),
+                                          ],
+                                        )
+                                      ],
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          );
+                  },
+                ),
               // _buildInfoRow(Icons.event_note, 'Total Day', attendance.totalDay ?? 'N/A'),
               // if (attendance.metadata != null) ...[
               //   _buildInfoRow(Icons.info_outline, 'Device', attendance.metadata!['DeviceName'] ?? 'N/A'),
@@ -706,9 +819,15 @@ class AttendanceDetailPage extends StatelessWidget {
 
   Color _getStatusColor(String status) {
     final upperStatus = status.toUpperCase();
-    if (upperStatus.contains('P') || upperStatus.contains('W') || upperStatus.contains('RR')) {
+      if (upperStatus.contains('WO')) {
+      return const Color(0xffffa1ad);
+    }
+   else if (upperStatus.contains('P') ||
+        upperStatus.contains('W') ||
+        upperStatus.contains('RR')) {
       return const Color(0xff3fe817);
-    } else if (upperStatus.contains('A')) {
+    } 
+    else if (upperStatus.contains('A')) {
       return const Color(0xffDC3545);
     } else if (upperStatus.contains('L') || upperStatus.contains('PL')) {
       return const Color(0xffFFC107);
@@ -716,7 +835,8 @@ class AttendanceDetailPage extends StatelessWidget {
       return const Color(0xff4fc3f7);
     } else if (upperStatus.contains('CO')) {
       return const Color(0xff7c4dff);
-    } else if (upperStatus.toLowerCase().contains('pending')) {
+    } 
+    else if (upperStatus.toLowerCase().contains('pending')) {
       return const Color(0xff6dffde);
     } else {
       return Colors.white70;
