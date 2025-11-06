@@ -274,7 +274,6 @@ class LeaveController extends GetxController {
 
       final response =
           await _leaveRepo.getLeaveRequest(clientId: clientId, data: {
-        "client_id": GetStorage().read(LocalStorageKeyStrings.clientId),
         "page": currentPage.toString(),
         "limit": pageSize.toString(),
       });
@@ -1618,7 +1617,7 @@ Future<void> editLeaveRequest(LeaveRequest leaveRequest) async {
       String? userId =
           GetStorage().read(LocalStorageKeyStrings.loggedInUserId.toString());
 
-      Map<String, dynamic> data = {"client_id": clientId, "created_by": userId};
+      Map<String, dynamic> data = {"created_by": userId};
       _leaveResponseDataCount = await _leaveRepo.getLeaveRequestCount(
           data: data, clientId: clientId.toString());
       isLoaddingCount = false;
