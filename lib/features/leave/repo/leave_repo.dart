@@ -18,11 +18,11 @@ import '../model/update_leave_request_model.dart';
 
 abstract class ILeaveRepo {
   Future<LeaveMasterResponseModel?> getLeaveData({required Map<String, dynamic> data});
-  Future<LeaveRequestResponseModel?> getLeaveRequest({required Map<String, dynamic> data});
-  Future<dynamic> applyLeave({required Map<String, dynamic> data});
+  Future<LeaveRequestResponseModel?> getLeaveRequest({required Map<String, dynamic> data,required String clientId});
+  Future<dynamic> applyLeave({required Map<String, dynamic> data, required String clientId});
   Future<GetManagerResponseModel?> getManagerResponse();
   Future<LeaveCountResponseModel?> getLeaveRequestCount(
-      {required Map<String, dynamic> data});
+      {required Map<String, dynamic> data,required String clientId});
   Future<bool> updateLeaveStatus(
       {required Map<String, dynamic> data, required String leaveId});
   Future<RegularizationResponseModel?> getRegularizationData(
@@ -32,12 +32,14 @@ abstract class ILeaveRepo {
   Future<RegularizationData?> getRegularizationDetails({required String regularizationId});
   Future<bool> updateRegularizationRequest({required Map<String, dynamic> data, required String regularizationId});
   Future<UpdateLeaveRequestModel?> updateLeave({
-    required String leaveId,
+    required String leaveId,    required String clientId
+
   });
   Future<UpdateLeaveRequestModel?> submitUpdatedLeave(
-      {required String leaveId, required Map<String, dynamic> data});
+      {required String leaveId, required Map<String, dynamic> data,    required String clientId,
+});
   Future<bool> deleteLeave(
-      {required String leaveId, required Map<String, dynamic> data});
+      {required String leaveId, required Map<String, dynamic> data,required String clientId});
   Future<DocumentUploadData?> documentAttachment({
     required String clientId,
     required String leaveId,
@@ -67,9 +69,9 @@ class LeaveRepo implements ILeaveRepo {
   }
 
   @override
-  Future<LeaveRequestResponseModel?> getLeaveRequest({required Map<String, dynamic> data}) async {
+  Future<LeaveRequestResponseModel?> getLeaveRequest({required Map<String, dynamic> data, required String clientId}) async {
     try {
-      final response = await _service.getRequest(EndPoint.leaveUrl, queryParameters: data);
+      final response = await _service.getRequest("${EndPoint.leaveUrl}client/$clientId", queryParameters: data);
       return LeaveRequestResponseModel.fromJson(response);
     } catch (e) {
       return null;
@@ -77,9 +79,9 @@ class LeaveRepo implements ILeaveRepo {
   }
 
   @override
-  Future applyLeave({required Map<String, dynamic> data}) async {
+  Future applyLeave({required Map<String, dynamic> data,required String clientId}) async {
     try {
-      final response = await _service.postRequest(EndPoint.leaveUrl, body: data);
+      final response = await _service.postRequest("${EndPoint.leaveUrl}client/$clientId", body: data);
       LoggerService.log("Apply Leave Response: $response");
       return response;
     } on DioException catch (e) {
@@ -120,9 +122,9 @@ class LeaveRepo implements ILeaveRepo {
   }
 
   @override
-  Future<LeaveCountResponseModel?> getLeaveRequestCount({required Map<String, dynamic> data}) async {
+  Future<LeaveCountResponseModel?> getLeaveRequestCount({required Map<String, dynamic> data , required String clientId}) async {
     try {
-      final response = await _service.getRequest(EndPoint.leaveCountUrl, queryParameters: data);
+      final response = await _service.getRequest("${EndPoint.leaveCountUrl}$clientId/leaves-statistics", queryParameters: data);
       return LeaveCountResponseModel.fromJson(response);
     } catch (e) {
       return null;
@@ -207,10 +209,11 @@ class LeaveRepo implements ILeaveRepo {
   @override
   Future<UpdateLeaveRequestModel?> updateLeave({
     required String leaveId,
+    required String clientId
   }) async {
     try {
       final response = await _service.getRequest(
-        "${EndPoint.updateLeave}$leaveId",
+        "${EndPoint.updateLeave}/client/$clientId/leave/$leaveId",
       );
       LoggerService.log("Update Leave (GET prefill) Response: $response");
       return UpdateLeaveRequestModel.fromJson(response);
@@ -223,11 +226,12 @@ class LeaveRepo implements ILeaveRepo {
   @override
   Future<UpdateLeaveRequestModel?> submitUpdatedLeave({
     required String leaveId,
+    required String clientId,
     required Map<String, dynamic> data,
   }) async {
     try {
       final response = await _service.putRequest(
-        "${EndPoint.updateLeave}$leaveId",
+        "${EndPoint.updateLeave}client/$clientId/leave/$leaveId",
         body: data,
       );
       return UpdateLeaveRequestModel.fromJson(response);
@@ -252,10 +256,10 @@ class LeaveRepo implements ILeaveRepo {
   }
 
   @override
-  Future<bool> deleteLeave({required String leaveId, required Map<String, dynamic> data}) async {
+  Future<bool> deleteLeave({required String leaveId, required Map<String, dynamic> data,required String clientId}) async {
     try {
       await _service.deleteRequest(
-        "${EndPoint.deleteLeaveUrl}$leaveId",
+        "${EndPoint.deleteLeaveUrl}/client/$clientId/leave/$leaveId",
         body: data,
       );
       return true;
@@ -354,28 +358,39 @@ class DocumentUploadData {
   });
 
   factory DocumentUploadData.fromJson(Map<String, dynamic> json) {
-    final data = json['data'] ?? json;
+    dynamic rawData = json['data'] ?? json;
 
-    final key = data['key'] ??
-        data['attachment_key'] ??
-        data['file_key'] ??
-        data['key_value'] ??
+    if (rawData is List && rawData.isNotEmpty) {
+      rawData = rawData.first; 
+    }
+
+    if (rawData is! Map<String, dynamic>) {
+      throw Exception("Invalid upload response format: $rawData");
+    }
+
+    final dynamic keyValue = rawData['key'] ??
+        rawData['attachment_key'] ??
+        rawData['file_key'] ??
+        rawData['key_value'] ??
         '';
 
+    final key = keyValue.toString();
+
+    LoggerService.log("DocumentUploadData.fromJson → key: $key");
+    LoggerService.log("DocumentUploadData.fromJson → full data: $rawData");
+
     return DocumentUploadData(
-      url: data['url'] ?? '',
+      url: rawData['url'] ?? '',
       key: key,
-      filename: data['filename'] ?? '',
-      mimetype: data['mimetype'] ?? '',
+      filename: rawData['filename'] ?? '',
+      mimetype: rawData['mimetype'] ?? '',
     );
   }
 
-  Map<String, dynamic> toJson() {
-    return {
-      "url": url,
-      "key": key,
-      "filename": filename,
-      "mimetype": mimetype,
-    };
-  }
+  Map<String, dynamic> toJson() => {
+        "url": url,
+        "key": key,
+        "filename": filename,
+        "mimetype": mimetype,
+      };
 }
