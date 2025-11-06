@@ -41,7 +41,7 @@ class LeaveRequest {
     String? updatedBy;
     DateTime? createdAt;
     DateTime? updatedAt;
-    String? leaveAttachment;
+    List<dynamic> leaveAttachmentMapping;
 
     LeaveRequest({
         this.id,
@@ -61,7 +61,7 @@ class LeaveRequest {
         this.updatedBy,
         this.createdAt,
         this.updatedAt,
-        this.leaveAttachment,
+        required this.leaveAttachmentMapping,
     });
 
     factory LeaveRequest.fromJson(Map<String, dynamic> json) => LeaveRequest(
@@ -82,7 +82,7 @@ class LeaveRequest {
         updatedBy: json["updated_by"],
         createdAt: json["created_at"] == null ? null : DateTime.parse(json["created_at"]),
         updatedAt: json["updated_at"] == null ? null : DateTime.parse(json["updated_at"]),
-        leaveAttachment: json["leave_attachment"],
+        leaveAttachmentMapping: List<dynamic>.from(json["leave_attachment_mapping"].map((x) => x)),
     );
 
     Map<String, dynamic> toJson() => {
@@ -103,6 +103,6 @@ class LeaveRequest {
         "updated_by": updatedBy,
         "created_at": createdAt?.toIso8601String(),
         "updated_at": updatedAt?.toIso8601String(),
-        "leave_attachment": leaveAttachment,
+         "leave_attachment_mapping": List<dynamic>.from(leaveAttachmentMapping.map((x) => x)),
     };
 }
