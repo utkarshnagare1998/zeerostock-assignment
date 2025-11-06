@@ -14,6 +14,7 @@ class RegulationWidget extends StatelessWidget {
   final bool isApproved;
   final VoidCallback? onApprove;
   final VoidCallback? onReject;
+  final VoidCallback? onCancel;
   final bool showInAndOutTime;
   final int index;
   final bool isExpanded;
@@ -38,6 +39,7 @@ class RegulationWidget extends StatelessWidget {
     required this.isApproved,
     this.onApprove,
     this.onReject,
+    this.onCancel,
     required this.showInAndOutTime,
     required this.index,
     required this.isExpanded,
@@ -247,7 +249,7 @@ class RegulationWidget extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               if (status != null && status!.isNotEmpty) _buildStatusBadge(status!),
-              if (onApprove != null || onReject != null) ...[
+              if (onApprove != null || onReject != null || onCancel != null) ...[
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
@@ -279,6 +281,15 @@ class RegulationWidget extends StatelessWidget {
                           ),
                         ),
                       ),
+                    if (onCancel != null && isApproved) ...[
+                      if (onApprove != null || onReject != null) 10.width,
+                      _actionButton(
+                        "Cancel",
+                        AppColors.buttonBackgroundColor,
+                        AppColors.redColorDark,
+                        onCancel,
+                      ),
+                    ],
                   ],
                 ),
               ],

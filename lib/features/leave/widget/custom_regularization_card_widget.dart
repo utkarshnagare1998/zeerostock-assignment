@@ -10,7 +10,9 @@ class CustomRegularizationCardWidget extends StatelessWidget {
   final RegularizationData regularizationData;
   final int index;
   final bool isExpanded;
+  final bool isCancelReasonExpanded;
   final VoidCallback onToggle;
+  final VoidCallback? onToggleCancelReason;
   final VoidCallback? onEdit;
 
   CustomRegularizationCardWidget({
@@ -18,7 +20,9 @@ class CustomRegularizationCardWidget extends StatelessWidget {
     required this.regularizationData,
     required this.index,
     required this.isExpanded,
+    this.isCancelReasonExpanded = false,
     required this.onToggle,
+    this.onToggleCancelReason,
     this.onEdit,
   }) : super(key: key);
 
@@ -169,24 +173,26 @@ class CustomRegularizationCardWidget extends StatelessWidget {
               ],
             ),
           
-          if (regularizationData.reason != null &&
-              regularizationData.reason!.trim().isNotEmpty)
-            Column(
-              children: [
-                          if (regularizationData.cancelReason != null &&
+          if (regularizationData.status?.toLowerCase() == "cancelled" &&
+              regularizationData.cancelReason != null &&
               regularizationData.cancelReason!.trim().isNotEmpty)
             Column(
               children: [
                 ReasonTextWidget(
                   label: "Cancel Reason:",
                   text: regularizationData.cancelReason!,
-                  isExpanded: isExpanded,
-                  onToggle: onToggle,
+                  isExpanded: isCancelReasonExpanded,
+                  onToggle: onToggleCancelReason ?? onToggle,
                   labelColor: AppColors.white.withOpacity(0.7),
                 ),
+                8.height,
               ],
             ),
-                8.height,
+          
+          if (regularizationData.reason != null &&
+              regularizationData.reason!.trim().isNotEmpty)
+            Column(
+              children: [
                 ReasonTextWidget(
                   label: "Reason:",
                   text: regularizationData.reason ?? 'No reason provided',

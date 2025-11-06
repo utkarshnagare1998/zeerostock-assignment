@@ -24,6 +24,11 @@ abstract class IRegulationRepo {
     required String clientId,
     required List<String> ids,
   });
+
+  Future<Map<String, dynamic>?> getRegularizationDetails({
+    required String clientId,
+    required String regularizationId,
+  });
 }
 
 
@@ -98,5 +103,20 @@ class RegulationRepo implements IRegulationRepo {
       },
     );
     return true;
+  }
+
+  @override
+  Future<Map<String, dynamic>?> getRegularizationDetails({
+    required String clientId,
+    required String regularizationId,
+  }) async {
+    try {
+      final response = await _service.getRequest(
+        "${EndPoint.regulizationPendingRequestBase}$clientId/regularization/$regularizationId",
+      );
+      return response;
+    } catch (e) {
+      return null;
+    }
   }
 }

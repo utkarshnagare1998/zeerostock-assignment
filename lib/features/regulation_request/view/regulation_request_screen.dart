@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:get_storage/get_storage.dart';
 import 'package:intl/intl.dart';
 import 'package:office_book_app/utils/date_conversion.dart';
 import 'package:office_book_app/utils/extension/sized_box_extension.dart';
 import 'package:office_book_app/utils/pagination/pagination_widget.dart';
 import '../../../utils/constants/app_colors.dart';
 import '../../../utils/constants/app_images.dart';
+import '../../../utils/constants/local_storage_key_strings.dart';
 import '../../../utils/logger_service.dart';
 import '../../../utils/themes/app_text_style.dart';
 import '../../../utils/widgets/backgourn_image_widget.dart';
@@ -19,6 +21,7 @@ import '../../leave_request/widget/leave_request_container_widget.dart';
 import '../controller/regulation_controller.dart';
 import '../widget/regulation_widget.dart';
 import '../model/regulation_request_response_model.dart';
+import '../widget/cancel_regularization_bottom_sheet.dart';
 
 class RegulationRequestScreen extends StatefulWidget {
   const RegulationRequestScreen({super.key});
@@ -671,6 +674,30 @@ class _RegulationRequestScreenState extends State<RegulationRequestScreen> with 
                                         request.id,
                                         "rejected",
                                         reason: value,
+                                      );
+                                    }
+                                  },
+                                );
+                              }
+                            : null,
+                        onCancel: (isApproved)
+                            ? () {
+                                CancelRegularizationBottomSheet.showCancelSheet(
+                                  regularizationId: request.id ?? '',
+                                  employeeName: request.user?.name ?? "Unknown Employee",
+                                  date: date,
+                                  inTime: inTime,
+                                  outTime: outTime,
+                                  clientId: GetStorage().read(LocalStorageKeyStrings.clientId)?.toString() ?? '',
+                                  onFetchApprover: (id) async {
+                                    return await controller.fetchApproverName(id);
+                                  },
+                                  addCallBack: (cancelReason) async {
+                                    if (cancelReason.isNotEmpty && request.id != null) {
+                                      await controller.updateRegulizationRequest(
+                                        request.id,
+                                        "cancelled",
+                                        reason: cancelReason,
                                       );
                                     }
                                   },

@@ -406,11 +406,14 @@ class LeaveDashboardWidget extends StatelessWidget {
             itemBuilder: (context, index) {
               final regularization = controller.regularizationData[index];
               final isExpanded = controller.isCardExpanded(index);
+              final isCancelReasonExpanded = controller.isCancelReasonExpanded(index);
               return CustomRegularizationCardWidget(
                 regularizationData: regularization,
                 index: index,
                 isExpanded: isExpanded,
+                isCancelReasonExpanded: isCancelReasonExpanded,
                 onToggle: () => controller.toggleCardExpansion(index),
+                onToggleCancelReason: () => controller.toggleCancelReasonExpansion(index),
                 onEdit: () => _handleEditRegularization(regularization),
               );
             },
