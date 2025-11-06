@@ -449,7 +449,7 @@ class LeaveController extends GetxController {
         (config) => _displayLeaveTypeName(config.leaveType) == nameOnly,
         orElse: () => LeaveStatistic(leaveType: null),
       );
-      selectedLeaveTypeId = matchingConfig.leaveTypeId; 
+      selectedLeaveTypeId = matchingConfig.leaveTypeId;
       selectedLeaveTypeKey = matchingConfig.leaveType;
     } else {
       selectedLeaveTypeId = null;
@@ -491,11 +491,11 @@ class LeaveController extends GetxController {
         type: FileType.custom,
         allowedExtensions: allowedExtensions,
         withData: kIsWeb,
-        allowMultiple: false, 
+        allowMultiple: false,
       );
 
       if (result == null || result.files.isEmpty) {
-        return; 
+        return;
       }
 
       final pickedFile = result.files.single;
@@ -525,7 +525,7 @@ class LeaveController extends GetxController {
           ToastServices.error("Error", "File does not exist");
           return;
         }
-    
+
         await _uploadFile(
           file: file,
           fileName: pickedFile.name,
@@ -581,7 +581,7 @@ class LeaveController extends GetxController {
       
       uploadedFiles.add(uploadResponse);
       attachmentFileNames.add(fileName);
-      selectedFileName = fileName; 
+      selectedFileName = fileName;
       isFileButtonDisabled = true;
       
       attachmentError = '';
@@ -1185,6 +1185,54 @@ class LeaveController extends GetxController {
       return false;
     }
   }
+
+  bool _isWeeklyOff(DateTime d) {
+    try {
+      final CalendarController calendarController =
+          Get.find<CalendarController>();
+      final String rawStatus =
+          (calendarController.getShiftStatus(d)).trim().toUpperCase();
+      if (rawStatus == 'WO' ||
+          rawStatus == 'WEEKLY OFF' ||
+          rawStatus == 'WEEKLY_OFF') {
+        return true;
+      }
+
+      final String monthKey = "${d.year}-${d.month.toString().padLeft(2, '0')}";
+      final attendanceData =
+          calendarController.getAttendanceDataForMonth(monthKey);
+      if (attendanceData != null && attendanceData.attendances != null) {
+        final formattedDate = DateFormat('yyyy-MM-dd').format(d);
+        final matchingAttendance = attendanceData.attendances!.firstWhere(
+          (a) => a.dateInIsoFormat == formattedDate,
+          orElse: () => Attendance(status: null),
+        );
+        final status = (matchingAttendance.status ?? '').trim().toUpperCase();
+        if (status == 'WO' ||
+            status == 'WEEKLY OFF' ||
+            status == 'WEEKLY_OFF') {
+          return true;
+        }
+      }
+      return false;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  bool _isNonWorkingDay(DateTime d) {
+    if (_isSunday(d) || _isHoliday(d) || _isWeeklyOff(d)) return true;
+
+    final DateTime today = DateTime.now();
+    final DateTime dayOnly = DateTime(d.year, d.month, d.day);
+    final DateTime currentDayOnly =
+        DateTime(today.year, today.month, today.day);
+    if (dayOnly.isAtSameMomentAs(currentDayOnly) && _isHoliday(d)) {
+      return true;
+    }
+    return false;
+  }
+
   double _calculateDays() {
     if (startDate == null || endDate == null) return 0.0;
 
@@ -1196,7 +1244,7 @@ class LeaveController extends GetxController {
     int workingDays = 0;
     DateTime cursor = start;
     while (!cursor.isAfter(end)) {
-      if (!_isSunday(cursor) && !_isHoliday(cursor)) {
+      if (!_isNonWorkingDay(cursor)) {
         workingDays++;
       }
       cursor = cursor.add(const Duration(days: 1));
@@ -1206,16 +1254,16 @@ class LeaveController extends GetxController {
 
     if (halfSelectionMode == 1) {
       if (sameDay) {
-        if (_isSunday(start) || _isHoliday(start)) {
+        if (_isNonWorkingDay(start)) {
           return 0.0;
         }
         return 0.5;
       }
 
-      if (!_isSunday(start) && !_isHoliday(start) && startHalfDayType == 'S') {
+      if (!_isNonWorkingDay(start) && startHalfDayType == 'S') {
         totalDays -= 0.5;
       }
-      if (!_isSunday(end) && !_isHoliday(end) && endHalfDayType == 'F') {
+      if (!_isNonWorkingDay(end) && endHalfDayType == 'F') {
         totalDays -= 0.5;
       }
     }

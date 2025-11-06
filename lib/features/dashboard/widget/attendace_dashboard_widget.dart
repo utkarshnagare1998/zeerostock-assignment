@@ -375,13 +375,14 @@ class AttendaceDashboardWidget extends StatelessWidget {
             String rawStatus = calendarController.getShiftStatus(
               calendarController.selectedDate,
             );
-            // Default to "A" (Absent) if status is null, empty, or unavailable
-            // if (rawStatus == null || 
-            //     rawStatus.trim().isEmpty || 
-            //     rawStatus == "unavailable" || 
-            //     rawStatus.trim() == "null") {
-            //   rawStatus = "A";
-            // }
+
+            if (rawStatus.isEmpty || 
+    rawStatus.trim().isEmpty || 
+    rawStatus == "unavailable" || 
+    rawStatus.toLowerCase() == "null" ||
+    rawStatus == "N/A") {
+  rawStatus = "A";
+}
             final bool isLateMark = (attendance?.isLate ?? false) &&
                 (rawStatus.toUpperCase() == 'P' || rawStatus.toUpperCase() == 'RR');
             String statusLabel = isLateMark
