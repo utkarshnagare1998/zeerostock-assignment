@@ -20,8 +20,8 @@ class DraggableFilterFab extends StatelessWidget {
     final headerHeight = screenHeight * 0.17;
     final tabBarHeight = 60.0;
     final minY = headerHeight + tabBarHeight + 20;
-    final maxY = screenHeight - 100; // Leave some space at bottom
-    final fabSize = 56.0; // FAB size
+    final maxY = screenHeight - 100; 
+    final fabSize = 56.0; 
     final minX = 10.0;
     final maxX = screenWidth - fabSize - 10;
 
