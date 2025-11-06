@@ -19,7 +19,9 @@ import '../../leave_request/controller/leave_request_controller.dart';
 import '../../leave_request/widget/comment_bottom_sheet_widget.dart';
 import '../../leave_request/widget/leave_request_container_widget.dart';
 import '../controller/regulation_controller.dart';
+import '../controller/draggable_fab_controller.dart';
 import '../widget/regulation_widget.dart';
+import '../widget/draggable_filter_fab.dart';
 import '../model/regulation_request_response_model.dart';
 import '../widget/cancel_regularization_bottom_sheet.dart';
 
@@ -356,6 +358,10 @@ class _RegulationRequestScreenState extends State<RegulationRequestScreen> with 
     controller.hasMoreData = true;
     leaveController.resetToPendingDefault();
     controller.getAllRegulizationRequest(page: 1, pageSize: controller.pageSize, reset: true);
+    
+    if (!Get.isRegistered<DraggableFabController>()) {
+      Get.put(DraggableFabController());
+    }
   }
 
   void _handleTabChange() {
@@ -400,8 +406,6 @@ class _RegulationRequestScreenState extends State<RegulationRequestScreen> with 
 
     return Scaffold(
       backgroundColor: AppColors.backgroundColor,
-      floatingActionButton: _buildFilterFab(context),
-      floatingActionButtonLocation: FloatingActionButtonLocation.startFloat,
       body: Stack(
         children: [
           const Column(
@@ -504,6 +508,9 @@ class _RegulationRequestScreenState extends State<RegulationRequestScreen> with 
                 ],
               ),
             ),
+          ),
+          DraggableFilterFab(
+            onTap: () => _openFilterBottomSheet(context),
           ),
         ],
       ),
@@ -1100,49 +1107,6 @@ class _RegulationRequestScreenState extends State<RegulationRequestScreen> with 
           ),
         ),
       ],
-    );
-  }
-
-  Widget _buildFilterFab(BuildContext context) {
-    return Container(
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(16),
-        gradient: LinearGradient(
-          colors: [
-            AppColors.parentBgColor,
-            AppColors.parentBgColor.withOpacity(0.8),
-          ],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
-        boxShadow: [
-          BoxShadow(
-            color: AppColors.parentBgColor.withOpacity(0.4),
-            blurRadius: 12,
-            offset: const Offset(0, 4),
-          ),
-        ],
-      ),
-      child: Material(
-        color: Colors.transparent,
-        child: InkWell(
-          onTap: () => _openFilterBottomSheet(context),
-          borderRadius: BorderRadius.circular(16),
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                const Icon(
-                  Icons.tune_rounded,
-                  color: Colors.white,
-                  size: 24,
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
     );
   }
 
