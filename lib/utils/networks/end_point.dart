@@ -45,7 +45,7 @@ class EndPoint {
   static const String createVisitorUrl = '/auth/api/visitors/';
   static const String updateVisitorUrl = '/auth/api/visitors/approve/visitor';
   static const String userRoleUrl = '/auth/api/roles/';
-  static const String leaveCountUrl = '/auth/api/leave-management/leaves-statistics';
+  static const String leaveCountUrl = '/auth/api/leave-management/client/';
   static const String saveFirebaseToken = '/auth/api/firebase-tokens';
   static const String getFeesDetailsUrl = '/auth/api/fees-installment/getalldetails';
   static const String getFeesTotalDetailsUrl = '/auth/api/fees-installment/client/';   
