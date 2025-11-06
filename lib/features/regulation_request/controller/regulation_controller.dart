@@ -6,6 +6,7 @@ import 'package:get_storage/get_storage.dart';
 import '../../../utils/constants/local_storage_key_strings.dart';
 import '../../../utils/networks/toast_services/toast_services.dart';
 import '../../../utils/widgets/loader/show_loading_dialog.dart';
+import '../../bottom_nav_bar/bottom_nav_bar_controller.dart';
 import '../../leave_request/controller/leave_request_controller.dart';
 import '../model/comoff_request_responce_model.dart';
 import '../model/regulation_request_response_model.dart';
@@ -441,6 +442,9 @@ class RegulationController extends GetxController {
         pageSize: pageSize,
         reset: true,
       );
+      
+      update([uiUpdate]);
+      
       ToastServices.success(
         "Success",
         "Regularization request $status successfully",
@@ -467,6 +471,85 @@ class RegulationController extends GetxController {
       );
     } finally{
       hideLoadingDialog();
+    }
+  }
+
+  bool get hasSelfApproval {
+    final BottomNavBarController bottomNavController =
+        Get.find<BottomNavBarController>();
+    return bottomNavController.hasPermissionAction('MP', 'self_leave_approver');
+  }
+
+  String? get managerName {
+    final String? searched =
+        GetStorage().read(LocalStorageKeyStrings.searchManagerName);
+    if (searched != null && searched.trim().isNotEmpty) return searched;
+    
+    if (hasSelfApproval) {
+      return GetStorage().read(LocalStorageKeyStrings.userName);
+    }
+    return null;
+  }
+
+  Future<String> fetchApproverName(String regularizationId) async {
+    try {
+      final clientId = GetStorage().read(LocalStorageKeyStrings.clientId);
+      if (clientId == null || clientId.isEmpty) {
+        return managerName ?? 'Manager not Assigned';
+      }
+
+      final response = await _regulationRepo.getRegularizationDetails(
+        clientId: clientId,
+        regularizationId: regularizationId,
+      );
+
+      if (response != null) {
+        final approved = response['approved'] ?? 
+                        response['Approved'] ?? 
+                        response['approver'] ?? 
+                        response['Approver'];
+        
+        if (approved != null) {
+          if (approved is Map) {
+            final firstName = (approved['first_name'] ?? approved['firstName'] ?? '').toString();
+            final lastName = (approved['last_name'] ?? approved['lastName'] ?? '').toString();
+            
+            String capitalize(String str) {
+              if (str.isEmpty) return str;
+              return str[0].toUpperCase() + (str.length > 1 ? str.substring(1).toLowerCase() : '');
+            }
+            
+            final formattedFirstName = capitalize(firstName);
+            final formattedLastName = capitalize(lastName);
+            final approverName = '$formattedFirstName $formattedLastName'.trim();
+            
+            if (approverName.isNotEmpty && approverName != ' ') {
+              return approverName;
+            }
+          }
+          else if (approved is String && approved.isNotEmpty) {
+            return approved;
+          }
+        }
+        
+        final nameField = response['name'] ?? response['approver_name'] ?? response['approverName'];
+        if (nameField != null && nameField is String && nameField.isNotEmpty) {
+          return nameField;
+        }
+      }
+      
+      final String? storedManagerName = managerName;
+      if (storedManagerName != null && storedManagerName.isNotEmpty) {
+        return storedManagerName;
+      }
+      
+      return 'Manager not Assigned';
+    } catch (e) {
+      final String? storedManagerName = managerName;
+      if (storedManagerName != null && storedManagerName.isNotEmpty) {
+        return storedManagerName;
+      }
+      return 'Manager not Assigned';
     }
   }
  Future<void> updateComOffRequest(

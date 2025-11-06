@@ -121,6 +121,21 @@ class LeaveController extends GetxController {
     return expandedCardIndex == index;
   }
 
+  int? expandedCancelReasonIndex;
+
+  void toggleCancelReasonExpansion(int index) {
+    if (expandedCancelReasonIndex == index) {
+      expandedCancelReasonIndex = null;
+    } else {
+      expandedCancelReasonIndex = index;
+    }
+    update([regularizationWidgetKey]);
+  }
+
+  bool isCancelReasonExpanded(int index) {
+    return expandedCancelReasonIndex == index;
+  }
+
   bool _isLeaveTypesExpanded = false;
 
   bool get isLeaveTypesExpanded => _isLeaveTypesExpanded;
@@ -1472,6 +1487,7 @@ if (leaveRequest.startHalfDayType != null || leaveRequest.endHalfDayType != null
   void resetCardExpansion() {
     expandedCardIndex = null;
     expandedSection = null;
+    expandedCancelReasonIndex = null;
     update([
       compensatoryOffWidgetKey,
       leaveRequestWidgetKey,
