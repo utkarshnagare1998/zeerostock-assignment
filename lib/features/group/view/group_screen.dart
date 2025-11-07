@@ -236,6 +236,8 @@ class GroupScreen extends StatelessWidget {
 
                                         await bottomNavBarController.fetchBottomNavData(navigateAfterFetch: true);
 
+                                        await bottomNavBarController.refreshAllControllers();
+
                                         await controller.saveFirebaseToken(token ?? "");
                                        hideLoadingDialog();
 

@@ -16,6 +16,7 @@ import '../../../utils/widgets/footer_widget.dart';
 import '../../../utils/widgets/user_header_widget.dart';
 import '../../bottom_nav_bar/bottom_nav_bar_controller.dart';
 import '../../bottom_nav_bar/bottom_navigation_handler.dart';
+import '../../bottom_nav_bar/repo/bottom_bar_repo.dart';
 import '../../shimmer/attendance_shimmmer_loadder.dart';
 import '../controller/calendar_controller.dart';
 import '../controller/dashboard_controller.dart';
@@ -58,6 +59,10 @@ class DashboardScreen extends StatelessWidget with BackNavigationHandler {
         await shiftController.fetchShifts();
         shiftController.update([ShiftController.shiftDropdownKey]);
         
+        final clientId = GetStorage().read(LocalStorageKeyStrings.clientId);
+        if (clientId != null) {
+          BottomRepoImpl().dateformatDeviceCheck(clientId.toString());
+        }
       });
     });
  
