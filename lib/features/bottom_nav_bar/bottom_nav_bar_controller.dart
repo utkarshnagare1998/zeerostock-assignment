@@ -839,7 +839,7 @@ class BottomNavBarController extends GetxController {
   }
 
   Future<void> refreshAllControllers() async {
-    LoggerService.log("🔄 Refreshing all controllers after group switch");
+    LoggerService.log("Refreshing all controllers after group switch");
     
     try {
       if (Get.isRegistered<CalendarController>()) {
@@ -903,9 +903,9 @@ class BottomNavBarController extends GetxController {
       }
 
       
-      LoggerService.log("✅ All controllers refreshed successfully");
+      LoggerService.log("All controllers refreshed successfully");
     } catch (e) {
-      LoggerService.log("❌ Error refreshing controllers: $e");
+      LoggerService.log("Error refreshing controllers: $e");
     }
   }
 
