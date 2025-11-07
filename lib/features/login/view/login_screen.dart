@@ -19,7 +19,8 @@ import 'package:go_router/go_router.dart';
 import '../../../utils/widgets/header_widget.dart';
 import '../../bottom_nav_bar/bottom_nav_bar_static.dart';
 import '../controller/login_controller.dart';
-import '../../../utils/input_formatters/phone_with_optional_plus_formatter.dart';
+import '../../../utils/widgets/loader/show_loading_dialog.dart';
+import '../../../utils/networks/toast_services/toast_services.dart';
 
 class LoginScreen extends StatelessWidget {
   const LoginScreen({super.key});
@@ -28,6 +29,7 @@ class LoginScreen extends StatelessWidget {
    Widget build(BuildContext context) {
     final LoginController loginController = Get.find<LoginController>();
     final GlobalKey<FormState> formKey = GlobalKey<FormState>();
+      GetStorage().write("prefillForgotPhoneReadOnly", false);
     final bool cameBackFromForgot = GetStorage().read("comingFromForgotPassword") == true;
     if (cameBackFromForgot) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -41,6 +43,7 @@ class LoginScreen extends StatelessWidget {
           loginController.passValidationKey,
           loginController.emailPassVisibilityKey,
         ]);
+        LocalStorageKeyStrings.appNavKey.currentContext?.go(AppRoutes.loginFields);
         GetStorage().remove("comingFromForgotPassword");
       });
     }
@@ -126,10 +129,26 @@ class LoginScreen extends StatelessWidget {
                                     return;
                                   }
  
-                                  final checkResult = await controller.checkPasswordExists(email);
+                                  showLoadingDialog();
+                                  Map<String, dynamic> checkResult = {};
+                                  try {
+                                    checkResult = await controller.checkPasswordExists(email);
+                                  } finally {
+                                    hideLoadingDialog();
+                                  }
+
+                                  if (checkResult["success"] == false) {
+                                    ToastServices.error("Error", checkResult["message"] ?? "Network error. Please try again.");
+                                    return;
+                                  }
                                   if (checkResult["exists"] == false && checkResult["message"] != "User not found.") {
-                                    GetStorage().remove("prefillForgotPhone");
-                                    GetStorage().write("prefillForgotPhoneReadOnly", false);
+                                    if (controller.isValidPhone(email)) {
+                                      GetStorage().write("prefillForgotPhone", email);
+                                      GetStorage().write("prefillForgotPhoneReadOnly", false);
+                                    } else {
+                                      GetStorage().remove("prefillForgotPhone");
+                                      GetStorage().write("prefillForgotPhoneReadOnly", false);
+                                    }
                                     Future.delayed(const Duration(milliseconds: 50), () {
                                       LocalStorageKeyStrings.appNavKey.currentContext?.push(
                                         AppRoutes.forgotPasswordScreen,
@@ -138,7 +157,6 @@ class LoginScreen extends StatelessWidget {
                                     });
                                     return;
                                   }
- 
                                   controller.enablePasswordFieldAfterArrow();
                                   await Future.delayed(const Duration(milliseconds: 50));
                                   FocusScope.of(context).requestFocus(controller.passwordFocusNode);

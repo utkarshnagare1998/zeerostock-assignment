@@ -350,6 +350,7 @@ class ForgotPasswordController extends GetxController {
         ToastServices.success("Success", "Password reset successfully.");
         GetStorage().remove("prefillForgotPhone");
         GetStorage().write("prefillForgotPhoneReadOnly", false);
+        GetStorage().write("comingFromForgotPassword", true);
         _resetAllFields();
         passwordResetSuccess = true;
       } else {
@@ -368,9 +369,9 @@ class ForgotPasswordController extends GetxController {
     } finally {
       hideLoadingDialog();
     }
-        if (passwordResetSuccess) {
+    if (passwordResetSuccess) {
       Future.delayed(const Duration(milliseconds: 500), () {
-        LocalStorageKeyStrings.appNavKey.currentContext?.go(AppRoutes.login);
+        LocalStorageKeyStrings.appNavKey.currentContext?.go(AppRoutes.loginFields);
       });
     }
   }

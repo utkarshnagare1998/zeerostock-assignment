@@ -443,6 +443,7 @@ class CalendarController extends GetxController {
       }
 
       Map<String, dynamic> data = {
+        "client_id":clientId,
         "month": month,
         "year": year,
         "date":date
@@ -470,7 +471,7 @@ class CalendarController extends GetxController {
       log("API request data: $data");
 
       AttendenaceResponseModel? attendanceData =
-          await dashboardRepo.getAttendanceData(data: data, clientId: clientId.toString());
+          await dashboardRepo.getAttendanceData(data: data,);
 
       if (attendanceData != null) {
         String cacheKey = "$year-$month";

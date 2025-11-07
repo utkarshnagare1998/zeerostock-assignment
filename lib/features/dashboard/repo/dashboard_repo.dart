@@ -14,7 +14,7 @@ abstract class IDashboardRepo {
   Future<Map<String, dynamic>> puntchInOut(
       {required Map<String, dynamic> data , required String clientID});
   Future<AttendenaceResponseModel?> getAttendanceData(
-      {required Map<String, dynamic> data ,required String clientId});
+      {required Map<String, dynamic> data });
   Future<RegularizetionConfigrationResponseModel?>
       getRegularizetionconfigration();
   Future<bool> regulationalRequest({required Map<String, dynamic> data});
@@ -59,10 +59,10 @@ class DashboardRepo implements IDashboardRepo {
   }
 
   @override
-  Future<AttendenaceResponseModel?> getAttendanceData({required Map<String, dynamic> data,required String clientId}) async {
+  Future<AttendenaceResponseModel?> getAttendanceData({required Map<String, dynamic> data}) async {
     try {
       final response = await _service.getRequest(
-       "${ EndPoint.attendanceGetUrl}/client/$clientId",
+       EndPoint.attendanceGetUrl,
         queryParameters: data,
         baseUrl: EndPoint.appBaseUrl,
       );
