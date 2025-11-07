@@ -37,8 +37,10 @@ class DashboardRepo implements IDashboardRepo {
       {required Map<String, dynamic> data ,  required String clientID}) async {
     try {
       String clientId = GetStorage().read(LocalStorageKeyStrings.clientId.toString());
-      final response =
-          await _service.postRequest("${EndPoint.attendanceInOut}client/$clientId", body: data);
+      final response = await _service.postRequest(
+      "${EndPoint.attendanceInOut}?client_id=$clientId",
+      body: data
+      );
       log("Punch In/Out Response: $response");
       return response;
     } catch (e) {
