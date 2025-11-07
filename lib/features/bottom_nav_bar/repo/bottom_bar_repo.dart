@@ -115,7 +115,7 @@ Future<DateFormatDeviceCheck?> dateformatDeviceCheck(String? clientId) async {
     }
 
     LoggerService.log("dateformatDeviceCheck failed: $errorMessage");
-    ToastServices.error("Error", errorMessage);
+    // ToastServices.error("Error", errorMessage);
     return null;
   } catch (e, stackTrace) {
     LoggerService.log("dateformatDeviceCheck failed: $e\n$stackTrace");
