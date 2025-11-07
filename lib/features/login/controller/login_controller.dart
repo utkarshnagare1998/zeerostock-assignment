@@ -230,10 +230,7 @@ class LoginController extends GetxController {
 
   // Handle email input change with validation
   void onEmailChanged(String value) {
-    // Just trigger validation - the TextInputFormatter handles the processing
-    if (proceedToPassword) {
-      proceedToPassword = false;
-    }
+    // Just trigger validation - do not hide/reset password field on email change
     checkEmailPass();
   }
 
@@ -334,21 +331,26 @@ class LoginController extends GetxController {
   // Send OTP API Call - Modified to start timer
   Future<void> sendOtp() async {
     final String enteredPhone = phoneNumberEditingController.text.trim();
-    final checkResult = await checkPasswordExists(enteredPhone);
-  if (checkResult["exists"] == false && checkResult["message"] != "User not found.") {
-      GetStorage().write("prefillForgotPhone", enteredPhone);
-      GetStorage().write("prefillForgotPhoneReadOnly", true);
-      Future.delayed(const Duration(milliseconds: 50), () {
-        LocalStorageKeyStrings.appNavKey.currentContext?.push(
-          AppRoutes.forgotPasswordScreen,
-          extra: {'isSet': 'Set Password'},
-        );
-      });
-      return;
-    }
-
     showLoadingDialog();
     try {
+      final checkResult = await checkPasswordExists(enteredPhone);
+
+      if (checkResult["success"] == false) {
+        ToastServices.error("Error", checkResult["message"]);
+        return;
+      }
+      if (checkResult["exists"] == false && checkResult["message"] != "User not found.") {
+        GetStorage().write("prefillForgotPhone", enteredPhone);
+        GetStorage().write("prefillForgotPhoneReadOnly", false);
+        Future.delayed(const Duration(milliseconds: 50), () {
+          LocalStorageKeyStrings.appNavKey.currentContext?.push(
+            AppRoutes.forgotPasswordScreen,
+            extra: {'isSet': 'Set Password'},
+          );
+        });
+        return;
+      }
+
       Map<String, dynamic> data = {"phone": phoneNumberEditingController.text};
       await _loginRepo.sendOtp(data: data);
 
@@ -372,7 +374,7 @@ class LoginController extends GetxController {
   }
 
   Future<void> verifyOtp() async {
-    String? deviceId = await DeviceHelper().getDeviceId();
+   String? deviceId = await DeviceHelper().getDeviceId();
     showLoadingDialog();
     try {
       Map<String, dynamic> data = {
@@ -523,8 +525,13 @@ Future<void> _autoSelectSingleGroup(dynamic group, dynamic orgnDetails) async {
 
     final checkResult = await checkPasswordExists(identifier);
     if (checkResult["exists"] == false && checkResult["message"] != "User not found.") {
-      GetStorage().remove("prefillForgotPhone");
-      GetStorage().write("prefillForgotPhoneReadOnly", false);
+      if (isValidPhone(identifier)) {
+        GetStorage().write("prefillForgotPhone", identifier);
+        GetStorage().write("prefillForgotPhoneReadOnly", false);
+      } else {
+        GetStorage().remove("prefillForgotPhone");
+        GetStorage().write("prefillForgotPhoneReadOnly", false);
+      }
       Future.delayed(const Duration(milliseconds: 50), () {
         LocalStorageKeyStrings.appNavKey.currentContext?.push(
           AppRoutes.forgotPasswordScreen,
@@ -557,24 +564,33 @@ Future<void> _autoSelectSingleGroup(dynamic group, dynamic orgnDetails) async {
 
  void verifyEmailPassword() async {
   String? deviceId = await DeviceHelper().getDeviceId();
-  final checkResult = await checkPasswordExists(emailController.text.trim());
-
-  // Navigate only if password not set
-  if (checkResult["exists"] == false &&
-      checkResult["message"] != "User not found.") {
-    GetStorage().remove("prefillForgotPhone");
-    GetStorage().write("prefillForgotPhoneReadOnly", false);
-    Future.delayed(const Duration(milliseconds: 50), () {
-      LocalStorageKeyStrings.appNavKey.currentContext?.push(
-        AppRoutes.forgotPasswordScreen,
-        extra: {'isSet': 'Set Password'},
-      );
-    });
-    return;
-  }
-
   showLoadingDialog();
   try {
+    final checkResult = await checkPasswordExists(emailController.text.trim());
+
+    if (checkResult["success"] == false) {
+      ToastServices.error("Error", checkResult["message"]);
+      return;
+    }
+
+    if (checkResult["exists"] == false && checkResult["message"] != "User not found.") {
+      final String identifier = emailController.text.trim();
+      if (isValidPhone(identifier)) {
+        GetStorage().write("prefillForgotPhone", identifier);
+        GetStorage().write("prefillForgotPhoneReadOnly", false);
+      } else {
+        GetStorage().remove("prefillForgotPhone");
+        GetStorage().write("prefillForgotPhoneReadOnly", false);
+      }
+      Future.delayed(const Duration(milliseconds: 50), () {
+        LocalStorageKeyStrings.appNavKey.currentContext?.push(
+          AppRoutes.forgotPasswordScreen,
+          extra: {'isSet': 'Set Password'},
+        );
+      });
+      return;
+    }
+
     Map<String, dynamic> data = {
       "email": emailController.text.trim(),
       "password": passTextEditingController.text.trim(),
@@ -627,17 +643,8 @@ Future<void> _autoSelectSingleGroup(dynamic group, dynamic orgnDetails) async {
 
     isEmailValid = isValidLoginIdentifier(email);
     isPassValid = isValidPassword(pass);
-    if (email.isEmpty) {
-      passTextEditingController.clear();
-      isPassValid = false;
-    }
-
     // Only show login button if both email and password are valid
-    if (proceedToPassword && isPassValid) {
-      showLoginButton = true;
-    } else {
-      showLoginButton = false;
-    }
+    showLoginButton = isEmailValid && isPassValid;
 
     update([emailValidationKey, passValidationKey, emailPassVisibilityKey]);
   }
@@ -649,10 +656,6 @@ Future<void> _autoSelectSingleGroup(dynamic group, dynamic orgnDetails) async {
     isEmailValid = isValidLoginIdentifier(email);
     isPassValid = isValidPassword(pass);
     if (_previousEmail != email) {
-      if (!isEmailValid) {
-        passTextEditingController.clear();
-        isPassValid = false;
-      }
       _previousEmail = email;
     }
     showLoginButton = isEmailValid && isPassValid;
@@ -717,12 +720,9 @@ Future<void> _autoSelectSingleGroup(dynamic group, dynamic orgnDetails) async {
     update([emailValidationKey, emailPassVisibilityKey, passValidationKey]);
   }
 
-  Future<Map<String, dynamic>> checkPasswordExists(String phone) async {
+  Future<Map<String, dynamic>> checkPasswordExists(String username) async {
     try {
-    Map<String, dynamic> data = {
-      "username": phone
-    };
-
+      final Map<String, dynamic> data = {"username": username};
       final resp = await _service.postRequest(
         EndPoint.passwordCheckpasswordUrl,
         body: data,
@@ -731,32 +731,47 @@ Future<void> _autoSelectSingleGroup(dynamic group, dynamic orgnDetails) async {
 
       if (resp != null) {
         return {
+          "success": true,
           "exists": resp['passwordExists'] ?? false,
-          "message": resp['message'] ?? "No message from server"
+          "message": resp['message'] ?? "No message from server",
         };
       } else {
         return {
+          "success": false,
           "exists": false,
-          "message": "Unable to verify user. Please try again."
+          "message": "Unable to verify user. Please try again.",
         };
       }
     } on DioException catch (e) {
+      if (e.type == DioExceptionType.connectionTimeout ||
+          e.type == DioExceptionType.receiveTimeout ||
+          e.type == DioExceptionType.sendTimeout ||
+          e.type == DioExceptionType.connectionError) {
+        return {
+          "success": false,
+          "exists": false,
+          "message": "Network connection error. Please check your internet connection.",
+        };
+      }
       if (e.response != null && e.response?.data is Map<String, dynamic>) {
         final respData = e.response?.data as Map<String, dynamic>;
         return {
+          "success": true,
           "exists": respData['passwordExists'] ?? false,
-          "message": respData['message'] ?? "No message from server"
+          "message": respData['message'] ?? "No message from server",
         };
       }
       return {
+        "success": false,
         "exists": false,
-        "message": "Something went wrong. Please try again."
+        "message": "Something went wrong. Please try again.",
       };
     } catch (e) {
       LoggerService.log("Error checking password: $e");
       return {
+        "success": false,
         "exists": false,
-        "message": "Something went wrong. Please try again."
+        "message": "Something went wrong. Please try again.",
       };
     }
   }

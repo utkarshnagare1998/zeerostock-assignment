@@ -23,17 +23,14 @@ class ForgotPasswordScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final ForgotPasswordController controller = Get.put(ForgotPasswordController(), permanent: false);
-    final String? prefillPhone = GetStorage().read("prefillForgotPhone");
-    final bool isReadOnly = GetStorage().read("prefillForgotPhoneReadOnly") == true;
-        if ((prefillPhone?.isNotEmpty ?? false) && controller.phoneController.text.isEmpty) {
-      controller.phoneController.text = prefillPhone!;
-      controller.currentStep = ForgotPasswordStep.sendOtp;
-      controller.update([controller.stepKey, controller.phoneValidationKey]);
-      controller.checkPhoneValidity();
-      GetStorage().write("prefillForgotPhoneReadOnly", false);
-    } else {
-    }
+   final ForgotPasswordController controller = Get.put(ForgotPasswordController(), permanent: false);
+   final String? prefillPhone = GetStorage().read("prefillForgotPhone");
+       if ((prefillPhone?.isNotEmpty ?? false) && controller.phoneController.text.isEmpty) {
+  controller.phoneController.text = prefillPhone!;
+  controller.currentStep = ForgotPasswordStep.sendOtp;
+  controller.update([controller.stepKey, controller.phoneValidationKey]);
+  controller.checkPhoneValidity();
+}
 
     final GlobalKey<FormState> formKey = GlobalKey<FormState>();
 
@@ -105,8 +102,8 @@ class ForgotPasswordScreen extends StatelessWidget {
                                           inputFormatters: const [
                                             PhoneWithOptionalPlusFormatter(),
                                           ],
-                                          readOnly: false, 
-                                          enabled: true,
+                                          readOnly: (isSetText != null && isSetText!.isNotEmpty),
+                                             enabled: !(isSetText != null && isSetText!.isNotEmpty),
                                           onChanged: (value) {
                                             // Enable button if valid pattern
                                             final match = RegExp(r'^[6-9]\d{9}(\+\d{1,3})?$').hasMatch(value.trim());
