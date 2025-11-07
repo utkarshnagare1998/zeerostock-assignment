@@ -477,6 +477,8 @@ Future<void> _autoSelectSingleGroup(dynamic group, dynamic orgnDetails) async {
 
         await bottomNavBarController.fetchBottomNavData();
 
+        await bottomNavBarController.refreshAllControllers();
+
         // Save selected group for future reference
         GroupHelper.saveSelectedGroup(group);
 

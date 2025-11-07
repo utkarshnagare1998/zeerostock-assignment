@@ -18,6 +18,13 @@ import '../../utils/navigation/app_routes.dart';
 import '../../utils/networks/end_point.dart';
 import '../../utils/networks/toast_services/toast_services.dart';
 import '../../utils/themes/app_text_style.dart';
+import '../../features/dashboard/controller/dashboard_controller.dart';
+import '../../features/dashboard/controller/calendar_controller.dart';
+import '../../features/dashboard/controller/shift_controller.dart';
+import '../../features/profile/controller/profile_controller.dart';
+import '../../features/leave/controller/leave_controller.dart';
+import '../../features/leave_request/controller/leave_request_controller.dart';
+import '../../features/regulation_request/controller/regulation_controller.dart';
 import 'model/app_version_model_response.dart';
 import 'model/get_user_model_repsponse.dart';
 import 'model/get_user_permission_response.dart';
@@ -829,6 +836,77 @@ class BottomNavBarController extends GetxController {
     update([bottomBarWidgetKey]);
     
     LoggerService.log("✅ Group switch handled - bottom nav hidden");
+  }
+
+  Future<void> refreshAllControllers() async {
+    LoggerService.log("🔄 Refreshing all controllers after group switch");
+    
+    try {
+      if (Get.isRegistered<CalendarController>()) {
+        final calendarController = Get.find<CalendarController>();
+        
+        calendarController.clearAttendanceCache();
+        await calendarController.getAttendanceData();
+        
+        if (Get.isRegistered<ProfileController>()) {
+          final profileController = Get.find<ProfileController>();
+          await profileController.getAllProfileUserData();
+        }
+        
+        if (Get.isRegistered<ShiftController>()) {
+          final shiftController = Get.find<ShiftController>();
+          await shiftController.fetchShifts();
+        }
+      }
+
+      if (Get.isRegistered<LeaveController>()) {
+        final leaveController = Get.find<LeaveController>();
+        leaveController.currentPage = 1;
+        leaveController.lastFetchedPage = 0;
+        leaveController.paginatedLeaveRequests.clear();
+        leaveController.totalItems = 0;
+        leaveController.isFetchingMore = false;
+        
+        leaveController.regularizationData.clear();
+        leaveController.compensatoryOffData.clear();
+        leaveController.regularizationCurrentPage = 1;
+        leaveController.compensatoryOffCurrentPage = 1;
+        leaveController.regularizationTotalItems = 0;
+        leaveController.compensatoryOffTotalItems = 0;
+        
+        await leaveController.getAllLeaveRequest(isInitial: true);
+        await leaveController.getAllLeaveCount();
+        await leaveController.getAllManagerResponse();
+      }
+
+      if (Get.isRegistered<LeaveRequestController>()) {
+        final leaveRequestController = Get.find<LeaveRequestController>();
+        leaveRequestController.resetToPendingDefault();
+        await leaveRequestController.getAllLeaveRequest();
+      }
+
+      if (Get.isRegistered<RegulationController>()) {
+        final regulationController = Get.find<RegulationController>();
+        regulationController.allregularizationrequests.clear();
+        regulationController.allcompensatoryOffRequests.clear();
+        regulationController.totalRequests = 0;
+        regulationController.currentPage = 1;
+        regulationController.hasMoreData = true;
+        regulationController.resetAllStatusesToPending();
+        regulationController.clearSelectionsForCurrentTab();
+        
+        await regulationController.getAllRegulizationRequest(
+          page: 1,
+          pageSize: regulationController.pageSize,
+          reset: true,
+        );
+      }
+
+      
+      LoggerService.log("✅ All controllers refreshed successfully");
+    } catch (e) {
+      LoggerService.log("❌ Error refreshing controllers: $e");
+    }
   }
 
   void _setEmergencyNavigation() {
