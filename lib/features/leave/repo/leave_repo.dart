@@ -224,7 +224,7 @@ class LeaveRepo implements ILeaveRepo {
   }
 
   @override
-  Future<UpdateLeaveRequestModel?> submitUpdatedLeave({
+ Future<UpdateLeaveRequestModel?> submitUpdatedLeave({
     required String leaveId,
     required String clientId,
     required Map<String, dynamic> data,
@@ -234,7 +234,25 @@ class LeaveRepo implements ILeaveRepo {
         "${EndPoint.updateLeave}client/$clientId/leave/$leaveId",
         body: data,
       );
-      return UpdateLeaveRequestModel.fromJson(response);
+      if (response is Map<String, dynamic>) {
+        final leaveRequest = response['leaveRequest'] ?? response['leave_request'];
+        if (leaveRequest is Map<String, dynamic>) {
+          if (leaveRequest['leave_attachment_mapping'] == null) {
+            leaveRequest['leave_attachment_mapping'] = [];
+          }
+          response['leaveRequest'] = leaveRequest;
+        }
+      }
+     
+      try {
+        return UpdateLeaveRequestModel.fromJson(response);
+      } catch (e) {
+        return UpdateLeaveRequestModel(
+          success: true,
+          message: "Leave request updated successfully",
+          leaveRequest: null,
+        );
+      }
     } on DioException catch (e) {
       String errorMessage = 'Something went wrong';
       if (e.response?.data != null) {

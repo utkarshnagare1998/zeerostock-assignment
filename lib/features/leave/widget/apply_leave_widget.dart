@@ -159,10 +159,16 @@ class _ApplyLeaveWidgetState extends State<ApplyLeaveWidget> {
                                   ),
                                 ),
                               ),
-                              DatePickerField(
-                                id: 'startDate',
-                                hint: 'Leave Start Date',
-                                controller: controller,
+                              GetBuilder<LeaveController>(
+                                id: LeaveController.uiUpdate,
+                                builder: (controller) {
+                                  return DatePickerField(
+                                    id: 'startDate',
+                                    hint: 'Leave Start Date',
+                                    controller: controller,
+                                    disabled: controller.isOnlyReasonEditMode,
+                                  );
+                                },
                               ),
                               10.height,
                               Padding(
@@ -193,10 +199,16 @@ class _ApplyLeaveWidgetState extends State<ApplyLeaveWidget> {
                                   ),
                                 ),
                               ),
-                              DatePickerField(
-                                id: 'endDate',
-                                hint: 'Leave End Date',
-                                controller: controller,
+                              GetBuilder<LeaveController>(
+                                id: LeaveController.uiUpdate,
+                                builder: (controller) {
+                                  return DatePickerField(
+                                    id: 'endDate',
+                                    hint: 'Leave End Date',
+                                    controller: controller,
+                                    disabled: controller.isOnlyReasonEditMode,
+                                  );
+                                },
                               ),
 
                               10.height,
@@ -229,22 +241,36 @@ class _ApplyLeaveWidgetState extends State<ApplyLeaveWidget> {
                               ),
 
                               8.height,
-                              CustomDropdown(
-                                label: "Select Leave Type",
-                                id: 'leaveType',
-                                hint: 'Leave Type',
-                                items: controller.leaveTypeNames,
-                                onChanged: controller.selectLeaveType,
-                                controller: controller,
-                                border: true,
-                                errorText: controller.leaveTypeError.isNotEmpty ? controller.leaveTypeError : null,
+                              GetBuilder<LeaveController>(
+                                id: LeaveController.uiUpdate,
+                                builder: (controller) {
+                                  return CustomDropdown(
+                                    label: "Select Leave Type",
+                                    id: 'leaveType',
+                                    hint: 'Leave Type',
+                                    items: controller.leaveTypeNames,
+                                    onChanged: controller.selectLeaveType,
+                                    controller: controller,
+                                    border: true,
+                                    errorText: controller.leaveTypeError.isNotEmpty ? controller.leaveTypeError : null,
+                                    disabled: controller.isOnlyReasonEditMode,
+                                  );
+                                },
                               ),
                              GetBuilder<LeaveController>(
   id: 'leaveAttachment',
   builder: (c) {
-    if (!c.isAttachmentRequiredForSelectedType) {
+    // Show attachment section if:
+    // 1. Not in reason-only edit mode AND attachment is required, OR
+    // 2. In reason-only edit mode AND there are existing attachments to show
+    final bool hasAttachments = c.attachmentFileNames.isNotEmpty || c.uploadedFiles.isNotEmpty;
+    final bool shouldShow = (!c.isOnlyReasonEditMode && c.isAttachmentRequiredForSelectedType) ||
+                           (c.isOnlyReasonEditMode && hasAttachments);
+    
+    if (!shouldShow) {
       return const SizedBox.shrink();
     }
+    
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -254,38 +280,39 @@ class _ApplyLeaveWidgetState extends State<ApplyLeaveWidget> {
             children: [
               TextSpan(
                 text: "Attachment Upload",
-                                            style: AppTextStyle.hintStyle
-                                                .copyWith(
-                                              color:
-                                                  AppColors.textGreyColor,
+                style: AppTextStyle.hintStyle.copyWith(
+                  color: c.isOnlyReasonEditMode 
+                      ? AppColors.textGreyColor.withOpacity(0.5)
+                      : AppColors.textGreyColor,
                   fontSize: 16,
                 ),
               ),
-              TextSpan(
-                text: " *",
-                                            style: AppTextStyle.hintStyle
-                                                .copyWith(
-                                              color: AppColors
-                                                  .redColorDark, 
-                  fontSize: 19,
+              if (!c.isOnlyReasonEditMode)
+                TextSpan(
+                  text: " *",
+                  style: AppTextStyle.hintStyle.copyWith(
+                    color: AppColors.redColorDark, 
+                    fontSize: 19,
+                  ),
                 ),
-              ),
             ],
           ),
         ),
-        5.height,
-        SizedBox(
-          width: double.infinity,
-          child: PrimaryElevatedButton(
-            label: c.uploadedFiles.isNotEmpty
-                ? "${c.uploadedFiles.length} file(s) selected"
-                : "Select File",
-            onPressed: c.isFileButtonDisabled ? null : c.pickLeaveAttachment,
-            borderColor: AppColors.textGreyColor,
-            fontSize: 14,
-            textColor: AppColors.white,
+        if (!c.isOnlyReasonEditMode) ...[
+          5.height,
+          SizedBox(
+            width: double.infinity,
+            child: PrimaryElevatedButton(
+              label: c.uploadedFiles.isNotEmpty
+                  ? "${c.uploadedFiles.length} file(s) selected"
+                  : "Select File",
+              onPressed: c.isFileButtonDisabled ? null : c.pickLeaveAttachment,
+              borderColor: AppColors.textGreyColor,
+              fontSize: 14,
+              textColor: AppColors.white,
+            ),
           ),
-        ),
+        ],
         10.height,
         if (c.attachmentFileNames.isNotEmpty)
           Wrap(
@@ -295,41 +322,54 @@ class _ApplyLeaveWidgetState extends State<ApplyLeaveWidget> {
               c.attachmentFileNames.length,
               (index) {
                 final fileName = c.attachmentFileNames[index];
-                return Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                  decoration: BoxDecoration(
-                    color: AppColors.bottomBarBackColor,
-                    borderRadius: BorderRadius.circular(8),
-                    border: Border.all(color: AppColors.textGreyColor.withOpacity(0.4)),
-                  ),
-                  constraints: const BoxConstraints(maxWidth: 150),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Flexible(
-                        child: Text(
-                          fileName,
-                          overflow: TextOverflow.ellipsis,
-                          maxLines: 1,
-                          softWrap: false,
-                          style: AppTextStyle.hintStyle.copyWith(
-                            color: AppColors.white,
-                            fontSize: 12,
+                return Opacity(
+                  opacity: c.isOnlyReasonEditMode ? 0.6 : 1.0,
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                    decoration: BoxDecoration(
+                      color: c.isOnlyReasonEditMode
+                          ? AppColors.bottomBarBackColor.withOpacity(0.5)
+                          : AppColors.bottomBarBackColor,
+                      borderRadius: BorderRadius.circular(8),
+                      border: Border.all(
+                        color: c.isOnlyReasonEditMode
+                            ? AppColors.textGreyColor.withOpacity(0.3)
+                            : AppColors.textGreyColor.withOpacity(0.4),
+                      ),
+                    ),
+                    constraints: const BoxConstraints(maxWidth: 150),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Flexible(
+                          child: Text(
+                            fileName,
+                            overflow: TextOverflow.ellipsis,
+                            maxLines: 1,
+                            softWrap: false,
+                            style: AppTextStyle.hintStyle.copyWith(
+                              color: c.isOnlyReasonEditMode
+                                  ? AppColors.white.withOpacity(0.6)
+                                  : AppColors.white,
+                              fontSize: 12,
+                            ),
                           ),
                         ),
-                      ),
-                      6.width,
-                      InkWell(
-                        onTap: () => c.removeUploadedFile(index),
-                        child: const Icon(Icons.close, color: Colors.white, size: 16),
-                      ),
-                    ],
+                        if (!c.isOnlyReasonEditMode) ...[
+                          6.width,
+                          InkWell(
+                            onTap: () => c.removeUploadedFile(index),
+                            child: const Icon(Icons.close, color: Colors.white, size: 16),
+                          ),
+                        ],
+                      ],
+                    ),
                   ),
                 );
               },
             ),
           ),
-        if (c.isUploading)
+        if (!c.isOnlyReasonEditMode && c.isUploading)
           Padding(
             padding: const EdgeInsets.only(top: 8.0),
             child: LinearProgressIndicator(
@@ -338,7 +378,7 @@ class _ApplyLeaveWidgetState extends State<ApplyLeaveWidget> {
               valueColor: AlwaysStoppedAnimation<Color>(AppColors.parentBgColor),
             ),
           ),
-        if (c.attachmentError.isNotEmpty)
+        if (!c.isOnlyReasonEditMode && c.attachmentError.isNotEmpty)
           Padding(
             padding: const EdgeInsets.only(top: 8.0),
             child: Text(
@@ -364,12 +404,14 @@ class _ApplyLeaveWidgetState extends State<ApplyLeaveWidget> {
                                         label: 'Full Day',
                                         selected: c.halfSelectionMode == 0,
                                         onTap: () => c.setHalfMode(0),
+                                        disabled: c.isOnlyReasonEditMode,
                                       ),
                                       const SizedBox(width: 10),
                                       _HalfModeTab(
                                         label: 'Custom',
                                         selected: c.halfSelectionMode == 1,
                                         onTap: () => c.setHalfMode(1),
+                                        disabled: c.isOnlyReasonEditMode,
                                       ),
                                     ],
                                   );
@@ -381,6 +423,7 @@ class _ApplyLeaveWidgetState extends State<ApplyLeaveWidget> {
                                 if (c.halfSelectionMode != 1) return const SizedBox.shrink();
                                   final fromDate = c.startDate;
                                   final toDate = c.endDate;
+                                  final isDisabled = c.isOnlyReasonEditMode;
                                   return Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                     children: [
@@ -402,6 +445,7 @@ class _ApplyLeaveWidgetState extends State<ApplyLeaveWidget> {
                                                   onChanged: (val) =>
                                                       c.setStartHalfFromLabel(
                                                           val),
+                                                  disabled: isDisabled,
                                                 ),
                                               ),
                                             ],
@@ -414,6 +458,7 @@ class _ApplyLeaveWidgetState extends State<ApplyLeaveWidget> {
                                               label: 'From ${DateTimeConversion.formatBackendDateWithIST(fromDate.toString())}',
                                               value: c.startHalfDayType == 'F' ? 'First Half' : 'Second Half',
                                               onChanged: (val) => c.setStartHalfFromLabel(val),
+                                              disabled: isDisabled,
                                               ),
                                             ),
                                             const SizedBox(width: 12),
@@ -422,6 +467,7 @@ class _ApplyLeaveWidgetState extends State<ApplyLeaveWidget> {
                                               label: 'To ${DateTimeConversion.formatBackendDateWithIST(toDate.toString())}',
                                               value: c.endHalfDayType == 'F' ? 'First Half' : 'Second Half',
                                               onChanged: (val) => c.setEndHalfFromLabel(val),
+                                              disabled: isDisabled,
                                               ),
                                             ),
                                           ],
@@ -648,29 +694,40 @@ class _HalfModeTab extends StatelessWidget {
   final String label;
   final bool selected;
   final VoidCallback onTap;
-  const _HalfModeTab({required this.label, required this.selected, required this.onTap});
+  final bool disabled;
+  const _HalfModeTab({
+    required this.label, 
+    required this.selected, 
+    required this.onTap,
+    this.disabled = false,
+  });
   @override
   Widget build(BuildContext context) {
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(10),
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 180),
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-        decoration: BoxDecoration(
-          color: selected ? AppColors.parentBgColor : AppColors.cardBackgroundColor,
-          borderRadius: BorderRadius.circular(10),
-          border: Border.all(
-            color: selected ? AppColors.parentBgColor : AppColors.textGreyColor,
-            width: 1,
+    return Opacity(
+      opacity: disabled ? 0.6 : 1.0,
+      child: InkWell(
+        onTap: disabled ? null : onTap,
+        borderRadius: BorderRadius.circular(10),
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 180),
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+          decoration: BoxDecoration(
+            color: selected ? AppColors.parentBgColor : AppColors.cardBackgroundColor,
+            borderRadius: BorderRadius.circular(10),
+            border: Border.all(
+              color: selected ? AppColors.parentBgColor : AppColors.textGreyColor,
+              width: 1,
+            ),
           ),
-        ),
-        child: Text(
-          label,
-          style: AppTextStyle.mediumNormalText.copyWith(
-            color: selected ? AppColors.white : AppColors.white.withOpacity(0.8),
-            fontSize: 13,
-            fontWeight: FontWeight.w600,
+          child: Text(
+            label,
+            style: AppTextStyle.mediumNormalText.copyWith(
+              color: disabled 
+                  ? (selected ? AppColors.white.withOpacity(0.7) : AppColors.white.withOpacity(0.5))
+                  : (selected ? AppColors.white : AppColors.white.withOpacity(0.8)),
+              fontSize: 13,
+              fontWeight: FontWeight.w600,
+            ),
           ),
         ),
       ),
@@ -682,7 +739,13 @@ class _HalfDropdown extends StatelessWidget {
   final String label;
   final String value;
   final ValueChanged<String?> onChanged;
-  const _HalfDropdown({required this.label, required this.value, required this.onChanged});
+  final bool disabled;
+  const _HalfDropdown({
+    required this.label, 
+    required this.value, 
+    required this.onChanged,
+    this.disabled = false,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -692,7 +755,9 @@ class _HalfDropdown extends StatelessWidget {
         Text(
           label,
           style: AppTextStyle.mediumNormalText.copyWith(
-            color: AppColors.textGreyColor,
+            color: disabled 
+                ? AppColors.textGreyColor.withOpacity(0.5)
+                : AppColors.textGreyColor,
             fontSize: 12,
             fontWeight: FontWeight.w600,
           ),
@@ -704,20 +769,31 @@ class _HalfDropdown extends StatelessWidget {
           child: Container(
             padding: const EdgeInsets.symmetric(horizontal: 10),
             decoration: BoxDecoration(
-              color: AppColors.cardBackgroundColor,
+              color: disabled 
+                  ? AppColors.cardBackgroundColor.withOpacity(0.5)
+                  : AppColors.cardBackgroundColor,
               borderRadius: BorderRadius.circular(10),
-              border: Border.all(color: AppColors.textGreyColor.withOpacity(0.4), width: 1),
+              border: Border.all(
+                color: disabled 
+                    ? AppColors.textGreyColor.withOpacity(0.3)
+                    : AppColors.textGreyColor.withOpacity(0.4), 
+                width: 1
+              ),
             ),
             child: DropdownButtonHideUnderline(
               child: DropdownButton<String>(
                 value: value,
                 isExpanded: true,
                 isDense: true,
-                iconEnabledColor: AppColors.white,
-                iconDisabledColor: AppColors.white,
+                iconEnabledColor: disabled 
+                    ? AppColors.white.withOpacity(0.5)
+                    : AppColors.white,
+                iconDisabledColor: AppColors.white.withOpacity(0.5),
                 dropdownColor: AppColors.cardBackgroundColor,
                 style: AppTextStyle.mediumNormalText.copyWith(
-                  color: AppColors.white,
+                  color: disabled 
+                      ? AppColors.white.withOpacity(0.6)
+                      : AppColors.white,
                   fontSize: 12,
                   fontWeight: FontWeight.w600,
                 ),
@@ -745,7 +821,7 @@ class _HalfDropdown extends StatelessWidget {
                     ),
                   ),
                 ],
-                onChanged: onChanged,
+                onChanged: disabled ? null : onChanged,
                 menuMaxHeight: 180,
               ),
             ),

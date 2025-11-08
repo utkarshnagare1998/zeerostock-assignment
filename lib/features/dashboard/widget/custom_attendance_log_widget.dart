@@ -99,7 +99,7 @@ class CustomAttendanceLogWidget extends StatelessWidget {
     final showRegularize = isRegularizationEnabled &&
         attendance != null &&
         status != 'RR' &&
-        status != 'REGULARIZE_PENDING' && (status == 'WO' || status == 'WEEKLY_OFF' || status == 'WEEKLY OFF');
+        status != 'REGULARIZE_PENDING';
         // &&
         // isPastDate;
     return showRegularize

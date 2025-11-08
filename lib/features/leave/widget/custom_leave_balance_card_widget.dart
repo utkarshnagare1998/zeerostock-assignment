@@ -60,7 +60,7 @@ class CustomLeaveBalanceCardWidget extends StatelessWidget {
     Text(
       _formatNumber(total),
       style: AppTextStyle.mediumNormalText.copyWith(
-        color: AppColors.white,
+        color: AppColors.greenColor,
         fontSize: 16,
         fontWeight: FontWeight.w700,
       ),

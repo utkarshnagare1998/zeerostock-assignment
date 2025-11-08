@@ -110,7 +110,7 @@ class _EnhancedCancelBottomSheetContentState
             mainAxisSize: MainAxisSize.min,
             children: [
               Text(
-                "Cancel Leave Request",
+                "Cancel Approved Leave",
                 style: AppTextStyle.largeHeader.copyWith(
                   color: Colors.white,
                   fontSize: 18,
