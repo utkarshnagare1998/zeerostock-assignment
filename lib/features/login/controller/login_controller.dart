@@ -392,7 +392,7 @@ class LoginController extends GetxController {
       });
 
       if (resp != null) {
-        ToastServices.success("Success", "Login successful.");
+        ToastServices.success("Success", "User logged in successfully!.");
         final LoginResponse loginResponse = LoginResponse.fromJson(resp);
         AuthStorageHelper.saveTokenPreferences(loginResponse);
 
@@ -612,7 +612,7 @@ Future<void> _autoSelectSingleGroup(dynamic group, dynamic orgnDetails) async {
       AuthStorageHelper.saveTokenPreferences(loginResponse);
       GetStorage().write(LocalStorageKeyStrings.isLogin, true);
 
-      ToastServices.success("Success", "Login successful.");
+      ToastServices.success("Success", "User logged in successfully!.");
 
       await _handleGroupSelectionFlow();
 
@@ -684,7 +684,7 @@ Future<void> _autoSelectSingleGroup(dynamic group, dynamic orgnDetails) async {
         AuthStorageHelper.saveTokenPreferences(loginResponse);
         GetStorage().write(LocalStorageKeyStrings.isLogin, true);
 
-        ToastServices.success("Success", "Login successful.");
+        ToastServices.success("Success", "User logged in successfully!.");
 
         await _handleGroupSelectionFlow();
 
