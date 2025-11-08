@@ -17,7 +17,7 @@ class CancelConfirmationDialog {
             borderRadius: BorderRadius.circular(12),
           ),
           title: Text(
-            'Cancel Leave Request',
+            'Cancel Approved Leave',
             style: AppTextStyle.largeHeader.copyWith(
               color: AppColors.white,
               fontSize: 18,

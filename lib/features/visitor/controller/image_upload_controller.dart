@@ -219,7 +219,7 @@ class ImageUploadController extends GetxController {
       log("Uploading profile image for user: $userId");
       
       final response = await _service.postFileRequest(
-        "/auth/api/users/user/$userId/upload",
+        "/auth/api/public/user/$userId/upload",
         filePath: filePath,
         onProgress: onProgress,
       );

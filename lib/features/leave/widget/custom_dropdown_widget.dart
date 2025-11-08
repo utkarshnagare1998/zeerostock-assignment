@@ -14,7 +14,7 @@ class CustomDropdown extends StatefulWidget {
   final bool border;
   final String? label;
   final String? errorText;
-
+  final bool disabled;
 
   const CustomDropdown(
       {super.key,
@@ -24,7 +24,9 @@ class CustomDropdown extends StatefulWidget {
       required this.onChanged,
       required this.controller,
       this.border = false,
-      this.label, this.errorText ,
+      this.label, 
+      this.errorText,
+      this.disabled = false,
       });
 
   @override
@@ -51,6 +53,7 @@ class _CustomDropdownState extends State<CustomDropdown> {
 
 
   void _toggleDropdown() {
+  if (widget.disabled) return;
   if (_isOpen) {
     _removeOverlay();
     widget.controller.isDropdownOpen = false;
@@ -211,17 +214,24 @@ final bool showCount = widget.controller.isDropdownOpen;
           decoration: BoxDecoration(
             border: widget.border
                 ? Border.all(
-                    color: hasError ? AppColors.redColor : Colors.grey.shade600,
+                    color: hasError 
+                        ? AppColors.redColor 
+                        : widget.disabled 
+                            ? Colors.grey.shade400 
+                            : Colors.grey.shade600,
                     width: 1.2,
                   )
                 : Border(
                     bottom: BorderSide(
                       color: hasError
                           ? AppColors.redColor
-                          : Colors.grey.shade600,
+                          : widget.disabled
+                              ? Colors.grey.shade400
+                              : Colors.grey.shade600,
                     ),
                   ),
             borderRadius: widget.border ? BorderRadius.circular(8) : null,
+            color: widget.disabled ? Colors.grey.shade800.withOpacity(0.3) : Colors.transparent,
           ),
           child: Builder(
             builder: (context) {
@@ -259,7 +269,7 @@ final bool showCount = widget.controller.isDropdownOpen;
                         left,
                         overflow: TextOverflow.ellipsis,
                         style: AppTextStyle.mediumNormalText.copyWith(
-                          color: AppColors.white,
+                          color: widget.disabled ? AppColors.white.withOpacity(0.5) : AppColors.white,
                           fontWeight: FontWeight.bold,
                           fontSize: 16,
                         ),
@@ -282,7 +292,7 @@ final bool showCount = widget.controller.isDropdownOpen;
                     6.width,
                     Icon(
                         _isOpen ? Icons.keyboard_arrow_up : Icons.keyboard_arrow_down,
-                      color: Colors.white,
+                      color: widget.disabled ? Colors.white.withOpacity(0.5) : Colors.white,
                     ),
                   ],
                 ),

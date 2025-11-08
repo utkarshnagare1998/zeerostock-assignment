@@ -12,12 +12,14 @@ class DatePickerField extends StatelessWidget {
   final String id;
   final String hint;
   final LeaveController controller;
+  final bool disabled;
 
   const DatePickerField({
     super.key,
     required this.id,
     required this.hint,
     required this.controller,
+    this.disabled = false,
   });
 
   @override
@@ -55,19 +57,23 @@ class DatePickerField extends StatelessWidget {
                         : hint,
                     style: date == null
                         ? AppTextStyle.hintStyle.copyWith(
-                            color: AppColors.textGreyColor,
+                            color: disabled 
+                                ? AppColors.textGreyColor.withOpacity(0.5)
+                                : AppColors.textGreyColor,
                           )
                         : AppTextStyle.mediumNormalText.copyWith(
-                            color: AppColors.white,
+                            color: disabled 
+                                ? AppColors.white.withOpacity(0.5)
+                                : AppColors.white,
                             fontWeight: FontWeight.bold,
                             fontSize: 18,
                           ),
                   ),
                   20.width,
                   IconButton(
-                      icon: const Icon(Icons.calendar_today,
-                          color: AppColors.textGreyColor),
-                    onPressed: () async {
+                      icon: Icon(Icons.calendar_today,
+                          color: disabled ? AppColors.textGreyColor.withOpacity(0.5) : AppColors.textGreyColor),
+                    onPressed: disabled ? null : () async {
                       final String? joiningDateStr = profileController
                           .profileUserDataResponse
                           ?.user
