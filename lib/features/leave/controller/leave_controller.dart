@@ -35,6 +35,7 @@ import '../model/get_manager_response_model.dart';
 import '../model/leave_request_response_model.dart';
 import '../model/regularization_response_model.dart';
 import '../model/compensatory_off_response_model.dart';
+import '../model/update_leave_request_model.dart' hide LeaveRequest;
 import '../repo/leave_repo.dart';
 import '../widget/delete_confirmation_dialog.dart';
 
@@ -219,17 +220,31 @@ class LeaveController extends GetxController {
   }
 
   String _displayLeaveTypeName(String? raw) {
-    final key = (raw ?? '').toLowerCase().trim();
-    switch (key) {
+    if (raw == null || raw.trim().isEmpty) return '';
+
+    final key = raw.trim();
+
+    if (key.contains(' ')) {
+      return key
+          .split(' ')
+          .map((word) => word.isEmpty
+              ? ''
+              : '${word[0].toUpperCase()}${word.substring(1).toLowerCase()}')
+          .join(' ');
+    }
+
+    final lowerKey = key.toLowerCase();
+    switch (lowerKey) {
       case 'unpaid_leave':
         return 'Unpaid Leave';
       case 'compensatory_off':
         return 'Compensatory Off';
       default:
-        if (key.isEmpty) return '';
-        return key
+        return lowerKey
             .split('_')
-            .map((w) => w.isEmpty ? w : (w[0].toUpperCase() + w.substring(1)))
+            .map((w) => w.isEmpty
+                ? ''
+                : '${w[0].toUpperCase()}${w.substring(1).toLowerCase()}')
             .join(' ');
     }
   }
@@ -397,7 +412,7 @@ class LeaveController extends GetxController {
   int halfSelectionMode = 0;
   // Defaults per requirements
   String startHalfDayType = 'S'; // Default: From = Second Half
-  String endHalfDayType = 'F';   // Default: To = First Half
+  String endHalfDayType = 'F'; // Default: To = First Half
   String customHalfError = '';
   double noOfDays = 1.0;
 
@@ -486,54 +501,63 @@ class LeaveController extends GetxController {
         'jpg': 'image/jpeg',
         'jpeg': 'image/jpeg',
         'png': 'image/png',
-        'svg': 'image/svg'
+        'svg': 'image/svg',
+        'pdf': 'application/pdf',
       };
       final allowedExtensions = typeMap.keys.toList();
       final result = await FilePicker.platform.pickFiles(
         type: FileType.custom,
         allowedExtensions: allowedExtensions,
         withData: kIsWeb,
-        allowMultiple: false,
+        allowMultiple: true, 
       );
 
       if (result == null || result.files.isEmpty) {
         return;
       }
 
-      final pickedFile = result.files.single;
+      for (final pickedFile in result.files) {
+        const int maxFileSize = 10 * 1024 * 1024; 
+        if (pickedFile.size > maxFileSize) {
+          final fileSizeInMB =
+              (pickedFile.size / (1024 * 1024)).toStringAsFixed(1);
+          ToastServices.error(
+              "error", 'File "${pickedFile.name}" is too large.');
+          continue;
+        }
+        if (kIsWeb) {
+          if (pickedFile.bytes == null) {
+            ToastServices.error(
+                "Error", "Could not access file data for ${pickedFile.name}");
+            continue;
+          }
 
-      if (kIsWeb) {
-        if (pickedFile.bytes == null) {
-          ToastServices.error("Error", "Could not access file data");
-          return;
-        }
-        if (uploadedFiles.isNotEmpty) {
-          return;
-        }
+          await _uploadFileBytes(
+            bytes: pickedFile.bytes!,
+            fileName: pickedFile.name,
+            fileSize: pickedFile.size,
+            clientId: clientId,
+          );
+        } else {
+          if (pickedFile.path == null) {
+            ToastServices.error(
+                "Error", "Could not access file path for ${pickedFile.name}");
+            continue;
+          }
+          final file = File(pickedFile.path!);
+          if (!await file.exists()) {
+            ToastServices.error(
+                "Error", "File does not exist: ${pickedFile.name}");
+            continue;
+          }
 
-        await _uploadFileBytes(
-          bytes: pickedFile.bytes!,
-          fileName: pickedFile.name,
-          fileSize: pickedFile.size,
-          clientId: clientId,
-        );
-      } else {
-        if (pickedFile.path == null) {
-          ToastServices.error("Error", "Could not access file path");
-          return;
+          await _uploadFile(
+            file: file,
+            fileName: pickedFile.name,
+            fileSize: pickedFile.size,
+            clientId: clientId,
+          );
         }
-        final file = File(pickedFile.path!);
-        if (!await file.exists()) {
-          ToastServices.error("Error", "File does not exist");
-          return;
-        }
-
-        await _uploadFile(
-          file: file,
-          fileName: pickedFile.name,
-          fileSize: pickedFile.size,
-          clientId: clientId,
-        );
       }
     } catch (e) {
       LoggerService.error("Failed to pick file: $e");
@@ -575,19 +599,11 @@ class LeaveController extends GetxController {
         throw Exception("Upload failed — no response from server.");
       }
 
-      if (isEditMode && existingAttachmentKey != null) {
-        uploadedFiles.clear();
-        attachmentFileNames.clear();
-        existingAttachmentKey = null;
-      }
-
       uploadedFiles.add(uploadResponse);
       attachmentFileNames.add(fileName);
-      selectedFileName = fileName;
-      isFileButtonDisabled = true;
-
       attachmentError = '';
       update(['leaveAttachment']);
+      selectedFileName = "file_uploaded"; 
 
       ToastServices.success("Success", "File uploaded successfully");
     } catch (e) {
@@ -711,18 +727,10 @@ class LeaveController extends GetxController {
             : mimeType,
       );
 
-      if (isEditMode && existingAttachmentKey != null) {
-        uploadedFiles.clear();
-        attachmentFileNames.clear();
-        existingAttachmentKey = null;
-      }
-
       uploadedFiles.add(uploadData);
       attachmentFileNames.add(fileName);
 
-      selectedFileName = fileName;
-      isFileButtonDisabled = true;
-
+      selectedFileName = "file_uploaded"; 
       attachmentError = '';
       update(['leaveAttachment']);
 
@@ -763,8 +771,7 @@ class LeaveController extends GetxController {
     } finally {
       isUploading = false;
       uploadProgress = 0.0;
-
-      isFileButtonDisabled = uploadedFiles.isNotEmpty && !isEditMode;
+      isFileButtonDisabled = false; 
       update(['leaveAttachment']);
     }
   }
@@ -775,34 +782,31 @@ class LeaveController extends GetxController {
       'jpg': 'image/jpeg',
       'jpeg': 'image/jpeg',
       'png': 'image/png',
-      'svg': 'image/svg'
+      'svg': 'image/svg',
+      'pdf': 'application/pdf',
     };
     return typeMap[extension] ?? 'application/octet-stream';
   }
 
-
   void removeUploadedFile(int index) {
-    if (index >= 0 && index < attachmentFileNames.length) {
-      if (index < uploadedFiles.length) {
-        uploadedFiles.removeAt(index);
-      }
+    if (index >= 0 &&
+        index < uploadedFiles.length &&
+        index < attachmentFileNames.length) {
+      uploadedFiles.removeAt(index);
       attachmentFileNames.removeAt(index);
+    }
+    existingAttachmentKey = null;
 
-      existingAttachmentKey = null;
-
-      attachmentError = '';
-
-      isFileButtonDisabled = false;
+    attachmentError = '';
+    if (uploadedFiles.isEmpty) {
       selectedFileName = null;
-
-      update(['leaveAttachment']);
+    } else {
+      selectedFileName = "file_uploaded";
     }
 
-    if (uploadedFiles.isEmpty && attachmentFileNames.isEmpty) {
-      isFileButtonDisabled = false;
-      selectedFileName = null;
-      existingAttachmentKey = null;
-    }
+    isFileButtonDisabled = false;
+    existingAttachmentKey = null;
+
     update(['leaveAttachment']);
   }
 
@@ -1058,8 +1062,13 @@ class LeaveController extends GetxController {
     bool endDateValid = validateEndDate();
     bool customValid = validateCustomHalves();
     bool leaveTypeValid = validateLeaveType();
+    bool attachmentValid = validateAttachment();
 
-    if (leaveTypeValid && reasonValid && startDateValid && endDateValid && customValid) {
+    if (leaveTypeValid &&
+        reasonValid &&
+        startDateValid &&
+        endDateValid &&
+        customValid && attachmentValid) {
       leaveCreate();
     }
   }
@@ -1082,9 +1091,14 @@ class LeaveController extends GetxController {
           "Error", "No Approver Found, Please contact your Administrator.");
       return;
     }
+
     showLoadingDialog();
     try {
-      final lastFile = uploadedFiles.isNotEmpty ? uploadedFiles.last : null;
+      List<String> allFileKeys = uploadedFiles
+          .where((file) => file.key.isNotEmpty)
+          .map((file) => file.key)
+          .toList();
+
       double calculatedDays = _calculateDays();
       Map<String, dynamic> data = {
         "leave_type_id": selectedLeaveTypeId.toString(),
@@ -1101,7 +1115,8 @@ class LeaveController extends GetxController {
         "no_of_days": calculatedDays % 1 == 0
             ? calculatedDays.toInt().toString()
             : calculatedDays.toString(),
-        "leave_attachment": lastFile?.key
+       
+        "leave_attachment": allFileKeys.isNotEmpty ? allFileKeys : null,
       };
 
       // Include half day types ONLY when Custom is selected
@@ -1316,157 +1331,160 @@ class LeaveController extends GetxController {
     ]);
   }
 
-Future<void> editLeaveRequest(LeaveRequest leaveRequest) async {
-  String clientId =
-      GetStorage().read(LocalStorageKeyStrings.clientId).toString();
+  Future<void> editLeaveRequest(LeaveRequest leaveRequest) async {
+    String clientId =
+        GetStorage().read(LocalStorageKeyStrings.clientId).toString();
 
-  isEditMode = true;
-  editingLeaveId = leaveRequest.id;
-  selectedLeaveType = _displayLeaveTypeName(leaveRequest.leaveType);
-  selectedLeaveTypeId = leaveRequest.leaveType;
-  reason = leaveRequest.leaveReason ?? '';
-  reasonController.text = reason;
-  startDate = leaveRequest.leaveFrom;
-  endDate = leaveRequest.leaveTill;
+    isEditMode = true;
+    editingLeaveId = leaveRequest.id;
+    selectedLeaveType = _displayLeaveTypeName(leaveRequest.leaveType);
+    selectedLeaveTypeKey =
+        leaveRequest.leaveType; 
+    selectedLeaveTypeId =
+        leaveRequest.id;
 
-  if (leaveRequest.startHalfDayType != null ||
-      leaveRequest.endHalfDayType != null) {
-    halfSelectionMode = 1;
-    startHalfDayType = leaveRequest.startHalfDayType ?? 'S';
-    endHalfDayType = leaveRequest.endHalfDayType ?? 'F';
-  } else {
-    halfSelectionMode = 0;
-    startHalfDayType = 'S';
-    endHalfDayType = 'F';
-  }
+    reason = leaveRequest.leaveReason ?? '';
+    reasonController.text = reason;
+    startDate = leaveRequest.leaveFrom;
+    endDate = leaveRequest.leaveTill;
 
-  if (leaveRequest.leaveAttachmentMapping.isNotEmpty) {
+    if (leaveRequest.startHalfDayType != null ||
+        leaveRequest.endHalfDayType != null) {
+      halfSelectionMode = 1;
+      startHalfDayType = leaveRequest.startHalfDayType ?? 'S';
+      endHalfDayType = leaveRequest.endHalfDayType ?? 'F';
+    } else {
+      halfSelectionMode = 0;
+      startHalfDayType = 'S';
+      endHalfDayType = 'F';
+    }
+
     try {
-      final firstAttachment = leaveRequest.leaveAttachmentMapping.first;
+      attachmentFileNames.clear();
+      uploadedFiles.clear();
 
-      String? key;
-      String? url;
-
-      if (firstAttachment is Map<String, dynamic>) {
-        key = firstAttachment['key'] ??
-            firstAttachment['attachment_key'] ??
-            firstAttachment['file_key'];
-        url = firstAttachment['url'];
-      } else if (firstAttachment is String) {
-        key = firstAttachment;
-      }
-
-      if (key != null && key.isNotEmpty) {
-        existingAttachmentKey = key;
-        final fileName = key.split('/').last;
-
-        selectedFileName = fileName;
-        attachmentFileNames
-          ..clear()
-          ..add(fileName);
-        isFileButtonDisabled = true;
-
-        LoggerService.log("Leave attachment loaded: $fileName");
-
-        if (url != null && url.isNotEmpty) {
-          LoggerService.log("Attachment URL: $url");
+      if (leaveRequest.leaveAttachmentMapping.isNotEmpty) {
+        String? extractS3KeyFromUrl(String? urlOrKey) {
+          if (urlOrKey == null || urlOrKey.isEmpty) return null;
+          if (!urlOrKey.startsWith('http://') &&
+              !urlOrKey.startsWith('https://')) {
+            return urlOrKey; 
+          }
+          try {
+            final uri = Uri.parse(urlOrKey);
+            if (uri.pathSegments.isEmpty) return null;
+            return uri.pathSegments.join('/');
+          } catch (e) {
+            return urlOrKey;
+          }
         }
+
+        for (var firstAttachment in leaveRequest.leaveAttachmentMapping) {
+          String? key;
+          String? url;
+
+          if (firstAttachment is Map<String, dynamic>) {
+            final rawKey = firstAttachment['key'] ??
+                firstAttachment['attachment_key'] ??
+                firstAttachment['file_key'] ??
+                firstAttachment['leave_attachment'];
+            key = extractS3KeyFromUrl(rawKey?.toString());
+            url = firstAttachment['url'];
+          } else if (firstAttachment is String) {
+            key = extractS3KeyFromUrl(firstAttachment);
+          }
+
+          if (key != null && key.isNotEmpty) {
+            final rawFileName = key.split('/').last;
+            final cleanFileName =
+                rawFileName.split('?').first; 
+
+            uploadedFiles.add(DocumentUploadData(
+              url: '',
+              key: key,
+              filename: cleanFileName,
+              mimetype: '',
+            ));
+
+            attachmentFileNames.add(cleanFileName);
+          }
+        }
+
+        isFileButtonDisabled = false;
+        existingAttachmentKey = uploadedFiles.last.key;
+        selectedFileName = uploadedFiles.last.filename;
+      } else {
+        existingAttachmentKey = null;
+        clearLeaveAttachment();
+        isFileButtonDisabled = false;
       }
     } catch (e) {
-      LoggerService.error("Error loading attachment: $e");
+      LoggerService.error("Error parsing attachments: $e");
       clearLeaveAttachment();
     }
-  } else {
-    existingAttachmentKey = null;
-    clearLeaveAttachment();
-  }
 
-  attachmentError = '';
+    attachmentError = '';
 
-  leaveTypeError = '';
-  reasonError = '';
-  startDateError = '';
-  endDateError = '';
-  customHalfError = '';
-  managerError = '';
+    leaveTypeError = '';
+    reasonError = '';
+    startDateError = '';
+    endDateError = '';
+    customHalfError = '';
+    managerError = '';
 
-  LoggerService.log("Selected Leave Type: $selectedLeaveType");
-  LoggerService.log("Selected Leave Type ID: $selectedLeaveTypeId");
-  LoggerService.log("Reason: $reason");
-  LoggerService.log("Start Date: $startDate");
-  LoggerService.log("End Date: $endDate");
-  LoggerService.log("Half Selection Mode: $halfSelectionMode");
-  LoggerService.log("Start Half Day Type: $startHalfDayType");
-  LoggerService.log("End Half Day Type: $endHalfDayType");
+    LoggerService.log("Editing Leave Request ID: $editingLeaveId");
+    LoggerService.log("Leave Type: $selectedLeaveType ($selectedLeaveTypeId)");
+    LoggerService.log("Reason: $reason");
+    LoggerService.log("Start Date: $startDate");
+    LoggerService.log("End Date: $endDate");
 
-  try {
-    final response = await _leaveRepo.updateLeave(
-      leaveId: editingLeaveId!,
-      clientId: clientId,
-    );
+    try {
+      String? url;
 
-    final fetched = response?.leaveRequest;
-    if (fetched != null) {
-      final dynamic fetchedStart = fetched.startHalfDayType;
-      final dynamic fetchedEnd = fetched.endHalfDayType;
-      if (fetchedStart != null || fetchedEnd != null) {
-        halfSelectionMode = 1;
-        if (fetchedStart is String && fetchedStart.isNotEmpty) {
-          startHalfDayType = fetchedStart;
+      final response = await _leaveRepo.updateLeave(
+        leaveId: editingLeaveId!,
+        clientId: clientId,
+      );
+      String extractS3Key(String url) {
+        if (url.startsWith('http')) {
+          Uri uri = Uri.parse(url);
+          return uri.pathSegments.skip(2).join('/');
         }
-        if (fetchedEnd is String && fetchedEnd.isNotEmpty) {
-          endHalfDayType = fetchedEnd;
-        }
-        update(['halfMode', 'customHalf']);
+        return url; 
       }
 
-      if (fetched.leaveAttachmentMapping.isNotEmpty) {
-        final firstAttachment = fetched.leaveAttachmentMapping.first;
-
-        String? key;
-        if (firstAttachment is Map<String, dynamic>) {
-          key = firstAttachment['key'] ??
-              firstAttachment['attachment_key'] ??
-              firstAttachment['file_key'];
-        } else if (firstAttachment is String) {
-          key = firstAttachment;
+      final fetched = response?.leaveRequest;
+      if (fetched != null) {
+        final fetchedStart = fetched.startHalfDayType;
+        final fetchedEnd = fetched.endHalfDayType;
+        if (fetchedStart != null || fetchedEnd != null) {
+          halfSelectionMode = 1;
+          startHalfDayType = fetchedStart ?? startHalfDayType;
+          endHalfDayType = fetchedEnd ?? endHalfDayType;
+          update(['halfMode', 'customHalf']);
         }
 
-        if (key != null && key.isNotEmpty) {
-          existingAttachmentKey = key;
-          final fileName = key.split('/').last;
-
-          selectedFileName = fileName;
-          attachmentFileNames
-            ..clear()
-            ..add(fileName);
-          isFileButtonDisabled = true;
-
-          LoggerService.log(
-              "Leave attachment loaded from API response: $fileName");
-        }
       }
+    } catch (e) {
+      LoggerService.error("Error fetching updated leave request: $e");
     }
-  } catch (e) {
-    LoggerService.error("Error fetching updated leave data: $e");
-  }
 
-  LocalStorageKeyStrings.appNavKey.currentContext
-      ?.go(AppRoutes.leaveApplyScreen);
+    LocalStorageKeyStrings.appNavKey.currentContext
+        ?.go(AppRoutes.leaveApplyScreen);
 
-  update([
-    'leaveType',
-    'reason',
-    'startDate',
-    'endDate',
-    'halfMode',
-    'customHalf',
-    'customHalfError',
-    managerDropdownKey,
-    leaveRequestWidgetKey,
+    update([
+      'leaveType',
+      'reason',
+      'startDate',
+      'endDate',
+      'halfMode',
+      'customHalf',
+      'customHalfError',
+      managerDropdownKey,
+      leaveRequestWidgetKey,
     'leaveAttachment'
-  ]);
-}
+    ]);
+  }
 
   Future<void> updateLeaveRequest() async {
     if (editingLeaveId == null) return;
@@ -1478,17 +1496,22 @@ Future<void> editLeaveRequest(LeaveRequest leaveRequest) async {
     bool leaveTypeValid = validateLeaveType();
     bool attachmentValid = validateAttachment();
 
-  if (!reasonValid || !startDateValid || !endDateValid || !customValid || !leaveTypeValid || !attachmentValid) {
+    if (!reasonValid ||
+        !startDateValid ||
+        !endDateValid ||
+        !customValid ||
+        !leaveTypeValid) {
       return;
     }
 
     showLoadingDialog();
     try {
       double calculatedDays = _calculateDays();
-    final clientId = GetStorage().read(LocalStorageKeyStrings.clientId).toString();
+      final clientId =
+          GetStorage().read(LocalStorageKeyStrings.clientId).toString();
       Map<String, dynamic> body = {
         "client_id": clientId,
-        "leave_type": selectedLeaveTypeId.toString(),
+        "leave_type": selectedLeaveTypeKey?.toString(),
         "leave_from": DateFormat('yyyy-MM-dd').format(startDate!),
         "leave_till": DateFormat('yyyy-MM-dd').format(endDate!),
         "leave_reason": reason,
@@ -1507,12 +1530,18 @@ Future<void> editLeaveRequest(LeaveRequest leaveRequest) async {
         }
       }
 
-      if (uploadedFiles.isNotEmpty) {
-        body["leave_attachment"] = uploadedFiles.last.key;
-      } else if (existingAttachmentKey != null && attachmentFileNames.isNotEmpty) {
-        body["leave_attachment"] = existingAttachmentKey;
-      } else if (attachmentFileNames.isEmpty) {
-        body["leave_attachment"] = null;
+      if (uploadedFiles != null && uploadedFiles.isNotEmpty) {
+        List<String> attachmentKeys = uploadedFiles
+            .where((file) => file.key.isNotEmpty)
+            .map((file) => file.key)
+            .toList();
+
+        body["leave_attachment"] = attachmentKeys;
+      } else if (existingAttachmentKey != null &&
+          existingAttachmentKey!.isNotEmpty) {
+        body["leave_attachment"] = [existingAttachmentKey];
+      } else {
+        body["leave_attachment"] = [];
       }
 
       LoggerService.log("Update body: $body");

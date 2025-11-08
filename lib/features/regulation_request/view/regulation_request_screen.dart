@@ -9,6 +9,7 @@ import '../../../utils/constants/app_colors.dart';
 import '../../../utils/constants/app_images.dart';
 import '../../../utils/constants/local_storage_key_strings.dart';
 import '../../../utils/logger_service.dart';
+import '../../../utils/networks/toast_services/toast_services.dart';
 import '../../../utils/themes/app_text_style.dart';
 import '../../../utils/widgets/backgourn_image_widget.dart';
 import '../../../utils/widgets/data_not_found/data_not_found_button_widget.dart';
@@ -345,9 +346,9 @@ class _RegulationRequestScreenState extends State<RegulationRequestScreen> with 
   void initState() {
     super.initState();
     _tabController = TabController(length: 3, vsync: this);
-    
+
     _tabController.addListener(_handleTabChange);
-    
+
     final RegulationController controller = Get.find<RegulationController>();
     final LeaveRequestController leaveController = Get.find<LeaveRequestController>();
     controller.selectedType = 'regularization';
@@ -358,7 +359,7 @@ class _RegulationRequestScreenState extends State<RegulationRequestScreen> with 
     controller.hasMoreData = true;
     leaveController.resetToPendingDefault();
     controller.getAllRegulizationRequest(page: 1, pageSize: controller.pageSize, reset: true);
-    
+
     if (!Get.isRegistered<DraggableFabController>()) {
       Get.put(DraggableFabController());
     }
@@ -368,7 +369,7 @@ class _RegulationRequestScreenState extends State<RegulationRequestScreen> with 
     if (!_tabController.indexIsChanging) {
       final RegulationController controller = Get.find<RegulationController>();
       final int index = _tabController.index;
-      
+
       if (index == 0) {
         controller.setSelectedType('regularization');
       } else if (index == 1) {
@@ -392,7 +393,7 @@ class _RegulationRequestScreenState extends State<RegulationRequestScreen> with 
     final BottomNavBarController bottomNavController = Get.find<BottomNavBarController>();
     final double screenHeight = MediaQuery.of(context).size.height;
     final double headerHeight = screenHeight * 0.17;
-    
+
     if (controller.selectedType != 'regularization') {
       controller.resetToDefaultTab();
     }
@@ -530,10 +531,10 @@ class _RegulationRequestScreenState extends State<RegulationRequestScreen> with 
             final pendingExists = controller.allregularizationrequests.any((r) => (r.status ?? '').toLowerCase() == 'pending');
             if (!pendingExists) return const SizedBox.shrink();
             if (currentStatus.toLowerCase() != 'pending') return const SizedBox.shrink();
-            
+
             final hasSelections = controller.hasAnySelectionInCurrentTab;
             final selectedCount = controller.pageSize;
-            
+
             return Padding(
               padding: const EdgeInsets.only(left: 4, bottom: 12, right: 4),
               child: Row(
@@ -582,7 +583,7 @@ class _RegulationRequestScreenState extends State<RegulationRequestScreen> with 
               }
 
               final totalRecords = controller.totalRequests;
-              
+
               return RefreshIndicator(
                 color: AppColors.parentBgColor,
                 backgroundColor: AppColors.cardBackgroundColor,
@@ -638,12 +639,12 @@ class _RegulationRequestScreenState extends State<RegulationRequestScreen> with 
                     final isCancelExpanded = controller.isCancelReasonExpanded(index);
                     final currentStatus = controller.currentSelectedStatus;
                     final bool eligible = isPending && controller.selectedType == 'regularization'
-                        ? controller.canSelectRegularization(request)
-                        : isPending;
-                    final bool showCheckbox = eligible && 
+                            ? controller.canSelectRegularization(request)
+                            : isPending;
+                    final bool showCheckbox = eligible &&
                         controller.shouldShowCheckboxesForCurrentTab &&
                         currentStatus.toLowerCase() == 'pending';
-                    
+
                     return Padding(
                       padding: const EdgeInsets.only(bottom: 15.0),
                       child: RegulationWidget(
@@ -744,10 +745,10 @@ class _RegulationRequestScreenState extends State<RegulationRequestScreen> with 
               final pendingExists = controller.allcompensatoryOffRequests.any((r) => (r.status ?? '').toLowerCase() == 'pending');
               if (!pendingExists) return const SizedBox.shrink();
               if (currentStatus.toLowerCase() != 'pending') return const SizedBox.shrink();
-              
+
               final hasSelections = controller.hasAnySelectionInCurrentTab;
               final selectedCount = controller.pageSize;
-              
+
               return Padding(
                 padding: const EdgeInsets.only(left: 4, bottom: 12, right: 4),
                 child: Row(
@@ -834,10 +835,10 @@ class _RegulationRequestScreenState extends State<RegulationRequestScreen> with 
                       final isExpanded = controller.isCardExpanded(index);
                       final isCancelExpanded = controller.isCancelReasonExpanded(index);
                       final currentStatus = controller.currentSelectedStatus;
-                      final bool showCheckbox = isPending && 
+                      final bool showCheckbox = isPending &&
                           controller.shouldShowCheckboxesForCurrentTab &&
                           currentStatus.toLowerCase() == 'pending';
-                      
+
                       return Padding(
                         padding: const EdgeInsets.only(bottom: 15.0),
                         child: RegulationWidget(
@@ -916,10 +917,10 @@ class _RegulationRequestScreenState extends State<RegulationRequestScreen> with 
             final pendingExists = leaveCtrl.allLeaveRequests.any((r) => (r.status ?? '').toLowerCase() == 'pending');
             if (!pendingExists) return const SizedBox.shrink();
             if (currentStatus.toLowerCase() != 'pending') return const SizedBox.shrink();
-            
+
             final hasSelections = leaveCtrl.hasAnySelection;
             final selectedCount = leaveCtrl.totalPages;
-            
+
             return Padding(
               padding: const EdgeInsets.only(left: 4, bottom: 12, right: 4),
               child: Row(
@@ -1009,10 +1010,10 @@ class _RegulationRequestScreenState extends State<RegulationRequestScreen> with 
 
                     final bool isPending = (request.status ?? '').toLowerCase() == 'pending';
                     final currentStatus = leaveCtrl.selectedStatus;
-                    final bool showCheckbox = isPending && 
+                    final bool showCheckbox = isPending &&
                         leaveCtrl.shouldShowCheckboxes &&
                         currentStatus.toLowerCase() == 'pending';
-                    
+
                     return Padding(
                       padding: const EdgeInsets.only(bottom: 16),
                       child: LeaveRequestContainerWidget(
@@ -1083,17 +1084,14 @@ class _RegulationRequestScreenState extends State<RegulationRequestScreen> with 
                             controller.toggleCardSelection(id, v ?? false);
                           }
                         },
-                         showViewButton: request.leaveAttachment != null &&
-                                            request.leaveAttachment!.isNotEmpty &&
-                                            (canApprove || canReject),
-                                        onViewAttachment: (request.leaveAttachment != null &&
-                                            request.leaveAttachment!.isNotEmpty)
-                                            ? () {
-                                                controller.viewLeaveAttachment(
-                                                  request.leaveAttachment!,
-                                                );
-                                              }
-                                            : null,
+                        showViewButton: request.leaveAttachmentMapping.isNotEmpty &&
+                                (canApprove || canReject),
+                        onViewAttachment: request.leaveAttachmentMapping.isNotEmpty
+                            ? () {
+                               
+                                controller.viewLeaveAttachment(request.leaveAttachmentMapping,context );
+                              }
+                            : null,
                       ),
                     );
                   },
@@ -1418,7 +1416,7 @@ class _RegulationRequestScreenState extends State<RegulationRequestScreen> with 
 
   String _formatNoOfDays(dynamic noOfDays) {
     if (noOfDays == null) return "0";
-    
+
     if (noOfDays is String) {
       try {
         final doubleValue = double.parse(noOfDays);
@@ -1430,18 +1428,18 @@ class _RegulationRequestScreenState extends State<RegulationRequestScreen> with 
         return noOfDays;
       }
     }
-    
+
     if (noOfDays is int) {
       return noOfDays.toString();
     }
-    
+
     if (noOfDays is double) {
       if (noOfDays == noOfDays.truncateToDouble()) {
         return noOfDays.toInt().toString();
       }
       return noOfDays.toString();
     }
-    
+
     return noOfDays.toString();
   }
 
@@ -1449,14 +1447,14 @@ class _RegulationRequestScreenState extends State<RegulationRequestScreen> with 
     if (leaveType == null || leaveType.isEmpty) {
       return "Unknown Leave Type";
     }
-    
+
     final words = leaveType.split(RegExp(r'[\s_-]+'));
-    
+
     final formattedWords = words.map((word) {
       if (word.isEmpty) return word;
       return word[0].toUpperCase() + word.substring(1).toLowerCase();
     });
-    
+
     return formattedWords.join(' ');
   }
 }

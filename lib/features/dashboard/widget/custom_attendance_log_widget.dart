@@ -99,7 +99,7 @@ class CustomAttendanceLogWidget extends StatelessWidget {
     final showRegularize = isRegularizationEnabled &&
         attendance != null &&
         status != 'RR' &&
-        status != 'REGULARIZE_PENDING';
+        status != 'REGULARIZE_PENDING' && (status == 'WO' || status == 'WEEKLY_OFF' || status == 'WEEKLY OFF');
         // &&
         // isPastDate;
     return showRegularize
@@ -479,7 +479,8 @@ GetBuilder<CalendarController>(
     final isHoliday = status == 'H';
     final isCompOff = status == 'CO';
     final isCompOffPending = status == 'COMP_OFF_PENDING';
-    if ((isSunday || isHoliday) && !isCompOff && !isCompOffPending) {
+     final isWeeklyOff = status == 'WO' || status == 'WEEKLY_OFF' || status == 'WEEKLY OFF';
+    if ((isSunday || isHoliday || isWeeklyOff) && !isCompOff && !isCompOffPending) {
       return InkWell(
         onTap: () {
           CommonBottomSheet.show(
