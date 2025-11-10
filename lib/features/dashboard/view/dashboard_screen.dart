@@ -388,12 +388,31 @@ class DashboardScreen extends StatelessWidget with BackNavigationHandler {
   // } catch (_) {}
 // }
  
-    // Sort events by time
+    // Sort events by time, and if same time, prioritize the order
     allEvents.sort((a, b) {
       try {
         final DateTime timeA = DateTime.parse(a['time'].toString());
         final DateTime timeB = DateTime.parse(b['time'].toString());
-        return timeA.compareTo(timeB);
+        
+        final timeComparison = timeA.compareTo(timeB);
+        if (timeComparison != 0) {
+          return timeComparison;
+        }
+        
+        final statusA = a['status'].toString();
+        final statusB = b['status'].toString();
+        
+        final priority = {
+          'punch_in': 1,
+          'break': 2,
+          'resume': 3,
+          'punch_out': 4,
+        };
+        
+        final priorityA = priority[statusA] ?? 999;
+        final priorityB = priority[statusB] ?? 999;
+        
+        return priorityA.compareTo(priorityB);
       } catch (e) {
         return 0;
       }
