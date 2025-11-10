@@ -253,24 +253,7 @@ class DarkThemeWeekCalendarWidget extends StatelessWidget {
                     joiningDate.year, joiningDate.month, joiningDate.day);
                 isDisabled = selectedDate.isBefore(join);
               }
-String normalizedStatus = attendanceStatus;
-
-bool hasNoValidStatus = normalizedStatus.isEmpty || 
-    normalizedStatus.trim().isEmpty || 
-    normalizedStatus == "unavailable" || 
-    normalizedStatus.toLowerCase() == "null" ||
-    normalizedStatus == "N/A" ||
-    normalizedStatus == "null" ||
-    normalizedStatus.toLowerCase() == "error" ||
-    normalizedStatus.toLowerCase().contains("error") ||
-    normalizedStatus == "-" ||
-    normalizedStatus == "--" ||
-    attendanceData == null;  
-
-if (hasNoValidStatus) {
-  normalizedStatus = "A"; 
-}
-              final status = normalizedStatus;
+              final status = attendanceStatus;
               Color textColor;
               if (isSelected) {
                 textColor = Colors.white;
@@ -301,10 +284,8 @@ if (hasNoValidStatus) {
               }
               else if (isLate && status.toUpperCase() == "A") {
                 textColor = const Color(0xffDC3545);
-              } 
-              else if (status.toUpperCase() == "A" || hasNoValidStatus) {
-    textColor = const Color(0xffDC3545); 
-  }else if (isLate) {
+              }
+              else if (isLate) {
                 textColor = const Color(0xffff8c00);
               } else {
                 final status = attendanceStatus.toString();
@@ -341,7 +322,7 @@ if (hasNoValidStatus) {
                 } else if (status.contains("CO")) {
                   textColor = const Color(0xff7c4dff); // Comp Off
                 } else {
-                  textColor = Colors.white; // Default
+                  textColor = AppColors.textGreyColor; // Default
                 }
               }
 
