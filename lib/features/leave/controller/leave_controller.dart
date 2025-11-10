@@ -2056,6 +2056,16 @@ Future<void> _uploadFileBytes({
     update([compensatoryOffWidgetKey]);
   }
 
+  Future<bool> cancelRegularization({required Map<String, dynamic> data}) async {
+    try {
+      final success = await _leaveRepo.cancelRegularization(data: data);
+      return success;
+    } catch (e) {
+      LoggerService.log("Error in cancelRegularization: $e");
+      return false;
+    }
+  }
+
   Future<void> deleteLeave(String leaveId) async {
     try {
       showLoadingDialog();
