@@ -893,6 +893,11 @@ Future<void> _uploadFileBytes({
     if (date != null && (endDate == null || (endDate != null && endDate!.isBefore(date)))) {
       endDate = date;
     }
+    
+    if (isEditMode) {
+      noOfDays = _calculateDays();
+    }
+    
     validateStartDate();
     if (endDate != null) validateEndDate();
     // Prefetch holidays for the selected year so holiday list fallback works
@@ -911,6 +916,11 @@ Future<void> _uploadFileBytes({
 
   void setEndDate(DateTime? date) {
     endDate = date;
+    
+    if (isEditMode) {
+      noOfDays = _calculateDays();
+    }
+    
     validateEndDate();
     if (date != null) {
       _prefetchHolidaysFor(date);
@@ -966,6 +976,11 @@ Future<void> _uploadFileBytes({
 
   void setHalfMode(int mode) {
     halfSelectionMode = mode; // 0 Full, 1 Custom
+    
+    if (isEditMode) {
+      noOfDays = _calculateDays();
+    }
+    
     // Reset errors on mode change
     customHalfError = '';
     update(['halfMode', 'customHalf', 'customHalfError', uiUpdate]);
@@ -974,12 +989,22 @@ Future<void> _uploadFileBytes({
   void setStartHalfFromLabel(String? value) {
     if (value == null) return;
     startHalfDayType = value.toLowerCase().contains('first') ? 'F' : 'S';
+    
+    if (isEditMode) {
+      noOfDays = _calculateDays();
+    }
+    
     update(['customHalf', 'customHalfError', uiUpdate]);
   }
 
   void setEndHalfFromLabel(String? value) {
     if (value == null) return;
     endHalfDayType = value.toLowerCase().contains('first') ? 'F' : 'S';
+    
+    if (isEditMode) {
+      noOfDays = _calculateDays();
+    }
+    
     update(['customHalf', 'customHalfError', uiUpdate]);
   }
 
@@ -1295,7 +1320,52 @@ Future<void> _uploadFileBytes({
             status == 'WEEKLY_OFF') {
           return true;
         }
+        if (_isOriginallyWeeklyOff(d, attendanceData)) {
+          return true;
+        }
       }
+      
+      return false;
+    } catch (_) {
+      return false;
+    }
+  }
+  
+  bool _isOriginallyWeeklyOff(DateTime d, AttendenaceResponseModel attendanceData) {
+    try {
+      if (attendanceData.attendances == null || attendanceData.attendances!.isEmpty) {
+        return false;
+      }
+      
+      final weekday = d.weekday; 
+      int woCountForThisWeekday = 0;
+      int totalCountForThisWeekday = 0;
+      
+      for (var att in attendanceData.attendances!) {
+        if (att.dateInIsoFormat != null) {
+          try {
+            final attDate = DateFormat('yyyy-MM-dd').parse(att.dateInIsoFormat!);
+            if (attDate.weekday == weekday) {
+              totalCountForThisWeekday++;
+              final attStatus = (att.status ?? '').trim().toUpperCase();
+              if (attStatus == 'WO' || 
+                  attStatus == 'WEEKLY OFF' || 
+                  attStatus == 'WEEKLY_OFF') {
+                woCountForThisWeekday++;
+              }
+            }
+          } catch (_) {
+           
+          }
+        }
+      }
+      
+
+      if (totalCountForThisWeekday >= 2 && 
+          woCountForThisWeekday >= (totalCountForThisWeekday * 0.5)) {
+        return true;
+      }
+      
       return false;
     } catch (_) {
       return false;
@@ -1353,7 +1423,12 @@ Future<void> _uploadFileBytes({
     return totalDays < 0 ? 0.0 : totalDays;
   }
 
-  double getCalculatedDays() => _calculateDays();
+  double getCalculatedDays() {
+    if (isEditMode && noOfDays > 0) {
+      return noOfDays;
+    }
+    return _calculateDays();
+  }
 
   void clearFormData() {
     selectedLeaveType = null;
@@ -1417,6 +1492,21 @@ Future<void> _uploadFileBytes({
     reasonController.text = reason;
     startDate = leaveRequest.leaveFrom;
     endDate = leaveRequest.leaveTill;
+    
+
+    if (leaveRequest.noOfDays != null) {
+      if (leaveRequest.noOfDays is double) {
+        noOfDays = leaveRequest.noOfDays as double;
+      } else if (leaveRequest.noOfDays is int) {
+        noOfDays = (leaveRequest.noOfDays as int).toDouble();
+      } else if (leaveRequest.noOfDays is String) {
+        noOfDays = double.tryParse(leaveRequest.noOfDays as String) ?? 1.0;
+      } else {
+        noOfDays = 1.0;
+      }
+    } else {
+      noOfDays = 1.0;
+    }
 
     if (leaveRequest.startHalfDayType != null ||
         leaveRequest.endHalfDayType != null) {
