@@ -3,6 +3,7 @@ import 'dart:developer';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:go_router/go_router.dart';
+import 'package:office_book_app/features/leave/model/regularization_response_model.dart';
 import 'package:office_book_app/features/leave/view/leave_types_screen.dart';
 import 'package:office_book_app/features/profile/controller/profile_controller.dart';
 import 'package:office_book_app/utils/constants/local_storage_key_strings.dart';
@@ -29,6 +30,7 @@ import 'custom_compensatory_off_card_widget.dart';
 import '../../dashboard/widget/attendance_regulization_bottomsheet_widget.dart';
 import '../../dashboard/controller/attendance_regularization_controller.dart';
 import '../../dashboard/controller/shift_controller.dart';
+import 'cancel_regularization_bottomsheet.dart';
 
 class LeaveDashboardWidget extends StatelessWidget {
   const LeaveDashboardWidget({super.key});
@@ -392,8 +394,8 @@ class LeaveDashboardWidget extends StatelessWidget {
         return RefreshIndicator.adaptive(
           onRefresh: () async {
             await controller.refreshRegularizationData();
-              await controller.refreshData();
-              await controller.refreshLeaveData();
+              // await controller.refreshData();
+              // await controller.refreshLeaveData();
           },
           color: AppColors.parentBgColor,
           child: PaginationWidget(
@@ -415,6 +417,7 @@ class LeaveDashboardWidget extends StatelessWidget {
                 onToggle: () => controller.toggleCardExpansion(index),
                 onToggleCancelReason: () => controller.toggleCancelReasonExpansion(index),
                 onEdit: () => _handleEditRegularization(regularization),
+                onCancel: () => _handleCancelRegularization(regularization),
               );
             },
             shimmer: const Padding(
@@ -450,8 +453,8 @@ class LeaveDashboardWidget extends StatelessWidget {
           return RefreshIndicator.adaptive(
             onRefresh: () async {
               await controller.refreshCompensatoryOffData();
-              await controller.refreshData();
-              await controller.refreshLeaveData();
+              // await controller.refreshData();
+              // await controller.refreshLeaveData();
 
             },
             color: AppColors.parentBgColor,
@@ -465,8 +468,8 @@ class LeaveDashboardWidget extends StatelessWidget {
         return RefreshIndicator.adaptive(
           onRefresh: () async {
             await controller.refreshCompensatoryOffData();
-            await controller.refreshData();
-            await controller.refreshLeaveData();
+            // await controller.refreshData();
+            // await controller.refreshLeaveData();
           },
           color: AppColors.parentBgColor,
           child: PaginationWidget(
@@ -550,6 +553,22 @@ class LeaveDashboardWidget extends StatelessWidget {
       });
     } catch (e) {
       log("Error opening edit regularization: $e");
+    }
+  }
+
+  void _handleCancelRegularization(RegularizationData regularizationData) {
+    try {
+      CommonBottomSheet.show(
+        body: CancelRegularizationBottomsheet(
+          regularizationData: regularizationData,
+        ),
+        constraints: BoxConstraints(
+          maxWidth: MediaQuery.of(LocalStorageKeyStrings.appNavKey.currentContext!).size.width,
+          maxHeight: MediaQuery.of(LocalStorageKeyStrings.appNavKey.currentContext!).size.height * 0.85,
+        ),
+      );
+    } catch (e) {
+      log("Error opening cancel regularization: $e");
     }
   }
 }

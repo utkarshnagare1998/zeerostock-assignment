@@ -14,6 +14,7 @@ class CustomRegularizationCardWidget extends StatelessWidget {
   final VoidCallback onToggle;
   final VoidCallback? onToggleCancelReason;
   final VoidCallback? onEdit;
+  final VoidCallback? onCancel;
 
   CustomRegularizationCardWidget({
     Key? key,
@@ -24,6 +25,7 @@ class CustomRegularizationCardWidget extends StatelessWidget {
     required this.onToggle,
     this.onToggleCancelReason,
     this.onEdit,
+    this.onCancel,
   }) : super(key: key);
 
   @override
@@ -76,6 +78,26 @@ class CustomRegularizationCardWidget extends StatelessWidget {
                             child: Icon(
                               Icons.edit,
                               color: AppColors.textGreyColor,
+                              size: 16,
+                            ),
+                          ),
+                ),
+             8.width,
+              if (regularizationData.status?.toLowerCase() == 'pending' && onCancel != null)
+                GestureDetector(
+                  onTap: onCancel,
+                  child: Container(
+                            padding: const EdgeInsets.all(5),
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(8),
+                              border: Border.all(
+                                color: AppColors.redColor,
+                                width: 1,
+                              ),
+                            ),
+                            child:const Icon(
+                              Icons.close,
+                              color: AppColors.redColor,
                               size: 16,
                             ),
                           ),
