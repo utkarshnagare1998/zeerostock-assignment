@@ -498,11 +498,11 @@ class AttendaceDashboardWidget extends StatelessWidget {
                         _StatusHalf? mapHalf(String half) {
                           switch (half) {
                             case 'HPL':
-                              return _StatusHalf('Paid Leave', yellow);
+                              return _StatusHalf('Half Paid Leave', yellow);
                             case 'HUL':
-                              return _StatusHalf('Unpaid Leave', red);
+                              return _StatusHalf('Half Unpaid Leave', red);
                             case 'HR':
-                              return _StatusHalf('Regularize', green);
+                              return _StatusHalf('Half Regularize', green);
                             default:
                               return null;
                           }
@@ -541,29 +541,34 @@ class AttendaceDashboardWidget extends StatelessWidget {
                         clipBehavior: Clip.antiAlias,
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
-                          children: [
+                          children: [                       
                             Container(
-                              color: half[0].color,
-                              padding: const EdgeInsets.symmetric(
-                                  horizontal: 10, vertical: 4),
-                              child: Text(
-                                half[0].label,
-                                style: AppTextStyle.mediumHeader.copyWith(
-                                  color: Colors.white,
-                                  fontSize: 16,
-                                ),
+                               decoration:const BoxDecoration(
+                                 borderRadius: BorderRadius.only(
+                                 topLeft: Radius.circular(8),
+                                 bottomLeft: Radius.circular(8),
+                               ),),
+                              child: PrimaryElevatedButton(
+                                label: half[0].label,
+                                buttonColor: half[0].color,
+                                onPressed: () {},
+                                textColor: AppColors.white,
+                                borderRadius:0 ,
                               ),
-                            ),
+                            ),                         
                             Container(
-                              color: half[1].color,
-                              padding: const EdgeInsets.symmetric(
-                                  horizontal: 10, vertical: 4),
-                              child: Text(
-                                half[1].label,
-                                style: AppTextStyle.mediumHeader.copyWith(
-                                  color: Colors.white,
-                                  fontSize: 16,
-                                ),
+                              decoration:const BoxDecoration(
+                                 borderRadius: BorderRadius.only(
+                                 bottomRight: Radius.circular(8),
+                                 topRight: Radius.circular(8),
+                              ),
+                              ),
+                              child: PrimaryElevatedButton(
+                                label: half[1].label,
+                                buttonColor: half[1].color,
+                                onPressed: () {},
+                                textColor: AppColors.white,
+                                borderRadius: 0,
                               ),
                             ),
                           ],
