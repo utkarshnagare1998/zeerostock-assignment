@@ -3,6 +3,7 @@ import 'package:get/get.dart';
 import 'package:office_book_app/features/leave/controller/cancel_regularization_controller.dart';
 import 'package:office_book_app/features/leave/model/regularization_response_model.dart';
 import 'package:office_book_app/utils/constants/app_colors.dart';
+import 'package:office_book_app/utils/constants/app_images.dart';
 import 'package:office_book_app/utils/date_conversion.dart';
 import 'package:office_book_app/utils/extension/sized_box_extension.dart';
 import 'package:office_book_app/utils/themes/app_text_style.dart';
@@ -30,131 +31,139 @@ class CancelRegularizationBottomsheet extends StatelessWidget {
           topRight: Radius.circular(20),
         ),
       ),
-      child: SingleChildScrollView(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Expanded(
-                  child: Text(
-                    "Cancel Regularization Request",
-                    style: AppTextStyle.mediumNormalText.copyWith(
-                      color: AppColors.white,
-                      fontSize: 18,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                ),
-                GestureDetector(
-                  onTap: () => controller.closeBottomsheet(context),
-                  child: Container(
-                    padding: const EdgeInsets.all(4),
-                    decoration: BoxDecoration(
-                      color: AppColors.textGreyColor.withOpacity(0.3),
-                      shape: BoxShape.circle,
-                    ),
-                    child: const Icon(
-                      Icons.close,
-                      color: AppColors.white,
-                      size: 20,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-            20.height,
-
-            _buildReadOnlyField(
-              label: "Name",
-              value: controller.getUserFullName(),
-            ),
-            16.height,
-
-            _buildReadOnlyField(
-              label: "Date",
-              value: DateTimeConversion.formatDateStringsWithIST(
-                  regularizationData.date),
-            ),
-            16.height,
-            Row(
-              children: [
-                Expanded(
-                  child: _buildReadOnlyField(
-                    label: "In Time",
-                    value: DateTimeConversion.formatTimeStringWithIST(
-                        regularizationData.inTime),
-                  ),
-                ),
-                16.width,
-                Expanded(
-                  child: _buildReadOnlyField(
-                    label: "Out Time",
-                    value: DateTimeConversion.formatTimeStringWithIST(
-                        regularizationData.outTime),
-                  ),
-                ),
-              ],
-            ),
-            16.height,
-            if (regularizationData.approverNames != null &&
-                regularizationData.approverNames!.isNotEmpty)
-              Column(
+      child: Padding(
+        padding:  EdgeInsets.only(bottom: MediaQuery.of(context).viewInsets.bottom,),
+        child: SingleChildScrollView(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  _buildReadOnlyField(
-                    label: "Approver",
-                    value: regularizationData.approverNames!.join(", "),
+                  Expanded(
+                    child: Text(
+                      "Cancel Regularization Request",
+                      style: AppTextStyle.mediumNormalText.copyWith(
+                        color: AppColors.white,
+                        fontSize: 18,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
                   ),
-                  16.height,
+                  GestureDetector(
+                    onTap: () => controller.closeBottomsheet(context),
+                    child: Container(
+                      padding: const EdgeInsets.all(4),
+                      decoration: BoxDecoration(
+                        color: AppColors.textGreyColor.withOpacity(0.3),
+                        shape: BoxShape.circle,
+                      ),
+                      child: const Icon(
+                        Icons.close,
+                        color: AppColors.white,
+                        size: 20,
+                      ),
+                    ),
+                  ),
                 ],
               ),
-            GetBuilder<CancelRegularizationController>(
-              id: CancelRegularizationController.cancelReasonWidgetKey,
-              builder: (controller) {
-                return CustomTextField(
-                  hintText: "Enter Cancel reason",
-                  controller: controller.cancelReasonController,
-                  labelText: "Reason for Cancellation",
-                  border: true,
-                  maxLines: 4,
-                  keyboardType: TextInputType.multiline,
-                  errorText: controller.cancelReasonError,
-                  validator: (value) {
-                    if (value == null || value.trim().isEmpty) {
-                      return 'Please enter cancel reason';
-                    }
-                    return null;
-                  },
-                );
-              },
-            ),
-            24.height,
-            Row(
-              children: [
-                Expanded(
-                  child: PrimaryElevatedButton(
-                    label: "Apply",
-                    onPressed: () => controller.cancelRegularization(
-                      regularizationData,
-                      context,
+              20.height,
+        
+              _buildReadOnlyField(
+                label: "Name",
+                value: controller.getUserFullName(),
+              ),
+              16.height,
+        
+              _buildReadOnlyField(
+                label: "Date",
+                value: DateTimeConversion.formatDateStringsWithIST(
+                    regularizationData.date),
+              ),
+              16.height,
+              Row(
+                children: [
+                  Expanded(
+                    child: _buildReadOnlyField(
+                      label: "In Time",
+                      value: DateTimeConversion.formatTimeStringWithIST(
+                          regularizationData.inTime),
                     ),
-                    buttonColor: AppColors.parentBgColor,
                   ),
-                ),
-                16.width,
-                Expanded(
-                  child: PrimaryElevatedButton(
-                    label: "Cancel",
-                    onPressed: () => controller.closeBottomsheet(context),
-                    buttonColor: AppColors.textGreyColor,
+                  16.width,
+                  Expanded(
+                    child: _buildReadOnlyField(
+                      label: "Out Time",
+                      value: DateTimeConversion.formatTimeStringWithIST(
+                          regularizationData.outTime),
+                    ),
                   ),
+                ],
+              ),
+              16.height,
+              if (regularizationData.approverNames != null &&
+                  regularizationData.approverNames!.isNotEmpty)
+                Column(
+                  children: [
+                    _buildReadOnlyField(
+                      label: "Approver",
+                      value: regularizationData.approverNames!.join(", "),
+                    ),
+                    16.height,
+                  ],
                 ),
-              ],
-            ),
-            20.height,
-          ],
+              GetBuilder<CancelRegularizationController>(
+                id: CancelRegularizationController.cancelReasonWidgetKey,
+                builder: (controller) {
+                  return CustomTextField(
+                    hintText: "Enter Cancel reason",
+                    controller: controller.cancelReasonController,
+                    labelText: "Reason for Cancellation",
+                    border: true,
+                    maxLines: 4,
+                    keyboardType: TextInputType.multiline,
+                    errorText: controller.cancelReasonError,
+                    validator: (value) {
+                      if (value == null || value.trim().isEmpty) {
+                        return 'Please enter cancel reason';
+                      }
+                      return null;
+                    },
+                  );
+                },
+              ),
+              24.height,
+              Row(
+                children: [
+                  Expanded(
+                    child: PrimaryElevatedButton(
+                      label: "Cancel",
+                      onPressed: () => controller.closeBottomsheet(context),
+                      buttonColor: AppColors.cardBackgroundColor,
+                      borderColor: AppColors.redColorDark,
+                      textColor: AppColors.redColorDark,
+                    ),
+                  ),
+                   16.width,
+                  Expanded(
+                    child: PrimaryElevatedButton(
+                      label: "Apply",
+                      onPressed: () => controller.cancelRegularization(
+                        regularizationData,
+                        context,
+                      ),
+                      buttonColor: AppColors.parentBgColor,
+                      showIcon: true,
+                      iconPath: AppImages.coreArrowRight,
+                    ),
+        
+                  ),
+                ],
+              ),
+              20.height,
+            ],
+          ),
         ),
       ),
     );
