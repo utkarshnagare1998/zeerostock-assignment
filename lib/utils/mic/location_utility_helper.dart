@@ -11,9 +11,9 @@ class LocationUtilityHelper {
 
   Future<Position?> getCurrentLocation() async {
     try {
+      final bool isRemote = GetStorage().read(LocalStorageKeyStrings.isRemoteLocation) == true;
       bool serviceEnabled = await Geolocator.isLocationServiceEnabled();
       if (!serviceEnabled) {
-        final bool isRemote = GetStorage().read(LocalStorageKeyStrings.isRemoteLocation) == true;
         if (!isRemote) {
           ToastServices.error("Error", "Location services are disabled.");
         }
@@ -23,16 +23,20 @@ class LocationUtilityHelper {
       if (permission == LocationPermission.denied) {
         permission = await Geolocator.requestPermission();
         if (permission == LocationPermission.denied) {
-          ToastServices.error("Error", "Location permission denied.");
+          if (!isRemote) {
+            ToastServices.error("Error", "Location permission denied.");
+          }
           return null;
         }
       }
 
       if (permission == LocationPermission.deniedForever) {
-        ToastServices.error(
-          "Error",
-          "Location permissions are permanently denied. Please enable from settings.",
-        );
+        if (!isRemote) {
+          ToastServices.error(
+            "Error",
+            "Location permissions are permanently denied. Please enable from settings.",
+          );
+        }
         return null;
       }
 
@@ -41,7 +45,10 @@ class LocationUtilityHelper {
       );
     } catch (e) {
       LoggerService.log("Error in LocationService: $e");
-      ToastServices.error("Error", "Failed to get location.");
+      final bool isRemote = GetStorage().read(LocalStorageKeyStrings.isRemoteLocation) == true;
+      if (!isRemote) {
+        ToastServices.error("Error", "Failed to get location.");
+      }
       return null;
     }
   }

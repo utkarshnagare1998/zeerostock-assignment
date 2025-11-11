@@ -253,14 +253,38 @@ class DarkThemeWeekCalendarWidget extends StatelessWidget {
                     joiningDate.year, joiningDate.month, joiningDate.day);
                 isDisabled = selectedDate.isBefore(join);
               }
-              final status = attendanceStatus;
+
+              String normalizedStatus = attendanceStatus;
+
+           bool hasNoValidStatus = 
+    normalizedStatus.isEmpty ||
+    normalizedStatus.trim().isEmpty ||
+    normalizedStatus.toLowerCase() == "unavailable" ||
+    normalizedStatus.toLowerCase() == "null" ||
+    normalizedStatus == "N/A" ||
+    normalizedStatus == "-" ||
+    normalizedStatus == "--" ||
+    normalizedStatus.toLowerCase().contains("error") ||
+    normalizedStatus.toLowerCase().contains("fail") ||
+    normalizedStatus.toLowerCase().contains("exception") ||
+    attendanceData == null;
+
+if (hasNoValidStatus) {
+  if (selectedDate.isBefore(today)) {
+    normalizedStatus = "A";
+  } else {
+    normalizedStatus = "-";
+  }
+}
+
+              final status = normalizedStatus;
               Color textColor;
               if (isSelected) {
                 textColor = Colors.white;
               } else if (isDisabled) {
                 textColor = AppColors.textGreyColor;
               } else if (isLate && status.toUpperCase() == "WO") {
-                textColor = const Color(0xFFFFA1AD); 
+                textColor = const Color(0xFFFFA1AD);
               } else if (isLate && status.toUpperCase() == "W") {
                 textColor = const Color(0xff3fe817);
               }else if (isLate && status.toUpperCase() == "HR"){
@@ -284,8 +308,13 @@ class DarkThemeWeekCalendarWidget extends StatelessWidget {
               }
               else if (isLate && status.toUpperCase() == "A") {
                 textColor = const Color(0xffDC3545);
-              }
-              else if (isLate) {
+              } else if (hasNoValidStatus) {
+  if (selectedDate.isBefore(today)) {
+    textColor = const Color(0xffDC3545); 
+  } else {
+    textColor = AppColors.textGreyColor; 
+  }
+}else if (isLate) {
                 textColor = const Color(0xffff8c00);
               } else {
                 final status = attendanceStatus.toString();
