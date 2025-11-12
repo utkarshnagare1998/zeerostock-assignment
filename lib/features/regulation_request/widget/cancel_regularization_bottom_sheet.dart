@@ -413,7 +413,7 @@ class _CancelRegularizationBottomSheetContentState
                       },
                       style: OutlinedButton.styleFrom(
                         backgroundColor: AppColors.bottomBarBackColor,
-                        side: BorderSide(color: AppColors.lightGreyColor),
+                        side: BorderSide(color: AppColors.redColorDark),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(8),
                         ),
@@ -423,16 +423,10 @@ class _CancelRegularizationBottomSheetContentState
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          const Icon(
-                            Icons.close,
-                            color: Colors.white,
-                            size: 18,
-                          ),
-                          8.width,
-                          Text(
+                                                   Text(
                             'Cancel',
                             style: AppTextStyle.mediumNormalText.copyWith(
-                              color: Colors.white,
+                              color:AppColors.redColorDark ,
                               fontSize: 14,
                             ),
                           ),
@@ -463,12 +457,7 @@ class _CancelRegularizationBottomSheetContentState
                           child: Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              const Icon(
-                                Icons.save,
-                                color: Colors.white,
-                                size: 18,
-                              ),
-                              8.width,
+                            
                               Text(
                                 'Apply',
                                 style: AppTextStyle.mediumNormalText.copyWith(
@@ -476,6 +465,13 @@ class _CancelRegularizationBottomSheetContentState
                                   fontSize: 14,
                                   fontWeight: FontWeight.w600,
                                 ),
+                              ),
+                                                            8.width,
+
+                                const Icon(
+                                Icons.arrow_forward,
+                                color: Colors.white,
+                                size: 18,
                               ),
                             ],
                           ),

@@ -65,44 +65,45 @@ class AttendanceRegularizationController extends GetxController {
     isSaveButtonEnable = isValid;
     update([timePickerWidgetKey, errorWidgetkey]);
   }
-
-  Future<void> pickTime(
-      {required bool isStartTime, required BuildContext context}) async {
-    TimeOfDay? pickedTime = await showTimePicker(
-      context: context,
-      initialTime: isStartTime
-          ? (startTime ?? TimeOfDay.now())
-          : (endTime ?? TimeOfDay.now()),
-      builder: (context, child) {
-        return Theme(
-          data: ThemeData.dark().copyWith(
-            primaryColor: AppColors.parentBgColor,
-            colorScheme: ColorScheme.dark(
-              primary: AppColors.parentBgColor,
-              onPrimary: Colors.white,
-              surface: Colors.grey[800]!,
-              onSurface: Colors.white,
-            ),
-            timePickerTheme: TimePickerThemeData(
-              backgroundColor: const Color(0xFF363845),
-              hourMinuteTextColor: AppColors.backgroundColor,
-              dialHandColor: AppColors.parentBgColor,
-              dialBackgroundColor: Colors.grey[700],
-              dayPeriodColor: WidgetStateColor.resolveWith(
-                (states) => states.contains(WidgetState.selected)
-                    ? AppColors.parentBgColor
-                    : AppColors.bottomBarBackColor,
-              ),
+Future<TimeOfDay?> pickTime({
+  required bool isStartTime,
+  required BuildContext context,
+}) async {
+  TimeOfDay? pickedTime = await showTimePicker(
+    context: context,
+    initialTime: isStartTime
+        ? (startTime ?? TimeOfDay.now())
+        : (endTime ?? TimeOfDay.now()),
+    builder: (context, child) {
+      return Theme(
+        data: ThemeData.dark().copyWith(
+          primaryColor: AppColors.parentBgColor,
+          colorScheme: ColorScheme.dark(
+            primary: AppColors.parentBgColor,
+            onPrimary: Colors.white,
+            surface: Colors.grey[800]!,
+            onSurface: Colors.white,
+          ),
+          timePickerTheme: TimePickerThemeData(
+            backgroundColor: const Color(0xFF363845),
+            hourMinuteTextColor: AppColors.backgroundColor,
+            dialHandColor: AppColors.parentBgColor,
+            dialBackgroundColor: Colors.grey[700],
+            dayPeriodColor: WidgetStateColor.resolveWith(
+              (states) => states.contains(WidgetState.selected)
+                  ? AppColors.parentBgColor
+                  : AppColors.bottomBarBackColor,
             ),
           ),
-          child: child!,
-        );
-      },
-    );
+        ),
+        child: child!,
+      );
+    },
+  );
 
-    if (pickedTime != null) {
-      if (isStartTime) {
-        startTime = pickedTime;
+  if (pickedTime != null) {
+    if (isStartTime) {
+      startTime = pickedTime;
 
         if (endTime != null) {
           final pickedDateTime =
@@ -131,26 +132,26 @@ class AttendanceRegularizationController extends GetxController {
               errorMessage = "End time should be after start time";
               endTime = null;
               update([timePickerWidgetKey, errorWidgetkey]);
-              return;
             }
           }
 
           if (endDateTime.isAfter(startDateTime)) {
             endTime = pickedTime;
-            errorMessage = "";
+      errorMessage = "";
           } else {
             errorMessage = "End time should be after start time";
           }
-        } else {
-          endTime = pickedTime;
+    } else {
+      endTime = pickedTime;
           errorMessage = "Please select start time first";
         }
-      }
-
-      validateFields();
-      update([timePickerWidgetKey, errorWidgetkey]);
     }
+
+    validateFields();
+    update([timePickerWidgetKey, errorWidgetkey]);
   }
+  return pickedTime; 
+}
 
   // Validation for submit
   bool validate() {
