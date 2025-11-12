@@ -1684,7 +1684,18 @@ Future<void> _uploadFileBytes({
           "client_id": clientId,
           "leave_reason": reason,
           "leave_request_id": editingLeaveId,
+          "no_of_days": noOfDays % 1 == 0
+              ? noOfDays.toInt().toString()
+              : noOfDays.toString(),
         };
+        
+        if (halfSelectionMode == 1) {
+          body["start_half_day_type"] = startHalfDayType;
+
+          if (startDate != null && endDate != null && !DateUtils.isSameDay(startDate!, endDate!)) {
+            body["end_half_day_type"] = endHalfDayType;
+          }
+        }
       } else {
         double calculatedDays = _calculateDays();
         body = {
