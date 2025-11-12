@@ -38,6 +38,9 @@ import '../model/compensatory_off_response_model.dart';
 import '../model/update_leave_request_model.dart' hide LeaveRequest;
 import '../repo/leave_repo.dart';
 import '../widget/delete_confirmation_dialog.dart';
+import '../../leave_request/controller/leave_request_controller.dart';
+import '../../leave_request/model/leave_approve_reject_model.dart'
+    as leave_request_model;
 
 class LeaveController extends GetxController {
   final ILeaveRepo _leaveRepo = LeaveRepo();
@@ -79,6 +82,7 @@ class LeaveController extends GetxController {
   int regularizationCurrentPage = 1;
   int regularizationLastFetchedPage = 0;
   bool isFetchingMoreRegularization = false;
+  bool leaveCancleReason = false;
 
   // Compensatory Off data
   List<CompensatoryOffData> compensatoryOffData = [];
@@ -406,7 +410,7 @@ class LeaveController extends GetxController {
   // Edit mode fields
   bool isEditMode = false;
   String? editingLeaveId;
-  bool isOnlyReasonEditMode = false; 
+  bool isOnlyReasonEditMode = false;
 
   // New Half Selection Model
   // 0 = Full Days, 1 = Custom (per-endpoint half selection)
@@ -510,7 +514,7 @@ class LeaveController extends GetxController {
         type: FileType.custom,
         allowedExtensions: allowedExtensions,
         withData: kIsWeb,
-        allowMultiple: true, 
+        allowMultiple: true,
       );
 
       if (result == null || result.files.isEmpty) {
@@ -518,7 +522,7 @@ class LeaveController extends GetxController {
       }
 
       for (final pickedFile in result.files) {
-        const int maxFileSize = 10 * 1024 * 1024; 
+        const int maxFileSize = 10 * 1024 * 1024;
         if (pickedFile.size > maxFileSize) {
           final fileSizeInMB =
               (pickedFile.size / (1024 * 1024)).toStringAsFixed(1);
@@ -567,277 +571,277 @@ class LeaveController extends GetxController {
   }
   // for android /ios
   Future<void> _uploadFile({
-  required File file,
-  required String fileName,
-  required int fileSize,
-  required String clientId,
-}) async {
-  try {
-    final alreadyUploaded = uploadedFiles.any(
-      (uploaded) => uploaded.filename.toLowerCase() == fileName.toLowerCase(),
-    );
- 
-    if (alreadyUploaded) {
-      ToastServices.error("Error", "This file has already been uploaded.");
-      return;
-    }
- 
-    isUploading = true;
-    uploadProgress = 0.0;
-    update(['leaveAttachment']);
- 
-    final uploadResponse = await _leaveRepo.documentAttachment(
-      clientId: clientId,
-      leaveId: selectedLeaveTypeId!,
-      file: file,
-      onProgress: (progress) {
-        uploadProgress = progress;
-        update(['leaveAttachment']);
-      },
-    );
- 
-    if (uploadResponse == null) {
-      throw Exception("Upload failed — no response from server.");
-    }
- 
-    uploadedFiles.add(uploadResponse);
-    attachmentFileNames.add(fileName);
-    attachmentError = '';
-    update(['leaveAttachment']);
-    selectedFileName = "file_uploaded";
- 
-    ToastServices.success("Success", "File uploaded successfully");
-  } on dio.DioException catch (e) {
-    String errorMessage = "Failed to upload file";
- 
-    // Extract clean error message from backend
-    if (e.response?.data != null) {
-      if (e.response!.data is Map<String, dynamic>) {
-        errorMessage = e.response!.data['message'] ??
-                      e.response!.data['error'] ??
-                      "Upload failed";
-      } else if (e.response!.data is String) {
-        errorMessage = e.response!.data;
+    required File file,
+    required String fileName,
+    required int fileSize,
+    required String clientId,
+  }) async {
+    try {
+      final alreadyUploaded = uploadedFiles.any(
+        (uploaded) => uploaded.filename.toLowerCase() == fileName.toLowerCase(),
+      );
+
+      if (alreadyUploaded) {
+        ToastServices.error("Error", "This file has already been uploaded.");
+        return;
       }
+
+      isUploading = true;
+      uploadProgress = 0.0;
+      update(['leaveAttachment']);
+
+      final uploadResponse = await _leaveRepo.documentAttachment(
+        clientId: clientId,
+        leaveId: selectedLeaveTypeId!,
+        file: file,
+        onProgress: (progress) {
+          uploadProgress = progress;
+          update(['leaveAttachment']);
+        },
+      );
+
+      if (uploadResponse == null) {
+        throw Exception("Upload failed — no response from server.");
+      }
+
+      uploadedFiles.add(uploadResponse);
+      attachmentFileNames.add(fileName);
+      attachmentError = '';
+      update(['leaveAttachment']);
+      selectedFileName = "file_uploaded";
+
+      ToastServices.success("Success", "File uploaded successfully");
+    } on dio.DioException catch (e) {
+      String errorMessage = "Failed to upload file";
+
+      // Extract clean error message from backend
+      if (e.response?.data != null) {
+        if (e.response!.data is Map<String, dynamic>) {
+          errorMessage = e.response!.data['message'] ??
+              e.response!.data['error'] ??
+              "Upload failed";
+        } else if (e.response!.data is String) {
+          errorMessage = e.response!.data;
+        }
     }
     else {
-      // Handle network/timeout errors with user-friendly messages
-      switch (e.type) {
-        case dio.DioExceptionType.connectionTimeout:
-        case dio.DioExceptionType.sendTimeout:
-        case dio.DioExceptionType.receiveTimeout:
+        // Handle network/timeout errors with user-friendly messages
+        switch (e.type) {
+          case dio.DioExceptionType.connectionTimeout:
+          case dio.DioExceptionType.sendTimeout:
+          case dio.DioExceptionType.receiveTimeout:
           errorMessage = "Upload timeout. Please check your internet connection.";
-          break;
-        case dio.DioExceptionType.connectionError:
-          errorMessage = "Network error.";
-          break;
-        case dio.DioExceptionType.badResponse:
-          errorMessage = "Server error. Please try again later.";
-          break;
-        default:
-          errorMessage = "Upload failed. Please try again.";
-      }
-    }
- 
-    ToastServices.error("Upload Failed", errorMessage);
-    LoggerService.error("Upload Error: $e");
- 
-    selectedFileName = null;
-    isFileButtonDisabled = false;
-  } catch (e) {
-    String errorMessage = "Upload failed";
- 
-    // Extract clean message from Exception
-    if (e.toString().contains('Exception:')) {
-      errorMessage = e.toString()
-          .replaceFirst('Exception:', '')
-          .replaceAll('Exception ', '')
-          .trim();
-    }
- 
-    ToastServices.error("Upload Failed", errorMessage);
-    LoggerService.error("Upload Error: $e");
- 
-    selectedFileName = null;
-    isFileButtonDisabled = false;
-  } finally {
-    isUploading = false;
-    uploadProgress = 0.0;
-    update(['leaveAttachment']);
-  }
-}
- 
-  // for web - image upload
-Future<void> _uploadFileBytes({
-  required List<int> bytes,
-  required String fileName,
-  required int fileSize,
-  required String clientId,
-}) async {
-  try {
-    final alreadyUploaded = uploadedFiles.any((uploaded) =>
-        uploaded.filename.toLowerCase() == fileName.toLowerCase());
- 
-    if (alreadyUploaded) {
-      ToastServices.error("Error", "This file has already been uploaded.");
-      return;
-    }
-   
-    isUploading = true;
-    uploadProgress = 0.0;
-    update(['leaveAttachment']);
- 
-    final uploadDio = dio.Dio(dio.BaseOptions(
-      baseUrl: 'https://${EndPoint.appBaseUrl}',
-      connectTimeout: const Duration(minutes: 5),
-      receiveTimeout: const Duration(minutes: 5),
-      sendTimeout: const Duration(minutes: 5),
-    ));
- 
-    final appInterceptor = getIt<AppInterceptor>();
-    uploadDio.interceptors.add(appInterceptor);
- 
-    String accessToken =
-        GetStorage().read(LocalStorageKeyStrings.accessToken) ?? '';
-    if (accessToken.isEmpty) {
-      throw Exception("Access token not found");
-    }
- 
-    final mimeType = _getMimeType(fileName);
-    final contentType = http_parser.MediaType.parse(mimeType);
- 
-    final formData = dio.FormData.fromMap({
-      'file': dio.MultipartFile.fromBytes(
-        bytes,
-        filename: fileName,
-        contentType: contentType,
-      ),
-    });
- 
-    final url =
-        '${EndPoint.leaveApproveRejectRequestsUrl}$clientId/leave/$selectedLeaveTypeId/attachments';
- 
-    final response = await uploadDio.post(
-      url,
-      data: formData,
-      options: dio.Options(
-        headers: {
-          'Authorization': 'Bearer $accessToken',
-          'Accept': '*/*',
-        },
-        validateStatus: (status) => status != null && status < 500,
-      ),
-      onSendProgress: (sent, total) {
-        if (total > 0) {
-          uploadProgress = sent / total;
-          update(['leaveAttachment']);
+            break;
+          case dio.DioExceptionType.connectionError:
+            errorMessage = "Network error.";
+            break;
+          case dio.DioExceptionType.badResponse:
+            errorMessage = "Server error. Please try again later.";
+            break;
+          default:
+            errorMessage = "Upload failed. Please try again.";
         }
-      },
-    );
- 
-    if (response.statusCode != 200 && response.statusCode != 201) {
-      final errorMsg = response.data is Map
-          ? (response.data['message'] ?? response.data['error'] ?? "Upload failed")
-          : "Upload failed";
-      throw Exception(errorMsg);
-    }
- 
-    if (response.data == null || response.data.isEmpty) {
-      throw Exception("Upload failed — empty response");
-    }
- 
-    LoggerService.log("Raw upload response: ${response.data}");
- 
-    if (response.data is Map<String, dynamic>) {
-      if (response.data['success'] == false) {
-        final message = response.data['message'] ?? response.data['error'] ?? "Upload failed";
-        throw Exception(message);
       }
-    }
- 
-    final uploadResponse = DocumentUploadData.fromJson(response.data);
- 
-    final uploadData = DocumentUploadData(
-      url: uploadResponse.url,
-      key: uploadResponse.key,
-      filename: uploadResponse.filename.isNotEmpty
-          ? uploadResponse.filename
-          : fileName,
-      mimetype: uploadResponse.mimetype.isNotEmpty
-          ? uploadResponse.mimetype
-          : mimeType,
-    );
- 
-    uploadedFiles.add(uploadData);
-    attachmentFileNames.add(fileName);
- 
-    selectedFileName = "file_uploaded";
-    attachmentError = '';
-    update(['leaveAttachment']);
- 
-    LoggerService.log(
-        "File uploaded successfully. Total files: ${uploadedFiles.length}");
- 
-    ToastServices.success("Success", "File uploaded successfully");
-  } on dio.DioException catch (e) {
-    String errorMessage = "Failed to upload file";
- 
-    // Extract clean error message from backend response
-    if (e.response?.data != null) {
-      if (e.response!.data is Map<String, dynamic>) {
-        errorMessage = e.response!.data['message'] ??
-                      e.response!.data['error'] ??
-                      "Upload failed";
-      } else if (e.response!.data is String) {
-        errorMessage = e.response!.data;
-      }
-    } else {
-      // Handle network/timeout errors
-      switch (e.type) {
-        case dio.DioExceptionType.connectionTimeout:
-        case dio.DioExceptionType.sendTimeout:
-        case dio.DioExceptionType.receiveTimeout:
-          errorMessage = "Upload timeout. Please check your internet connection.";
-          break;
-        case dio.DioExceptionType.connectionError:
-          errorMessage = "Network error";
-          break;
-        case dio.DioExceptionType.badResponse:
-          errorMessage = "Server error. Please try again later.";
-          break;
-        default:
-          errorMessage = "Upload failed. Please try again.";
-      }
-    }
- 
-    LoggerService.error("Dio Upload Error: $e");
-    ToastServices.error("Upload Failed", errorMessage);
- 
-    selectedFileName = null;
-    isFileButtonDisabled = false;
-  } catch (e) {
-    String errorMessage = "Failed to upload file";
- 
-    // Extract clean message
-    if (e.toString().contains('Exception:')) {
+
+      ToastServices.error("Upload Failed", errorMessage);
+      LoggerService.error("Upload Error: $e");
+
+      selectedFileName = null;
+      isFileButtonDisabled = false;
+    } catch (e) {
+      String errorMessage = "Upload failed";
+
+      // Extract clean message from Exception
+      if (e.toString().contains('Exception:')) {
       errorMessage = e.toString()
-          .replaceFirst('Exception:', '')
-          .replaceAll('Exception ', '')
-          .trim();
+            .replaceFirst('Exception:', '')
+            .replaceAll('Exception ', '')
+            .trim();
+      }
+
+      ToastServices.error("Upload Failed", errorMessage);
+      LoggerService.error("Upload Error: $e");
+
+      selectedFileName = null;
+      isFileButtonDisabled = false;
+    } finally {
+      isUploading = false;
+      uploadProgress = 0.0;
+      update(['leaveAttachment']);
     }
- 
-    LoggerService.error("Upload Error: $e");
-    ToastServices.error("Upload Failed", errorMessage);
- 
-    selectedFileName = null;
-    isFileButtonDisabled = false;
-  } finally {
-    isUploading = false;
-    uploadProgress = 0.0;
-    isFileButtonDisabled = false;
-    update(['leaveAttachment']);
   }
-}
+
+  // for web - image upload
+  Future<void> _uploadFileBytes({
+    required List<int> bytes,
+    required String fileName,
+    required int fileSize,
+    required String clientId,
+  }) async {
+    try {
+      final alreadyUploaded = uploadedFiles.any((uploaded) =>
+          uploaded.filename.toLowerCase() == fileName.toLowerCase());
+
+      if (alreadyUploaded) {
+        ToastServices.error("Error", "This file has already been uploaded.");
+        return;
+      }
+
+      isUploading = true;
+      uploadProgress = 0.0;
+      update(['leaveAttachment']);
+
+      final uploadDio = dio.Dio(dio.BaseOptions(
+        baseUrl: 'https://${EndPoint.appBaseUrl}',
+        connectTimeout: const Duration(minutes: 5),
+        receiveTimeout: const Duration(minutes: 5),
+        sendTimeout: const Duration(minutes: 5),
+      ));
+
+      final appInterceptor = getIt<AppInterceptor>();
+      uploadDio.interceptors.add(appInterceptor);
+
+      String accessToken =
+          GetStorage().read(LocalStorageKeyStrings.accessToken) ?? '';
+      if (accessToken.isEmpty) {
+        throw Exception("Access token not found");
+      }
+
+      final mimeType = _getMimeType(fileName);
+      final contentType = http_parser.MediaType.parse(mimeType);
+
+      final formData = dio.FormData.fromMap({
+        'file': dio.MultipartFile.fromBytes(
+          bytes,
+          filename: fileName,
+          contentType: contentType,
+        ),
+      });
+
+      final url =
+          '${EndPoint.leaveApproveRejectRequestsUrl}$clientId/leave/$selectedLeaveTypeId/attachments';
+
+      final response = await uploadDio.post(
+        url,
+        data: formData,
+        options: dio.Options(
+          headers: {
+            'Authorization': 'Bearer $accessToken',
+            'Accept': '*/*',
+          },
+          validateStatus: (status) => status != null && status < 500,
+        ),
+        onSendProgress: (sent, total) {
+          if (total > 0) {
+            uploadProgress = sent / total;
+            update(['leaveAttachment']);
+          }
+        },
+      );
+
+      if (response.statusCode != 200 && response.statusCode != 201) {
+        final errorMsg = response.data is Map
+          ? (response.data['message'] ?? response.data['error'] ?? "Upload failed")
+            : "Upload failed";
+        throw Exception(errorMsg);
+      }
+
+      if (response.data == null || response.data.isEmpty) {
+        throw Exception("Upload failed — empty response");
+      }
+
+      LoggerService.log("Raw upload response: ${response.data}");
+
+      if (response.data is Map<String, dynamic>) {
+        if (response.data['success'] == false) {
+        final message = response.data['message'] ?? response.data['error'] ?? "Upload failed";
+          throw Exception(message);
+        }
+      }
+
+      final uploadResponse = DocumentUploadData.fromJson(response.data);
+
+      final uploadData = DocumentUploadData(
+        url: uploadResponse.url,
+        key: uploadResponse.key,
+        filename: uploadResponse.filename.isNotEmpty
+            ? uploadResponse.filename
+            : fileName,
+        mimetype: uploadResponse.mimetype.isNotEmpty
+            ? uploadResponse.mimetype
+            : mimeType,
+      );
+
+      uploadedFiles.add(uploadData);
+      attachmentFileNames.add(fileName);
+
+      selectedFileName = "file_uploaded";
+      attachmentError = '';
+      update(['leaveAttachment']);
+
+      LoggerService.log(
+          "File uploaded successfully. Total files: ${uploadedFiles.length}");
+
+      ToastServices.success("Success", "File uploaded successfully");
+    } on dio.DioException catch (e) {
+      String errorMessage = "Failed to upload file";
+
+      // Extract clean error message from backend response
+      if (e.response?.data != null) {
+        if (e.response!.data is Map<String, dynamic>) {
+          errorMessage = e.response!.data['message'] ??
+              e.response!.data['error'] ??
+              "Upload failed";
+        } else if (e.response!.data is String) {
+          errorMessage = e.response!.data;
+        }
+      } else {
+        // Handle network/timeout errors
+        switch (e.type) {
+          case dio.DioExceptionType.connectionTimeout:
+          case dio.DioExceptionType.sendTimeout:
+          case dio.DioExceptionType.receiveTimeout:
+          errorMessage = "Upload timeout. Please check your internet connection.";
+            break;
+          case dio.DioExceptionType.connectionError:
+            errorMessage = "Network error";
+            break;
+          case dio.DioExceptionType.badResponse:
+            errorMessage = "Server error. Please try again later.";
+            break;
+          default:
+            errorMessage = "Upload failed. Please try again.";
+        }
+      }
+
+      LoggerService.error("Dio Upload Error: $e");
+      ToastServices.error("Upload Failed", errorMessage);
+
+      selectedFileName = null;
+      isFileButtonDisabled = false;
+    } catch (e) {
+      String errorMessage = "Failed to upload file";
+
+      // Extract clean message
+      if (e.toString().contains('Exception:')) {
+      errorMessage = e.toString()
+            .replaceFirst('Exception:', '')
+            .replaceAll('Exception ', '')
+            .trim();
+      }
+
+      LoggerService.error("Upload Error: $e");
+      ToastServices.error("Upload Failed", errorMessage);
+
+      selectedFileName = null;
+      isFileButtonDisabled = false;
+    } finally {
+      isUploading = false;
+      uploadProgress = 0.0;
+      isFileButtonDisabled = false;
+      update(['leaveAttachment']);
+    }
+  }
 
   String _getMimeType(String fileName) {
     final extension = fileName.split('.').last.toLowerCase();
@@ -893,11 +897,11 @@ Future<void> _uploadFileBytes({
     if (date != null && (endDate == null || (endDate != null && endDate!.isBefore(date)))) {
       endDate = date;
     }
-    
+
     if (isEditMode) {
       noOfDays = _calculateDays();
     }
-    
+
     validateStartDate();
     if (endDate != null) validateEndDate();
     // Prefetch holidays for the selected year so holiday list fallback works
@@ -916,11 +920,11 @@ Future<void> _uploadFileBytes({
 
   void setEndDate(DateTime? date) {
     endDate = date;
-    
+
     if (isEditMode) {
       noOfDays = _calculateDays();
     }
-    
+
     validateEndDate();
     if (date != null) {
       _prefetchHolidaysFor(date);
@@ -976,11 +980,11 @@ Future<void> _uploadFileBytes({
 
   void setHalfMode(int mode) {
     halfSelectionMode = mode; // 0 Full, 1 Custom
-    
+
     if (isEditMode) {
       noOfDays = _calculateDays();
     }
-    
+
     // Reset errors on mode change
     customHalfError = '';
     update(['halfMode', 'customHalf', 'customHalfError', uiUpdate]);
@@ -989,22 +993,22 @@ Future<void> _uploadFileBytes({
   void setStartHalfFromLabel(String? value) {
     if (value == null) return;
     startHalfDayType = value.toLowerCase().contains('first') ? 'F' : 'S';
-    
+
     if (isEditMode) {
       noOfDays = _calculateDays();
     }
-    
+
     update(['customHalf', 'customHalfError', uiUpdate]);
   }
 
   void setEndHalfFromLabel(String? value) {
     if (value == null) return;
     endHalfDayType = value.toLowerCase().contains('first') ? 'F' : 'S';
-    
+
     if (isEditMode) {
       noOfDays = _calculateDays();
     }
-    
+
     update(['customHalf', 'customHalfError', uiUpdate]);
   }
 
@@ -1324,23 +1328,23 @@ Future<void> _uploadFileBytes({
           return true;
         }
       }
-      
+
       return false;
     } catch (_) {
       return false;
     }
   }
-  
+
   bool _isOriginallyWeeklyOff(DateTime d, AttendenaceResponseModel attendanceData) {
     try {
       if (attendanceData.attendances == null || attendanceData.attendances!.isEmpty) {
         return false;
       }
-      
-      final weekday = d.weekday; 
+
+      final weekday = d.weekday;
       int woCountForThisWeekday = 0;
       int totalCountForThisWeekday = 0;
-      
+
       for (var att in attendanceData.attendances!) {
         if (att.dateInIsoFormat != null) {
           try {
@@ -1348,8 +1352,8 @@ Future<void> _uploadFileBytes({
             if (attDate.weekday == weekday) {
               totalCountForThisWeekday++;
               final attStatus = (att.status ?? '').trim().toUpperCase();
-              if (attStatus == 'WO' || 
-                  attStatus == 'WEEKLY OFF' || 
+              if (attStatus == 'WO' ||
+                  attStatus == 'WEEKLY OFF' ||
                   attStatus == 'WEEKLY_OFF') {
                 woCountForThisWeekday++;
               }
@@ -1361,11 +1365,11 @@ Future<void> _uploadFileBytes({
       }
       
 
-      if (totalCountForThisWeekday >= 2 && 
+      if (totalCountForThisWeekday >= 2 &&
           woCountForThisWeekday >= (totalCountForThisWeekday * 0.5)) {
         return true;
       }
-      
+
       return false;
     } catch (_) {
       return false;
@@ -1455,6 +1459,7 @@ Future<void> _uploadFileBytes({
     isEditMode = false;
     editingLeaveId = null;
     isOnlyReasonEditMode = false;
+    leaveCancleReason = false;
     clearLeaveAttachment();
     clearAttachmentData();
     update([
@@ -1470,133 +1475,177 @@ Future<void> _uploadFileBytes({
     ]);
   }
 
-  Future<void> editLeaveRequest(LeaveRequest leaveRequest) async {
-    String clientId =
-        GetStorage().read(LocalStorageKeyStrings.clientId).toString();
+  String? leaveCancleReasonFetching(LeaveRequest leaveRequest) {
+    if (leaveRequest.id == null || leaveRequest.id!.isEmpty) return null;
 
-    // Check if cancel_reason exists and is not empty - if so, only reason should be editable
-    isOnlyReasonEditMode = leaveRequest.cancelReason != null && 
-                          leaveRequest.cancelReason!.isNotEmpty &&
-                          (leaveRequest.status?.toLowerCase() == 'pending' || 
-                           leaveRequest.status?.toLowerCase() == 'pending_for_cancel');
-    
-    isEditMode = true;
-    editingLeaveId = leaveRequest.id;
-    selectedLeaveType = _displayLeaveTypeName(leaveRequest.leaveType);
-    selectedLeaveTypeKey =
-        leaveRequest.leaveType; 
-    selectedLeaveTypeId =
-        leaveRequest.id;
+    try {
+      if (Get.isRegistered<LeaveRequestController>()) {
+        final leaveRequestController = Get.find<LeaveRequestController>();
+        final allLeaveRequests = leaveRequestController.allLeaveRequests;
 
-    reason = leaveRequest.leaveReason ?? '';
-    reasonController.text = reason;
-    startDate = leaveRequest.leaveFrom;
-    endDate = leaveRequest.leaveTill;
-    
+        leave_request_model.LeaveRequest? matchingLeave;
+        try {
+          matchingLeave = allLeaveRequests.firstWhere(
+            (leave) => leave.id == leaveRequest.id,
+          );
+        } catch (e) {
+          return null;
+        }
 
-    if (leaveRequest.noOfDays != null) {
-      if (leaveRequest.noOfDays is double) {
-        noOfDays = leaveRequest.noOfDays as double;
-      } else if (leaveRequest.noOfDays is int) {
-        noOfDays = (leaveRequest.noOfDays as int).toDouble();
-      } else if (leaveRequest.noOfDays is String) {
-        noOfDays = double.tryParse(leaveRequest.noOfDays as String) ?? 1.0;
-      } else {
-        noOfDays = 1.0;
+        if (matchingLeave != null &&
+            matchingLeave.id != null &&
+            matchingLeave.cancelReason != null &&
+            matchingLeave.cancelReason!.toString().trim().isNotEmpty) {
+          return matchingLeave.cancelReason!.toString();
+        }
       }
+    } catch (e) {
+      LoggerService.log("Error : $e");
+    }
+
+    return null;
+  }
+
+ Future<void> editLeaveRequest(LeaveRequest leaveRequest) async {
+  String clientId =
+      GetStorage().read(LocalStorageKeyStrings.clientId).toString();
+
+  isEditMode = true;
+  editingLeaveId = leaveRequest.id;
+  selectedLeaveType = _displayLeaveTypeName(leaveRequest.leaveType);
+  selectedLeaveTypeKey = leaveRequest.leaveType;
+  selectedLeaveTypeId = leaveRequest.id;
+  leaveCancleReason = false;
+
+  String? leaveCancelReason = leaveCancleReasonFetching(leaveRequest);
+  if (leaveCancelReason != null && leaveCancelReason.isNotEmpty) {
+    reason = leaveCancelReason;
+    leaveCancleReason = true;
+  } else {
+    if (leaveRequest.cancelReason != null && leaveRequest.cancelReason!.isNotEmpty) {
+      reason = leaveRequest.cancelReason!;
+      leaveCancleReason = true;
+    } else {
+      reason = leaveRequest.leaveReason ?? '';
+      leaveCancleReason = false;
+    }
+  }
+  final bool hasCancelReason = (leaveRequest.cancelReason != null && 
+                                leaveRequest.cancelReason!.isNotEmpty) ||
+                               leaveCancleReason;
+  
+  isOnlyReasonEditMode = hasCancelReason &&
+                        (leaveRequest.status?.toLowerCase() == 'pending' || 
+                         leaveRequest.status?.toLowerCase() == 'pending_for_cancel');
+
+  reasonController.text = reason;
+  startDate = leaveRequest.leaveFrom;
+  endDate = leaveRequest.leaveTill;  
+    
+
+  if (leaveRequest.noOfDays != null) {
+    if (leaveRequest.noOfDays is double) {
+      noOfDays = leaveRequest.noOfDays as double;
+    } else if (leaveRequest.noOfDays is int) {
+      noOfDays = (leaveRequest.noOfDays as int).toDouble();
+    } else if (leaveRequest.noOfDays is String) {
+      noOfDays = double.tryParse(leaveRequest.noOfDays as String) ?? 1.0;
     } else {
       noOfDays = 1.0;
     }
+  } else {
+    noOfDays = 1.0;
+  }
 
-    if (leaveRequest.startHalfDayType != null ||
-        leaveRequest.endHalfDayType != null) {
-      halfSelectionMode = 1;
-      startHalfDayType = leaveRequest.startHalfDayType ?? 'S';
-      endHalfDayType = leaveRequest.endHalfDayType ?? 'F';
-    } else {
-      halfSelectionMode = 0;
-      startHalfDayType = 'S';
-      endHalfDayType = 'F';
-    }
+  if (leaveRequest.startHalfDayType != null ||
+      leaveRequest.endHalfDayType != null) {
+    halfSelectionMode = 1;
+    startHalfDayType = leaveRequest.startHalfDayType ?? 'S';
+    endHalfDayType = leaveRequest.endHalfDayType ?? 'F';
+  } else {
+    halfSelectionMode = 0;
+    startHalfDayType = 'S';
+    endHalfDayType = 'F';
+  }
 
-    try {
-      attachmentFileNames.clear();
-      uploadedFiles.clear();
+  try {
+    attachmentFileNames.clear();
+    uploadedFiles.clear();
 
-      if (leaveRequest.leaveAttachmentMapping.isNotEmpty) {
-        String? extractS3KeyFromUrl(String? urlOrKey) {
-          if (urlOrKey == null || urlOrKey.isEmpty) return null;
-          if (!urlOrKey.startsWith('http://') &&
-              !urlOrKey.startsWith('https://')) {
-            return urlOrKey; 
-          }
-          try {
-            final uri = Uri.parse(urlOrKey);
-            if (uri.pathSegments.isEmpty) return null;
-            return uri.pathSegments.join('/');
-          } catch (e) {
-            return urlOrKey;
-          }
+    if (leaveRequest.leaveAttachmentMapping.isNotEmpty) {
+      String? extractS3KeyFromUrl(String? urlOrKey) {
+        if (urlOrKey == null || urlOrKey.isEmpty) return null;
+        if (!urlOrKey.startsWith('http://') &&
+            !urlOrKey.startsWith('https://')) {
+          return urlOrKey;
+        }
+        try {
+          final uri = Uri.parse(urlOrKey);
+          if (uri.pathSegments.isEmpty) return null;
+          return uri.pathSegments.join('/');
+        } catch (e) {
+          return urlOrKey;
+        }
+      }
+
+      for (var firstAttachment in leaveRequest.leaveAttachmentMapping) {
+        String? key;
+        String? url;
+
+        if (firstAttachment is Map<String, dynamic>) {
+          final rawKey = firstAttachment['key'] ??
+              firstAttachment['attachment_key'] ??
+              firstAttachment['file_key'] ??
+              firstAttachment['leave_attachment'];
+          key = extractS3KeyFromUrl(rawKey?.toString());
+          url = firstAttachment['url'];
+        } else if (firstAttachment is String) {
+          key = extractS3KeyFromUrl(firstAttachment);
         }
 
-        for (var firstAttachment in leaveRequest.leaveAttachmentMapping) {
-          String? key;
-          String? url;
-
-          if (firstAttachment is Map<String, dynamic>) {
-            final rawKey = firstAttachment['key'] ??
-                firstAttachment['attachment_key'] ??
-                firstAttachment['file_key'] ??
-                firstAttachment['leave_attachment'];
-            key = extractS3KeyFromUrl(rawKey?.toString());
-            url = firstAttachment['url'];
-          } else if (firstAttachment is String) {
-            key = extractS3KeyFromUrl(firstAttachment);
-          }
-
-          if (key != null && key.isNotEmpty) {
-            final rawFileName = key.split('/').last;
+        if (key != null && key.isNotEmpty) {
+          final rawFileName = key.split('/').last;
             final cleanFileName =
                 rawFileName.split('?').first; 
 
-            uploadedFiles.add(DocumentUploadData(
-              url: '',
-              key: key,
-              filename: cleanFileName,
-              mimetype: '',
-            ));
+          uploadedFiles.add(DocumentUploadData(
+            url: '',
+            key: key,
+            filename: cleanFileName,
+            mimetype: '',
+          ));
 
-            attachmentFileNames.add(cleanFileName);
-          }
+          attachmentFileNames.add(cleanFileName);
         }
-
-        isFileButtonDisabled = false;
-        existingAttachmentKey = uploadedFiles.last.key;
-        selectedFileName = uploadedFiles.last.filename;
-      } else {
-        existingAttachmentKey = null;
-        clearLeaveAttachment();
-        isFileButtonDisabled = false;
       }
-    } catch (e) {
-      LoggerService.error("Error parsing attachments: $e");
+
+      isFileButtonDisabled = false;
+      existingAttachmentKey = uploadedFiles.last.key;
+      selectedFileName = uploadedFiles.last.filename;
+    } else {
+      existingAttachmentKey = null;
       clearLeaveAttachment();
+      isFileButtonDisabled = false;
     }
+  } catch (e) {
+    LoggerService.error("Error parsing attachments: $e");
+    clearLeaveAttachment();
+  }
 
-    attachmentError = '';
+  attachmentError = '';
 
-    leaveTypeError = '';
-    reasonError = '';
-    startDateError = '';
-    endDateError = '';
-    customHalfError = '';
-    managerError = '';
+  leaveTypeError = '';
+  reasonError = '';
+  startDateError = '';
+  endDateError = '';
+  customHalfError = '';
+  managerError = '';
 
-    LoggerService.log("Editing Leave Request ID: $editingLeaveId");
-    LoggerService.log("Leave Type: $selectedLeaveType ($selectedLeaveTypeId)");
-    LoggerService.log("Reason: $reason");
-    LoggerService.log("Start Date: $startDate");
-    LoggerService.log("End Date: $endDate");
+  LoggerService.log("Editing Leave Request ID: $editingLeaveId");
+  LoggerService.log("Leave Type: $selectedLeaveType ($selectedLeaveTypeId)");
+  LoggerService.log("Reason: $reason");
+  LoggerService.log("Start Date: $startDate");
+  LoggerService.log("End Date: $endDate");
 
     try {
       String? url;
@@ -1632,121 +1681,122 @@ Future<void> _uploadFileBytes({
     LocalStorageKeyStrings.appNavKey.currentContext
         ?.go(AppRoutes.leaveApplyScreen);
 
-    update([
-      'leaveType',
-      'reason',
-      'startDate',
-      'endDate',
-      'halfMode',
-      'customHalf',
-      'customHalfError',
-      managerDropdownKey,
-      leaveRequestWidgetKey,
-      'leaveAttachment',
-      uiUpdate, 
-    ]);
+  update([
+    'leaveType',
+    'reason',
+    'startDate',
+    'endDate',
+    'halfMode',
+    'customHalf',
+    'customHalfError',
+    managerDropdownKey,
+    leaveRequestWidgetKey,
+    'leaveAttachment',
+    uiUpdate,
+  ]);
+}
+
+Future<void> updateLeaveRequest() async {
+  if (editingLeaveId == null) return;
+
+  bool reasonValid = validateReason();
+  if (!isOnlyReasonEditMode) {
+    bool startDateValid = validateStartDate();
+    bool endDateValid = validateEndDate();
+    bool customValid = validateCustomHalves();
+    bool leaveTypeValid = validateLeaveType();
+    bool attachmentValid = validateAttachment();
+
+    if (!reasonValid ||
+        !startDateValid ||
+        !endDateValid ||
+        !customValid ||
+        !leaveTypeValid ||
+        !attachmentValid) {
+      return;
+    }
+  } else {
+    if (!reasonValid) {
+      return;
+    }
   }
 
-  Future<void> updateLeaveRequest() async {
-    if (editingLeaveId == null) return;
-
-    bool reasonValid = validateReason();
-    if (!isOnlyReasonEditMode) {
-      bool startDateValid = validateStartDate();
-      bool endDateValid = validateEndDate();
-      bool customValid = validateCustomHalves();
-      bool leaveTypeValid = validateLeaveType();
-      bool attachmentValid = validateAttachment();
-
-      if (!reasonValid ||
-          !startDateValid ||
-          !endDateValid ||
-          !customValid ||
-          !leaveTypeValid) {
-        return;
-      }
-    } else {
-      if (!reasonValid) {
-        return;
-      }
-    }
-
-    showLoadingDialog();
-    try {
+  showLoadingDialog();
+  try {
       final clientId =
           GetStorage().read(LocalStorageKeyStrings.clientId).toString();
-      
-      Map<String, dynamic> body;
-      
-      if (isOnlyReasonEditMode) {
+    
+    Map<String, dynamic> body;
+    
+    if (isOnlyReasonEditMode) {
         // Only send reason field when cancel_reason exists
-        body = {
-          "client_id": clientId,
+      body = {
+        "client_id": clientId,
           "leave_reason": reason,
-          "leave_request_id": editingLeaveId,
-        };
-      } else {
-        double calculatedDays = _calculateDays();
-        body = {
-          "client_id": clientId,
-          "leave_type": selectedLeaveTypeKey?.toString(),
-          "leave_from": DateFormat('yyyy-MM-dd').format(startDate!),
-          "leave_till": DateFormat('yyyy-MM-dd').format(endDate!),
-          "leave_reason": reason,
-          "no_of_days": calculatedDays % 1 == 0
-              ? calculatedDays.toInt().toString()
-              : calculatedDays.toString(),
-          "is_half_day": halfSelectionMode == 1,
-          "leave_request_id": editingLeaveId,
-        };
+        "leave_request_id": editingLeaveId,
+      };
+    } else {
+      double calculatedDays = _calculateDays();
+      body = {
+        "client_id": clientId,
+        "leave_type": selectedLeaveTypeKey?.toString(),
+        "leave_from": DateFormat('yyyy-MM-dd').format(startDate!),
+        "leave_till": DateFormat('yyyy-MM-dd').format(endDate!),
+        "leave_reason": reason,
+        "no_of_days": calculatedDays % 1 == 0
+            ? calculatedDays.toInt().toString()
+            : calculatedDays.toString(),
+        "is_half_day": halfSelectionMode == 1,
+        "leave_request_id": editingLeaveId,
+      };
 
-        if (halfSelectionMode == 1) {
-          body["start_half_day_type"] = startHalfDayType;
-          if (!DateUtils.isSameDay(startDate!, endDate!)) {
-            body["end_half_day_type"] = endHalfDayType;
-          }
+      if (halfSelectionMode == 1) {
+        body["start_half_day_type"] = startHalfDayType;
+        if (!DateUtils.isSameDay(startDate!, endDate!)) {
+          body["end_half_day_type"] = endHalfDayType;
         }
+      }
 
       if (uploadedFiles != null && uploadedFiles.isNotEmpty) {
-  List<String> attachmentKeys = uploadedFiles
-      .map((file) => file.key ?? "")
-      .where((key) => key.isNotEmpty)
-      .toList();
+        List<String> attachmentKeys = uploadedFiles
+            .map((file) => file.key ?? "")
+            .where((key) => key.isNotEmpty)
+            .toList();
 
-  body["leave_attachment"] = attachmentKeys;
+        body["leave_attachment"] = attachmentKeys;
 }   else if (existingAttachmentKey != null &&
-            existingAttachmentKey!.isNotEmpty) {
-          body["leave_attachment"] = [existingAttachmentKey];
-        } else {
-          body["leave_attachment"] = [];
-        }
+          existingAttachmentKey!.isNotEmpty) {
+        body["leave_attachment"] = [existingAttachmentKey];
+      } else {
+        body["leave_attachment"] = [];
       }
+    }
 
-      LoggerService.log("Update body: $body");
+    LoggerService.log("Update body: $body");
 
-      final response = await _leaveRepo.submitUpdatedLeave(
-          leaveId: editingLeaveId!, data: body, clientId: clientId);
+    final response = await _leaveRepo.submitUpdatedLeave(
+        leaveId: editingLeaveId!, data: body, clientId: clientId);
 
-      if (response != null && response.success == true) {
+    if (response != null && response.success == true) {
       ToastServices.success("Success", response.message ?? "Leave request updated successfully");
 
-        LocalStorageKeyStrings.appNavKey.currentContext?.go(AppRoutes.leave);
-        currentPage = 1;
-        lastFetchedPage = 0;
-        paginatedLeaveRequests.clear();
-        totalItems = 0;
-        isFetchingMore = false;
-        getAllLeaveRequest(isInitial: true);
-        clearFormData();
-      } else {
-    ToastServices.error("Error", response?.message ?? "Failed to update leave request");
-      }
-    } catch (e) {
-      ToastServices.error("Error", e.toString());
-    } finally {
-      hideLoadingDialog();
+      LocalStorageKeyStrings.appNavKey.currentContext?.go(AppRoutes.leave);
+      currentPage = 1;
+      lastFetchedPage = 0;
+      paginatedLeaveRequests.clear();
+      totalItems = 0;
+      isFetchingMore = false;
+      getAllLeaveRequest(isInitial: true);
+      clearFormData();
+    } else {
+      ToastServices.error("Error", response?.message ?? "Failed to update leave request");
     }
+  } catch (e) {
+    ToastServices.error("Error", e.toString());
+  } finally {
+    hideLoadingDialog();
   }
+}
 
   static const String visitorImageId = 'visitor_image';
   static const String whomToMeetId = 'whom_to_meet';
