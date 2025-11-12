@@ -1733,22 +1733,33 @@ Future<void> updateLeaveRequest() async {
       body = {
         "client_id": clientId,
           "leave_reason": reason,
-        "leave_request_id": editingLeaveId,
-      };
-    } else {
-      double calculatedDays = _calculateDays();
-      body = {
-        "client_id": clientId,
-        "leave_type": selectedLeaveTypeKey?.toString(),
-        "leave_from": DateFormat('yyyy-MM-dd').format(startDate!),
-        "leave_till": DateFormat('yyyy-MM-dd').format(endDate!),
-        "leave_reason": reason,
-        "no_of_days": calculatedDays % 1 == 0
-            ? calculatedDays.toInt().toString()
-            : calculatedDays.toString(),
-        "is_half_day": halfSelectionMode == 1,
-        "leave_request_id": editingLeaveId,
-      };
+          "leave_request_id": editingLeaveId,
+          "no_of_days": noOfDays % 1 == 0
+              ? noOfDays.toInt().toString()
+              : noOfDays.toString(),
+        };
+        
+        if (halfSelectionMode == 1) {
+          body["start_half_day_type"] = startHalfDayType;
+
+          if (startDate != null && endDate != null && !DateUtils.isSameDay(startDate!, endDate!)) {
+            body["end_half_day_type"] = endHalfDayType;
+          }
+        }
+      } else {
+        double calculatedDays = _calculateDays();
+        body = {
+          "client_id": clientId,
+          "leave_type": selectedLeaveTypeKey?.toString(),
+          "leave_from": DateFormat('yyyy-MM-dd').format(startDate!),
+          "leave_till": DateFormat('yyyy-MM-dd').format(endDate!),
+          "leave_reason": reason,
+          "no_of_days": calculatedDays % 1 == 0
+              ? calculatedDays.toInt().toString()
+              : calculatedDays.toString(),
+          "is_half_day": halfSelectionMode == 1,
+          "leave_request_id": editingLeaveId,
+        };
 
       if (halfSelectionMode == 1) {
         body["start_half_day_type"] = startHalfDayType;
