@@ -82,6 +82,18 @@ class RegulationController extends GetxController {
     update([uiUpdate]);
   }
 
+  void clearAllSelections() {
+    _selectedRegularizationIds.clear();
+    _masterRegularizationChecked = false;
+    _regularizationSelectionMode = false;
+    
+    _selectedComOffIds.clear();
+    _masterComOffChecked = false;
+    _comOffSelectionMode = false;
+    
+    update([uiUpdate]);
+  }
+
   bool _isRegularizationEligibleForBulk(RegularizationRequest r) {
     if ((r.status ?? '').toLowerCase() != 'pending') return false;
     final logs = r.logs;

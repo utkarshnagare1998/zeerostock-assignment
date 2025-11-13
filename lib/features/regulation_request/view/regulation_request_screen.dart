@@ -351,13 +351,20 @@ class _RegulationRequestScreenState extends State<RegulationRequestScreen> with 
 
     final RegulationController controller = Get.find<RegulationController>();
     final LeaveRequestController leaveController = Get.find<LeaveRequestController>();
+    
+    controller.clearSelectionsForCurrentTab();
     controller.selectedType = 'regularization';
+    controller.clearSelectionsForCurrentTab(); 
+    
     controller.resetAllStatusesToPending();
     controller.allregularizationrequests.clear();
     controller.allcompensatoryOffRequests.clear();
     controller.totalRequests = 0;
     controller.hasMoreData = true;
+    
     leaveController.resetToPendingDefault();
+    leaveController.clearSelections(); 
+    
     controller.getAllRegulizationRequest(page: 1, pageSize: controller.pageSize, reset: true);
 
     if (!Get.isRegistered<DraggableFabController>()) {
@@ -368,7 +375,11 @@ class _RegulationRequestScreenState extends State<RegulationRequestScreen> with 
   void _handleTabChange() {
     if (!_tabController.indexIsChanging) {
       final RegulationController controller = Get.find<RegulationController>();
+      final LeaveRequestController leaveController = Get.find<LeaveRequestController>();
       final int index = _tabController.index;
+
+      controller.clearSelectionsForCurrentTab();
+      leaveController.clearSelections();
 
       if (index == 0) {
         controller.setSelectedType('regularization');
@@ -384,6 +395,13 @@ class _RegulationRequestScreenState extends State<RegulationRequestScreen> with 
   void dispose() {
     _tabController.removeListener(_handleTabChange);
     _tabController.dispose();
+    
+    final RegulationController controller = Get.find<RegulationController>();
+    final LeaveRequestController leaveController = Get.find<LeaveRequestController>();
+    
+    controller.clearAllSelections();
+    leaveController.clearSelections();
+    
     super.dispose();
   }
 
