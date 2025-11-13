@@ -1729,10 +1729,9 @@ Future<void> updateLeaveRequest() async {
     Map<String, dynamic> body;
     
     if (isOnlyReasonEditMode) {
-        // Only send reason field when cancel_reason exists
       body = {
         "client_id": clientId,
-          "leave_reason": reason,
+          "cancel_reason": reason,
           "leave_request_id": editingLeaveId,
           "no_of_days": noOfDays % 1 == 0
               ? noOfDays.toInt().toString()
