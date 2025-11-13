@@ -1058,7 +1058,9 @@ class LeaveController extends GetxController {
 
   bool validateReason() {
     if (reason.trim().isEmpty) {
-      reasonError = 'Please provide a reason for your leave';
+      reasonError = isOnlyReasonEditMode 
+          ? 'Please provide a cancel reason' 
+          : 'Please provide a reason for your leave';
       update(['reason', 'reasonError']);
       return false;
     }

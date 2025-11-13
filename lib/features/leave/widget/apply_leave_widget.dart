@@ -494,10 +494,14 @@ class _ApplyLeaveWidgetState extends State<ApplyLeaveWidget> {
                                 id: 'reason',
                                 builder: (controller) => CustomTextField(
                                   obscureText: false,
-                                  labelText: "Reason For Leave",
+                                  labelText: controller.isOnlyReasonEditMode 
+                                      ? "Cancel Reason" 
+                                      : "Reason For Leave",
                                   
                                   border: true,
-                                  hintText: 'Reason for leave',
+                                  hintText: controller.isOnlyReasonEditMode 
+                                      ? 'Cancel Reason' 
+                                      : 'Reason for leave',
                                   controller: controller.reasonController,
                                   onChanged: controller.setReason,
                                   errorText: controller.reasonError.isNotEmpty
