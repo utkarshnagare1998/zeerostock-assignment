@@ -139,31 +139,33 @@ class _AttendanceRegularizationBottomSheetState
     return '';
   }
   bool get isSaveButtonEnabled {
-    final regularizetion = calencontroller.regularizetionConfigration;
-    final isRegularizationEnabled = (regularizetion?.configuration != null &&
-        regularizetion!.configuration!.regularizationReasonRequired == true);
-      final reasonFilled = !isRegularizationEnabled || controller.reasonControllerr.text.trim().isNotEmpty;
-    final startTimeSet = controller.startTime != null;
-    final endTimeSet = controller.endTime != null;
-      final shiftSelected = shiftController.selectedShiftForRegularization != null &&
-            shiftController.selectedShiftForRegularization!.isNotEmpty;
+  final regularizetion = calencontroller.regularizetionConfigration;
+  final isRegularizationEnabled = (regularizetion?.configuration != null &&
+      regularizetion!.configuration!.regularizationReasonRequired == true);
+  final reasonFilled = !isRegularizationEnabled || controller.reasonControllerr.text.trim().isNotEmpty;
+  final startTimeSet = controller.startTime != null;
+  final endTimeSet = controller.endTime != null;
+  final shiftSelected = shiftController.selectedShiftForRegularization != null &&
+        shiftController.selectedShiftForRegularization!.isNotEmpty;
+  
+  final noTimeError = controller.errorMessage.isEmpty;
 
-    bool allAdjustmentsValid = true;
-    if (adjustmentEntries.isNotEmpty) {
-      for (var entry in adjustmentEntries) {
-        if (entry.inTime == null || entry.outTime == null) {
-          allAdjustmentsValid = false;
-          break;
-        }
-        if (entry.outTimeError != null && entry.outTimeError!.isNotEmpty) {
-          allAdjustmentsValid = false;
-          break;
-        }
+  bool allAdjustmentsValid = true;
+  if (adjustmentEntries.isNotEmpty) {
+    for (var entry in adjustmentEntries) {
+      if (entry.inTime == null || entry.outTime == null) {
+        allAdjustmentsValid = false;
+        break;
+      }
+      if (entry.outTimeError != null && entry.outTimeError!.isNotEmpty) {
+        allAdjustmentsValid = false;
+        break;
       }
     }
-
-      return reasonFilled && startTimeSet && endTimeSet && shiftSelected && allAdjustmentsValid;
   }
+
+  return reasonFilled && startTimeSet && endTimeSet && shiftSelected && allAdjustmentsValid && noTimeError;
+}
 
   void updateSaveButtonState() {
     controller.isSaveButtonEnable = isSaveButtonEnabled;

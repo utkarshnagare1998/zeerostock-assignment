@@ -154,34 +154,48 @@ Future<TimeOfDay?> pickTime({
 }
 
   // Validation for submit
-  bool validate() {
-    if (startTime == null || endTime == null) {
-      errorMessage = "Please select both start and end times";
-      update([errorWidgetkey]);
-      return false;
-    }
+ bool validate() {
+  if (startTime == null || endTime == null) {
+    errorMessage = "Please select both start and end times";
+    update([errorWidgetkey]);
+    return false;
+  }
+
+  if (errorMessage.isNotEmpty) {
+    update([errorWidgetkey]);
+    return false;
+  }
+  final startMinutes = startTime!.hour * 60 + startTime!.minute;
+  final endMinutes = endTime!.hour * 60 + endTime!.minute;
+  
+  if (endMinutes <= startMinutes) {
+    errorMessage = "End time should be after start time";
+    update([errorWidgetkey]);
+    return false;
+  }
+
   final regularizetion = calencontroller.regularizetionConfigration;
-   final isRegularizationEnabled = (regularizetion?.configuration != null &&
+  final isRegularizationEnabled = (regularizetion?.configuration != null &&
     regularizetion?.configuration?.regularizationReasonRequired == true);
 
-if (isRegularizationEnabled && reasonControllerr.text.trim().isEmpty) {
-  errorMessage = "Please enter a reason for regularization";
-  update([errorWidgetkey]);
-  return false;
-}
-
-    final String? mappedManagerId = GetStorage().read(LocalStorageKeyStrings.searchManagerId);
-    final bool hasMappedManager = (mappedManagerId != null && mappedManagerId.trim().isNotEmpty);
-    
-    if (!hasMappedManager && !hasSelfLeaveApproverPermission) {
-      errorMessage = 'Manager Not Assigned';
-      return false;
-    }
-
-    errorMessage = "";
+  if (isRegularizationEnabled && reasonControllerr.text.trim().isEmpty) {
+    errorMessage = "Please enter a reason for regularization";
     update([errorWidgetkey]);
-    return true;
+    return false;
   }
+
+  final String? mappedManagerId = GetStorage().read(LocalStorageKeyStrings.searchManagerId);
+  final bool hasMappedManager = (mappedManagerId != null && mappedManagerId.trim().isNotEmpty);
+  
+  if (!hasMappedManager && !hasSelfLeaveApproverPermission) {
+    errorMessage = 'Manager Not Assigned';
+    return false;
+  }
+
+  errorMessage = "";
+  update([errorWidgetkey]);
+  return true;
+}
 
   // Format date to ISO string
   String formatDateToISO(DateTime date) {
