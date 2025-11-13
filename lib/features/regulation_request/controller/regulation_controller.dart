@@ -315,6 +315,22 @@ class RegulationController extends GetxController {
             allregularizationrequests.length;
         hasMoreData = allregularizationrequests.length < totalRequests;
         currentPage = page;
+        
+        if (selectedType == 'regularization' && _selectedRegularizationIds.isNotEmpty) {
+          final existingIds = allregularizationrequests
+              .map((r) => r.id)
+              .where((id) => id != null)
+              .cast<String>()
+              .toSet();
+          _selectedRegularizationIds.retainWhere((id) => existingIds.contains(id));
+          
+          if (_selectedRegularizationIds.isEmpty) {
+            _regularizationSelectionMode = false;
+            _masterRegularizationChecked = false;
+          } else {
+            _updateMasterCheckboxState();
+          }
+        }
       }
       resetCardExpansion();
     } catch (e) {
@@ -361,6 +377,22 @@ class RegulationController extends GetxController {
             allcompensatoryOffRequests.length;
         hasMoreData = allcompensatoryOffRequests.length < totalRequests;
         currentPage = page;
+        
+        if (selectedType == 'comp-off' && _selectedComOffIds.isNotEmpty) {
+          final existingIds = allcompensatoryOffRequests
+              .map((r) => r.id)
+              .where((id) => id != null)
+              .cast<String>()
+              .toSet();
+          _selectedComOffIds.retainWhere((id) => existingIds.contains(id));
+          
+          if (_selectedComOffIds.isEmpty) {
+            _comOffSelectionMode = false;
+            _masterComOffChecked = false;
+          } else {
+            _updateMasterCheckboxState();
+          }
+        }
       }
       resetCardExpansion();
     } catch (e) {
