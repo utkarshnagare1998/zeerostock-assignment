@@ -625,15 +625,15 @@ class CustomDrawer extends StatelessWidget {
                                   context, AppRoutes.addAssetRequiestScreen);
                             },
                           ),
-                        _buildDrawerItem(
-                          title: "Holiday Calendar",
-                          icon: Icons.calendar_month,
-                          onTap: () {
-                            LocalStorageKeyStrings.appNavKey.currentContext
-                                ?.push(AppRoutes.holidayCalendarScreen);
-                          },
-                          // badge: "0", // Exa ple badge
-                        ),
+                        // _buildDrawerItem(
+                        //   title: "Holiday Calendar",
+                        //   icon: Icons.calendar_month,
+                        //   onTap: () {
+                        //     LocalStorageKeyStrings.appNavKey.currentContext
+                        //         ?.push(AppRoutes.holidayCalendarScreen);
+                        //   },
+                        //   // badge: "0", // Exa ple badge
+                        // ),
 
 
                         // Add spacing between sections
