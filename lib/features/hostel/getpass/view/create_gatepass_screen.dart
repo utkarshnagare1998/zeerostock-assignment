@@ -84,13 +84,25 @@ class _CreateGatepassScreenState extends State<CreateGatepassScreen> {
                                 20.height,
 
                                 /// Reason Field
-                                Text(
-                                  'Reason *',
-                                  style: AppTextStyle.smallNormalText.copyWith(
-                                    fontSize: 16,
-                                    fontWeight: FontWeight.w500,
-                                    color: AppColors.white,
-                                  ),
+                              Row(
+                                  children: [
+                                    Text(
+                                      'Reason ',
+                                      style: AppTextStyle.smallNormalText.copyWith(
+                                        fontSize: 16,
+                                        fontWeight: FontWeight.w500,
+                                        color: AppColors.white,
+                                      ),
+                                    ),
+                                    Text(
+                                      '*',
+                                      style: AppTextStyle.smallNormalText.copyWith(
+                                        fontSize: 16,
+                                        fontWeight: FontWeight.w500,
+                                        color: AppColors.redColorDark,
+                                      ),
+                                    ),
+                                  ],
                                 ),
                                 8.height,
                                 Container(
@@ -136,13 +148,24 @@ class _CreateGatepassScreenState extends State<CreateGatepassScreen> {
                                 20.height,
 
                                 /// Start Date Field
-                                Text(
-                                  'Start Date *',
-                                  style: AppTextStyle.smallNormalText.copyWith(
-                                    fontSize: 16,
-                                    fontWeight: FontWeight.w500,
-                                    color: AppColors.white,
-                                  ),
+                               Row(
+                                  children: [
+                                    Text(
+                                      'Start Date ',
+                                      style: AppTextStyle.smallNormalText.copyWith(
+                                        fontSize: 16,
+                                        fontWeight: FontWeight.w500,
+                                        color: AppColors.white,
+                                      ),
+                                    ), Text(
+                                      '*',
+                                      style: AppTextStyle.smallNormalText.copyWith(
+                                        fontSize: 16,
+                                        fontWeight: FontWeight.w500,
+                                        color: AppColors.redColorDark,
+                                      ),
+                                    ),
+                                  ],
                                 ),
                                 8.height,
                                 GestureDetector(
@@ -182,13 +205,25 @@ class _CreateGatepassScreenState extends State<CreateGatepassScreen> {
                                 20.height,
 
                                 /// Return Date Field
-                                Text(
-                                  'Return Date *',
-                                  style: AppTextStyle.smallNormalText.copyWith(
-                                    fontSize: 16,
-                                    fontWeight: FontWeight.w500,
-                                    color: AppColors.white,
-                                  ),
+                                Row(
+                                  children: [
+                                    Text(
+                                      'Return Date ',
+                                      style: AppTextStyle.smallNormalText.copyWith(
+                                        fontSize: 16,
+                                        fontWeight: FontWeight.w500,
+                                        color: AppColors.white,
+                                      ),
+                                    ),
+                                    Text(
+                                      '*',
+                                      style: AppTextStyle.smallNormalText.copyWith(
+                                        fontSize: 16,
+                                        fontWeight: FontWeight.w500,
+                                        color: AppColors.redColorDark,
+                                      ),
+                                    ),
+                                  ],
                                 ),
                                 8.height,
                                 GestureDetector(

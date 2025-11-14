@@ -26,6 +26,7 @@ import '../../../utils/widgets/loader/show_loading_dialog.dart';
 import '../../bottom_nav_bar/bottom_nav_bar_controller.dart';
 import '../../dashboard/controller/calendar_controller.dart';
 import '../../dashboard/model/attendance_response_model.dart';
+import '../../profile/controller/profile_controller.dart';
 // import '../../document/model/document_model.dart';
 // import '../../document/repo/document_repo.dart'
 //     hide DocumentUploadResponse, DocumentUploadData;
@@ -1058,8 +1059,8 @@ class LeaveController extends GetxController {
 
   bool validateReason() {
     if (reason.trim().isEmpty) {
-      reasonError = isOnlyReasonEditMode 
-          ? 'Please provide a cancel reason' 
+      reasonError = isOnlyReasonEditMode
+          ? 'Please provide a cancel reason'
           : 'Please provide a reason for your leave';
       update(['reason', 'reasonError']);
       return false;
@@ -1312,7 +1313,7 @@ class LeaveController extends GetxController {
       }
 
       final String monthKey = "${d.year}-${d.month.toString().padLeft(2, '0')}";
-      final attendanceData =
+      AttendenaceResponseModel? attendanceData =
           calendarController.getAttendanceDataForMonth(monthKey);
       if (attendanceData != null && attendanceData.attendances != null) {
         final formattedDate = DateFormat('yyyy-MM-dd').format(d);
@@ -1329,6 +1330,77 @@ class LeaveController extends GetxController {
         if (_isOriginallyWeeklyOff(d, attendanceData)) {
           return true;
         }
+      } else {
+        return _detectWeeklyOffFromOtherMonths(d, calendarController);
+      }
+      return false;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  bool _detectWeeklyOffFromOtherMonths(
+      DateTime d, CalendarController calendarController) {
+    try {
+      final weekday = d.weekday;
+      int woCountForThisWeekday = 0;
+      int totalCountForThisWeekday = 0;
+
+      final now = DateTime.now();
+      final targetMonth = d.month;
+      final targetYear = d.year;
+      List<DateTime> monthsToCheck = [];
+
+      for (int i = -2; i <= 2; i++) {
+        final checkDate = DateTime(targetYear, targetMonth + i, 1);
+        if (checkDate.year >= 2020 && checkDate.year <= 2030) {
+          monthsToCheck.add(checkDate);
+        }
+      }
+      for (int i = 0; i < 3; i++) {
+        final checkDate = DateTime(now.year, now.month - i, 1);
+        if (checkDate.year >= 2020 && checkDate.year <= 2030) {
+          monthsToCheck.add(checkDate);
+        }
+      }
+      final uniqueMonths = <String, DateTime>{};
+      for (var month in monthsToCheck) {
+        final key = "${month.year}-${month.month}";
+        if (!uniqueMonths.containsKey(key)) {
+          uniqueMonths[key] = month;
+        }
+      }
+      for (var checkDate in uniqueMonths.values) {
+        final String monthKey =
+            "${checkDate.year}-${checkDate.month.toString().padLeft(2, '0')}";
+        final attendanceData =
+            calendarController.getAttendanceDataForMonth(monthKey);
+
+        if (attendanceData != null && attendanceData.attendances != null) {
+          for (var att in attendanceData.attendances!) {
+            if (att.dateInIsoFormat != null) {
+              try {
+                final attDate =
+                    DateFormat('yyyy-MM-dd').parse(att.dateInIsoFormat!);
+                if (attDate.weekday == weekday) {
+                  totalCountForThisWeekday++;
+                  final attStatus = (att.status ?? '').trim().toUpperCase();
+                  if (attStatus == 'WO' ||
+                      attStatus == 'WEEKLY OFF' ||
+                      attStatus == 'WEEKLY_OFF') {
+                    woCountForThisWeekday++;
+                  }
+                }
+              } catch (_) {
+              }
+            }
+          }
+        }
+      }
+
+      if (totalCountForThisWeekday >= 2 &&
+          woCountForThisWeekday >= (totalCountForThisWeekday * 0.5)) {
+        return true;
       }
 
       return false;
@@ -1337,9 +1409,11 @@ class LeaveController extends GetxController {
     }
   }
 
-  bool _isOriginallyWeeklyOff(DateTime d, AttendenaceResponseModel attendanceData) {
+  bool _isOriginallyWeeklyOff(
+      DateTime d, AttendenaceResponseModel attendanceData) {
     try {
-      if (attendanceData.attendances == null || attendanceData.attendances!.isEmpty) {
+      if (attendanceData.attendances == null ||
+          attendanceData.attendances!.isEmpty) {
         return false;
       }
 
@@ -1350,7 +1424,8 @@ class LeaveController extends GetxController {
       for (var att in attendanceData.attendances!) {
         if (att.dateInIsoFormat != null) {
           try {
-            final attDate = DateFormat('yyyy-MM-dd').parse(att.dateInIsoFormat!);
+            final attDate =
+                DateFormat('yyyy-MM-dd').parse(att.dateInIsoFormat!);
             if (attDate.weekday == weekday) {
               totalCountForThisWeekday++;
               final attStatus = (att.status ?? '').trim().toUpperCase();
@@ -1360,12 +1435,9 @@ class LeaveController extends GetxController {
                 woCountForThisWeekday++;
               }
             }
-          } catch (_) {
-           
-          }
+          } catch (_) {}
         }
       }
-      
 
       if (totalCountForThisWeekday >= 2 &&
           woCountForThisWeekday >= (totalCountForThisWeekday * 0.5)) {
@@ -1391,6 +1463,30 @@ class LeaveController extends GetxController {
     return false;
   }
 
+  bool isNonWorkingDay(DateTime d) {
+    return _isNonWorkingDay(d);
+  }
+
+  DateTime? _getJoiningDate() {
+    try {
+      final ProfileController profileController = Get.find<ProfileController>();
+      final String? joiningDateStr = profileController
+          .profileUserDataResponse?.user?.userMappings?.first.joiningDate
+          ?.toString();
+
+      if (joiningDateStr != null && joiningDateStr.isNotEmpty) {
+        try {
+          return DateTime.parse(joiningDateStr);
+        } catch (_) {
+          return null;
+        }
+      }
+      return null;
+    } catch (_) {
+      return null;
+    }
+  }
+
   double _calculateDays() {
     if (startDate == null || endDate == null) return 0.0;
 
@@ -1399,9 +1495,19 @@ class LeaveController extends GetxController {
     final DateTime end = DateTime(endDate!.year, endDate!.month, endDate!.day);
     final bool sameDay = DateUtils.isSameDay(start, end);
 
+    final DateTime? joiningDate = _getJoiningDate();
+    final DateTime? effectiveJoiningDate = joiningDate != null
+        ? DateTime(joiningDate.year, joiningDate.month, joiningDate.day)
+        : null;
     int workingDays = 0;
     DateTime cursor = start;
     while (!cursor.isAfter(end)) {
+      if (effectiveJoiningDate != null &&
+          cursor.isBefore(effectiveJoiningDate)) {
+        cursor = cursor.add(const Duration(days: 1));
+        continue;
+      }
+
       if (!_isNonWorkingDay(cursor)) {
         workingDays++;
       }
@@ -1412,10 +1518,21 @@ class LeaveController extends GetxController {
 
     if (halfSelectionMode == 1) {
       if (sameDay) {
+        if (effectiveJoiningDate != null &&
+            start.isBefore(effectiveJoiningDate)) {
+          return 0.0;
+        }
         if (_isNonWorkingDay(start)) {
           return 0.0;
         }
         return 0.5;
+      }
+
+      if (effectiveJoiningDate != null) {
+        if (start.isBefore(effectiveJoiningDate) ||
+            end.isBefore(effectiveJoiningDate)) {
+          return 0.0;
+        }
       }
 
       if (!_isNonWorkingDay(start) && startHalfDayType == 'S') {
@@ -1508,146 +1625,146 @@ class LeaveController extends GetxController {
     return null;
   }
 
- Future<void> editLeaveRequest(LeaveRequest leaveRequest) async {
-  String clientId =
-      GetStorage().read(LocalStorageKeyStrings.clientId).toString();
+  Future<void> editLeaveRequest(LeaveRequest leaveRequest) async {
+    String clientId =
+        GetStorage().read(LocalStorageKeyStrings.clientId).toString();
 
-  isEditMode = true;
-  editingLeaveId = leaveRequest.id;
-  selectedLeaveType = _displayLeaveTypeName(leaveRequest.leaveType);
-  selectedLeaveTypeKey = leaveRequest.leaveType;
-  selectedLeaveTypeId = leaveRequest.id;
-  leaveCancleReason = false;
+    isEditMode = true;
+    editingLeaveId = leaveRequest.id;
+    selectedLeaveType = _displayLeaveTypeName(leaveRequest.leaveType);
+    selectedLeaveTypeKey = leaveRequest.leaveType;
+    selectedLeaveTypeId = leaveRequest.id;
+    leaveCancleReason = false;
 
-  String? leaveCancelReason = leaveCancleReasonFetching(leaveRequest);
-  if (leaveCancelReason != null && leaveCancelReason.isNotEmpty) {
-    reason = leaveCancelReason;
-    leaveCancleReason = true;
-  } else {
-    if (leaveRequest.cancelReason != null && leaveRequest.cancelReason!.isNotEmpty) {
-      reason = leaveRequest.cancelReason!;
+    String? leaveCancelReason = leaveCancleReasonFetching(leaveRequest);
+    if (leaveCancelReason != null && leaveCancelReason.isNotEmpty) {
+      reason = leaveCancelReason;
       leaveCancleReason = true;
     } else {
-      reason = leaveRequest.leaveReason ?? '';
-      leaveCancleReason = false;
+    if (leaveRequest.cancelReason != null && leaveRequest.cancelReason!.isNotEmpty) {
+        reason = leaveRequest.cancelReason!;
+        leaveCancleReason = true;
+      } else {
+        reason = leaveRequest.leaveReason ?? '';
+        leaveCancleReason = false;
+      }
     }
-  }
-  final bool hasCancelReason = (leaveRequest.cancelReason != null && 
-                                leaveRequest.cancelReason!.isNotEmpty) ||
-                               leaveCancleReason;
-  
-  isOnlyReasonEditMode = hasCancelReason &&
-                        (leaveRequest.status?.toLowerCase() == 'pending' || 
-                         leaveRequest.status?.toLowerCase() == 'pending_for_cancel');
+    final bool hasCancelReason = (leaveRequest.cancelReason != null &&
+            leaveRequest.cancelReason!.isNotEmpty) ||
+        leaveCancleReason;
 
-  reasonController.text = reason;
-  startDate = leaveRequest.leaveFrom;
-  endDate = leaveRequest.leaveTill;  
+    isOnlyReasonEditMode = hasCancelReason &&
+        (leaveRequest.status?.toLowerCase() == 'pending' ||
+            leaveRequest.status?.toLowerCase() == 'pending_for_cancel');
+
+    reasonController.text = reason;
+    startDate = leaveRequest.leaveFrom;
+    endDate = leaveRequest.leaveTill;
     
 
-  if (leaveRequest.noOfDays != null) {
-    if (leaveRequest.noOfDays is double) {
-      noOfDays = leaveRequest.noOfDays as double;
-    } else if (leaveRequest.noOfDays is int) {
-      noOfDays = (leaveRequest.noOfDays as int).toDouble();
-    } else if (leaveRequest.noOfDays is String) {
-      noOfDays = double.tryParse(leaveRequest.noOfDays as String) ?? 1.0;
+    if (leaveRequest.noOfDays != null) {
+      if (leaveRequest.noOfDays is double) {
+        noOfDays = leaveRequest.noOfDays as double;
+      } else if (leaveRequest.noOfDays is int) {
+        noOfDays = (leaveRequest.noOfDays as int).toDouble();
+      } else if (leaveRequest.noOfDays is String) {
+        noOfDays = double.tryParse(leaveRequest.noOfDays as String) ?? 1.0;
+      } else {
+        noOfDays = 1.0;
+      }
     } else {
       noOfDays = 1.0;
     }
-  } else {
-    noOfDays = 1.0;
-  }
 
-  if (leaveRequest.startHalfDayType != null ||
-      leaveRequest.endHalfDayType != null) {
-    halfSelectionMode = 1;
-    startHalfDayType = leaveRequest.startHalfDayType ?? 'S';
-    endHalfDayType = leaveRequest.endHalfDayType ?? 'F';
-  } else {
-    halfSelectionMode = 0;
-    startHalfDayType = 'S';
-    endHalfDayType = 'F';
-  }
+    if (leaveRequest.startHalfDayType != null ||
+        leaveRequest.endHalfDayType != null) {
+      halfSelectionMode = 1;
+      startHalfDayType = leaveRequest.startHalfDayType ?? 'S';
+      endHalfDayType = leaveRequest.endHalfDayType ?? 'F';
+    } else {
+      halfSelectionMode = 0;
+      startHalfDayType = 'S';
+      endHalfDayType = 'F';
+    }
 
-  try {
-    attachmentFileNames.clear();
-    uploadedFiles.clear();
+    try {
+      attachmentFileNames.clear();
+      uploadedFiles.clear();
 
-    if (leaveRequest.leaveAttachmentMapping.isNotEmpty) {
-      String? extractS3KeyFromUrl(String? urlOrKey) {
-        if (urlOrKey == null || urlOrKey.isEmpty) return null;
-        if (!urlOrKey.startsWith('http://') &&
-            !urlOrKey.startsWith('https://')) {
-          return urlOrKey;
-        }
-        try {
-          final uri = Uri.parse(urlOrKey);
-          if (uri.pathSegments.isEmpty) return null;
-          return uri.pathSegments.join('/');
-        } catch (e) {
-          return urlOrKey;
-        }
-      }
-
-      for (var firstAttachment in leaveRequest.leaveAttachmentMapping) {
-        String? key;
-        String? url;
-
-        if (firstAttachment is Map<String, dynamic>) {
-          final rawKey = firstAttachment['key'] ??
-              firstAttachment['attachment_key'] ??
-              firstAttachment['file_key'] ??
-              firstAttachment['leave_attachment'];
-          key = extractS3KeyFromUrl(rawKey?.toString());
-          url = firstAttachment['url'];
-        } else if (firstAttachment is String) {
-          key = extractS3KeyFromUrl(firstAttachment);
+      if (leaveRequest.leaveAttachmentMapping.isNotEmpty) {
+        String? extractS3KeyFromUrl(String? urlOrKey) {
+          if (urlOrKey == null || urlOrKey.isEmpty) return null;
+          if (!urlOrKey.startsWith('http://') &&
+              !urlOrKey.startsWith('https://')) {
+            return urlOrKey;
+          }
+          try {
+            final uri = Uri.parse(urlOrKey);
+            if (uri.pathSegments.isEmpty) return null;
+            return uri.pathSegments.join('/');
+          } catch (e) {
+            return urlOrKey;
+          }
         }
 
-        if (key != null && key.isNotEmpty) {
-          final rawFileName = key.split('/').last;
+        for (var firstAttachment in leaveRequest.leaveAttachmentMapping) {
+          String? key;
+          String? url;
+
+          if (firstAttachment is Map<String, dynamic>) {
+            final rawKey = firstAttachment['key'] ??
+                firstAttachment['attachment_key'] ??
+                firstAttachment['file_key'] ??
+                firstAttachment['leave_attachment'];
+            key = extractS3KeyFromUrl(rawKey?.toString());
+            url = firstAttachment['url'];
+          } else if (firstAttachment is String) {
+            key = extractS3KeyFromUrl(firstAttachment);
+          }
+
+          if (key != null && key.isNotEmpty) {
+            final rawFileName = key.split('/').last;
             final cleanFileName =
                 rawFileName.split('?').first; 
 
-          uploadedFiles.add(DocumentUploadData(
-            url: '',
-            key: key,
-            filename: cleanFileName,
-            mimetype: '',
-          ));
+            uploadedFiles.add(DocumentUploadData(
+              url: '',
+              key: key,
+              filename: cleanFileName,
+              mimetype: '',
+            ));
 
-          attachmentFileNames.add(cleanFileName);
+            attachmentFileNames.add(cleanFileName);
+          }
         }
+
+        isFileButtonDisabled = false;
+        existingAttachmentKey = uploadedFiles.last.key;
+        selectedFileName = uploadedFiles.last.filename;
+      } else {
+        existingAttachmentKey = null;
+        clearLeaveAttachment();
+        isFileButtonDisabled = false;
       }
-
-      isFileButtonDisabled = false;
-      existingAttachmentKey = uploadedFiles.last.key;
-      selectedFileName = uploadedFiles.last.filename;
-    } else {
-      existingAttachmentKey = null;
+    } catch (e) {
+      LoggerService.error("Error parsing attachments: $e");
       clearLeaveAttachment();
-      isFileButtonDisabled = false;
     }
-  } catch (e) {
-    LoggerService.error("Error parsing attachments: $e");
-    clearLeaveAttachment();
-  }
 
-  attachmentError = '';
+    attachmentError = '';
 
-  leaveTypeError = '';
-  reasonError = '';
-  startDateError = '';
-  endDateError = '';
-  customHalfError = '';
-  managerError = '';
+    leaveTypeError = '';
+    reasonError = '';
+    startDateError = '';
+    endDateError = '';
+    customHalfError = '';
+    managerError = '';
 
-  LoggerService.log("Editing Leave Request ID: $editingLeaveId");
-  LoggerService.log("Leave Type: $selectedLeaveType ($selectedLeaveTypeId)");
-  LoggerService.log("Reason: $reason");
-  LoggerService.log("Start Date: $startDate");
-  LoggerService.log("End Date: $endDate");
+    LoggerService.log("Editing Leave Request ID: $editingLeaveId");
+    LoggerService.log("Leave Type: $selectedLeaveType ($selectedLeaveTypeId)");
+    LoggerService.log("Reason: $reason");
+    LoggerService.log("Start Date: $startDate");
+    LoggerService.log("End Date: $endDate");
 
     try {
       String? url;
@@ -1661,7 +1778,7 @@ class LeaveController extends GetxController {
           Uri uri = Uri.parse(url);
           return uri.pathSegments.skip(2).join('/');
         }
-        return url; 
+        return url;
       }
 
       final fetched = response?.leaveRequest;
@@ -1683,63 +1800,63 @@ class LeaveController extends GetxController {
     LocalStorageKeyStrings.appNavKey.currentContext
         ?.go(AppRoutes.leaveApplyScreen);
 
-  update([
-    'leaveType',
-    'reason',
-    'startDate',
-    'endDate',
-    'halfMode',
-    'customHalf',
-    'customHalfError',
-    managerDropdownKey,
-    leaveRequestWidgetKey,
-    'leaveAttachment',
-    uiUpdate,
-  ]);
-}
-
-Future<void> updateLeaveRequest() async {
-  if (editingLeaveId == null) return;
-
-  bool reasonValid = validateReason();
-  if (!isOnlyReasonEditMode) {
-    bool startDateValid = validateStartDate();
-    bool endDateValid = validateEndDate();
-    bool customValid = validateCustomHalves();
-    bool leaveTypeValid = validateLeaveType();
-    bool attachmentValid = validateAttachment();
-
-    if (!reasonValid ||
-        !startDateValid ||
-        !endDateValid ||
-        !customValid ||
-        !leaveTypeValid ||
-        !attachmentValid) {
-      return;
-    }
-  } else {
-    if (!reasonValid) {
-      return;
-    }
+    update([
+      'leaveType',
+      'reason',
+      'startDate',
+      'endDate',
+      'halfMode',
+      'customHalf',
+      'customHalfError',
+      managerDropdownKey,
+      leaveRequestWidgetKey,
+      'leaveAttachment',
+      uiUpdate,
+    ]);
   }
 
-  showLoadingDialog();
-  try {
+  Future<void> updateLeaveRequest() async {
+    if (editingLeaveId == null) return;
+
+    bool reasonValid = validateReason();
+    if (!isOnlyReasonEditMode) {
+      bool startDateValid = validateStartDate();
+      bool endDateValid = validateEndDate();
+      bool customValid = validateCustomHalves();
+      bool leaveTypeValid = validateLeaveType();
+      bool attachmentValid = validateAttachment();
+
+      if (!reasonValid ||
+          !startDateValid ||
+          !endDateValid ||
+          !customValid ||
+          !leaveTypeValid ||
+          !attachmentValid) {
+        return;
+      }
+    } else {
+      if (!reasonValid) {
+        return;
+      }
+    }
+
+    showLoadingDialog();
+    try {
       final clientId =
           GetStorage().read(LocalStorageKeyStrings.clientId).toString();
-    
-    Map<String, dynamic> body;
-    
-    if (isOnlyReasonEditMode) {
-      body = {
-        "client_id": clientId,
+
+      Map<String, dynamic> body;
+
+      if (isOnlyReasonEditMode) {
+        body = {
+          "client_id": clientId,
           "cancel_reason": reason,
           "leave_request_id": editingLeaveId,
           "no_of_days": noOfDays % 1 == 0
               ? noOfDays.toInt().toString()
               : noOfDays.toString(),
         };
-        
+
         if (halfSelectionMode == 1) {
           body["start_half_day_type"] = startHalfDayType;
 
@@ -1762,53 +1879,53 @@ Future<void> updateLeaveRequest() async {
           "leave_request_id": editingLeaveId,
         };
 
-      if (halfSelectionMode == 1) {
-        body["start_half_day_type"] = startHalfDayType;
-        if (!DateUtils.isSameDay(startDate!, endDate!)) {
-          body["end_half_day_type"] = endHalfDayType;
+        if (halfSelectionMode == 1) {
+          body["start_half_day_type"] = startHalfDayType;
+          if (!DateUtils.isSameDay(startDate!, endDate!)) {
+            body["end_half_day_type"] = endHalfDayType;
+          }
+        }
+
+        if (uploadedFiles != null && uploadedFiles.isNotEmpty) {
+          List<String> attachmentKeys = uploadedFiles
+              .map((file) => file.key ?? "")
+              .where((key) => key.isNotEmpty)
+              .toList();
+
+          body["leave_attachment"] = attachmentKeys;
+}   else if (existingAttachmentKey != null &&
+            existingAttachmentKey!.isNotEmpty) {
+          body["leave_attachment"] = [existingAttachmentKey];
+        } else {
+          body["leave_attachment"] = [];
         }
       }
 
-      if (uploadedFiles != null && uploadedFiles.isNotEmpty) {
-        List<String> attachmentKeys = uploadedFiles
-            .map((file) => file.key ?? "")
-            .where((key) => key.isNotEmpty)
-            .toList();
+      LoggerService.log("Update body: $body");
 
-        body["leave_attachment"] = attachmentKeys;
-}   else if (existingAttachmentKey != null &&
-          existingAttachmentKey!.isNotEmpty) {
-        body["leave_attachment"] = [existingAttachmentKey];
-      } else {
-        body["leave_attachment"] = [];
-      }
-    }
+      final response = await _leaveRepo.submitUpdatedLeave(
+          leaveId: editingLeaveId!, data: body, clientId: clientId);
 
-    LoggerService.log("Update body: $body");
-
-    final response = await _leaveRepo.submitUpdatedLeave(
-        leaveId: editingLeaveId!, data: body, clientId: clientId);
-
-    if (response != null && response.success == true) {
+      if (response != null && response.success == true) {
       ToastServices.success("Success", response.message ?? "Leave request updated successfully");
 
-      LocalStorageKeyStrings.appNavKey.currentContext?.go(AppRoutes.leave);
-      currentPage = 1;
-      lastFetchedPage = 0;
-      paginatedLeaveRequests.clear();
-      totalItems = 0;
-      isFetchingMore = false;
-      getAllLeaveRequest(isInitial: true);
-      clearFormData();
-    } else {
+        LocalStorageKeyStrings.appNavKey.currentContext?.go(AppRoutes.leave);
+        currentPage = 1;
+        lastFetchedPage = 0;
+        paginatedLeaveRequests.clear();
+        totalItems = 0;
+        isFetchingMore = false;
+        getAllLeaveRequest(isInitial: true);
+        clearFormData();
+      } else {
       ToastServices.error("Error", response?.message ?? "Failed to update leave request");
+      }
+    } catch (e) {
+      ToastServices.error("Error", e.toString());
+    } finally {
+      hideLoadingDialog();
     }
-  } catch (e) {
-    ToastServices.error("Error", e.toString());
-  } finally {
-    hideLoadingDialog();
   }
-}
 
   static const String visitorImageId = 'visitor_image';
   static const String whomToMeetId = 'whom_to_meet';
@@ -2261,5 +2378,4 @@ Future<void> updateLeaveRequest() async {
       },
     );
   }
-
 }

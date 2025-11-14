@@ -306,10 +306,12 @@ class _AttendanceRegularizationBottomSheetState
                     controller: controller.reasonControllerr,
                     onChanged: (_) => updateSaveButtonState(),
                     validator: (value) {
-                      if (value == null || value.isEmpty) {
-                        return AppStrings.pleaseenterAReasonText;
-                      }
-                      return null;
+                        if (isRegularizationEnabled) {
+        if (value == null || value.isEmpty) {
+          return AppStrings.pleaseenterAReasonText;
+        }
+      }
+      return null; 
                     },
                   ),
                 ),
