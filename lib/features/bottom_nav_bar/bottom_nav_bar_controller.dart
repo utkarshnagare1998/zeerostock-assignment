@@ -526,7 +526,7 @@ class BottomNavBarController extends GetxController {
     _hasApiError = true;
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      ToastServices.error("Session Error", "Please login again");
+      // ToastServices.error("Session Error", "Please login again");
       try {
         LocalStorageKeyStrings.appNavKey.currentContext?.go(AppRoutes.splash);
       } catch (e) {
