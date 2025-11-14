@@ -35,14 +35,7 @@ class DarkThemeWeekCalendarWidget extends StatelessWidget {
   }
 
   Widget _buildHeader(BuildContext context) {
-    return InkWell(
-      onTap: (){
-        LocalStorageKeyStrings.appNavKey.currentState?.push(
-          MaterialPageRoute(
-            builder: (_) => AttendanceDetailPage(),
-          ),);
-      },
-      child: GetBuilder<CalendarController>(
+    return  GetBuilder<CalendarController>(
           id: controller.calendarWidgetKey,
           builder: (controller) {
             return Row(
@@ -85,8 +78,8 @@ class DarkThemeWeekCalendarWidget extends StatelessWidget {
                 ),
               ],
             );
-          }),
-    );
+          });
+    
   }
 
   Widget _buildCalendarBody() {
