@@ -275,8 +275,21 @@ class ShiftController extends GetxController {
     update([shiftDropdownKey]);
   }
   void updateShiftForRegularization(String? shiftId) {
-    if (!hasCurrentShift) {
-      selectedShiftForRegularization = shiftId;
+    if (shiftId == null || shiftId.isEmpty) {
+      selectedShiftForRegularization = null;
+      update([shiftDropdownKey]);
+      return;
+    }
+    
+    final shiftExists = availableShifts.any((shift) => shift.id?.toString() == shiftId);
+    
+    if (shiftExists) {
+      if (!hasCurrentShift) {
+        selectedShiftForRegularization = shiftId;
+        update([shiftDropdownKey]);
+      }
+    } else {
+      selectedShiftForRegularization = null;
       update([shiftDropdownKey]);
     }
   }
