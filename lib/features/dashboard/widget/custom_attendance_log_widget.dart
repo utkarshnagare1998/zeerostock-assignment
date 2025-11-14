@@ -388,6 +388,9 @@ class CustomAttendanceLogWidget extends StatelessWidget {
                     return '--';
                   try {
                     final parts = value.split(':');
+                     final isZeroTime = parts.every((p) => int.tryParse(p) == 0);
+                    if (isZeroTime) return '-';
+
                     if (parts.length >= 2) {
                       return '${parts[0]}:${parts[1]} Hrs';
                     }

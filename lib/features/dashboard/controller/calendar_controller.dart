@@ -687,6 +687,8 @@ Color getColorForStatus(String status, {bool isLate = false}) {
         return const Color(0xff7c4dff);
       case 'ul':
         return const Color(0xffFFC107); 
+         case 'pl':
+        return const Color(0xffFFC107); 
         case 'ob':
         return const Color(0xffFFC107); 
         case 'a':
