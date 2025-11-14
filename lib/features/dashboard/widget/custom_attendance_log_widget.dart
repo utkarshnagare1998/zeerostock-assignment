@@ -106,12 +106,15 @@ class CustomAttendanceLogWidget extends StatelessWidget {
                 return showRegularize
                     ? InkWell(
                         onTap: () async {
+                          final regularizationController = Get.find<AttendanceRegularizationController>();
+                          if (regularizationController.isRegularizeBottomSheetOpen) {
+                            return;
+                          }
+
                           if (status == 'COMP_OFF_PENDING') {
                           ToastServices.error("Error","You have already applied comp-off request");
                             return;
                           }
-
-              final regularizationController = Get.find<AttendanceRegularizationController>();
 
                           TimeOfDay? parseInTime(String value) {
                 if (value.isEmpty || value == '--' || value.toUpperCase() == 'N/A') return null;
@@ -128,6 +131,8 @@ class CustomAttendanceLogWidget extends StatelessWidget {
               regularizationController.endTime = regularizationController.endTime;
               regularizationController.update([regularizationController.timePickerWidgetKey]);
 
+                          regularizationController.isRegularizeBottomSheetOpen = true;
+
                           await shiftController.fetchShifts();
                           await profileController.getAllProfileUserData();
 
@@ -138,7 +143,7 @@ class CustomAttendanceLogWidget extends StatelessWidget {
                               maxHeight: MediaQuery.of(context).size.height,
                             ),
                           ).whenComplete(() {
-                Get.find<AttendanceRegularizationController>().resetForm();
+                regularizationController.resetForm();
                           });
                         },
                         child: Text(

@@ -32,6 +32,7 @@ class AttendanceRegularizationController extends GetxController {
   TimeOfDay? endTime;
   String errorMessage = "";
   bool isSaveButtonEnable = false;
+  bool isRegularizeBottomSheetOpen = false;
 
   bool get hasSelfLeaveApproverPermission {
     final BottomNavBarController bottomNavController =
@@ -237,6 +238,7 @@ String formatTimeOfDayToUTC(TimeOfDay? time) {
     startTime = TimeOfDay.now();
     endTime = null;
     errorMessage = "";
+    isRegularizeBottomSheetOpen = false;
     update([timePickerWidgetKey, errorWidgetkey]);
   }
 
