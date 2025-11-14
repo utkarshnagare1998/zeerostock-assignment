@@ -34,6 +34,17 @@ class _StartTripConfirmationDialogState extends State<StartTripConfirmationDialo
   late Animation<double> _scaleAnimation;
   late Animation<double> _fadeAnimation;
 
+  String _getPathKey(String displayPath) {
+    switch (displayPath) {
+      case 'Pick-Up':
+        return 'P';
+      case 'Drop':
+        return 'D';
+      default:
+        return 'P';
+    }
+  }
+
   @override
   void initState() {
     super.initState();
@@ -422,7 +433,7 @@ class _StartTripConfirmationDialogState extends State<StartTripConfirmationDialo
               onPressed: selectedPath != null 
                 ? () {
                     Navigator.pop(context);
-                    widget.onConfirm(selectedPath!);
+                   widget.onConfirm(_getPathKey(selectedPath!));
                   }
                 : null,
               style: ElevatedButton.styleFrom(

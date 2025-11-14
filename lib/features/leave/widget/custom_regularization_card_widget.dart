@@ -195,7 +195,8 @@ class CustomRegularizationCardWidget extends StatelessWidget {
               ],
             ),
           
-          if (regularizationData.status?.toLowerCase() == "cancelled" &&
+          if ((regularizationData.status?.toLowerCase() == "cancelled" ||
+               regularizationData.status?.toLowerCase() == "rejected") &&
               regularizationData.cancelReason != null &&
               regularizationData.cancelReason!.trim().isNotEmpty)
             Column(

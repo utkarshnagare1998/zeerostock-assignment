@@ -206,6 +206,22 @@ class LeaveRequestController extends GetxController {
             totalPages: _totalPages,
             currentPage: _currentPage,
           );
+          
+          if (_selectedLeaveIds.isNotEmpty) {
+            final existingIds = _allLeaveRequests
+                .map((r) => r.id)
+                .where((id) => id != null)
+                .cast<String>()
+                .toSet();
+            _selectedLeaveIds.retainWhere((id) => existingIds.contains(id));
+            
+            if (_selectedLeaveIds.isEmpty) {
+              _selectionMode = false;
+              _masterChecked = false;
+            } else {
+              _updateMasterCheckboxState();
+            }
+          }
         }, [leaveRequestWidgetKey]);
         
       } else {
