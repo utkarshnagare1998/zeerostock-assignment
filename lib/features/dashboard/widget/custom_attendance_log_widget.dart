@@ -5,6 +5,7 @@ import 'package:office_book_app/features/bottom_nav_bar/bottom_nav_bar_controlle
 import 'package:office_book_app/features/profile/controller/profile_controller.dart';
 import 'package:office_book_app/utils/date_conversion.dart';
 import 'package:office_book_app/utils/extension/sized_box_extension.dart';
+import 'package:office_book_app/utils/networks/toast_services/toast_services.dart';
 
 import '../../../utils/constants/app_colors.dart';
 import '../../../utils/constants/app_images.dart';
@@ -105,6 +106,11 @@ class CustomAttendanceLogWidget extends StatelessWidget {
                 return showRegularize
                     ? InkWell(
                         onTap: () async {
+                          if (status == 'COMP_OFF_PENDING') {
+                          ToastServices.error("Error","You have already applied comp-off request");
+                            return;
+                          }
+
               final regularizationController = Get.find<AttendanceRegularizationController>();
 
                           TimeOfDay? parseInTime(String value) {
@@ -458,6 +464,12 @@ class CustomAttendanceLogWidget extends StatelessWidget {
     if ((isSunday || isHoliday || isWeeklyOff) && !isCompOff && !isCompOffPending) {
                   return InkWell(
                     onTap: () {
+                      if (status == 'REGULARIZE_PENDING') {
+                        ToastServices.error("Error","You have already applied regularization request");
+
+                        return;
+                      }
+
                       CommonBottomSheet.show(
                         body: CompOffApplySheet(selectedDate: selectedDate),
                         constraints: BoxConstraints(
