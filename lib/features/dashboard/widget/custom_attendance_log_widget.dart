@@ -448,7 +448,7 @@ class CustomAttendanceLogWidget extends StatelessWidget {
                 );
               }),
         ),
-        40.height,
+        39.height,
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
