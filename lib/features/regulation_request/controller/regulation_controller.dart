@@ -14,6 +14,10 @@ import '../repo/regulation_repo.dart';
 
 class RegulationController extends GetxController {
   static String uiUpdate = 'regulationUpdate';
+  static String selectionUpdate = 'selectionUpdate';
+  
+  int _selectionRebuildKey = 0;
+  int get selectionRebuildKey => _selectionRebuildKey;
 
   bool isLoading = false;
   bool isPaginationLoading = false;
@@ -37,7 +41,6 @@ class RegulationController extends GetxController {
 
   void setSelectedStatusForCurrentTab(String status) {
     _selectedStatusByTab[selectedType] = status;
-    // Always clear selections when filter changes
     clearSelectionsForCurrentTab();
     update([uiUpdate]);
   }
@@ -50,24 +53,36 @@ class RegulationController extends GetxController {
   final List<RegularizationRequest> allregularizationrequests = [];
   final List<CompensatoryOffRequest> allcompensatoryOffRequests = [];
 
-  // Bulk selection state per tab
   final Set<String> _selectedRegularizationIds = {};
   final Set<String> _selectedComOffIds = {};
   bool _masterRegularizationChecked = false;
   bool _masterComOffChecked = false;
-  // Track if selection mode is active (checkboxes should be visible)
   bool _regularizationSelectionMode = false;
   bool _comOffSelectionMode = false;
 
-  bool get masterCheckedForCurrentTab =>
-      selectedType == 'regularization' ? _masterRegularizationChecked : _masterComOffChecked;
+  bool get masterCheckedForCurrentTab {
+    return selectedType == 'regularization'
+        ? _masterRegularizationChecked
+        : _masterComOffChecked;
+  }
+  
+  bool masterCheckedForTab(String tab) {
+    return tab == 'regularization' ? _masterRegularizationChecked : _masterComOffChecked;
+  }
 
   bool get hasAnySelectionInCurrentTab =>
       selectedType == 'regularization' ? _selectedRegularizationIds.isNotEmpty : _selectedComOffIds.isNotEmpty;
 
-  // Checkboxes should be visible if selection mode is active
-  bool get shouldShowCheckboxesForCurrentTab =>
-      selectedType == 'regularization' ? _regularizationSelectionMode : _comOffSelectionMode;
+  int get selectionCountForCurrentTab =>
+      selectedType == 'regularization' ? _selectedRegularizationIds.length : _selectedComOffIds.length;
+
+  bool get shouldShowCheckboxesForCurrentTab {
+    return selectedType == 'regularization' ? _regularizationSelectionMode : _comOffSelectionMode;
+  }
+  
+  bool shouldShowCheckboxesForTab(String tab) {
+    return tab == 'regularization' ? _regularizationSelectionMode : _comOffSelectionMode;
+  }
 
   void clearSelectionsForCurrentTab() {
     if (selectedType == 'regularization') {
@@ -80,6 +95,28 @@ class RegulationController extends GetxController {
       _comOffSelectionMode = false;
     }
     update([uiUpdate]);
+    update();
+    Future.microtask(() {
+      update([uiUpdate]);
+      update();
+    });
+  }
+  
+  void clearAllSelectionsImmediately() {
+    _selectedRegularizationIds.clear();
+    _masterRegularizationChecked = false;
+    _regularizationSelectionMode = false;
+    
+    _selectedComOffIds.clear();
+    _masterComOffChecked = false;
+    _comOffSelectionMode = false;
+    
+    update([uiUpdate]);
+    update();
+    Future.microtask(() {
+      update([uiUpdate]);
+      update();
+    });
   }
 
   void clearAllSelections() {
@@ -92,6 +129,7 @@ class RegulationController extends GetxController {
     _comOffSelectionMode = false;
     
     update([uiUpdate]);
+    update();
   }
 
   bool _isRegularizationEligibleForBulk(RegularizationRequest r) {
@@ -121,51 +159,111 @@ class RegulationController extends GetxController {
     }
     final totalMin = parseMinutes(totalHours);
     final shiftMin = parseMinutes(shiftTotalTime);
-    // If hours are red (total < shift) it's NOT eligible
     return totalMin >= shiftMin;
   }
 
-  // Expose for UI
   bool canSelectRegularization(RegularizationRequest r) => _isRegularizationEligibleForBulk(r);
 
-  void toggleMasterCheckboxForCurrentTab(bool value) {
-    if (selectedType == 'regularization') {
-      _masterRegularizationChecked = value;
-      _selectedRegularizationIds.clear();
+  void toggleMasterCheckboxForCurrentTab(bool value, {String? forceTab}) {
+    final tabToUse = forceTab ?? selectedType;
+    
+    if (tabToUse == 'regularization') {
       if (value) {
-        _regularizationSelectionMode = true; // Enable selection mode only when checked
+        _selectedRegularizationIds.clear();
+        _regularizationSelectionMode = true;
+        
+        final List<String> idsToSelect = [];
         for (final r in allregularizationrequests) {
           if (_isRegularizationEligibleForBulk(r) && (r.id != null)) {
-            _selectedRegularizationIds.add(r.id!);
+            idsToSelect.add(r.id!);
           }
         }
+        
+        _selectedRegularizationIds.addAll(idsToSelect);
+        _masterRegularizationChecked = idsToSelect.isNotEmpty;
+        
+        if (idsToSelect.isEmpty) {
+          _regularizationSelectionMode = false;
+          _masterRegularizationChecked = false;
+        }
       } else {
-        // When unchecked, disable selection mode if no selections exist
+        _selectedRegularizationIds.clear();
         _regularizationSelectionMode = false;
+        _masterRegularizationChecked = false;
       }
-      // Update master state based on actual selections
-      _updateMasterCheckboxState();
-    } else if (selectedType == 'comp-off') {
-      _masterComOffChecked = value;
-      _selectedComOffIds.clear();
+    } else if (tabToUse == 'comp-off') {
       if (value) {
-        _comOffSelectionMode = true; // Enable selection mode only when checked
+        _selectedComOffIds.clear();
+        _comOffSelectionMode = true;
+        
+        final List<String> idsToSelect = [];
         for (final r in allcompensatoryOffRequests) {
-          if ((r.status ?? '').toLowerCase() == 'pending' && (r.id != null)) {
-            _selectedComOffIds.add(r.id!);
+          final status = (r.status ?? '').toLowerCase();
+          final isPending = status == 'pending';
+          if (isPending && (r.id != null)) {
+            idsToSelect.add(r.id!);
           }
         }
+        
+        _selectedComOffIds.addAll(idsToSelect);
+        _masterComOffChecked = idsToSelect.isNotEmpty;
+        
+        if (idsToSelect.isEmpty) {
+          _comOffSelectionMode = false;
+          _masterComOffChecked = false;
+        }
       } else {
-        // When unchecked, disable selection mode if no selections exist
+        _selectedComOffIds.clear();
         _comOffSelectionMode = false;
+        _masterComOffChecked = false;
       }
-      // Update master state based on actual selections
-      _updateMasterCheckboxState();
     }
-    update([uiUpdate]);
+    
+    _selectionRebuildKey++;
+    
+    update([uiUpdate, selectionUpdate]);
+    update();
+    update([selectionUpdate]);
+    update();
+    update([selectionUpdate]);
+    update();
+    
+    Future.microtask(() {
+      update([uiUpdate, selectionUpdate]);
+      update([selectionUpdate]);
+      update();
+      update([selectionUpdate]);
+    });
+    
+    Future.delayed(const Duration(milliseconds: 0), () {
+      update([selectionUpdate]);
+      update();
+    });
+    
+    Future.delayed(const Duration(milliseconds: 5), () {
+      update([selectionUpdate]);
+      update();
+    });
+    
+    Future.delayed(const Duration(milliseconds: 10), () {
+      update([uiUpdate, selectionUpdate]);
+      update([selectionUpdate]);
+      update();
+    });
+    
+    Future.delayed(const Duration(milliseconds: 20), () {
+      update([selectionUpdate]);
+    });
+    
+    Future.delayed(const Duration(milliseconds: 50), () {
+      update([selectionUpdate]);
+    });
+    
+    Future.delayed(const Duration(milliseconds: 100), () {
+      update([selectionUpdate]);
+    });
   }
 
-  // Update master checkbox to reflect if ALL eligible items are selected
   void _updateMasterCheckboxState() {
     if (selectedType == 'regularization') {
       final eligibleIds = <String>[];
@@ -174,7 +272,8 @@ class RegulationController extends GetxController {
           eligibleIds.add(r.id!);
         }
       }
-      _masterRegularizationChecked = eligibleIds.isNotEmpty && 
+      _masterRegularizationChecked = _regularizationSelectionMode && 
+          eligibleIds.isNotEmpty && 
           eligibleIds.every((id) => _selectedRegularizationIds.contains(id));
     } else if (selectedType == 'comp-off') {
       final eligibleIds = <String>[];
@@ -183,13 +282,15 @@ class RegulationController extends GetxController {
           eligibleIds.add(r.id!);
         }
       }
-      _masterComOffChecked = eligibleIds.isNotEmpty && 
+      _masterComOffChecked = _comOffSelectionMode && 
+          eligibleIds.isNotEmpty && 
           eligibleIds.every((id) => _selectedComOffIds.contains(id));
     }
   }
 
-  bool isCardSelected(String id) {
-    return selectedType == 'regularization'
+  bool isCardSelected(String id, {String? forceTab}) {
+    final tabToUse = forceTab ?? selectedType;
+    return tabToUse == 'regularization'
         ? _selectedRegularizationIds.contains(id)
         : _selectedComOffIds.contains(id);
   }
@@ -220,7 +321,27 @@ class RegulationController extends GetxController {
         _masterComOffChecked = false;
       }
     }
-    update([uiUpdate]);
+    
+    _selectionRebuildKey++;
+    
+    update([uiUpdate, selectionUpdate]);
+    update();
+    update([selectionUpdate]);
+    update();
+    Future.microtask(() {
+      update([uiUpdate, selectionUpdate]);
+      update([selectionUpdate]);
+      update();
+    });
+    Future.delayed(const Duration(milliseconds: 10), () {
+      update([selectionUpdate]);
+      update();
+    });
+    
+    Future.delayed(const Duration(milliseconds: 50), () {
+      update([uiUpdate, selectionUpdate]);
+      update([selectionUpdate]);
+    });
   }
 
   @override
@@ -316,20 +437,11 @@ class RegulationController extends GetxController {
         hasMoreData = allregularizationrequests.length < totalRequests;
         currentPage = page;
         
-        if (selectedType == 'regularization' && _selectedRegularizationIds.isNotEmpty) {
-          final existingIds = allregularizationrequests
-              .map((r) => r.id)
-              .where((id) => id != null)
-              .cast<String>()
-              .toSet();
-          _selectedRegularizationIds.retainWhere((id) => existingIds.contains(id));
-          
-          if (_selectedRegularizationIds.isEmpty) {
-            _regularizationSelectionMode = false;
-            _masterRegularizationChecked = false;
-          } else {
-            _updateMasterCheckboxState();
-          }
+        if (selectedType == 'regularization') {
+          _selectedRegularizationIds.clear();
+          _regularizationSelectionMode = false;
+          _masterRegularizationChecked = false;
+          update([uiUpdate]);
         }
       }
       resetCardExpansion();
@@ -378,20 +490,11 @@ class RegulationController extends GetxController {
         hasMoreData = allcompensatoryOffRequests.length < totalRequests;
         currentPage = page;
         
-        if (selectedType == 'comp-off' && _selectedComOffIds.isNotEmpty) {
-          final existingIds = allcompensatoryOffRequests
-              .map((r) => r.id)
-              .where((id) => id != null)
-              .cast<String>()
-              .toSet();
-          _selectedComOffIds.retainWhere((id) => existingIds.contains(id));
-          
-          if (_selectedComOffIds.isEmpty) {
-            _comOffSelectionMode = false;
-            _masterComOffChecked = false;
-          } else {
-            _updateMasterCheckboxState();
-          }
+        if (selectedType == 'comp-off') {
+          _selectedComOffIds.clear();
+          _comOffSelectionMode = false;
+          _masterComOffChecked = false;
+          update([uiUpdate]);
         }
       }
       resetCardExpansion();
@@ -417,7 +520,13 @@ class RegulationController extends GetxController {
   }
 
   void setSelectedType(String type) {
-    clearSelectionsForCurrentTab();
+    _selectedRegularizationIds.clear();
+    _masterRegularizationChecked = false;
+    _regularizationSelectionMode = false;
+    
+    _selectedComOffIds.clear();
+    _masterComOffChecked = false;
+    _comOffSelectionMode = false;
     
     selectedType = type;
     _selectedStatusByTab[type] = 'pending';
@@ -426,6 +535,9 @@ class RegulationController extends GetxController {
     
     allregularizationrequests.clear();
     allcompensatoryOffRequests.clear();
+    
+    update([uiUpdate]);
+    update();
     
     if (type == 'regularization') {
       getAllRegulizationRequest(page: 1, pageSize: pageSize, reset: true);
@@ -437,7 +549,11 @@ class RegulationController extends GetxController {
       leaveCtrl.clearSelections(); 
       leaveCtrl.getAllLeaveRequest();
     }
-    update([uiUpdate]);
+    
+    Future.microtask(() {
+      update([uiUpdate]);
+      update();
+    });
   }
 
   void resetToDefaultTab() {
@@ -481,13 +597,46 @@ class RegulationController extends GetxController {
         ids: [regulizationId.toString()],
       );
 
+      _selectedRegularizationIds.clear();
+      _regularizationSelectionMode = false;
+      _masterRegularizationChecked = false;
+      
+      _selectionRebuildKey++;
+      
+      update([uiUpdate, selectionUpdate]);
+      update();
+      
       await getAllRegulizationRequest(
         page: 1,
         pageSize: pageSize,
         reset: true,
       );
       
-      update([uiUpdate]);
+      _selectedRegularizationIds.clear();
+      _regularizationSelectionMode = false;
+      _masterRegularizationChecked = false;
+      
+      update([uiUpdate, selectionUpdate]);
+      update();
+      
+      Future.microtask(() {
+        update([uiUpdate, selectionUpdate]);
+        update([selectionUpdate]);
+        update();
+      });
+      
+      Future.delayed(const Duration(milliseconds: 10), () {
+        update([uiUpdate, selectionUpdate]);
+        update([selectionUpdate]);
+      });
+      
+      Future.delayed(const Duration(milliseconds: 100), () {
+        update([selectionUpdate]);
+      });
+      
+      Future.delayed(const Duration(milliseconds: 200), () {
+        update([selectionUpdate]);
+      });
       
       ToastServices.success(
         "Success",
@@ -627,11 +776,47 @@ class RegulationController extends GetxController {
         ids: [comoffId.toString()],
       );
 
+      _selectedComOffIds.clear();
+      _comOffSelectionMode = false;
+      _masterComOffChecked = false;
+      
+      _selectionRebuildKey++;
+      
+      update([uiUpdate, selectionUpdate]);
+      update();
+      
       await getAllComOffRequest(
         page: 1,
         pageSize: pageSize,
         reset: true,
       );
+      
+      _selectedComOffIds.clear();
+      _comOffSelectionMode = false;
+      _masterComOffChecked = false;
+      
+      update([uiUpdate, selectionUpdate]);
+      update();
+      
+      Future.microtask(() {
+        update([uiUpdate, selectionUpdate]);
+        update([selectionUpdate]);
+        update();
+      });
+      
+      Future.delayed(const Duration(milliseconds: 10), () {
+        update([uiUpdate, selectionUpdate]);
+        update([selectionUpdate]);
+      });
+      
+      Future.delayed(const Duration(milliseconds: 100), () {
+        update([selectionUpdate]);
+      });
+      
+      Future.delayed(const Duration(milliseconds: 200), () {
+        update([selectionUpdate]);
+      });
+      
       ToastServices.success(
         "Success",
         "Comoff request $status successfully",

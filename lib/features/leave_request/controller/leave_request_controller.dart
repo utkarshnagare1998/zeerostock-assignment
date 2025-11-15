@@ -221,6 +221,9 @@ class LeaveRequestController extends GetxController {
             } else {
               _updateMasterCheckboxState();
             }
+          } else {
+            _selectionMode = false;
+            _masterChecked = false;
           }
         }, [leaveRequestWidgetKey]);
         
@@ -289,23 +292,26 @@ class LeaveRequestController extends GetxController {
     _masterChecked = false;
     _selectionMode = false;
     update([leaveRequestWidgetKey]);
+    update();
   }
 
   void toggleMasterCheckbox(bool value) {
-    _masterChecked = value;
-    _selectedLeaveIds.clear();
     if (value) {
       _selectionMode = true;
+      _selectedLeaveIds.clear();
       for (final r in _allLeaveRequests) {
         if ((r.status ?? '').toLowerCase() == 'pending' && r.id != null) {
           _selectedLeaveIds.add(r.id!);
         }
       }
+      _masterChecked = _selectedLeaveIds.isNotEmpty;
     } else {
+      _selectedLeaveIds.clear();
       _selectionMode = false;
+      _masterChecked = false;
     }
-    _updateMasterCheckboxState();
     update([leaveRequestWidgetKey]);
+    update();
   }
 
   void _updateMasterCheckboxState() {
@@ -334,7 +340,9 @@ class LeaveRequestController extends GetxController {
       _selectionMode = false;
       _masterChecked = false;
     }
+    // Force UI update with both specific ID and global update
     update([leaveRequestWidgetKey]);
+    update();
   }
 
   Future<void> bulkApproveSelected() async {

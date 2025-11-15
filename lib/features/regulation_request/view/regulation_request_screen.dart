@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/scheduler.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:intl/intl.dart';
@@ -8,8 +9,6 @@ import 'package:office_book_app/utils/pagination/pagination_widget.dart';
 import '../../../utils/constants/app_colors.dart';
 import '../../../utils/constants/app_images.dart';
 import '../../../utils/constants/local_storage_key_strings.dart';
-import '../../../utils/logger_service.dart';
-import '../../../utils/networks/toast_services/toast_services.dart';
 import '../../../utils/themes/app_text_style.dart';
 import '../../../utils/widgets/backgourn_image_widget.dart';
 import '../../../utils/widgets/data_not_found/data_not_found_button_widget.dart';
@@ -26,6 +25,7 @@ import '../widget/draggable_filter_fab.dart';
 import '../model/regulation_request_response_model.dart';
 import '../widget/cancel_regularization_bottom_sheet.dart';
 
+
 class RegulationRequestScreen extends StatefulWidget {
   const RegulationRequestScreen({super.key});
 
@@ -35,6 +35,7 @@ class RegulationRequestScreen extends StatefulWidget {
 
 class _RegulationRequestScreenState extends State<RegulationRequestScreen> with SingleTickerProviderStateMixin {
   late TabController _tabController;
+  int _lastTabIndex = -1;
 
   String? _getTotalHours(RegularizationRequest request) {
     try {
@@ -47,7 +48,6 @@ class _RegulationRequestScreenState extends State<RegulationRequestScreen> with 
         }
       }
     } catch (e) {
-      print("Error while getting total hours: $e");
     }
     return null;
   }
@@ -77,7 +77,9 @@ class _RegulationRequestScreenState extends State<RegulationRequestScreen> with 
     required String label,
   }) {
     return GestureDetector(
-      onTap: () => onChanged(!value),
+      onTap: () {
+        onChanged(!value);
+      },
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
         decoration: BoxDecoration(
@@ -346,7 +348,9 @@ class _RegulationRequestScreenState extends State<RegulationRequestScreen> with 
   void initState() {
     super.initState();
     _tabController = TabController(length: 3, vsync: this);
+    _lastTabIndex = _tabController.index;
 
+    // Add listener for tab changes - this fires both during and after animation
     _tabController.addListener(_handleTabChange);
 
     final RegulationController controller = Get.find<RegulationController>();
@@ -373,13 +377,39 @@ class _RegulationRequestScreenState extends State<RegulationRequestScreen> with 
   }
 
   void _handleTabChange() {
-    if (!_tabController.indexIsChanging) {
-      final RegulationController controller = Get.find<RegulationController>();
-      final LeaveRequestController leaveController = Get.find<LeaveRequestController>();
+    final RegulationController controller = Get.find<RegulationController>();
+    final LeaveRequestController leaveController = Get.find<LeaveRequestController>();
+    final int currentIndex = _tabController.index;
+    
+    // If tab index is changing, immediately clear all selections
+    if (_tabController.indexIsChanging) {
+      // Only clear if this is a new tab change (not the same tab)
+      if (currentIndex != _lastTabIndex) {
+        controller.clearAllSelectionsImmediately();
+        leaveController.clearSelections();
+        
+        // Force immediate UI update
+        controller.update([RegulationController.uiUpdate]);
+        controller.update();
+        leaveController.update([LeaveRequestController.leaveRequestWidgetKey]);
+        leaveController.update();
+        
+        _lastTabIndex = currentIndex;
+      }
+    } else {
+      // Tab change completed - ensure clean state and load data
       final int index = _tabController.index;
-
-      controller.clearSelectionsForCurrentTab();
+      
+      // CRITICAL: Clear ALL selections when switching tabs to prevent state persistence
+      // This ensures that when coming back to a tab, the state is clean
+      controller.clearAllSelectionsImmediately();
       leaveController.clearSelections();
+      
+      // Force immediate UI update to ensure state is reflected immediately, especially on mobile
+      controller.update([RegulationController.uiUpdate]);
+      controller.update();
+      leaveController.update([LeaveRequestController.leaveRequestWidgetKey]);
+      leaveController.update();
 
       if (index == 0) {
         controller.setSelectedType('regularization');
@@ -388,6 +418,8 @@ class _RegulationRequestScreenState extends State<RegulationRequestScreen> with 
       } else if (index == 2) {
         controller.setSelectedType('leaves');
       }
+      
+      _lastTabIndex = index;
     }
   }
 
@@ -544,37 +576,52 @@ class _RegulationRequestScreenState extends State<RegulationRequestScreen> with 
         GetBuilder<RegulationController>(
           id: RegulationController.uiUpdate,
           builder: (_) {
-            final currentStatus = controller.currentSelectedStatus;
-            if (currentStatus.toLowerCase() == 'all') return const SizedBox.shrink();
-            final pendingExists = controller.allregularizationrequests.any((r) => (r.status ?? '').toLowerCase() == 'pending');
-            if (!pendingExists) return const SizedBox.shrink();
-            if (currentStatus.toLowerCase() != 'pending') return const SizedBox.shrink();
+            return GetBuilder<RegulationController>(
+              id: RegulationController.selectionUpdate,
+              builder: (_) {
+                final currentStatus = controller.currentSelectedStatus;
+                
+                if (currentStatus.toLowerCase() == 'all') {
+                  return const SizedBox.shrink();
+                }
+                final pendingExists = controller.allregularizationrequests.any((r) => (r.status ?? '').toLowerCase() == 'pending');
+                if (!pendingExists) {
+                  return const SizedBox.shrink();
+                }
+                if (currentStatus.toLowerCase() != 'pending') {
+                  return const SizedBox.shrink();
+                }
 
-            final hasSelections = controller.hasAnySelectionInCurrentTab;
-            final selectedCount = controller.pageSize;
+                final hasSelections = controller.hasAnySelectionInCurrentTab;
+                final selectedCount = controller.pageSize;
+                final masterChecked = controller.masterCheckedForTab('regularization');
 
-            return Padding(
-              padding: const EdgeInsets.only(left: 4, bottom: 12, right: 4),
-              child: Row(
-                children: [
-                  _buildMasterCheckbox(
-                    value: controller.masterCheckedForCurrentTab,
-                    onChanged: (v) => controller.toggleMasterCheckboxForCurrentTab(v ?? false),
-                    label: 'Select all',
+                return Padding(
+                  padding: const EdgeInsets.only(left: 4, bottom: 12, right: 4),
+                  child: Row(
+                    children: [
+                        _buildMasterCheckbox(
+                        value: masterChecked,
+                        onChanged: (v) {
+                          controller.toggleMasterCheckboxForCurrentTab(v ?? false, forceTab: 'regularization');
+                        },
+                        label: 'Select all',
+                      ),
+                      const Spacer(),
+                      if (hasSelections)
+                        _buildApproveButton(
+                          selectedCount: selectedCount,
+                          onPressed: () async {
+                            final confirmed = await _showEnhancedApproveDialog(context, selectedCount);
+                            if (confirmed == true) {
+                              await controller.bulkApproveSelected();
+                            }
+                          },
+                        ),
+                    ],
                   ),
-                  const Spacer(),
-                  if (hasSelections)
-                    _buildApproveButton(
-                      selectedCount: selectedCount,
-                      onPressed: () async {
-                        final confirmed = await _showEnhancedApproveDialog(context, selectedCount);
-                        if (confirmed == true) {
-                          await controller.bulkApproveSelected();
-                        }
-                      },
-                    ),
-                ],
-              ),
+                );
+              },
             );
           },
         ),
@@ -582,16 +629,16 @@ class _RegulationRequestScreenState extends State<RegulationRequestScreen> with 
         Expanded(
           child: GetBuilder<RegulationController>(
             id: RegulationController.uiUpdate,
-            builder: (_) {
-              if (controller.isLoading && controller.allregularizationrequests.isEmpty) {
+            builder: (ctrl) {
+              if (ctrl.isLoading && ctrl.allregularizationrequests.isEmpty) {
                 return const Center(
                   child: CircularProgressIndicator(color: AppColors.parentBgColor),
                 );
               }
 
-              final allRequests = controller.allregularizationrequests;
+              final allRequests = ctrl.allregularizationrequests;
 
-              if (!controller.isLoading && allRequests.isEmpty) {
+              if (!ctrl.isLoading && allRequests.isEmpty) {
                 return const Center(
                   child: DataNotFoundButtonWidget(
                     title: "No requests available",
@@ -600,33 +647,41 @@ class _RegulationRequestScreenState extends State<RegulationRequestScreen> with 
                 );
               }
 
-              final totalRecords = controller.totalRequests;
+              final totalRecords = ctrl.totalRequests;
 
               return RefreshIndicator(
                 color: AppColors.parentBgColor,
                 backgroundColor: AppColors.cardBackgroundColor,
                 onRefresh: () async {
-                  await controller.getAllRegulizationRequest(
+                  await ctrl.getAllRegulizationRequest(
                     page: 1,
-                    pageSize: controller.pageSize,
+                    pageSize: ctrl.pageSize,
                     reset: true,
                   );
                 },
-                child: PaginationWidget(
-                  totalRecords: totalRecords,
-                  itemCount: allRequests.length,
-                  fetchData: controller.fetchRegularizationRequests,
-                  shimmer: controller.isPaginationLoading
-                      ? const Padding(
-                          padding: EdgeInsets.all(16.0),
-                          child: Center(
-                            child: CircularProgressIndicator(color: AppColors.parentBgColor),
-                          ),
-                        )
-                      : const SizedBox.shrink(),
-                  noResultFound: const DataNotFoundButtonWidget(des: ""),
-                  itemBuilder: (context, index) {
-                    final request = allRequests[index];
+                child: GetBuilder<RegulationController>(
+                  id: RegulationController.selectionUpdate,
+                  builder: (selectionCtrl) {
+                    final rebuildKey = selectionCtrl.selectionRebuildKey;
+                    final selectedCount = selectionCtrl.selectionCountForCurrentTab;
+                    final selectionKey = ValueKey('reg_selection_${selectedCount}_rebuild_$rebuildKey');
+                    
+                    return PaginationWidget(
+                      key: selectionKey,
+                      totalRecords: totalRecords,
+                      itemCount: allRequests.length,
+                      fetchData: ctrl.fetchRegularizationRequests,
+                    shimmer: ctrl.isPaginationLoading
+                        ? const Padding(
+                            padding: EdgeInsets.all(16.0),
+                            child: Center(
+                              child: CircularProgressIndicator(color: AppColors.parentBgColor),
+                            ),
+                          )
+                        : const SizedBox.shrink(),
+                    noResultFound: const DataNotFoundButtonWidget(des: ""),
+                    itemBuilder: (context, index) {
+                      final request = allRequests[index];
                     final date = request.date != null
                         ? DateTimeConversion.formatBackendDateWithIST(request.date.toString())
                         : "-";
@@ -650,95 +705,108 @@ class _RegulationRequestScreenState extends State<RegulationRequestScreen> with 
 
                     final canApprove = bottomNavController.hasPermissionAction('RR', 'Approve');
                     final canReject = bottomNavController.hasPermissionAction('RR', 'Reject');
-                    final isExpanded = controller.isCardExpanded(index);
+                    final isExpanded = ctrl.isCardExpanded(index);
                     final totalHours = _getTotalHours(request);
                     final shiftTotalTime = _getShiftTotalTime(request);
 
-                    final isCancelExpanded = controller.isCancelReasonExpanded(index);
-                    final currentStatus = controller.currentSelectedStatus;
-                    final bool eligible = isPending && controller.selectedType == 'regularization'
-                            ? controller.canSelectRegularization(request)
+                    final isCancelExpanded = ctrl.isCancelReasonExpanded(index);
+                    final currentStatus = ctrl.currentSelectedStatus;
+                    final bool eligible = isPending && ctrl.selectedType == 'regularization'
+                            ? ctrl.canSelectRegularization(request)
                             : isPending;
-                    final bool showCheckbox = eligible &&
-                        controller.shouldShowCheckboxesForCurrentTab &&
-                        currentStatus.toLowerCase() == 'pending';
 
-                    return Padding(
-                      padding: const EdgeInsets.only(bottom: 15.0),
-                      child: RegulationWidget(
-                        isExpanded: isExpanded,
-                        onToggle: () => controller.toggleCardExpansion(index),
-                        index: index,
-                        employeeName: request.user?.name ?? "Unknown Employee",
-                        status: request.status,
-                        cancelReason: request.cancelReason ?? "",
-                        isCancelReasonExpanded: isCancelExpanded,
-                        onCancelReasonToggle: () => controller.toggleCancelReasonExpansion(index),
-                        date: date,
-                        inTime: inTime,
-                        outTime: outTime,
-                        showInAndOutTime: showInAndOutTime,
-                        totalHours: totalHours,
-                        shiftTotalTime: shiftTotalTime,
-                        reason: request.reason ?? "No reason provided",
-                        isApproved: isApproved,
-                        onApprove: (isPending && canApprove)
-                            ? () async {
-                                await controller.updateRegulizationRequest(
-                                  request.id,
-                                  "approved",
-                                  reason: "",
-                                );
+                    return GetBuilder<RegulationController>(
+                      id: RegulationController.selectionUpdate,
+                      builder: (_) {
+                        final currentController = Get.find<RegulationController>();
+                        final requestId = request.id ?? '';
+                        final currentIsSelected = currentController.isCardSelected(requestId, forceTab: 'regularization');
+                        
+                        final bool showCheckbox = eligible &&
+                            currentController.shouldShowCheckboxesForTab('regularization') &&
+                            currentStatus.toLowerCase() == 'pending';
+                        
+                        return Padding(
+                          padding: const EdgeInsets.only(bottom: 15.0),
+                          child: RegulationWidget(
+                            key: ValueKey('reg_${requestId}_sel_$currentIsSelected'),
+                            isExpanded: isExpanded,
+                            onToggle: () => ctrl.toggleCardExpansion(index),
+                            index: index,
+                            employeeName: request.user?.name ?? "Unknown Employee",
+                            status: request.status,
+                            cancelReason: request.cancelReason ?? "",
+                            isCancelReasonExpanded: isCancelExpanded,
+                            onCancelReasonToggle: () => ctrl.toggleCancelReasonExpansion(index),
+                            date: date,
+                            inTime: inTime,
+                            outTime: outTime,
+                            showInAndOutTime: showInAndOutTime,
+                            totalHours: totalHours,
+                            shiftTotalTime: shiftTotalTime,
+                            reason: request.reason ?? "No reason provided",
+                            isApproved: isApproved,
+                            onApprove: (isPending && canApprove)
+                                ? () async {
+                                    await ctrl.updateRegulizationRequest(
+                                      request.id,
+                                      "approved",
+                                      reason: "",
+                                    );
+                                  }
+                                : null,
+                            onReject: (isPending && canReject)
+                                ? () {
+                                    AddReasonSheet.showCommentSheet(
+                                      addCallBack: (value) async {
+                                        if (value != null && value.isNotEmpty) {
+                                          await ctrl.updateRegulizationRequest(
+                                            request.id,
+                                            "rejected",
+                                            reason: value,
+                                          );
+                                        }
+                                      },
+                                    );
+                                  }
+                                : null,
+                            onCancel: (isApproved)
+                                ? () {
+                                    CancelRegularizationBottomSheet.showCancelSheet(
+                                      regularizationId: request.id ?? '',
+                                      employeeName: request.user?.name ?? "Unknown Employee",
+                                      date: date,
+                                      inTime: inTime,
+                                      outTime: outTime,
+                                      clientId: GetStorage().read(LocalStorageKeyStrings.clientId)?.toString() ?? '',
+                                      onFetchApprover: (id) async {
+                                        return await ctrl.fetchApproverName(id);
+                                      },
+                                      addCallBack: (cancelReason) async {
+                                        if (cancelReason.isNotEmpty && request.id != null) {
+                                          await ctrl.updateRegulizationRequest(
+                                            request.id,
+                                            "cancelled",
+                                            reason: cancelReason,
+                                          );
+                                        }
+                                      },
+                                    );
+                                  }
+                                : null,
+                            showSelection: showCheckbox,
+                            isSelected: currentIsSelected,
+                            onSelectionChanged: (v) {
+                              final id = request.id;
+                              if (id != null) {
+                                currentController.toggleCardSelection(id, v ?? false);
                               }
-                            : null,
-                        onReject: (isPending && canReject)
-                            ? () {
-                                AddReasonSheet.showCommentSheet(
-                                  addCallBack: (value) async {
-                                    if (value != null && value.isNotEmpty) {
-                                      await controller.updateRegulizationRequest(
-                                        request.id,
-                                        "rejected",
-                                        reason: value,
-                                      );
-                                    }
-                                  },
-                                );
-                              }
-                            : null,
-                        onCancel: (isApproved)
-                            ? () {
-                                CancelRegularizationBottomSheet.showCancelSheet(
-                                  regularizationId: request.id ?? '',
-                                  employeeName: request.user?.name ?? "Unknown Employee",
-                                  date: date,
-                                  inTime: inTime,
-                                  outTime: outTime,
-                                  clientId: GetStorage().read(LocalStorageKeyStrings.clientId)?.toString() ?? '',
-                                  onFetchApprover: (id) async {
-                                    return await controller.fetchApproverName(id);
-                                  },
-                                  addCallBack: (cancelReason) async {
-                                    if (cancelReason.isNotEmpty && request.id != null) {
-                                      await controller.updateRegulizationRequest(
-                                        request.id,
-                                        "cancelled",
-                                        reason: cancelReason,
-                                      );
-                                    }
-                                  },
-                                );
-                              }
-                            : null,
-                        showSelection: showCheckbox,
-                        isSelected: controller.isCardSelected(request.id ?? ''),
-                        onSelectionChanged: (v) {
-                          final id = request.id;
-                          if (id != null) {
-                            controller.toggleCardSelection(id, v ?? false);
-                          }
-                        },
-                      ),
+                            },
+                          ),
+                        );
+                      },
+                    );
+                  },
                     );
                   },
                 ),
@@ -758,53 +826,61 @@ class _RegulationRequestScreenState extends State<RegulationRequestScreen> with 
           GetBuilder<RegulationController>(
             id: RegulationController.uiUpdate,
             builder: (_) {
-              final currentStatus = controller.currentSelectedStatus;
-              if (currentStatus.toLowerCase() == 'all') return const SizedBox.shrink();
-              final pendingExists = controller.allcompensatoryOffRequests.any((r) => (r.status ?? '').toLowerCase() == 'pending');
-              if (!pendingExists) return const SizedBox.shrink();
-              if (currentStatus.toLowerCase() != 'pending') return const SizedBox.shrink();
+              return GetBuilder<RegulationController>(
+                id: RegulationController.selectionUpdate,
+                builder: (_) {
+                  final currentStatus = controller.currentSelectedStatus;
+                  if (currentStatus.toLowerCase() == 'all') return const SizedBox.shrink();
+                  final pendingExists = controller.allcompensatoryOffRequests.any((r) => (r.status ?? '').toLowerCase() == 'pending');
+                  if (!pendingExists) return const SizedBox.shrink();
+                  if (currentStatus.toLowerCase() != 'pending') return const SizedBox.shrink();
 
-              final hasSelections = controller.hasAnySelectionInCurrentTab;
-              final selectedCount = controller.pageSize;
+                  final hasSelections = controller.hasAnySelectionInCurrentTab;
+                  final selectedCount = controller.pageSize;
+                  final masterChecked = controller.masterCheckedForTab('comp-off');
 
-              return Padding(
-                padding: const EdgeInsets.only(left: 4, bottom: 12, right: 4),
-                child: Row(
-                  children: [
-                    _buildMasterCheckbox(
-                      value: controller.masterCheckedForCurrentTab,
-                      onChanged: (v) => controller.toggleMasterCheckboxForCurrentTab(v ?? false),
-                      label: 'Select all',
+                  return Padding(
+                    padding: const EdgeInsets.only(left: 4, bottom: 12, right: 4),
+                    child: Row(
+                      children: [
+                        _buildMasterCheckbox(
+                          value: masterChecked,
+                          onChanged: (v) {
+                            controller.toggleMasterCheckboxForCurrentTab(v ?? false, forceTab: 'comp-off');
+                          },
+                          label: 'Select all',
+                        ),
+                        const Spacer(),
+                        if (hasSelections)
+                          _buildApproveButton(
+                            selectedCount: selectedCount,
+                            onPressed: () async {
+                              final confirmed = await _showEnhancedApproveDialog(context, selectedCount);
+                              if (confirmed == true) {
+                                await controller.bulkApproveSelected();
+                              }
+                            },
+                          ),
+                      ],
                     ),
-                    const Spacer(),
-                    if (hasSelections)
-                      _buildApproveButton(
-                        selectedCount: selectedCount,
-                        onPressed: () async {
-                          final confirmed = await _showEnhancedApproveDialog(context, selectedCount);
-                          if (confirmed == true) {
-                            await controller.bulkApproveSelected();
-                          }
-                        },
-                      ),
-                  ],
-                ),
+                  );
+                },
               );
             },
           ),
           Expanded(
             child: GetBuilder<RegulationController>(
               id: RegulationController.uiUpdate,
-              builder: (_) {
-                if (controller.isLoading && controller.allcompensatoryOffRequests.isEmpty) {
+              builder: (ctrl) {
+                if (ctrl.isLoading && ctrl.allcompensatoryOffRequests.isEmpty) {
                   return const Center(
                     child: CircularProgressIndicator(color: AppColors.parentBgColor),
                   );
                 }
 
-                final allRequests = controller.allcompensatoryOffRequests;
+                final allRequests = ctrl.allcompensatoryOffRequests;
 
-                if (!controller.isLoading && allRequests.isEmpty) {
+                if (!ctrl.isLoading && allRequests.isEmpty) {
                   return const Center(
                     child: DataNotFoundButtonWidget(
                       title: "No compensatory off requests available",
@@ -813,34 +889,42 @@ class _RegulationRequestScreenState extends State<RegulationRequestScreen> with 
                   );
                 }
 
-                final totalRecords = controller.totalRequests;
+                final totalRecords = ctrl.totalRequests;
                 return RefreshIndicator(
                   color: AppColors.parentBgColor,
                   backgroundColor: AppColors.cardBackgroundColor,
                   onRefresh: () async {
-                    await controller.getAllComOffRequest(
+                    await ctrl.getAllComOffRequest(
                       page: 1,
-                      pageSize: controller.pageSize,
+                      pageSize: ctrl.pageSize,
                       reset: true,
                     );
                   },
-                  child: PaginationWidget(
-                    totalRecords: totalRecords,
-                    itemCount: allRequests.length,
-                    fetchData: (page, limit) async {
-                      await controller.fetchComOffRequests(page, limit);
-                    },
-                    shimmer: controller.isPaginationLoading
-                        ? const Padding(
-                            padding: EdgeInsets.all(16.0),
-                            child: Center(
-                              child: CircularProgressIndicator(color: AppColors.parentBgColor),
-                            ),
-                          )
-                        : const SizedBox.shrink(),
-                    noResultFound: const DataNotFoundButtonWidget(des: ""),
-                    itemBuilder: (context, index) {
-                      final request = allRequests[index];
+                  child: GetBuilder<RegulationController>(
+                    id: RegulationController.selectionUpdate,
+                    builder: (selectionCtrl) {
+                      final rebuildKey = selectionCtrl.selectionRebuildKey;
+                      final selectedCount = selectionCtrl.selectionCountForCurrentTab;
+                      final selectionKey = ValueKey('comoff_selection_${selectedCount}_rebuild_$rebuildKey');
+                      
+                      return PaginationWidget(
+                        key: selectionKey,
+                        totalRecords: totalRecords,
+                        itemCount: allRequests.length,
+                      fetchData: (page, limit) async {
+                        await ctrl.fetchComOffRequests(page, limit);
+                      },
+                      shimmer: ctrl.isPaginationLoading
+                          ? const Padding(
+                              padding: EdgeInsets.all(16.0),
+                              child: Center(
+                                child: CircularProgressIndicator(color: AppColors.parentBgColor),
+                              ),
+                            )
+                          : const SizedBox.shrink(),
+                      noResultFound: const DataNotFoundButtonWidget(des: ""),
+                      itemBuilder: (context, index) {
+                        final request = allRequests[index];
                       final date = request.date != null
                           ? DateTimeConversion.formatBackendDateWithIST(request.date.toString())
                           : "-";
@@ -850,65 +934,78 @@ class _RegulationRequestScreenState extends State<RegulationRequestScreen> with 
 
                       final canApprove = bottomNavController.hasPermissionAction('RR', 'Approve');
                       final canReject = bottomNavController.hasPermissionAction('RR', 'Reject');
-                      final isExpanded = controller.isCardExpanded(index);
-                      final isCancelExpanded = controller.isCancelReasonExpanded(index);
-                      final currentStatus = controller.currentSelectedStatus;
-                      final bool showCheckbox = isPending &&
-                          controller.shouldShowCheckboxesForCurrentTab &&
-                          currentStatus.toLowerCase() == 'pending';
+                      final isExpanded = ctrl.isCardExpanded(index);
+                      final isCancelExpanded = ctrl.isCancelReasonExpanded(index);
+                      final currentStatus = ctrl.currentSelectedStatus;
 
-                      return Padding(
-                        padding: const EdgeInsets.only(bottom: 15.0),
-                        child: RegulationWidget(
-                          isExpanded: isExpanded,
-                          onToggle: () => controller.toggleCardExpansion(index),
-                          index: index,
-                          status: request.status,
-                          cancelReason: request.cancelReason ?? "",
-                          isCancelReasonExpanded: isCancelExpanded,
-                          onCancelReasonToggle: () => controller.toggleCancelReasonExpansion(index),
-                          employeeName: request.user?.name ?? "Unknown Employee",
-                          date: date,
-                          inTime: '',
-                          outTime: '',
-                          showInAndOutTime: false,
-                          reason: request.reason ?? "No reason provided",
-                          isApproved: isApproved,
-                          totalHours: null,
-                          shiftTotalTime: null,
-                          onApprove: (isPending && canApprove)
-                              ? () async {
-                                  await controller.updateComOffRequest(
-                                    request.id,
-                                    "approved",
-                                    reason: "",
-                                  );
+                      return GetBuilder<RegulationController>(
+                        id: RegulationController.selectionUpdate,
+                        builder: (_) {
+                          final currentController = Get.find<RegulationController>();
+                          final requestId = request.id ?? '';
+                          final currentIsSelected = currentController.isCardSelected(requestId, forceTab: 'comp-off');
+                          
+                          final bool showCheckbox = isPending &&
+                              currentController.shouldShowCheckboxesForTab('comp-off') &&
+                              currentStatus.toLowerCase() == 'pending';
+                          
+                          return Padding(
+                            padding: const EdgeInsets.only(bottom: 15.0),
+                            child: RegulationWidget(
+                              key: ValueKey('comoff_${requestId}_sel_$currentIsSelected'),
+                              isExpanded: isExpanded,
+                              onToggle: () => ctrl.toggleCardExpansion(index),
+                              index: index,
+                              status: request.status,
+                              cancelReason: request.cancelReason ?? "",
+                              isCancelReasonExpanded: isCancelExpanded,
+                              onCancelReasonToggle: () => ctrl.toggleCancelReasonExpansion(index),
+                              employeeName: request.user?.name ?? "Unknown Employee",
+                              date: date,
+                              inTime: '',
+                              outTime: '',
+                              showInAndOutTime: false,
+                              reason: request.reason ?? "No reason provided",
+                              isApproved: isApproved,
+                              totalHours: null,
+                              shiftTotalTime: null,
+                              onApprove: (isPending && canApprove)
+                                  ? () async {
+                                      await ctrl.updateComOffRequest(
+                                        request.id,
+                                        "approved",
+                                        reason: "",
+                                      );
+                                    }
+                                  : null,
+                              onReject: (isPending && canReject)
+                                  ? () {
+                                      AddReasonSheet.showCommentSheet(
+                                        addCallBack: (value) async {
+                                          if (value != null && value.isNotEmpty) {
+                                            await ctrl.updateComOffRequest(
+                                              request.id,
+                                              "rejected",
+                                              reason: value,
+                                            );
+                                          }
+                                        },
+                                      );
+                                    }
+                                  : null,
+                              showSelection: showCheckbox,
+                              isSelected: currentIsSelected,
+                              onSelectionChanged: (v) {
+                                final id = request.id;
+                                if (id != null) {
+                                  currentController.toggleCardSelection(id, v ?? false);
                                 }
-                              : null,
-                          onReject: (isPending && canReject)
-                              ? () {
-                                  AddReasonSheet.showCommentSheet(
-                                    addCallBack: (value) async {
-                                      if (value != null && value.isNotEmpty) {
-                                        await controller.updateComOffRequest(
-                                          request.id,
-                                          "rejected",
-                                          reason: value,
-                                        );
-                                      }
-                                    },
-                                  );
-                                }
-                              : null,
-                          showSelection: showCheckbox,
-                          isSelected: controller.isCardSelected(request.id ?? ''),
-                          onSelectionChanged: (v) {
-                            final id = request.id;
-                            if (id != null) {
-                              controller.toggleCardSelection(id, v ?? false);
-                            }
-                          },
-                        ),
+                              },
+                            ),
+                          );
+                        },
+                      );
+                    },
                       );
                     },
                   ),
@@ -1027,9 +1124,9 @@ class _RegulationRequestScreenState extends State<RegulationRequestScreen> with 
                     final isLeaveTypeExpanded = controller.isSectionExpanded(index, 'leaveType');
 
                     final bool isPending = (request.status ?? '').toLowerCase() == 'pending';
-                    final currentStatus = leaveCtrl.selectedStatus;
+                    final currentStatus = controller.selectedStatus;
                     final bool showCheckbox = isPending &&
-                        leaveCtrl.shouldShowCheckboxes &&
+                        controller.shouldShowCheckboxes &&
                         currentStatus.toLowerCase() == 'pending';
 
                     return Padding(
@@ -1061,7 +1158,6 @@ class _RegulationRequestScreenState extends State<RegulationRequestScreen> with 
                                 AddReasonSheet.showCommentSheet(
                                   addCallBack: (value) async {
                                     if (value.isNotEmpty) {
-                                      LoggerService.log("Reject reason provided: $value");
                                       controller.approveLeave(request.id, "rejected", reason: value);
                                     }
                                   },
