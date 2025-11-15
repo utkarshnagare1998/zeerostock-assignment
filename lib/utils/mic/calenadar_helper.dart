@@ -22,14 +22,17 @@ class CalendarHelper {
         padding: EdgeInsets.only(
           bottom: MediaQuery.of(context).viewInsets.bottom,
         ),
-        child: CustomCalendarWidget(
-          initialDate: initialDate,
-          firstDate: firstDate,
-          lastDate: lastDate,
-          title: title,
-          onDateSelected: (date) {
-            selectedDate = date;
-          },
+        child: Container(
+            height: MediaQuery.of(context).size.height * 0.75,
+          child: CustomCalendarWidget(
+            initialDate: initialDate,
+            firstDate: firstDate,
+            lastDate: lastDate,
+            title: title,
+            onDateSelected: (date) {
+              selectedDate = date;
+            },
+          ),
         ),
       ),
     );

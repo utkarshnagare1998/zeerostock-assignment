@@ -10,6 +10,9 @@ import '../../../utils/constants/app_colors.dart';
 import '../../../utils/constants/local_storage_key_strings.dart';
 import '../../../utils/themes/app_text_style.dart';
 import '../../../utils/widgets/buttons/primary_elevated_button.dart';
+import '../controller/leave_controller.dart';
+import '../../profile/controller/profile_controller.dart';
+import 'package:get/get.dart';
 
 typedef DateRangeCallback = void Function(DateTime startDate, DateTime endDate);
 
@@ -125,15 +128,38 @@ class _CustomDateRangeCalenderState extends State<CustomDateRangeCalender> {
               final now = DateTime.now();
               final today = DateTime(now.year, now.month, now.day);
 
-              if (!day.isBefore(today)) {
-                return true;
-              }
-
-              if (day.year == now.year && day.month == now.month) {
+              if (day.isBefore(today)) {
                 return false;
               }
 
-              return false;
+              try {
+                if (Get.isRegistered<ProfileController>()) {
+                  final profileController = Get.find<ProfileController>();
+                  final String? joiningDateStr = profileController
+                      .profileUserDataResponse
+                      ?.user
+                      ?.userMappings
+                      ?.first
+                      .joiningDate
+                      ?.toString();
+
+                  if (joiningDateStr != null && joiningDateStr.isNotEmpty) {
+                    try {
+                      final joiningDate = DateTime.parse(joiningDateStr);
+                      final j = DateTime(joiningDate.year, joiningDate.month, joiningDate.day);
+                      final dayOnly = DateTime(day.year, day.month, day.day);
+                      
+                      if (dayOnly.isBefore(j)) {
+                        return false;
+                      }
+                    } catch (_) {
+                    }
+                  }
+                }
+              } catch (_) {
+              }
+
+              return true;
             },
             // onDaySelected: (selectedDay, focusedDay) {
             //   setState(() {

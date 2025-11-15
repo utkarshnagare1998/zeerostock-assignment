@@ -295,17 +295,21 @@ class AttendaceDashboardWidget extends StatelessWidget {
                 }
 
                 String _formatDurationToHoursMinutes(String? value) {
-                  if (value == null || value.isEmpty || value == 'N/A') return '--';
-                  try {
-                    final parts = value.split(':');
-                    if (parts.length >= 2) {
-                      return '${parts[0]}:${parts[1]} Hrs';
-                    }
-                    return '$value Hrs';
-                  } catch (_) {
-                    return '$value Hrs';
-                  }
-                }
+  if (value == null || value.isEmpty || value == 'N/A') return '--';
+  try {
+    final parts = value.split(':');
+
+    final isZeroTime = parts.every((p) => int.tryParse(p) == 0);
+    if (isZeroTime) return '-';
+
+    if (parts.length >= 2) {
+      return '${parts[0]}:${parts[1]} Hrs';
+    }
+    return '$value Hrs';
+  } catch (_) {
+    return '$value Hrs';
+  }
+}
 
                 return Row(
                   children: [

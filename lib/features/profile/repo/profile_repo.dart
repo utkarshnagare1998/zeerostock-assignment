@@ -1,6 +1,8 @@
 import 'package:dio/dio.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:office_book_app/utils/constants/local_storage_key_strings.dart';
+import 'package:office_book_app/utils/networks/app_interceptor.dart';
+import 'package:office_book_app/utils/networks/toast_services/toast_services.dart';
 
 import '../../../utils/dependency_locator.dart';
 import '../../../utils/logger_service.dart';
@@ -31,26 +33,34 @@ class ProfileRepo implements IProfileRepo {
 
     try {
       LoggerService.log("Fetching profile data for user ID: $userId");
+
       final response = await _service.getRequest(
         "${EndPoint.profileUserUrl}client/$id/user/$userId",
       );
 
       LoggerService.log("Got response from API");
 
-      // Validate response structure
-      if (response == null || !response.containsKey('user')) {
+      if (response == null || response['user'] == null) {
         LoggerService.log("Invalid response structure - missing user data");
         return null;
       }
 
       Map<String, dynamic> userData = response['user'];
 
-      // Use ProfileDataSaverHelper to save all profile data
+      final String userStatus = userData['status'].toString().trim() ?? "";
+
+      if (userStatus.toLowerCase() == "inactive") {
+        ToastServices.error("Error !","User is inactive — logging out...");
+        logout();
+        return null;
+      }
+
       _dataSaver.saveAllProfileData(userData);
 
-      LoggerService.log("Profile data processing completed successfully");
+      LoggerService.log("Profile data processed successfully");
+
       return ProfileUserModel.fromJson(response);
-      
+
     } catch (e) {
       LoggerService.log("Error in getProfileUserData: $e");
       return null;

@@ -296,6 +296,9 @@ if (hasNoValidStatus) {
               } else if (isLate && status.toUpperCase().contains("UL")) {
                 textColor = const Color(0xffFFC107);
               } 
+              else if (isLate && status.toUpperCase().contains("PL")) {
+                textColor = const Color(0xffFFC107);
+              } 
                else if (isLate && status.toUpperCase() == "OB") {
                 textColor = const Color(0xffFFC107);
               }
