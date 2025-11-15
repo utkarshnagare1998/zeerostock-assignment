@@ -200,8 +200,49 @@ class _AttendanceRegularizationBottomSheetState
       final inMinutes = entry.inTime!.hour * 60 + entry.inTime!.minute;
       final outMinutes = entry.outTime!.hour * 60 + entry.outTime!.minute;
 
-      if (outMinutes <= inMinutes) {
-        return 'Out time must be after in time';
+      final selectedShiftId = shiftController.selectedShiftForRegularization;
+      if (selectedShiftId == null || selectedShiftId.isEmpty) {
+        return 'Please select a shift first';
+      }
+      
+      final selectedShift = shiftController.availableShifts.firstWhereOrNull(
+        (shift) => shift.id?.toString() == selectedShiftId,
+      );
+      
+      if (selectedShift == null) {
+        return 'Invalid shift selected';
+      }
+      
+      final isOvernight = selectedShift.isOvernight ?? false;
+      
+      if (inMinutes == outMinutes) {
+        return 'In time cannot be the same as out time';
+      }
+      
+      final selectedDate = calencontroller.selectedDate;
+      final now = DateTime.now();
+      final isToday = selectedDate.year == now.year &&
+                      selectedDate.month == now.month &&
+                      selectedDate.day == now.day;
+      
+      if (!isOvernight && isToday) {
+        final currentMinutes = now.hour * 60 + now.minute;
+        
+        if (inMinutes > currentMinutes) {
+          return 'In time cannot be in the future for today';
+        }
+        
+        if (outMinutes > currentMinutes) {
+          return 'Out time cannot be in the future for today';
+        }
+      }
+      
+      if (isOvernight) {
+        return null;
+      } else {
+        if (outMinutes <= inMinutes) {
+          return 'Out time must be after in time';
+        }
       }
     }
     return null;
@@ -822,6 +863,11 @@ class _AttendanceRegularizationBottomSheetState
                     onChanged: (String? newValue) {
                       shiftCtrl.selectedShiftForRegularization = newValue;
                       shiftCtrl.update([ShiftController.shiftDropdownKey]);
+                      controller.validateFields();
+                      for (int i = 0; i < adjustmentEntries.length; i++) {
+                        adjustmentEntries[i].outTimeError = validateAdjustmentTimes(i);
+                      }
+                      adjustmentEntries.refresh();
                       updateSaveButtonState();
                     },
                   ),
