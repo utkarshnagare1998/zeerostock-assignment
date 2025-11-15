@@ -17,6 +17,8 @@ import 'calendar_controller.dart';
 import '../../bottom_nav_bar/bottom_nav_bar_controller.dart';
 import '../../leave/repo/leave_repo.dart';
 import '../../leave/controller/leave_controller.dart';
+import 'shift_controller.dart';
+import '../model/shift_response_model.dart';
 
 class AttendanceRegularizationController extends GetxController {
   /// widget rebuild key
@@ -60,11 +62,82 @@ class AttendanceRegularizationController extends GetxController {
     final bool hasMappedManager = (mappedManagerId != null && mappedManagerId.trim().isNotEmpty);
     final bool hasApprover = hasMappedManager || hasSelfLeaveApproverPermission;
 
+    errorMessage = "";
+    
+    if (startTime != null && endTime != null) {
+      final shiftValidation = validateTimesAgainstShift(startTime!, endTime!);
+      if (shiftValidation != null) {
+        errorMessage = shiftValidation;
+        isSaveButtonEnable = false;
+        update([timePickerWidgetKey, errorWidgetkey]);
+        return;
+      }
+    }
+
     bool isValid = startTime != null &&
         endTime != null &&
         reasonControllerr.text.isNotEmpty && hasApprover;
+    
     isSaveButtonEnable = isValid;
     update([timePickerWidgetKey, errorWidgetkey]);
+  }
+
+  String? validateTimesAgainstShift(TimeOfDay start, TimeOfDay end) {
+    try {
+      final ShiftController shiftController = Get.find<ShiftController>();
+      final selectedShiftId = shiftController.selectedShiftForRegularization;
+      
+      if (selectedShiftId == null || selectedShiftId.isEmpty) {
+        return 'Please select a shift';
+      }
+      
+      final Shift? selectedShift = shiftController.availableShifts.firstWhereOrNull(
+        (shift) => shift.id?.toString() == selectedShiftId,
+      );
+      
+      if (selectedShift == null) {
+        return 'Invalid shift selected';
+      }
+      
+      final startMinutes = start.hour * 60 + start.minute;
+      final endMinutes = end.hour * 60 + end.minute;
+      
+      final isOvernight = selectedShift.isOvernight ?? false;
+      
+      if (startMinutes == endMinutes) {
+        return 'Start time cannot be the same as end time';
+      }
+      
+      final selectedDate = calencontroller.selectedDate;
+      final now = DateTime.now();
+      final isToday = selectedDate.year == now.year &&
+                      selectedDate.month == now.month &&
+                      selectedDate.day == now.day;
+      
+      if (!isOvernight && isToday) {
+        final currentMinutes = now.hour * 60 + now.minute;
+        
+        if (startMinutes > currentMinutes) {
+          return 'Start time cannot be in the future for today';
+        }
+        
+        if (endMinutes > currentMinutes) {
+          return 'End time cannot be in the future for today';
+        }
+      }
+      
+      if (isOvernight) {
+        return null;
+      } else {
+        if (endMinutes <= startMinutes) {
+          return 'End time must be after start time';
+        }
+      }
+      
+      return null; 
+    } catch (e) {
+      return null;
+    }
   }
 Future<TimeOfDay?> pickTime({
   required bool isStartTime,
@@ -105,49 +178,9 @@ Future<TimeOfDay?> pickTime({
   if (pickedTime != null) {
     if (isStartTime) {
       startTime = pickedTime;
-
-        if (endTime != null) {
-          final pickedDateTime =
-              DateTime(2000, 1, 1, pickedTime.hour, pickedTime.minute);
-          final endDateTime =
-              DateTime(2000, 1, 1, endTime!.hour, endTime!.minute);
-
-          if (endDateTime.isBefore(pickedDateTime) ||
-              endDateTime.isAtSameMomentAs(pickedDateTime)) {
-            endTime = null;
-          }
-        }
-        errorMessage = "";
-      } else {
-        if (startTime != null) {
-          final startDateTime =
-              DateTime(2000, 1, 1, startTime!.hour, startTime!.minute);
-          var endDateTime =
-              DateTime(2000, 1, 1, pickedTime.hour, pickedTime.minute);
-
-          if (endDateTime.isBefore(startDateTime)) {
-            if (pickedTime.period == DayPeriod.am &&
-                startTime!.period == DayPeriod.pm) {
-              endDateTime = endDateTime.add(const Duration(days: 1));
-            } else {
-              errorMessage = "End time should be after start time";
-              endTime = null;
-              update([timePickerWidgetKey, errorWidgetkey]);
-            }
-          }
-
-          if (endDateTime.isAfter(startDateTime)) {
-            endTime = pickedTime;
-      errorMessage = "";
-          } else {
-            errorMessage = "End time should be after start time";
-          }
     } else {
       endTime = pickedTime;
-          errorMessage = "Please select start time first";
-        }
     }
-
     validateFields();
     update([timePickerWidgetKey, errorWidgetkey]);
   }
