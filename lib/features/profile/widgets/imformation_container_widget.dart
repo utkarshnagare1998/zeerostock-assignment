@@ -200,123 +200,127 @@ class InformationContainerWidget extends StatelessWidget {
  
   @override
   Widget build(BuildContext context) {
-    return Stack(
-      children: [
-        SingleChildScrollView(
-          child: Column(
-            children: [
-              // Personal Details
-              if (_hasPersonalInfo())
-                _buildContainer(
-                  title: "Personal Details",
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      LayoutBuilder(
-                        builder: (context, constraints) {
-                          double availableWidth = constraints.maxWidth;
-                          double itemWidth = (availableWidth - 20) / 2;
- 
-                          return Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              _buildInfoRow("Phone No", phonenumbervalue,
-                                  maxWidth: itemWidth),
-                              _buildInfoRow("Email", emailvalue,
-                                  maxWidth: itemWidth),
-                            ],
-                          );
-                        },
-                      ),
-                      10.height,
-                      _buildInfoRow("Date of Birth", datebirthvalue),
-                    ],
+    return SafeArea(
+      bottom: true,
+      top: false,
+      child: Stack(
+        children: [
+          SingleChildScrollView(
+            child: Column(
+              children: [
+                // Personal Details
+                if (_hasPersonalInfo())
+                  _buildContainer(
+                    title: "Personal Details",
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        LayoutBuilder(
+                          builder: (context, constraints) {
+                            double availableWidth = constraints.maxWidth;
+                            double itemWidth = (availableWidth - 20) / 2;
+       
+                            return Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                _buildInfoRow("Phone No", phonenumbervalue,
+                                    maxWidth: itemWidth),
+                                _buildInfoRow("Email", emailvalue,
+                                    maxWidth: itemWidth),
+                              ],
+                            );
+                          },
+                        ),
+                        10.height,
+                        _buildInfoRow("Date of Birth", datebirthvalue),
+                      ],
+                    ),
                   ),
-                ),
- 
-              5.height,
- 
-              // Official Information
-              if (_hasOfficialInfo())
-                _buildContainer(
-                  title: "Official Information",
-                  child: LayoutBuilder(
-                    builder: (context, constraints) {
-                      double availableWidth = constraints.maxWidth;
-                      double itemWidth = (availableWidth - 40) / 3;
-                      return Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          _buildInfoRow("Manager", managervalue,
-                              maxWidth: itemWidth),
-                          _buildInfoRow("Department", deptvalue,
-                              maxWidth: itemWidth),
-                          _buildInfoRow("Location", locationvalue,
-                              maxWidth: itemWidth),
-                        ],
-                      );
-                    },
+       
+                5.height,
+       
+                // Official Information
+                if (_hasOfficialInfo())
+                  _buildContainer(
+                    title: "Official Information",
+                    child: LayoutBuilder(
+                      builder: (context, constraints) {
+                        double availableWidth = constraints.maxWidth;
+                        double itemWidth = (availableWidth - 40) / 3;
+                        return Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            _buildInfoRow("Manager", managervalue,
+                                maxWidth: itemWidth),
+                            _buildInfoRow("Department", deptvalue,
+                                maxWidth: itemWidth),
+                            _buildInfoRow("Location", locationvalue,
+                                maxWidth: itemWidth),
+                          ],
+                        );
+                      },
+                    ),
                   ),
-                ),
- 
-              5.height,
- 
-              // Organization Information
-              if (_hasOrganizationInfo())
-                _buildContainer(
-                  title: "Organization Information",
-                  child: LayoutBuilder(
-                    builder: (context, constraints) {
-                      double availableWidth = constraints.maxWidth;
-                      double itemWidth = (availableWidth - 20) / 2;
-                      final clientName =
-                          GetStorage().read(LocalStorageKeyStrings.clientName)
-                                  ?.toString() ??
-                              '';
-                      final roleName =
-                          GetStorage().read(LocalStorageKeyStrings.roleName)
-                                  ?.toString() ??
-                              '';
- 
-                      return Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          _buildInfoRow("Organization Name", clientName,
-                              maxWidth: itemWidth),
-                          _buildInfoRow("Role Name", roleName,
-                              maxWidth: itemWidth),
-                        ],
-                      );
-                    },
+       
+                5.height,
+       
+                // Organization Information
+                if (_hasOrganizationInfo())
+                  _buildContainer(
+                    title: "Organization Information",
+                    child: LayoutBuilder(
+                      builder: (context, constraints) {
+                        double availableWidth = constraints.maxWidth;
+                        double itemWidth = (availableWidth - 20) / 2;
+                        final clientName =
+                            GetStorage().read(LocalStorageKeyStrings.clientName)
+                                    ?.toString() ??
+                                '';
+                        final roleName =
+                            GetStorage().read(LocalStorageKeyStrings.roleName)
+                                    ?.toString() ??
+                                '';
+       
+                        return Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            _buildInfoRow("Organization Name", clientName,
+                                maxWidth: itemWidth),
+                            _buildInfoRow("Role Name", roleName,
+                                maxWidth: itemWidth),
+                          ],
+                        );
+                      },
+                    ),
                   ),
-                ),
- 
-              5.height,
- 
-              // Emergency Contact
-_buildEmergencyContactSection(),
-              10.height,
- 
-              // Delete Account Permanently
-              _buildMenuItem("Delete Account Permanently", () {
-                LocalStorageKeyStrings.appNavKey.currentContext
-                    ?.push(AppRoutes.accountDeleteScreen);
-              }),
- 
-              5.height,
- 
-              // Log Out
-              _buildMenuItem("Log Out", () async {
-                if (GetStorage().read(LocalStorageKeyStrings.tripsId) == null) {
-                  _exitAppDialog(context);
-                } else {
-                  _showTripDialog(context);
-                }
-              }),
-            ],
+       
+                5.height,
+       
+                // Emergency Contact
+      _buildEmergencyContactSection(),
+                10.height,
+       
+                // Delete Account Permanently
+                _buildMenuItem("Delete Account Permanently", () {
+                  LocalStorageKeyStrings.appNavKey.currentContext
+                      ?.push(AppRoutes.accountDeleteScreen);
+                }),
+       
+                5.height,
+       
+                // Log Out
+                _buildMenuItem("Log Out", () async {
+                  if (GetStorage().read(LocalStorageKeyStrings.tripsId) == null) {
+                    _exitAppDialog(context);
+                  } else {
+                    _showTripDialog(context);
+                  }
+                }),
+              ],
+            ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 
