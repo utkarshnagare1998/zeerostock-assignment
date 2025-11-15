@@ -71,159 +71,163 @@ class ProfileScreen extends StatelessWidget {
           };
         }
 
-        return Scaffold(
-          body:  GetBuilder<ProfileController>(
-            id: ProfileController.profileUserDataWidgetKey,
-            builder: (context) {
-              return GetBuilder<ImageUploadController>(
-                id: "profileImage",
-                builder: (context) {
-                  final profileImageUrl = GetStorage().read(LocalStorageKeyStrings.profileImage);
-                  return BackgroundProfileWidget(
-                    gender: profileController.profileUserDataResponse?.user?.gender,
-                    backgroundImageUrl: profileImageUrl,
-                     firstName: profileController.profileUserDataResponse?.user?.firstName,
-                      lastName: profileController.profileUserDataResponse?.user?.lastName,
-                    headerWidget: Padding(
-                      padding: const EdgeInsets.only( top: 30 , right: 20, left: 20,bottom: 20),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          InkWell(
-                            onTap: () =>
-                                LocalStorageKeyStrings.appNavKey.currentContext?.pop(),
-                            child: SvgPicture.asset(
-                              AppImages.backArrowIosIcon,
-                              height: 20,
-                              width: 20,
-                            ),
-                          ),
-                          Row(
-                            children: [
-                              InkWell(
-                                onTap: () => controller.showImagePickerDialog(LocalStorageKeyStrings.appNavKey.currentContext!),
-                                child: SvgPicture.asset(AppImages.cameraIcon),
+        return SafeArea(
+          bottom: true,
+      top: false,
+          child: Scaffold(
+            body:  GetBuilder<ProfileController>(
+              id: ProfileController.profileUserDataWidgetKey,
+              builder: (context) {
+                return GetBuilder<ImageUploadController>(
+                  id: "profileImage",
+                  builder: (context) {
+                    final profileImageUrl = GetStorage().read(LocalStorageKeyStrings.profileImage);
+                    return BackgroundProfileWidget(
+                      gender: profileController.profileUserDataResponse?.user?.gender,
+                      backgroundImageUrl: profileImageUrl,
+                       firstName: profileController.profileUserDataResponse?.user?.firstName,
+                        lastName: profileController.profileUserDataResponse?.user?.lastName,
+                      headerWidget: Padding(
+                        padding: const EdgeInsets.only( top: 30 , right: 20, left: 20,bottom: 20),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            InkWell(
+                              onTap: () =>
+                                  LocalStorageKeyStrings.appNavKey.currentContext?.pop(),
+                              child: SvgPicture.asset(
+                                AppImages.backArrowIosIcon,
+                                height: 20,
+                                width: 20,
                               ),
-                            ],
-                          ),
-                        ],
+                            ),
+                            Row(
+                              children: [
+                                InkWell(
+                                  onTap: () => controller.showImagePickerDialog(LocalStorageKeyStrings.appNavKey.currentContext!),
+                                  child: SvgPicture.asset(AppImages.cameraIcon),
+                                ),
+                              ],
+                            ),
+                          ],
+                        ),
                       ),
-                    ),
-                    bodyWidget: controller.isLoading
-                        ? const Center(
-                            child: CircularProgressIndicator(
-                              color: AppColors.parentBgColor,
-                            ))
-                        : profileData == null
-                            ? const DataNotFoundButtonWidget()
-                            : Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Expanded(
-                                    child: SingleChildScrollView(
-                                      child: Column(
-                                        children: [
-                                          Center(
-                                            child: Column(
-                                              children: [
-                                                Text(
-                                                  "${profileData.user?.firstName?.toString().capitalizeFirst() ?? ''} ${profileData.user?.lastName.toString().capitalizeFirst() ?? ''}",
-                                                  style: AppTextStyle.veryLargeHeader
-                                                      .copyWith(
-                                                    color: AppColors.white,
-                                                    fontSize: 25,
-                                                    fontWeight: FontWeight.bold,
+                      bodyWidget: controller.isLoading
+                          ? const Center(
+                              child: CircularProgressIndicator(
+                                color: AppColors.parentBgColor,
+                              ))
+                          : profileData == null
+                              ? const DataNotFoundButtonWidget()
+                              : Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Expanded(
+                                      child: SingleChildScrollView(
+                                        child: Column(
+                                          children: [
+                                            Center(
+                                              child: Column(
+                                                children: [
+                                                  Text(
+                                                    "${profileData.user?.firstName?.toString().capitalizeFirst() ?? ''} ${profileData.user?.lastName.toString().capitalizeFirst() ?? ''}",
+                                                    style: AppTextStyle.veryLargeHeader
+                                                        .copyWith(
+                                                      color: AppColors.white,
+                                                      fontSize: 25,
+                                                      fontWeight: FontWeight.bold,
+                                                    ),
                                                   ),
-                                                ),
-                                                Text(
-                                                  roleName.capitalizeFirst() ?? '-',
-                                                  style: AppTextStyle
-                                                      .mediumHeader
-                                                      .copyWith(
-                                                    color: AppColors.white,
+                                                  Text(
+                                                    roleName.capitalizeFirst() ?? '-',
+                                                    style: AppTextStyle
+                                                        .mediumHeader
+                                                        .copyWith(
+                                                      color: AppColors.white,
+                                                    ),
                                                   ),
-                                                ),
-                                                const Divider(),
-                                              ],
+                                                  const Divider(),
+                                                ],
+                                              ),
                                             ),
-                                          ),
-                                          Builder(builder: (context) {
-                                            // Get current user mapping for the client
-                                            final currentMapping =
-                                                getCurrentUserMapping(clientId,
-                                                    profileData.user?.userMappings ?? []);
-
-                                            final locationDeptData = 
-                                                getLocationAndDepartment(profileData.user);
-                                            return InformationContainerWidget(
-                                              phonenumbervalue:
-                                                  profileData.user?.phone ?? '-',
-                                              datebirthvalue: DateTimeConversion
-                                                  .formatDateStringProfile(
-                                                profileData.user?.dateOfBirth
+                                            Builder(builder: (context) {
+                                              // Get current user mapping for the client
+                                              final currentMapping =
+                                                  getCurrentUserMapping(clientId,
+                                                      profileData.user?.userMappings ?? []);
+          
+                                              final locationDeptData = 
+                                                  getLocationAndDepartment(profileData.user);
+                                              return InformationContainerWidget(
+                                                phonenumbervalue:
+                                                    profileData.user?.phone ?? '-',
+                                                datebirthvalue: DateTimeConversion
+                                                    .formatDateStringProfile(
+                                                  profileData.user?.dateOfBirth
+                                                          ?.toString() ??
+                                                      '-',
+                                                ),
+                                                emailvalue: profileData.user?.email ?? '-',
+                                                locationvalue: locationDeptData['location']!,
+                                                deptvalue: locationDeptData['department']!
+                                                    .capitalizeFirst(),
+                                                managervalue: currentMapping?.managers !=
+                                                        null
+                                                    ? "${currentMapping!.managers!.firstName.toString().capitalizeFirst() ?? ''} ${currentMapping.managers!.lastName.toString().capitalizeFirst() ?? ''}"
+                                                        .trim()
+                                                    : '-',
+          
+                                                joiningDatevalue:
+                                                    DateTimeConversion.formatDateString(
+                                                        currentMapping?.joiningDate
+                                                                ?.toString() ??
+                                                            '-'),
+          
+                                                empIdvalue: currentMapping?.employeeId
                                                         ?.toString() ??
                                                     '-',
-                                              ),
-                                              emailvalue: profileData.user?.email ?? '-',
-                                              locationvalue: locationDeptData['location']!,
-                                              deptvalue: locationDeptData['department']!
-                                                  .capitalizeFirst(),
-                                              managervalue: currentMapping?.managers !=
-                                                      null
-                                                  ? "${currentMapping!.managers!.firstName.toString().capitalizeFirst() ?? ''} ${currentMapping.managers!.lastName.toString().capitalizeFirst() ?? ''}"
-                                                      .trim()
-                                                  : '-',
-
-                                              joiningDatevalue:
-                                                  DateTimeConversion.formatDateString(
-                                                      currentMapping?.joiningDate
-                                                              ?.toString() ??
-                                                          '-'),
-
-                                              empIdvalue: currentMapping?.employeeId
-                                                      ?.toString() ??
-                                                  '-',
-
-                                              statusLabel: profileData.user?.status ?? '-',
-
-                                              name: profileData.user?.userEmergencyContacts
-                                                          ?.isNotEmpty ==
-                                                      true
-                                                  ? profileData.user!
-                                                      .userEmergencyContacts![0]
-                                                      .name ??
-                                                      '-'
-                                                  : '-',
-                                              relationship: profileData.user!
-                                                          .userEmergencyContacts
-                                                          ?.isNotEmpty ==
-                                                      true
-                                                  ? profileData.user!
-                                                      .userEmergencyContacts![0]
-                                                      .relationship ??
-                                                      '-'
-                                                  : '-',
-                                              phoneNo: profileData.user!.userEmergencyContacts
-                                                          ?.isNotEmpty ==
-                                                      true
-                                                  ? profileData.user!
-                                                      .userEmergencyContacts![0]
-                                                      .phoneNumber ??
-                                                      '-'
-                                                  : '-',
-                                            );
-                                          }),
-                                          10.height,
-                                        ],
+          
+                                                statusLabel: profileData.user?.status ?? '-',
+          
+                                                name: profileData.user?.userEmergencyContacts
+                                                            ?.isNotEmpty ==
+                                                        true
+                                                    ? profileData.user!
+                                                        .userEmergencyContacts![0]
+                                                        .name ??
+                                                        '-'
+                                                    : '-',
+                                                relationship: profileData.user!
+                                                            .userEmergencyContacts
+                                                            ?.isNotEmpty ==
+                                                        true
+                                                    ? profileData.user!
+                                                        .userEmergencyContacts![0]
+                                                        .relationship ??
+                                                        '-'
+                                                    : '-',
+                                                phoneNo: profileData.user!.userEmergencyContacts
+                                                            ?.isNotEmpty ==
+                                                        true
+                                                    ? profileData.user!
+                                                        .userEmergencyContacts![0]
+                                                        .phoneNumber ??
+                                                        '-'
+                                                    : '-',
+                                              );
+                                            }),
+                                            10.height,
+                                          ],
+                                        ),
                                       ),
                                     ),
-                                  ),
-                                ],
-                              ),
-                  );
-                }
-              );
-            }
+                                  ],
+                                ),
+                    );
+                  }
+                );
+              }
+            ),
           ),
         );
       },

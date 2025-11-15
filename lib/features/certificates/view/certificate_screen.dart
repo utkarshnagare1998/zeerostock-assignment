@@ -54,519 +54,523 @@ class CertificateScreen extends StatelessWidget with BackNavigationHandler {
           Navigator.of(context).pop();
         }
       },
-      child: Scaffold(
-        key: scaffoldKey,
-        drawer: const CustomDrawer(),
-        backgroundColor: AppColors.backgroundColor,
-        body: Stack(
-          children: [
-            Column(
-              children: [
-                const BackgroundImageWidget(
-                  mobileHeightFactor: 0.25,
-                  webHeight: 0.2,
-                  imagePath: AppImages.dashboardScreenBgImage,
-                ),
-                Expanded(
-                  child: Padding(
-                    padding: const EdgeInsets.all(20.0),
-                    child: Column(
-                      children: [
-                        Expanded(
-                          child: RefreshIndicator.adaptive(
-                            color: AppColors.parentBgColor,
-                            backgroundColor: AppColors.cardBackgroundColor,
-                            onRefresh: () async {
-                              await controller.refreshData();
-                            },
-                            child: GetBuilder<CertificatesController>(
-                              id: controller.certificatesListKey,
-                              builder: (_) {
-                                final certificates =
-                                    controller.allCertificateRequests;
-
-                                if (certificates == null ||
-                                    certificates.isEmpty) {
-                                  return ListView(
-                                    physics:
-                                        const AlwaysScrollableScrollPhysics(),
-                                    children: const [
-                                      Center(
-                                        child: SingleChildScrollView(
-                                          child: DataNotFoundButtonWidget(
-                                              title: "No certificates found",
-                                              buttonActive: false),
+      child: SafeArea(
+         bottom: true,
+        top: false,
+        child: Scaffold(
+          key: scaffoldKey,
+          drawer: const CustomDrawer(),
+          backgroundColor: AppColors.backgroundColor,
+          body: Stack(
+            children: [
+              Column(
+                children: [
+                  const BackgroundImageWidget(
+                    mobileHeightFactor: 0.25,
+                    webHeight: 0.2,
+                    imagePath: AppImages.dashboardScreenBgImage,
+                  ),
+                  Expanded(
+                    child: Padding(
+                      padding: const EdgeInsets.all(20.0),
+                      child: Column(
+                        children: [
+                          Expanded(
+                            child: RefreshIndicator.adaptive(
+                              color: AppColors.parentBgColor,
+                              backgroundColor: AppColors.cardBackgroundColor,
+                              onRefresh: () async {
+                                await controller.refreshData();
+                              },
+                              child: GetBuilder<CertificatesController>(
+                                id: controller.certificatesListKey,
+                                builder: (_) {
+                                  final certificates =
+                                      controller.allCertificateRequests;
+        
+                                  if (certificates == null ||
+                                      certificates.isEmpty) {
+                                    return ListView(
+                                      physics:
+                                          const AlwaysScrollableScrollPhysics(),
+                                      children: const [
+                                        Center(
+                                          child: SingleChildScrollView(
+                                            child: DataNotFoundButtonWidget(
+                                                title: "No certificates found",
+                                                buttonActive: false),
+                                          ),
                                         ),
+                                      ],
+                                    );
+                                  }
+        
+                                  return PaginationWidget(
+                                    totalRecords: controller.totalRequests,
+                                    fetchData: (page, pageSize) =>
+                                        controller.getAllCertificates(
+                                            page: page, pageSize: pageSize),
+                                    itemCount:
+                                        controller.allCertificateRequests.length,
+                                    noResultFound:
+                                        const DataNotFoundButtonWidget(),
+                                    shimmer: const Center(
+                                      child: CircularProgressIndicator(
+                                        color: AppColors.parentBgColor,
                                       ),
-                                    ],
-                                  );
-                                }
-
-                                return PaginationWidget(
-                                  totalRecords: controller.totalRequests,
-                                  fetchData: (page, pageSize) =>
-                                      controller.getAllCertificates(
-                                          page: page, pageSize: pageSize),
-                                  itemCount:
-                                      controller.allCertificateRequests.length,
-                                  noResultFound:
-                                      const DataNotFoundButtonWidget(),
-                                  shimmer: const Center(
-                                    child: CircularProgressIndicator(
-                                      color: AppColors.parentBgColor,
                                     ),
-                                  ),
-                                  itemBuilder: (context, index) {
-                                    final certificate = certificates[index];
-                                    final status =
-                                        certificate.status?.toUpperCase() ??
-                                            'N/A';
-                                    return Card(
-                                      color: AppColors.bottomBarBackColor,
-                                      elevation: 0,
-                                      shape: RoundedRectangleBorder(
-                                        borderRadius: BorderRadius.circular(8),
-                                      ),
-                                      margin: const EdgeInsets.only(bottom: 12),
-                                      child: Padding(
-                                        padding: const EdgeInsets.all(12.0),
-                                        child: Column(
-                                          crossAxisAlignment:
-                                              CrossAxisAlignment.start,
-                                          children: [
-                                            Row(
-                                              mainAxisAlignment:
-                                                  MainAxisAlignment
-                                                      .spaceBetween,
-                                              children: [
-                                                Text(
-                                                  certificate.certificate?.name
-                                                          .toString() ??
-                                                      'Certificate Request',
-                                                  style: AppTextStyle
-                                                      .smallNormalText
-                                                      .copyWith(
-                                                    fontWeight: FontWeight.bold,
-                                                    color: AppColors.white,
-                                                    fontSize: 16,
-                                                  ),
-                                                ),
-                                              ],
-                                            ),
-                                            const SizedBox(height: 8),
-                                            Row(
-                                              children: [
-                                                Text(
-                                                  'Date Requested: ',
-                                                  style: AppTextStyle
-                                                      .smallNormalText
-                                                      .copyWith(
-                                                    color: AppColors.white
-                                                        .withOpacity(0.7),
-                                                  ),
-                                                ),
-                                                Expanded(
-                                                  child: Text(
-                                                    DateTimeConversion
-                                                        .formatDateTime(
-                                                            certificate
-                                                                .requestedOn),
+                                    itemBuilder: (context, index) {
+                                      final certificate = certificates[index];
+                                      final status =
+                                          certificate.status?.toUpperCase() ??
+                                              'N/A';
+                                      return Card(
+                                        color: AppColors.bottomBarBackColor,
+                                        elevation: 0,
+                                        shape: RoundedRectangleBorder(
+                                          borderRadius: BorderRadius.circular(8),
+                                        ),
+                                        margin: const EdgeInsets.only(bottom: 12),
+                                        child: Padding(
+                                          padding: const EdgeInsets.all(12.0),
+                                          child: Column(
+                                            crossAxisAlignment:
+                                                CrossAxisAlignment.start,
+                                            children: [
+                                              Row(
+                                                mainAxisAlignment:
+                                                    MainAxisAlignment
+                                                        .spaceBetween,
+                                                children: [
+                                                  Text(
+                                                    certificate.certificate?.name
+                                                            .toString() ??
+                                                        'Certificate Request',
                                                     style: AppTextStyle
                                                         .smallNormalText
                                                         .copyWith(
+                                                      fontWeight: FontWeight.bold,
                                                       color: AppColors.white,
+                                                      fontSize: 16,
                                                     ),
-                                                    maxLines: 1,
-                                                    overflow:
-                                                        TextOverflow.ellipsis,
                                                   ),
-                                                ),
-                                              ],
-                                            ),
-                                            const SizedBox(height: 4),
-                                            Row(
-                                              children: [
-                                                Text(
-                                                  'Status: ',
-                                                  style: AppTextStyle
-                                                      .smallNormalText
-                                                      .copyWith(
-                                                    color: AppColors.white
-                                                        .withOpacity(0.7),
-                                                  ),
-                                                ),
-                                                Expanded(
-                                                  child: Text(
-                                                    status,
+                                                ],
+                                              ),
+                                              const SizedBox(height: 8),
+                                              Row(
+                                                children: [
+                                                  Text(
+                                                    'Date Requested: ',
                                                     style: AppTextStyle
                                                         .smallNormalText
                                                         .copyWith(
-                                                      color: getStatusColor(
-                                                          status),
-                                                      fontWeight:
-                                                          FontWeight.bold,
+                                                      color: AppColors.white
+                                                          .withOpacity(0.7),
                                                     ),
-                                                    overflow:
-                                                        TextOverflow.ellipsis,
                                                   ),
-                                                ),
-                                              ],
-                                            ),
-
-                                            // Show payment status if available
-                                            if (certificate
-                                                        .certificatePayment !=
-                                                    null &&
-                                                certificate.certificatePayment
-                                                        ?.paymentStatus !=
-                                                    null)
-                                              Padding(
-                                                padding: const EdgeInsets.only(
-                                                    top: 4.0),
-                                                child: Row(
-                                                  children: [
-                                                    Text(
-                                                      'Payment Status: ',
-                                                      style: AppTextStyle
-                                                          .smallNormalText
-                                                          .copyWith(
-                                                        color: AppColors.white
-                                                            .withOpacity(0.7),
-                                                      ),
-                                                    ),
-                                                    Expanded(
-                                                      child: Text(
-                                                        certificate
-                                                                .certificatePayment
-                                                                ?.paymentStatus
-                                                                ?.toUpperCase() ??
-                                                            'N/A',
-                                                        style: AppTextStyle
-                                                            .smallNormalText
-                                                            .copyWith(
-                                                          color: getPaymentStatusColor(
+                                                  Expanded(
+                                                    child: Text(
+                                                      DateTimeConversion
+                                                          .formatDateTime(
                                                               certificate
-                                                                      .certificatePayment
-                                                                      ?.paymentStatus ??
-                                                                  ''),
-                                                          fontWeight:
-                                                              FontWeight.bold,
-                                                        ),
-                                                        overflow: TextOverflow
-                                                            .ellipsis,
-                                                      ),
-                                                    ),
-                                                  ],
-                                                ),
-                                              ),
-
-                                            // Show approved by info if available
-                                            if (certificate.actionTakenBy != null &&
-                                                certificate.actionTakenBy !=
-                                                    null &&
-                                                certificate.actionTakenBy
-                                                    .toString()
-                                                    .trim()
-                                                    .isNotEmpty)
-                                              Padding(
-                                                padding: const EdgeInsets.only(
-                                                    top: 4.0),
-                                                child: Row(
-                                                  children: [
-                                                    Text(
-                                                      'Approved By: ',
+                                                                  .requestedOn),
                                                       style: AppTextStyle
                                                           .smallNormalText
                                                           .copyWith(
-                                                        color: AppColors.white
-                                                            .withOpacity(0.7),
+                                                        color: AppColors.white,
                                                       ),
+                                                      maxLines: 1,
+                                                      overflow:
+                                                          TextOverflow.ellipsis,
                                                     ),
-                                                    Expanded(
-                                                      child: Text(
-                                                        certificate
-                                                                .actionTakenBy
-                                                                ?.username
-                                                                ?.toString()
-                                                                .toString() ??
-                                                            "",
+                                                  ),
+                                                ],
+                                              ),
+                                              const SizedBox(height: 4),
+                                              Row(
+                                                children: [
+                                                  Text(
+                                                    'Status: ',
+                                                    style: AppTextStyle
+                                                        .smallNormalText
+                                                        .copyWith(
+                                                      color: AppColors.white
+                                                          .withOpacity(0.7),
+                                                    ),
+                                                  ),
+                                                  Expanded(
+                                                    child: Text(
+                                                      status,
+                                                      style: AppTextStyle
+                                                          .smallNormalText
+                                                          .copyWith(
+                                                        color: getStatusColor(
+                                                            status),
+                                                        fontWeight:
+                                                            FontWeight.bold,
+                                                      ),
+                                                      overflow:
+                                                          TextOverflow.ellipsis,
+                                                    ),
+                                                  ),
+                                                ],
+                                              ),
+        
+                                              // Show payment status if available
+                                              if (certificate
+                                                          .certificatePayment !=
+                                                      null &&
+                                                  certificate.certificatePayment
+                                                          ?.paymentStatus !=
+                                                      null)
+                                                Padding(
+                                                  padding: const EdgeInsets.only(
+                                                      top: 4.0),
+                                                  child: Row(
+                                                    children: [
+                                                      Text(
+                                                        'Payment Status: ',
                                                         style: AppTextStyle
                                                             .smallNormalText
                                                             .copyWith(
-                                                          color:
-                                                              AppColors.white,
+                                                          color: AppColors.white
+                                                              .withOpacity(0.7),
                                                         ),
-                                                        overflow: TextOverflow
-                                                            .ellipsis,
                                                       ),
-                                                    ),
-                                                  ],
-                                                ),
-                                              ),
-
-                                            12.height,
-
-                                            // Download buttons row
-                                            // Updated download buttons row in CertificateScreen
-                                            Row(
-                                              mainAxisAlignment:
-                                                  MainAxisAlignment
-                                                      .spaceBetween,
-                                              children: [
-                                                // Certificate download button
-                                                GetBuilder<
-                                                    CertificatesController>(
-                                                  id: controller
-                                                      .certificatesListKey,
-                                                  builder: (_) {
-                                                    if (certificate.status ==
-                                                            "approved" &&
-                                                        bottomNavController
-                                                            .hasPermissionAction(
-                                                                'C',
-                                                                'download_certificate')) {
-                                                      return controller
-                                                              .isDownloading
-                                                          ? Row(
-                                                              mainAxisSize:
-                                                                  MainAxisSize
-                                                                      .min,
-                                                              children: [
-                                                                const SizedBox(
-                                                                  width: 16,
-                                                                  height: 16,
-                                                                  child:
-                                                                      CircularProgressIndicator(
-                                                                    strokeWidth:
-                                                                        2,
-                                                                    color: AppColors
-                                                                        .parentBgColor,
-                                                                  ),
-                                                                ),
-                                                                const SizedBox(
-                                                                    width: 8),
-                                                                Text(
-                                                                  'Downloading...',
-                                                                  style: AppTextStyle
-                                                                      .smallNormalText
-                                                                      .copyWith(
-                                                                    fontSize:
-                                                                        14,
-                                                                    color: AppColors
-                                                                        .parentBgColor,
-                                                                  ),
-                                                                ),
-                                                              ],
-                                                            )
-                                                          : TextButton.icon(
-                                                              onPressed: () {
-                                                                LoggerService.log(
-                                                                    "Download certificate button pressed for ID: ${certificate.id}");
-                                                                controller.downloadCertificate(
-                                                                    certificate
-                                                                            .id ??
-                                                                        '');
-                                                              },
-                                                              icon: const Icon(
-                                                                Icons.download,
-                                                                color: AppColors
-                                                                    .parentBgColor,
-                                                                size: 18,
-                                                              ),
-                                                              label: Text(
-                                                                'Download Certificate',
-                                                                style: AppTextStyle
-                                                                    .smallNormalText
-                                                                    .copyWith(
-                                                                  fontSize: 14,
-                                                                  color: AppColors
-                                                                      .parentBgColor,
-                                                                ),
-                                                              ),
-                                                            );
-                                                    } else if (certificate
-                                                            .status ==
-                                                        "approved") {
-                                                      // Show disabled certificate download button if no permission
-                                                      return TextButton.icon(
-                                                        onPressed: null,
-                                                        icon: const Icon(
-                                                          Icons.download,
-                                                          color: AppColors
-                                                              .textGreyColor,
-                                                          size: 18,
-                                                        ),
-                                                        label: Text(
-                                                          'Download Certificate',
+                                                      Expanded(
+                                                        child: Text(
+                                                          certificate
+                                                                  .certificatePayment
+                                                                  ?.paymentStatus
+                                                                  ?.toUpperCase() ??
+                                                              'N/A',
                                                           style: AppTextStyle
                                                               .smallNormalText
                                                               .copyWith(
-                                                            fontSize: 14,
-                                                            color: AppColors
-                                                                .textGreyColor,
+                                                            color: getPaymentStatusColor(
+                                                                certificate
+                                                                        .certificatePayment
+                                                                        ?.paymentStatus ??
+                                                                    ''),
+                                                            fontWeight:
+                                                                FontWeight.bold,
                                                           ),
+                                                          overflow: TextOverflow
+                                                              .ellipsis,
                                                         ),
-                                                      );
-                                                    }
-                                                    return const SizedBox
-                                                        .shrink();
-                                                  },
+                                                      ),
+                                                    ],
+                                                  ),
                                                 ),
-
-                                                // Payment receipt download button
-                                                if (certificate
-                                                            .certificatePayment !=
-                                                        null &&
-                                                    certificate
-                                                            .certificatePayment
-                                                            ?.paymentStatus
-                                                            ?.toLowerCase() ==
-                                                        'paid')
+        
+                                              // Show approved by info if available
+                                              if (certificate.actionTakenBy != null &&
+                                                  certificate.actionTakenBy !=
+                                                      null &&
+                                                  certificate.actionTakenBy
+                                                      .toString()
+                                                      .trim()
+                                                      .isNotEmpty)
+                                                Padding(
+                                                  padding: const EdgeInsets.only(
+                                                      top: 4.0),
+                                                  child: Row(
+                                                    children: [
+                                                      Text(
+                                                        'Approved By: ',
+                                                        style: AppTextStyle
+                                                            .smallNormalText
+                                                            .copyWith(
+                                                          color: AppColors.white
+                                                              .withOpacity(0.7),
+                                                        ),
+                                                      ),
+                                                      Expanded(
+                                                        child: Text(
+                                                          certificate
+                                                                  .actionTakenBy
+                                                                  ?.username
+                                                                  ?.toString()
+                                                                  .toString() ??
+                                                              "",
+                                                          style: AppTextStyle
+                                                              .smallNormalText
+                                                              .copyWith(
+                                                            color:
+                                                                AppColors.white,
+                                                          ),
+                                                          overflow: TextOverflow
+                                                              .ellipsis,
+                                                        ),
+                                                      ),
+                                                    ],
+                                                  ),
+                                                ),
+        
+                                              12.height,
+        
+                                              // Download buttons row
+                                              // Updated download buttons row in CertificateScreen
+                                              Row(
+                                                mainAxisAlignment:
+                                                    MainAxisAlignment
+                                                        .spaceBetween,
+                                                children: [
+                                                  // Certificate download button
                                                   GetBuilder<
                                                       CertificatesController>(
                                                     id: controller
                                                         .certificatesListKey,
                                                     builder: (_) {
-                                                      return controller
-                                                              .isDownloading
-                                                          ? Row(
-                                                              mainAxisSize:
-                                                                  MainAxisSize
-                                                                      .min,
-                                                              children: [
-                                                                const SizedBox(
-                                                                  width: 16,
-                                                                  height: 16,
-                                                                  child:
-                                                                      CircularProgressIndicator(
-                                                                    strokeWidth:
-                                                                        2,
-                                                                    color: AppColors
-                                                                        .parentBgColor,
+                                                      if (certificate.status ==
+                                                              "approved" &&
+                                                          bottomNavController
+                                                              .hasPermissionAction(
+                                                                  'C',
+                                                                  'download_certificate')) {
+                                                        return controller
+                                                                .isDownloading
+                                                            ? Row(
+                                                                mainAxisSize:
+                                                                    MainAxisSize
+                                                                        .min,
+                                                                children: [
+                                                                  const SizedBox(
+                                                                    width: 16,
+                                                                    height: 16,
+                                                                    child:
+                                                                        CircularProgressIndicator(
+                                                                      strokeWidth:
+                                                                          2,
+                                                                      color: AppColors
+                                                                          .parentBgColor,
+                                                                    ),
                                                                   ),
+                                                                  const SizedBox(
+                                                                      width: 8),
+                                                                  Text(
+                                                                    'Downloading...',
+                                                                    style: AppTextStyle
+                                                                        .smallNormalText
+                                                                        .copyWith(
+                                                                      fontSize:
+                                                                          14,
+                                                                      color: AppColors
+                                                                          .parentBgColor,
+                                                                    ),
+                                                                  ),
+                                                                ],
+                                                              )
+                                                            : TextButton.icon(
+                                                                onPressed: () {
+                                                                  LoggerService.log(
+                                                                      "Download certificate button pressed for ID: ${certificate.id}");
+                                                                  controller.downloadCertificate(
+                                                                      certificate
+                                                                              .id ??
+                                                                          '');
+                                                                },
+                                                                icon: const Icon(
+                                                                  Icons.download,
+                                                                  color: AppColors
+                                                                      .parentBgColor,
+                                                                  size: 18,
                                                                 ),
-                                                                const SizedBox(
-                                                                    width: 8),
-                                                                Text(
-                                                                  'Downloading...',
+                                                                label: Text(
+                                                                  'Download Certificate',
                                                                   style: AppTextStyle
                                                                       .smallNormalText
                                                                       .copyWith(
-                                                                    fontSize:
-                                                                        14,
+                                                                    fontSize: 14,
                                                                     color: AppColors
                                                                         .parentBgColor,
                                                                   ),
                                                                 ),
-                                                              ],
-                                                            )
-                                                          : TextButton.icon(
-                                                              onPressed: () {
-                                                                LoggerService.log(
-                                                                    "Download receipt button pressed - Certificate ID: ${certificate.id}, Payment ID: ${certificate.certificatePayment?.id}");
-                                                                controller
-                                                                    .downloadPaymentReceipt(
-                                                                  certificate
-                                                                          .id ??
-                                                                      '',
-                                                                  certificate
-                                                                          .certificatePayment
-                                                                          ?.id ??
-                                                                      '',
-                                                                );
-                                                              },
-                                                              icon: const Icon(
-                                                                Icons.download,
-                                                                color: AppColors
-                                                                    .parentBgColor,
-                                                                size: 18,
-                                                              ),
-                                                              label: Text(
-                                                                'Receipt',
-                                                                style: AppTextStyle
-                                                                    .smallNormalText
-                                                                    .copyWith(
-                                                                  fontSize: 14,
-                                                                  color: AppColors
-                                                                      .parentBgColor,
-                                                                ),
-                                                              ),
-                                                            );
+                                                              );
+                                                      } else if (certificate
+                                                              .status ==
+                                                          "approved") {
+                                                        // Show disabled certificate download button if no permission
+                                                        return TextButton.icon(
+                                                          onPressed: null,
+                                                          icon: const Icon(
+                                                            Icons.download,
+                                                            color: AppColors
+                                                                .textGreyColor,
+                                                            size: 18,
+                                                          ),
+                                                          label: Text(
+                                                            'Download Certificate',
+                                                            style: AppTextStyle
+                                                                .smallNormalText
+                                                                .copyWith(
+                                                              fontSize: 14,
+                                                              color: AppColors
+                                                                  .textGreyColor,
+                                                            ),
+                                                          ),
+                                                        );
+                                                      }
+                                                      return const SizedBox
+                                                          .shrink();
                                                     },
                                                   ),
-                                              ],
-                                            ),
-                                          ],
+        
+                                                  // Payment receipt download button
+                                                  if (certificate
+                                                              .certificatePayment !=
+                                                          null &&
+                                                      certificate
+                                                              .certificatePayment
+                                                              ?.paymentStatus
+                                                              ?.toLowerCase() ==
+                                                          'paid')
+                                                    GetBuilder<
+                                                        CertificatesController>(
+                                                      id: controller
+                                                          .certificatesListKey,
+                                                      builder: (_) {
+                                                        return controller
+                                                                .isDownloading
+                                                            ? Row(
+                                                                mainAxisSize:
+                                                                    MainAxisSize
+                                                                        .min,
+                                                                children: [
+                                                                  const SizedBox(
+                                                                    width: 16,
+                                                                    height: 16,
+                                                                    child:
+                                                                        CircularProgressIndicator(
+                                                                      strokeWidth:
+                                                                          2,
+                                                                      color: AppColors
+                                                                          .parentBgColor,
+                                                                    ),
+                                                                  ),
+                                                                  const SizedBox(
+                                                                      width: 8),
+                                                                  Text(
+                                                                    'Downloading...',
+                                                                    style: AppTextStyle
+                                                                        .smallNormalText
+                                                                        .copyWith(
+                                                                      fontSize:
+                                                                          14,
+                                                                      color: AppColors
+                                                                          .parentBgColor,
+                                                                    ),
+                                                                  ),
+                                                                ],
+                                                              )
+                                                            : TextButton.icon(
+                                                                onPressed: () {
+                                                                  LoggerService.log(
+                                                                      "Download receipt button pressed - Certificate ID: ${certificate.id}, Payment ID: ${certificate.certificatePayment?.id}");
+                                                                  controller
+                                                                      .downloadPaymentReceipt(
+                                                                    certificate
+                                                                            .id ??
+                                                                        '',
+                                                                    certificate
+                                                                            .certificatePayment
+                                                                            ?.id ??
+                                                                        '',
+                                                                  );
+                                                                },
+                                                                icon: const Icon(
+                                                                  Icons.download,
+                                                                  color: AppColors
+                                                                      .parentBgColor,
+                                                                  size: 18,
+                                                                ),
+                                                                label: Text(
+                                                                  'Receipt',
+                                                                  style: AppTextStyle
+                                                                      .smallNormalText
+                                                                      .copyWith(
+                                                                    fontSize: 14,
+                                                                    color: AppColors
+                                                                        .parentBgColor,
+                                                                  ),
+                                                                ),
+                                                              );
+                                                      },
+                                                    ),
+                                                ],
+                                              ),
+                                            ],
+                                          ),
                                         ),
-                                      ),
-                                    );
-                                  },
-                                );
-                              },
+                                      );
+                                    },
+                                  );
+                                },
+                              ),
                             ),
-                          ),
-                        )
-                      ],
+                          )
+                        ],
+                      ),
                     ),
                   ),
-                ),
-                const Padding(
-                  padding: EdgeInsets.only(left: 20.0, bottom: 20),
-                  child: FooterWidget(
-                    getStart: false,
-                  ),
-                ),
-              ],
-            ),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  UserHeaderWidget(
-                    scaffoldKey: scaffoldKey,
-                  ),
-                  20.height,
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.end,
-                    children: [
-                      GetBuilder<CertificatesController>(
-                        id: controller.requestButtonKey,
-                        builder: (_) {
-                          if (bottomNavController.hasPermissionAction(
-                              'C', 'Request_Certificate')) {
-                            return PrimaryElevatedButton(
-                              label: "Request",
-                              onPressed: () => {
-                                controller.getAllRequestCertificates(),
-                                CommonBottomSheet.show(
-                                  body: const BottomsheetWidget(),
-                                  constraints: BoxConstraints(
-                                      maxWidth:
-                                          MediaQuery.of(context).size.width,
-                                      maxHeight:
-                                          MediaQuery.of(context).size.height),
-                                ),
-                              },
-                              buttonColor: AppColors.backgroundColor,
-                              borderRadius: 10,
-                            );
-                          } else {
-                            return const PrimaryElevatedButton(
-                              label: "Request",
-                              onPressed: null,
-                              buttonColor: AppColors.textGreyColor,
-                              borderRadius: 10,
-                            );
-                          }
-                        },
-                      ),
-                    ],
+                  const Padding(
+                    padding: EdgeInsets.only(left: 20.0, bottom: 20),
+                    child: FooterWidget(
+                      getStart: false,
+                    ),
                   ),
                 ],
               ),
-            ),
-          ],
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    UserHeaderWidget(
+                      scaffoldKey: scaffoldKey,
+                    ),
+                    20.height,
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.end,
+                      children: [
+                        GetBuilder<CertificatesController>(
+                          id: controller.requestButtonKey,
+                          builder: (_) {
+                            if (bottomNavController.hasPermissionAction(
+                                'C', 'Request_Certificate')) {
+                              return PrimaryElevatedButton(
+                                label: "Request",
+                                onPressed: () => {
+                                  controller.getAllRequestCertificates(),
+                                  CommonBottomSheet.show(
+                                    body: const BottomsheetWidget(),
+                                    constraints: BoxConstraints(
+                                        maxWidth:
+                                            MediaQuery.of(context).size.width,
+                                        maxHeight:
+                                            MediaQuery.of(context).size.height),
+                                  ),
+                                },
+                                buttonColor: AppColors.backgroundColor,
+                                borderRadius: 10,
+                              );
+                            } else {
+                              return const PrimaryElevatedButton(
+                                label: "Request",
+                                onPressed: null,
+                                buttonColor: AppColors.textGreyColor,
+                                borderRadius: 10,
+                              );
+                            }
+                          },
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );

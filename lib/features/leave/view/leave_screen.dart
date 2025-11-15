@@ -38,56 +38,60 @@ class LeaveScreen extends StatelessWidget with BackNavigationHandler {
           Navigator.of(context).pop();
         }
       },
-      child: Scaffold(
-        key: scaffoldKey,
-        backgroundColor: AppColors.backgroundColor,
-        drawer: const CustomDrawer(),
-        body: Stack(
-          children: [
-            Column(
-              children: [
-                const BackgroundImageWidget(
-                  mobileHeightFactor: 0.25,
-                  webHeight: 0.2,
-                  imagePath: AppImages.dashboardScreenBgImage,
-                ),
-                Expanded(
-                  child: Column(
-                    children: [
-                      Expanded(
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 20),
-                          child: GetBuilder<LeaveController>(
-                            id: LeaveController().leaveShimmerKey,
-                            builder: (controller) {
-                              return controller.isLoading
-                                  ? const LeaveShimmerLoader()
-                                  : const LeaveDashboardWidget();
-                            },
+      child: SafeArea(
+         bottom: true,
+      top: false,
+        child: Scaffold(
+          key: scaffoldKey,
+          backgroundColor: AppColors.backgroundColor,
+          drawer: const CustomDrawer(),
+          body: Stack(
+            children: [
+              Column(
+                children: [
+                  const BackgroundImageWidget(
+                    mobileHeightFactor: 0.25,
+                    webHeight: 0.2,
+                    imagePath: AppImages.dashboardScreenBgImage,
+                  ),
+                  Expanded(
+                    child: Column(
+                      children: [
+                        Expanded(
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 20),
+                            child: GetBuilder<LeaveController>(
+                              id: LeaveController().leaveShimmerKey,
+                              builder: (controller) {
+                                return controller.isLoading
+                                    ? const LeaveShimmerLoader()
+                                    : const LeaveDashboardWidget();
+                              },
+                            ),
                           ),
                         ),
-                      ),
-                      const Padding(
-                        padding: EdgeInsets.only(left: 20, bottom: 20),
-                        child: FooterWidget(getStart: false),
-                      ),
-                    ],
-                  ),
-                )
-              ],
-            ),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 20,vertical: 10),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  UserHeaderWidget(
-                    scaffoldKey: scaffoldKey,
-                  ),
+                        const Padding(
+                          padding: EdgeInsets.only(left: 20, bottom: 20),
+                          child: FooterWidget(getStart: false),
+                        ),
+                      ],
+                    ),
+                  )
                 ],
               ),
-            ),
-          ],
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 20,vertical: 10),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    UserHeaderWidget(
+                      scaffoldKey: scaffoldKey,
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );

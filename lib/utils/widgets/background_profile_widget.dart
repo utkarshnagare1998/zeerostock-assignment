@@ -51,57 +51,61 @@ class BackgroundProfileWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Stack(
-      alignment: Alignment.topCenter,
-      children: [
-        Container(
-          height: MediaQuery.sizeOf(context).height,
-          color: parentBgColor,
-        ),
-        Container(
-          height: MediaQuery.sizeOf(context).height * 0.4,
-          decoration: const BoxDecoration(
-            borderRadius: BorderRadius.only(
-              bottomLeft: Radius.circular(24.0),
-              bottomRight: Radius.circular(24.0),
-            ),
-            color: AppColors.backgroundColor,
+    return SafeArea(
+      bottom: true,
+      top: false,
+      child: Stack(
+        alignment: Alignment.topCenter,
+        children: [
+          Container(
+            height: MediaQuery.sizeOf(context).height,
+            color: parentBgColor,
           ),
-          child: _buildBackgroundImage(),
-        ),
-        Column(
-          children: [
-            if (!kIsWeb) 30.height,
-            headerWidget ?? const SizedBox.shrink(),
-            Expanded(
-              child: Container(
-                margin: margin ??
-                    EdgeInsets.only(
-                      top: MediaQuery.of(context).size.height * 0.2 -
-                          MediaQuery.of(context).padding.top,
-                    ),
-                padding: const EdgeInsets.all(20.0),
-                width: double.infinity,
-                decoration: BoxDecoration(
-                  color: AppColors.backgroundColor,
-                  borderRadius: const BorderRadius.only(
-                    topLeft: Radius.circular(30),
-                    topRight: Radius.circular(30)),
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black.withOpacity(0.2),
-                      blurRadius: 8.0,
-                      spreadRadius: 2.0,
-                      offset: const Offset(0, 4),
-                    ),
-                  ],
-                ),
-                child: bodyWidget,
+          Container(
+            height: MediaQuery.sizeOf(context).height * 0.4,
+            decoration: const BoxDecoration(
+              borderRadius: BorderRadius.only(
+                bottomLeft: Radius.circular(24.0),
+                bottomRight: Radius.circular(24.0),
               ),
-            )
-          ],
-        ),
-      ],
+              color: AppColors.backgroundColor,
+            ),
+            child: _buildBackgroundImage(),
+          ),
+          Column(
+            children: [
+              if (!kIsWeb) 30.height,
+              headerWidget ?? const SizedBox.shrink(),
+              Expanded(
+                child: Container(
+                  margin: margin ??
+                      EdgeInsets.only(
+                        top: MediaQuery.of(context).size.height * 0.2 -
+                            MediaQuery.of(context).padding.top,
+                      ),
+                  padding: const EdgeInsets.all(20.0),
+                  width: double.infinity,
+                  decoration: BoxDecoration(
+                    color: AppColors.backgroundColor,
+                    borderRadius: const BorderRadius.only(
+                      topLeft: Radius.circular(30),
+                      topRight: Radius.circular(30)),
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.black.withOpacity(0.2),
+                        blurRadius: 8.0,
+                        spreadRadius: 2.0,
+                        offset: const Offset(0, 4),
+                      ),
+                    ],
+                  ),
+                  child: bodyWidget,
+                ),
+              )
+            ],
+          ),
+        ],
+      ),
     );
   }
 
