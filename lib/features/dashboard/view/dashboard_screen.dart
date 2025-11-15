@@ -77,63 +77,67 @@ class DashboardScreen extends StatelessWidget with BackNavigationHandler {
           Navigator.of(context).pop();
         }
       },
-      child: Scaffold(
-        key: scaffoldKey,
-        drawer: const CustomDrawer(),
-        backgroundColor: AppColors.backgroundColor,
-        body: Stack(
-          children: [
-            Column(
-              children: [
-                const BackgroundImageWidget(
-                  mobileHeightFactor: 0.25,
-                  webHeight: 0.2,
-                  imagePath: AppImages.dashboardScreenBgImage,
-                ),
-                Expanded(
-                  child: GetBuilder<DashboardController>(
-                    id: dashboardController.dashboardUiChangeKey,
-                    builder: (controller) {
-                      return Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 20.0),
-                        child: SingleChildScrollView(
-                          physics: const BouncingScrollPhysics(),
-                          child: Column(
-                            children: [
-                              controller.isLoading
-                                  ? const AttendanceShimmerLoader()
-                                  : controller.isActive
-                                      ? _buildAttendanceLog(calendarController,dashboardController)
-                                      : const AttendaceDashboardWidget(),
-                            ],
+      child: SafeArea(
+        bottom:true,
+        top: false,
+        child: Scaffold(
+          key: scaffoldKey,
+          drawer: const CustomDrawer(),
+          backgroundColor: AppColors.backgroundColor,
+          body: Stack(
+            children: [
+              Column(
+                children: [
+                  const BackgroundImageWidget(
+                    mobileHeightFactor: 0.25,
+                    webHeight: 0.2,
+                    imagePath: AppImages.dashboardScreenBgImage,
+                  ),
+                  Expanded(
+                    child: GetBuilder<DashboardController>(
+                      id: dashboardController.dashboardUiChangeKey,
+                      builder: (controller) {
+                        return Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 20.0),
+                          child: SingleChildScrollView(
+                            physics: const BouncingScrollPhysics(),
+                            child: Column(
+                              children: [
+                                controller.isLoading
+                                    ? const AttendanceShimmerLoader()
+                                    : controller.isActive
+                                        ? _buildAttendanceLog(calendarController,dashboardController)
+                                        : const AttendaceDashboardWidget(),
+                              ],
+                            ),
                           ),
-                        ),
-                      );
-                    },
-                  ),
-                ),
-                const Padding(
-                  padding: EdgeInsets.only(left: 20.0, bottom: 20),
-                  child: FooterWidget(
-                    getStart: false,
-                  ),
-                ),
-              ],
-            ),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
-              child: Builder(builder: (context) {
-                return Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    UserHeaderWidget(
-                      scaffoldKey: scaffoldKey,
+                        );
+                      },
                     ),
-                  ],
-                );
-              }),
-            ),
-          ],
+                  ),
+                  const Padding(
+                    padding: EdgeInsets.only(left: 20.0, bottom: 20),
+                    child: FooterWidget(
+                      getStart: false,
+                    ),
+                  ),
+                ],
+              ),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+                child: Builder(builder: (context) {
+                  return Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      UserHeaderWidget(
+                        scaffoldKey: scaffoldKey,
+                      ),
+                    ],
+                  );
+                }),
+              ),
+            ],
+          ),
         ),
       ),
     );

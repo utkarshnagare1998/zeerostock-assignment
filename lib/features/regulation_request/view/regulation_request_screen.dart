@@ -455,115 +455,119 @@ class _RegulationRequestScreenState extends State<RegulationRequestScreen> with 
       }
     });
 
-    return Scaffold(
-      backgroundColor: AppColors.backgroundColor,
-      body: Stack(
-        children: [
-          const Column(
-            children: [
-              BackgroundImageWidget(
-                mobileHeightFactor: 0.25,
-                webHeight: 0.2,
-                imagePath: AppImages.dashboardScreenBgImage,
-              ),
-            ],
-          ),
-          Padding(
-            padding: const EdgeInsets.only(top: 20, right: 10, left: 10),
-            child: DefaultTabController(
-              length: 3,
-              initialIndex: controller.selectedType == 'regularization'
-                  ? 0
-                  : controller.selectedType == 'comp-off'
-                      ? 1
-                      : 2,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  HcNormalAppbarWidget(
-                    title: 'Team Requests',
-                  ),
-                  SizedBox(height: headerHeight - 20),
-                  TabBar(
-                    controller: _tabController,
-                    padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 3),
-                    labelPadding: const EdgeInsets.symmetric(horizontal: 1),
-                    isScrollable: false,
-                    indicatorSize: TabBarIndicatorSize.tab,
-                    indicator: BoxDecoration(
-                      color: AppColors.parentBgColor,
-                      borderRadius: BorderRadius.circular(22),
+    return SafeArea(
+      bottom: true,
+      top: false,
+      child: Scaffold(
+        backgroundColor: AppColors.backgroundColor,
+        body: Stack(
+          children: [
+            const Column(
+              children: [
+                BackgroundImageWidget(
+                  mobileHeightFactor: 0.25,
+                  webHeight: 0.2,
+                  imagePath: AppImages.dashboardScreenBgImage,
+                ),
+              ],
+            ),
+            Padding(
+              padding: const EdgeInsets.only(top: 20, right: 10, left: 10),
+              child: DefaultTabController(
+                length: 3,
+                initialIndex: controller.selectedType == 'regularization'
+                    ? 0
+                    : controller.selectedType == 'comp-off'
+                        ? 1
+                        : 2,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    HcNormalAppbarWidget(
+                      title: 'Team Requests',
                     ),
-                    indicatorPadding: const EdgeInsets.symmetric(horizontal: 5),
-                    labelColor: AppColors.white,
-                    unselectedLabelColor: AppColors.white.withOpacity(0.75),
-                    labelStyle: AppTextStyle.mediumHeader.copyWith(fontSize: 13),
-                    unselectedLabelStyle: AppTextStyle.mediumHeader.copyWith(fontSize: 13),
-                    dividerColor: Colors.transparent,
-                    overlayColor: MaterialStatePropertyAll(Colors.transparent),
-                    tabs: [
-                      Tab(
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(vertical: 2),
-                          margin: const EdgeInsets.symmetric(horizontal: 3),
-                          decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(22),
-                            border: Border.all(width: 1, color: AppColors.textGreyColor),
-                          ),
-                          child: const Center(child: Text('Regularization')),
-                        ),
-                      ),
-                      Tab(
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(vertical: 2),
-                          margin: const EdgeInsets.symmetric(horizontal: 3),
-                          decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(22),
-                            border: Border.all(width: 1, color: AppColors.textGreyColor),
-                          ),
-                          child: const Center(child: Text('Compensatory Off')),
-                        ),
-                      ),
-                      Tab(
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(vertical: 2),
-                          margin: const EdgeInsets.symmetric(horizontal: 3),
-                          decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(22),
-                            border: Border.all(width: 1, color: AppColors.textGreyColor),
-                          ),
-                          child: const Center(child: Text('Leaves')),
-                        ),
-                      ),
-                    ],
-                  ),
-                  Expanded(
-                    child: TabBarView(
+                    SizedBox(height: headerHeight - 20),
+                    TabBar(
                       controller: _tabController,
-                      children: [
-                        Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 9),
-                          child: _buildRegularizationTab(controller, bottomNavController),
+                      padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 3),
+                      labelPadding: const EdgeInsets.symmetric(horizontal: 1),
+                      isScrollable: false,
+                      indicatorSize: TabBarIndicatorSize.tab,
+                      indicator: BoxDecoration(
+                        color: AppColors.parentBgColor,
+                        borderRadius: BorderRadius.circular(22),
+                      ),
+                      indicatorPadding: const EdgeInsets.symmetric(horizontal: 5),
+                      labelColor: AppColors.white,
+                      unselectedLabelColor: AppColors.white.withOpacity(0.75),
+                      labelStyle: AppTextStyle.mediumHeader.copyWith(fontSize: 13),
+                      unselectedLabelStyle: AppTextStyle.mediumHeader.copyWith(fontSize: 13),
+                      dividerColor: Colors.transparent,
+                      overlayColor: MaterialStatePropertyAll(Colors.transparent),
+                      tabs: [
+                        Tab(
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(vertical: 2),
+                            margin: const EdgeInsets.symmetric(horizontal: 3),
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(22),
+                              border: Border.all(width: 1, color: AppColors.textGreyColor),
+                            ),
+                            child: const Center(child: Text('Regularization')),
+                          ),
                         ),
-                        Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 9),
-                          child: _buildCompensatoryOffTab(controller, bottomNavController),
+                        Tab(
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(vertical: 2),
+                            margin: const EdgeInsets.symmetric(horizontal: 3),
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(22),
+                              border: Border.all(width: 1, color: AppColors.textGreyColor),
+                            ),
+                            child: const Center(child: Text('Compensatory Off')),
+                          ),
                         ),
-                        Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 9),
-                          child: _buildLeaveRequestsTab(controller, bottomNavController),
+                        Tab(
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(vertical: 2),
+                            margin: const EdgeInsets.symmetric(horizontal: 3),
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(22),
+                              border: Border.all(width: 1, color: AppColors.textGreyColor),
+                            ),
+                            child: const Center(child: Text('Leaves')),
+                          ),
                         ),
                       ],
                     ),
-                  ),
-                ],
+                    Expanded(
+                      child: TabBarView(
+                        controller: _tabController,
+                        children: [
+                          Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 9),
+                            child: _buildRegularizationTab(controller, bottomNavController),
+                          ),
+                          Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 9),
+                            child: _buildCompensatoryOffTab(controller, bottomNavController),
+                          ),
+                          Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 9),
+                            child: _buildLeaveRequestsTab(controller, bottomNavController),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ),
-          ),
-          DraggableFilterFab(
-            onTap: () => _openFilterBottomSheet(context),
-          ),
-        ],
+            DraggableFilterFab(
+              onTap: () => _openFilterBottomSheet(context),
+            ),
+          ],
+        ),
       ),
     );
   }

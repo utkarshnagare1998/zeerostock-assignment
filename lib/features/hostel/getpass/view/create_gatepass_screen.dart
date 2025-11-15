@@ -43,312 +43,316 @@ class _CreateGatepassScreenState extends State<CreateGatepassScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      resizeToAvoidBottomInset: false,
-      key: scaffoldKey,
-      drawer: const CustomDrawer(),
-      backgroundColor: AppColors.backgroundColor,
-      body: Stack(
-        children: [
-          Column(
-            children: [
-              const BackgroundImageWidget(
-                mobileHeightFactor: 0.25,
-                webHeight: 0.2,
-                imagePath: AppImages.dashboardScreenBgImage,
-              ),
-              Expanded(
-                child: GetBuilder<GatepassController>(
-                  id: controller.createFormKey,
-                  builder: (_) => Form(
-                    key: formKey,
-                    autovalidateMode: controller.formSubmitted
-                        ? AutovalidateMode.always
-                        : AutovalidateMode.disabled,
-                    child: Column(
-                      children: [
-                        Expanded(
-                          child: SingleChildScrollView(
-                            padding: const EdgeInsets.symmetric(horizontal: 20),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  'Create New Gatepass',
-                                  style: AppTextStyle.smallNormalText.copyWith(
-                                    fontSize: 24,
-                                    fontWeight: FontWeight.bold,
-                                    color: AppColors.white,
-                                  ),
-                                ),
-                                20.height,
-
-                                /// Reason Field
-                              Row(
-                                  children: [
-                                    Text(
-                                      'Reason ',
-                                      style: AppTextStyle.smallNormalText.copyWith(
-                                        fontSize: 16,
-                                        fontWeight: FontWeight.w500,
-                                        color: AppColors.white,
-                                      ),
-                                    ),
-                                    Text(
-                                      '*',
-                                      style: AppTextStyle.smallNormalText.copyWith(
-                                        fontSize: 16,
-                                        fontWeight: FontWeight.w500,
-                                        color: AppColors.redColorDark,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                                8.height,
-                                Container(
-                                  constraints: const BoxConstraints(
-                                    minHeight: 10,
-                                    maxHeight: 80,
-                                  ),
-                                  decoration: const BoxDecoration(
-                                    border: Border(
-                                      bottom: BorderSide(
-                                        color: Colors.grey,
-                                        width: 1,
-                                      ),
-                                    ),
-                                  ),
-                                  child: TextFormField(
-                                    controller: controller.reasonController,
-                                    maxLines: null,
+    return SafeArea(
+       bottom: true,
+      top: false,
+      child: Scaffold(
+        resizeToAvoidBottomInset: false,
+        key: scaffoldKey,
+        drawer: const CustomDrawer(),
+        backgroundColor: AppColors.backgroundColor,
+        body: Stack(
+          children: [
+            Column(
+              children: [
+                const BackgroundImageWidget(
+                  mobileHeightFactor: 0.25,
+                  webHeight: 0.2,
+                  imagePath: AppImages.dashboardScreenBgImage,
+                ),
+                Expanded(
+                  child: GetBuilder<GatepassController>(
+                    id: controller.createFormKey,
+                    builder: (_) => Form(
+                      key: formKey,
+                      autovalidateMode: controller.formSubmitted
+                          ? AutovalidateMode.always
+                          : AutovalidateMode.disabled,
+                      child: Column(
+                        children: [
+                          Expanded(
+                            child: SingleChildScrollView(
+                              padding: const EdgeInsets.symmetric(horizontal: 20),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    'Create New Gatepass',
                                     style: AppTextStyle.smallNormalText.copyWith(
+                                      fontSize: 24,
+                                      fontWeight: FontWeight.bold,
                                       color: AppColors.white,
-                                      fontSize: 18,
-                                    ),
-                                    decoration: InputDecoration(
-                                      hintText: 'Enter reason for gatepass',
-                                      hintStyle: AppTextStyle.smallNormalText.copyWith(
-                                        color: AppColors.textGreyColor,
-                                        fontSize: 15,
-                                      ),
-                                      border: InputBorder.none,
-                                      contentPadding: const EdgeInsets.symmetric(vertical: 16),
-                                    ),
-                                    validator: (value) {
-                                      if (value == null || value.trim().isEmpty) {
-                                        return 'Please enter reason';
-                                      }
-                                      if (value.trim().length < 3) {
-                                        return 'Reason must be at least 3 characters';
-                                      }
-                                      return null;
-                                    },
-                                  ),
-                                ),
-                                20.height,
-
-                                /// Start Date Field
-                               Row(
-                                  children: [
-                                    Text(
-                                      'Start Date ',
-                                      style: AppTextStyle.smallNormalText.copyWith(
-                                        fontSize: 16,
-                                        fontWeight: FontWeight.w500,
-                                        color: AppColors.white,
-                                      ),
-                                    ), Text(
-                                      '*',
-                                      style: AppTextStyle.smallNormalText.copyWith(
-                                        fontSize: 16,
-                                        fontWeight: FontWeight.w500,
-                                        color: AppColors.redColorDark,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                                8.height,
-                                GestureDetector(
-                                  onTap: () async {
-                                    final DateTime? pickedDate =
-                                        await CalendarHelper.showCustomCalendar(
-                                      context: context,
-                                      initialDate: DateTime.now(),
-                                      firstDate: DateTime.now(),
-                                      lastDate:
-                                          DateTime.now().add(const Duration(days: 365)),
-                                      title: 'Select Start Date',
-                                    );
-                                    if (pickedDate != null) {
-                                      controller.setStartDate(pickedDate);
-                                      controller.startDateController.text = DateTimeConversion.formatDateTime(pickedDate);
-                                    }
-                                  },
-                                  child: AbsorbPointer(
-                                    child: CustomTextField(
-                                      controller: controller.startDateController,
-                                      hintText: 'Select start date',
-                                      readOnly: true,
-                                      suffixIcon: const Icon(
-                                        Icons.calendar_today,
-                                        color: AppColors.parentBgColor,
-                                      ),
-                                      validator: (value) {
-                                        if (value == null || value.trim().isEmpty) {
-                                          return 'Please select start date';
-                                        }
-                                        return null;
-                                      },
                                     ),
                                   ),
-                                ),
-                                20.height,
-
-                                /// Return Date Field
+                                  20.height,
+      
+                                  /// Reason Field
                                 Row(
-                                  children: [
-                                    Text(
-                                      'Return Date ',
+                                    children: [
+                                      Text(
+                                        'Reason ',
+                                        style: AppTextStyle.smallNormalText.copyWith(
+                                          fontSize: 16,
+                                          fontWeight: FontWeight.w500,
+                                          color: AppColors.white,
+                                        ),
+                                      ),
+                                      Text(
+                                        '*',
+                                        style: AppTextStyle.smallNormalText.copyWith(
+                                          fontSize: 16,
+                                          fontWeight: FontWeight.w500,
+                                          color: AppColors.redColorDark,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                  8.height,
+                                  Container(
+                                    constraints: const BoxConstraints(
+                                      minHeight: 10,
+                                      maxHeight: 80,
+                                    ),
+                                    decoration: const BoxDecoration(
+                                      border: Border(
+                                        bottom: BorderSide(
+                                          color: Colors.grey,
+                                          width: 1,
+                                        ),
+                                      ),
+                                    ),
+                                    child: TextFormField(
+                                      controller: controller.reasonController,
+                                      maxLines: null,
                                       style: AppTextStyle.smallNormalText.copyWith(
-                                        fontSize: 16,
-                                        fontWeight: FontWeight.w500,
                                         color: AppColors.white,
+                                        fontSize: 18,
                                       ),
-                                    ),
-                                    Text(
-                                      '*',
-                                      style: AppTextStyle.smallNormalText.copyWith(
-                                        fontSize: 16,
-                                        fontWeight: FontWeight.w500,
-                                        color: AppColors.redColorDark,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                                8.height,
-                                GestureDetector(
-                                  onTap: () async {
-                                    if (controller.selectedStartDate == null) {
-                                      ToastServices.error(
-                                        'Error',
-                                        'Please select start date first',
-                                      );
-                                      return;
-                                    }
-                                    final DateTime? pickedDate =
-                                        await CalendarHelper.showCustomCalendar(
-                                      context: context,
-                                      initialDate: controller.selectedStartDate!,
-                                      firstDate: controller.selectedStartDate!,
-                                      lastDate:
-                                          DateTime.now().add(const Duration(days: 365)),
-                                      title: 'Select Return Date',
-                                    );
-                                    if (pickedDate != null) {
-                                      controller.setReturnDate(pickedDate);
-                                      controller.returnDateController.text = DateTimeConversion.formatDateTime(pickedDate);
-                                    }
-                                  },
-                                  child: AbsorbPointer(
-                                    child: CustomTextField(
-                                      controller: controller.returnDateController,
-                                      hintText: 'Select return date',
-                                      readOnly: true,
-                                      suffixIcon: const Icon(
-                                        Icons.calendar_today,
-                                        color: AppColors.parentBgColor,
+                                      decoration: InputDecoration(
+                                        hintText: 'Enter reason for gatepass',
+                                        hintStyle: AppTextStyle.smallNormalText.copyWith(
+                                          color: AppColors.textGreyColor,
+                                          fontSize: 15,
+                                        ),
+                                        border: InputBorder.none,
+                                        contentPadding: const EdgeInsets.symmetric(vertical: 16),
                                       ),
                                       validator: (value) {
                                         if (value == null || value.trim().isEmpty) {
-                                          return 'Please select return date';
+                                          return 'Please enter reason';
+                                        }
+                                        if (value.trim().length < 3) {
+                                          return 'Reason must be at least 3 characters';
                                         }
                                         return null;
                                       },
                                     ),
                                   ),
+                                  20.height,
+      
+                                  /// Start Date Field
+                                 Row(
+                                    children: [
+                                      Text(
+                                        'Start Date ',
+                                        style: AppTextStyle.smallNormalText.copyWith(
+                                          fontSize: 16,
+                                          fontWeight: FontWeight.w500,
+                                          color: AppColors.white,
+                                        ),
+                                      ), Text(
+                                        '*',
+                                        style: AppTextStyle.smallNormalText.copyWith(
+                                          fontSize: 16,
+                                          fontWeight: FontWeight.w500,
+                                          color: AppColors.redColorDark,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                  8.height,
+                                  GestureDetector(
+                                    onTap: () async {
+                                      final DateTime? pickedDate =
+                                          await CalendarHelper.showCustomCalendar(
+                                        context: context,
+                                        initialDate: DateTime.now(),
+                                        firstDate: DateTime.now(),
+                                        lastDate:
+                                            DateTime.now().add(const Duration(days: 365)),
+                                        title: 'Select Start Date',
+                                      );
+                                      if (pickedDate != null) {
+                                        controller.setStartDate(pickedDate);
+                                        controller.startDateController.text = DateTimeConversion.formatDateTime(pickedDate);
+                                      }
+                                    },
+                                    child: AbsorbPointer(
+                                      child: CustomTextField(
+                                        controller: controller.startDateController,
+                                        hintText: 'Select start date',
+                                        readOnly: true,
+                                        suffixIcon: const Icon(
+                                          Icons.calendar_today,
+                                          color: AppColors.parentBgColor,
+                                        ),
+                                        validator: (value) {
+                                          if (value == null || value.trim().isEmpty) {
+                                            return 'Please select start date';
+                                          }
+                                          return null;
+                                        },
+                                      ),
+                                    ),
+                                  ),
+                                  20.height,
+      
+                                  /// Return Date Field
+                                  Row(
+                                    children: [
+                                      Text(
+                                        'Return Date ',
+                                        style: AppTextStyle.smallNormalText.copyWith(
+                                          fontSize: 16,
+                                          fontWeight: FontWeight.w500,
+                                          color: AppColors.white,
+                                        ),
+                                      ),
+                                      Text(
+                                        '*',
+                                        style: AppTextStyle.smallNormalText.copyWith(
+                                          fontSize: 16,
+                                          fontWeight: FontWeight.w500,
+                                          color: AppColors.redColorDark,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                  8.height,
+                                  GestureDetector(
+                                    onTap: () async {
+                                      if (controller.selectedStartDate == null) {
+                                        ToastServices.error(
+                                          'Error',
+                                          'Please select start date first',
+                                        );
+                                        return;
+                                      }
+                                      final DateTime? pickedDate =
+                                          await CalendarHelper.showCustomCalendar(
+                                        context: context,
+                                        initialDate: controller.selectedStartDate!,
+                                        firstDate: controller.selectedStartDate!,
+                                        lastDate:
+                                            DateTime.now().add(const Duration(days: 365)),
+                                        title: 'Select Return Date',
+                                      );
+                                      if (pickedDate != null) {
+                                        controller.setReturnDate(pickedDate);
+                                        controller.returnDateController.text = DateTimeConversion.formatDateTime(pickedDate);
+                                      }
+                                    },
+                                    child: AbsorbPointer(
+                                      child: CustomTextField(
+                                        controller: controller.returnDateController,
+                                        hintText: 'Select return date',
+                                        readOnly: true,
+                                        suffixIcon: const Icon(
+                                          Icons.calendar_today,
+                                          color: AppColors.parentBgColor,
+                                        ),
+                                        validator: (value) {
+                                          if (value == null || value.trim().isEmpty) {
+                                            return 'Please select return date';
+                                          }
+                                          return null;
+                                        },
+                                      ),
+                                    ),
+                                  ),
+                                  40.height,
+                                ],
+                              ),
+                            ),
+                          ),
+      
+                          /// Action Buttons
+                          Container(
+                            padding: const EdgeInsets.all(20),
+                            child: Column(
+                              children: [
+                                SizedBox(
+                                  width: double.infinity,
+                                  child: GetBuilder<GatepassController>(
+                                    id: controller.applyButtonKey,
+                                    builder: (_) => PrimaryElevatedButton(
+                                      label: controller.isCreating
+                                          ? 'Applying...'
+                                          : 'Apply',
+                                      onPressed: controller.isCreating
+                                          ? null
+                                          : () {
+                                              controller.formSubmitted = true;
+                                              controller.update([controller.createFormKey]);
+                                              if (formKey.currentState?.validate() ?? false) {
+                                                if (controller.selectedStartDate == null) {
+                                                  ToastServices.error('Error', 'Please select start date');
+                                                  return;
+                                                }
+                                                if (controller.selectedReturnDate == null) {
+                                                  ToastServices.error('Error', 'Please select return date');
+                                                  return;
+                                                }
+                                                if (controller.selectedReturnDate!
+                                                    .isBefore(controller.selectedStartDate!)) {
+                                                  ToastServices.error('Error', 'Return date cannot be before start date');
+                                                  return;
+                                                }
+                                                controller.createGatepass(context);
+                                              }
+                                            },
+                                      buttonColor: AppColors.parentBgColor,
+                                      borderRadius: 10,
+                                      height: 50,
+                                    ),
+                                  ),
                                 ),
-                                40.height,
+                                16.height,
+                                SizedBox(
+                                  width: double.infinity,
+                                  child: PrimaryOutlinedButton(
+                                    onPressed: () {
+                                      LocalStorageKeyStrings
+                                          .appNavKey.currentContext
+                                          ?.pop();
+                                    },
+                                    borderColor: AppColors.parentBgColor,
+                                    textColor: AppColors.parentBgColor,
+                                    label: 'Cancel',
+                                  ),
+                                ),
                               ],
                             ),
                           ),
-                        ),
-
-                        /// Action Buttons
-                        Container(
-                          padding: const EdgeInsets.all(20),
-                          child: Column(
-                            children: [
-                              SizedBox(
-                                width: double.infinity,
-                                child: GetBuilder<GatepassController>(
-                                  id: controller.applyButtonKey,
-                                  builder: (_) => PrimaryElevatedButton(
-                                    label: controller.isCreating
-                                        ? 'Applying...'
-                                        : 'Apply',
-                                    onPressed: controller.isCreating
-                                        ? null
-                                        : () {
-                                            controller.formSubmitted = true;
-                                            controller.update([controller.createFormKey]);
-                                            if (formKey.currentState?.validate() ?? false) {
-                                              if (controller.selectedStartDate == null) {
-                                                ToastServices.error('Error', 'Please select start date');
-                                                return;
-                                              }
-                                              if (controller.selectedReturnDate == null) {
-                                                ToastServices.error('Error', 'Please select return date');
-                                                return;
-                                              }
-                                              if (controller.selectedReturnDate!
-                                                  .isBefore(controller.selectedStartDate!)) {
-                                                ToastServices.error('Error', 'Return date cannot be before start date');
-                                                return;
-                                              }
-                                              controller.createGatepass(context);
-                                            }
-                                          },
-                                    buttonColor: AppColors.parentBgColor,
-                                    borderRadius: 10,
-                                    height: 50,
-                                  ),
-                                ),
-                              ),
-                              16.height,
-                              SizedBox(
-                                width: double.infinity,
-                                child: PrimaryOutlinedButton(
-                                  onPressed: () {
-                                    LocalStorageKeyStrings
-                                        .appNavKey.currentContext
-                                        ?.pop();
-                                  },
-                                  borderColor: AppColors.parentBgColor,
-                                  textColor: AppColors.parentBgColor,
-                                  label: 'Cancel',
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
                   ),
                 ),
-              ),
-            ],
-          ),
-
-          /// AppBar
-          Positioned(
-            top: 40,
-            left: 20,
-            right: 20,
-            child: HcNormalAppbarWidget(
-              title: 'Create Gatepass',
+              ],
             ),
-          ),
-        ],
+      
+            /// AppBar
+            Positioned(
+              top: 40,
+              left: 20,
+              right: 20,
+              child: HcNormalAppbarWidget(
+                title: 'Create Gatepass',
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
