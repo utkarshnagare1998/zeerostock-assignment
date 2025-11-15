@@ -72,12 +72,12 @@ class _CancelRegularizationBottomSheetContentState
     extends State<CancelRegularizationBottomSheetContent> {
   final TextEditingController _reasonController = TextEditingController();
   late ValueNotifier<bool> isButtonEnabled;
-  late CancelRegularizationController _controller;
+  late RegulationCancelController _controller;
 
   @override
   void initState() {
     super.initState();
-    _controller = Get.put(CancelRegularizationController());
+    _controller = Get.put(RegulationCancelController());
     isButtonEnabled = ValueNotifier(false);
     _reasonController.addListener(() {
       isButtonEnabled.value = _reasonController.text.trim().isNotEmpty;
@@ -89,7 +89,7 @@ class _CancelRegularizationBottomSheetContentState
   void dispose() {
     _reasonController.dispose();
     isButtonEnabled.dispose();
-    Get.delete<CancelRegularizationController>();
+    Get.delete<RegulationCancelController>();
     super.dispose();
   }
 
@@ -275,7 +275,7 @@ class _CancelRegularizationBottomSheetContentState
                 ),
               ),
               5.height,
-              GetBuilder<CancelRegularizationController>(
+              GetBuilder<RegulationCancelController>(
                 builder: (controller) {
                   final String? mappedManager = GetStorage().read(LocalStorageKeyStrings.searchManagerName);
                   
