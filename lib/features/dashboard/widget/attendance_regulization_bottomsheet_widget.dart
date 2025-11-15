@@ -64,8 +64,12 @@ class _AttendanceRegularizationBottomSheetState
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      shiftController.initializeShiftForRegularization();
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      if (shiftController.availableShifts.isEmpty) {
+        await shiftController.fetchShifts();
+      }
+      
+      shiftController.initializeShiftForRegularization();    
       if (widget.isEditMode && widget.editData != null) {
         _populateFormWithEditData();
       }
@@ -87,7 +91,15 @@ class _AttendanceRegularizationBottomSheetState
     }
 
     if (editData.shiftId != null && editData.shiftId!.isNotEmpty) {
-      shiftController.updateShiftForRegularization(editData.shiftId);
+      final shiftExists = shiftController.availableShifts.any(
+        (shift) => shift.id?.toString() == editData.shiftId
+      );
+      
+      if (shiftExists) {
+        shiftController.updateShiftForRegularization(editData.shiftId);
+      } else {
+        shiftController.updateShiftForRegularization(null);
+      }
     }
 
     controller.update([controller.timePickerWidgetKey]);
@@ -294,10 +306,12 @@ class _AttendanceRegularizationBottomSheetState
                     controller: controller.reasonControllerr,
                     onChanged: (_) => updateSaveButtonState(),
                     validator: (value) {
-                      if (value == null || value.isEmpty) {
-                        return AppStrings.pleaseenterAReasonText;
-                      }
-                      return null;
+                        if (isRegularizationEnabled) {
+        if (value == null || value.isEmpty) {
+          return AppStrings.pleaseenterAReasonText;
+        }
+      }
+      return null; 
                     },
                   ),
                 ),
@@ -773,7 +787,11 @@ class _AttendanceRegularizationBottomSheetState
                 child: DropdownButtonHideUnderline(
                   child: DropdownButton<String>(
                     isExpanded: true,
-                    value: shiftCtrl.selectedShiftForRegularization,
+                    value: shiftCtrl.selectedShiftForRegularization != null &&
+                            shiftCtrl.availableShifts.any((shift) => 
+                              shift.id?.toString() == shiftCtrl.selectedShiftForRegularization)
+                        ? shiftCtrl.selectedShiftForRegularization
+                        : null,
                     hint: Text(
                       'Select Shift',
                       style: AppTextStyle.mediumNormalText.copyWith(
