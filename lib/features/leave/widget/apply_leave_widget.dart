@@ -561,34 +561,36 @@ class _ApplyLeaveWidgetState extends State<ApplyLeaveWidget> {
                                   ),
                                 ),
                               30.height,
-                              Row(
-                                mainAxisAlignment: MainAxisAlignment.end,
-                                children: [
-                                  GetBuilder<LeaveController>(
-                                    id: LeaveController.leaveRequestWidgetKey,
-                                    builder: (controller) =>
-                                        PrimaryElevatedButton(
-                                      borderColor: AppColors.parentBgColor,
-                                      label: controller.isEditMode
-                                          ? "Update"
-                                          : "Apply",
-                                      onPressed: () {
-                                        if (controller.isEditMode) {
-                                          controller.updateLeaveRequest();
-                                        } else {
-                                          controller.submitApplication();
-                                        }
-                                        FocusScope.of(context)
-                                            .requestFocus(FocusNode());
-                                      },
-                                      buttonColor: AppColors.parentBgColor,
-                                      showIcon: true,
-                                      iconPath: AppImages.coreArrowRight,
+                              SafeArea(
+                                bottom: true,
+                                child: Row(
+                                  mainAxisAlignment: MainAxisAlignment.end,
+                                  children: [
+                                    GetBuilder<LeaveController>(
+                                      id: LeaveController.leaveRequestWidgetKey,
+                                      builder: (controller) =>
+                                          PrimaryElevatedButton(
+                                        borderColor: AppColors.parentBgColor,
+                                        label: controller.isEditMode
+                                            ? "Update"
+                                            : "Apply",
+                                        onPressed: () {
+                                          if (controller.isEditMode) {
+                                            controller.updateLeaveRequest();
+                                          } else {
+                                            controller.submitApplication();
+                                          }
+                                          FocusScope.of(context)
+                                              .requestFocus(FocusNode());
+                                        },
+                                        buttonColor: AppColors.parentBgColor,
+                                        showIcon: true,
+                                        iconPath: AppImages.coreArrowRight,
+                                      ),
                                     ),
-                                  ),
-                                ],
+                                  ],
+                                ),
                               ),
-                              20.height,
                             ],
                           ),
                         ),

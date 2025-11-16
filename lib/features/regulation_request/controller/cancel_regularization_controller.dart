@@ -1,6 +1,6 @@
 import 'package:get/get.dart';
 
-class CancelRegularizationController extends GetxController {
+class RegulationCancelController extends GetxController {
   String approverName = '';
   bool isLoadingApprover = false;
 

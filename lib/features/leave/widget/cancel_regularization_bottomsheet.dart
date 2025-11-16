@@ -134,34 +134,36 @@ class CancelRegularizationBottomsheet extends StatelessWidget {
                 },
               ),
               24.height,
-              Row(
-                children: [
-                  Expanded(
-                    child: PrimaryElevatedButton(
-                      label: "Cancel",
-                      onPressed: () => controller.closeBottomsheet(context),
-                      buttonColor: AppColors.cardBackgroundColor,
-                      borderColor: AppColors.redColorDark,
-                      textColor: AppColors.redColorDark,
-                    ),
-                  ),
-                   16.width,
-                  Expanded(
-                    child: PrimaryElevatedButton(
-                      label: "Apply",
-                      onPressed: () => controller.cancelRegularization(
-                        regularizationData,
-                        context,
+              SafeArea(
+                bottom: true,
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: PrimaryElevatedButton(
+                        label: "Cancel",
+                        onPressed: () => controller.closeBottomsheet(context),
+                        buttonColor: AppColors.cardBackgroundColor,
+                        borderColor: AppColors.redColorDark,
+                        textColor: AppColors.redColorDark,
                       ),
-                      buttonColor: AppColors.parentBgColor,
-                      showIcon: true,
-                      iconPath: AppImages.coreArrowRight,
                     ),
-        
-                  ),
-                ],
+                     16.width,
+                    Expanded(
+                      child: PrimaryElevatedButton(
+                        label: "Apply",
+                        onPressed: () => controller.cancelRegularization(
+                          regularizationData,
+                          context,
+                        ),
+                        buttonColor: AppColors.parentBgColor,
+                        showIcon: true,
+                        iconPath: AppImages.coreArrowRight,
+                      ),
+          
+                    ),
+                  ],
+                ),
               ),
-              20.height,
             ],
           ),
         ),
