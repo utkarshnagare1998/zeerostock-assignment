@@ -74,9 +74,6 @@ Future<void> handlePunchIn(BuildContext context) async {
 
       final bool success = await puntchInOut("in_time", "punch_in");
 
-      if (!success) {
-        ToastServices.error("Error", "Punch In Failed");
-      }
 
       await shiftController.fetchShifts();
       update([ShiftController.shiftDropdownKey]);
@@ -107,7 +104,6 @@ Future<void> handlePunchIn(BuildContext context) async {
       await shiftController.fetchShifts();
       update([ShiftController.shiftDropdownKey]);
     } else {
-      ToastServices.error("Error", "Punch In Failed");
     }
   } finally {
     if (Get.isDialogOpen ?? false) hideLoadingDialog();
@@ -134,7 +130,6 @@ Future<void> handlePunchIn(BuildContext context) async {
   Future<void> enforceLocationPermission() async {
     while (true) {
       if (!await Geolocator.isLocationServiceEnabled()) {
-        await Geolocator.openLocationSettings();
         await Future.delayed(const Duration(seconds: 1));
         continue;
       }
@@ -274,7 +269,7 @@ Future<void> handlePunchIn(BuildContext context) async {
   /// Punch In/Out API Call
   /// -------------------------------
   Future<bool> puntchInOut(String mode, String action) async {
-    try {
+    try {   
       showLoadingDialog();
 
     String? shiftId = GetStorage().read(LocalStorageKeyStrings.shiftId);
@@ -298,38 +293,35 @@ Future<void> handlePunchIn(BuildContext context) async {
         "shift_id": null,
         "latitude": null,
         "longitude": null,
-      };
+      };  
 
     if (shiftId != null && shiftId.isNotEmpty) {
         data["shift_id"] = shiftId;
       }
+              String clientID = GetStorage().read(LocalStorageKeyStrings.clientId);
 
-    final bool isRemote = GetStorage().read(LocalStorageKeyStrings.isRemoteLocation) == true; // may be true alongside geofencing
-      try {
-        ProfileController? profileController = Get.isRegistered<ProfileController>()
-            ? Get.find<ProfileController>()
-            : null;
-        final mappings = profileController?.profileUserDataResponse?.user?.userMappings;
-        final mappingLocation = (mappings != null && mappings.isNotEmpty)
-            ? mappings.first.location
-            : null;
 
-        if (mappingLocation?.latitude != null && mappingLocation?.longitude != null) {
-          data["latitude"] = mappingLocation!.latitude!.toString();
-          data["longitude"] = mappingLocation.longitude!.toString();
-        } else {
-          final Position? position = await LocationUtilityHelper().getCurrentLocation();
-          if (position != null) {
-            data["latitude"] = position.latitude.toString();
-            data["longitude"] = position.longitude.toString();
-          }
-        }
-      } catch (_) {
+      ProfileController? profileController = Get.isRegistered<ProfileController>()
+          ? Get.find<ProfileController>()
+          : null;
+      final mappings = profileController?.profileUserDataResponse?.user?.userMappings;
+      final userMapping = (mappings != null && mappings.isNotEmpty) ? mappings.first : null;
+      final bool isRemote =
+          (userMapping?.isRemote == true || userMapping?.isRemote == "true" || userMapping?.isRemote == 1) ||
+          (GetStorage().read(LocalStorageKeyStrings.isRemoteLocation) == true);
+      final bool isGeofencing = (userMapping?.isGeofencing == true);
+      final bool shouldRequireLocation = isGeofencing && !isRemote;
+      final mappingLocation = userMapping?.location;
+      if (mappingLocation?.latitude != null && mappingLocation?.longitude != null) {
+        data["latitude"] = mappingLocation!.latitude!.toString();
+        data["longitude"] = mappingLocation.longitude!.toString();
+      } else if (shouldRequireLocation) {
         final Position? position = await LocationUtilityHelper().getCurrentLocation();
-        if (position != null) {
-          data["latitude"] = position.latitude.toString();
-          data["longitude"] = position.longitude.toString();
+        if (position == null) {
+          return false;
         }
+        data["latitude"] = position.latitude.toString();
+        data["longitude"] = position.longitude.toString();
       }
 
       switch (action.toLowerCase().trim()) {
@@ -352,7 +344,7 @@ Future<void> handlePunchIn(BuildContext context) async {
           break;
       }
 
-      final response = await dashboardRepo.puntchInOut(data: data);
+      final response = await dashboardRepo.puntchInOut(data: data,clientID:clientID);
       if (response['success'] == true) {
         ToastServices.success("Success", response['message'].toString());
         await calendarController.getAttendanceData();
@@ -371,7 +363,7 @@ Future<void> handlePunchIn(BuildContext context) async {
   }
 
   Future<bool> punchOutPreviousShift() async {
-    try {
+    try {  
       showLoadingDialog();
 
       String? shiftId = GetStorage().read(LocalStorageKeyStrings.shiftId);
@@ -379,7 +371,6 @@ Future<void> handlePunchIn(BuildContext context) async {
       final String isoPunchInDate = DateFormat('yyyy-MM-dd').format(yesterday);
     final String outTime = DateFormat('HH:mm:ss').format(DateTime.now().toUtc());
 
-    final bool isRemote = GetStorage().read(LocalStorageKeyStrings.isRemoteLocation) == true;
 
       Map<String, dynamic> data = {
         "client_id": GetStorage().read(LocalStorageKeyStrings.clientId),
@@ -459,16 +450,29 @@ Future<void> handlePunchIn(BuildContext context) async {
       if (shiftId != null && shiftId.isNotEmpty) {
         data["shift_id"] = shiftId;
       }
+              String clientID = GetStorage().read(LocalStorageKeyStrings.clientId);
 
-      if (!isRemote) {
-      final Position? position = await LocationUtilityHelper().getCurrentLocation();
-        if (position != null) {
-          data["latitude"] = position.latitude.toString();
-          data["longitude"] = position.longitude.toString();
+      ProfileController? profileController = Get.isRegistered<ProfileController>()
+          ? Get.find<ProfileController>()
+          : null;
+      final mappings = profileController?.profileUserDataResponse?.user?.userMappings;
+      final userMapping = (mappings != null && mappings.isNotEmpty) ? mappings.first : null;
+      final bool isRemote =
+          (userMapping?.isRemote == true || userMapping?.isRemote == "true" || userMapping?.isRemote == 1) ||
+          (GetStorage().read(LocalStorageKeyStrings.isRemoteLocation) == true);
+      final bool isGeofencing = (userMapping?.isGeofencing == true);
+      final bool shouldRequireLocation = isGeofencing && !isRemote;
+
+      if (shouldRequireLocation) {
+        final Position? position = await LocationUtilityHelper().getCurrentLocation();
+        if (position == null) {
+          return false;
         }
+        data["latitude"] = position.latitude.toString();
+        data["longitude"] = position.longitude.toString();
       }
 
-      final response = await dashboardRepo.puntchInOut(data: data);
+      final response = await dashboardRepo.puntchInOut(data: data,clientID: clientID);
 
       if (response['success'] == true) {
         ToastServices.success("Success", response['message'].toString());

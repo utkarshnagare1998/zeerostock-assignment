@@ -293,6 +293,12 @@ class AppRouter {
           Get.lazyPut<LeaveController>(
             () => LeaveController(),
           );
+           Get.lazyPut<CalendarController>(
+            () => CalendarController(),
+          );
+           Get.lazyPut<HolidayController>(
+            () => HolidayController(),
+          );
           return hcCustomTransitionPage(const ApplyLeaveWidget());
         },
       ),
@@ -384,6 +390,7 @@ class AppRouter {
         path: AppRoutes.regularizationRequestScreen,
         pageBuilder: (context, state) {
           Get.lazyPut<RegulationController>(() => RegulationController());
+           Get.lazyPut<LeaveRequestController>(() => LeaveRequestController());
           return hcCustomTransitionPage(
             const RegulationRequestScreen(),
           );

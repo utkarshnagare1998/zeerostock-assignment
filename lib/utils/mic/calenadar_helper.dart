@@ -18,18 +18,25 @@ class CalendarHelper {
       context: LocalStorageKeyStrings.appNavKey.currentContext!,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
-      builder: (context) => Padding(
-        padding: EdgeInsets.only(
-          bottom: MediaQuery.of(context).viewInsets.bottom,
-        ),
-        child: CustomCalendarWidget(
-          initialDate: initialDate,
-          firstDate: firstDate,
-          lastDate: lastDate,
-          title: title,
-          onDateSelected: (date) {
-            selectedDate = date;
-          },
+      builder: (context) => SafeArea(
+        bottom: true,
+        top: false,
+        child: Padding(
+          padding: EdgeInsets.only(
+            bottom: MediaQuery.of(context).viewInsets.bottom,
+          ),
+          child: Container(
+              height: MediaQuery.of(context).size.height * 0.75,
+            child: CustomCalendarWidget(
+              initialDate: initialDate,
+              firstDate: firstDate,
+              lastDate: lastDate,
+              title: title,
+              onDateSelected: (date) {
+                selectedDate = date;
+              },
+            ),
+          ),
         ),
       ),
     );

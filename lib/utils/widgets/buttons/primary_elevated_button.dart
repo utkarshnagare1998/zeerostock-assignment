@@ -58,27 +58,35 @@ class PrimaryElevatedButton extends StatelessWidget {
       onPressed: onPressed,
       child: Row(
         mainAxisSize: MainAxisSize.min,
+        mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          if (showIcon && iconPath != null) ...[
+          Flexible(
+            child: Text(
+              label,
+              textAlign: TextAlign.center,
+              overflow: TextOverflow.ellipsis,
+              maxLines: 1,
+              style: AppTextStyle.mediumHeader.copyWith(
+                color: isDisabled
+                    ? AppColors.disabledForegroundColor
+                    : (textColor ?? Colors.white),
+                fontSize: fontSize ?? 18,
+              ),
+            ),
+          ),
+           6.width,
+           if (showIcon && iconPath != null) ...[
             SvgPicture.asset(
               iconPath!,
+              width: 18 ,
               colorFilter: ColorFilter.mode(
                 textColor ?? Colors.white,
                 BlendMode.srcIn,
               ),
+              
             ),
-            10.width,
+           
           ],
-          Text(
-            label,
-            textAlign: TextAlign.center,
-            style: AppTextStyle.mediumHeader.copyWith(
-              color: isDisabled
-                  ? AppColors.disabledForegroundColor
-                  : (textColor ?? Colors.white),
-              fontSize: fontSize ?? 18,
-            ),
-          ),
         ],
       ),
     );

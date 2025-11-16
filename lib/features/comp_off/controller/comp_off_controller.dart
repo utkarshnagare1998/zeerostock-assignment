@@ -147,7 +147,7 @@ class CompOffController extends GetxController {
         // Close the bottom sheet first
         LocalStorageKeyStrings.appNavKey.currentContext?.pop();
         // Form will be cleared by dispose() method when sheet closes
-        ToastServices.success('Success', 'Comp Off requested');
+        ToastServices.success('Success', 'Compensatory request submitted successfully!');
       } else {
         // Close bottom sheet first, then show error toast
         LocalStorageKeyStrings.appNavKey.currentContext?.pop();

@@ -44,11 +44,14 @@ class RegularizationRequest {
     DateTime? outTime;
     DateTime? date;
     String? reason;
+    String? cancelReason;  
+    List<dynamic>? logs;
     String? type;
     String? status;
     DateTime? createdAt;
     DateTime? updatedAt;
     String? userId;
+    Shift? shift;
     User? user;
 
     RegularizationRequest({
@@ -61,11 +64,14 @@ class RegularizationRequest {
         this.outTime,
         this.date,
         this.reason,
+        this.cancelReason,  
+        this.logs, 
         this.type,
         this.status,
         this.createdAt,
         this.updatedAt,
         this.userId,
+        this.shift, 
         this.user,
     });
 
@@ -79,11 +85,14 @@ class RegularizationRequest {
         outTime: json["out_time"] == null ? null : DateTime.parse(json["out_time"]),
         date: json["date"] == null ? null : DateTime.parse(json["date"]),
         reason: json["reason"],
+        logs: json["logs"], 
+        cancelReason: json["cancel_reason"],
         type: json["type"],
         status: json["status"],
         createdAt: json["created_at"] == null ? null : DateTime.parse(json["created_at"]),
         updatedAt: json["updated_at"] == null ? null : DateTime.parse(json["updated_at"]),
         userId: json["user_id"],
+        shift: json["shift"] == null ? null : Shift.fromJson(json["shift"]),
         user: json["user"] == null ? null : User.fromJson(json["user"]),
     );
 
@@ -97,12 +106,50 @@ class RegularizationRequest {
         "out_time": outTime?.toIso8601String(),
         "date": date?.toIso8601String(),
         "reason": reason,
+        "cancel_reason": cancelReason,  
+        "logs": logs, 
         "type": type,
         "status": status,
         "created_at": createdAt?.toIso8601String(),
         "updated_at": updatedAt?.toIso8601String(),
         "user_id": userId,
+        "shift": shift?.toJson(),
         "user": user?.toJson(),
+    };
+}
+class Shift {
+    String? inTime;
+    String? outTime;
+    String? shiftType;
+    String? location;
+    String? department;
+    String? totalTime;
+
+    Shift({
+        this.inTime,
+        this.outTime,
+        this.shiftType,
+        this.location,
+        this.department,
+        this.totalTime,
+    });
+
+    factory Shift.fromJson(Map<String, dynamic> json) => Shift(
+        inTime: json["in_time"],
+        outTime: json["out_time"],
+        shiftType: json["shift_type"],
+        location: json["location"],
+        department: json["department"],
+        totalTime: json["total_time"],
+    );
+
+    Map<String, dynamic> toJson() => {
+        "in_time": inTime,
+        "out_time": outTime,
+        "shift_type": shiftType,
+        "location": location,
+        "department": department,
+        "total_time": totalTime,
     };
 }
 

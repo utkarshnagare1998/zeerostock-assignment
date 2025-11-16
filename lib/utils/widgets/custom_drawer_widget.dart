@@ -583,20 +583,20 @@ class CustomDrawer extends StatelessWidget {
                               _navigateAndPop(context, AppRoutes.profileScreen);
                             },
                           ),
-                        if (_hasModule(logic, 'My HRMS'))
-                          EnhancedDrawerItem(
-                            permissionCode: 'LRT',
-                            requiredActions: const ['read'],
-                            title: "Leave Application",
-                            icon: Icons.calendar_month_outlined,
-                            onTap: () {
-                              _navigateAndPop(context, AppRoutes.leaveRequest);
-                            },
-                          ),
+                        // if (_hasModule(logic, 'My HRMS'))
+                        //   EnhancedDrawerItem(
+                        //     permissionCode: 'LRT',
+                        //     requiredActions: const ['read'],
+                        //     title: "Leave Application",
+                        //     icon: Icons.calendar_month_outlined,
+                        //     onTap: () {
+                        //       _navigateAndPop(context, AppRoutes.leaveRequest);
+                        //     },
+                        //   ),
                         if (_hasModule(logic, 'My HRMS'))
                           EnhancedDrawerItem(
                             permissionCode: 'RR',
-                            title: "Team Regularization Request",
+                            title: "Team Requests",
                             icon: Icons.schedule_outlined,
                             onTap: () {
                               _navigateAndPop(context,
@@ -625,15 +625,15 @@ class CustomDrawer extends StatelessWidget {
                                   context, AppRoutes.addAssetRequiestScreen);
                             },
                           ),
-                        _buildDrawerItem(
-                          title: "Holiday Calendar",
-                          icon: Icons.calendar_month,
-                          onTap: () {
-                            LocalStorageKeyStrings.appNavKey.currentContext
-                                ?.push(AppRoutes.holidayCalendarScreen);
-                          },
-                          // badge: "0", // Exa ple badge
-                        ),
+                        // _buildDrawerItem(
+                        //   title: "Holiday Calendar",
+                        //   icon: Icons.calendar_month,
+                        //   onTap: () {
+                        //     LocalStorageKeyStrings.appNavKey.currentContext
+                        //         ?.push(AppRoutes.holidayCalendarScreen);
+                        //   },
+                        //   // badge: "0", // Exa ple badge
+                        // ),
 
 
                         // Add spacing between sections
@@ -678,7 +678,7 @@ class CustomDrawer extends StatelessWidget {
 
             if (GroupHelper.hasMultipleGroups())
               Padding(
-                padding: const EdgeInsets.only(left: 16,),
+                padding: const EdgeInsets.only(left: 16,right: 16),
                 child: _buildDrawerItem(
                   title: "Switch Group",
                   icon: Icons.group,
@@ -754,7 +754,7 @@ class CustomDrawer extends StatelessWidget {
               ),
 
             Padding(
-              padding: const EdgeInsets.only(left: 16),
+              padding: const EdgeInsets.only(left: 16,right: 16),
               child: _buildDrawerItem(
                 title: "Logout",
                 icon: Icons.logout_outlined,

@@ -27,12 +27,15 @@ class EndPoint {
   //     '/auth/api/leave-management/pending-approvals';
 
   static const String   leaveApproveRejectRequestsUrl ='/auth/api/leave-management/client/';
+  static const String leaveBulkApproveBase = '/auth/api/leave-management/client/';
   static const String leaveApproveRejectUrl ='/auth/api/leave-management/status';
+  static const String deleteLeaveUrl = '/auth/api/leave-management/';
   static const String getManagerResponseUrl = '/auth/api/users';
   static const String regulizationRequestUrl = '/auth/api/regularizations';
   static const String regularizationConfigUrl = '/auth/api/regularization-configuration/';
   // For pending regularizations list: /auth/api/regularizations/client/{clientId}/pending
   static const String regulizationPendingRequestBase = '/auth/api/regularizations/client/';
+  static const String comoffRequestUrl = '/auth/api/compensatory-off/client/';
   static const String regulizationApproveRejectUrl = '/auth/api/regularizations/client/';
   static const String compOffUrl = '/auth/api/compensatory-off';
   static const String compOffApproveRejectUrl = '/auth/api/compensatory-off/client/';
@@ -42,7 +45,7 @@ class EndPoint {
   static const String createVisitorUrl = '/auth/api/visitors/';
   static const String updateVisitorUrl = '/auth/api/visitors/approve/visitor';
   static const String userRoleUrl = '/auth/api/roles/';
-  static const String leaveCountUrl = '/auth/api/leave-management/leaves-statistics';
+  static const String leaveCountUrl = '/auth/api/leave-management/client/';
   static const String saveFirebaseToken = '/auth/api/firebase-tokens';
   static const String getFeesDetailsUrl = '/auth/api/fees-installment/getalldetails';
   static const String getFeesTotalDetailsUrl = '/auth/api/fees-installment/client/';   

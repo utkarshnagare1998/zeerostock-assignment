@@ -20,9 +20,12 @@ class PhoneWithOptionalPlusFormatter extends TextInputFormatter {
     final bool canShowPlus = digitsOnly.length >= 10;
     final bool includePlus = plusRequested && canShowPlus;
 
-    final String extraDigits = includePlus && digitsOnly.length > 10
+    String extraDigits = includePlus && digitsOnly.length > 10
         ? digitsOnly.substring(10)
         : '';
+    if (extraDigits.length > 3) {
+      extraDigits = extraDigits.substring(0, 3);
+    }
 
     final String formatted = includePlus
         ? (primaryTenDigits + '+' + extraDigits)

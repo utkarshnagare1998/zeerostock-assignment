@@ -106,16 +106,21 @@ Future<DateFormatDeviceCheck?> dateformatDeviceCheck(String? clientId) async {
     LoggerService.log("dateformatDeviceCheck success");
     return DateFormatDeviceCheck.fromJson(response);
   } on DioError catch (dioError) {
-    String errorMessage = "Something went wrong";
+    String errorMessage = "The device ID is already registered on another device";
 
     if (dioError.response != null &&
-        dioError.response?.data is Map<String, dynamic> &&
-        dioError.response?.data['message'] != null) {
-      errorMessage = dioError.response?.data['message'];
+        dioError.response?.data is Map<String, dynamic>) {
+      if (dioError.response?.data['message'] != null) {
+        errorMessage = dioError.response?.data['message'];
+      }
+      else if (dioError.response?.data['error'] != null) {
+        errorMessage = dioError.response?.data['error'];
+      }
     }
 
     LoggerService.log("dateformatDeviceCheck failed: $errorMessage");
-    ToastServices.error("Error", errorMessage);
+    
+    ToastServices.error("Device Error", errorMessage);
     return null;
   } catch (e, stackTrace) {
     LoggerService.log("dateformatDeviceCheck failed: $e\n$stackTrace");

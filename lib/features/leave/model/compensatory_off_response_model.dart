@@ -32,6 +32,7 @@ class CompensatoryOffData {
   String? id;
   String? date;
   String? reason;
+  String? cancelReason;
   String? status;
   List<String>? approverNames;
   String? clientId;
@@ -43,6 +44,7 @@ class CompensatoryOffData {
     this.id,
     this.date,
     this.reason,
+    this.cancelReason,
     this.status,
     this.approverNames,
     this.clientId,
@@ -56,6 +58,7 @@ class CompensatoryOffData {
       id: json['id'],
       date: json['date'],
       reason: json['reason'],
+      cancelReason: json['cancel_reason'] ?? json['cancelReason'],
       status: json['status'],
       approverNames: json['approver_names'] != null 
           ? List<String>.from(json['approver_names'])

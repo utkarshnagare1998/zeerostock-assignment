@@ -9,6 +9,7 @@ import '../model/leave_approve_reject_model.dart';
 abstract class ILeaveRequestRepo {
   Future<LeaveApproveRejectModel?> getLeaveRequestData({required Map<String, String> data});
   Future<bool> updateLeaveStatus({required Map<String, dynamic> data, required String leaveId});
+  Future<bool> bulkApproveLeaves({required String clientId, required List<String> ids, required String status});
 }
 
 class LeaveRequestRepo implements ILeaveRequestRepo {
@@ -35,6 +36,10 @@ class LeaveRequestRepo implements ILeaveRequestRepo {
         'page': data['page'] ?? '1',
         'limit': data['limit'] ?? '10',
       };
+      final status = data['status'];
+      if (status != null && status.isNotEmpty) {
+        queryParams['status'] = status;
+      }
       
       final response = await _service.getRequest(
         "${EndPoint.leaveApproveRejectRequestsUrl}$clientId/myown",
@@ -50,10 +55,28 @@ class LeaveRequestRepo implements ILeaveRequestRepo {
   @override
   Future<bool> updateLeaveStatus({required Map<String, dynamic> data, required String leaveId}) async {
     try {
-      await _service.putRequest("${EndPoint.leaveApproveRejectUrl}/$leaveId", body: data);
+      final String? clientId = GetStorage().read(LocalStorageKeyStrings.clientId.toString());
+      await _service.putRequest("${EndPoint.leaveApproveRejectRequestsUrl}$clientId/status/$leaveId", body: data);
       return true;
     } catch (e) {
       LoggerService.log("Error in updateLeaveStatus: $e");
+      return false;
+    }
+  }
+
+  @override
+  Future<bool> bulkApproveLeaves({required String clientId, required List<String> ids, required String status}) async {
+    try {
+      await _service.putRequest(
+        "${EndPoint.leaveBulkApproveBase}$clientId/bulk-approve",
+        body: {
+          "status": status,
+          "ids": ids,
+        },
+      );
+      return true;
+    } catch (e) {
+      LoggerService.log("Error in bulkApproveLeaves: $e");
       return false;
     }
   }

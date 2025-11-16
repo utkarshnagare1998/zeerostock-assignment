@@ -3,6 +3,7 @@ import 'package:get/get.dart';
 import 'package:office_book_app/features/profile/controller/profile_controller.dart';
 import 'package:office_book_app/utils/constants/app_colors.dart';
 import 'package:office_book_app/utils/date_conversion.dart';
+import 'package:office_book_app/utils/extension/sized_box_extension.dart';
 import 'package:office_book_app/utils/themes/app_text_style.dart';
 
 import '../controller/leave_controller.dart';
@@ -11,12 +12,14 @@ class DatePickerField extends StatelessWidget {
   final String id;
   final String hint;
   final LeaveController controller;
+  final bool disabled;
 
   const DatePickerField({
     super.key,
     required this.id,
     required this.hint,
     required this.controller,
+    this.disabled = false,
   });
 
   @override
@@ -25,19 +28,27 @@ class DatePickerField extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Container(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 5),
-          decoration: BoxDecoration(
-            color: const Color(0xFF383A40),
-            borderRadius: BorderRadius.circular(8),
-          ),
-          child: GetBuilder<LeaveController>(
-            id: id,
-            builder: (_) {
-              DateTime? date =
-                  id == 'startDate' ? controller.startDate : controller.endDate;
+        GetBuilder<LeaveController>(
+          id: id,
+          builder: (_) {
+            DateTime? date =
+                id == 'startDate' ? controller.startDate : controller.endDate;
+            String errorText = id == 'startDate'
+                ? controller.startDateError
+                : controller.endDateError;
 
-              return Row(
+            return Container(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 5),
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(8),
+                border: Border.all(
+                  color: errorText.isNotEmpty
+                      ? AppColors.redColor
+                      : AppColors.textGreyColor.withOpacity(0.4),
+                  width: 1.5,
+                ),
+              ),
+              child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Text(
@@ -46,18 +57,23 @@ class DatePickerField extends StatelessWidget {
                         : hint,
                     style: date == null
                         ? AppTextStyle.hintStyle.copyWith(
-                            color: AppColors.textGreyColor,
+                            color: disabled 
+                                ? AppColors.textGreyColor.withOpacity(0.5)
+                                : AppColors.textGreyColor,
                           )
                         : AppTextStyle.mediumNormalText.copyWith(
-                            color: AppColors.white,
+                            color: disabled 
+                                ? AppColors.white.withOpacity(0.5)
+                                : AppColors.white,
                             fontWeight: FontWeight.bold,
                             fontSize: 18,
                           ),
                   ),
+                  20.width,
                   IconButton(
-                    icon: const Icon(Icons.calendar_today,
-                        color: AppColors.textGreyColor),
-                    onPressed: () async {
+                      icon: Icon(Icons.calendar_today,
+                          color: disabled ? AppColors.textGreyColor.withOpacity(0.5) : AppColors.textGreyColor),
+                    onPressed: disabled ? null : () async {
                       final String? joiningDateStr = profileController
                           .profileUserDataResponse
                           ?.user
@@ -67,8 +83,8 @@ class DatePickerField extends StatelessWidget {
                           ?.toString();
 
                       DateTime? joiningDate;
-                      if (joiningDateStr != null &&
-                          joiningDateStr.isNotEmpty) {
+                        if (joiningDateStr != null &&
+                            joiningDateStr.isNotEmpty) {
                         try {
                           joiningDate = DateTime.parse(joiningDateStr);
                         } catch (_) {
@@ -79,27 +95,36 @@ class DatePickerField extends StatelessWidget {
                       final DateTime firstSelectableDate =
                           joiningDate ?? DateTime(2020);
 
-                     
                       DateTime initialDate = date ?? DateTime.now();
-
-                      DateTime effectiveFirstDate = firstSelectableDate;
                       DateTime effectiveLastDate = DateTime(2030);
 
+                      final DateTime? startDate = controller.startDate;
+                      final bool isEndDatePicker = id == 'endDate';
 
                       final DateTime? picked = await showDatePicker(
                         context: context,
                         initialDate: initialDate,
-                        firstDate: effectiveFirstDate,
+                        firstDate: firstSelectableDate,
                         lastDate: effectiveLastDate,
                         selectableDayPredicate: (day) {
-                          if (joiningDate != null &&
-                              DateTime(day.year, day.month, day.day).isBefore(
-                                  DateTime(joiningDate.year, joiningDate.month,
-                                      joiningDate.day))) {
-                            return false;
-                          }
-                          return true;
-                        },
+  if (joiningDate != null) {
+    final j = DateTime(joiningDate.year, joiningDate.month, joiningDate.day);
+
+    if (day.isBefore(j)) {
+      return false;
+    }
+  }
+
+  if (isEndDatePicker && startDate != null) {
+    final startDateOnly =
+        DateTime(startDate.year, startDate.month, startDate.day);
+    if (day.isBefore(startDateOnly)) {
+      return false;
+    }
+  }
+
+  return true;
+},
                         builder: (BuildContext context, Widget? child) {
                           return Theme(
                             data: ThemeData.dark().copyWith(
@@ -124,11 +149,11 @@ class DatePickerField extends StatelessWidget {
                           controller.setEndDate(picked);
                         }
                       }
-                    }),
+                      }),
                 ],
-              );
-            },
-          ),
+              ),
+            );
+          },
         ),
         GetBuilder<LeaveController>(
           id: '${id}Error',

@@ -33,6 +33,12 @@ class LeaveRequestContainerWidget extends StatelessWidget {
   final VoidCallback onToggleReason;
   final VoidCallback onToggleCancel;
   final VoidCallback onToggleLeaveType;
+  final bool showSelection;
+  final bool isSelected;
+  final ValueChanged<bool?>? onSelectionChanged;
+
+  final VoidCallback? onViewAttachment;
+  final bool showViewButton;
   const LeaveRequestContainerWidget({
     super.key,
     required this.leaveType,
@@ -60,6 +66,11 @@ class LeaveRequestContainerWidget extends StatelessWidget {
     required this.onToggleReason,
     required this.onToggleCancel,
     required this.onToggleLeaveType,
+    this.showSelection = false,
+    this.isSelected = false,
+    this.onSelectionChanged,
+    this.onViewAttachment,
+    this.showViewButton = false,
   });
 
   @override
@@ -69,23 +80,58 @@ class LeaveRequestContainerWidget extends StatelessWidget {
       decoration: BoxDecoration(
         color: AppColors.bottomBarBackColor,
         borderRadius: BorderRadius.circular(12),
+        border: showSelection && isSelected
+            ? Border.all(color: AppColors.parentBgColor, width: 2)
+            : null,
       ),
       child: LayoutBuilder(
         builder: (context, constraints) {
           return Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              /// Employee Name
-              Padding(
-                padding: const EdgeInsets.symmetric(vertical: 8.0),
-                child: Text(
-                  "$firstname $lastname",
-                  style: AppTextStyle.largeHeader.copyWith(
-                    color: Colors.white,
-                    fontSize: 16,
-                    fontWeight: FontWeight.bold,
+              Row(
+                children: [
+                  if (showSelection) ...[
+                    GestureDetector(
+                      onTap: () => onSelectionChanged?.call(!isSelected),
+                      child: AnimatedContainer(
+                        duration: const Duration(milliseconds: 200),
+                        curve: Curves.easeInOut,
+                        width: 24,
+                        height: 24,
+                        decoration: BoxDecoration(
+                          color: isSelected ? AppColors.parentBgColor : Colors.transparent,
+                          border: Border.all(
+                            color: isSelected ? AppColors.parentBgColor : Colors.grey.shade600,
+                            width: 2,
+                          ),
+                          borderRadius: BorderRadius.circular(6),
+                        ),
+                        child: isSelected
+                            ? Icon(
+                                Icons.check_rounded,
+                                size: 16,
+                                color: Colors.white,
+                              )
+                            : null,
+                      ),
+                    ),
+                    10.width,
+                  ],
+                  Expanded(
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 8.0),
+                      child: Text(
+                        "$firstname $lastname",
+                        style: AppTextStyle.largeHeader.copyWith(
+                          color: Colors.white,
+                          fontSize: 16,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ),
                   ),
-                ),
+                ],
               ),
               Row(
                 children: [
@@ -103,54 +149,27 @@ class LeaveRequestContainerWidget extends StatelessWidget {
                   Expanded(
                     child: GestureDetector(
                       onTap: onToggleLeaveType,
-                      child: AnimatedCrossFade(
-                        duration: const Duration(milliseconds: 300),
-                        crossFadeState: isLeaveTypeExpanded
-                            ? CrossFadeState.showSecond
-                            : CrossFadeState.showFirst,
-                        firstChild: RichText(
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          text: TextSpan(
-                            children: [
-                              TextSpan(
-                                text: "Leave Type: ",
-                                style: AppTextStyle.largeHeader.copyWith(
-                                  color: AppColors.textGreyColor,
-                                  fontSize: 13,
-                                ),
+                      child: RichText(
+                        maxLines: isLeaveTypeExpanded ? null : 1,
+                        overflow: isLeaveTypeExpanded ? TextOverflow.visible : TextOverflow.ellipsis,
+                        text: TextSpan(
+                          children: [
+                            TextSpan(
+                              text: "Leave Type: ",
+                              style: AppTextStyle.largeHeader.copyWith(
+                                color: AppColors.textGreyColor,
+                                fontSize: 13,
                               ),
-                              TextSpan(
-                                text: leaveType,
-                                style: AppTextStyle.largeHeader.copyWith(
-                                  color: AppColors.orangeColor,
-                                  fontSize: 14,
-                                  fontWeight: FontWeight.bold,
-                                ),
+                            ),
+                            TextSpan(
+                              text: leaveType,
+                              style: AppTextStyle.largeHeader.copyWith(
+                                color: AppColors.orangeColor,
+                                fontSize: 14,
+                                fontWeight: FontWeight.bold,
                               ),
-                            ],
-                          ),
-                        ),
-                        secondChild: RichText(
-                          text: TextSpan(
-                            children: [
-                              TextSpan(
-                                text: "Leave Type: ",
-                                style: AppTextStyle.largeHeader.copyWith(
-                                  color: AppColors.textGreyColor,
-                                  fontSize: 13,
-                                ),
-                              ),
-                              TextSpan(
-                                text: leaveType,
-                                style: AppTextStyle.largeHeader.copyWith(
-                                  color: AppColors.orangeColor,
-                                  fontSize: 14,
-                                  fontWeight: FontWeight.bold,
-                                ),
-                              ),
-                            ],
-                          ),
+                            ),
+                          ],
                         ),
                       ),
                     ),
@@ -163,133 +182,109 @@ class LeaveRequestContainerWidget extends StatelessWidget {
               ),
 
               _buildLabeledText("Approved By", approvedBy, AppColors.parentBgColor),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  /// Reason
-                  GestureDetector(
-                    onTap: onToggleReason,
-                    child: AnimatedCrossFade(
-                      duration: const Duration(milliseconds: 300),
-                      crossFadeState: isReasonExpanded
-                          ? CrossFadeState.showSecond
-                          : CrossFadeState.showFirst,
-                      firstChild: RichText(
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        text: TextSpan(
-                          children: [
-                            TextSpan(
-                              text: "Reason: ",
-                              style: AppTextStyle.largeHeader.copyWith(
-                                color: AppColors.textGreyColor,
-                                fontSize: 13,
-                              ),
-                            ),
-                            TextSpan(
-                              text: reason.isNotEmpty ? reason : 'No reason provided',
-                              style: AppTextStyle.largeHeader.copyWith(
-                                color: Colors.white,
-                                fontSize: 16,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                      secondChild: RichText(
-                        text: TextSpan(
-                          children: [
-                            TextSpan(
-                              text: "Reason: ",
-                              style: AppTextStyle.largeHeader.copyWith(
-                                color: AppColors.textGreyColor,
-                                fontSize: 13,
-                              ),
-                            ),
-                            TextSpan(
-                              text: reason.isNotEmpty ? reason : 'No reason provided',
-                              style: AppTextStyle.largeHeader.copyWith(
-                                color: Colors.white,
-                                fontSize: 16,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
+
+              if (leaveRequest != null &&
+                  leaveRequest!.cancelReason != null &&
+                  leaveRequest!.cancelReason!.isNotEmpty)
+                    // (leaveRequest!.status?.toLowerCase() == 'canceled' ||
+                    //       leaveRequest!.status?.toLowerCase() == 'cancelled' ||
+                    //       leaveRequest!.status?.toLowerCase() == 'pending_for_cancel' ||
+                    //       leaveRequest!.status?.toLowerCase() == 'pending'))
+                GestureDetector(
+                  onTap: onToggleCancel,
+                  child: Padding(
+                    padding: const EdgeInsets.only(bottom: 6.0, top: 6.0),
+                    child: RichText(
+        maxLines: isCancelExpanded ? null : 1,
+        overflow: isCancelExpanded ? TextOverflow.visible : TextOverflow.ellipsis,
+        text: TextSpan(
+          children: [
+            TextSpan(
+              text: "Cancel Reason: ",
+              style: AppTextStyle.largeHeader.copyWith(
+                color: AppColors.textGreyColor, 
+                fontSize: 13,
+              ),
+            ),
+            TextSpan(
+              text: leaveRequest!.cancelReason!,
+              style: AppTextStyle.largeHeader.copyWith(
+                color: Colors.white, 
+                fontSize: 14,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ],
+        ),
+      ),
                   ),
-
-                  6.height,
-
-                  if (leaveRequest != null &&
-                      leaveRequest!.cancelReason != null &&
-                      leaveRequest!.cancelReason!.isNotEmpty &&
-                      (leaveRequest!.status?.toLowerCase() == 'canceled' ||
-                          leaveRequest!.status?.toLowerCase() == 'cancelled' ||
-                          leaveRequest!.status?.toLowerCase() == 'pending_for_cancel' ||
-                          leaveRequest!.status?.toLowerCase() == 'pending'))
-                    GestureDetector(
-                      onTap: onToggleCancel,
-                      child: AnimatedCrossFade(
-                        duration: const Duration(milliseconds: 300),
-                        crossFadeState: isCancelExpanded
-                            ? CrossFadeState.showSecond
-                            : CrossFadeState.showFirst,
-                        firstChild: RichText(
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          text: TextSpan(
-                            children: [
-                              TextSpan(
-                                text: "Cancel Reason: ",
-                                style: AppTextStyle.largeHeader.copyWith(
-                                  color: AppColors.textGreyColor,
-                                  fontSize: 13,
-                                ),
-                              ),
-                              TextSpan(
-                                text: leaveRequest!.cancelReason!,
-                                style: AppTextStyle.largeHeader.copyWith(
-                                  color: Colors.white,
-                                  fontSize: 16,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                        secondChild: RichText(
-                          text: TextSpan(
-                            children: [
-                              TextSpan(
-                                text: "Cancel Reason: ",
-                                style: AppTextStyle.largeHeader.copyWith(
-                                  color: AppColors.textGreyColor,
-                                  fontSize: 13,
-                                ),
-                              ),
-                              TextSpan(
-                                text: leaveRequest!.cancelReason!,
-                                style: AppTextStyle.largeHeader.copyWith(
-                                  color: Colors.white,
-                                  fontSize: 16,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ),
-                ],
+                ),
+              GestureDetector(
+                onTap: onToggleReason,
+                child: Padding(
+                  padding: const EdgeInsets.only(top: 2.0, bottom: 2.0),
+                  child: RichText(
+      maxLines: isReasonExpanded ? null : 1,
+      overflow: isReasonExpanded ? TextOverflow.visible : TextOverflow.ellipsis,
+      text: TextSpan(
+        children: [
+          TextSpan(
+            text: "Reason: ",
+            style: AppTextStyle.largeHeader.copyWith(
+              color: AppColors.textGreyColor,
+              fontSize: 13,
+            ),
+          ),
+          TextSpan(
+            text: reason.isNotEmpty ? reason : 'No reason provided',
+            style: AppTextStyle.largeHeader.copyWith(
+              color: Colors.white, 
+              fontSize: 14,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+        ],
+      ),
+                  ),
+                ),
               ),
 
               10.height,
 
-              /// Status + Action Buttons
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Align(alignment: Alignment.centerLeft, child: _buildStatusWidget()),
-                  Align(alignment: Alignment.centerRight, child: _buildActionButtons(context)),
+                  Align(alignment: Alignment.centerRight, child: Row(
+                    children: [
+                      if (showViewButton && onViewAttachment != null)
+                Row(
+                  children: [
+                    ElevatedButton.icon(
+                      onPressed: onViewAttachment,
+                      label: Text(
+                        'View',
+                        style: AppTextStyle.largeHeader.copyWith(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
+                          color: Colors.white,
+                        ),
+                      ),
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: AppColors.parentBgColor,
+                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                        minimumSize: Size.zero,
+                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),8.width,
+                      _buildActionButtons(context),
+                    ],
+                  )),
                 ],
               ),
             ],
@@ -340,14 +335,8 @@ class LeaveRequestContainerWidget extends StatelessWidget {
         statusText = "Approved";
         break;
       case 'pending':
-        if (leaveRequest?.cancelReason != null &&
-            leaveRequest!.cancelReason!.isNotEmpty) {
-          statusColor = AppColors.orangeColor;
-          statusText = "Pending";
-        } else {
-          statusColor = AppColors.orangeColor;
-          statusText = "Pending";
-        }
+        statusColor = AppColors.orangeColor;
+        statusText = "Pending";
         break;
       case 'rejected':
         statusColor = AppColors.redColorDark;
@@ -394,28 +383,47 @@ class LeaveRequestContainerWidget extends StatelessWidget {
     }
 
     if (showCancelIcon) {
-      return OutlinedButton(
-        onPressed: onCancelIconPressed,
-        style: OutlinedButton.styleFrom(
-          backgroundColor: AppColors.redColorDark,
-          foregroundColor: AppColors.redColorDark,
-          side: BorderSide(color: AppColors.redColorDark),
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-          minimumSize: const Size(60, 32),
-          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(8),
-          ),
-        ),
-        child: Text(
-          "Cancel",
-          style: AppTextStyle.largeHeader.copyWith(
-            fontSize: 12,
-            fontWeight: FontWeight.bold,
-            color: AppColors.white,
-          ),
-        ),
-      );
+       return  ElevatedButton(
+            onPressed: onCancelIconPressed,
+            style: ElevatedButton.styleFrom(
+              backgroundColor: Colors.green,
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+              minimumSize: Size.zero,
+              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(8),
+              ),
+            ),
+            child: Text(
+              "Approve",
+              style: AppTextStyle.largeHeader.copyWith(
+                fontSize: 12,
+                color: AppColors.white,
+              ),
+            ),
+          );
+      // OutlinedButton(
+      //   onPressed: onCancelIconPressed,
+      //   style: OutlinedButton.styleFrom(
+      //     backgroundColor: AppColors.redColorDark,
+      //     foregroundColor: AppColors.redColorDark,
+      //     side: BorderSide(color: AppColors.redColorDark),
+      //     padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+      //     minimumSize: const Size(60, 32),
+      //     tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+      //     shape: RoundedRectangleBorder(
+      //       borderRadius: BorderRadius.circular(8),
+      //     ),
+      //   ),
+      //   child: Text(
+      //     "Cancel",
+      //     style: AppTextStyle.largeHeader.copyWith(
+      //       fontSize: 12,
+      //       fontWeight: FontWeight.bold,
+      //       color: AppColors.white,
+      //     ),
+      //   ),
+      // );
     } else if (showApprovalButtons) {
       return Row(
         mainAxisAlignment: MainAxisAlignment.end,

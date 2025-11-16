@@ -31,13 +31,16 @@ class HcNormalAppbarWidget extends StatelessWidget {
                   LoggerService.log("handle is not working");
                 }
               },
-              child:  Icon(
-                Icons.arrow_back_ios,
-                color:textColor?? AppColors.black,
-                // size: 20,
+              child:  Padding(
+                padding: const EdgeInsets.only(left: 10),
+                child: Icon(
+                  Icons.arrow_back_ios,
+                  color:textColor?? AppColors.black,
+                  // size: 20,
+                ),
               ),
             ),
-            20.width,
+            7.width,
             Text(
               title,
               style: AppTextStyle.largeHeader.copyWith(

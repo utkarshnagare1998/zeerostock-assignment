@@ -16,6 +16,7 @@ import '../../../utils/widgets/footer_widget.dart';
 import '../../../utils/widgets/user_header_widget.dart';
 import '../../bottom_nav_bar/bottom_nav_bar_controller.dart';
 import '../../bottom_nav_bar/bottom_navigation_handler.dart';
+import '../../bottom_nav_bar/repo/bottom_bar_repo.dart';
 import '../../shimmer/attendance_shimmmer_loadder.dart';
 import '../controller/calendar_controller.dart';
 import '../controller/dashboard_controller.dart';
@@ -58,6 +59,10 @@ class DashboardScreen extends StatelessWidget with BackNavigationHandler {
         await shiftController.fetchShifts();
         shiftController.update([ShiftController.shiftDropdownKey]);
         
+        final clientId = GetStorage().read(LocalStorageKeyStrings.clientId);
+        if (clientId != null) {
+          BottomRepoImpl().dateformatDeviceCheck(clientId.toString());
+        }
       });
     });
  
@@ -72,63 +77,67 @@ class DashboardScreen extends StatelessWidget with BackNavigationHandler {
           Navigator.of(context).pop();
         }
       },
-      child: Scaffold(
-        key: scaffoldKey,
-        drawer: const CustomDrawer(),
-        backgroundColor: AppColors.backgroundColor,
-        body: Stack(
-          children: [
-            Column(
-              children: [
-                const BackgroundImageWidget(
-                  mobileHeightFactor: 0.25,
-                  webHeight: 0.2,
-                  imagePath: AppImages.dashboardScreenBgImage,
-                ),
-                Expanded(
-                  child: GetBuilder<DashboardController>(
-                    id: dashboardController.dashboardUiChangeKey,
-                    builder: (controller) {
-                      return Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 20.0),
-                        child: SingleChildScrollView(
-                          physics: const BouncingScrollPhysics(),
-                          child: Column(
-                            children: [
-                              controller.isLoading
-                                  ? const AttendanceShimmerLoader()
-                                  : controller.isActive
-                                      ? _buildAttendanceLog(calendarController,dashboardController)
-                                      : const AttendaceDashboardWidget(),
-                            ],
+      child: SafeArea(
+        bottom:true,
+        top: false,
+        child: Scaffold(
+          key: scaffoldKey,
+          drawer: const CustomDrawer(),
+          backgroundColor: AppColors.backgroundColor,
+          body: Stack(
+            children: [
+              Column(
+                children: [
+                  const BackgroundImageWidget(
+                    mobileHeightFactor: 0.25,
+                    webHeight: 0.2,
+                    imagePath: AppImages.dashboardScreenBgImage,
+                  ),
+                  Expanded(
+                    child: GetBuilder<DashboardController>(
+                      id: dashboardController.dashboardUiChangeKey,
+                      builder: (controller) {
+                        return Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 20.0),
+                          child: SingleChildScrollView(
+                            physics: const BouncingScrollPhysics(),
+                            child: Column(
+                              children: [
+                                controller.isLoading
+                                    ? const AttendanceShimmerLoader()
+                                    : controller.isActive
+                                        ? _buildAttendanceLog(calendarController,dashboardController)
+                                        : const AttendaceDashboardWidget(),
+                              ],
+                            ),
                           ),
-                        ),
-                      );
-                    },
-                  ),
-                ),
-                const Padding(
-                  padding: EdgeInsets.only(left: 20.0, bottom: 20),
-                  child: FooterWidget(
-                    getStart: false,
-                  ),
-                ),
-              ],
-            ),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
-              child: Builder(builder: (context) {
-                return Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    UserHeaderWidget(
-                      scaffoldKey: scaffoldKey,
+                        );
+                      },
                     ),
-                  ],
-                );
-              }),
-            ),
-          ],
+                  ),
+                  const Padding(
+                    padding: EdgeInsets.only(left: 20.0, bottom: 20),
+                    child: FooterWidget(
+                      getStart: false,
+                    ),
+                  ),
+                ],
+              ),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+                child: Builder(builder: (context) {
+                  return Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      UserHeaderWidget(
+                        scaffoldKey: scaffoldKey,
+                      ),
+                    ],
+                  );
+                }),
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -383,12 +392,31 @@ class DashboardScreen extends StatelessWidget with BackNavigationHandler {
   // } catch (_) {}
 // }
  
-    // Sort events by time
+    // Sort events by time, and if same time, prioritize the order
     allEvents.sort((a, b) {
       try {
         final DateTime timeA = DateTime.parse(a['time'].toString());
         final DateTime timeB = DateTime.parse(b['time'].toString());
-        return timeA.compareTo(timeB);
+        
+        final timeComparison = timeA.compareTo(timeB);
+        if (timeComparison != 0) {
+          return timeComparison;
+        }
+        
+        final statusA = a['status'].toString();
+        final statusB = b['status'].toString();
+        
+        final priority = {
+          'punch_in': 1,
+          'break': 2,
+          'resume': 3,
+          'punch_out': 4,
+        };
+        
+        final priorityA = priority[statusA] ?? 999;
+        final priorityB = priority[statusB] ?? 999;
+        
+        return priorityA.compareTo(priorityB);
       } catch (e) {
         return 0;
       }

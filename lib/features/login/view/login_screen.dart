@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
+import 'package:get_storage/get_storage.dart';
 import 'package:office_book_app/utils/extension/sized_box_extension.dart';
 import '../../../utils/constants/app_colors.dart';
 import '../../../utils/constants/app_images.dart';
@@ -18,16 +19,35 @@ import 'package:go_router/go_router.dart';
 import '../../../utils/widgets/header_widget.dart';
 import '../../bottom_nav_bar/bottom_nav_bar_static.dart';
 import '../controller/login_controller.dart';
-import '../../../utils/input_formatters/phone_with_optional_plus_formatter.dart';
+import '../../../utils/widgets/loader/show_loading_dialog.dart';
+import '../../../utils/networks/toast_services/toast_services.dart';
 
 class LoginScreen extends StatelessWidget {
   const LoginScreen({super.key});
 
   @override
-  Widget build(BuildContext context) {
+   Widget build(BuildContext context) {
     final LoginController loginController = Get.find<LoginController>();
     final GlobalKey<FormState> formKey = GlobalKey<FormState>();
-
+      GetStorage().write("prefillForgotPhoneReadOnly", false);
+    final bool cameBackFromForgot = GetStorage().read("comingFromForgotPassword") == true;
+    if (cameBackFromForgot) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        FocusScope.of(context).unfocus();
+        loginController.resetEmailPassword();
+        loginController.proceedToPassword = false;
+        loginController.autovalidateMode = false;
+        formKey.currentState?.reset();
+        loginController.update([
+          loginController.emailValidationKey,
+          loginController.passValidationKey,
+          loginController.emailPassVisibilityKey,
+        ]);
+        LocalStorageKeyStrings.appNavKey.currentContext?.go(AppRoutes.loginFields);
+        GetStorage().remove("comingFromForgotPassword");
+      });
+    }
+ 
     return Scaffold(
       resizeToAvoidBottomInset: false,
       backgroundColor: AppColors.backgroundColor,
@@ -61,289 +81,230 @@ class LoginScreen extends StatelessWidget {
                             AppStrings.authenticateYourselfText,
                             style: AppTextStyle.mediumNormalText.copyWith(
                               color: AppColors.textGreyColor,
-                              fontSize: 15,
+                              fontSize: 13,
                             ),
                           ),
                           20.height,
-
-                          // Phone Number Field
-                          // In your LoginScreen widget, replace the phone number CustomTextField with this:
-
+                         
+                          // Email Field with Enhanced Validation
                           GetBuilder<LoginController>(
-                            id: loginController.phoneValidationKey,
+                            id: loginController.emailValidationKey,
                             builder: (controller) {
                               return CustomTextField(
-                                hintText: AppStrings.enterNumberText,
-                                controller:
-                                    controller.phoneNumberEditingController,
-                                focusNode: controller.phoneFocusNode,
-                                suffixIconPath: AppImages.coreArrowRight,
-                                cursorColor: AppColors.parentBgColor,
-                                keyboardType: TextInputType.phone,
-                                inputFormatters: const [
-                                  PhoneWithOptionalPlusFormatter(),
+                                hintText: AppStrings.enterEmailText,
+                                keyboardType: TextInputType.emailAddress,
+                                controller: controller.emailController,
+                                inputFormatters: [
+                                  TextInputFormatter.withFunction((oldValue, newValue) {
+                                    final text = newValue.text;
+                                    if (RegExp(r'^[0-9+]*$').hasMatch(text)) {
+                                      final match = RegExp(r'^[6-9]\d{0,9}(\+\d{0,3})?$').hasMatch(text);
+                                      if (match || text.isEmpty) return newValue;
+                                      return oldValue;
+                                    }
+                                    return controller.processEmailInput(oldValue, newValue);
+                                  }),
                                 ],
-                                onChanged: (value) {
-                                  controller.showLoginButton = false;
-                                  controller.isPhoneValid = false;
-                                  controller.isOtpValid = false;
-                                  controller.hasUnfocusedAfterOtp =
-                                      false; // Reset focus tracking
-                                  controller.hasUnfocusedAfterPhone =
-                                      false; // Reset focus tracking
-
-                                  // Clear OTP field and cancel timer
-                                  controller.passwordTextEditingController
-                                      .clear();
-                                  // controller._otpTimer?.cancel();
-                                  controller.remainingSeconds = 30;
-                                  controller.canResendOtp = false;
-
-                                  controller.update([
-                                    controller.phoneValidationKey,
-                                    controller.otpValidationKey,
-                                    controller.buttonVisibilityKey,
-                                    controller.otpTimerKey
-                                  ]);
-
-                                  // Check if we have at least 10 digits (the base requirement)
-                                  String digitsOnly =
-                                      value.replaceAll(RegExp(r'[^0-9]'), '');
-
-                                  if (digitsOnly.length == 10 &&
-                                      !controller.hasUnfocusedAfterPhone &&
-                                      controller.phoneFocusNode.hasFocus) {
-                                    controller.hasUnfocusedAfterPhone = true;
-                                    FocusScope.of(LocalStorageKeyStrings
-                                            .appNavKey.currentContext!)
-                                        .unfocus();
-                                  } else if (digitsOnly.length < 10 &&
-                                      controller.hasUnfocusedAfterPhone) {
-                                    controller.hasUnfocusedAfterPhone = false;
-                                  }
-                                },
                                 autovalidateMode: controller.autovalidateMode
                                     ? AutovalidateMode.always
                                     : AutovalidateMode.onUserInteraction,
-                                validator: (value) {
-                                  if (value == null || value.trim().isEmpty) {
-                                    return ValidatorErrorMsg
-                                        .phoneNumberRequired;
+                                validator: (String? str) {
+                                  if (str?.isEmpty ?? true) {
+                                    return ValidatorErrorMsg.emailRequiredwithPhoneNumber;
+                                  } else if (!controller.isValidLoginIdentifier(str ?? '')) {
+                                    return ValidatorErrorMsg.invalidEmail;
                                   }
-
-                                  // Extract the main phone number (first 10 digits)
-                                  String digitsOnly =
-                                      value.replaceAll(RegExp(r'[^0-9]'), '');
-
-                                  if (digitsOnly.length < 10) {
-                                    return ValidatorErrorMsg.mobileValidMessage;
-                                  }
-
-                                  String mainPhone =
-                                      digitsOnly.substring(0, 10);
-                                  const pattern = r'^[6-9]\d{9}$';
-                                  final regExp = RegExp(pattern);
-
-                                  if (!regExp.hasMatch(mainPhone)) {
-                                    return ValidatorErrorMsg.mobileValidMessage;
-                                  }
-
-                                  // Validate the format: should be 10 digits optionally followed by '+' and more digits
-                                  const fullPattern = r'^[6-9]\d{9}(\+\d+)?$';
-                                  final fullRegExp = RegExp(fullPattern);
-
-                                  if (!fullRegExp.hasMatch(value.trim())) {
-                                    return "Invalid format. Use: 10-digit number optionally followed by '+' and digits";
-                                  }
-
                                   return null;
                                 },
-                                ontap: () {
-                                  if (formKey.currentState!.validate()) {
-                                    FocusScope.of(context)
-                                        .requestFocus(FocusNode());
-                                    controller.validatePhoneNumber();
-                                  }
+                                focusNode: controller.emailFocusNode,
+                                onChanged: (value) {
+                                  controller.onEmailChanged(value);
                                 },
+                                suffixIconPath: AppImages.coreArrowRight,
+                                ontap: () async {
+                                  final email = controller.emailController.text.trim();
+                                  if (!controller.isValidLoginIdentifier(email)) {
+                                    controller.autovalidateMode = true;
+                                    controller.update([controller.emailValidationKey]);
+                                    return;
+                                  }
+ 
+                                  showLoadingDialog();
+                                  Map<String, dynamic> checkResult = {};
+                                  try {
+                                    checkResult = await controller.checkPasswordExists(email);
+                                  } finally {
+                                    hideLoadingDialog();
+                                  }
+
+                                  if (checkResult["success"] == false) {
+                                    ToastServices.error("Error", checkResult["message"] ?? "Network error. Please try again.");
+                                    return;
+                                  }
+                                  if (checkResult["exists"] == false && checkResult["message"] != "User not found.") {
+                                    if (controller.isValidPhone(email)) {
+                                      GetStorage().write("prefillForgotPhone", email);
+                                      GetStorage().write("prefillForgotPhoneReadOnly", false);
+                                    } else {
+                                      GetStorage().remove("prefillForgotPhone");
+                                      GetStorage().write("prefillForgotPhoneReadOnly", false);
+                                    }
+                                    Future.delayed(const Duration(milliseconds: 50), () {
+                                      LocalStorageKeyStrings.appNavKey.currentContext?.push(
+                                        AppRoutes.forgotPasswordScreen,
+                                        extra: {'isSet': 'Set Password'},
+                                      );
+                                    });
+                                    return;
+                                  }
+                                  controller.enablePasswordFieldAfterArrow();
+                                  await Future.delayed(const Duration(milliseconds: 50));
+                                  FocusScope.of(context).requestFocus(controller.passwordFocusNode);
+                                },
+                                suffixIconHeight: 13,
                               );
                             },
                           ),
-
-                          40.height,
-                          // OTP Field, Timer and Resend Button - Modified section
+ 
                           GetBuilder<LoginController>(
-                            id: loginController.phoneValidationKey,
+                            id: loginController.emailValidationKey,
                             builder: (controller) {
-                              return controller.isPhoneValid
-                                  ? Column(
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.start,
-                                      children: [
-                                        // OTP TextField
-                                        GetBuilder<LoginController>(
-                                          id: loginController.otpValidationKey,
-                                          builder: (controller) {
-                                            return CustomTextField(
-                                              keyboardType: TextInputType.phone,
-                                              hintText:
-                                                  AppStrings.enterPasswordText,
-                                              controller: controller
-                                                  .passwordTextEditingController,
-                                              focusNode:
-                                                  controller.passwordFocusNode,
-                                              isPassword: true,
-                                              obscureText: controller.isObscure,
-                                              toggleObscureText: controller
-                                                  .togglePasswordVisibility,
-                                              cursorColor: Colors.green,
-                                              inputFormatters: [
-                                                LengthLimitingTextInputFormatter(
-                                                    6),
-                                                FilteringTextInputFormatter
-                                                    .digitsOnly
-                                              ],
-                                              autovalidateMode:
-                                                  controller.autovalidateModeOtp
-                                                      ? AutovalidateMode.always
-                                                      : AutovalidateMode
-                                                          .onUserInteraction,
-                                              onChanged: (value) {
-                                                loginController
-                                                    .checkOtpValidity();
-                                              },
-                                              validator: (value) {
-                                                String pattern = r'^\d{6}$';
-                                                RegExp regExp = RegExp(pattern);
-                                                if (value == null ||
-                                                    value.isEmpty) {
-                                                  return ValidatorErrorMsg
-                                                      .otpIsRequired;
-                                                } else if (value.length != 6 ||
-                                                    !regExp.hasMatch(value)) {
-                                                  return ValidatorErrorMsg
-                                                      .otpValidMessage;
-                                                }
-                                                return null;
-                                              },
-                                            );
-                                          },
-                                        ),
-                                        20.height,
-                                        // OTP Timer and Resend Button - NEW WIDGET
-                                        GetBuilder<LoginController>(
-                                          id: loginController.otpTimerKey,
-                                          builder: (controller) {
-                                            return Padding(
-                                              padding: const EdgeInsets.only(
-                                                  top: 8.0),
-                                              child: Row(
-                                                mainAxisAlignment:
-                                                    MainAxisAlignment.end,
-                                                children: [
-                                                  if (controller
-                                                          .remainingSeconds >
-                                                      0)
-                                                    Text(
-                                                      "Resend OTP in ${controller.remainingSeconds}s",
-                                                      style: AppTextStyle
-                                                          .mediumNormalText
-                                                          .copyWith(
-                                                        color: AppColors
-                                                            .textGreyColor,
-                                                        fontSize: 14,
-                                                      ),
-                                                    )
-                                                  else
-                                                    TextButton(
-                                                      onPressed: controller
-                                                              .canResendOtp
-                                                          ? controller.resendOtp
-                                                          : null,
-                                                      child: Text(
-                                                        "Resend OTP",
-                                                        style: AppTextStyle
-                                                            .mediumNormalText
-                                                            .copyWith(
-                                                          color: AppColors
-                                                              .parentBgColor,
-                                                          fontSize: 14,
-                                                          fontWeight:
-                                                              FontWeight.bold,
-                                                        ),
-                                                      ),
-                                                    ),
-                                                ],
-                                              ),
-                                            );
-                                          },
-                                        ),
-                                      ],
-                                    )
-                                  : const SizedBox();
+                              return controller.isEmailValid ? 40.height : 20.height;
                             },
                           ),
-
-                          100.height,
+ 
+                          // Password Field - Only appears when email is valid
                           GetBuilder<LoginController>(
-                            id: loginController.buttonVisibilityKey,
+                            id: loginController.emailValidationKey,
                             builder: (controller) {
-                              return controller.showLoginButton
-                                  ? Row(
-                                      mainAxisAlignment: MainAxisAlignment.end,
-                                      children: [
-                                        PrimaryElevatedButton(
-                                          label: ButtonStrings.loginBtnText,
-                                          fontSize: 15,
-                                          buttonColor: AppColors.parentBgColor,
-                                          iconPath: AppImages.coreArrowRight,
-                                          showIcon: true,
-                                          onPressed: () {
-                                            if (formKey.currentState!
-                                                .validate()) {
-                                              FocusScope.of(context)
-                                                  .requestFocus(FocusNode());
-                                              controller.submitForm();
-                                            }
-                                          },
-                                        ),
-                                      ],
-                                    )
-                                  : const SizedBox();
+                              return AnimatedContainer(
+                                duration: const Duration(milliseconds: 300),
+                                curve: Curves.easeInOut,
+                                child: (controller.isEmailValid && controller.proceedToPassword)
+                                    ? GetBuilder<LoginController>(
+                                        id: controller.passValidationKey,
+                                        builder: (passController) {
+                                          return CustomTextField(
+                                            hintText: AppStrings.enterPassText,
+                                            keyboardType: TextInputType.text,
+                                            controller: controller.passTextEditingController,
+                                            inputFormatters: [
+                                              FilteringTextInputFormatter.allow(RegExp(
+                                                  r'[\S]')),
+                                            ],
+                                            isPassword: true,
+                                            focusNode: controller.passwordFocusNode,
+                                            obscureText: controller.isPasswordObscure,
+                                            toggleObscureText: controller.togglePassVisibility,
+                                            autovalidateMode: controller.autovalidateMode
+                                                ? AutovalidateMode.always
+                                                : AutovalidateMode.onUserInteraction,
+                                            validator: (value) {
+                                              if (value == null || value.isEmpty) {
+                                                return ValidatorErrorMsg.passwordRequired;
+                                              }
+                                              return null;
+                                            },
+                                            onChanged: (value) {
+                                              controller.checkEmailPass();
+                                            },
+                                          );
+                                        },
+                                      )
+                                    : const SizedBox.shrink(),
+                              );
                             },
                           ),
-                          50.height,
+ 
+                          GetBuilder<LoginController>(
+                            id: loginController.emailPassVisibilityKey,
+                            builder: (controller) {
+                              return controller.showLoginButton ? 100.height : 170.height;
+                            },
+                          ),
+ 
+                          GetBuilder<LoginController>(
+                            id: loginController.emailPassVisibilityKey,
+                            builder: (controller) {
+                              return AnimatedContainer(
+                                duration: const Duration(milliseconds: 300),
+                                curve: Curves.easeInOut,
+                                child: controller.showLoginButton
+                                    ? Row(
+                                        mainAxisAlignment: MainAxisAlignment.end,
+                                        children: [
+                                          PrimaryElevatedButton(
+                                            label: ButtonStrings.loginBtnText,
+                                            fontSize: 15,
+                                            buttonColor: AppColors.parentBgColor,
+                                            iconPath: AppImages.coreArrowRight,
+                                            showIcon: true,
+                                            onPressed: () {
+                                              if (formKey.currentState!.validate()) {
+                                                controller.submitEmailPassForm();
+                                              }
+                                            },
+                                          ),
+                                        ],
+                                      )
+                                    : const SizedBox.shrink(),
+                              );
+                            },
+                          ),
+                          // Bottom navigation links
+                          30.height,
                           Row(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
                               InkWell(
                                 onTap: () {
-                                  LocalStorageKeyStrings
-                                      .appNavKey.currentContext
+                                  LocalStorageKeyStrings.appNavKey.currentContext
                                       ?.push(AppRoutes.loginFields);
-                                  loginController.resetPhoneOtp();
+                                  loginController.resetEmailPassword();
                                 },
                                 child: Text(
-                                  "Login via email and password",
+                                  "Login via phone number",
                                   style: AppTextStyle.mediumNormalText.copyWith(
                                     color: AppColors.white,
                                     fontSize: 16,
                                   ),
                                 ),
                               ),
-                              // InkWell(
-                              //   onTap: () {
-                              //     LocalStorageKeyStrings.appNavKey.currentContext
-                              //         ?.push(AppRoutes.forgotPasswordScreen);
-                              //     loginController.resetPhoneOtp();
-                              //   },
-                              //   child: Text(
-                              //     "Forgot password ?  ",
-                              //     style: AppTextStyle.mediumNormalText.copyWith(
-                              //       color: AppColors.parentBgColor,
-                              //       fontSize: 16,
-                              //     ),
-                              //   ),
-                              // ),
+                              InkWell(
+                                onTap: () {
+                                  final currentValue = loginController.emailController.text.trim();
+                                  if (currentValue.isNotEmpty && RegExp(r'^[0-9+]+$').hasMatch(currentValue)) {
+                                    final RegExp phonePattern = RegExp(r'^[6-9]\d{9}(\+\d{1,3})?$');
+                                    if (phonePattern.hasMatch(currentValue)) {
+                                      GetStorage().write("prefillForgotPhone", currentValue);
+                                      GetStorage().write("prefillForgotPhoneReadOnly", true);
+                                    } else {
+                                      GetStorage().remove("prefillForgotPhone");
+                                    }
+                                  } else {
+                                    GetStorage().remove("prefillForgotPhone");
+                                    GetStorage().write("prefillForgotPhoneReadOnly", false);
+                                  }
+                                  
+                                  loginController.emailController.clear();
+                                  loginController.passTextEditingController.clear();
+                                  loginController.isEmailValid = false;
+                                  loginController.isPassValid = false;
+                                  loginController.showLoginButton = false;
+                                  loginController.autovalidateMode = false;
+                                  loginController.update([loginController.emailValidationKey, loginController.passValidationKey, loginController.emailPassVisibilityKey]);
+                                  
+                                  LocalStorageKeyStrings.appNavKey.currentContext
+                                      ?.push(AppRoutes.forgotPasswordScreen);
+                                },
+                                child: Text(
+                                  "Forgot password ?  ",
+                                  style: AppTextStyle.mediumNormalText.copyWith(
+                                    color: AppColors.parentBgColor,
+                                    fontSize: 16,
+                                  ),
+                                ),
+                              ),
                             ],
                           ),
                         ],

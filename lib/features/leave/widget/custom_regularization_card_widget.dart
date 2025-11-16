@@ -10,16 +10,22 @@ class CustomRegularizationCardWidget extends StatelessWidget {
   final RegularizationData regularizationData;
   final int index;
   final bool isExpanded;
+  final bool isCancelReasonExpanded;
   final VoidCallback onToggle;
+  final VoidCallback? onToggleCancelReason;
   final VoidCallback? onEdit;
+  final VoidCallback? onCancel;
 
   CustomRegularizationCardWidget({
     Key? key,
     required this.regularizationData,
     required this.index,
     required this.isExpanded,
+    this.isCancelReasonExpanded = false,
     required this.onToggle,
+    this.onToggleCancelReason,
     this.onEdit,
+    this.onCancel,
   }) : super(key: key);
 
   @override
@@ -77,6 +83,26 @@ class CustomRegularizationCardWidget extends StatelessWidget {
                           ),
                 ),
              8.width,
+              if (regularizationData.status?.toLowerCase() == 'pending' && onCancel != null)
+                GestureDetector(
+                  onTap: onCancel,
+                  child: Container(
+                            padding: const EdgeInsets.all(5),
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(8),
+                              border: Border.all(
+                                color: AppColors.redColor,
+                                width: 1,
+                              ),
+                            ),
+                            child:const Icon(
+                              Icons.close,
+                              color: AppColors.redColor,
+                              size: 16,
+                            ),
+                          ),
+                ),
+             8.width,
               Container(
                 padding:
                     const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
@@ -113,6 +139,30 @@ class CustomRegularizationCardWidget extends StatelessWidget {
               regularizationData.approverNames!.isNotEmpty)
             Column(
               children: [
+          if (regularizationData.logs != null &&
+    regularizationData.logs!.isNotEmpty &&
+    (regularizationData.logs!.last.totalHours != null &&
+        regularizationData.logs!.last.totalHours!.trim().isNotEmpty))
+  Row(
+    children: [
+      Text(
+        "Total Hours : ",
+        style: AppTextStyle.smallNormalText.copyWith(
+          color: AppColors.white.withOpacity(0.7),
+          fontSize: 15,
+          fontWeight: FontWeight.w500,
+        ),
+      ),
+      Text(
+        regularizationData.logs!.last.totalHours!,
+        style: AppTextStyle.smallNormalText.copyWith(
+          color: AppColors.white,
+          fontSize: 14,
+        ),
+      ),
+    ],
+  ),
+           8.height,
                 Row(
                   children: [
                     Expanded(
@@ -145,24 +195,27 @@ class CustomRegularizationCardWidget extends StatelessWidget {
               ],
             ),
           
-          if (regularizationData.reason != null &&
-              regularizationData.reason!.trim().isNotEmpty)
-            Column(
-              children: [
-                          if (regularizationData.cancelReason != null &&
+          if ((regularizationData.status?.toLowerCase() == "cancelled" ||
+               regularizationData.status?.toLowerCase() == "rejected") &&
+              regularizationData.cancelReason != null &&
               regularizationData.cancelReason!.trim().isNotEmpty)
             Column(
               children: [
                 ReasonTextWidget(
                   label: "Cancel Reason:",
                   text: regularizationData.cancelReason!,
-                  isExpanded: isExpanded,
-                  onToggle: onToggle,
+                  isExpanded: isCancelReasonExpanded,
+                  onToggle: onToggleCancelReason ?? onToggle,
                   labelColor: AppColors.white.withOpacity(0.7),
                 ),
+                8.height,
               ],
             ),
-                8.height,
+          
+          if (regularizationData.reason != null &&
+              regularizationData.reason!.trim().isNotEmpty)
+            Column(
+              children: [
                 ReasonTextWidget(
                   label: "Reason:",
                   text: regularizationData.reason ?? 'No reason provided',
@@ -239,7 +292,7 @@ class CustomRegularizationCardWidget extends StatelessWidget {
       case 'pending':
         return AppColors.orangeColor;
       case 'rejected':
-        return AppColors.redColor;
+        return Colors.red;
       case 'cancelled':
         return AppColors.textGreyColor;
       default:

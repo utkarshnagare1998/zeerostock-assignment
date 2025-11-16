@@ -17,6 +17,8 @@ import 'calendar_controller.dart';
 import '../../bottom_nav_bar/bottom_nav_bar_controller.dart';
 import '../../leave/repo/leave_repo.dart';
 import '../../leave/controller/leave_controller.dart';
+import 'shift_controller.dart';
+import '../model/shift_response_model.dart';
 
 class AttendanceRegularizationController extends GetxController {
   /// widget rebuild key
@@ -32,6 +34,7 @@ class AttendanceRegularizationController extends GetxController {
   TimeOfDay? endTime;
   String errorMessage = "";
   bool isSaveButtonEnable = false;
+  bool isRegularizeBottomSheetOpen = false;
 
   bool get hasSelfLeaveApproverPermission {
     final BottomNavBarController bottomNavController =
@@ -59,156 +62,196 @@ class AttendanceRegularizationController extends GetxController {
     final bool hasMappedManager = (mappedManagerId != null && mappedManagerId.trim().isNotEmpty);
     final bool hasApprover = hasMappedManager || hasSelfLeaveApproverPermission;
 
+    errorMessage = "";
+    
+    if (startTime != null && endTime != null) {
+      final shiftValidation = validateTimesAgainstShift(startTime!, endTime!);
+      if (shiftValidation != null) {
+        errorMessage = shiftValidation;
+        isSaveButtonEnable = false;
+        update([timePickerWidgetKey, errorWidgetkey]);
+        return;
+      }
+    }
+
     bool isValid = startTime != null &&
         endTime != null &&
         reasonControllerr.text.isNotEmpty && hasApprover;
+    
     isSaveButtonEnable = isValid;
     update([timePickerWidgetKey, errorWidgetkey]);
   }
 
-  Future<void> pickTime(
-      {required bool isStartTime, required BuildContext context}) async {
-    TimeOfDay? pickedTime = await showTimePicker(
-      context: context,
-      initialTime: isStartTime
-          ? (startTime ?? TimeOfDay.now())
-          : (endTime ?? TimeOfDay.now()),
-      builder: (context, child) {
-        return Theme(
-          data: ThemeData.dark().copyWith(
-            primaryColor: AppColors.parentBgColor,
-            colorScheme: ColorScheme.dark(
-              primary: AppColors.parentBgColor,
-              onPrimary: Colors.white,
-              surface: Colors.grey[800]!,
-              onSurface: Colors.white,
-            ),
-            timePickerTheme: TimePickerThemeData(
-              backgroundColor: const Color(0xFF363845),
-              hourMinuteTextColor: AppColors.backgroundColor,
-              dialHandColor: AppColors.parentBgColor,
-              dialBackgroundColor: Colors.grey[700],
-              dayPeriodColor: WidgetStateColor.resolveWith(
-                (states) => states.contains(WidgetState.selected)
-                    ? AppColors.parentBgColor
-                    : AppColors.bottomBarBackColor,
-              ),
-            ),
-          ),
-          child: child!,
-        );
-      },
-    );
-
-    if (pickedTime != null) {
-      if (isStartTime) {
-        startTime = pickedTime;
-
-        if (endTime != null) {
-          final pickedDateTime =
-              DateTime(2000, 1, 1, pickedTime.hour, pickedTime.minute);
-          final endDateTime =
-              DateTime(2000, 1, 1, endTime!.hour, endTime!.minute);
-
-          if (endDateTime.isBefore(pickedDateTime) ||
-              endDateTime.isAtSameMomentAs(pickedDateTime)) {
-            endTime = null;
-          }
+  String? validateTimesAgainstShift(TimeOfDay start, TimeOfDay end) {
+    try {
+      final ShiftController shiftController = Get.find<ShiftController>();
+      final selectedShiftId = shiftController.selectedShiftForRegularization;
+      
+      if (selectedShiftId == null || selectedShiftId.isEmpty) {
+        return 'Please select a shift';
+      }
+      
+      final Shift? selectedShift = shiftController.availableShifts.firstWhereOrNull(
+        (shift) => shift.id?.toString() == selectedShiftId,
+      );
+      
+      if (selectedShift == null) {
+        return 'Invalid shift selected';
+      }
+      
+      final startMinutes = start.hour * 60 + start.minute;
+      final endMinutes = end.hour * 60 + end.minute;
+      
+      final isOvernight = selectedShift.isOvernight ?? false;
+      
+      if (startMinutes == endMinutes) {
+        return 'Start time cannot be the same as end time';
+      }
+      
+      final selectedDate = calencontroller.selectedDate;
+      final now = DateTime.now();
+      final isToday = selectedDate.year == now.year &&
+                      selectedDate.month == now.month &&
+                      selectedDate.day == now.day;
+      
+      if (!isOvernight && isToday) {
+        final currentMinutes = now.hour * 60 + now.minute;
+        
+        if (startMinutes > currentMinutes) {
+          return 'Start time cannot be in the future for today';
         }
-        errorMessage = "";
-      } else {
-        if (startTime != null) {
-          final startDateTime =
-              DateTime(2000, 1, 1, startTime!.hour, startTime!.minute);
-          var endDateTime =
-              DateTime(2000, 1, 1, pickedTime.hour, pickedTime.minute);
-
-          if (endDateTime.isBefore(startDateTime)) {
-            if (pickedTime.period == DayPeriod.am &&
-                startTime!.period == DayPeriod.pm) {
-              endDateTime = endDateTime.add(const Duration(days: 1));
-            } else {
-              errorMessage = "End time should be after start time";
-              endTime = null;
-              update([timePickerWidgetKey, errorWidgetkey]);
-              return;
-            }
-          }
-
-          if (endDateTime.isAfter(startDateTime)) {
-            endTime = pickedTime;
-            errorMessage = "";
-          } else {
-            errorMessage = "End time should be after start time";
-          }
-        } else {
-          endTime = pickedTime;
-          errorMessage = "Please select start time first";
+        
+        if (endMinutes > currentMinutes) {
+          return 'End time cannot be in the future for today';
         }
       }
-
-      validateFields();
-      update([timePickerWidgetKey, errorWidgetkey]);
+      
+      if (isOvernight) {
+        return null;
+      } else {
+        if (endMinutes <= startMinutes) {
+          return 'End time must be after start time';
+        }
+      }
+      
+      return null; 
+    } catch (e) {
+      return null;
     }
   }
+Future<TimeOfDay?> pickTime({
+  required bool isStartTime,
+  required BuildContext context,
+}) async {
+  TimeOfDay? pickedTime = await showTimePicker(
+    context: context,
+    initialTime: isStartTime
+        ? (startTime ?? TimeOfDay.now())
+        : (endTime ?? TimeOfDay.now()),
+    builder: (context, child) {
+      return Theme(
+        data: ThemeData.dark().copyWith(
+          primaryColor: AppColors.parentBgColor,
+          colorScheme: ColorScheme.dark(
+            primary: AppColors.parentBgColor,
+            onPrimary: Colors.white,
+            surface: Colors.grey[800]!,
+            onSurface: Colors.white,
+          ),
+          timePickerTheme: TimePickerThemeData(
+            backgroundColor: const Color(0xFF363845),
+            hourMinuteTextColor: AppColors.backgroundColor,
+            dialHandColor: AppColors.parentBgColor,
+            dialBackgroundColor: Colors.grey[700],
+            dayPeriodColor: WidgetStateColor.resolveWith(
+              (states) => states.contains(WidgetState.selected)
+                  ? AppColors.parentBgColor
+                  : AppColors.bottomBarBackColor,
+            ),
+          ),
+        ),
+        child: child!,
+      );
+    },
+  );
 
-  // Validation for submit
-  bool validate() {
-    if (startTime == null || endTime == null) {
-      errorMessage = "Please select both start and end times";
-      update([errorWidgetkey]);
-      return false;
+  if (pickedTime != null) {
+    if (isStartTime) {
+      startTime = pickedTime;
+    } else {
+      endTime = pickedTime;
     }
-  final regularizetion = calencontroller.regularizetionConfigration;
-   final isRegularizationEnabled = (regularizetion?.configuration != null &&
-    regularizetion?.configuration?.regularizationReasonRequired == true);
-
-if (isRegularizationEnabled && reasonControllerr.text.trim().isEmpty) {
-  errorMessage = "Please enter a reason for regularization";
-  update([errorWidgetkey]);
-  return false;
+    validateFields();
+    update([timePickerWidgetKey, errorWidgetkey]);
+  }
+  return pickedTime; 
 }
 
-    final String? mappedManagerId = GetStorage().read(LocalStorageKeyStrings.searchManagerId);
-    final bool hasMappedManager = (mappedManagerId != null && mappedManagerId.trim().isNotEmpty);
-    
-    if (!hasMappedManager && !hasSelfLeaveApproverPermission) {
-      errorMessage = 'Manager Not Assigned';
-      return false;
-    }
-
-    errorMessage = "";
+  // Validation for submit
+ bool validate() {
+  if (startTime == null || endTime == null) {
+    errorMessage = "Please select both start and end times";
     update([errorWidgetkey]);
-    return true;
+    return false;
   }
+
+  if (errorMessage.isNotEmpty) {
+    update([errorWidgetkey]);
+    return false;
+  }
+  final startMinutes = startTime!.hour * 60 + startTime!.minute;
+  final endMinutes = endTime!.hour * 60 + endTime!.minute;
+  
+  if (endMinutes <= startMinutes) {
+    errorMessage = "End time should be after start time";
+    update([errorWidgetkey]);
+    return false;
+  }
+
+  final regularizetion = calencontroller.regularizetionConfigration;
+  final isRegularizationEnabled = (regularizetion?.configuration != null &&
+    regularizetion?.configuration?.regularizationReasonRequired == true);
+
+  if (isRegularizationEnabled && reasonControllerr.text.trim().isEmpty) {
+    errorMessage = "Please enter a reason for regularization";
+    update([errorWidgetkey]);
+    return false;
+  }
+
+  final String? mappedManagerId = GetStorage().read(LocalStorageKeyStrings.searchManagerId);
+  final bool hasMappedManager = (mappedManagerId != null && mappedManagerId.trim().isNotEmpty);
+  
+  if (!hasMappedManager && !hasSelfLeaveApproverPermission) {
+    errorMessage = 'Manager Not Assigned';
+    return false;
+  }
+
+  errorMessage = "";
+  update([errorWidgetkey]);
+  return true;
+}
 
   // Format date to ISO string
   String formatDateToISO(DateTime date) {
     return DateFormat("yyyy-MM-dd").format(date);
   }
 
-  String formatTimeOfDayToUTC(TimeOfDay? time) {
-    if (time == null) return '';
-    final now = DateTime.now();
-    final localDateTime = DateTime(
-      now.year,
-      now.month,
-      now.day,
-      time.hour,
-      time.minute,
-    );
-    final utcDateTime = localDateTime.toUtc();
-    final String hour = utcDateTime.hour.toString().padLeft(2, '0');
-    final String minute = utcDateTime.minute.toString().padLeft(2, '0');
-    return '$hour:$minute';
-  }
-
-  String formatTimeOfDayToHHmmLocal(TimeOfDay? time) {
-    if (time == null) return '';
-    final String hour = time.hour.toString().padLeft(2, '0');
-    final String minute = time.minute.toString().padLeft(2, '0');
-    return '$hour:$minute';
-  }
+String formatTimeOfDayToUTC(TimeOfDay? time) {
+  if (time == null) return '';
+  final selectedDate = calencontroller.selectedDate; 
+  final localDateTime = DateTime(
+    selectedDate.year,
+    selectedDate.month,
+    selectedDate.day,
+    time.hour,
+    time.minute,
+    0,
+    0,
+  );
+  final utcDateTime = localDateTime.toUtc();
+  
+  return utcDateTime.toIso8601String();
+}
 
   TimeOfDay? parseTimeString(String timeStr) {
     try {
@@ -228,6 +271,7 @@ if (isRegularizationEnabled && reasonControllerr.text.trim().isEmpty) {
     startTime = TimeOfDay.now();
     endTime = null;
     errorMessage = "";
+    isRegularizeBottomSheetOpen = false;
     update([timePickerWidgetKey, errorWidgetkey]);
   }
 
@@ -304,6 +348,8 @@ if (isRegularizationEnabled && reasonControllerr.text.trim().isEmpty) {
     Map<String, dynamic> payload = {
       "client_id": clientId,
       "approved_by": [approverId],
+      "in_time": formatTimeOfDayToUTC(startTime),
+      "out_time": formatTimeOfDayToUTC(endTime),
       "logs": logsList, 
       "date": formatDateToISO(calencontroller.selectedDate),
       "reason": reasonControllerr.text.trim(),
@@ -412,7 +458,9 @@ if (isRegularizationEnabled && reasonControllerr.text.trim().isEmpty) {
     Map<String, dynamic> payload = {
       "client_id": clientId,
       "approved_by": [approverId],
-      "logs": logsList, 
+      "logs": logsList,
+      "in_time": formatTimeOfDayToUTC(startTime),
+      "out_time": formatTimeOfDayToUTC(endTime), 
       "date": formatDateToISO(calencontroller.selectedDate),
       "reason": reasonControllerr.text.trim(),
       "shift_id": [shiftId],

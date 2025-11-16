@@ -255,6 +255,7 @@ class CalendarController extends GetxController {
     "A": "Absent",
     "P": "Present",
     "W": "Working",
+    "WO": "Weekly Off",
     "out": "Out",
     "O": "Out",
     "RR": "Present",
@@ -442,7 +443,7 @@ class CalendarController extends GetxController {
       }
 
       Map<String, dynamic> data = {
-        "client_id": clientId,
+        "client_id":clientId,
         "month": month,
         "year": year,
         "date":date
@@ -470,7 +471,7 @@ class CalendarController extends GetxController {
       log("API request data: $data");
 
       AttendenaceResponseModel? attendanceData =
-          await dashboardRepo.getAttendanceData(data: data);
+          await dashboardRepo.getAttendanceData(data: data,);
 
       if (attendanceData != null) {
         String cacheKey = "$year-$month";
@@ -658,6 +659,8 @@ class CalendarController extends GetxController {
       return const Color(0xff6dffde);
     case 'Comp Off':
       return const Color(0xff7c4dff);
+    case 'Weekly Off':
+      return const Color(0xffD4C4A8);
     default:
       return Colors.grey; 
   }
@@ -673,6 +676,8 @@ Color getColorForStatus(String status, {bool isLate = false}) {
   }
   if (isLate) {
     switch (normalizedStatus) {
+      case 'wo':
+        return const Color(0xffffa1ad); 
       case 'w':
         return const Color(0xff3fe817);
       case 'regularize_pending':
@@ -681,6 +686,8 @@ Color getColorForStatus(String status, {bool isLate = false}) {
       case 'co':
         return const Color(0xff7c4dff);
       case 'ul':
+        return const Color(0xffFFC107); 
+         case 'pl':
         return const Color(0xffFFC107); 
         case 'ob':
         return const Color(0xffFFC107); 
@@ -695,11 +702,14 @@ Color getColorForStatus(String status, {bool isLate = false}) {
     case 'pl':
     case 'l':
     case 'hpl':
+    case 'hul':
       return const Color(0xffFFC107); // Leave
     case 'a':
       return const Color(0xffDC3545); // Absent
     case 'late-mark':
       return const Color(0xffff8c00); // Late Mark
+    case 'wo':
+      return const Color(0xffffa1ad); 
     case 'p':
     case 'w':
     case 'rr':

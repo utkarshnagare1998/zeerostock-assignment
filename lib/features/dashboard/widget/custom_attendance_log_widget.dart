@@ -5,6 +5,7 @@ import 'package:office_book_app/features/bottom_nav_bar/bottom_nav_bar_controlle
 import 'package:office_book_app/features/profile/controller/profile_controller.dart';
 import 'package:office_book_app/utils/date_conversion.dart';
 import 'package:office_book_app/utils/extension/sized_box_extension.dart';
+import 'package:office_book_app/utils/networks/toast_services/toast_services.dart';
 
 import '../../../utils/constants/app_colors.dart';
 import '../../../utils/constants/app_images.dart';
@@ -21,6 +22,18 @@ import 'attendance_regulization_bottomsheet_widget.dart';
 import '../../comp_off/widget/comp_off_apply_sheet.dart';
 import 'custom_in_out_row_history_widget.dart';
 import 'custom_time_tracker_widget.dart';
+
+class ColorPair {
+  final Color left;
+  final Color right;
+  const ColorPair(this.left, this.right);
+}
+
+class _StatusHalf {
+  final String label;
+  final Color color;
+  const _StatusHalf(this.label, this.color);
+}
 
 class CustomAttendanceLogWidget extends StatelessWidget {
   final String date;
@@ -69,72 +82,82 @@ class CustomAttendanceLogWidget extends StatelessWidget {
               ),
             ),
             const Spacer(),
-   GetBuilder<CalendarController>(
-     builder: (calendarController) {
-    final attendance = calendarController.selectedDateAttendance;
+            GetBuilder<CalendarController>(
+              builder: (calendarController) {
+                final attendance = calendarController.selectedDateAttendance;
     final regularizetion = calendarController.regularizetionConfigration;
 
-    final now = DateTime.now();
-    final today = DateTime(now.year, now.month, now.day);
-    final selected = calendarController.selectedDate;
+                final now = DateTime.now();
+                final today = DateTime(now.year, now.month, now.day);
+                final selected = calendarController.selectedDate;
     final selectedDate = DateTime(selected.year, selected.month, selected.day);
-    final isPastDate = selectedDate.isBefore(today);
-    final status = attendance?.status?.toUpperCase() ?? '';
+                final isPastDate = selectedDate.isBefore(today);
+                final status = attendance?.status?.toUpperCase() ?? '';
 
    final isRegularizationEnabled = (regularizetion?.configuration != null &&
     regularizetion?.configuration?.regularizationRequestEnabled == true);
 
-    final showRegularize = isRegularizationEnabled &&
-        attendance != null &&
-        status != 'RR' &&
-        status != 'PENDING' &&
-        isPastDate;
+                final showRegularize = isRegularizationEnabled &&
+                    attendance != null &&
+                    status != 'RR' &&
+                    status != 'REGULARIZE_PENDING';
+                // &&
+                // isPastDate;
+                return showRegularize
+                    ? InkWell(
+                        onTap: () async {
+                          final regularizationController = Get.find<AttendanceRegularizationController>();
+                          if (regularizationController.isRegularizeBottomSheetOpen) {
+                            return;
+                          }
 
-    return showRegularize
-        ? InkWell(
-            onTap: () async {
-              final regularizationController = Get.find<AttendanceRegularizationController>();
+                          if (status == 'COMP_OFF_PENDING') {
+                          ToastServices.error("Error","You have already applied comp-off request");
+                            return;
+                          }
 
-              TimeOfDay? parseInTime(String value) {
+                          TimeOfDay? parseInTime(String value) {
                 if (value.isEmpty || value == '--' || value.toUpperCase() == 'N/A') return null;
-                final parts = value.split(' ');
-                int hour = int.parse(parts[0].split(':')[0]);
-                int minute = int.parse(parts[0].split(':')[1]);
+                            final parts = value.split(' ');
+                            int hour = int.parse(parts[0].split(':')[0]);
+                            int minute = int.parse(parts[0].split(':')[1]);
                 final ampm = parts.length > 1 ? parts[1].toUpperCase() : '';
-                if (ampm == 'PM' && hour < 12) hour += 12;
-                if (ampm == 'AM' && hour == 12) hour = 0;
-                return TimeOfDay(hour: hour, minute: minute);
-              }
+                            if (ampm == 'PM' && hour < 12) hour += 12;
+                            if (ampm == 'AM' && hour == 12) hour = 0;
+                            return TimeOfDay(hour: hour, minute: minute);
+                          }
 
               regularizationController.startTime = parseInTime(inTime);
               regularizationController.endTime = regularizationController.endTime;
               regularizationController.update([regularizationController.timePickerWidgetKey]);
 
-              await shiftController.fetchShifts();
-              await profileController.getAllProfileUserData();
+                          regularizationController.isRegularizeBottomSheetOpen = true;
 
-              CommonBottomSheet.show(
-                body: const AttendanceRegularizationBottomSheet(),
-                constraints: BoxConstraints(
-                  maxWidth: MediaQuery.of(context).size.width,
-                  maxHeight: MediaQuery.of(context).size.height,
-                ),
-              ).whenComplete(() {
-                Get.find<AttendanceRegularizationController>().resetForm();
-              });
-            },
-            child: Text(
-              AppStrings.regularizeText,
-              style: AppTextStyle.mediumNormalText.copyWith(
-                color: AppColors.parentBgColor,
-                fontSize: 15,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-          )
-        : const SizedBox.shrink();
-  },
-)
+                          await shiftController.fetchShifts();
+                          await profileController.getAllProfileUserData();
+
+                          CommonBottomSheet.show(
+                            body: const AttendanceRegularizationBottomSheet(),
+                            constraints: BoxConstraints(
+                              maxWidth: MediaQuery.of(context).size.width,
+                              maxHeight: MediaQuery.of(context).size.height,
+                            ),
+                          ).whenComplete(() {
+                regularizationController.resetForm();
+                          });
+                        },
+                        child: Text(
+                          AppStrings.regularizeText,
+                          style: AppTextStyle.mediumNormalText.copyWith(
+                            color: AppColors.parentBgColor,
+                            fontSize: 15,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                      )
+                    : const SizedBox.shrink();
+              },
+            )
           ],
         ),
         10.height,
@@ -160,72 +183,187 @@ class CustomAttendanceLogWidget extends StatelessWidget {
             ),
             8.width,
             GetBuilder<CalendarController>(
-              id: calendarController.calendarWidgetKey,
-              builder: (_) {
-                final String rawStatus = calendarController
-                    .getShiftStatus(calendarController.selectedDate);
+  id: calendarController.calendarWidgetKey,
+  builder: (_) {
+    final String rawStatus = calendarController
+        .getShiftStatus(calendarController.selectedDate);
 
-                final attendanceData = calendarController.getAttendanceForDate(
-                  DateTime.parse(calendarController.selectedDate.toString()),
-                );
-                final isLate = attendanceData?.isLate ?? false;
+    final attendanceData = calendarController.getAttendanceForDate(
+      DateTime.parse(calendarController.selectedDate.toString()),
+    );
+    final isLate = attendanceData?.isLate ?? false;
+    
+    String normalizedStatus = rawStatus;
 
-                String displayStatus =
-                    calendarController.getReadableStatus(rawStatus);
-                if (isLate &&
-                    (rawStatus.toUpperCase() == 'P' ||
-                        rawStatus.toUpperCase() == 'RR')) {
-                       displayStatus = 'Late Mark';
+    // Check if status is missing, empty, or invalid - default to "A" (Absent)
+    bool hasNoValidStatus = normalizedStatus.isEmpty || 
+        normalizedStatus.trim().isEmpty || 
+        normalizedStatus == "unavailable" || 
+        normalizedStatus.toLowerCase() == "null" ||
+        normalizedStatus == "N/A" ||
+        normalizedStatus == "null" ||
+        normalizedStatus.toLowerCase() == "error" ||
+        normalizedStatus.toLowerCase().contains("error") ||
+        normalizedStatus == "-" ||
+        normalizedStatus == "--" ||
+        attendanceData == null;  // If API fails, attendanceData will be null
+
+    if (hasNoValidStatus) {
+      normalizedStatus = "A";  // Default to Absent
+    }
+
+    // Use normalizedStatus instead of rawStatus here
+    String displayStatus =
+        calendarController.getReadableStatus(normalizedStatus);
+    
+    if (isLate &&
+        (normalizedStatus.toUpperCase() == 'P' ||
+            normalizedStatus.toUpperCase() == 'RR')) {
+      displayStatus = 'Late Mark';
+    }
+    if (normalizedStatus.toUpperCase() == 'HR') {
+      displayStatus = 'Half Regularize';
+    }
+    if (normalizedStatus == 'regularize_pending') {
+      displayStatus = 'Regularize Pending';
+    }
+    if (normalizedStatus == 'comp_off_pending') {
+      displayStatus = 'Comp Off Pending';
+    }
+
+    final status = normalizedStatus;
+    Color statusColor =
+        calendarController.getColorForStatus(status, isLate: isLate);
+
+    return Align(
+      alignment: Alignment.centerRight,
+      child: Padding(
+        padding: const EdgeInsets.only(right: 4),
+        child: ConstrainedBox(
+          constraints: BoxConstraints(
+            maxWidth: MediaQuery.of(context).size.width * 0.6,
+          ),
+          child: Builder(builder: (_) {
+            List<_StatusHalf>? parseCombined(String code) {
+              final s = code.trim().toUpperCase();
+              const yellow = Color(0xffFFC107); // Paid Leave
+              const green = Color(0xff28A745);  // Regularize
+              const red = Color(0xffDC3545);    // Unpaid Leave
+    
+              _StatusHalf? mapHalf(String half) {
+                switch (half) {
+                  case 'HPL':
+                    return _StatusHalf('Half Paid Leave', yellow);
+                  case 'HUL':
+                    return _StatusHalf('Half Unpaid Leave', red);
+                  case 'HR':
+                    return _StatusHalf('Half Regularize', green);
+                  default:
+                    return null;
                 }
-                 if (rawStatus.toUpperCase() == 'HR') {
-                     displayStatus = 'Half Regularize';
-                    }
-                   if (rawStatus == 'regularize_pending') {
-                     displayStatus = 'Regularize Pending';
-                    }
-                    if (rawStatus == 'comp_off_pending') {
-                     displayStatus = 'Comp Off Pending';
-                    }
-                final status = calendarController
-                    .getShiftStatus(calendarController.selectedDate);
-                Color statusColor =
-                    calendarController.getColorForStatus(status, isLate: isLate);
-
-                return Flexible(
-                  child: Align(
-                    alignment: Alignment.centerRight,
-                    child: Padding(
-                      padding: const EdgeInsets.only(right: 4),
-                      child: ConstrainedBox(
-                        constraints: BoxConstraints(
-                          maxWidth: MediaQuery.of(context).size.width * 0.6,
-                        ),
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(
-                              horizontal: 10, vertical: 6),
-                          decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(16),
-                            border: Border.all(color: statusColor, width: 0.7),
-                          ),
-                          child: Text(
-                            displayStatus,
-                            textAlign: TextAlign.right,
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
-                            softWrap: true,
-                            style: AppTextStyle.mediumNormalText.copyWith(
-                              color: statusColor,
-                              fontSize: 12,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                        ),
+              }
+    
+              String? first;
+              String? second;
+              if (s.startsWith('HPL') || s.startsWith('HUL')) {
+                first = s.substring(0, 3);
+                second = s.substring(3);
+              } else if (s.startsWith('HR')) {
+                first = 'HR';
+                second = s.substring(2);
+              }
+              if (first == null || second == null) return null;
+              final left = mapHalf(first);
+              final right = mapHalf(second);
+              if (left == null || right == null) return null;
+              return [left, right];
+            }
+    
+            final half = parseCombined(status);
+            if (half == null) {
+              return Container(
+                padding: const EdgeInsets.symmetric(
+                    horizontal: 10, vertical: 6),
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(16),
+                  border: Border.all(color: statusColor, width: 0.7),
+                ),
+                child: Text(
+                  displayStatus,
+                  textAlign: TextAlign.right,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  softWrap: true,
+                  style: AppTextStyle.mediumNormalText.copyWith(
+                    color: statusColor,
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              );
+            }
+    
+            return Container(
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(16),
+                border: Border.all(
+                  color: Colors.transparent,
+                  width: 0,
+                ),
+              ),
+              clipBehavior: Clip.antiAlias,
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Container(
+                    decoration: BoxDecoration(
+                      color: Colors.transparent,
+                      border: Border.all(color: half[0].color, width: 0.7),
+                      borderRadius: const BorderRadius.only(
+                        topLeft: Radius.circular(16),
+                        bottomLeft: Radius.circular(16),
+                      ),
+                    ),
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 8, vertical: 6),
+                    child: Text(
+                      half[0].label,
+                      style: AppTextStyle.mediumNormalText.copyWith(
+                        color: half[0].color,
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
                       ),
                     ),
                   ),
-                );
-              },
-            ),
+                  Container(
+                    decoration: BoxDecoration(
+                      color: Colors.transparent,
+                      border: Border.all(color: half[1].color, width: 0.7),
+                      borderRadius: const BorderRadius.only(
+                        topRight: Radius.circular(16),
+                        bottomRight: Radius.circular(16),
+                      ),
+                    ),
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 8, vertical: 6),
+                    child: Text(
+                      half[1].label,
+                      style: AppTextStyle.mediumNormalText.copyWith(
+                        color: half[1].color,
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            );
+          }),
+        ),
+      ),
+    );
+  },
+),
           ],
         ),
         10.height,
@@ -261,6 +399,9 @@ class CustomAttendanceLogWidget extends StatelessWidget {
                     return '--';
                   try {
                     final parts = value.split(':');
+                     final isZeroTime = parts.every((p) => int.tryParse(p) == 0);
+                    if (isZeroTime) return '-';
+
                     if (parts.length >= 2) {
                       return '${parts[0]}:${parts[1]} Hrs';
                     }
@@ -307,7 +448,7 @@ class CustomAttendanceLogWidget extends StatelessWidget {
                 );
               }),
         ),
-        40.height,
+        39.height,
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
@@ -318,50 +459,57 @@ class CustomAttendanceLogWidget extends StatelessWidget {
                   fontSize: 15,
                   fontWeight: FontWeight.bold),
             ),
-     GetBuilder<CalendarController>(
-     builder: (controller) {
-    final selectedDate = controller.selectedDate;
+            GetBuilder<CalendarController>(
+              builder: (controller) {
+                final selectedDate = controller.selectedDate;
     final status = controller.getShiftStatus(selectedDate).trim().toUpperCase();
 
-    final isSunday = selectedDate.weekday == DateTime.sunday;
-    final isHoliday = status == 'H';
-    final isCompOff = status == 'CO'; 
+                final isSunday = selectedDate.weekday == DateTime.sunday;
+                final isHoliday = status == 'H';
+                final isCompOff = status == 'CO';
+                final isCompOffPending = status == 'COMP_OFF_PENDING';
+     final isWeeklyOff = status == 'WO' || status == 'WEEKLY_OFF' || status == 'WEEKLY OFF';
+    if ((isSunday || isHoliday || isWeeklyOff) && !isCompOff && !isCompOffPending) {
+                  return InkWell(
+                    onTap: () {
+                      if (status == 'REGULARIZE_PENDING') {
+                        ToastServices.error("Error","You have already applied regularization request");
 
-    if ((isSunday || isHoliday) && !isCompOff) {
-      return InkWell(
-        onTap: () {
-          CommonBottomSheet.show(
-            body: CompOffApplySheet(selectedDate: selectedDate),
-            constraints: BoxConstraints(
-              maxWidth: MediaQuery.of(context).size.width,
-              maxHeight: MediaQuery.of(context).size.height,
-            ),
-          );
-        },
-        child: Container(
+                        return;
+                      }
+
+                      CommonBottomSheet.show(
+                        body: CompOffApplySheet(selectedDate: selectedDate),
+                        constraints: BoxConstraints(
+                          maxWidth: MediaQuery.of(context).size.width,
+                          maxHeight: MediaQuery.of(context).size.height,
+                        ),
+                      );
+                    },
+                    child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-          decoration: BoxDecoration(
-            border: Border.all(
-              color: AppColors.textGreyColor,
-              width: 0.3,
+                      decoration: BoxDecoration(
+                        border: Border.all(
+                          color: AppColors.textGreyColor,
+                          width: 0.3,
+                        ),
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      child: Text(
+                        'Compensatory Off',
+                        style: AppTextStyle.mediumNormalText.copyWith(
+                          color: AppColors.white,
+                          fontSize: 15,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ),
+                  );
+                } else {
+                  return const SizedBox.shrink();
+                }
+              },
             ),
-            borderRadius: BorderRadius.circular(8),
-          ),
-          child: Text(
-            'Compensatory Off',
-            style: AppTextStyle.mediumNormalText.copyWith(
-              color: AppColors.white,
-              fontSize: 15,
-              fontWeight: FontWeight.bold,
-            ),
-          ),
-        ),
-      );
-    } else {
-      return const SizedBox.shrink();
-    }
-  },
-),
           ],
         ),
         const Row(
@@ -372,20 +520,16 @@ class CustomAttendanceLogWidget extends StatelessWidget {
             ))
           ],
         ),
-        10.height,
         historyLogs.isEmpty
             ? const DataNotFoundButtonWidget(buttonActive: false)
             : Column(
                 children: historyLogs.map((log) {
-                  return Padding(
-                    padding: const EdgeInsets.only(bottom: 20),
-                    child: CustomInOutRowHistoryWidget(
-                      buttonColor: log.buttonColor,
-                      buttonText: log.buttonText,
-                      location: log.location,
-                      onTap: log.onTap,
-                      title: _formatLogTimeToHoursMinutes(log.time),
-                    ),
+                  return CustomInOutRowHistoryWidget(
+                    buttonColor: log.buttonColor,
+                    buttonText: log.buttonText,
+                    location: log.location,
+                    onTap: log.onTap,
+                    title: _formatLogTimeToHoursMinutes(log.time),
                   );
                 }).toList(),
               ),

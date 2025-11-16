@@ -1,9 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:office_book_app/utils/extension/sized_box_extension.dart';
-
 import '../../../utils/constants/app_colors.dart';
 import '../../../utils/themes/app_text_style.dart';
-import '../../../utils/widgets/buttons/primary_elevated_button.dart';
 
 class CustomInOutRowHistoryWidget extends StatelessWidget {
   final String title;
@@ -22,45 +19,32 @@ class CustomInOutRowHistoryWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-      children: [
-        Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Padding(
-              padding: const EdgeInsets.only(top: 12),
-              child: Text(
-                title,
-                style: AppTextStyle.mediumNormalText.copyWith(
-                  color: AppColors.white,
-                  fontSize: 14,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
+    return Padding(
+      padding: const EdgeInsets.only(top: 15),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Text(
+            title,
+            style: AppTextStyle.mediumNormalText.copyWith(
+              color: buttonColor,
+              fontSize: 18,
+              fontWeight: FontWeight.bold,
             ),
-            // 7.height,
-            Text(
-              location,
+          ),
+          SizedBox(
+            width: 90,
+            child: Text(
+              buttonText,
               style: AppTextStyle.mediumNormalText.copyWith(
-                color: AppColors.textGreyColor,
-                fontSize: 14,
+                color: buttonColor,
+                fontSize: 18,
                 fontWeight: FontWeight.bold,
               ),
             ),
-          ],
-        ),
-        SizedBox(
-          width: 90,
-          child: PrimaryElevatedButton(
-            label: buttonText,
-            onPressed: onTap,
-            fontSize: 13,
-            buttonColor: buttonColor,
-            borderRadius: 22,
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 }

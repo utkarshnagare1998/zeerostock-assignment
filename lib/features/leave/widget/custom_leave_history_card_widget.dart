@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:get/get_connect/http/src/utils/utils.dart';
+import 'package:intl/intl.dart';
 import 'package:office_book_app/utils/extension/sized_box_extension.dart';
 
 import '../../../utils/constants/app_colors.dart';
@@ -14,11 +16,11 @@ class CustomLeaveHistoryCardWidget extends StatelessWidget {
   final String reason;
   final int index; // Add index to identify which card this is
   final LeaveRequest? leaveRequest;
-    final bool isReasonExpanded;
-    final bool isCancelExpanded;
-final VoidCallback onToggleReason;
-final VoidCallback onToggleCancel;
-final bool isExpanded;
+  final bool isReasonExpanded;
+  final bool isCancelExpanded;
+  final VoidCallback onToggleReason;
+  final VoidCallback onToggleCancel;
+  final bool isExpanded;
 
   const CustomLeaveHistoryCardWidget({
     super.key,
@@ -28,7 +30,12 @@ final bool isExpanded;
     required this.status,
     this.reason = '',
     required this.index,
-    this.leaveRequest, required this.isReasonExpanded, required this.isCancelExpanded, required this.onToggleReason, required this.onToggleCancel, required this.isExpanded,
+    this.leaveRequest,
+    required this.isReasonExpanded,
+    required this.isCancelExpanded,
+    required this.onToggleReason,
+    required this.onToggleCancel,
+    required this.isExpanded,
   });
 
   @override
@@ -42,7 +49,7 @@ final bool isExpanded;
         builder: (controller) {
 
           return GestureDetector(
-          onTap: onToggleReason,
+            onTap: onToggleReason,
             child: AnimatedContainer(
               duration: const Duration(milliseconds: 300),
               padding: const EdgeInsets.all(12),
@@ -70,28 +77,86 @@ final bool isExpanded;
                           ),
                         ),
                       ),
-                       if (status.toLowerCase() == 'pending' && leaveRequest != null)
-                        GestureDetector(
-                          onTap: () {
-                            controller.editLeaveRequest(leaveRequest!);
-                          },
-                          child: Container(
-                            padding: const EdgeInsets.all(5),
-                            decoration: BoxDecoration(
-                              borderRadius: BorderRadius.circular(8),
-                              border: Border.all(
-                                color: AppColors.textGreyColor,
-                                width: 1,
+                      if (status.toLowerCase() == 'pending' &&
+                          leaveRequest != null &&
+                           (leaveRequest!.cancelReason == null || leaveRequest!.cancelReason!.isEmpty))
+                        Row(
+                          children: [
+                            GestureDetector(
+                              onTap: () {
+                                controller.editLeaveRequest(leaveRequest!);
+                              },
+                              child: Container(
+                                padding: const EdgeInsets.all(5),
+                                decoration: BoxDecoration(
+                                  borderRadius: BorderRadius.circular(8),
+                                  border: Border.all(
+                                    color: AppColors.textGreyColor,
+                                    width: 1,
+                                  ),
+                                ),
+                                child: const Icon(
+                                  Icons.edit,
+                                  color: AppColors.textGreyColor,
+                                  size: 16,
+                                ),
                               ),
                             ),
-                            child:const Icon(
-                              Icons.edit,
-                              color: AppColors.textGreyColor,
-                              size: 16,
+                            8.width,
+                            GestureDetector(
+                              onTap: () {
+                                controller.showDeleteConfirmationDialog(
+                                  context, 
+                                  leaveRequest!.id!
+                                );
+                              },
+                              child: Container(
+                                padding: const EdgeInsets.all(5),
+                                decoration: BoxDecoration(
+                                  borderRadius: BorderRadius.circular(8),
+                                  border: Border.all(
+                                    color: AppColors.redColor,
+                                    width: 1,
+                                  ),
+                                ),
+                                child: const Icon(
+                                  Icons.delete,
+                                  color: AppColors.redColor,
+                                  size: 16,
+                                ),
+                              ),
                             ),
-                          ),
+                          ],
                         ),
-                        8.width,
+                          if (leaveRequest != null &&
+                          leaveRequest!.cancelReason != null &&
+                          leaveRequest!.cancelReason!.isNotEmpty &&
+                          (
+                              leaveRequest!.status?.toLowerCase() ==
+                                  'pending_for_cancel' ||
+                              leaveRequest!.status?.toLowerCase() ==
+                                  'pending' ))
+                                  GestureDetector(
+                              onTap: () {
+                                controller.editLeaveRequest(leaveRequest!);
+                              },
+                              child: Container(
+                                padding: const EdgeInsets.all(5),
+                                decoration: BoxDecoration(
+                                  borderRadius: BorderRadius.circular(8),
+                                  border: Border.all(
+                                    color: AppColors.textGreyColor,
+                                    width: 1,
+                                  ),
+                                ),
+                                child: const Icon(
+                                  Icons.edit,
+                                  color: AppColors.textGreyColor,
+                                  size: 16,
+                                ),
+                              ),
+                            ),
+                      8.width,
                       Container(
                         padding: const EdgeInsets.symmetric(
                             horizontal: 8, vertical: 4),
@@ -139,127 +204,127 @@ final bool isExpanded;
                   ),
                   10.height,
                   Column(
-  crossAxisAlignment: CrossAxisAlignment.start,
-  children: [
-    if (leaveRequest != null &&
-        leaveRequest!.cancelReason != null &&
-        leaveRequest!.cancelReason!.isNotEmpty &&
-        (leaveRequest!.status?.toLowerCase() == 'cancelled' ||
-            leaveRequest!.status?.toLowerCase() == 'pending_for_cancel' ||
-            leaveRequest!.status?.toLowerCase() == 'pending' ||
-            leaveRequest!.status?.toLowerCase() == 'rejected'))
-      Padding(
-  padding: const EdgeInsets.only(bottom: 8.0),
-  child: GestureDetector(
-    onTap: onToggleCancel,
-    child: AnimatedCrossFade(
-      duration: const Duration(milliseconds: 300),
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      if (leaveRequest != null &&
+                          leaveRequest!.cancelReason != null &&
+                          leaveRequest!.cancelReason!.isNotEmpty &&
+                          (leaveRequest!.status?.toLowerCase() == 'cancelled' ||
+               leaveRequest!.status?.toLowerCase() == 'pending_for_cancel' &&
+                           leaveRequest!.status?.toLowerCase() == 'pending'||
+                         leaveRequest!.status?.toLowerCase() == 'rejected'))
+                        Padding(
+                          padding: const EdgeInsets.only(bottom: 8.0),
+                          child: GestureDetector(
+                            onTap: onToggleCancel,
+                            child: AnimatedCrossFade(
+                              duration: const Duration(milliseconds: 300),
       crossFadeState:
           isCancelExpanded ? CrossFadeState.showSecond : CrossFadeState.showFirst,
-      firstChild: RichText(
-        maxLines: 1,
-        overflow: TextOverflow.ellipsis,
-        text: TextSpan(
-          children: [
-            TextSpan(
-              text: "Cancel Reason: ",
+                              firstChild: RichText(
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                text: TextSpan(
+                                  children: [
+                                    TextSpan(
+                                      text: "Cancel Reason: ",
               style: AppTextStyle.mediumNormalText.copyWith(
-                color: AppColors.textGreyColor,
-                fontSize: 14,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-            TextSpan(
-              text: leaveRequest!.cancelReason!,
+                                        color: AppColors.textGreyColor,
+                                        fontSize: 14,
+                                        fontWeight: FontWeight.bold,
+                                      ),
+                                    ),
+                                    TextSpan(
+                                      text: leaveRequest!.cancelReason!,
               style: AppTextStyle.mediumNormalText.copyWith(
-                color: AppColors.white,
-                fontSize: 14,
-              ),
-            ),
-          ],
-        ),
-      ),
-      secondChild: RichText(
-        text: TextSpan(
-          children: [
-            TextSpan(
-              text: "Cancel Reason: ",
+                                        color: AppColors.white,
+                                        fontSize: 14,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              secondChild: RichText(
+                                text: TextSpan(
+                                  children: [
+                                    TextSpan(
+                                      text: "Cancel Reason: ",
               style: AppTextStyle.mediumNormalText.copyWith(
-                color: AppColors.textGreyColor,
-                fontSize: 14,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-            TextSpan(
-              text: leaveRequest!.cancelReason!,
+                                        color: AppColors.textGreyColor,
+                                        fontSize: 14,
+                                        fontWeight: FontWeight.bold,
+                                      ),
+                                    ),
+                                    TextSpan(
+                                      text: leaveRequest!.cancelReason!,
               style: AppTextStyle.mediumNormalText.copyWith(
-                color: AppColors.white,
-                fontSize: 14,
-              ),
-            ),
-          ],
-        ),
-      ),
-    ),
-  ),
-),
+                                        color: AppColors.white,
+                                        fontSize: 14,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
 
 
-    GestureDetector(
-      onTap: () {
-        controller.toggleCardSection(index, 'reason');
-      },
-      child: AnimatedCrossFade(
-        duration: const Duration(milliseconds: 300),
+                      GestureDetector(
+                        onTap: () {
+                          controller.toggleCardSection(index, 'reason');
+                        },
+                        child: AnimatedCrossFade(
+                          duration: const Duration(milliseconds: 300),
         crossFadeState:
             isReasonExpanded ? CrossFadeState.showSecond : CrossFadeState.showFirst,
-        firstChild: RichText(
-          text: TextSpan(
-            children: [
-              TextSpan(
-                text: 'Reason: ',
-                style: AppTextStyle.mediumNormalText.copyWith(
-                  color: AppColors.textGreyColor,
-                  fontSize: 14,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-              TextSpan(
+                          firstChild: RichText(
+                            text: TextSpan(
+                              children: [
+                                TextSpan(
+                                  text: 'Reason: ',
+                                  style: AppTextStyle.mediumNormalText.copyWith(
+                                    color: AppColors.textGreyColor,
+                                    fontSize: 14,
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                ),
+                                TextSpan(
                 text: reason.isNotEmpty ? reason : 'No reason provided',
-                style: AppTextStyle.mediumNormalText.copyWith(
-                  color: AppColors.white,
-                  fontSize: 14,
-                ),
-              ),
-            ],
-          ),
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-        ),
-        secondChild: RichText(
-          text: TextSpan(
-            children: [
-              TextSpan(
-                text: 'Reason: ',
-                style: AppTextStyle.mediumNormalText.copyWith(
-                  color: AppColors.textGreyColor,
-                  fontSize: 14,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-              TextSpan(
+                                  style: AppTextStyle.mediumNormalText.copyWith(
+                                    color: AppColors.white,
+                                    fontSize: 14,
+                                  ),
+                                ),
+                              ],
+                            ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                          secondChild: RichText(
+                            text: TextSpan(
+                              children: [
+                                TextSpan(
+                                  text: 'Reason: ',
+                                  style: AppTextStyle.mediumNormalText.copyWith(
+                                    color: AppColors.textGreyColor,
+                                    fontSize: 14,
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                ),
+                                TextSpan(
                 text: reason.isNotEmpty ? reason : 'No reason provided',
-                style: AppTextStyle.mediumNormalText.copyWith(
-                  color: AppColors.white,
-                  fontSize: 14,
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    ),
-     if (leaveRequest != null &&
+                                  style: AppTextStyle.mediumNormalText.copyWith(
+                                    color: AppColors.white,
+                                    fontSize: 14,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
+                      if (leaveRequest != null &&
                           (leaveRequest!.status?.toLowerCase() == 'rejected') &&
                           (leaveRequest!.cancelReason != null &&
                               leaveRequest!.cancelReason!.isNotEmpty))
@@ -334,39 +399,50 @@ final bool isExpanded;
                                 ),
                               ),
                           ],
-    ),
-    if (leaveRequest != null && controller.shouldShowCancelButton(leaveRequest!))
-     
-          Align(
-            alignment: Alignment.bottomRight,
-            child: ElevatedButton.icon(
-              onPressed: () {
-                
-                final DateTime from = leaveRequest!.leaveFrom!;
-                EnhancedCancelReasonSheet.showCancelSheet(
-                  leaveType: leaveRequest!.leaveType ?? "Leave",
-                  leaveDate: from,
-                  addCallBack: (reason) async {
-                    if (reason.isNotEmpty && leaveRequest?.id != null) {
-                      await controller.cancelLeave(leaveRequest!.id!, reason, leaveRequest: leaveRequest);
-                    }
-                  },
-                );
-              },
-              label: const Text('Cancel Leave'),
-              style: ElevatedButton.styleFrom(
-                backgroundColor: AppColors.redColorDark,
-                foregroundColor: AppColors.white,
+                        ),
+                        10.height,
+                      if (leaveRequest != null &&
+                          controller.shouldShowCancelButton(leaveRequest!))
+                        Align(
+                          alignment: Alignment.bottomRight,
+                          child: ElevatedButton.icon(
+                            onPressed: () {
+                              if (leaveRequest == null) return;
+                              final DateTime? from = leaveRequest!.leaveFrom ?? leaveRequest!.leaveTill;
+                              final DateTime? till = leaveRequest!.leaveTill ?? leaveRequest!.leaveFrom ?? from;
+                              if (from == null || till == null) {
+                                return;
+                              }
+                              EnhancedCancelReasonSheet.showCancelSheet(
+                                leaveType: leaveRequest!.leaveType ?? "Leave",
+                                leaveDate: from,
+                                leaveFrom: from,
+                                leaveTill: till,
+                                addCallBack: (reason) async {
+                                  if (reason.isNotEmpty && leaveRequest!.id != null) {
+                                    await controller.cancelLeave(
+                                      leaveRequest!.id!,
+                                      reason,
+                                      leaveRequest: leaveRequest,
+                                    );
+                                  }
+                                },
+                              );
+                            },
+                            label: const Text('Cancel Leave'),
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: AppColors.redColorDark,
+                              foregroundColor: AppColors.white,
                 padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 12),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(8),
-                ),
-              ),
-            ),
-          ),
-        ],
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(8),
+                              ),
+                            ),
+                          ),
+                        ),
+                    ],
       
-),
+                  ),
 
                 ],
               ),

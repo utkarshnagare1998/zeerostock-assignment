@@ -235,42 +235,46 @@ class ProfileController extends GetxController {
         Get.find<ImageUploadController>();
  
     CommonBottomSheet.show(
-      body: Wrap(
-        children: [
-          ListTile(
-            leading: const Icon(
-              Icons.camera_alt,
-              color: AppColors.white,
-            ),
-            title: Text(
-              "Camera",
-              style: AppTextStyle.mediumNormalText
-                  .copyWith(color: AppColors.white, fontSize: 14),
-            ),
-            onTap: () {
-              Navigator.pop(context);
-              _pickAndUpdateImage(
-                  ImageSource.camera, uuid, imageUploadController);
-            },
-          ),
-          Padding(
-            padding: const EdgeInsets.only(bottom: 20),
-            child: ListTile(
+      body: SafeArea(
+        bottom: true,
+      top: false,
+        child: Wrap(
+          children: [
+            ListTile(
               leading: const Icon(
-                Icons.photo_library,
+                Icons.camera_alt,
                 color: AppColors.white,
               ),
-              title: Text("Gallery",
-                  style: AppTextStyle.mediumNormalText
-                      .copyWith(color: AppColors.white, fontSize: 14)),
+              title: Text(
+                "Camera",
+                style: AppTextStyle.mediumNormalText
+                    .copyWith(color: AppColors.white, fontSize: 14),
+              ),
               onTap: () {
                 Navigator.pop(context);
                 _pickAndUpdateImage(
-                    ImageSource.gallery, uuid, imageUploadController);
+                    ImageSource.camera, uuid, imageUploadController);
               },
             ),
-          ),
-        ],
+            Padding(
+              padding: const EdgeInsets.only(bottom: 20),
+              child: ListTile(
+                leading: const Icon(
+                  Icons.photo_library,
+                  color: AppColors.white,
+                ),
+                title: Text("Gallery",
+                    style: AppTextStyle.mediumNormalText
+                        .copyWith(color: AppColors.white, fontSize: 14)),
+                onTap: () {
+                  Navigator.pop(context);
+                  _pickAndUpdateImage(
+                      ImageSource.gallery, uuid, imageUploadController);
+                },
+              ),
+            ),
+          ],
+        ),
       ),
       constraints: BoxConstraints(
           maxWidth: MediaQuery.of(context).size.width,

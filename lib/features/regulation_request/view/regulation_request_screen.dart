@@ -1,256 +1,1578 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/scheduler.dart';
 import 'package:get/get.dart';
+import 'package:get_storage/get_storage.dart';
 import 'package:intl/intl.dart';
 import 'package:office_book_app/utils/date_conversion.dart';
 import 'package:office_book_app/utils/extension/sized_box_extension.dart';
 import 'package:office_book_app/utils/pagination/pagination_widget.dart';
 import '../../../utils/constants/app_colors.dart';
 import '../../../utils/constants/app_images.dart';
+import '../../../utils/constants/local_storage_key_strings.dart';
 import '../../../utils/themes/app_text_style.dart';
 import '../../../utils/widgets/backgourn_image_widget.dart';
 import '../../../utils/widgets/data_not_found/data_not_found_button_widget.dart';
 import '../../../utils/widgets/hc_normal_appbar_widget.dart';
 import '../../../features/bottom_nav_bar/bottom_nav_bar_controller.dart';
+import '../../leave/widget/enhanced_cancel_reason_sheet.dart';
+import '../../leave_request/controller/leave_request_controller.dart';
 import '../../leave_request/widget/comment_bottom_sheet_widget.dart';
+import '../../leave_request/widget/leave_request_container_widget.dart';
 import '../controller/regulation_controller.dart';
+import '../controller/draggable_fab_controller.dart';
 import '../widget/regulation_widget.dart';
+import '../widget/draggable_filter_fab.dart';
+import '../model/regulation_request_response_model.dart';
+import '../widget/cancel_regularization_bottom_sheet.dart';
 
-class RegulationRequestScreen extends StatelessWidget {
+
+class RegulationRequestScreen extends StatefulWidget {
   const RegulationRequestScreen({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    final RegulationController controller = Get.find<RegulationController>();
-    final BottomNavBarController bottomNavController =
-        Get.find<BottomNavBarController>();
-    final double screenHeight = MediaQuery.of(context).size.height;
-    final double headerHeight = screenHeight * 0.17;
+  State<RegulationRequestScreen> createState() => _RegulationRequestScreenState();
+}
 
-    // Call API once when screen loads
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      controller.resetToDefaultTab();
-      controller.getAllRegulizationRequest(
-          page: 1, pageSize: controller.pageSize,reset: true,);
-    });
+class _RegulationRequestScreenState extends State<RegulationRequestScreen> with SingleTickerProviderStateMixin {
+  late TabController _tabController;
+  int _lastTabIndex = -1;
 
-    return Scaffold(
-      backgroundColor: AppColors.backgroundColor,
-      body: Stack(
-        children: [
-          const Column(
-            children: [
-              BackgroundImageWidget(
-                mobileHeightFactor: 0.25,
-                webHeight: 0.2,
-                imagePath: AppImages.dashboardScreenBgImage,
-              ),
-            ],
+  String? _getTotalHours(RegularizationRequest request) {
+    try {
+      final logs = request.logs;
+      if (logs != null && logs is List && logs.isNotEmpty) {
+        for (var log in logs) {
+          if (log is Map && log.containsKey('total_hours')) {
+            return log['total_hours']?.toString();
+          }
+        }
+      }
+    } catch (e) {
+    }
+    return null;
+  }
+
+  String? _getShiftTotalTime(RegularizationRequest request) {
+    try {
+      final shift = request.shift;
+      if (shift != null) {
+        final totalTime = shift.totalTime;
+        if (totalTime != null && totalTime.isNotEmpty) {
+          final parts = totalTime.split(':');
+          if (parts.length >= 2) {
+            return '${parts[0].padLeft(2, '0')}:${parts[1].padLeft(2, '0')}';
+          }
+          return totalTime;
+        }
+      }
+    } catch (e) {
+    }
+    return null;
+  }
+
+
+  Widget _buildMasterCheckbox({
+    required bool value,
+    required ValueChanged<bool?> onChanged,
+    required String label,
+  }) {
+    return GestureDetector(
+      onTap: () {
+        onChanged(!value);
+      },
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            colors: value
+                ? [
+                    AppColors.parentBgColor.withOpacity(0.2),
+                    AppColors.parentBgColor.withOpacity(0.1),
+                  ]
+                : [
+                    Colors.white.withOpacity(0.05),
+                    Colors.white.withOpacity(0.02),
+                  ],
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
           ),
-          Padding(
-            padding: const EdgeInsets.only(top: 20, left: 20, right: 20),
-            child: DefaultTabController(
-              length: 2,
-              initialIndex: controller.selectedType == 'regularization' ? 0 : 1,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(
+            color: value 
+                ? AppColors.parentBgColor
+                : Colors.white.withOpacity(0.2),
+            width: 1.5,
+          ),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            AnimatedContainer(
+              duration: const Duration(milliseconds: 200),
+              curve: Curves.easeInOut,
+              width: 24,
+              height: 24,
+              decoration: BoxDecoration(
+                color: value ? AppColors.parentBgColor : Colors.transparent,
+                border: Border.all(
+                  color: value ? AppColors.parentBgColor : Colors.grey.shade600,
+                  width: 2,
+                ),
+                borderRadius: BorderRadius.circular(6),
+              ),
+              child: value
+                  ? Icon(
+                      Icons.check_rounded,
+                      size: 16,
+                      color: Colors.white,
+                    )
+                  : null,
+            ),
+            12.width,
+            Text(
+              label,
+              style: AppTextStyle.mediumNormalText.copyWith(
+                color: Colors.white,
+                fontSize: 14,
+                fontWeight: value ? FontWeight.w600 : FontWeight.normal,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+
+  Widget _buildApproveButton({
+    required VoidCallback onPressed,
+    required int selectedCount,
+  }) {
+    return Container(
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          colors: [
+            Colors.green.shade600,
+            Colors.green.shade700,
+          ],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+        ),
+        borderRadius: BorderRadius.circular(14),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.green.withOpacity(0.3),
+            blurRadius: 8,
+            offset: const Offset(0, 3),
+          ),
+        ],
+      ),
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          onTap: onPressed,
+          borderRadius: BorderRadius.circular(14),
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                // Container(
+                //   padding: const EdgeInsets.all(4),
+                //   decoration: BoxDecoration(
+                //     color: Colors.white.withOpacity(0.2),
+                //     shape: BoxShape.circle,
+                //   ),
+                //   child: Text(
+                //     '$selectedCount',
+                //     style: AppTextStyle.mediumNormalText.copyWith(
+                //       color: Colors.white,
+                //       fontSize: 12,
+                //       fontWeight: FontWeight.bold,
+                //     ),
+                //   ),
+                // ),
+                // 10.width,
+                const Icon(
+                  Icons.check_circle_rounded,
+                  color: Colors.white,
+                  size: 20,
+                ),
+                6.width,
+                Text(
+                  'Approve',
+                  style: AppTextStyle.mediumNormalText.copyWith(
+                    color: Colors.white,
+                    fontSize: 14,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+
+  Future<bool?> _showEnhancedApproveDialog(BuildContext context, int count) async {
+    return await showDialog<bool>(
+      context: context,
+      barrierDismissible: false,
+      builder: (context) => Dialog(
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(24),
+        ),
+        backgroundColor: AppColors.cardBackgroundColor,
+        child: Container(
+          padding: const EdgeInsets.all(24),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(24),
+            gradient: LinearGradient(
+              colors: [
+                AppColors.cardBackgroundColor,
+                AppColors.backgroundColor,
+              ],
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+            ),
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                padding: const EdgeInsets.all(16),
+                decoration: BoxDecoration(
+                  color: Colors.green.withOpacity(0.2),
+                  shape: BoxShape.circle,
+                ),
+                child: Icon(
+                  Icons.check_circle_outline_rounded,
+                  color: Colors.green,
+                  size: 48,
+                ),
+              ),
+              20.height,
+              Text(
+                'Confirm Approve',
+                style: AppTextStyle.largeHeader.copyWith(
+                  color: Colors.white,
+                  fontSize: 22,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+              12.height,
+              Text(
+                'Are you sure you want to approve the selected requests?',
+                textAlign: TextAlign.center,
+                style: AppTextStyle.mediumNormalText.copyWith(
+                  color: Colors.white.withOpacity(0.8),
+                  fontSize: 15,
+                ),
+              ),
+              24.height,
+              Row(
                 children: [
-                  HcNormalAppbarWidget(title: 'Regularization'),
-                  SizedBox(height: headerHeight - 20),
-                  Container(
-                    height: 44,
-                    decoration: BoxDecoration(
-                      color: AppColors.cardBackgroundColor,
-                      borderRadius: BorderRadius.circular(12),
-                      border: Border.all(
-                        color: AppColors.white.withOpacity(0.15),
-                      ),
-                    ),
-                    child: TabBar(
-                      isScrollable: false,
-                      indicatorSize: TabBarIndicatorSize.tab,
-                      indicator: BoxDecoration(
-                        color: AppColors.parentBgColor,
-                        borderRadius: BorderRadius.circular(10),
-                      ),
-                      labelColor: AppColors.white,
-                      unselectedLabelColor:
-                          AppColors.white.withOpacity(0.75),
-                      labelStyle:
-                          AppTextStyle.mediumHeader.copyWith(fontSize: 13),
-                      unselectedLabelStyle:
-                          AppTextStyle.mediumHeader.copyWith(fontSize: 13),
-                      dividerColor: Colors.transparent,
-                      overlayColor: MaterialStatePropertyAll(Colors.transparent),
-                      onTap: (index) {
-                        if (index == 0) {
-                          controller.setSelectedType('regularization');
-                        } else {
-                          controller.setSelectedType('comp-off');
-                        }
-                      },
-                      tabs: const [
-                        Tab(text: 'Regularization'),
-                        Tab(text: 'Compensatory Off'),
-                      ],
-                    ),
-                  ),
-                  12.height,
-                  Text(
-                    "REQUESTS (PENDING)",
-                    style: AppTextStyle.mediumHeader.copyWith(
-                      fontSize: 15,
-                      color: AppColors.white,
-                    ),
-                  ),
-                  10.height,
                   Expanded(
-                    child: GetBuilder<RegulationController>(
-                      id: RegulationController.uiUpdate,
-                      builder: (_) {
-                        if (controller.isLoading &&
-                            controller.allregularizationrequests.isEmpty) {
-                          return const Center(
-                            child: CircularProgressIndicator(
-                              color: AppColors.parentBgColor,
-                            ),
-                          );
-                        }
-
-                        final allRequests =
-                            controller.allregularizationrequests;
-
-                        if (!controller.isLoading && allRequests.isEmpty) {
-                          return const Center(
-                            child: DataNotFoundButtonWidget(
-                              title: "No requests available",
-                              des: "",
-                            ),
-                          );
-                        }
-
-                        final totalRecords = controller.totalRequests;
-                        return RefreshIndicator(
-                          color: AppColors.parentBgColor,
-                          backgroundColor: AppColors.cardBackgroundColor,
-                          onRefresh: () async {
-                            await controller.getAllRegulizationRequest(
-                              page: 1,
-                              pageSize: controller.pageSize,
-                              reset: true,
-                            );
-                          },
-                          child: PaginationWidget(
-                            totalRecords: totalRecords,
-                            itemCount: allRequests.length,
-                            fetchData: controller.fetchRegularizationRequests,
-                            shimmer: controller.isPaginationLoading
-                                ? const Padding(
-                                    padding: EdgeInsets.all(16.0),
-                                    child: Center(
-                                      child: CircularProgressIndicator(
-                                        color: AppColors.parentBgColor,
-                                      ),
-                                    ),
-                                  )
-                                : const SizedBox.shrink(),
-                            noResultFound: const DataNotFoundButtonWidget(),
-                            itemBuilder: (context, index) {
-                              final request = allRequests[index];
-                              final date = request.date != null
-                                  ? DateTimeConversion.formatBackendDateWithIST(
-                                      request.date.toString())
-                                  : "-";
-
-                              DateTime? inUtc = request.inTime;
-                              DateTime? outUtc = request.outTime;
-                              final Duration istOffset = const Duration(hours: 5, minutes: 30);
-
-                              final inTime = inUtc != null
-                                  ? DateFormat('hh:mm a').format(
-                                      (inUtc.isUtc ? inUtc : inUtc.toUtc())
-                                          .add(istOffset),
-                                    )
-                                  : "-";
-
-                              final outTime = outUtc != null
-                                  ? DateFormat('hh:mm a').format(
-                                      (outUtc.isUtc ? outUtc : outUtc.toUtc())
-                                          .add(istOffset),
-                                    )
-                                  : "-";
-
-                              final isApproved =
-                                  request.status?.toLowerCase() == "approved";
-                              final isPending =
-                                  request.status?.toLowerCase() == "pending";
-
-                              final canApprove = bottomNavController
-                                  .hasPermissionAction('RR', 'Approve');
-                              final canReject = bottomNavController
-                                  .hasPermissionAction('RR', 'Reject');
-                              final isExpanded =
-                                  controller.isCardExpanded(index);
-                              return Padding(
-                                padding: const EdgeInsets.only(bottom: 15.0),
-                                child: RegulationWidget(
-                                  isExpanded: isExpanded,
-                                  onToggle: () =>
-                                      controller.toggleCardExpansion(index),
-                                  index: index,
-                                  employeeName:
-                                      request.user?.name ?? "Unknown Employee",
-                                  // status:
-                                  //     request.status?.capitalize ?? "Unknown",
-                                  date: date,
-                                  inTime: inTime,
-                                  outTime: outTime,
-                                  showInAndOutTime: controller.selectedType ==
-                                      'regularization',
-                                  reason: request.reason ??
-                                      "No reason provided",
-                                  isApproved: isApproved,
-                                  onApprove: (isPending && canApprove)
-                                      ? () async {
-                                          await controller
-                                              .updateRegulizationRequest(
-                                            request.id,
-                                            "approved",
-                                            reason: "",
-                                          );
-                                        }
-                                      : null,
-                                  onReject: (isPending && canReject)
-                                      ? () {
-                                          AddReasonSheet.showCommentSheet(
-                                            addCallBack: (value) async {
-                                              if (value != null &&
-                                                  value.isNotEmpty) {
-                                                await controller
-                                                    .updateRegulizationRequest(
-                                                      
-                                                  request.id,
-                                                  "rejected",
-                                                  reason: value,
-                                                );
-                                              }
-                                            },
-                                          );
-                                        }
-                                      : null,
-                                ),
-                              );
-                            },
+                    child: OutlinedButton(
+                      onPressed: () => Navigator.pop(context, false),
+                      style: OutlinedButton.styleFrom(
+                        side: BorderSide(
+                          color: Colors.white.withOpacity(0.3),
+                          width: 1.5,
+                        ),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        padding: const EdgeInsets.symmetric(vertical: 14),
+                      ),
+                      child: Text(
+                        'Cancel',
+                        style: AppTextStyle.mediumNormalText.copyWith(
+                          color: Colors.white.withOpacity(0.9),
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                  ),
+                  12.width,
+                  Expanded(
+                    child: Container(
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          colors: [
+                            Colors.green.shade600,
+                            Colors.green.shade700,
+                          ],
+                        ),
+                        borderRadius: BorderRadius.circular(12),
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.green.withOpacity(0.4),
+                            blurRadius: 8,
+                            offset: const Offset(0, 3),
                           ),
-                        );
-                      },
+                        ],
+                      ),
+                      child: ElevatedButton(
+                        onPressed: () => Navigator.pop(context, true),
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: Colors.transparent,
+                          shadowColor: Colors.transparent,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          padding: const EdgeInsets.symmetric(vertical: 14),
+                        ),
+                        child: Text(
+                          'Approve',
+                          style: AppTextStyle.mediumNormalText.copyWith(
+                            color: Colors.white,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                      ),
                     ),
                   ),
                 ],
               ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    _tabController = TabController(length: 3, vsync: this);
+    _lastTabIndex = _tabController.index;
+
+    // Add listener for tab changes - this fires both during and after animation
+    _tabController.addListener(_handleTabChange);
+
+    final RegulationController controller = Get.find<RegulationController>();
+    final LeaveRequestController leaveController = Get.find<LeaveRequestController>();
+    
+    controller.clearSelectionsForCurrentTab();
+    controller.selectedType = 'regularization';
+    controller.clearSelectionsForCurrentTab(); 
+    
+    controller.resetAllStatusesToPending();
+    controller.allregularizationrequests.clear();
+    controller.allcompensatoryOffRequests.clear();
+    controller.totalRequests = 0;
+    controller.hasMoreData = true;
+    
+    leaveController.resetToPendingDefault();
+    leaveController.clearSelections(); 
+    
+    controller.getAllRegulizationRequest(page: 1, pageSize: controller.pageSize, reset: true);
+
+    if (!Get.isRegistered<DraggableFabController>()) {
+      Get.put(DraggableFabController());
+    }
+  }
+
+  void _handleTabChange() {
+    final RegulationController controller = Get.find<RegulationController>();
+    final LeaveRequestController leaveController = Get.find<LeaveRequestController>();
+    final int currentIndex = _tabController.index;
+    
+    // If tab index is changing, immediately clear all selections
+    if (_tabController.indexIsChanging) {
+      // Only clear if this is a new tab change (not the same tab)
+      if (currentIndex != _lastTabIndex) {
+        controller.clearAllSelectionsImmediately();
+        leaveController.clearSelections();
+        
+        // Force immediate UI update
+        controller.update([RegulationController.uiUpdate]);
+        controller.update();
+        leaveController.update([LeaveRequestController.leaveRequestWidgetKey]);
+        leaveController.update();
+        
+        _lastTabIndex = currentIndex;
+      }
+    } else {
+      // Tab change completed - ensure clean state and load data
+      final int index = _tabController.index;
+      
+      // CRITICAL: Clear ALL selections when switching tabs to prevent state persistence
+      // This ensures that when coming back to a tab, the state is clean
+      controller.clearAllSelectionsImmediately();
+      leaveController.clearSelections();
+      
+      // Force immediate UI update to ensure state is reflected immediately, especially on mobile
+      controller.update([RegulationController.uiUpdate]);
+      controller.update();
+      leaveController.update([LeaveRequestController.leaveRequestWidgetKey]);
+      leaveController.update();
+
+      if (index == 0) {
+        controller.setSelectedType('regularization');
+      } else if (index == 1) {
+        controller.setSelectedType('comp-off');
+      } else if (index == 2) {
+        controller.setSelectedType('leaves');
+      }
+      
+      _lastTabIndex = index;
+    }
+  }
+
+  @override
+  void dispose() {
+    _tabController.removeListener(_handleTabChange);
+    _tabController.dispose();
+    
+    final RegulationController controller = Get.find<RegulationController>();
+    final LeaveRequestController leaveController = Get.find<LeaveRequestController>();
+    
+    controller.clearAllSelections();
+    leaveController.clearSelections();
+    
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final RegulationController controller = Get.find<RegulationController>();
+    final BottomNavBarController bottomNavController = Get.find<BottomNavBarController>();
+    final double screenHeight = MediaQuery.of(context).size.height;
+    final double headerHeight = screenHeight * 0.17;
+
+    if (controller.selectedType != 'regularization') {
+      controller.resetToDefaultTab();
+    }
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final LeaveRequestController leaveRequestController = Get.find<LeaveRequestController>();
+      if (leaveRequestController.allLeaveRequests.isEmpty) {
+        leaveRequestController.getAllLeaveRequest();
+      }
+    });
+
+    return SafeArea(
+      bottom: true,
+      top: false,
+      child: Scaffold(
+        backgroundColor: AppColors.backgroundColor,
+        body: Stack(
+          children: [
+            const Column(
+              children: [
+                BackgroundImageWidget(
+                  mobileHeightFactor: 0.25,
+                  webHeight: 0.2,
+                  imagePath: AppImages.dashboardScreenBgImage,
+                ),
+              ],
+            ),
+            Padding(
+              padding: const EdgeInsets.only(top: 20, right: 10, left: 10),
+              child: DefaultTabController(
+                length: 3,
+                initialIndex: controller.selectedType == 'regularization'
+                    ? 0
+                    : controller.selectedType == 'comp-off'
+                        ? 1
+                        : 2,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    HcNormalAppbarWidget(
+                      title: 'Team Requests',
+                    ),
+                    SizedBox(height: headerHeight - 20),
+                    TabBar(
+                      controller: _tabController,
+                      padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 3),
+                      labelPadding: const EdgeInsets.symmetric(horizontal: 1),
+                      isScrollable: false,
+                      indicatorSize: TabBarIndicatorSize.tab,
+                      indicator: BoxDecoration(
+                        color: AppColors.parentBgColor,
+                        borderRadius: BorderRadius.circular(22),
+                      ),
+                      indicatorPadding: const EdgeInsets.symmetric(horizontal: 5),
+                      labelColor: AppColors.white,
+                      unselectedLabelColor: AppColors.white.withOpacity(0.75),
+                      labelStyle: AppTextStyle.mediumHeader.copyWith(fontSize: 13),
+                      unselectedLabelStyle: AppTextStyle.mediumHeader.copyWith(fontSize: 13),
+                      dividerColor: Colors.transparent,
+                      overlayColor: MaterialStatePropertyAll(Colors.transparent),
+                      tabs: [
+                        Tab(
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(vertical: 2),
+                            margin: const EdgeInsets.symmetric(horizontal: 3),
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(22),
+                              border: Border.all(width: 1, color: AppColors.textGreyColor),
+                            ),
+                            child: const Center(child: Text('Regularization')),
+                          ),
+                        ),
+                        Tab(
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(vertical: 2),
+                            margin: const EdgeInsets.symmetric(horizontal: 3),
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(22),
+                              border: Border.all(width: 1, color: AppColors.textGreyColor),
+                            ),
+                            child: const Center(child: Text('Compensatory Off')),
+                          ),
+                        ),
+                        Tab(
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(vertical: 2),
+                            margin: const EdgeInsets.symmetric(horizontal: 3),
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(22),
+                              border: Border.all(width: 1, color: AppColors.textGreyColor),
+                            ),
+                            child: const Center(child: Text('Leaves')),
+                          ),
+                        ),
+                      ],
+                    ),
+                    Expanded(
+                      child: TabBarView(
+                        controller: _tabController,
+                        children: [
+                          Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 9),
+                            child: _buildRegularizationTab(controller, bottomNavController),
+                          ),
+                          Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 9),
+                            child: _buildCompensatoryOffTab(controller, bottomNavController),
+                          ),
+                          Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 9),
+                            child: _buildLeaveRequestsTab(controller, bottomNavController),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            DraggableFilterFab(
+              onTap: () => _openFilterBottomSheet(context),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildRegularizationTab(RegulationController controller, BottomNavBarController bottomNavController) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        15.height,
+        GetBuilder<RegulationController>(
+          id: RegulationController.uiUpdate,
+          builder: (_) {
+            return GetBuilder<RegulationController>(
+              id: RegulationController.selectionUpdate,
+              builder: (_) {
+                final currentStatus = controller.currentSelectedStatus;
+                
+                if (currentStatus.toLowerCase() == 'all') {
+                  return const SizedBox.shrink();
+                }
+                final pendingExists = controller.allregularizationrequests.any((r) => (r.status ?? '').toLowerCase() == 'pending');
+                if (!pendingExists) {
+                  return const SizedBox.shrink();
+                }
+                if (currentStatus.toLowerCase() != 'pending') {
+                  return const SizedBox.shrink();
+                }
+
+                final hasSelections = controller.hasAnySelectionInCurrentTab;
+                final selectedCount = controller.pageSize;
+                final masterChecked = controller.masterCheckedForTab('regularization');
+
+                return Padding(
+                  padding: const EdgeInsets.only(left: 4, bottom: 12, right: 4),
+                  child: Row(
+                    children: [
+                        _buildMasterCheckbox(
+                        value: masterChecked,
+                        onChanged: (v) {
+                          controller.toggleMasterCheckboxForCurrentTab(v ?? false, forceTab: 'regularization');
+                        },
+                        label: 'Select all',
+                      ),
+                      const Spacer(),
+                      if (hasSelections)
+                        _buildApproveButton(
+                          selectedCount: selectedCount,
+                          onPressed: () async {
+                            final confirmed = await _showEnhancedApproveDialog(context, selectedCount);
+                            if (confirmed == true) {
+                              await controller.bulkApproveSelected();
+                            }
+                          },
+                        ),
+                    ],
+                  ),
+                );
+              },
+            );
+          },
+        ),
+
+        Expanded(
+          child: GetBuilder<RegulationController>(
+            id: RegulationController.uiUpdate,
+            builder: (ctrl) {
+              if (ctrl.isLoading && ctrl.allregularizationrequests.isEmpty) {
+                return const Center(
+                  child: CircularProgressIndicator(color: AppColors.parentBgColor),
+                );
+              }
+
+              final allRequests = ctrl.allregularizationrequests;
+
+              if (!ctrl.isLoading && allRequests.isEmpty) {
+                return const Center(
+                  child: DataNotFoundButtonWidget(
+                    title: "No requests available",
+                    des: "",
+                  ),
+                );
+              }
+
+              final totalRecords = ctrl.totalRequests;
+
+              return RefreshIndicator(
+                color: AppColors.parentBgColor,
+                backgroundColor: AppColors.cardBackgroundColor,
+                onRefresh: () async {
+                  await ctrl.getAllRegulizationRequest(
+                    page: 1,
+                    pageSize: ctrl.pageSize,
+                    reset: true,
+                  );
+                },
+                child: GetBuilder<RegulationController>(
+                  id: RegulationController.selectionUpdate,
+                  builder: (selectionCtrl) {
+                    final rebuildKey = selectionCtrl.selectionRebuildKey;
+                    final selectedCount = selectionCtrl.selectionCountForCurrentTab;
+                    final selectionKey = ValueKey('reg_selection_${selectedCount}_rebuild_$rebuildKey');
+                    
+                    return PaginationWidget(
+                      key: selectionKey,
+                      totalRecords: totalRecords,
+                      itemCount: allRequests.length,
+                      fetchData: ctrl.fetchRegularizationRequests,
+                    shimmer: ctrl.isPaginationLoading
+                        ? const Padding(
+                            padding: EdgeInsets.all(16.0),
+                            child: Center(
+                              child: CircularProgressIndicator(color: AppColors.parentBgColor),
+                            ),
+                          )
+                        : const SizedBox.shrink(),
+                    noResultFound: const DataNotFoundButtonWidget(des: ""),
+                    itemBuilder: (context, index) {
+                      final request = allRequests[index];
+                    final date = request.date != null
+                        ? DateTimeConversion.formatBackendDateWithIST(request.date.toString())
+                        : "-";
+
+                    DateTime? inUtc = request.inTime;
+                    DateTime? outUtc = request.outTime;
+                    final Duration istOffset = const Duration(hours: 5, minutes: 30);
+
+                    final inTime = inUtc != null
+                        ? DateFormat('hh:mm a').format((inUtc.isUtc ? inUtc : inUtc.toUtc()).add(istOffset))
+                        : "-";
+
+                    final outTime = outUtc != null
+                        ? DateFormat('hh:mm a').format((outUtc.isUtc ? outUtc : outUtc.toUtc()).add(istOffset))
+                        : "-";
+
+                    final bool showInAndOutTime = (inUtc != null || outUtc != null);
+
+                    final isApproved = request.status?.toLowerCase() == "approved";
+                    final isPending = request.status?.toLowerCase() == "pending";
+
+                    final canApprove = bottomNavController.hasPermissionAction('RR', 'Approve');
+                    final canReject = bottomNavController.hasPermissionAction('RR', 'Reject');
+                    final isExpanded = ctrl.isCardExpanded(index);
+                    final totalHours = _getTotalHours(request);
+                    final shiftTotalTime = _getShiftTotalTime(request);
+
+                    final isCancelExpanded = ctrl.isCancelReasonExpanded(index);
+                    final currentStatus = ctrl.currentSelectedStatus;
+                    final bool eligible = isPending && ctrl.selectedType == 'regularization'
+                            ? ctrl.canSelectRegularization(request)
+                            : isPending;
+
+                    return GetBuilder<RegulationController>(
+                      id: RegulationController.selectionUpdate,
+                      builder: (_) {
+                        final currentController = Get.find<RegulationController>();
+                        final requestId = request.id ?? '';
+                        final currentIsSelected = currentController.isCardSelected(requestId, forceTab: 'regularization');
+                        
+                        final bool showCheckbox = eligible &&
+                            currentController.shouldShowCheckboxesForTab('regularization') &&
+                            currentStatus.toLowerCase() == 'pending';
+                        
+                        return Padding(
+                          padding: const EdgeInsets.only(bottom: 15.0),
+                          child: RegulationWidget(
+                            key: ValueKey('reg_${requestId}_sel_$currentIsSelected'),
+                            isExpanded: isExpanded,
+                            onToggle: () => ctrl.toggleCardExpansion(index),
+                            index: index,
+                            employeeName: request.user?.name ?? "Unknown Employee",
+                            status: request.status,
+                            cancelReason: request.cancelReason ?? "",
+                            isCancelReasonExpanded: isCancelExpanded,
+                            onCancelReasonToggle: () => ctrl.toggleCancelReasonExpansion(index),
+                            date: date,
+                            inTime: inTime,
+                            outTime: outTime,
+                            showInAndOutTime: showInAndOutTime,
+                            totalHours: totalHours,
+                            shiftTotalTime: shiftTotalTime,
+                            reason: request.reason ?? "No reason provided",
+                            isApproved: isApproved,
+                            onApprove: (isPending && canApprove)
+                                ? () async {
+                                    await ctrl.updateRegulizationRequest(
+                                      request.id,
+                                      "approved",
+                                      reason: "",
+                                    );
+                                  }
+                                : null,
+                            onReject: (isPending && canReject)
+                                ? () {
+                                    AddReasonSheet.showCommentSheet(
+                                      addCallBack: (value) async {
+                                        if (value != null && value.isNotEmpty) {
+                                          await ctrl.updateRegulizationRequest(
+                                            request.id,
+                                            "rejected",
+                                            reason: value,
+                                          );
+                                        }
+                                      },
+                                    );
+                                  }
+                                : null,
+                            onCancel: (isApproved)
+                                ? () {
+                                    CancelRegularizationBottomSheet.showCancelSheet(
+                                      regularizationId: request.id ?? '',
+                                      employeeName: request.user?.name ?? "Unknown Employee",
+                                      date: date,
+                                      inTime: inTime,
+                                      outTime: outTime,
+                                      clientId: GetStorage().read(LocalStorageKeyStrings.clientId)?.toString() ?? '',
+                                      onFetchApprover: (id) async {
+                                        return await ctrl.fetchApproverName(id);
+                                      },
+                                      addCallBack: (cancelReason) async {
+                                        if (cancelReason.isNotEmpty && request.id != null) {
+                                          await ctrl.updateRegulizationRequest(
+                                            request.id,
+                                            "cancelled",
+                                            reason: cancelReason,
+                                          );
+                                        }
+                                      },
+                                    );
+                                  }
+                                : null,
+                            showSelection: showCheckbox,
+                            isSelected: currentIsSelected,
+                            onSelectionChanged: (v) {
+                              final id = request.id;
+                              if (id != null) {
+                                currentController.toggleCardSelection(id, v ?? false);
+                              }
+                            },
+                          ),
+                        );
+                      },
+                    );
+                  },
+                    );
+                  },
+                ),
+              );
+            },
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildCompensatoryOffTab(RegulationController controller, BottomNavBarController bottomNavController) {
+    return Padding(
+      padding: const EdgeInsets.only(top: 15),
+      child: Column(
+        children: [
+          GetBuilder<RegulationController>(
+            id: RegulationController.uiUpdate,
+            builder: (_) {
+              return GetBuilder<RegulationController>(
+                id: RegulationController.selectionUpdate,
+                builder: (_) {
+                  final currentStatus = controller.currentSelectedStatus;
+                  if (currentStatus.toLowerCase() == 'all') return const SizedBox.shrink();
+                  final pendingExists = controller.allcompensatoryOffRequests.any((r) => (r.status ?? '').toLowerCase() == 'pending');
+                  if (!pendingExists) return const SizedBox.shrink();
+                  if (currentStatus.toLowerCase() != 'pending') return const SizedBox.shrink();
+
+                  final hasSelections = controller.hasAnySelectionInCurrentTab;
+                  final selectedCount = controller.pageSize;
+                  final masterChecked = controller.masterCheckedForTab('comp-off');
+
+                  return Padding(
+                    padding: const EdgeInsets.only(left: 4, bottom: 12, right: 4),
+                    child: Row(
+                      children: [
+                        _buildMasterCheckbox(
+                          value: masterChecked,
+                          onChanged: (v) {
+                            controller.toggleMasterCheckboxForCurrentTab(v ?? false, forceTab: 'comp-off');
+                          },
+                          label: 'Select all',
+                        ),
+                        const Spacer(),
+                        if (hasSelections)
+                          _buildApproveButton(
+                            selectedCount: selectedCount,
+                            onPressed: () async {
+                              final confirmed = await _showEnhancedApproveDialog(context, selectedCount);
+                              if (confirmed == true) {
+                                await controller.bulkApproveSelected();
+                              }
+                            },
+                          ),
+                      ],
+                    ),
+                  );
+                },
+              );
+            },
+          ),
+          Expanded(
+            child: GetBuilder<RegulationController>(
+              id: RegulationController.uiUpdate,
+              builder: (ctrl) {
+                if (ctrl.isLoading && ctrl.allcompensatoryOffRequests.isEmpty) {
+                  return const Center(
+                    child: CircularProgressIndicator(color: AppColors.parentBgColor),
+                  );
+                }
+
+                final allRequests = ctrl.allcompensatoryOffRequests;
+
+                if (!ctrl.isLoading && allRequests.isEmpty) {
+                  return const Center(
+                    child: DataNotFoundButtonWidget(
+                      title: "No compensatory off requests available",
+                      des: "",
+                    ),
+                  );
+                }
+
+                final totalRecords = ctrl.totalRequests;
+                return RefreshIndicator(
+                  color: AppColors.parentBgColor,
+                  backgroundColor: AppColors.cardBackgroundColor,
+                  onRefresh: () async {
+                    await ctrl.getAllComOffRequest(
+                      page: 1,
+                      pageSize: ctrl.pageSize,
+                      reset: true,
+                    );
+                  },
+                  child: GetBuilder<RegulationController>(
+                    id: RegulationController.selectionUpdate,
+                    builder: (selectionCtrl) {
+                      final rebuildKey = selectionCtrl.selectionRebuildKey;
+                      final selectedCount = selectionCtrl.selectionCountForCurrentTab;
+                      final selectionKey = ValueKey('comoff_selection_${selectedCount}_rebuild_$rebuildKey');
+                      
+                      return PaginationWidget(
+                        key: selectionKey,
+                        totalRecords: totalRecords,
+                        itemCount: allRequests.length,
+                      fetchData: (page, limit) async {
+                        await ctrl.fetchComOffRequests(page, limit);
+                      },
+                      shimmer: ctrl.isPaginationLoading
+                          ? const Padding(
+                              padding: EdgeInsets.all(16.0),
+                              child: Center(
+                                child: CircularProgressIndicator(color: AppColors.parentBgColor),
+                              ),
+                            )
+                          : const SizedBox.shrink(),
+                      noResultFound: const DataNotFoundButtonWidget(des: ""),
+                      itemBuilder: (context, index) {
+                        final request = allRequests[index];
+                      final date = request.date != null
+                          ? DateTimeConversion.formatBackendDateWithIST(request.date.toString())
+                          : "-";
+
+                      final isApproved = request.status?.toLowerCase() == "approved";
+                      final isPending = request.status?.toLowerCase() == "pending";
+
+                      final canApprove = bottomNavController.hasPermissionAction('RR', 'Approve');
+                      final canReject = bottomNavController.hasPermissionAction('RR', 'Reject');
+                      final isExpanded = ctrl.isCardExpanded(index);
+                      final isCancelExpanded = ctrl.isCancelReasonExpanded(index);
+                      final currentStatus = ctrl.currentSelectedStatus;
+
+                      return GetBuilder<RegulationController>(
+                        id: RegulationController.selectionUpdate,
+                        builder: (_) {
+                          final currentController = Get.find<RegulationController>();
+                          final requestId = request.id ?? '';
+                          final currentIsSelected = currentController.isCardSelected(requestId, forceTab: 'comp-off');
+                          
+                          final bool showCheckbox = isPending &&
+                              currentController.shouldShowCheckboxesForTab('comp-off') &&
+                              currentStatus.toLowerCase() == 'pending';
+                          
+                          return Padding(
+                            padding: const EdgeInsets.only(bottom: 15.0),
+                            child: RegulationWidget(
+                              key: ValueKey('comoff_${requestId}_sel_$currentIsSelected'),
+                              isExpanded: isExpanded,
+                              onToggle: () => ctrl.toggleCardExpansion(index),
+                              index: index,
+                              status: request.status,
+                              cancelReason: request.cancelReason ?? "",
+                              isCancelReasonExpanded: isCancelExpanded,
+                              onCancelReasonToggle: () => ctrl.toggleCancelReasonExpansion(index),
+                              employeeName: request.user?.name ?? "Unknown Employee",
+                              date: date,
+                              inTime: '',
+                              outTime: '',
+                              showInAndOutTime: false,
+                              reason: request.reason ?? "No reason provided",
+                              isApproved: isApproved,
+                              totalHours: null,
+                              shiftTotalTime: null,
+                              onApprove: (isPending && canApprove)
+                                  ? () async {
+                                      await ctrl.updateComOffRequest(
+                                        request.id,
+                                        "approved",
+                                        reason: "",
+                                      );
+                                    }
+                                  : null,
+                              onReject: (isPending && canReject)
+                                  ? () {
+                                      AddReasonSheet.showCommentSheet(
+                                        addCallBack: (value) async {
+                                          if (value != null && value.isNotEmpty) {
+                                            await ctrl.updateComOffRequest(
+                                              request.id,
+                                              "rejected",
+                                              reason: value,
+                                            );
+                                          }
+                                        },
+                                      );
+                                    }
+                                  : null,
+                              showSelection: showCheckbox,
+                              isSelected: currentIsSelected,
+                              onSelectionChanged: (v) {
+                                final id = request.id;
+                                if (id != null) {
+                                  currentController.toggleCardSelection(id, v ?? false);
+                                }
+                              },
+                            ),
+                          );
+                        },
+                      );
+                    },
+                      );
+                    },
+                  ),
+                );
+              },
             ),
           ),
         ],
       ),
     );
+  }
+
+  Widget _buildLeaveRequestsTab(RegulationController controller, BottomNavBarController bottomNavController) {
+    final LeaveRequestController leaveCtrl = Get.find<LeaveRequestController>();
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        15.height,
+        GetBuilder<LeaveRequestController>(
+          id: LeaveRequestController.leaveRequestWidgetKey,
+          builder: (_) {
+            final currentStatus = leaveCtrl.selectedStatus;
+            if (currentStatus.toLowerCase() == 'all') return const SizedBox.shrink();
+            final pendingExists = leaveCtrl.allLeaveRequests.any((r) => (r.status ?? '').toLowerCase() == 'pending');
+            if (!pendingExists) return const SizedBox.shrink();
+            if (currentStatus.toLowerCase() != 'pending') return const SizedBox.shrink();
+
+            final hasSelections = leaveCtrl.hasAnySelection;
+            final selectedCount = leaveCtrl.totalPages;
+
+            return Padding(
+              padding: const EdgeInsets.only(left: 4, bottom: 12, right: 4),
+              child: Row(
+                children: [
+                  _buildMasterCheckbox(
+                    value: leaveCtrl.masterChecked,
+                    onChanged: (v) => leaveCtrl.toggleMasterCheckbox(v ?? false),
+                    label: 'Select all',
+                  ),
+                  const Spacer(),
+                  if (hasSelections)
+                    _buildApproveButton(
+                      selectedCount: selectedCount,
+                      onPressed: () async {
+                        final confirmed = await _showEnhancedApproveDialog(context, selectedCount);
+                        if (confirmed == true) {
+                          await leaveCtrl.bulkApproveSelected();
+                        }
+                      },
+                    ),
+                ],
+              ),
+            );
+          },
+        ),
+
+        Expanded(
+          child: GetBuilder<LeaveRequestController>(
+            id: LeaveRequestController.leaveRequestWidgetKey,
+            builder: (controller) {
+              if (controller.isLoading && controller.allLeaveRequests.isEmpty) {
+                return const Center(
+                  child: CircularProgressIndicator(color: AppColors.parentBgColor),
+                );
+              }
+
+              if (!controller.isLoading && controller.allLeaveRequests.isEmpty) {
+                return const Center(
+                  child: DataNotFoundButtonWidget(
+                    title: "No leave requests available",
+                    des: "",
+                  ),
+                );
+              }
+
+              return RefreshIndicator(
+                color: AppColors.parentBgColor,
+                backgroundColor: AppColors.cardBackgroundColor,
+                onRefresh: () async {
+                  await controller.getAllLeaveRequest();
+                },
+                child: PaginationWidget(
+                  totalRecords: controller.totalLeaveRequests,
+                  itemCount: controller.allLeaveRequests.length,
+                  pageSize: controller.pageSize,
+                  fetchData: (page, limit) async {
+                    await controller.fetchLeaveRequestsForPagination(page, limit);
+                  },
+                  itemBuilder: (context, index) {
+                    if (index >= controller.allLeaveRequests.length) {
+                      return const SizedBox.shrink();
+                    }
+
+                    final request = controller.allLeaveRequests[index];
+
+                    final fromDate = request.leaveFrom != null
+                        ? DateTimeConversion.formatDateString(request.leaveFrom.toString())
+                        : "-";
+                    final toDate = request.leaveTill != null
+                        ? DateTimeConversion.formatDateString(request.leaveTill.toString())
+                        : "-";
+
+                    final String statusName = request.status?.toLowerCase() ?? "";
+                    final bool isApproved = statusName == "approved";
+                    final bool showApprovalButtons = statusName == "pending" &&
+                        controller.shouldShowAnyActionButtons(request);
+                    final bool showCancelButton = controller.shouldShowManagerCancelButton(request);
+                    final bool showCancelIcon = controller.shouldShowCancelIcon(request);
+
+                    final bool canApprove = bottomNavController.hasPermissionAction('LRT', 'read') ||
+                        bottomNavController.hasPermissionAction('LRT', 'approve');
+                    final bool canReject = bottomNavController.hasPermissionAction('LRT', 'read') ||
+                        bottomNavController.hasPermissionAction('LRT', 'reject');
+                    final isReasonExpanded = controller.isSectionExpanded(index, 'reason');
+                    final isCancelExpanded = controller.isSectionExpanded(index, 'cancel');
+                    final isLeaveTypeExpanded = controller.isSectionExpanded(index, 'leaveType');
+
+                    final bool isPending = (request.status ?? '').toLowerCase() == 'pending';
+                    final currentStatus = controller.selectedStatus;
+                    final bool showCheckbox = isPending &&
+                        controller.shouldShowCheckboxes &&
+                        currentStatus.toLowerCase() == 'pending';
+
+                    return Padding(
+                      padding: const EdgeInsets.only(bottom: 16),
+                      child: LeaveRequestContainerWidget(
+                        isReasonExpanded: isReasonExpanded,
+                        isCancelExpanded: isCancelExpanded,
+                        isLeaveTypeExpanded: isLeaveTypeExpanded,
+                        onToggleReason: () => controller.toggleCardSection(index, 'reason'),
+                        onToggleCancel: () => controller.toggleCardSection(index, 'cancel'),
+                        onToggleLeaveType: () => controller.toggleCardSection(index, 'leaveType'),
+                        index: index,
+                        firstname: request.user?.firstName ?? "Unknown User",
+                        lastname: request.user?.lastName ?? "Unknown User",
+                        leaveType: _formatLeaveType(request.leaveType),
+                        status: request.status ?? "",
+                        fromDate: fromDate,
+                        toDate: toDate,
+                        reason: request.leaveReason ?? "No reason provided",
+                        showApprovalButtons: showApprovalButtons && (canApprove || canReject),
+                        isApproved: isApproved,
+                        onApprove: canApprove
+                            ? () {
+                                controller.approveLeave(request.id, "approved");
+                              }
+                            : () {},
+                        onReject: canReject
+                            ? () {
+                                AddReasonSheet.showCommentSheet(
+                                  addCallBack: (value) async {
+                                    if (value.isNotEmpty) {
+                                      controller.approveLeave(request.id, "rejected", reason: value);
+                                    }
+                                  },
+                                );
+                              }
+                            : () {},
+                        noOfDays: _formatNoOfDays(request.noOfDays),
+                        leaveRequest: request,
+                        showCancelButton: showCancelButton,
+                        showCancelIcon: showCancelIcon,
+                        onCancel: showCancelButton
+                            ? () {
+                                final DateTime safeDate = request.leaveFrom ?? request.leaveTill ?? DateTime.now();
+                                EnhancedCancelReasonSheet.showCancelSheet(
+                                  leaveType: _formatLeaveType(request.leaveType),
+                                  leaveDate: safeDate,
+                                  leaveFrom: request.leaveFrom ?? safeDate,
+                                  leaveTill: request.leaveTill ?? safeDate,
+                                  addCallBack: (reason) async {
+                                    if (reason.isNotEmpty && request.id != null) {
+                                      controller.approveLeave(request.id, "cancelled", reason: reason);
+                                    }
+                                  },
+                                );
+                              }
+                            : null,
+                        onCancelIconPressed: showCancelIcon
+                            ? () {
+                                controller.approveLeave(request.id, "cancelled");
+                              }
+                            : null,
+                        approvedBy: '${request.approvedBy?.firstName ?? ""} ${request.approvedBy?.lastName ?? ""}',
+                        showSelection: showCheckbox,
+                        isSelected: controller.isCardSelected(request.id ?? ''),
+                        onSelectionChanged: (v) {
+                          final id = request.id;
+                          if (id != null) {
+                            controller.toggleCardSelection(id, v ?? false);
+                          }
+                        },
+                        showViewButton: request.leaveAttachmentMapping.isNotEmpty &&
+                                (canApprove || canReject),
+                        onViewAttachment: request.leaveAttachmentMapping.isNotEmpty
+                            ? () {
+                               
+                                controller.viewLeaveAttachment(request.leaveAttachmentMapping,context );
+                              }
+                            : null,
+                      ),
+                    );
+                  },
+                  noResultFound: const DataNotFoundButtonWidget(),
+                  shimmer: const Center(
+                    child: CircularProgressIndicator(color: AppColors.parentBgColor),
+                  ),
+                ),
+              );
+            },
+          ),
+        ),
+      ],
+    );
+  }
+
+  void _openFilterBottomSheet(BuildContext context) {
+    final RegulationController regCtrl = Get.find<RegulationController>();
+    final LeaveRequestController leaveCtrl = Get.find<LeaveRequestController>();
+
+    final List<Map<String, dynamic>> statuses = [
+      {
+        'value': 'all',
+        'label': 'All Requests',
+        'icon': Icons.list_alt_rounded,
+        'color': Colors.blue,
+      },
+      {
+        'value': 'approved',
+        'label': 'Approved',
+        'icon': Icons.check_circle_rounded,
+        'color': Colors.green,
+      },
+      {
+        'value': 'pending',
+        'label': 'Pending',
+        'icon': Icons.schedule_rounded,
+        'color': Colors.orange,
+      },
+      {
+        'value': 'rejected',
+        'label': 'Rejected',
+        'icon': Icons.cancel_rounded,
+        'color': Colors.red,
+      },
+      {
+        'value': 'cancelled',
+        'label': 'Cancelled',
+        'icon': Icons.block_rounded,
+        'color': Colors.grey,
+      },
+    ];
+
+    String currentStatus = 'pending';
+    if (regCtrl.selectedType == 'leaves') {
+      currentStatus = leaveCtrl.selectedStatus;
+    } else {
+      currentStatus = regCtrl.currentSelectedStatus;
+    }
+
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: Colors.transparent,
+      isScrollControlled: true,
+      builder: (_) {
+        String tempSelection = currentStatus;
+        return StatefulBuilder(
+          builder: (context, setState) {
+            return Container(
+              decoration: BoxDecoration(
+                color: AppColors.cardBackgroundColor,
+                borderRadius: const BorderRadius.vertical(
+                  top: Radius.circular(28),
+                ),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withOpacity(0.3),
+                    blurRadius: 20,
+                    offset: const Offset(0, -5),
+                  ),
+                ],
+              ),
+              child: SafeArea(
+                child: Padding(
+                  padding: EdgeInsets.only(
+                    left: 20,
+                    right: 20,
+                    top: 8,
+                    bottom: MediaQuery.of(context).viewInsets.bottom + 20,
+                  ),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Container(
+                        width: 40,
+                        height: 4,
+                        margin: const EdgeInsets.only(bottom: 20),
+                        decoration: BoxDecoration(
+                          color: Colors.white.withOpacity(0.3),
+                          borderRadius: BorderRadius.circular(2),
+                        ),
+                      ),
+                      Row(
+                        children: [
+                          Container(
+                            padding: const EdgeInsets.all(10),
+                            decoration: BoxDecoration(
+                              color: AppColors.parentBgColor.withOpacity(0.15),
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                            child: Icon(
+                              Icons.filter_list_rounded,
+                              color: AppColors.parentBgColor,
+                              size: 24,
+                            ),
+                          ),
+                          12.width,
+                          Text(
+                            'Filter Requests',
+                            style: AppTextStyle.mediumHeader.copyWith(
+                              color: AppColors.white,
+                              fontSize: 20,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                          const Spacer(),
+                          IconButton(
+                            onPressed: () => Navigator.of(context).pop(),
+                            icon: Container(
+                              padding: const EdgeInsets.all(6),
+                              decoration: BoxDecoration(
+                                color: Colors.white.withOpacity(0.1),
+                                shape: BoxShape.circle,
+                              ),
+                              child: const Icon(
+                                Icons.close_rounded,
+                                color: Colors.white,
+                                size: 20,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                      20.height,
+                      ConstrainedBox(
+                        constraints: BoxConstraints(
+                          maxHeight: MediaQuery.of(context).size.height * 0.5,
+                        ),
+                        child: ListView.builder(
+                          shrinkWrap: true,
+                          itemCount: statuses.length,
+                          itemBuilder: (context, i) {
+                            final statusData = statuses[i];
+                            final statusValue = statusData['value'] as String;
+                            final selected = tempSelection == statusValue;
+
+                            return Padding(
+                              padding: const EdgeInsets.only(bottom: 12),
+                              child: Material(
+                                color: Colors.transparent,
+                                child: InkWell(
+                                  onTap: () {
+                                    setState(() => tempSelection = statusValue);
+                                  },
+                                  borderRadius: BorderRadius.circular(16),
+                                  child: AnimatedContainer(
+                                    duration: const Duration(milliseconds: 200),
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 16,
+                                      vertical: 16,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      color: selected
+                                          ? AppColors.parentBgColor.withOpacity(0.15)
+                                          : Colors.white.withOpacity(0.05),
+                                      borderRadius: BorderRadius.circular(16),
+                                      border: Border.all(
+                                        color: selected
+                                            ? AppColors.parentBgColor
+                                            : Colors.white.withOpacity(0.1),
+                                        width: selected ? 2 : 1,
+                                      ),
+                                    ),
+                                    child: Row(
+                                      children: [
+                                        Container(
+                                          padding: const EdgeInsets.all(10),
+                                          decoration: BoxDecoration(
+                                            color: (statusData['color'] as Color).withOpacity(0.15),
+                                            borderRadius: BorderRadius.circular(12),
+                                          ),
+                                          child: Icon(
+                                            statusData['icon'] as IconData,
+                                            color: statusData['color'] as Color,
+                                            size: 22,
+                                          ),
+                                        ),
+                                        16.width,
+                                        Expanded(
+                                          child: Text(
+                                            statusData['label'] as String,
+                                            style: AppTextStyle.mediumNormalText.copyWith(
+                                              color: AppColors.white,
+                                              fontSize: 15,
+                                              fontWeight: selected ? FontWeight.w600 : FontWeight.normal,
+                                            ),
+                                          ),
+                                        ),
+                                        AnimatedContainer(
+                                          duration: const Duration(milliseconds: 200),
+                                          width: 24,
+                                          height: 24,
+                                          decoration: BoxDecoration(
+                                            shape: BoxShape.circle,
+                                            color: selected ? AppColors.parentBgColor : Colors.transparent,
+                                            border: Border.all(
+                                              color: selected
+                                                  ? AppColors.parentBgColor
+                                                  : Colors.white.withOpacity(0.4),
+                                              width: 2,
+                                            ),
+                                          ),
+                                          child: selected
+                                              ? const Icon(
+                                                  Icons.check,
+                                                  color: Colors.white,
+                                                  size: 16,
+                                                )
+                                              : null,
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            );
+                          },
+                        ),
+                      ),
+                      20.height,
+                      SizedBox(
+                        width: double.infinity,
+                        child: Container(
+                          decoration: BoxDecoration(
+                            gradient: LinearGradient(
+                              colors: [
+                                AppColors.parentBgColor,
+                                AppColors.parentBgColor.withOpacity(0.8),
+                              ],
+                            ),
+                            borderRadius: BorderRadius.circular(16),
+                            boxShadow: [
+                              BoxShadow(
+                                color: AppColors.parentBgColor.withOpacity(0.4),
+                                blurRadius: 12,
+                                offset: const Offset(0, 4),
+                              ),
+                            ],
+                          ),
+                          child: ElevatedButton(
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: Colors.transparent,
+                              shadowColor: Colors.transparent,
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(16),
+                              ),
+                              padding: const EdgeInsets.symmetric(vertical: 16),
+                            ),
+                            onPressed: () async {
+                              if (regCtrl.selectedType == 'leaves') {
+                                leaveCtrl.setSelectedStatus(tempSelection);
+                                await leaveCtrl.getAllLeaveRequest();
+                              } else if (regCtrl.selectedType == 'regularization') {
+                                regCtrl.setSelectedStatusForCurrentTab(tempSelection);
+                                await regCtrl.getAllRegulizationRequest(
+                                  page: 1,
+                                  pageSize: regCtrl.pageSize,
+                                  reset: true,
+                                );
+                              } else if (regCtrl.selectedType == 'comp-off') {
+                                regCtrl.setSelectedStatusForCurrentTab(tempSelection);
+                                await regCtrl.getAllComOffRequest(
+                                  page: 1,
+                                  pageSize: regCtrl.pageSize,
+                                  reset: true,
+                                );
+                              }
+                              if (context.mounted) Navigator.of(context).pop();
+                            },
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                const Icon(
+                                  Icons.check_circle_rounded,
+                                  color: Colors.white,
+                                  size: 20,
+                                ),
+                                8.width,
+                                Text(
+                                  'Apply Filter',
+                                  style: AppTextStyle.mediumNormalText.copyWith(
+                                    color: AppColors.white,
+                                    fontWeight: FontWeight.bold,
+                                    fontSize: 16,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            );
+          },
+        );
+      },
+    );
+  }
+
+  String _formatNoOfDays(dynamic noOfDays) {
+    if (noOfDays == null) return "0";
+
+    if (noOfDays is String) {
+      try {
+        final doubleValue = double.parse(noOfDays);
+        if (doubleValue == doubleValue.truncateToDouble()) {
+          return doubleValue.toInt().toString();
+        }
+        return doubleValue.toString();
+      } catch (e) {
+        return noOfDays;
+      }
+    }
+
+    if (noOfDays is int) {
+      return noOfDays.toString();
+    }
+
+    if (noOfDays is double) {
+      if (noOfDays == noOfDays.truncateToDouble()) {
+        return noOfDays.toInt().toString();
+      }
+      return noOfDays.toString();
+    }
+
+    return noOfDays.toString();
+  }
+
+  String _formatLeaveType(String? leaveType) {
+    if (leaveType == null || leaveType.isEmpty) {
+      return "Unknown Leave Type";
+    }
+
+    final words = leaveType.split(RegExp(r'[\s_-]+'));
+
+    final formattedWords = words.map((word) {
+      if (word.isEmpty) return word;
+      return word[0].toUpperCase() + word.substring(1).toLowerCase();
+    });
+
+    return formattedWords.join(' ');
   }
 }

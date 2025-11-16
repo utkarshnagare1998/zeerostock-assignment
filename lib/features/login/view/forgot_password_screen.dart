@@ -23,16 +23,14 @@ class ForgotPasswordScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final ForgotPasswordController controller = Get.put(ForgotPasswordController(), permanent: false);
-    final String? prefillPhone = GetStorage().read("prefillForgotPhone");
-    final bool isReadOnly = GetStorage().read("prefillForgotPhoneReadOnly") == true;
-    if ((prefillPhone?.isNotEmpty ?? false) && controller.phoneController.text.isEmpty) {
-      controller.phoneController.text = prefillPhone!;
-      controller.currentStep = ForgotPasswordStep.sendOtp;
-      controller.update([controller.stepKey, controller.phoneValidationKey]);
-      GetStorage().remove("prefillForgotPhone");
-      GetStorage().write("prefillForgotPhoneReadOnly", false);
-    }
+   final ForgotPasswordController controller = Get.put(ForgotPasswordController(), permanent: false);
+   final String? prefillPhone = GetStorage().read("prefillForgotPhone");
+       if ((prefillPhone?.isNotEmpty ?? false) && controller.phoneController.text.isEmpty) {
+  controller.phoneController.text = prefillPhone!;
+  controller.currentStep = ForgotPasswordStep.sendOtp;
+  controller.update([controller.stepKey, controller.phoneValidationKey]);
+  controller.checkPhoneValidity();
+}
 
     final GlobalKey<FormState> formKey = GlobalKey<FormState>();
 
@@ -99,17 +97,16 @@ class ForgotPasswordScreen extends StatelessWidget {
                                           hintText: AppStrings.enterNumberText,
                                           controller: controller.phoneController,
                                           focusNode: controller.phoneFocusNode,
-                                          suffixIconPath: AppImages.coreArrowRight,
                                           cursorColor: AppColors.parentBgColor,
                                           keyboardType: TextInputType.phone,
                                           inputFormatters: const [
                                             PhoneWithOptionalPlusFormatter(),
                                           ],
-                                          readOnly: isReadOnly,
-                                          enabled: !isReadOnly,
+                                          readOnly: (isSetText != null && isSetText!.isNotEmpty),
+                                             enabled: !(isSetText != null && isSetText!.isNotEmpty),
                                           onChanged: (value) {
                                             // Enable button if valid pattern
-                                            final match = RegExp(r'^[6-9]\d{9}(\+\d+)?$').hasMatch(value.trim());
+                                            final match = RegExp(r'^[6-9]\d{9}(\+\d{1,3})?$').hasMatch(value.trim());
                                             controller.showNextButton = match;
                                             controller.update([controller.buttonVisibilityKey]);
                                           },
@@ -130,7 +127,7 @@ class ForgotPasswordScreen extends StatelessWidget {
                                             if (!regExp.hasMatch(mainPhone)) {
                                               return ValidatorErrorMsg.mobileValidMessage;
                                             }
-                                            const fullPattern = r'^[6-9]\d{9}(\+\d+)?$';
+                                            const fullPattern = r'^[6-9]\d{9}(\+\d{1,3})?$';
                                             final fullRegExp = RegExp(fullPattern);
                                             if (!fullRegExp.hasMatch(value.trim())) {
                                               return "Invalid format. Use: 10-digit number optionally followed by '+' and digits";
@@ -140,7 +137,7 @@ class ForgotPasswordScreen extends StatelessWidget {
                                           ontap: () {
                                             // Enable button if valid pattern
                                             final value = controller.phoneController.text.trim();
-                                            final match = RegExp(r'^[6-9]\d{9}(\+\d+)?$').hasMatch(value);
+                                            final match = RegExp(r'^[6-9]\d{9}(\+\d{1,3})?$').hasMatch(value);
                                             controller.showNextButton = match;
                                             controller.update([controller.buttonVisibilityKey]);
                                             if (formKey.currentState!.validate() && match) {
@@ -163,6 +160,7 @@ class ForgotPasswordScreen extends StatelessWidget {
                                   ? Column(
                                       crossAxisAlignment: CrossAxisAlignment.start,
                                       children: [
+                                        20.height,
                                         // OTP TextField
                                         GetBuilder<ForgotPasswordController>(
                                           id: controller.otpValidationKey,
@@ -181,7 +179,7 @@ class ForgotPasswordScreen extends StatelessWidget {
                                                   ? AutovalidateMode.always
                                                   : AutovalidateMode.onUserInteraction,
                                               onChanged: (value) {
-                                                // Validation is handled by listener
+                                               controller.checkOtpValidity();
                                               },
                                               validator: (value) {
                                                 String pattern = r'^\d{6}$';

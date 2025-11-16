@@ -11,15 +11,23 @@ class CustomDropdown extends StatefulWidget {
   final List<String> items;
   final dynamic Function(String?) onChanged;
   final LeaveController controller;
+  final bool border;
+  final String? label;
+  final String? errorText;
+  final bool disabled;
 
-  const CustomDropdown({
-    super.key,
-    required this.id,
-    required this.hint,
-    required this.items,
-    required this.onChanged,
-    required this.controller,
-  });
+  const CustomDropdown(
+      {super.key,
+      required this.id,
+      required this.hint,
+      required this.items,
+      required this.onChanged,
+      required this.controller,
+      this.border = false,
+      this.label, 
+      this.errorText,
+      this.disabled = false,
+      });
 
   @override
   State<CustomDropdown> createState() => _CustomDropdownState();
@@ -39,18 +47,26 @@ class _CustomDropdownState extends State<CustomDropdown> {
   void _removeOverlay() {
     _overlayEntry?.remove();
     _overlayEntry = null;
+    widget.controller.isDropdownOpen = false;
+    widget.controller.update(['leaveType']);
   }
 
+
   void _toggleDropdown() {
-    if (_isOpen) {
-      _removeOverlay();
-    } else {
-      _createOverlay();
-    }
-    setState(() {
-      _isOpen = !_isOpen;
-    });
+  if (widget.disabled) return;
+  if (_isOpen) {
+    _removeOverlay();
+    widget.controller.isDropdownOpen = false;
+  } else {
+    _createOverlay();
+    widget.controller.isDropdownOpen = true;
   }
+
+  setState(() {
+    _isOpen = !_isOpen;
+  });
+  widget.controller.update(['leaveType']);
+}
 
   void _createOverlay() {
     _overlayEntry = _buildOverlayEntry();
@@ -61,7 +77,7 @@ class _CustomDropdownState extends State<CustomDropdown> {
     final RenderBox renderBox = context.findRenderObject() as RenderBox;
     final size = renderBox.size;
     final offset = renderBox.localToGlobal(Offset.zero);
- 
+
     return OverlayEntry(
       builder: (context) => GestureDetector(
         behavior: HitTestBehavior.translucent,
@@ -90,46 +106,49 @@ class _CustomDropdownState extends State<CustomDropdown> {
                       padding: EdgeInsets.zero,
                       shrinkWrap: true,
                       children: widget.items.map<Widget>((String item) {
-                        final match = RegExp(r"^(.*?)(?:\s+(\d+(?:\.\d+)?))?\s*$").firstMatch(item);
-                        final String left = (match?.group(1) ?? item).trim();
-                        final String right = (match?.group(2) ?? '').trim();
-                        return InkWell(
-                          onTap: () {
-                            widget.onChanged(item);
-                            _toggleDropdown();
-                          },
-                          child: Container(
-                            padding: const EdgeInsets.all(15),
-                            width: double.infinity,
-                            child: Row(
-                              children: [
-                                Expanded(
-                                  child: Text(
-                                    left,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: AppTextStyle.hintStyle.copyWith(
-                                      color: AppColors.whiteColor,
-                                      fontWeight: FontWeight.bold,
-                                      fontSize: 16,
-                                    ),
-                                  ),
-                                ),
-                                if (right.isNotEmpty) ...[
-                                  12.width,
-                                  Text(
-                                    right,
-                                    style: AppTextStyle.hintStyle.copyWith(
-                                      color: AppColors.whiteColor,
-                                      fontWeight: FontWeight.bold,
-                                      fontSize: 14,
-                                    ),
-                                  ),
-                                ],
-                              ],
-                            ),
-                          ),
-                        );
-                      }).toList(),
+  final match = RegExp(r"^(.*?)(?:\s+(\d+(?:\.\d+)?))?\s*$").firstMatch(item);
+  final String left = (match?.group(1) ?? item).trim();
+  final String right = (match?.group(2) ?? '').trim();
+
+final bool showCount = widget.controller.isDropdownOpen;
+
+  return InkWell(
+    onTap: () {
+      widget.onChanged(item);
+      _toggleDropdown();
+    },
+    child: Container(
+      padding: const EdgeInsets.all(15),
+      width: double.infinity,
+      child: Row(
+        children: [
+          Expanded(
+            child: Text(
+              left,
+              overflow: TextOverflow.ellipsis,
+              style: AppTextStyle.hintStyle.copyWith(
+                color: AppColors.whiteColor,
+                fontWeight: FontWeight.bold,
+                fontSize: 16,
+              ),
+            ),
+          ),
+          if (showCount && right.isNotEmpty) ...[
+            12.width,
+            Text(
+              right,
+              style: AppTextStyle.hintStyle.copyWith(
+                color: AppColors.whiteColor,
+                fontWeight: FontWeight.bold,
+                fontSize: 14,
+              ),
+            ),
+          ],
+        ],
+      ),
+    ),
+  );
+}).toList(),
                     ),
                   ),
                 ),
@@ -150,18 +169,80 @@ class _CustomDropdownState extends State<CustomDropdown> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        CompositedTransformTarget(
-          link: _layerLink,
-          child: GestureDetector(
-            onTap: _toggleDropdown,
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 0, vertical: 4),
-              decoration: BoxDecoration(
-                border: Border(bottom: BorderSide(color: Colors.grey.shade600)),
-              ),
-              child: Builder(builder: (context) {
-                if (currentValue.isEmpty) {
-                  return Row(
+       if (widget.label != null && widget.label!.isNotEmpty) ...[
+  RichText(
+    text: TextSpan(
+      children: [
+        TextSpan(
+          text: widget.label!,
+          style: AppTextStyle.mediumNormalText.copyWith(
+            color: AppColors.textGreyColor,
+            fontWeight: FontWeight.w500,
+            fontSize: 16,
+          ),
+        ),
+        TextSpan(
+          text: " *",
+          style: AppTextStyle.mediumNormalText.copyWith(
+            color: AppColors.redColorDark,
+            fontWeight: FontWeight.bold,
+            fontSize: 16,
+          ),
+        ),
+      ],
+    ),
+  ),
+  5.height,
+],
+        GetBuilder<LeaveController>(
+  id: '${widget.id}Error',
+  builder: (_) {
+    bool hasError = false;
+    if (widget.id == 'leaveType') {
+      hasError = widget.controller.leaveTypeError.isNotEmpty;
+    } else if (widget.id == 'manager') {
+      hasError = widget.controller.managerError.isNotEmpty;
+    }
+
+    return CompositedTransformTarget(
+      link: _layerLink,
+      child: GestureDetector(
+        onTap: _toggleDropdown,
+        child: Container(
+          padding: const EdgeInsets.all(7),
+             
+          decoration: BoxDecoration(
+            border: widget.border
+                ? Border.all(
+                    color: hasError 
+                        ? AppColors.redColor 
+                        : widget.disabled 
+                            ? Colors.grey.shade400 
+                            : Colors.grey.shade600,
+                    width: 1.2,
+                  )
+                : Border(
+                    bottom: BorderSide(
+                      color: hasError
+                          ? AppColors.redColor
+                          : widget.disabled
+                              ? Colors.grey.shade400
+                              : Colors.grey.shade600,
+                    ),
+                  ),
+            borderRadius: widget.border ? BorderRadius.circular(8) : null,
+            color: widget.disabled ? Colors.grey.shade800.withOpacity(0.3) : Colors.transparent,
+          ),
+          child: Builder(
+            builder: (context) {
+              String currentValue = widget.id == 'leaveType'
+                  ? widget.controller.selectedLeaveType ?? ''
+                  : widget.controller.selectedManager ?? '';
+
+              if (currentValue.isEmpty) {
+                return Padding(
+                  padding: const EdgeInsets.all(8.0),
+                  child: Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       Expanded(
@@ -171,48 +252,59 @@ class _CustomDropdownState extends State<CustomDropdown> {
                           overflow: TextOverflow.ellipsis,
                         ),
                       ),
-                      const Icon(Icons.keyboard_arrow_down, color: Colors.white),
+                        const Icon(Icons.keyboard_arrow_down, color: Colors.white),
                     ],
-                  );
-                }
+                  ),
+                );
+              }
                 final match = RegExp(r"^(.*?)(?:\s+(\d+(?:\.\d+)?))?\s*$").firstMatch(currentValue);
                 final String left = (match?.group(1) ?? currentValue).trim();
-                final String right = (match?.group(2) ?? '').trim();
-                return Row(
+              final String right = (match?.group(2) ?? '').trim();
+              return Padding(
+                padding: const EdgeInsets.all(8.0),
+                child: Row(
                   children: [
                     Expanded(
                       child: Text(
                         left,
                         overflow: TextOverflow.ellipsis,
                         style: AppTextStyle.mediumNormalText.copyWith(
-                          color: AppColors.white,
+                          color: widget.disabled ? AppColors.white.withOpacity(0.5) : AppColors.white,
                           fontWeight: FontWeight.bold,
                           fontSize: 16,
                         ),
                       ),
                     ),
-                    if (right.isNotEmpty) ...[
-                     8.width,
-                      Text(
-                        right,
-                        style: AppTextStyle.mediumNormalText.copyWith(
-                          color: AppColors.white,
-                          fontWeight: FontWeight.bold,
-                          fontSize: 14,
-                        ),
+                if (widget.controller.selectedLeaveType == null && right.isNotEmpty) ...[
+                  8.width,
+                  Padding(
+                    padding: const EdgeInsets.all(8.0),
+                    child: Text(
+                      right,
+                      style: AppTextStyle.mediumNormalText.copyWith(
+                        color: AppColors.white,
+                        fontWeight: FontWeight.bold,
+                        fontSize: 14,
                       ),
-                    ],
+                    ),
+                  ),
+                ],           
                     6.width,
                     Icon(
-                      _isOpen ? Icons.keyboard_arrow_up : Icons.keyboard_arrow_down,
-                      color: Colors.white,
+                        _isOpen ? Icons.keyboard_arrow_up : Icons.keyboard_arrow_down,
+                      color: widget.disabled ? Colors.white.withOpacity(0.5) : Colors.white,
                     ),
                   ],
-                );
-              }),
-            ),
+                ),
+              );
+            },
           ),
         ),
+      ),
+    );
+  },
+),
+
         GetBuilder<LeaveController>(
           id: '${widget.id}Error',
           builder: (_) {

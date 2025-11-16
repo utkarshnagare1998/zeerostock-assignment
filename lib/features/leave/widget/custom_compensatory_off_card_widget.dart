@@ -73,6 +73,67 @@ final VoidCallback onToggle;
             ),
             const SizedBox(height: 12),
 
+            if (compensatoryOffData.cancelReason != null && compensatoryOffData.cancelReason!.isNotEmpty)
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  GestureDetector(
+                    onTap: onToggle,
+                    child: AnimatedCrossFade(
+                      duration: const Duration(milliseconds: 300),
+                      crossFadeState: isExpanded
+                          ? CrossFadeState.showSecond
+                          : CrossFadeState.showFirst,
+                      firstChild: RichText(
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        text: TextSpan(
+                          children: [
+                            TextSpan(
+                              text: "Cancel Reason: ",
+                              style: AppTextStyle.smallNormalText.copyWith(
+                                color: AppColors.white.withOpacity(0.7),
+                                fontSize: 12,
+                                fontWeight: FontWeight.w500,
+                              ),
+                            ),
+                            TextSpan(
+                              text: compensatoryOffData.cancelReason!,
+                              style: AppTextStyle.mediumNormalText.copyWith(
+                                color: AppColors.white,
+                                fontSize: 14,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      secondChild: RichText(
+                        text: TextSpan(
+                          children: [
+                            TextSpan(
+                              text: "Cancel Reason: ",
+                              style: AppTextStyle.smallNormalText.copyWith(
+                                color: AppColors.white.withOpacity(0.7),
+                                fontSize: 12,
+                                fontWeight: FontWeight.w500,
+                              ),
+                            ),
+                            TextSpan(
+                              text: compensatoryOffData.cancelReason!,
+                              style: AppTextStyle.mediumNormalText.copyWith(
+                                color: AppColors.white,
+                                fontSize: 14,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                  12.height,
+                ],
+              ),
+
           // Reason
           if (compensatoryOffData.reason != null && compensatoryOffData.reason!.isNotEmpty)
               Column(
@@ -162,7 +223,7 @@ final VoidCallback onToggle;
       case 'pending':
         return AppColors.orangeColor;
       case 'rejected':
-        return AppColors.redColorDark;
+        return Colors.red;
       default:
         return AppColors.textGreyColor;
     }

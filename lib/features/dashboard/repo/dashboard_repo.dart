@@ -12,9 +12,9 @@ import '../model/shift_response_model.dart';
 
 abstract class IDashboardRepo {
   Future<Map<String, dynamic>> puntchInOut(
-      {required Map<String, dynamic> data});
+      {required Map<String, dynamic> data , required String clientID});
   Future<AttendenaceResponseModel?> getAttendanceData(
-      {required Map<String, dynamic> data});
+      {required Map<String, dynamic> data });
   Future<RegularizetionConfigrationResponseModel?>
       getRegularizetionconfigration();
   Future<bool> regulationalRequest({required Map<String, dynamic> data});
@@ -34,10 +34,13 @@ class DashboardRepo implements IDashboardRepo {
 
   @override
   Future<Map<String, dynamic>> puntchInOut(
-      {required Map<String, dynamic> data}) async {
+      {required Map<String, dynamic> data ,  required String clientID}) async {
     try {
-      final response =
-          await _service.postRequest(EndPoint.attendanceInOut, body: data);
+      String clientId = GetStorage().read(LocalStorageKeyStrings.clientId.toString());
+      final response = await _service.postRequest(
+      "${EndPoint.attendanceInOut}?client_id=$clientId",
+      body: data
+      );
       log("Punch In/Out Response: $response");
       return response;
     } catch (e) {
@@ -61,7 +64,7 @@ class DashboardRepo implements IDashboardRepo {
   Future<AttendenaceResponseModel?> getAttendanceData({required Map<String, dynamic> data}) async {
     try {
       final response = await _service.getRequest(
-        EndPoint.attendanceGetUrl,
+       EndPoint.attendanceGetUrl,
         queryParameters: data,
         baseUrl: EndPoint.appBaseUrl,
       );

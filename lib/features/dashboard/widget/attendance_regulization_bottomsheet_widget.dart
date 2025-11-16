@@ -38,7 +38,7 @@ class AttendanceAdjustmentEntry {
 class AttendanceRegularizationBottomSheet extends StatefulWidget {
   final RegularizationData? editData;
   final bool isEditMode;
-  
+
   const AttendanceRegularizationBottomSheet({
     super.key,
     this.editData,
@@ -56,16 +56,20 @@ class _AttendanceRegularizationBottomSheetState
       Get.find<AttendanceRegularizationController>();
   final CalendarController calencontroller = Get.find<CalendarController>();
   final ShiftController shiftController = Get.put(ShiftController());
-  
+
   final String adjustmentEntriesKey = 'adjustmentEntries';
 
-  final RxList<AttendanceAdjustmentEntry> adjustmentEntries = <AttendanceAdjustmentEntry>[].obs;
+    final RxList<AttendanceAdjustmentEntry> adjustmentEntries = <AttendanceAdjustmentEntry>[].obs;
 
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      shiftController.initializeShiftForRegularization();
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      if (shiftController.availableShifts.isEmpty) {
+        await shiftController.fetchShifts();
+      }
+      
+      shiftController.initializeShiftForRegularization();    
       if (widget.isEditMode && widget.editData != null) {
         _populateFormWithEditData();
       }
@@ -74,22 +78,30 @@ class _AttendanceRegularizationBottomSheetState
 
   void _populateFormWithEditData() {
     final editData = widget.editData!;
-    
+
     controller.reasonControllerr.text = editData.reason ?? '';
-    
+
     if (editData.inTime != null && editData.inTime!.isNotEmpty) {
-      final parsedIn = _parseTimeString(DateTimeConversion.formatTimeStringWithIST(editData.inTime!));
+        final parsedIn = _parseTimeString(DateTimeConversion.formatTimeStringWithIST(editData.inTime!));
       controller.startTime = parsedIn ?? controller.startTime;
     }
     if (editData.outTime != null && editData.outTime!.isNotEmpty) {
-      final parsedOut = _parseTimeString(DateTimeConversion.formatTimeStringWithIST(editData.outTime!));
+        final parsedOut = _parseTimeString(DateTimeConversion.formatTimeStringWithIST(editData.outTime!));
       controller.endTime = parsedOut ?? controller.endTime;
     }
 
     if (editData.shiftId != null && editData.shiftId!.isNotEmpty) {
-      shiftController.updateShiftForRegularization(editData.shiftId);
+      final shiftExists = shiftController.availableShifts.any(
+        (shift) => shift.id?.toString() == editData.shiftId
+      );
+      
+      if (shiftExists) {
+        shiftController.updateShiftForRegularization(editData.shiftId);
+      } else {
+        shiftController.updateShiftForRegularization(null);
+      }
     }
-    
+
     controller.update([controller.timePickerWidgetKey]);
   }
 
@@ -102,7 +114,7 @@ class _AttendanceRegularizationBottomSheetState
         if (timeComponents.length == 2) {
           int hour = int.parse(timeComponents[0]);
           int minute = int.parse(timeComponents[1]);
-          
+
           if (parts.length > 1) {
             final period = parts[1].toUpperCase();
             if (period == 'PM' && hour < 12) {
@@ -111,24 +123,44 @@ class _AttendanceRegularizationBottomSheetState
               hour = 0;
             }
           }
-          
+
           return TimeOfDay(hour: hour, minute: minute);
         }
       }
-    } catch (e) {
-    }
+      } catch (e) {
+      }
     return null;
   }
 
-bool get isSaveButtonEnabled {
-    final regularizetion = calencontroller.regularizetionConfigration;
-    final isRegularizationEnabled = (regularizetion?.configuration!= null &&
-    regularizetion!.configuration!.regularizationReasonRequired == true);
+  String calculateTotalHours() {
+    if (controller.startTime != null && controller.endTime != null) {
+        final startMinutes = controller.startTime!.hour * 60 + controller.startTime!.minute;
+        final endMinutes = controller.endTime!.hour * 60 + controller.endTime!.minute; 
+      int totalMinutes = endMinutes - startMinutes;
+      if (totalMinutes < 0) {
+        totalMinutes += 24 * 60;
+      }
+      final hours = totalMinutes ~/ 60;
+      final minutes = totalMinutes % 60;
+      if (minutes == 0) {
+        return '$hours h';
+      } else {
+        return '$hours h $minutes m';
+      }
+    }
+    return '';
+  }
+  bool get isSaveButtonEnabled {
+  final regularizetion = calencontroller.regularizetionConfigration;
+  final isRegularizationEnabled = (regularizetion?.configuration != null &&
+      regularizetion!.configuration!.regularizationReasonRequired == true);
   final reasonFilled = !isRegularizationEnabled || controller.reasonControllerr.text.trim().isNotEmpty;
   final startTimeSet = controller.startTime != null;
   final endTimeSet = controller.endTime != null;
   final shiftSelected = shiftController.selectedShiftForRegularization != null &&
-      shiftController.selectedShiftForRegularization!.isNotEmpty;
+        shiftController.selectedShiftForRegularization!.isNotEmpty;
+  
+  final noTimeError = controller.errorMessage.isEmpty;
 
   bool allAdjustmentsValid = true;
   if (adjustmentEntries.isNotEmpty) {
@@ -144,9 +176,8 @@ bool get isSaveButtonEnabled {
     }
   }
 
-  return reasonFilled && startTimeSet && endTimeSet && shiftSelected && allAdjustmentsValid;
+  return reasonFilled && startTimeSet && endTimeSet && shiftSelected && allAdjustmentsValid && noTimeError;
 }
-
 
   void updateSaveButtonState() {
     controller.isSaveButtonEnable = isSaveButtonEnabled;
@@ -168,9 +199,50 @@ bool get isSaveButtonEnabled {
     if (entry.inTime != null && entry.outTime != null) {
       final inMinutes = entry.inTime!.hour * 60 + entry.inTime!.minute;
       final outMinutes = entry.outTime!.hour * 60 + entry.outTime!.minute;
+
+      final selectedShiftId = shiftController.selectedShiftForRegularization;
+      if (selectedShiftId == null || selectedShiftId.isEmpty) {
+        return 'Please select a shift first';
+      }
       
-      if (outMinutes <= inMinutes) {
-        return 'Out time must be after in time';
+      final selectedShift = shiftController.availableShifts.firstWhereOrNull(
+        (shift) => shift.id?.toString() == selectedShiftId,
+      );
+      
+      if (selectedShift == null) {
+        return 'Invalid shift selected';
+      }
+      
+      final isOvernight = selectedShift.isOvernight ?? false;
+      
+      if (inMinutes == outMinutes) {
+        return 'In time cannot be the same as out time';
+      }
+      
+      final selectedDate = calencontroller.selectedDate;
+      final now = DateTime.now();
+      final isToday = selectedDate.year == now.year &&
+                      selectedDate.month == now.month &&
+                      selectedDate.day == now.day;
+      
+      if (!isOvernight && isToday) {
+        final currentMinutes = now.hour * 60 + now.minute;
+        
+        if (inMinutes > currentMinutes) {
+          return 'In time cannot be in the future for today';
+        }
+        
+        if (outMinutes > currentMinutes) {
+          return 'Out time cannot be in the future for today';
+        }
+      }
+      
+      if (isOvernight) {
+        return null;
+      } else {
+        if (outMinutes <= inMinutes) {
+          return 'Out time must be after in time';
+        }
       }
     }
     return null;
@@ -180,11 +252,11 @@ bool get isSaveButtonEnabled {
   Widget build(BuildContext context) {
     final attendance = calencontroller.selectedDateAttendance;
     final regularizetion = calencontroller.regularizetionConfigration;
-final isRegularizationEnabled = (regularizetion?.configuration != null &&
-    regularizetion!.configuration!.regularizationReasonRequired == true);
+    final isRegularizationEnabled = (regularizetion?.configuration != null &&
+        regularizetion!.configuration!.regularizationReasonRequired == true);
 
-final attendanceAdjustmentEntry = (regularizetion?.configuration != null &&
-    regularizetion!.configuration!.attendanceAdjustmentAllowed == true);  
+    final attendanceAdjustmentEntry = (regularizetion?.configuration != null &&
+        regularizetion!.configuration!.attendanceAdjustmentAllowed == true);
 
     return Padding(
       padding: EdgeInsets.only(
@@ -211,7 +283,7 @@ final attendanceAdjustmentEntry = (regularizetion?.configuration != null &&
                 ),
                 10.height,
                 Text(
-                  DateTimeConversion.formatDateTime(calencontroller.selectedDate),
+                    DateTimeConversion.formatDateTime(calencontroller.selectedDate),
                   style: AppTextStyle.mediumNormalText.copyWith(
                       fontWeight: FontWeight.bold, color: AppColors.white),
                 ),
@@ -225,37 +297,25 @@ final attendanceAdjustmentEntry = (regularizetion?.configuration != null &&
                     _buildTimePicker(AppStrings.endTimeText, false, context),
                   ],
                 ),
+                  
+                GetBuilder<AttendanceRegularizationController>(
+                  id: controller.timePickerWidgetKey,
+                  builder: (controller) {
+                    final totalHours = calculateTotalHours();
+                    if (totalHours.isNotEmpty) {
+                      return Text(
+                        'Total Duration: $totalHours',
+                        style: AppTextStyle.mediumNormalText.copyWith(
+                          color: AppColors.parentBgColor,
+                          fontSize: 14,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      );
+                    }
+                    return const SizedBox.shrink();
+                  },
+                ),
                 
-                // if (attendanceAdjustmentEntry) ...[
-                //   Row(
-                //     mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                //     children: [
-                //       Text(
-                //         'Attendance Adjustment',
-                //         style: AppTextStyle.largeHeader.copyWith(
-                //           fontSize: 14,
-                //           color: Colors.white,
-                //         ),
-                //       ),
-                //       InkWell(
-                //         onTap: addAdjustmentEntry,
-                //         child: Container(
-                //           padding: const EdgeInsets.all(6),
-                //           decoration: BoxDecoration(
-                //             color: AppColors.parentBgColor,
-                //             shape: BoxShape.circle,
-                //           ),
-                //           child: const Icon(
-                //             Icons.add,
-                //             color: Colors.white,
-                //             size: 15,
-                //           ),
-                //         ),
-                //       ),
-                //     ],
-                //   ),
-                // ],
-               
                 Obx(() {
                   if (adjustmentEntries.isEmpty) return const SizedBox.shrink();
                   return Column(
@@ -272,29 +332,31 @@ final attendanceAdjustmentEntry = (regularizetion?.configuration != null &&
                     ],
                   );
                 }),
-          
+            
                 15.height,
-          
-                  GetBuilder<AttendanceRegularizationController>(
-                    id: controller.errorWidgetkey,
-                    builder: (controller) => TitleTextFormField(
-                      isRegularizationEnabled: isRegularizationEnabled,
-                      isStarTitleRequired: true,
-                      title: AppStrings.reasonForRegularizationText,
-                      hintText: AppStrings.enterReasonText,
-                      borderColor: AppColors.textGreyColor,
-                      maxLines: 3,
-                      controller: controller.reasonControllerr,
-                      onChanged: (_) => updateSaveButtonState(),
-                      validator: (value) {
-                        if (value == null || value.isEmpty) {
-                          return AppStrings.pleaseenterAReasonText;
-                        }
-                        return null;
-                      },
-                    ),
+            
+                GetBuilder<AttendanceRegularizationController>(
+                  id: controller.errorWidgetkey,
+                  builder: (controller) => TitleTextFormField(
+                    isRegularizationEnabled: isRegularizationEnabled,
+                    isStarTitleRequired: true,
+                    title: AppStrings.reasonForRegularizationText,
+                    hintText: AppStrings.enterReasonText,
+                    borderColor: AppColors.textGreyColor,
+                    maxLines: 3,
+                    controller: controller.reasonControllerr,
+                    onChanged: (_) => updateSaveButtonState(),
+                    validator: (value) {
+                        if (isRegularizationEnabled) {
+        if (value == null || value.isEmpty) {
+          return AppStrings.pleaseenterAReasonText;
+        }
+      }
+      return null; 
+                    },
                   ),
-                  10.height,
+                ),
+                10.height,
                 GetBuilder<ProfileController>(
                   id: ProfileController.profileUserDataWidgetKey,
                   builder: (controller) {
@@ -309,7 +371,7 @@ final attendanceAdjustmentEntry = (regularizetion?.configuration != null &&
                         return userMappings.first;
                       }
                     }
-          
+
                     String clientId =
                         GetStorage().read(LocalStorageKeyStrings.clientId);
                     final data = controller.profileUserDataResponse;
@@ -317,29 +379,29 @@ final attendanceAdjustmentEntry = (regularizetion?.configuration != null &&
                         clientId, data?.user?.userMappings ?? []);
                     final BottomNavBarController bottomNavController =
                         Get.find<BottomNavBarController>();
-                    final bool hasSelfApproval =
-                        bottomNavController.hasPermissionAction(
-                            'MP', 'self_leave_approver');
-          
-                    String managerDisplay = 'Manager Not Assigned...';
+                      final bool hasSelfApproval =
+                          bottomNavController.hasPermissionAction(
+                              'MP', 'self_leave_approver');
+
+                    String managerDisplay = 'Manager Not Assigned';
                     if (currentMapping?.managers != null) {
                       managerDisplay =
                           "${currentMapping!.managers!.firstName?.toString() ?? ''} ${currentMapping.managers!.lastName ?? ''}"
                               .trim();
                       if (managerDisplay.isEmpty) {
-                        managerDisplay = 'Manager Not Assigned...';
+                        managerDisplay = 'Manager Not Assigned';
                       }
                     } else if (hasSelfApproval) {
-                      managerDisplay = GetStorage()
-                              .read(LocalStorageKeyStrings.userName) ??
-                          'Manager Not Assigned...';
+                        managerDisplay = GetStorage()
+                                .read(LocalStorageKeyStrings.userName) ??
+                              'Manager Not Assigned';
                     }
-          
+
                     return TitleTextFormField(
                       readOnly: true,
                       title: currentMapping?.managers != null
                           ? 'Manager Name'
-                          : (hasSelfApproval ? 'Self Approval' : 'Manager Name'),
+                            : (hasSelfApproval ? 'Self Approval' : 'Manager Name'),
                       hintText: managerDisplay,
                       borderColor: AppColors.textGreyColor,
                       hintTextColor: (currentMapping?.managers != null)
@@ -354,34 +416,34 @@ final attendanceAdjustmentEntry = (regularizetion?.configuration != null &&
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                       InkWell(
-                onTap: () {
-          LocalStorageKeyStrings.appNavKey.currentContext
-              ?.push(AppRoutes.leaveApplyScreen);
-                },
-                borderRadius: BorderRadius.circular(8),
-                child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-          decoration: BoxDecoration(
-            color: AppColors.parentBgColor, // You can customize the color
-            borderRadius: BorderRadius.circular(8),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black12,
-                blurRadius: 4,
-                offset: Offset(0, 2),
-              ),
-            ],
-          ),
-          child: Text(
-            AppStrings.applyIeaveInsteadText,
-            style: AppTextStyle.mediumHeader.copyWith(
-              color: Colors.white, // Text color
-              fontWeight: FontWeight.w600,
-            ),
-          ),
-                ),
-              ),
+                    InkWell(
+                      onTap: () {
+                        LocalStorageKeyStrings.appNavKey.currentContext
+                            ?.push(AppRoutes.leaveApplyScreen);
+                      },
+                      borderRadius: BorderRadius.circular(8),
+                      child: Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                        decoration: BoxDecoration(
+                          color: AppColors.parentBgColor,
+                          borderRadius: BorderRadius.circular(8),
+                          boxShadow: [
+                            BoxShadow(
+                              color: Colors.black12,
+                              blurRadius: 4,
+                              offset: Offset(0, 2),
+                            ),
+                          ],
+                        ),
+                        child: Text(
+                          AppStrings.applyIeaveInsteadText,
+                          style: AppTextStyle.mediumHeader.copyWith(
+                            color: Colors.white,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ),
+                    ),
                     SafeArea(
                       bottom: true,
                       top: false,
@@ -390,18 +452,15 @@ final attendanceAdjustmentEntry = (regularizetion?.configuration != null &&
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          /// Cancel Button
-                         PrimaryElevatedButton(
-                              label:"Cancel",
-                              borderColor: 
-                                   Colors.red,                                                        
-                                  fontSize: 12,
-                                  textColor: Colors.red,
-                                  borderRadius: 8,
-                              onPressed: 
-                                   ()async {
-                                      Navigator.pop(context);
-                                    }                           
+                          PrimaryElevatedButton(
+                              label: "Cancel",
+                              borderColor: Colors.red,
+                              fontSize: 12,
+                              textColor: Colors.red,
+                              borderRadius: 8,
+                              onPressed: () async {
+                                Navigator.pop(context);
+                              }                           
                             ),
                           10.width,
                           GetBuilder<AttendanceRegularizationController>(
@@ -414,40 +473,39 @@ final attendanceAdjustmentEntry = (regularizetion?.configuration != null &&
                               buttonColor: isSaveButtonEnabled
                                   ? Colors.green
                                   : AppColors.textGreyColor.withOpacity(0.5),
-                                  fontSize: 12,
-                                  textColor: AppColors.white,
-                                  borderRadius: 8,
+                              fontSize: 12,
+                              textColor: AppColors.white,
+                              borderRadius: 8,
                               onPressed: isSaveButtonEnabled
                                   ? () {
                                       if (controller.validate()) {
-                                        // Prepare adjustment times data
-                                        List<Map<String, String>> adjustmentTimes = [];
+                                          List<Map<String, String>> adjustmentTimes = [];
                                         for (var entry in adjustmentEntries) {
-                                          if (entry.inTime != null && entry.outTime != null) {
+                                            if (entry.inTime != null && entry.outTime != null) {
                                             adjustmentTimes.add({
-                                              'inTime': entry.inTime!.format(context),
-                                              'outTime': entry.outTime!.format(context),
+                                                'inTime': entry.inTime!.format(context),
+                                                'outTime': entry.outTime!.format(context),
                                             });
                                           }
                                         }
-                                
-                                        if (widget.isEditMode && widget.editData != null) {
-                                        controller.updateRegularizationRequest(
-                                          regularizationId: widget.editData!.id!,
-                                          date: DateTimeConversion.formatHeaderDate(
-                                              calencontroller.selectedDate),
-                                          shiftId: shiftController.getSelectedShiftId(),
-                                          adjustmentTimes: adjustmentTimes,
-                                        );
-                                      } else {
-                                        controller.regularizationRequest(
+
+                                          if (widget.isEditMode && widget.editData != null) {
+                                            controller.updateRegularizationRequest(
+                                              regularizationId: widget.editData!.id!,
+                                              date: DateTimeConversion.formatHeaderDate(
+                                                  calencontroller.selectedDate),
+                                              shiftId: shiftController.getSelectedShiftId(),
+                                            adjustmentTimes: adjustmentTimes,
+                                          );
+                                        } else {
+                                          controller.regularizationRequest(
                                             DateTimeConversion.formatHeaderDate(
                                                 calencontroller.selectedDate),
-                                            shiftId: shiftController.getSelectedShiftId(),
+                                              shiftId: shiftController.getSelectedShiftId(),
                                             adjustmentTimes: adjustmentTimes,
                                           );
                                         }
-                                    }
+                                      }
                                     }
                                   : null,
                             ),
@@ -466,61 +524,81 @@ final attendanceAdjustmentEntry = (regularizetion?.configuration != null &&
     );
   }
 
- Widget _buildAdjustmentEntry(int index, BuildContext context) {
-  return Obx(() {
-    final entry = adjustmentEntries[index];
-    return Container(
-      margin: EdgeInsets.only(bottom: index == adjustmentEntries.length - 1 ? 0 : 10), 
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: AppColors.bottomBarBackColor,
-        border: Border.all(color: AppColors.textGreyColor.withOpacity(0.5)),
-        borderRadius: BorderRadius.circular(8),
-      ),
-      child: Column(
-        children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Text(
-                'Adjustment ${index + 1}',
-                style: AppTextStyle.mediumNormalText.copyWith(
-                  color: AppColors.white,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-              InkWell(
-                onTap: () => removeAdjustmentEntry(index),
-                child: Container(
-                  padding: const EdgeInsets.all(4),
-                  decoration: const BoxDecoration(
-                    color: Colors.red,
-                    shape: BoxShape.circle,
-                  ),
-                  child: const Icon(
-                    Icons.remove,
-                    color: Colors.white,
-                    size: 16,
+  Widget _buildAdjustmentEntry(int index, BuildContext context) {
+    return Obx(() {
+      final entry = adjustmentEntries[index];
+      return Container(
+          margin: EdgeInsets.only(bottom: index == adjustmentEntries.length - 1 ? 0 : 10), 
+        padding: const EdgeInsets.all(12),
+        decoration: BoxDecoration(
+          color: AppColors.bottomBarBackColor,
+          border: Border.all(color: AppColors.textGreyColor.withOpacity(0.5)),
+          borderRadius: BorderRadius.circular(8),
+        ),
+        child: Column(
+          children: [
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Text(
+                  'Adjustment ${index + 1}',
+                  style: AppTextStyle.mediumNormalText.copyWith(
+                    color: AppColors.white,
+                    fontWeight: FontWeight.bold,
                   ),
                 ),
-              ),
-            ],
-          ),
-          8.height,
-          Row(
-            children: [
-              _buildAdjustmentTimePicker('In Time', index, true, context),
-              _buildAdjustmentTimePicker('Out Time', index, false, context),
-            ],
-          ),
-        ],
-      ),
-    );
-  });
-}
+                InkWell(
+                  onTap: () => removeAdjustmentEntry(index),
+                  child: Container(
+                    padding: const EdgeInsets.all(4),
+                    decoration: const BoxDecoration(
+                      color: Colors.red,
+                      shape: BoxShape.circle,
+                    ),
+                    child: const Icon(
+                      Icons.remove,
+                      color: Colors.white,
+                      size: 16,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            8.height,
+            Row(
+              children: [
+                _buildAdjustmentTimePicker('In Time', index, true, context),
+                _buildAdjustmentTimePicker('Out Time', index, false, context),
+              ],
+            ),
+          ],
+        ),
+      );
+    });
+  }
 
   Widget _buildAdjustmentTimePicker(
       String label, int index, bool isInTime, BuildContext context) {
+    bool _isSelectedDateToday() {
+      final selectedDate = calencontroller.selectedDate;
+      final today = DateTime.now();
+      return selectedDate.year == today.year &&
+          selectedDate.month == today.month &&
+          selectedDate.day == today.day;
+    }
+
+    TimeOfDay _getCurrentTimeOfDay() {
+      final now = DateTime.now();
+      return TimeOfDay(hour: now.hour, minute: now.minute);
+    }
+
+    bool _isEndTimeAfterCurrentTime(TimeOfDay endTime) {
+      final currentTime = _getCurrentTimeOfDay();
+      final endMinutes = endTime.hour * 60 + endTime.minute;
+      final currentMinutes = currentTime.hour * 60 + currentTime.minute;
+      return endMinutes > currentMinutes;
+    }
+
     return Expanded(
       child: Padding(
         padding: EdgeInsets.only(
@@ -553,12 +631,22 @@ final attendanceAdjustmentEntry = (regularizetion?.configuration != null &&
                   );
 
                   if (picked != null) {
-                    if (isInTime) {
-                      adjustmentEntries[index].inTime = picked;
+                    if (!isInTime && _isSelectedDateToday()) {
+                      if (_isEndTimeAfterCurrentTime(picked)) {
+                        final currentTime = _getCurrentTimeOfDay();
+                        adjustmentEntries[index].outTime = currentTime;
+                      } else {
+                        adjustmentEntries[index].outTime = picked;
+                      }
                     } else {
-                      adjustmentEntries[index].outTime = picked;
-                      adjustmentEntries[index].outTimeError = validateAdjustmentTimes(index);
+                      if (isInTime) {
+                        adjustmentEntries[index].inTime = picked;
+                      } else {
+                        adjustmentEntries[index].outTime = picked;
+                      }
                     }
+                    adjustmentEntries[index].outTimeError =
+                        validateAdjustmentTimes(index);
                     adjustmentEntries.refresh();
                     updateSaveButtonState();
                   }
@@ -579,25 +667,25 @@ final attendanceAdjustmentEntry = (regularizetion?.configuration != null &&
                           Text(
                             isInTime
                                 ? (entry.inTime != null
-                                    ? entry.inTime!.format(context).split(" ")[0]
+                                      ? entry.inTime!.format(context).split(" ")[0]
                                     : "--:--")
                                 : (entry.outTime != null
-                                    ? entry.outTime!.format(context).split(" ")[0]
+                                      ? entry.outTime!.format(context).split(" ")[0]
                                     : "--:--"),
-                            style: AppTextStyle.mediumNormalText.copyWith(
-                                fontSize: 16, color: AppColors.white),
+                              style: AppTextStyle.mediumNormalText.copyWith(
+                                  fontSize: 16, color: AppColors.white),
                           ),
                           Row(
                             children: [
                               Text(
                                 AppStrings.amText,
                                 style: AppTextStyle.mediumNormalText.copyWith(
-                                  color: (isInTime ? entry.inTime : entry.outTime) !=
+                                    color: (isInTime ? entry.inTime : entry.outTime) !=
                                               null &&
                                           (isInTime
-                                                  ? entry.inTime!
-                                                  : entry.outTime!)
-                                              .period ==
+                                                      ? entry.inTime!
+                                                      : entry.outTime!)
+                                                  .period ==
                                               DayPeriod.am
                                       ? AppColors.parentBgColor
                                       : Colors.grey,
@@ -609,12 +697,12 @@ final attendanceAdjustmentEntry = (regularizetion?.configuration != null &&
                               Text(
                                 AppStrings.pmText,
                                 style: AppTextStyle.mediumNormalText.copyWith(
-                                  color: (isInTime ? entry.inTime : entry.outTime) !=
+                                    color: (isInTime ? entry.inTime : entry.outTime) !=
                                               null &&
                                           (isInTime
-                                                  ? entry.inTime!
-                                                  : entry.outTime!)
-                                              .period ==
+                                                      ? entry.inTime!
+                                                      : entry.outTime!)
+                                                  .period ==
                                               DayPeriod.pm
                                       ? AppColors.parentBgColor
                                       : Colors.grey,
@@ -680,7 +768,7 @@ final attendanceAdjustmentEntry = (regularizetion?.configuration != null &&
         String? shiftTiming;
 
         final selectedShift = shiftCtrl.availableShifts.firstWhereOrNull(
-          (shift) => shift.id?.toString() == shiftCtrl.selectedShiftForRegularization,
+            (shift) => shift.id?.toString() == shiftCtrl.selectedShiftForRegularization,
         );
 
         if (selectedShift != null &&
@@ -689,8 +777,8 @@ final attendanceAdjustmentEntry = (regularizetion?.configuration != null &&
           try {
             final selectedDate = DateTime.now();
 
-            final startUtc = DateFormat("HH:mm:ss").parse(selectedShift.inTime!, true);
-            final endUtc = DateFormat("HH:mm:ss").parse(selectedShift.outTime!, true);
+              final startUtc = DateFormat("HH:mm:ss").parse(selectedShift.inTime!, true);
+              final endUtc = DateFormat("HH:mm:ss").parse(selectedShift.outTime!, true);
 
             final startLocal = startUtc.toLocal();
             final endLocal = endUtc.toLocal();
@@ -724,7 +812,7 @@ final attendanceAdjustmentEntry = (regularizetion?.configuration != null &&
                 ),
                 4.width,
                 Text('*',
-                    style: AppTextStyle.largeHeader.copyWith(color: Colors.red, fontSize: 16)),
+                      style: AppTextStyle.largeHeader.copyWith(color: Colors.red, fontSize: 16)),
               ],
             ),
             10.height,
@@ -740,7 +828,11 @@ final attendanceAdjustmentEntry = (regularizetion?.configuration != null &&
                 child: DropdownButtonHideUnderline(
                   child: DropdownButton<String>(
                     isExpanded: true,
-                    value: shiftCtrl.selectedShiftForRegularization,
+                    value: shiftCtrl.selectedShiftForRegularization != null &&
+                            shiftCtrl.availableShifts.any((shift) => 
+                              shift.id?.toString() == shiftCtrl.selectedShiftForRegularization)
+                        ? shiftCtrl.selectedShiftForRegularization
+                        : null,
                     hint: Text(
                       'Select Shift',
                       style: AppTextStyle.mediumNormalText.copyWith(
@@ -771,6 +863,11 @@ final attendanceAdjustmentEntry = (regularizetion?.configuration != null &&
                     onChanged: (String? newValue) {
                       shiftCtrl.selectedShiftForRegularization = newValue;
                       shiftCtrl.update([ShiftController.shiftDropdownKey]);
+                      controller.validateFields();
+                      for (int i = 0; i < adjustmentEntries.length; i++) {
+                        adjustmentEntries[i].outTimeError = validateAdjustmentTimes(i);
+                      }
+                      adjustmentEntries.refresh();
                       updateSaveButtonState();
                     },
                   ),
@@ -796,27 +893,90 @@ final attendanceAdjustmentEntry = (regularizetion?.configuration != null &&
 
   Widget _buildTimePicker(
       String label, bool isStartTime, BuildContext context) {
+    bool _isSelectedDateToday() {
+      final selectedDate = calencontroller.selectedDate;
+      final today = DateTime.now();
+      return selectedDate.year == today.year &&
+          selectedDate.month == today.month &&
+          selectedDate.day == today.day;
+    }
+
+    TimeOfDay _getCurrentTimeOfDay() {
+      final now = DateTime.now();
+      return TimeOfDay(hour: now.hour, minute: now.minute);
+    }
+
+    bool _isEndTimeAfterCurrentTime(TimeOfDay endTime) {
+      final currentTime = _getCurrentTimeOfDay();
+      final endMinutes = endTime.hour * 60 + endTime.minute;
+      final currentMinutes = currentTime.hour * 60 + currentTime.minute;
+      return endMinutes > currentMinutes;
+    }
+
     return Expanded(
       child: Padding(
         padding: EdgeInsets.only(
-            right: isStartTime ? 8.0 : 0, left: isStartTime ? 0 : 8.0),
+              right: isStartTime ? 8.0 : 0, left: isStartTime ? 0 : 8.0),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(label,
-                style: AppTextStyle.largeHeader
-                    .copyWith(fontSize: 14, color: Colors.white)),
+            Row(
+              children: [
+                  Text(
+                    label,
+                    style: AppTextStyle.largeHeader.copyWith(
+                      fontSize: 14,
+                      color: Colors.white,
+                    ),
+                  ),
+                4.width,
+                  Text(
+                    '*',
+                    style: AppTextStyle.largeHeader.copyWith(
+                      color: Colors.red,
+                      fontSize: 16,
+                    ),
+                  ),
+              ],
+            ),
             10.height,
             GestureDetector(
               onTap: () async {
-                await controller.pickTime(
-                    isStartTime: isStartTime, context: context);
-                updateSaveButtonState();
-              },
+  final pickedTime = await controller.pickTime(
+    isStartTime: isStartTime,
+    context: context,
+  );
+
+  if (pickedTime != null) {
+    if (!isStartTime) {
+      final selectedDate = calencontroller.selectedDate;
+      final now = DateTime.now();
+      final isToday = selectedDate.year == now.year &&
+          selectedDate.month == now.month &&
+          selectedDate.day == now.day;
+
+      final currentTime = TimeOfDay(hour: now.hour, minute: now.minute);
+      final pickedMinutes = pickedTime.hour * 60 + pickedTime.minute;
+      final currentMinutes = currentTime.hour * 60 + currentTime.minute;
+
+      if (isToday && pickedMinutes > currentMinutes) {
+        controller.endTime = currentTime;
+      } else {
+        controller.endTime = pickedTime;
+      }
+    } else {
+      controller.startTime = pickedTime;
+    }
+
+    controller.validateFields();
+    controller.update([controller.timePickerWidgetKey]);
+    updateSaveButtonState();
+  }
+},
               child: GetBuilder<AttendanceRegularizationController>(
                 id: controller.timePickerWidgetKey,
                 builder: (controller) {
-                  TimeOfDay? selectedTime =
+                  final selectedTime =
                       isStartTime ? controller.startTime : controller.endTime;
                   final errorMessage =
                       !isStartTime ? controller.errorMessage : '';
@@ -838,49 +998,49 @@ final attendanceAdjustmentEntry = (regularizetion?.configuration != null &&
                                   ? selectedTime.format(context).split(" ")[0]
                                   : "--:--",
                               style: AppTextStyle.mediumNormalText.copyWith(
-                                  fontSize: 16, color: AppColors.white),
+                                    fontSize: 16, color: AppColors.white),
                             ),
                             Row(
                               children: [
-                                Text(
-                                  AppStrings.amText,
-                                  style: AppTextStyle.mediumNormalText.copyWith(
-                                    color: selectedTime != null &&
-                                            selectedTime.period == DayPeriod.am
-                                        ? AppColors.parentBgColor
-                                        : Colors.grey,
-                                    fontWeight: FontWeight.bold,
+                                  Text(
+                                    AppStrings.amText,
+                                    style: AppTextStyle.mediumNormalText.copyWith(
+                                      color: selectedTime != null &&
+                                              selectedTime.period == DayPeriod.am
+                                          ? AppColors.parentBgColor
+                                          : Colors.grey,
+                                      fontWeight: FontWeight.bold,
+                                    ),
                                   ),
-                                ),
                                 const Text("|",
                                     style: TextStyle(color: Colors.grey)),
-                                Text(
-                                  AppStrings.pmText,
-                                  style: AppTextStyle.mediumNormalText.copyWith(
-                                    color: selectedTime != null &&
-                                            selectedTime.period == DayPeriod.pm
-                                        ? AppColors.parentBgColor
-                                        : Colors.grey,
-                                    fontWeight: FontWeight.bold,
+                                  Text(
+                                    AppStrings.pmText,
+                                    style: AppTextStyle.mediumNormalText.copyWith(
+                                      color: selectedTime != null &&
+                                              selectedTime.period == DayPeriod.pm
+                                          ? AppColors.parentBgColor
+                                          : Colors.grey,
+                                      fontWeight: FontWeight.bold,
+                                    ),
                                   ),
-                                ),
                               ],
                             ),
                           ],
                         ),
                       ),
-                      SizedBox(
-                        height: 20,
-                        child: errorMessage.isNotEmpty
-                            ? Text(
-                                errorMessage,
-                                style: AppTextStyle.mediumHeader.copyWith(
-                                  color: Colors.redAccent,
-                                  fontSize: 13,
-                                ),
-                              )
-                            : const SizedBox.shrink(),
-                      ),
+                        SizedBox(
+                          height: 40,
+                          child: errorMessage.isNotEmpty
+                              ? Text(
+                            errorMessage,
+                            style: AppTextStyle.mediumHeader.copyWith(
+                              color: Colors.redAccent,
+                              fontSize: 13,
+                            ),
+                                )
+                              : const SizedBox.shrink(),
+                        ),
                     ],
                   );
                 },
