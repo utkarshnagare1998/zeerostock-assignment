@@ -1127,9 +1127,12 @@ class _RegulationRequestScreenState extends State<RegulationRequestScreen> with 
                     final isCancelExpanded = controller.isSectionExpanded(index, 'cancel');
                     final isLeaveTypeExpanded = controller.isSectionExpanded(index, 'leaveType');
 
-                    final bool isPending = (request.status ?? '').toLowerCase() == 'pending';
+                    final String statusLower = (request.status ?? '').toLowerCase();
+                    final bool isPending = statusLower == 'pending';
+                    final bool hasCancelReason = (request.cancelReason != null && request.cancelReason!.isNotEmpty);
                     final currentStatus = controller.selectedStatus;
                     final bool showCheckbox = isPending &&
+                        !hasCancelReason &&
                         controller.shouldShowCheckboxes &&
                         currentStatus.toLowerCase() == 'pending';
 
