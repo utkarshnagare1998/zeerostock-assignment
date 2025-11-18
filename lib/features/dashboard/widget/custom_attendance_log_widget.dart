@@ -100,7 +100,9 @@ class CustomAttendanceLogWidget extends StatelessWidget {
                 final showRegularize = isRegularizationEnabled &&
                     attendance != null &&
                     status != 'RR' &&
-                    status != 'REGULARIZE_PENDING';
+                    status != 'REGULARIZE_PENDING' &&
+                    status != 'CO' &&
+                    status != 'COMP_OFF_PENDING';
                 // &&
                 // isPastDate;
                 return showRegularize
@@ -112,6 +114,11 @@ class CustomAttendanceLogWidget extends StatelessWidget {
                           }
 
                           if (status == 'COMP_OFF_PENDING') {
+                          ToastServices.error("Error","You have already applied comp-off request");
+                            return;
+                          }
+
+                          if (status == 'CO') {
                           ToastServices.error("Error","You have already applied comp-off request");
                             return;
                           }
@@ -473,6 +480,12 @@ class CustomAttendanceLogWidget extends StatelessWidget {
                   return InkWell(
                     onTap: () {
                       if (status == 'REGULARIZE_PENDING') {
+                        ToastServices.error("Error","You have already applied regularization request");
+
+                        return;
+                      }
+
+                      if (status == 'RR') {
                         ToastServices.error("Error","You have already applied regularization request");
 
                         return;
