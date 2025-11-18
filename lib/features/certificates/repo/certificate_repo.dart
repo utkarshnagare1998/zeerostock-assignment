@@ -10,7 +10,7 @@ abstract class ICertificateRepo {
   Future<GetApproveCertificateResponse?> getApproveCertificate({required String clientId,  int? page,
     int? pageSize,});
   Future<PaymentProviderGatewayResponse?> getPaymentProviderGateway();
-  Future<GetRequestCertificateResponse?> getRequestCertificate({required Map<String, dynamic> data});
+  Future<GetRequestCertificateResponse?> getRequestCertificate({required String clientId});
   Future<Map<String, dynamic>> requestCertificate({required Map<String, dynamic> data, required String clientId});
   Future<String?> requestCertificatePayment({required Map<String, dynamic> data});
 }
@@ -67,12 +67,10 @@ class CertificateRepo implements ICertificateRepo {
   }
 
   @override
-  Future<GetRequestCertificateResponse?> getRequestCertificate({required Map<String, dynamic> data}) async {
+  Future<GetRequestCertificateResponse?> getRequestCertificate({required String clientId}) async {
     try {
       final response = await _service.getRequest(
-        EndPoint.getAllCertificatesUrl,
-        queryParameters: data,
-      );
+       "${ EndPoint.getAllCertificatesUrl}/client/$clientId/",      );
       return GetRequestCertificateResponse.fromJson(response);
     } catch (e) {
       return null;

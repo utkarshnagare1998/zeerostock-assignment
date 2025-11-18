@@ -2,11 +2,13 @@
 
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:get_storage/get_storage.dart';
 import 'package:office_book_app/utils/extension/sized_box_extension.dart';
 import 'package:office_book_app/utils/pagination/pagination_widget.dart';
 
 import '../../../utils/constants/app_colors.dart';
 import '../../../utils/constants/app_images.dart';
+import '../../../utils/constants/local_storage_key_strings.dart';
 import '../../../utils/date_conversion.dart';
 import '../../../utils/logger_service.dart';
 import '../../../utils/themes/app_text_style.dart';
@@ -363,12 +365,13 @@ class CertificateScreen extends StatelessWidget with BackNavigationHandler {
                                                               )
                                                             : TextButton.icon(
                                                                 onPressed: () {
+                                                                  String clientId= GetStorage().read(LocalStorageKeyStrings.clientId.toString());
                                                                   LoggerService.log(
                                                                       "Download certificate button pressed for ID: ${certificate.id}");
                                                                   controller.downloadCertificate(
                                                                       certificate
                                                                               .id ??
-                                                                          '');
+                                                                          '',clientId);
                                                                 },
                                                                 icon: const Icon(
                                                                   Icons.download,

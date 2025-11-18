@@ -487,59 +487,86 @@ class _RegulationRequestScreenState extends State<RegulationRequestScreen> with 
                       title: 'Team Requests',
                     ),
                     SizedBox(height: headerHeight - 20),
-                    TabBar(
-                      controller: _tabController,
-                      padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 3),
-                      labelPadding: const EdgeInsets.symmetric(horizontal: 1),
-                      isScrollable: false,
-                      indicatorSize: TabBarIndicatorSize.tab,
-                      indicator: BoxDecoration(
-                        color: AppColors.parentBgColor,
-                        borderRadius: BorderRadius.circular(22),
-                      ),
-                      indicatorPadding: const EdgeInsets.symmetric(horizontal: 5),
-                      labelColor: AppColors.white,
-                      unselectedLabelColor: AppColors.white.withOpacity(0.75),
-                      labelStyle: AppTextStyle.mediumHeader.copyWith(fontSize: 13),
-                      unselectedLabelStyle: AppTextStyle.mediumHeader.copyWith(fontSize: 13),
-                      dividerColor: Colors.transparent,
-                      overlayColor: MaterialStatePropertyAll(Colors.transparent),
-                      tabs: [
-                        Tab(
-                          child: Container(
-                            padding: const EdgeInsets.symmetric(vertical: 2),
-                            margin: const EdgeInsets.symmetric(horizontal: 3),
-                            decoration: BoxDecoration(
-                              borderRadius: BorderRadius.circular(22),
-                              border: Border.all(width: 1, color: AppColors.textGreyColor),
-                            ),
-                            child: const Center(child: Text('Regularization')),
-                          ),
-                        ),
-                        Tab(
-                          child: Container(
-                            padding: const EdgeInsets.symmetric(vertical: 2),
-                            margin: const EdgeInsets.symmetric(horizontal: 3),
-                            decoration: BoxDecoration(
-                              borderRadius: BorderRadius.circular(22),
-                              border: Border.all(width: 1, color: AppColors.textGreyColor),
-                            ),
-                            child: const Center(child: Text('Compensatory Off')),
-                          ),
-                        ),
-                        Tab(
-                          child: Container(
-                            padding: const EdgeInsets.symmetric(vertical: 2),
-                            margin: const EdgeInsets.symmetric(horizontal: 3),
-                            decoration: BoxDecoration(
-                              borderRadius: BorderRadius.circular(22),
-                              border: Border.all(width: 1, color: AppColors.textGreyColor),
-                            ),
-                            child: const Center(child: Text('Leaves')),
-                          ),
-                        ),
-                      ],
-                    ),
+TabBar(
+  controller: _tabController,
+  padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 3),
+  labelPadding: const EdgeInsets.symmetric(horizontal: 1),
+  isScrollable: false,
+  indicatorSize: TabBarIndicatorSize.tab,
+  indicator: BoxDecoration(
+    color: AppColors.parentBgColor,
+    borderRadius: BorderRadius.circular(22),
+  ),
+  indicatorPadding: const EdgeInsets.symmetric(horizontal: 5),
+  labelColor: AppColors.white,
+  unselectedLabelColor: AppColors.white.withOpacity(0.75),
+  labelStyle: AppTextStyle.mediumHeader.copyWith(fontSize: 13),
+  unselectedLabelStyle: AppTextStyle.mediumHeader.copyWith(fontSize: 13),
+  dividerColor: Colors.transparent,
+  overlayColor: MaterialStatePropertyAll(Colors.transparent),
+  tabs: [
+    Tab(
+      child: AnimatedBuilder(
+        animation: _tabController.animation!,
+        builder: (context, child) {
+          final isSelected = _tabController.index == 0;
+          return Container(
+            padding: const EdgeInsets.symmetric(vertical: 2),
+            margin: const EdgeInsets.symmetric(horizontal: 3),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(22),
+              border: Border.all(
+                width: 1.5,
+                color: isSelected ? AppColors.parentBgColor : AppColors.textGreyColor,
+              ),
+            ),
+            child: const Center(child: Text('Regularization')),
+          );
+        },
+      ),
+    ),
+    Tab(
+      child: AnimatedBuilder(
+        animation: _tabController.animation!,
+        builder: (context, child) {
+          final isSelected = _tabController.index == 1;
+          return Container(
+            padding: const EdgeInsets.symmetric(vertical: 2),
+            margin: const EdgeInsets.symmetric(horizontal: 3),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(22),
+              border: Border.all(
+                width: 1.5,
+                color: isSelected ? AppColors.parentBgColor : AppColors.textGreyColor,
+              ),
+            ),
+            child: const Center(child: Text('Compensatory Off')),
+          );
+        },
+      ),
+    ),
+    Tab(
+      child: AnimatedBuilder(
+        animation: _tabController.animation!,
+        builder: (context, child) {
+          final isSelected = _tabController.index == 2;
+          return Container(
+            padding: const EdgeInsets.symmetric(vertical: 2),
+            margin: const EdgeInsets.symmetric(horizontal: 3),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(22),
+              border: Border.all(
+                width: 1.5,
+                color: isSelected ? AppColors.parentBgColor : AppColors.textGreyColor,
+              ),
+            ),
+            child: const Center(child: Text('Leaves')),
+          );
+        },
+      ),
+    ),
+  ],
+),
                     Expanded(
                       child: TabBarView(
                         controller: _tabController,
