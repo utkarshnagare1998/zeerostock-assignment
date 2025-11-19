@@ -300,7 +300,9 @@ class LeaveRequestController extends GetxController {
       _selectionMode = true;
       _selectedLeaveIds.clear();
       for (final r in _allLeaveRequests) {
-        if ((r.status ?? '').toLowerCase() == 'pending' && r.id != null) {
+        final statusLower = (r.status ?? '').toLowerCase();
+        final hasCancelReason = (r.cancelReason != null && r.cancelReason!.isNotEmpty);
+        if (statusLower == 'pending' && !hasCancelReason && r.id != null) {
           _selectedLeaveIds.add(r.id!);
         }
       }
@@ -317,7 +319,9 @@ class LeaveRequestController extends GetxController {
   void _updateMasterCheckboxState() {
     final eligibleIds = <String>[];
     for (final r in _allLeaveRequests) {
-      if ((r.status ?? '').toLowerCase() == 'pending' && r.id != null) {
+      final statusLower = (r.status ?? '').toLowerCase();
+      final hasCancelReason = (r.cancelReason != null && r.cancelReason!.isNotEmpty);
+      if (statusLower == 'pending' && !hasCancelReason && r.id != null) {
         eligibleIds.add(r.id!);
       }
     }
