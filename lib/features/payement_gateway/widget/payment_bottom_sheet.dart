@@ -63,6 +63,7 @@ class PaymentBottomSheet extends StatelessWidget {
             controller.fetchPaymentCredentials(
               clientId: clientId,
               templateId: templateId,
+              type: type,
             );
           }
         });
@@ -271,6 +272,7 @@ class PaymentBottomSheet extends StatelessWidget {
                 onPressed: () => controller.fetchPaymentCredentials(
                   clientId: clientId,
                   templateId: templateId,
+                  type: type,
                 ),
                 icon: const Icon(Icons.refresh),
                 label: const Text('Retry'),
