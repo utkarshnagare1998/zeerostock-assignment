@@ -8,7 +8,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_background_service/flutter_background_service.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
+import 'package:geolocator/geolocator.dart';
 import 'package:get_storage/get_storage.dart';
+import 'package:office_book_app/environment_config/security/security_status_model.dart';
+import 'package:office_book_app/utils/extension/sized_box_extension.dart';
+import 'package:office_book_app/utils/themes/app_text_style.dart';
+import 'package:safe_device/safe_device.dart';
 import 'package:office_book_app/firebase_options.dart';
 import 'package:office_book_app/utils/background_location_manger.dart';
 import 'package:office_book_app/utils/background_service_helper.dart';
@@ -23,9 +28,16 @@ import '../utils/notification_service/get_server_key.dart';
 import '../utils/notification_service/notification_service.dart';
 import '../utils/notification_service/toaster_web_notification_toaster.dart';
 import 'environment_config.dart';
+import 'security/security_warning_screen.dart';
 
+// Constants for storage keys
+const String securityCheckComplete = 'appSecurityCheckComplete';
+const String isJailbroken = 'appIsJailBroken';
+const String isMockLocation = 'appIsMockLocation';
+const String isDeveloperMode = 'appIsDeveloperMode';
+const String securityFailed = 'appSecurityFailed';
 
-
+// Background service entry point
 @pragma('vm:entry-point')
 Future<bool> onIosBackground(ServiceInstance service) async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -33,6 +45,7 @@ Future<bool> onIosBackground(ServiceInstance service) async {
   return true;
 }
 
+// Background service initialization
 @pragma('vm:entry-point')
 void onStart(ServiceInstance service) async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -43,7 +56,7 @@ void onStart(ServiceInstance service) async {
   final backgroundLocationManager = BackgroundLocationManager();
   Timer? apiTimer;
 
-  final FlutterLocalNotificationsPlugin flutterLocalNotificationsPlugin =
+  final FlutterLocalNotificationsPlugin notificationsPlugin =
       FlutterLocalNotificationsPlugin();
 
   if (service is AndroidServiceInstance) {
@@ -65,17 +78,15 @@ void onStart(ServiceInstance service) async {
     service.stopSelf();
   });
 
-  // Start Location Manager
   await Future.delayed(const Duration(seconds: 2));
   backgroundLocationManager.startListening();
-  LoggerService.log("✅ Background Location Manager started");
+  LoggerService.log(" Background Location Manager started");
 
-  // Periodic API calls
   apiTimer = Timer.periodic(const Duration(minutes: 2), (timer) async {
-    LoggerService.log("⏰ Timer tick: ${timer.tick}");
-       if (service is AndroidServiceInstance &&
+    LoggerService.log(" Timer tick: ${timer.tick}");
+    if (service is AndroidServiceInstance &&
         await service.isForegroundService()) {
-      flutterLocalNotificationsPlugin.show(
+      notificationsPlugin.show(
         888,
         'Bus Trip Tracker',
         'Bus tracking active',
@@ -88,9 +99,10 @@ void onStart(ServiceInstance service) async {
           ),
         ),
       );
-        service.setForegroundNotificationInfo(
+      service.setForegroundNotificationInfo(
         title: "Bus Trip Tracker",
-        content: "Your bus trip is active ,Last updated at : ${DateTime.now()}",
+        content:
+            "Your bus trip is active, Last updated at: ${DateTime.now()}",
       );
     }
     await backgroundLocationManager.forceSendLocations();
@@ -99,20 +111,18 @@ void onStart(ServiceInstance service) async {
   LoggerService.log("✅ === BACKGROUND SERVICE SETUP COMPLETE ===");
 }
 
+// Firebase background message handler
 @pragma('vm:entry-point')
 Future<void> _firebaseBackgroundHandler(RemoteMessage message) async {
-  // Initialize Firebase
-  await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
+  await Firebase.initializeApp(
+    options: DefaultFirebaseOptions.currentPlatform,
+  );
 
-  if (message.notification?.title == "Visitor") {
-    // playCustomSoundForVisitor();
-  }
-  
-  // Print message details for debugging
   LoggerService.log("Background message received: ${message.messageId}");
   LoggerService.log("Background message data: ${message.data}");
 }
 
+// App loader class
 class AppLoader {
   void loadApp(String path) async {
     await dotEnv.load(fileName: path);
@@ -122,10 +132,10 @@ class AppLoader {
   }
 }
 
+// Pre-initialization setup
 Future<void> _preInit() async {
   try {
     await GetStorage.init();
-    // Set system UI overlay style to transparent
     SystemChrome.setSystemUIOverlayStyle(
       const SystemUiOverlayStyle(
         systemNavigationBarColor: AppColors.backgroundColor,
@@ -138,9 +148,10 @@ Future<void> _preInit() async {
     ]);
 
     await Firebase.initializeApp(
-    options: DefaultFirebaseOptions.currentPlatform);
+      options: DefaultFirebaseOptions.currentPlatform,
+    );
     FirebaseMessaging.onBackgroundMessage(_firebaseBackgroundHandler);
-        FlutterError.onError = (errorDetails) {
+    FlutterError.onError = (errorDetails) {
       FirebaseCrashlytics.instance.recordFlutterFatalError(errorDetails);
     };
     PlatformDispatcher.instance.onError = (error, stack) {
@@ -151,11 +162,11 @@ Future<void> _preInit() async {
     await DeepLinkHandler().init();
     await getIt.allReady();
   } catch (e) {
-    LoggerService.log("Error in _preInit: $e");
+    LoggerService.log("Error in pre-initialization: $e");
   }
 }
 
-// for remove scroll indicator
+// Custom scroll behavior
 class NoThumbScrollBehavior extends ScrollBehavior {
   @override
   Set<PointerDeviceKind> get dragDevices => {
@@ -166,6 +177,7 @@ class NoThumbScrollBehavior extends ScrollBehavior {
       };
 }
 
+// Main app widget
 class MyApp extends StatefulWidget {
   const MyApp({super.key});
 
@@ -176,15 +188,73 @@ class MyApp extends StatefulWidget {
 class _MyAppState extends State<MyApp> {
   final NotificationService _notificationService = NotificationService();
   final GetServerKey _getServerKey = GetServerKey();
-  final NetworkConnectivityService _networkService = NetworkConnectivityService();
+  final NetworkConnectivityService _networkService =
+      NetworkConnectivityService();
+  final GetStorage _storage = GetStorage();
+
+  late SecurityStatus _securityStatus;
 
   @override
   void initState() {
     super.initState();
+    _securityStatus = SecurityStatus();
+    _performSecurityChecks();
+  }
+
+  Future<void> _performSecurityChecks() async {
+    try {
+      final LocationPermission permission = await Geolocator.checkPermission();
+      if (permission == LocationPermission.denied) {
+        await Geolocator.requestPermission();
+      }
+
+      _securityStatus.isJailBroken = await SafeDevice.isJailBroken ?? false;
+      _securityStatus.isMockLocation = await SafeDevice.isMockLocation ?? false;
+      _securityStatus.isDeveloperMode =
+          await SafeDevice.isDevelopmentModeEnable ?? false;
+      _logSecurityChecks();
+
+      if (_securityStatus.isFailed) {
+        _saveSecurityFailure();
+      } else {
+        _initializeServices();
+        _storage.write(securityFailed, false);
+      }
+      setState(() {
+        _securityStatus.checksComplete = true;
+      });
+    } catch (e) {
+      LoggerService.log(" Security check failed: $e");
+      setState(() {
+        _securityStatus.checksComplete = true;
+      });
+    }
+  }
+
+  void _logSecurityChecks() {
+    LoggerService.log(" Device Security Check:");
+    LoggerService.log("   Jailbroken/Rooted: ${_securityStatus.isJailBroken}");
+    LoggerService.log("   Mock Location: ${_securityStatus.isMockLocation}");
+    LoggerService.log("   Developer Mode: ${_securityStatus.isDeveloperMode}");
+  }
+
+  void _saveSecurityFailure() {
+    _storage.write(securityFailed, true);
+    _storage.write(isJailbroken, _securityStatus.isJailBroken);
+    _storage.write(isMockLocation, _securityStatus.isMockLocation);
+    _storage.write(isDeveloperMode, _securityStatus.isDeveloperMode);
+  }
+
+  void _initializeServices() {
     BackgroundServiceHelper().initializeService();
     _notificationService.initialize(context);
     _networkService.initialize(context);
-    getServiceToken();
+    _getServiceToken();
+  }
+
+  Future<void> _getServiceToken() async {
+    final String serverToken = await _getServerKey.getServerKeyToken();
+    LoggerService.log("Server Token => $serverToken");
   }
 
   @override
@@ -193,17 +263,54 @@ class _MyAppState extends State<MyApp> {
     super.dispose();
   }
 
-  Future<void> getServiceToken() async {
-    String serverToken = await _getServerKey.getServerKeyToken();
-    LoggerService.log("Server Token => $serverToken");
-  }
-
   @override
   Widget build(BuildContext context) {
+    if (!_securityStatus.checksComplete) {
+      return _buildLoadingScreen();
+    }
+
+    if (_securityStatus.isFailed) {
+      return _buildSecurityWarningScreen();
+    }
+
+    return _buildMainApp();
+  }
+
+  Widget _buildLoadingScreen() {
+    return MaterialApp(
+      debugShowCheckedModeBanner: false,
+      home: Scaffold(
+        backgroundColor: AppColors.backgroundColor,
+        body:  Center(
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+             const CircularProgressIndicator(color: AppColors.white,),
+              16.height,
+              Text('Verifying device security...',style: AppTextStyle.mediumNormalText.copyWith( color: AppColors.white,fontSize: 22)),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildSecurityWarningScreen() {
+    return MaterialApp(
+      debugShowCheckedModeBanner: false,
+      home: Scaffold(
+        backgroundColor: AppColors.backgroundColor,
+        body: SecurityWarningScreen(
+          securityStatus: _securityStatus,
+        ),
+      ),
+    );
+  }
+
+  Widget _buildMainApp() {
     return MaterialApp.router(
       debugShowCheckedModeBanner: false,
       scrollBehavior: NoThumbScrollBehavior().copyWith(scrollbars: false),
-      
       builder: (context, child) {
         return MediaQuery(
           data: MediaQuery.of(context).copyWith(
@@ -219,7 +326,6 @@ class _MyAppState extends State<MyApp> {
           ),
         );
       },
-      
       theme: ThemeData(
         colorScheme: ColorScheme.fromSeed(seedColor: AppColors.transparent),
         useMaterial3: true,
