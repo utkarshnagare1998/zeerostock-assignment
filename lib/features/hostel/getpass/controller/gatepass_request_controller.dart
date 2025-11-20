@@ -21,6 +21,22 @@ class GatepassRequestController extends GetxController {
   int totalRecords = 0;
   bool hasMoreData = true;
 
+
+  String _selectedStatus = 'pending';
+  String get selectedStatus => _selectedStatus;
+
+  void setSelectedStatus(String status) {
+    _selectedStatus = status;
+    getAllGatepassRequest(page: 1, pageSize: pageSize);
+  }
+
+  void resetFilterToDefault() {
+    if (_selectedStatus != 'pending') {
+      _selectedStatus = 'pending';
+      getAllGatepassRequest(page: 1, pageSize: pageSize);
+    }
+  }
+
   // Response data
   GatepassRequestResponse? gatepassRequestResponse;
   List<Gatepass> allGatepassRequests = [];
@@ -80,10 +96,13 @@ class GatepassRequestController extends GetxController {
     String clientId = GetStorage().read(LocalStorageKeyStrings.clientId).toString();
 
     Map<String, dynamic> queryParams = {
-      "status": "pending",
       "page": page.toString(),
       "limit": pageSize.toString(),
     };
+
+    if (_selectedStatus.toLowerCase() != 'all') {
+      queryParams["status"] = _selectedStatus;
+    }
 
     final response = await _gatepassRepo.getAllGatepassesReqeust(
       clientId: clientId, 

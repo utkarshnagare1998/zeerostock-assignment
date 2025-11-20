@@ -9,6 +9,7 @@ abstract class IPaymentRepo {
   Future<PaymentCredentialResponse?> getPaymentCredentials({
     required String clientId,
     String? templateId,
+    String? type,
   });
 
   /// Generate payment gateway link for processing payments
@@ -37,6 +38,7 @@ class PaymentRepo implements IPaymentRepo {
   Future<PaymentCredentialResponse?> getPaymentCredentials({
     required String clientId,
     String? templateId,
+    String? type,
   }) async {
     try {
       // Input validation
@@ -48,18 +50,27 @@ class PaymentRepo implements IPaymentRepo {
       LoggerService.log("=== FETCHING PAYMENT CREDENTIALS ===");
       LoggerService.log("Client ID: $clientId");
       LoggerService.log("Template ID: $templateId");
+      LoggerService.log("Type: $type");
 
       // Construct API endpoint
       final endpoint = "$_paymentCredentialsEndpoint/client/$clientId/filter";
       
+      // Build query parameters
+      Map<String, dynamic>? queryParams;
+      if ((templateId != null && templateId.isNotEmpty) || (type != null && type.isNotEmpty)) {
+        queryParams = {};
+        if (templateId != null && templateId.isNotEmpty) {
+          queryParams['template_id'] = templateId;
+        }
+        if (type != null && type.isNotEmpty) {
+          queryParams['type'] = type;
+        }
+      }
+      
       // Make GET request with query parameters
       final response = await _networkService.getRequest(
         endpoint,
-        queryParameters: (templateId != null && templateId.isNotEmpty)
-            ? {
-                'template_id': templateId,
-              }
-            : null,
+        queryParameters: queryParams,
       );
 
       LoggerService.log("Raw API Response: $response");
@@ -118,6 +129,12 @@ class PaymentRepo implements IPaymentRepo {
       // Special logging for HDFC Smart Gateway
       if (providerName.toLowerCase() == 'hdfc_smart_gateway') {
         LoggerService.log("=== HDFC SMART GATEWAY DETECTED ===");
+        LoggerService.log("This provider will launch URL directly");
+      }
+
+      // Special logging for Easebuzz
+      if (providerName.toLowerCase() == 'easebuzz') {
+        LoggerService.log("=== EASEBUZZ PAYMENT GATEWAY DETECTED ===");
         LoggerService.log("This provider will launch URL directly");
       }
 
@@ -186,6 +203,7 @@ class PaymentRepo implements IPaymentRepo {
   static List<String> getSupportedProviders() {
     return [
       'hdfc_smart_gateway',
+      'easebuzz',
       // Add more supported providers as they become available
     ];
   }
