@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:office_book_app/features/hostel/getpass/controller/gatepass_draggable_fab_controller.dart';
+import 'package:office_book_app/features/hostel/getpass/widgets/gatepass_draggable_filter_fab.dart';
 import 'package:office_book_app/utils/extension/sized_box_extension.dart';
 
 import '../../../../utils/constants/app_colors.dart';
@@ -16,20 +18,35 @@ import '../../../shimmer/leave_request_shimmer_lodder.dart';
 import '../controller/gatepass_request_controller.dart';
 import '../widgets/gatepass_request_widget.dart';
 
-class GatePassRequestScreen extends StatelessWidget {
+class GatePassRequestScreen extends StatefulWidget {
   const GatePassRequestScreen({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    final GatepassRequestController gatepassRequestController =
-        Get.find<GatepassRequestController>();
-    final BottomNavBarController bottomNavController = Get.find<BottomNavBarController>();
+  State<GatePassRequestScreen> createState() => _GatePassRequestScreenState();
+}
 
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      gatepassRequestController.getAllGatepassRequest(
-          page: 1, pageSize: gatepassRequestController.pageSize);
+class _GatePassRequestScreenState extends State<GatePassRequestScreen> {
+  late final GatepassRequestController gatepassRequestController;
+  late final BottomNavBarController bottomNavController;
+
+
+  @override
+  void initState() {
+    super.initState();
+    gatepassRequestController = Get.find<GatepassRequestController>();
+    bottomNavController = Get.find<BottomNavBarController>();
+
+ WidgetsBinding.instance.addPostFrameCallback((_) {
+      gatepassRequestController.resetFilterToDefault();
     });
 
+    if (!Get.isRegistered<GatepassDraggableFabController>()) {
+      Get.put(GatepassDraggableFabController());
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
     return SafeArea(
        bottom: true,
       top: false,
@@ -149,8 +166,8 @@ class GatePassRequestScreen extends StatelessWidget {
                                                     controller.approveGatepass(
                                                         request.gatepassApprovalId.toString(), "rejected",
                                                         reason: value);
-                                                  }
-                                                },
+  }
+}
                                               );
                                             }
                                           : () {}, // Empty function if no permission
@@ -167,9 +184,277 @@ class GatePassRequestScreen extends StatelessWidget {
                 ),
               ],
             ),
+            GatepassDraggableFilterFab(
+              onTap: () => _openFilterBottomSheet(context),
+            ),
           ],
         ),
       ),
+    );
+  }
+
+  void _openFilterBottomSheet(BuildContext context) {
+    final GatepassRequestController controller = Get.find<GatepassRequestController>();
+
+    final List<Map<String, dynamic>> statuses = [
+      {
+        'value': 'all',
+        'label': 'All Requests',
+        'icon': Icons.list_alt_rounded,
+        'color': Colors.blue,
+      },
+      {
+        'value': 'pending',
+        'label': 'Pending',
+        'icon': Icons.schedule_rounded,
+        'color': Colors.orange,
+      },
+    ];
+
+    String currentStatus = controller.selectedStatus;
+
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: Colors.transparent,
+      isScrollControlled: true,
+      builder: (_) {
+        String tempSelection = currentStatus;
+        return StatefulBuilder(
+          builder: (context, setState) {
+            return Container(
+              decoration: BoxDecoration(
+                color: AppColors.cardBackgroundColor,
+                borderRadius: const BorderRadius.vertical(
+                  top: Radius.circular(28),
+                ),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withOpacity(0.3),
+                    blurRadius: 20,
+                    offset: const Offset(0, -5),
+                  ),
+                ],
+              ),
+              child: SafeArea(
+                child: Padding(
+                  padding: EdgeInsets.only(
+                    left: 20,
+                    right: 20,
+                    top: 8,
+                    bottom: MediaQuery.of(context).viewInsets.bottom + 20,
+                  ),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Container(
+                        width: 40,
+                        height: 4,
+                        margin: const EdgeInsets.only(bottom: 20),
+                        decoration: BoxDecoration(
+                          color: Colors.white.withOpacity(0.3),
+                          borderRadius: BorderRadius.circular(2),
+                        ),
+                      ),
+                      Row(
+                        children: [
+                          Container(
+                            padding: const EdgeInsets.all(10),
+                            decoration: BoxDecoration(
+                              color: AppColors.parentBgColor.withOpacity(0.15),
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                            child: Icon(
+                              Icons.filter_list_rounded,
+                              color: AppColors.parentBgColor,
+                              size: 24,
+                            ),
+                          ),
+                          12.width,
+                          Text(
+                            'Filter Requests',
+                            style: AppTextStyle.mediumHeader.copyWith(
+                              color: AppColors.white,
+                              fontSize: 20,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                          const Spacer(),
+                          IconButton(
+                            onPressed: () => Navigator.of(context).pop(),
+                            icon: Container(
+                              padding: const EdgeInsets.all(6),
+                              decoration: BoxDecoration(
+                                color: Colors.white.withOpacity(0.1),
+                                shape: BoxShape.circle,
+                              ),
+                              child: const Icon(
+                                Icons.close_rounded,
+                                color: Colors.white,
+                                size: 20,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                      20.height,
+                      ConstrainedBox(
+                        constraints: BoxConstraints(
+                          maxHeight: MediaQuery.of(context).size.height * 0.5,
+                        ),
+                        child: ListView.builder(
+                          shrinkWrap: true,
+                          itemCount: statuses.length,
+                          itemBuilder: (context, i) {
+                            final statusData = statuses[i];
+                            final statusValue = statusData['value'] as String;
+                            final selected = tempSelection == statusValue;
+
+                            return Padding(
+                              padding: const EdgeInsets.only(bottom: 12),
+                              child: Material(
+                                color: Colors.transparent,
+                                child: InkWell(
+                                  onTap: () {
+                                    setState(() => tempSelection = statusValue);
+                                  },
+                                  borderRadius: BorderRadius.circular(16),
+                                  child: AnimatedContainer(
+                                    duration: const Duration(milliseconds: 200),
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 16,
+                                      vertical: 16,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      color: selected
+                                          ? AppColors.parentBgColor.withOpacity(0.15)
+                                          : Colors.white.withOpacity(0.05),
+                                      borderRadius: BorderRadius.circular(16),
+                                      border: Border.all(
+                                        color: selected
+                                            ? AppColors.parentBgColor
+                                            : Colors.white.withOpacity(0.1),
+                                        width: selected ? 2 : 1,
+                                      ),
+                                    ),
+                                    child: Row(
+                                      children: [
+                                        Container(
+                                          padding: const EdgeInsets.all(10),
+                                          decoration: BoxDecoration(
+                                            color: (statusData['color'] as Color).withOpacity(0.15),
+                                            borderRadius: BorderRadius.circular(12),
+                                          ),
+                                          child: Icon(
+                                            statusData['icon'] as IconData,
+                                            color: statusData['color'] as Color,
+                                            size: 22,
+                                          ),
+                                        ),
+                                        16.width,
+                                        Expanded(
+                                          child: Text(
+                                            statusData['label'] as String,
+                                            style: AppTextStyle.mediumNormalText.copyWith(
+                                              color: AppColors.white,
+                                              fontSize: 15,
+                                              fontWeight: selected ? FontWeight.w600 : FontWeight.normal,
+                                            ),
+                                          ),
+                                        ),
+                                        AnimatedContainer(
+                                          duration: const Duration(milliseconds: 200),
+                                          width: 24,
+                                          height: 24,
+                                          decoration: BoxDecoration(
+                                            shape: BoxShape.circle,
+                                            color: selected ? AppColors.parentBgColor : Colors.transparent,
+                                            border: Border.all(
+                                              color: selected
+                                                  ? AppColors.parentBgColor
+                                                  : Colors.white.withOpacity(0.4),
+                                              width: 2,
+                                            ),
+                                          ),
+                                          child: selected
+                                              ? const Icon(
+                                                  Icons.check,
+                                                  color: Colors.white,
+                                                  size: 16,
+                                                )
+                                              : null,
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            );
+                          },
+                        ),
+                      ),
+                      20.height,
+                      SizedBox(
+                        width: double.infinity,
+                        child: Container(
+                          decoration: BoxDecoration(
+                            gradient: LinearGradient(
+                              colors: [
+                                AppColors.parentBgColor,
+                                AppColors.parentBgColor.withOpacity(0.8),
+                              ],
+                            ),
+                            borderRadius: BorderRadius.circular(16),
+                            boxShadow: [
+                              BoxShadow(
+                                color: AppColors.parentBgColor.withOpacity(0.4),
+                                blurRadius: 12,
+                                offset: const Offset(0, 4),
+                              ),
+                            ],
+                          ),
+                          child: ElevatedButton(
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: Colors.transparent,
+                              shadowColor: Colors.transparent,
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(16),
+                              ),
+                              padding: const EdgeInsets.symmetric(vertical: 16),
+                            ),
+                            onPressed: () async {
+                              controller.setSelectedStatus(tempSelection);
+                              if (context.mounted) Navigator.of(context).pop();
+                            },
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                const Icon(
+                                  Icons.check_circle_rounded,
+                                  color: Colors.white,
+                                  size: 20,
+                                ),
+                                8.width,
+                                Text(
+                                  'Apply Filter',
+                                  style: AppTextStyle.mediumNormalText.copyWith(
+                                    color: AppColors.white,
+                                    fontWeight: FontWeight.bold,
+                                    fontSize: 16,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            );
+          },
+        );
+      },
     );
   }
 }

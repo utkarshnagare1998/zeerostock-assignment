@@ -287,7 +287,7 @@ class IssuedBooksTabWidget extends StatelessWidget {
       referenceId: allotment.allotmentId ?? '',
       userId: allotment.userId ?? '',
       receivedBy: allotment.userId ?? '',
-      returnUrl: '',
+      returnUrl: null,
       installment: null,
       template: null,
       type: 'library',
