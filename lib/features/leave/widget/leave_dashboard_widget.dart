@@ -294,77 +294,81 @@ class LeaveDashboardWidget extends StatelessWidget {
     }
   }
 
-  Widget _buildLeaveContent(LeaveController controller) {
-    return RefreshIndicator.adaptive(
-            onRefresh: () async {
-              await controller.getAllLeaveRequest();                           
-              await controller.refreshData();
-              await controller.refreshLeaveData();
-            },
-      child: PaginationWidget(
-                totalRecords: controller.totalItems,
-                itemCount: controller.paginatedLeaveRequests.length,
-                pageSize: controller.pageSize,
-                fetchData: (page, limit) async {
-                  await controller.loadMoreLeaveRequests();
-                },
-                itemBuilder: (context, index) {
-                  final leave = controller.paginatedLeaveRequests[index];
-                  final formattedDateFrom = leave.leaveFrom != null
-              ? DateTimeConversion.formatDateTimeWithIST(leave.leaveFrom)
-                      : "";
-                  final formattedDateTo = leave.leaveTill != null
-              ? DateTimeConversion.formatDateTimeWithIST(leave.leaveTill)
-                      : "";
-                       final fromDate = leave.leaveFrom;
+Widget _buildLeaveContent(LeaveController controller) {
+  if (controller.isoading && controller.paginatedLeaveRequests.isEmpty) {
+    return const Center(
+      child: CircularProgressIndicator(color: AppColors.parentBgColor),
+    );
+  }
+  return RefreshIndicator.adaptive(
+    onRefresh: () async {
+      await controller.getAllLeaveRequest(isInitial: true);                           
+      await controller.refreshData();
+      await controller.refreshLeaveData();
+    },
+    child: PaginationWidget(
+      totalRecords: controller.totalItems,
+      itemCount: controller.paginatedLeaveRequests.length,
+      pageSize: controller.pageSize,
+      fetchData: (page, limit) async {
+        await controller.loadMoreLeaveRequests();
+      },
+      itemBuilder: (context, index) {
+        final leave = controller.paginatedLeaveRequests[index];
+        final formattedDateFrom = leave.leaveFrom != null
+            ? DateTimeConversion.formatDateTimeWithIST(leave.leaveFrom)
+            : "";
+        final formattedDateTo = leave.leaveTill != null
+            ? DateTimeConversion.formatDateTimeWithIST(leave.leaveTill)
+            : "";
+        final fromDate = leave.leaveFrom;
         final toDate = leave.leaveTill;
-                       final bool isSameDate = fromDate != null &&
-      toDate != null &&
-      fromDate.year == toDate.year &&
-      fromDate.month == toDate.month &&
-      fromDate.day == toDate.day;
-       final dateRangeDisplay = isSameDate
-      ? formattedDateFrom
-      : '$formattedDateFrom to $formattedDateTo';
+        final bool isSameDate = fromDate != null &&
+            toDate != null &&
+            fromDate.year == toDate.year &&
+            fromDate.month == toDate.month &&
+            fromDate.day == toDate.day;
+        final dateRangeDisplay = isSameDate
+            ? formattedDateFrom
+            : '$formattedDateFrom to $formattedDateTo';
         final isReasonExpanded = controller.isSectionExpanded(index, 'reason');
         final isCancelExpanded = controller.isSectionExpanded(index, 'cancel');
         final isExpanded = controller.isCardExpanded(index);
       
-                  return CustomLeaveHistoryCardWidget(
-                    title: _displayLeaveType(leave.leaveType),
-                    days: _formatDaysLabel(leave.noOfDays),
-                    dateRange: dateRangeDisplay.toString(),
-                    status: leave.status ?? '',
-                    reason: leave.leaveReason ?? '',
-                    index: index,
-                     isExpanded: isExpanded,
-                    leaveRequest: leave,
-      isReasonExpanded: isReasonExpanded,
-      isCancelExpanded: isCancelExpanded,
-                                  onToggleReason: () => controller.toggleCardSection(index, 'reason'),
-                                  onToggleCancel: () => controller.toggleCardSection(index, 'cancel'), 
-                  );
-                },
-                shimmer: const Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 16),
-                  child: SizedBox(
-                    height: 90,
-                    child: Center(
-              child: CircularProgressIndicator(color: AppColors.parentBgColor),
-            ),
+        return CustomLeaveHistoryCardWidget(
+          title: _displayLeaveType(leave.leaveType),
+          days: _formatDaysLabel(leave.noOfDays),
+          dateRange: dateRangeDisplay.toString(),
+          status: leave.status ?? '',
+          reason: leave.leaveReason ?? '',
+          index: index,
+          isExpanded: isExpanded,
+          leaveRequest: leave,
+          isReasonExpanded: isReasonExpanded,
+          isCancelExpanded: isCancelExpanded,
+          onToggleReason: () => controller.toggleCardSection(index, 'reason'),
+          onToggleCancel: () => controller.toggleCardSection(index, 'cancel'), 
+        );
+      },
+      shimmer: const Padding(
+        padding: EdgeInsets.symmetric(horizontal: 16),
+        child: SizedBox(
+          height: 90,
+          child: Center(
+            child: CircularProgressIndicator(color: AppColors.parentBgColor),
           ),
         ),
-        noResultFound: const SingleChildScrollView(
+      ),
+      noResultFound: const SingleChildScrollView(
         child: DataNotFoundButtonWidget(
           buttonActive: false,
           title: "No leave requests available.",
           des: "",
         ),
       ),
-      
-      ),
-    );
-  }
+    ),
+  );
+}
 
   Widget _buildRegularizationContent(LeaveController controller) {
     return GetBuilder<LeaveController>(
