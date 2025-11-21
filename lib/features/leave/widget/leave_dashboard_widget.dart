@@ -516,13 +516,24 @@ Widget _buildLeaveContent(LeaveController controller) {
   void _handleEditRegularization(regularizationData) async {
     try {
       final attendanceController = Get.put(AttendanceRegularizationController());
+      
+      if (attendanceController.isRegularizeBottomSheetOpen) {
+        return;
+      }
+      
+      attendanceController.isRegularizeBottomSheetOpen = true;
+      
       final shiftController = Get.put(ShiftController());
       final profileController = Get.put(ProfileController());
       final calendarController = Get.put(CalendarController());
       final leaveRepo = LeaveRepo();
 
       final String regId = regularizationData.id?.toString() ?? '';
-      if (regId.isEmpty) return;
+      if (regId.isEmpty) {
+        attendanceController.isRegularizeBottomSheetOpen = false;
+        return;
+      }
+      
       final details = await leaveRepo.getRegularizationDetails(regularizationId: regId);
       final dataToUse = details ?? regularizationData;
 
@@ -554,14 +565,26 @@ Widget _buildLeaveContent(LeaveController controller) {
         ),
       ).whenComplete(() {
         attendanceController.resetForm();
+        attendanceController.isRegularizeBottomSheetOpen = false;
       });
     } catch (e) {
       log("Error opening edit regularization: $e");
+      final attendanceController = Get.find<AttendanceRegularizationController>();
+      attendanceController.isRegularizeBottomSheetOpen = false;
     }
   }
 
   void _handleCancelRegularization(RegularizationData regularizationData) {
     try {
+      final leaveController = Get.find<LeaveController>();
+      
+      if (leaveController.leaveCancleReason) {
+        log("Cancel regularization already in progress, ignoring duplicate click");
+        return;
+      }
+      
+      leaveController.leaveCancleReason = true;
+      
       CommonBottomSheet.show(
         body: CancelRegularizationBottomsheet(
           regularizationData: regularizationData,
@@ -570,9 +593,13 @@ Widget _buildLeaveContent(LeaveController controller) {
           maxWidth: MediaQuery.of(LocalStorageKeyStrings.appNavKey.currentContext!).size.width,
           maxHeight: MediaQuery.of(LocalStorageKeyStrings.appNavKey.currentContext!).size.height * 0.85,
         ),
-      );
+      ).whenComplete(() {
+        leaveController.leaveCancleReason = false;
+      });
     } catch (e) {
       log("Error opening cancel regularization: $e");
+      final leaveController = Get.find<LeaveController>();
+      leaveController.leaveCancleReason = false;
     }
   }
 }

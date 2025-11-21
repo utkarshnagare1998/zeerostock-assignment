@@ -34,6 +34,7 @@ class PaymentController extends GetxController {
   // Supported payment providers
   static const List<String> supportedProviders = [
     'hdfc_smart_gateway',
+    'easebuzz',
     'payu',
     'razorpay',
     'ccavenue',
@@ -58,17 +59,19 @@ class PaymentController extends GetxController {
   Future<void> fetchPaymentCredentials({
     required String clientId,
     String? templateId,
+    String? type,
   }) async {
     try {
       _paymentState.value = PaymentState.loadingCredentials;
       _errorMessage.value = '';
 
       LoggerService.log("=== FETCHING PAYMENT CREDENTIALS ===");
-      LoggerService.log("Client ID: $clientId, Template ID: $templateId");
+      LoggerService.log("Client ID: $clientId, Template ID: $templateId, Type: $type");
 
       final response = await _paymentRepo.getPaymentCredentials(
         clientId: clientId,
         templateId: templateId,
+        type: type,
       );
 
       if (response != null && response.success) {
@@ -439,6 +442,8 @@ class PaymentController extends GetxController {
     // Calculate fees based on provider (example calculation)
     switch (provider) {
       case 'hdfc_smart_gateway':
+        return amount * 0.02; // 2% fee
+      case 'easebuzz':
         return amount * 0.02; // 2% fee
       case 'payu':
         return amount * 0.018; // 1.8% fee

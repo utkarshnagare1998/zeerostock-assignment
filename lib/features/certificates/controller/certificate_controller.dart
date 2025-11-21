@@ -138,9 +138,8 @@ class CertificatesController extends GetxController {
 
       String? clientId =
           GetStorage().read(LocalStorageKeyStrings.clientId.toString());
-      Map<String, dynamic> data = {"client_id": clientId};
       _getRequestCertificateResponse =
-          await certificateRepo.getRequestCertificate(data: data);
+          await certificateRepo.getRequestCertificate(clientId: clientId.toString());
 
       // Update the available certificates list based on API response
       if (_getRequestCertificateResponse != null &&
@@ -171,12 +170,12 @@ class CertificatesController extends GetxController {
   GetRequestCertificateResponse? get getRequestCertificateResponse =>
       _getRequestCertificateResponse;
 
-  Future<void> downloadCertificate(String id) async {
+  Future<void> downloadCertificate(String id , String clientId) async {
     final formatter = DateFormat('dd-MM-yyyy_HHmmss');
     final formattedDate = formatter.format(DateTime.now());
     final filename = 'certificate_$formattedDate.pdf';
     final url =
-        'https://${EndPoint.appBaseUrl}/auth/api/certificate-master/$id/download';
+        'https://${EndPoint.appBaseUrl}/auth/api/certificate-master/client/$clientId/$id/download';
     await DownloadUtility.downloadFile(
       url: url,
       filename: filename,

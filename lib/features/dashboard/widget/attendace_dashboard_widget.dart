@@ -483,6 +483,12 @@ class AttendaceDashboardWidget extends StatelessWidget {
               return controller.isPunchIn;
             }
 
+            final bool isGeoFencing = (userMappings != null &&
+    userMappings.isNotEmpty &&
+    (userMappings.first.isGeofencing == true ||
+        userMappings.first.isGeofencing == "true" ||
+        userMappings.first.isGeofencing == 1));
+
             return SingleChildScrollView(
               child:
                   SingleChildScrollView(
@@ -579,7 +585,7 @@ class AttendaceDashboardWidget extends StatelessWidget {
                         ),
                       );
                     }),
-                    if (!isMachinePunch || (isMachinePunch && isRemote)) ...[
+                    if (!isMachinePunch || (isMachinePunch && (isRemote || isGeoFencing))) ...[
                       if (!controller.isPunchIn &&
                       bottomNavController.hasPermissionAction('AT', 'Clock In'))
                         PrimaryElevatedButton(

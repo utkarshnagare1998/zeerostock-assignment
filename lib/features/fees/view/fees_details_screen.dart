@@ -482,6 +482,7 @@ class _FeesDetailsScreenState extends State<FeesDetailsScreen>
       returnUrl: "",
       installment: installment,
       template: template,
+      type: 'academic', 
     ).then((_) {
       controller.refreshData();
     });
