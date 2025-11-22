@@ -41,7 +41,7 @@ class _FeeComponentsWidgetState extends State<FeeComponentsWidget> {
       backgroundColor: AppColors.backgroundColor,
       appBar: AppBar(
         title: Text(
-          "Fee Templates",
+          "Fees Templates",
           style: AppTextStyle.mediumHeader.copyWith(
             fontSize: 18,
             color: AppColors.white,
@@ -88,7 +88,7 @@ class _FeeComponentsWidgetState extends State<FeeComponentsWidget> {
                       ),
                       const SizedBox(height: 16),
                       Text(
-                        "No fee templates found",
+                        "No fees templates found",
                         style: AppTextStyle.mediumNormalText.copyWith(
                           color: AppColors.white,
                         ),
@@ -110,23 +110,23 @@ class _FeeComponentsWidgetState extends State<FeeComponentsWidget> {
                       ),
                       const SizedBox(height: 16),
                       // Debug info
-                      Container(
-                        padding: const EdgeInsets.all(12),
-                        width: double.infinity,
-                        margin: const EdgeInsets.symmetric(horizontal: 24),
-                        decoration: BoxDecoration(
-                          color: AppColors.cardBackgroundColor,
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                        child: Text(
-                          "Response Status: ${controller.feesDetailsModelResponseComponents?.success}\n"
-                          "Message: ${controller.feesDetailsModelResponseComponents?.message}\n"
-                          "Total Records: ${controller.feesDetailsModelResponseComponents}",
-                          style: AppTextStyle.smallNormalText.copyWith(
-                            color: AppColors.white.withOpacity(0.7),
-                          ),
-                        ),
-                      ),
+                      // Container(
+                      //   padding: const EdgeInsets.all(12),
+                      //   width: double.infinity,
+                      //   margin: const EdgeInsets.symmetric(horizontal: 24),
+                      //   decoration: BoxDecoration(
+                      //     color: AppColors.cardBackgroundColor,
+                      //     borderRadius: BorderRadius.circular(8),
+                      //   ),
+                      //   child: Text(
+                      //     "Response Status: ${controller.feesDetailsModelResponseComponents?.success}\n"
+                      //     "Message: ${controller.feesDetailsModelResponseComponents?.message}\n"
+                      //     "Total Records: ${controller.feesDetailsModelResponseComponents}",
+                      //     style: AppTextStyle.smallNormalText.copyWith(
+                      //       color: AppColors.white.withOpacity(0.7),
+                      //     ),
+                      //   ),
+                      // ),
                     ],
                   ),
                 );

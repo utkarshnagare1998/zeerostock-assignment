@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
@@ -20,11 +21,13 @@ class LibraryController extends GetxController
 
   TabController? tabController;
   bool isLoading = false;
+  int currentTabIndex = 0; 
 
   // Search functionality
   final TextEditingController searchController = TextEditingController();
   String searchQuery = '';
   bool isSearching = false;
+  Timer? _debounceTimer;
 
   @override
   void onInit() {
@@ -35,6 +38,7 @@ class LibraryController extends GetxController
 
   @override
   void onClose() {
+    _debounceTimer?.cancel();
     tabController?.dispose();
     searchController.dispose();
     super.onClose();
@@ -42,9 +46,14 @@ class LibraryController extends GetxController
 
   void _onSearchChanged() {
     final query = searchController.text.trim();
+    LoggerService.log('Search text changed: "$query"');
     if (query != searchQuery) {
       searchQuery = query;
-      _performSearch();
+      _debounceTimer?.cancel();
+      _debounceTimer = Timer(const Duration(milliseconds: 500), () {
+        LoggerService.log('Performing search for: "$searchQuery" on tab $currentTabIndex');
+        _performSearch();
+      });
     }
   }
 
@@ -52,20 +61,21 @@ class LibraryController extends GetxController
     if (searchQuery.isEmpty) {
       _loadCurrentTabData();
     } else {
-      switch (tabController?.index) {
+      switch (currentTabIndex) {
         case 0:
           searchAllBooks(searchQuery);
           break;
         case 1:
-          searchReservedBooks(searchQuery);
+          searchIssuedBooks(searchQuery);
           break;
         case 2:
-          searchIssuedBooks(searchQuery);
+          searchReservedBooks(searchQuery);
           break;
       }
     }
   }
   void onTabChanged(int tabIndex) {
+   currentTabIndex = tabIndex; 
   if (searchQuery.isNotEmpty) {
     searchController.clear();
     searchQuery = '';
@@ -87,15 +97,15 @@ class LibraryController extends GetxController
 
 
   void _loadCurrentTabData() {
-    switch (tabController?.index) {
+    switch (currentTabIndex) {
       case 0:
         getAllBooksData();
         break;
       case 1:
-        getAllReserveBooks();
+        getAllIshuBooks();
         break;
       case 2:
-        getAllIshuBooks();
+        getAllReserveBooks();
         break;
     }
   }
@@ -175,9 +185,11 @@ final ILibraryRepo _libraryRepo = LibraryRepo();
   Future<void> searchAllBooks(String query) async {
     if (query.trim().isEmpty) {
       getAllBooksData(); 
+      return;
     }
 
     try {
+      LoggerService.log('searchAllBooks called with query: "$query"');
       isLoading = true;
       isSearching = true;
       update([bookUpdateWidgetKey, libraryShimmerKey]);
@@ -185,16 +197,21 @@ final ILibraryRepo _libraryRepo = LibraryRepo();
       String? clientId =
           GetStorage().read(LocalStorageKeyStrings.clientId.toString());
       Map<String, dynamic> data = {
+        "page": 1.toString(),
+        "limit": 10.toString(),
         "k": query,
       };
 
+      LoggerService.log('Calling API with data: $data, clientId: $clientId');
       _bookModel =
           await _libraryRepo.searchAllBooks(data: data, clientId: clientId);
 
+      LoggerService.log('Search completed. Found ${_bookModel?.books?.length ?? 0} books');
       isLoading = false;
       isSearching = false;
       update([bookUpdateWidgetKey, libraryShimmerKey]);
     } catch (e) {
+      LoggerService.log('Search error: $e');
       isLoading = false;
       isSearching = false;
       update([bookUpdateWidgetKey, libraryShimmerKey]);
@@ -266,6 +283,8 @@ final ILibraryRepo _libraryRepo = LibraryRepo();
       String? clientId =
           GetStorage().read(LocalStorageKeyStrings.clientId.toString());
       Map<String, dynamic> data = {
+        "page": 1.toString(),
+        "limit": 10.toString(),
         "k": query,
       };
 
@@ -295,6 +314,8 @@ final ILibraryRepo _libraryRepo = LibraryRepo();
       String? clientId =
           GetStorage().read(LocalStorageKeyStrings.clientId.toString());
       Map<String, dynamic> data = {
+        "page": 1.toString(),
+        "limit": 10.toString(),
         "k": query,
       };
 
@@ -429,9 +450,6 @@ final ILibraryRepo _libraryRepo = LibraryRepo();
       ToastServices.error("Error", e.toString());
     }
   }
-
-  /// Get current tab index
-  int get currentTabIndex => tabController?.index ?? 0;
 
   /// Calculate fine amount for overdue books
   int calculateFine(book allotment) {
