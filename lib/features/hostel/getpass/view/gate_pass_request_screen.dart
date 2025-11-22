@@ -36,7 +36,7 @@ class _GatePassRequestScreenState extends State<GatePassRequestScreen> {
     gatepassRequestController = Get.find<GatepassRequestController>();
     bottomNavController = Get.find<BottomNavBarController>();
 
- WidgetsBinding.instance.addPostFrameCallback((_) {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
       gatepassRequestController.resetFilterToDefault();
     });
 
@@ -48,23 +48,19 @@ class _GatePassRequestScreenState extends State<GatePassRequestScreen> {
   @override
   Widget build(BuildContext context) {
     return SafeArea(
-       bottom: true,
+      bottom: true,
       top: false,
       child: Scaffold(
         backgroundColor: AppColors.backgroundColor,
         body: Stack(
           children: [
-            const Column(
+            Column(
               children: [
-                BackgroundImageWidget(
+                const BackgroundImageWidget(
                   mobileHeightFactor: 0.25,
                   webHeight: 0.2,
                   imagePath: AppImages.dashboardScreenBgImage,
                 ),
-              ],
-            ),
-            Column(
-              children: [
                 Expanded(
                   child: Padding(
                     padding: const EdgeInsets.only(top: 20, left: 20, right: 20),
@@ -74,117 +70,124 @@ class _GatePassRequestScreenState extends State<GatePassRequestScreen> {
                       onRefresh: () async {
                         await gatepassRequestController.refreshGatepassRequests();
                       },
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          HcNormalAppbarWidget(title: 'Gatepass Requests'),
-                          20.height,
-                          Text(
-                            "REQUESTS",
-                            style: AppTextStyle.mediumHeader.copyWith(
-                              fontSize: 15,
-                              color: AppColors.white,
-                            ),
-                          ),
-                          20.height,
-                          GetBuilder<GatepassRequestController>(
-                            id: gatepassRequestController.gatepassRequestWidgetKey,
-                            builder: (controller) {
-                              if (controller.isLoading) {
-                                return SizedBox(
-                                  height: MediaQuery.of(context).size.height * 0.7,
-                                  child: const LeaveRequestShimmerLoader(),
-                                );
-                              }
-      
-                              final gatepassRequests = controller.allGatepassRequests;
-                              final totalRecords = controller.totalRecords;
-      
+                      child: GetBuilder<GatepassRequestController>(
+                        id: gatepassRequestController.gatepassRequestWidgetKey,
+                        builder: (controller) {
+                          if (controller.isLoading) {
+                            return SizedBox(
+                              height: MediaQuery.of(context).size.height * 0.7,
+                              child: const LeaveRequestShimmerLoader(),
+                            );
+                          }
+
+                          final gatepassRequests = controller.allGatepassRequests;
+                          final totalRecords = controller.totalRecords;
+
                               return Expanded(
                                 child: PaginationWidget(
-                                  totalRecords: totalRecords,
-                                  itemCount: gatepassRequests.length,
-                                  pageSize: controller.pageSize,
+                            totalRecords: totalRecords,
+                            itemCount: gatepassRequests.length,
+                            pageSize: controller.pageSize,
                                   fetchData:
                                       controller.fetchGatepassRequestsPaginated,
                                   shimmer:const  Center(
-                                    child: CircularProgressIndicator(
-                                      color: AppColors.parentBgColor,
-                                    ),
-                                  ),
-                                  noResultFound: const DataNotFoundButtonWidget(),
-                                  itemBuilder: (context, index) {
-                                    final request = gatepassRequests[index];
-                                    final startDate = request.startDate != null
+                              child: CircularProgressIndicator(
+                                color: AppColors.parentBgColor,
+                              ),
+                            ),
+                            noResultFound: const DataNotFoundButtonWidget(),
+                            itemBuilder: (context, index) {
+                              final request = gatepassRequests[index];
+                              final startDate = request.startDate != null
                                         ? DateTimeConversion.formatDateString(request.startDate.toString())
-                                        : "N/A";
-                                    final returnDate = request.returnDate != null
+                                  : "N/A";
+                              final returnDate = request.returnDate != null
                                         ? DateTimeConversion.formatDateString(request.returnDate.toString())
-                                        : "N/A";
-      
-                                    final returnedDate = request.returnedDate != null
+                                  : "N/A";
+
+                              final returnedDate = request.returnedDate != null
                                         ? DateTimeConversion.formatDateString(request.returnedDate.toString())
-                                            : null;
-      
-                                    final bool isApproved =
-                                        request.status?.toLowerCase() == "approved";
-      
-                                    final bool isRejected =
-                                        request.status?.toLowerCase() == "rejected";
-      
-                                    final bool showApprovalButtons =
-                                        request.status?.toLowerCase() == "pending";
-      
-                                    // Check permissions for gatepass approval actions
+                                  : null;
+
+                              final bool isApproved =
+                                  request.status?.toLowerCase() == "approved";
+
+                              final bool isRejected =
+                                  request.status?.toLowerCase() == "rejected";
+
+                              final bool showApprovalButtons =
+                                  request.status?.toLowerCase() == "pending";
+
+                              // Check permissions for gatepass approval actions
                                     // Using GRA (Gatepass Request Approvals) permission code
                                     final bool canApprove = bottomNavController.hasPermissionAction('HGA', 'create') ||
-                                                           bottomNavController.hasPermissionAction('HGA', 'read');
-      
+                                  bottomNavController.hasPermissionAction('HGA', 'read');
+
                                     final bool canReject = bottomNavController.hasPermissionAction('HGA', 'create') ||
-                                                          bottomNavController.hasPermissionAction('HGA', 'read');
-      
-                                    return GatepassRequestContainerWidget(
-                                      firstname: request.gatepassUser?.firstName ?? "Unknown User",
-                                      lastname: request.gatepassUser?.lastName ?? "Unknown User",
-                                      reason: request.reason ?? "No reason provided",
-                                      status: request.status ?? "",
-                                      startDate: startDate,
-                                      returnDate: returnDate,
-                                      returnedDate: returnedDate,
-                                      fineAmount: request.fineAmount ?? 0,
+                                  bottomNavController.hasPermissionAction('HGA', 'read');
+
+                              return GatepassRequestContainerWidget(
+                                firstname: request.gatepassUser?.firstName ?? "Unknown User",
+                                lastname: request.gatepassUser?.lastName ?? "Unknown User",
+                                reason: request.reason ?? "No reason provided",
+                                status: request.status ?? "",
+                                startDate: startDate,
+                                returnDate: returnDate,
+                                returnedDate: returnedDate,
+                                fineAmount: request.fineAmount ?? 0,
                                       showApprovalButtons: showApprovalButtons && (canApprove || canReject),
-                                      isApproved: isApproved,
-                                      isRejected: isRejected,
-                                      onApprove: canApprove
+                                isApproved: isApproved,
+                                isRejected: isRejected,
+                                onApprove: canApprove
                                           ? () => controller.approveGatepass(request.gatepassApprovalId.toString(), "approved")
-                                          : () {},
-                                      onReject: canReject
-                                          ? () {
-                                              AddReasonSheet.showCommentSheet(
-                                                addCallBack: (value) async {
-                                                  if (value != null && value.isNotEmpty) {
-                                                    controller.approveGatepass(
+                                    : () {},
+                                onReject: canReject
+                                    ? () {
+                                        AddReasonSheet.showCommentSheet(
+                                          addCallBack: (value) async {
+                                            if (value != null && value.isNotEmpty) {
+                                              controller.approveGatepass(
                                                         request.gatepassApprovalId.toString(), "rejected",
-                                                        reason: value);
-  }
-}
-                                              );
+                                                  reason: value);
                                             }
-                                          : () {}, // Empty function if no permission
-                                    );
-                                  },
-                                ),
+                                          },
+                                        );
+                                      }
+                                    : () {},
                               );
                             },
-                          ),
-                        ],
+                          ),);
+                        },
                       ),
                     ),
                   ),
                 ),
               ],
             ),
-            GatepassDraggableFilterFab(
+            
+            Positioned(
+              top: 0,
+              left: 0,
+              right: 0,
+              child: Padding(
+                padding: const EdgeInsets.only(top: 20, left: 20, right: 20),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    HcNormalAppbarWidget(title: 'Gatepass Requests'),
+                    20.height,
+                    Text(
+                      "REQUESTS",
+                      style: AppTextStyle.mediumHeader.copyWith(
+                        fontSize: 15,
+                        color: AppColors.white,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+                        GatepassDraggableFilterFab(
               onTap: () => _openFilterBottomSheet(context),
             ),
           ],

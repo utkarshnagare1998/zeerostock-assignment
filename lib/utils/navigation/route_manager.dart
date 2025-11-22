@@ -49,6 +49,7 @@ import '../../features/group/view/group_screen.dart';
 
 import '../../features/hostel/getpass/controller/gatepass_request_controller.dart';
 import '../../features/hostel/getpass/controller/getpass_controller.dart';
+import '../../features/hostel/getpass/model/getpass_response_model.dart';
 import '../../features/hostel/getpass/view/create_gatepass_screen.dart';
 import '../../features/hostel/getpass/view/gate_pass_request_screen.dart';
 import '../../features/hostel/getpass/view/gatepass_screen.dart';
@@ -432,8 +433,11 @@ class AppRouter {
       GoRoute(
           path: AppRoutes.crateGatePassScreen,
           pageBuilder: (context, state) {
+            final gatepass = state.extra as Gatepass?;
             Get.lazyPut<GatepassController>(() => GatepassController());
-            return hcCustomTransitionPage(const CreateGatepassScreen());
+            return hcCustomTransitionPage(CreateGatepassScreen(
+              gatepass: gatepass,
+            ));
           }),
       GoRoute(
           path: AppRoutes.gatepassRequestScreen,
