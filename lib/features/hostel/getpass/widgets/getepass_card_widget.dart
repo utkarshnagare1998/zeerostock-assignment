@@ -1,9 +1,13 @@
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 import 'package:office_book_app/utils/extension/sized_box_extension.dart';
 
 import '../../../../utils/constants/app_colors.dart';
 import '../../../../utils/date_conversion.dart';
+import '../../../../utils/networks/toast_services/toast_services.dart';
 import '../../../../utils/themes/app_text_style.dart';
+import '../controller/getpass_controller.dart';
+import '../model/get_gatepass_approvals.dart';
 
 class GatepassCardWidget extends StatelessWidget {
   final String? reason;
@@ -14,9 +18,13 @@ class GatepassCardWidget extends StatelessWidget {
   final int? fineAmount;
   final String? firstName;
   final String? lastName;
+  final List<Approval>? approvals;
   final String? paidStatus;
   final VoidCallback? onPay;
   final VoidCallback? onDownload;
+  final VoidCallback? onEdit;
+  final VoidCallback? onDelete;
+  final String? gatepassId;
 
   const GatepassCardWidget({
     super.key,
@@ -28,13 +36,18 @@ class GatepassCardWidget extends StatelessWidget {
     this.fineAmount,
     this.firstName,
     this.lastName,
+    this.approvals,
     this.paidStatus,
     this.onPay,
     this.onDownload,
+    this.onEdit,
+    this.onDelete,
+    this.gatepassId,
   });
 
   @override
   Widget build(BuildContext context) {
+    final GatepassController controller = Get.find<GatepassController>();
     final statusText = status?.toUpperCase() ?? 'PENDING';
     final hasReturned = returnedDate != null;
     final hasFine = fineAmount != null && fineAmount! > 0;
@@ -269,7 +282,11 @@ class GatepassCardWidget extends StatelessWidget {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              if (firstName != null || lastName != null) ...[
+                              if (statusText == 'PENDING' ||
+                                  statusText == 'Pending') ...[
+                                _buildApproversButton(context, controller),
+                              ] else if (firstName != null ||
+                                  lastName != null) ...[
                                 Container(
                                   padding: const EdgeInsets.symmetric(
                                       horizontal: 12, vertical: 8),
@@ -503,6 +520,288 @@ class GatepassCardWidget extends StatelessWidget {
         );
       },
     );
+  }
+
+  Widget _buildApproversButton(
+      BuildContext context, GatepassController controller) {
+    final statusText = status?.toUpperCase() ?? 'PENDING';
+
+    return statusText == 'PENDING' || statusText == 'Pending'
+        ? Row(
+            mainAxisAlignment: MainAxisAlignment.start,
+            children: [
+              GestureDetector(
+                onTap: () async {
+                  final gatepassId = _getGatepassId(); // You need to pass this
+
+                  if (gatepassId != null && gatepassId.isNotEmpty) {
+                    const CircularProgressIndicator(
+                      color: AppColors.parentBgColor,
+                    );
+
+                    final approvalsList = await controller
+                        .getGatepassApprovals(gatepassId, forceRefresh: true);
+
+                    if (context.mounted) {
+                      Navigator.of(context).pop();
+                    }
+
+                    if (context.mounted &&
+                        approvalsList != null &&
+                        approvalsList.isNotEmpty) {
+                      _showApproversBottomSheet(context, approvalsList);
+                    } else if (context.mounted) {
+                      ToastServices.error(
+                        'error',
+                        'No approvers found for this gatepass.',
+                      );
+                    }
+                  }
+                },
+                child: Container(
+                  padding: const EdgeInsets.all(5),
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(8),
+                    border: Border.all(
+                      color: AppColors.parentBgColor,
+                      width: 1,
+                    ),
+                  ),
+                  child: const Icon(
+                    Icons.groups_2_rounded,
+                    color: AppColors.parentBgColor,
+                    size: 16,
+                  ),
+                ),
+              ),
+              12.width,
+              if (onEdit != null || onDelete != null) ...[
+                if (onEdit != null)
+                  GestureDetector(
+                    onTap: () {
+                      onEdit!();
+                    },
+                    child: Container(
+                      padding: const EdgeInsets.all(5),
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(8),
+                        border: Border.all(
+                          color: AppColors.textGreyColor,
+                          width: 1,
+                        ),
+                      ),
+                      child: const Icon(
+                        Icons.edit,
+                        color: AppColors.textGreyColor,
+                        size: 16,
+                      ),
+                    ),
+                  ),
+                if (onEdit != null && onDelete != null) 12.width,
+                if (onDelete != null)
+                  GestureDetector(
+                    onTap: () {
+                      onDelete!();
+                    },
+                    child: Container(
+                      padding: const EdgeInsets.all(5),
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(8),
+                        border: Border.all(
+                          color: AppColors.redColor,
+                          width: 1,
+                        ),
+                      ),
+                      child: const Icon(
+                        Icons.delete,
+                        color: AppColors.redColor,
+                        size: 16,
+                      ),
+                    ),
+                  ),
+              ],
+            ],
+          )
+        : const SizedBox.shrink();
+  }
+
+  String? _getGatepassId() {
+      return gatepassId;
+  }
+
+  void _showApproversBottomSheet(
+      BuildContext context, List<Approval> approverList) {
+
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: Colors.transparent,
+      isScrollControlled: true,
+      builder: (context) {
+        final size = MediaQuery.of(context).size;
+        return Container(
+          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+          decoration: BoxDecoration(
+            color: AppColors.bottomBarBackColor,
+            borderRadius: const BorderRadius.only(
+              topLeft: Radius.circular(20),
+              topRight: Radius.circular(20),
+            ),
+            boxShadow: [
+              BoxShadow(
+                color: AppColors.blackColor.withOpacity(0.3),
+                blurRadius: 20,
+                offset: const Offset(0, 10),
+              ),
+            ],
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Container(
+                    padding: const EdgeInsets.all(10),
+                    decoration: BoxDecoration(
+                      color: AppColors.parentBgColor.withOpacity(0.15),
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: const Icon(
+                      Icons.groups_rounded,
+                      color: AppColors.white,
+                      size: 20,
+                    ),
+                  ),
+                  12.width,
+                  Text(
+                    'Gatepass Approvers',
+                    style: AppTextStyle.mediumHeader.copyWith(
+                      color: AppColors.white,
+                      fontSize: 18,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  const Spacer(),
+                  IconButton(
+                    onPressed: () => Navigator.of(context).pop(),
+                    icon: const Icon(
+                      Icons.close_rounded,
+                      color: AppColors.white,
+                    ),
+                  ),
+                ],
+              ),
+              12.height,
+              Text(
+                '${approverList.length} approver${approverList.length == 1 ? '' : 's'}',
+                style: AppTextStyle.smallNormalText.copyWith(
+                  color: AppColors.white.withOpacity(0.7),
+                  fontSize: 12,
+                ),
+              ),
+              16.height,
+              ConstrainedBox(
+                constraints: BoxConstraints(
+                  maxHeight: size.height * 0.5,
+                ),
+                child: ListView.separated(
+                  shrinkWrap: true,
+                  itemCount: approverList.length,
+                  separatorBuilder: (_, __) => Divider(
+                    color: AppColors.white.withOpacity(0.1),
+                    height: 12,
+                  ),
+                  itemBuilder: (_, index) =>
+                      _buildApprover(approverList[index]),
+                ),
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _buildApprover(Approval approval) {
+    final name = approval.approver.name;
+    final trimmedName = name.trim();
+    final action = approval.action;
+    final actionDisplay = action.isNotEmpty ? action : 'Pending';
+    final actionColor = _getActionColor(actionDisplay);
+    final initials = trimmedName.isNotEmpty
+        ? trimmedName
+            .split(RegExp(r'\s+'))
+            .where((part) => part.isNotEmpty)
+            .take(2)
+            .map((part) => part[0].toUpperCase())
+            .join()
+        : 'A';
+
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 5),
+      child: Row(
+        children: [
+          CircleAvatar(
+            radius: 18,
+            backgroundColor: AppColors.parentBgColor.withOpacity(0.2),
+            child: Text(
+              initials,
+              style: AppTextStyle.smallNormalText.copyWith(
+                color: AppColors.white,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ),
+          12.width,
+          Expanded(
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Text(
+                  trimmedName,
+                  style: AppTextStyle.smallNormalText.copyWith(
+                    color: AppColors.white,
+                    fontSize: 14,
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+                12.width,
+                Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(
+                      color: actionColor,
+                    ),
+                  ),
+                  child: Text(
+                    actionDisplay.toUpperCase(),
+                    style: AppTextStyle.smallNormalText.copyWith(
+                      color: actionColor,
+                      fontSize: 11,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Color _getActionColor(String action) {
+    switch (action.toLowerCase()) {
+      case 'approved':
+        return AppColors.parentBgColor;
+      case 'rejected':
+        return AppColors.redColorDark;
+      case 'pending':
+      default:
+        return AppColors.orangeColor;
+    }
   }
 
   void _showReasonPopup(BuildContext context) {

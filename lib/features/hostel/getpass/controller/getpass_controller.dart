@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:get_storage/get_storage.dart';
+import 'package:get_storage/get_storage.dart' hide Data;
 import 'package:intl/intl.dart';
 
 import '../../../../utils/constants/local_storage_key_strings.dart';
@@ -8,6 +8,7 @@ import '../../../../utils/mic/download_utility.dart';
 import '../../../../utils/networks/end_point.dart';
 import '../../../../utils/networks/toast_services/toast_services.dart';
 import '../../../../utils/widgets/loader/show_loading_dialog.dart';
+import '../model/get_gatepass_approvals.dart';
 import '../model/getpass_response_model.dart';
 import '../repo/gatepass_repo.dart';
 import 'package:go_router/go_router.dart';
@@ -18,6 +19,7 @@ class GatepassController extends GetxController {
   final String createButtonKey = 'createButtonKey';
   final String createFormKey = 'createFormKey';
   final String applyButtonKey = 'applyButtonKey';
+  final String approversListKey = 'approversListKey';
 
   // Loading states
   bool isLoading = false;
@@ -44,6 +46,11 @@ class GatepassController extends GetxController {
   // Data - Changed to List to support pagination
   List<Gatepass> gatepassList = [];
   GatepassResponse? gatepassResponse;
+
+
+  Data? approversData;
+  Map<String, List<Approval>> gatepassApprovers = {};
+  String? editingGatepassId;
 
   @override
   void onInit() {
@@ -220,9 +227,10 @@ class GatepassController extends GetxController {
       bool response = await _gatepassRepo.createGatepass(gatepassData,clientId);
       if (response) {
         ToastServices.success('Success', 'Gatepass created successfully');
-        clearForm();
+        
         LocalStorageKeyStrings.appNavKey.currentContext?.pop();
         await getAllGatepasses();
+        clearForm();
       } else {
         ToastServices.error('Error', 'Failed to create gatepass');
       }
@@ -270,6 +278,169 @@ class GatepassController extends GetxController {
     );
   }
 
+  Future<void> getGatepassApprovers() async {
+    try {
+      isLoading = true;
+      update([approversListKey]);
+
+      String clientId =
+          GetStorage().read(LocalStorageKeyStrings.clientId).toString();
+
+      String gatepassId = approversData!.gatepassId;
+
+      final response =
+          await _gatepassRepo.getGatepassApprovers(clientId, gatepassId);
+
+      if (response != null && response.data != null) {
+        approversData = response.data;
+      }
+
+      isLoading = false;
+      update([approversListKey]);
+    } catch (e) {
+      isLoading = false;
+      update([approversListKey]);
+      print("Error getGatepassApprovers: $e");
+    }
+  }
+
+ Future<List<Approval>> getGatepassApprovals(String gatepassId, {bool forceRefresh = false}) async {
+    try {
+      if (!forceRefresh && gatepassApprovers.containsKey(gatepassId)) {
+        return gatepassApprovers[gatepassId]!;
+      }
+
+      String clientId =
+          GetStorage().read(LocalStorageKeyStrings.clientId).toString();
+
+      final response =
+          await _gatepassRepo.getGatepassApprovers(clientId, gatepassId);
+
+      if (response != null &&
+          response.data != null &&
+          response.data.approvals.isNotEmpty) {
+        final approvals = response.data.approvals;
+        gatepassApprovers[gatepassId] = approvals;
+        
+        update([gatepassListKey]);
+        
+        return approvals;
+      }
+      gatepassApprovers[gatepassId] = [];
+      return [];
+    } catch (e) {
+      gatepassApprovers[gatepassId] = [];
+      return [];
+    }
+  }
+  List<Approval>? getCachedApprovals(String gatepassId) {
+    return gatepassApprovers[gatepassId];
+  }
+
+
+  void formForEdit(Gatepass gatepass) {
+    editingGatepassId = gatepass.gatepassId;
+    reasonController.text = gatepass.reason ?? '';
+    selectedStartDate = gatepass.startDate;
+    selectedReturnDate = gatepass.returnDate;
+    startDateController.text =
+        gatepass.startDate != null ? formatDate(gatepass.startDate!) : '';
+    returnDateController.text =
+        gatepass.returnDate != null ? formatDate(gatepass.returnDate!) : '';
+    formSubmitted = false;
+    update([createFormKey]);
+  }
+
+   Future<void> updateGatepass(BuildContext context, String gatepassId) async {
+  String clientId =
+      GetStorage().read(LocalStorageKeyStrings.clientId).toString();
+
+  try {
+    if (reasonController.text.trim().isEmpty) {
+      ToastServices.error('Error', 'Please enter reason');
+      return;
+    }
+
+    if (reasonController.text.trim().length < 3) {
+      ToastServices.error('Error', 'Reason must be at least 3 characters');
+      return;
+    }
+
+    if (selectedStartDate == null) {
+      ToastServices.error('Error', 'Please select start date');
+      return;
+    }
+
+    if (selectedReturnDate == null) {
+      ToastServices.error('Error', 'Please select return date');
+      return;
+    }
+
+    if (selectedReturnDate!.isBefore(selectedStartDate!)) {
+      ToastServices.error('Error', 'Return date cannot be before start date');
+      return;
+    }
+
+    showLoadingDialog();
+    isCreating = true;
+    update([applyButtonKey]);
+
+    final DateFormat dateFormatter = DateFormat('yyyy-MM-dd');
+
+    final Map<String, dynamic> gatepassData = {
+      "client_id": clientId,
+      "gatepass_requester": gatepassList.first.gatepassRequester,
+      "reason": reasonController.text.trim(),
+      "start_date": dateFormatter.format(selectedStartDate!),
+      "return_date": dateFormatter.format(selectedReturnDate!),
+    };
+
+
+    await _gatepassRepo.updateGatepass(
+      clientId: clientId,
+      gatepassId: gatepassId,
+      data: gatepassData,
+    );
+
+    hideLoadingDialog();
+    ToastServices.success('Success', 'Gatepass updated successfully');
+    LocalStorageKeyStrings.appNavKey.currentContext?.pop();
+    await getAllGatepasses();
+    clearForm();
+
+  } catch (e) {
+    hideLoadingDialog();
+        ToastServices.error('Error', e.toString());
+    
+  } finally {
+    isCreating = false;
+    update([applyButtonKey]);
+  }
+}
+
+
+  Future<void> deleteGatepass(String gatepassId) async {
+    try {
+      showLoadingDialog();
+      final clientId =
+          GetStorage().read(LocalStorageKeyStrings.clientId).toString();
+      final response = await _gatepassRepo.deleteGatepass(
+        clientId: clientId,
+        gatepassId: gatepassId,
+      );
+      hideLoadingDialog();
+      if (response) {
+        ToastServices.success('Deleted', 'Gatepass deleted successfully');
+        await getAllGatepasses();
+      } else {
+        ToastServices.error('Error', 'Failed to delete gatepass');
+      }
+    } catch (e) {
+      hideLoadingDialog();
+      ToastServices.error('Error', e.toString());
+    }
+  }
+
   // Clear form
   void clearForm() {
     reasonController.clear();
@@ -278,6 +449,7 @@ class GatepassController extends GetxController {
     selectedStartDate = null;
     selectedReturnDate = null;
     formSubmitted = false;
+    editingGatepassId = null;
 
     update([createFormKey]);
   }
