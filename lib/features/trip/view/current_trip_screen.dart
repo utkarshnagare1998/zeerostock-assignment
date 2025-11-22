@@ -89,7 +89,7 @@ class _CurrentTripScreenState extends State<CurrentTripScreen>
                         ).paddingSymmetric(horizontal: 20),
                         Expanded(
                           child: _buildRefreshableContent()
-                              .paddingSymmetric(horizontal: 20),
+                              .paddingSymmetric(horizontal: 10),
                         ),
                         const Padding(
                           padding: EdgeInsets.only(left: 20, bottom: 20),
