@@ -285,7 +285,7 @@ class LeaveController extends GetxController {
       if (isFetchingMore ||
           nextPage <= lastFetchedPage ||
           paginatedLeaveRequests.length >= totalItems) {
-        LoggerService.log("⛔ Skipping fetch: Already loading or no new data");
+        LoggerService.log("Skipping fetch: Already loading or no new data");
         return;
       }
 
@@ -324,7 +324,7 @@ class LeaveController extends GetxController {
   } catch (e) {
     isoading = false;
     isFetchingMore = false;
-    LoggerService.log("❌ Fetch Error: $e");
+    LoggerService.log("Fetch Error: $e");
     update([LeaveController.leaveRequestWidgetKey]);
   }
 }
@@ -333,7 +333,7 @@ class LeaveController extends GetxController {
   Future<void> loadMoreLeaveRequests() async {
     // Check if we have more data to load
     if (paginatedLeaveRequests.length >= totalItems) {
-      LoggerService.log("📝 No more data to load");
+      LoggerService.log("No more data to load");
       return;
     }
 
