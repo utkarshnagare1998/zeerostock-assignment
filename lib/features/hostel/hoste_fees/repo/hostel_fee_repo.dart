@@ -51,7 +51,7 @@ class HostelFeesRepo {
     try {
       FeesDetailsModelResponseComponents? feesDetailsModelResponseComponents;
       final response = await _service.getRequest(
-        "${EndPoint.getFeesDetailsUrlComponents}$templeteId",
+        "${EndPoint.getFeesDetailsUrlComponents}client/$templeteId",
         queryParameters: data,
       );
       feesDetailsModelResponseComponents =

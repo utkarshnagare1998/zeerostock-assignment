@@ -47,7 +47,7 @@ class EndPoint {
   static const String userRoleUrl = '/auth/api/roles/';
   static const String leaveCountUrl = '/auth/api/leave-management/client/';
   static const String saveFirebaseToken = '/auth/api/firebase-tokens';
-  static const String getFeesDetailsUrl = '/auth/api/fees-installment/getalldetails';
+  static const String getFeesDetailsUrl = '/auth/api/fees-installment/client/';
   static const String getFeesTotalDetailsUrl = '/auth/api/fees-installment/client/';   
   static const String getFeesDetailsUrlComponents = '/auth/api/fees-template/';
   static const String getApprovedCertificateUrl = '/auth/api/certificate_requests/approved';
@@ -60,7 +60,7 @@ class EndPoint {
   static const String markAttendanceByFace = '/auth/api/attendance/user';
   static const String initicalPaymentUrl ='/auth/api/fees-payment/upi/initiate';
   static const String   getFeesPaymentHistoryUrl = 'auth/api/fees-payment/client/';
-  static const String admissionDetailsUrl =  '/auth/api/fees-installment/getaddmissionbyuserid';
+  static const String admissionDetailsUrl =  '/auth/api/fees-installment/client/';
   static const String academicSectionUrl = '/auth/api/academic-session';
   static const String paymentProcessUrl =  '/auth/api/fees-payment/upi/process-response';
   static const String paymentInitialCertificateUrl = '/auth/api/certificate_requests/upi/initiate';

@@ -281,15 +281,15 @@ class _AttendanceRegularizationBottomSheetState
                       fontWeight: FontWeight.bold,
                       color: AppColors.white),
                 ),
-                10.height,
+                8.height,
                 Text(
                     DateTimeConversion.formatDateTime(calencontroller.selectedDate),
                   style: AppTextStyle.mediumNormalText.copyWith(
                       fontWeight: FontWeight.bold, color: AppColors.white),
                 ),
-                20.height,
+                8.height,
                 _buildShiftDropdown(),
-                15.height,
+                8.height,
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
@@ -333,7 +333,7 @@ class _AttendanceRegularizationBottomSheetState
                   );
                 }),
             
-                15.height,
+                //  15.height,
             
                 GetBuilder<AttendanceRegularizationController>(
                   id: controller.errorWidgetkey,
@@ -1029,18 +1029,21 @@ class _AttendanceRegularizationBottomSheetState
                           ],
                         ),
                       ),
-                        SizedBox(
-                          height: 40,
-                          child: errorMessage.isNotEmpty
-                              ? Text(
-                            errorMessage,
-                            style: AppTextStyle.mediumHeader.copyWith(
-                              color: Colors.redAccent,
-                              fontSize: 13,
-                            ),
-                                )
-                              : const SizedBox.shrink(),
-                        ),
+                       SizedBox(
+                height: 18,  
+                child: Text(
+                  errorMessage.isNotEmpty ? errorMessage : "",
+                     softWrap: true,
+                   overflow: TextOverflow.visible,
+                   maxLines: 2,
+                       style: AppTextStyle.mediumHeader.copyWith(
+                   color: errorMessage.isNotEmpty
+                     ? Colors.redAccent
+                       : Colors.transparent,
+                       fontSize: 13,
+                  ),
+                     ),
+                    ),
                     ],
                   );
                 },

@@ -269,69 +269,71 @@ class LeaveController extends GetxController {
   List<LeaveRequest> paginatedLeaveRequests = [];
   bool isRefreshData = false;
 
-  Future<void> getAllLeaveRequest({bool isInitial = true}) async {
-    String clientId =
-        GetStorage().read(LocalStorageKeyStrings.clientId.toString());
-    try {
-      if (isInitial) {
-        currentPage = 1;
-        lastFetchedPage = 0;
-        paginatedLeaveRequests.clear();
-        isFetchingMore = false;
-      } else {
-        int nextPage = (paginatedLeaveRequests.length ~/ pageSize) + 1;
+ Future<void> getAllLeaveRequest({bool isInitial = true}) async {
+  String clientId =
+      GetStorage().read(LocalStorageKeyStrings.clientId.toString());
+  try {
+    if (isInitial) {
+      currentPage = 1;
+      lastFetchedPage = 0;
+      paginatedLeaveRequests.clear();
+      isFetchingMore = false;
+      isoading = true; 
+    } else {
+      int nextPage = (paginatedLeaveRequests.length ~/ pageSize) + 1;
 
-        // Avoid double fetch
-        if (isFetchingMore ||
-            nextPage <= lastFetchedPage ||
-            paginatedLeaveRequests.length >= totalItems) {
-          LoggerService.log("⛔ Skipping fetch: Already loading or no new data");
-          return;
-        }
-
-        currentPage = nextPage;
-        isFetchingMore = true;
+      if (isFetchingMore ||
+          nextPage <= lastFetchedPage ||
+          paginatedLeaveRequests.length >= totalItems) {
+        LoggerService.log("Skipping fetch: Already loading or no new data");
+        return;
       }
 
-      update([LeaveController.leaveRequestWidgetKey]);
-
-      final response =
-          await _leaveRepo.getLeaveRequest(clientId: clientId, data: {
-        "page": currentPage.toString(),
-        "limit": pageSize.toString(),
-      });
-
-      if (response != null && response.leaveRequests != null) {
-        final newList = response.leaveRequests ?? [];
-
-        if (isInitial) {
-          paginatedLeaveRequests = List<LeaveRequest>.from(newList);
-          lastFetchedPage = 1;
-        } else {
-          final existingIds = paginatedLeaveRequests.map((e) => e.id).toSet();
-          final filtered =
-              newList.where((item) => !existingIds.contains(item.id)).toList();
-          paginatedLeaveRequests.addAll(filtered);
-          lastFetchedPage = currentPage;
-        }
-
-        totalItems = response.totalLeaveRequests ?? totalItems;
-      }
-      resetCardExpansion();
-      isoading = false;
-      isFetchingMore = false;
-      update([LeaveController.leaveRequestWidgetKey]);
-    } catch (e) {
-      isFetchingMore = false;
-      LoggerService.log("❌ Fetch Error: $e");
+      currentPage = nextPage;
+      isFetchingMore = true;
     }
+
+    update([LeaveController.leaveRequestWidgetKey]);
+
+    final response =
+        await _leaveRepo.getLeaveRequest(clientId: clientId, data: {
+      "page": currentPage.toString(),
+      "limit": pageSize.toString(),
+    });
+
+    if (response != null && response.leaveRequests != null) {
+      final newList = response.leaveRequests ?? [];
+
+      if (isInitial) {
+        paginatedLeaveRequests = List<LeaveRequest>.from(newList);
+        lastFetchedPage = 1;
+      } else {
+        final existingIds = paginatedLeaveRequests.map((e) => e.id).toSet();
+        final filtered =
+            newList.where((item) => !existingIds.contains(item.id)).toList();
+        paginatedLeaveRequests.addAll(filtered);
+        lastFetchedPage = currentPage;
+      }
+
+      totalItems = response.totalLeaveRequests ?? totalItems;
+    }
+    resetCardExpansion();
+    isoading = false;
+    isFetchingMore = false;
+    update([LeaveController.leaveRequestWidgetKey]);
+  } catch (e) {
+    isoading = false;
+    isFetchingMore = false;
+    LoggerService.log("Fetch Error: $e");
+    update([LeaveController.leaveRequestWidgetKey]);
   }
+}
 
   // This method is called by PaginationWidget
   Future<void> loadMoreLeaveRequests() async {
     // Check if we have more data to load
     if (paginatedLeaveRequests.length >= totalItems) {
-      LoggerService.log("📝 No more data to load");
+      LoggerService.log("No more data to load");
       return;
     }
 
