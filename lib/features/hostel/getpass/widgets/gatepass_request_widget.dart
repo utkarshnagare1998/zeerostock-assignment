@@ -192,34 +192,64 @@ class GatepassRequestContainerWidget extends StatelessWidget {
   void _showReasonDialog(BuildContext context) {
     showDialog(
       context: context,
+      barrierDismissible: true,
+      barrierColor: Colors.black.withOpacity(0.6),
       builder: (BuildContext context) {
         return Dialog(
-          backgroundColor: AppColors.bottomBarBackColor,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(16),
-          ),
+          backgroundColor: Colors.transparent,
+          elevation: 0,
+          insetPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 40),
           child: Container(
             constraints: BoxConstraints(
-              maxWidth: MediaQuery.of(context).size.width * 0.9,
-              maxHeight: MediaQuery.of(context).size.height * 0.7,
+              maxWidth: 500,
+              maxHeight: MediaQuery.of(context).size.height * 0.75,
+            ),
+            decoration: BoxDecoration(
+              color: AppColors.cardBackgroundColor,
+              borderRadius: BorderRadius.circular(24),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withOpacity(0.3),
+                  blurRadius: 30,
+                  offset: const Offset(0, 10),
+                ),
+              ],
             ),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                // Dialog Header
                 Container(
                   width: double.infinity,
-                  padding: const EdgeInsets.all(20),
+                  padding: const EdgeInsets.all(24),
                   decoration: BoxDecoration(
-                    color: AppColors.parentBgColor.withOpacity(0.1),
+                    gradient: LinearGradient(
+                      colors: [
+                        AppColors.parentBgColor.withOpacity(0.15),
+                        AppColors.parentBgColor.withOpacity(0.05),
+                      ],
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                    ),
                     borderRadius: const BorderRadius.only(
-                      topLeft: Radius.circular(16),
-                      topRight: Radius.circular(16),
+                      topLeft: Radius.circular(24),
+                      topRight: Radius.circular(24),
                     ),
                   ),
                   child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
+                      Container(
+                        padding: const EdgeInsets.all(12),
+                        decoration: BoxDecoration(
+                          color: AppColors.parentBgColor.withOpacity(0.2),
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child: Icon(
+                          Icons.description_outlined,
+                          color: AppColors.parentBgColor,
+                          size: 24,
+                        ),
+                      ),
+                      16.width,
                       Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
@@ -227,9 +257,9 @@ class GatepassRequestContainerWidget extends StatelessWidget {
                             Text(
                               'Gatepass Reason',
                               style: AppTextStyle.mediumHeader.copyWith(
-                                fontSize: 18,
+                                fontSize: 20,
                                 color: AppColors.white,
-                                fontWeight: FontWeight.w600,
+                                fontWeight: FontWeight.bold,
                               ),
                             ),
                             4.height,
@@ -237,7 +267,7 @@ class GatepassRequestContainerWidget extends StatelessWidget {
                               '$firstname $lastname',
                               style: AppTextStyle.mediumNormalText.copyWith(
                                 fontSize: 14,
-                                color: AppColors.lightGrey,
+                                color: AppColors.white.withOpacity(0.7),
                               ),
                             ),
                           ],
@@ -245,10 +275,17 @@ class GatepassRequestContainerWidget extends StatelessWidget {
                       ),
                       IconButton(
                         onPressed: () => Navigator.of(context).pop(),
-                        icon: const Icon(
-                          Icons.close,
-                          color: AppColors.white,
-                          size: 24,
+                        icon: Container(
+                          padding: const EdgeInsets.all(6),
+                          decoration: BoxDecoration(
+                            color: Colors.white.withOpacity(0.1),
+                            shape: BoxShape.circle,
+                          ),
+                          child: const Icon(
+                            Icons.close_rounded,
+                            color: Colors.white,
+                            size: 20,
+                          ),
                         ),
                         padding: EdgeInsets.zero,
                         constraints: const BoxConstraints(),
@@ -257,68 +294,100 @@ class GatepassRequestContainerWidget extends StatelessWidget {
                   ),
                 ),
                 
-                // Dialog Content
                 Flexible(
                   child: SingleChildScrollView(
-                    padding: const EdgeInsets.all(20),
+                    physics: const BouncingScrollPhysics(),
+                    padding: const EdgeInsets.all(24),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
+                        Text(
+                          'REASON',
+                          style: AppTextStyle.mediumNormalText.copyWith(
+                            fontSize: 12,
+                            color: AppColors.parentBgColor,
+                            fontWeight: FontWeight.w600,
+                            letterSpacing: 1.2,
+                          ),
+                        ),
+                        12.height,
                         Container(
                           width: double.infinity,
-                          padding: const EdgeInsets.all(16),
+                          padding: const EdgeInsets.all(18),
                           decoration: BoxDecoration(
-                            color: AppColors.backgroundColor.withOpacity(0.3),
-                            borderRadius: BorderRadius.circular(12),
+                            color: AppColors.backgroundColor.withOpacity(0.5),
+                            borderRadius: BorderRadius.circular(16),
                             border: Border.all(
-                              color: AppColors.parentBgColor.withOpacity(0.3),
+                              color: AppColors.parentBgColor.withOpacity(0.2),
                               width: 1,
                             ),
                           ),
                           child: Text(
-                            reason,
+                            reason.isNotEmpty ? reason : 'No reason provided',
                             style: AppTextStyle.mediumNormalText.copyWith(
-                              fontSize: 16,
+                              fontSize: 15,
                               color: AppColors.white,
                               fontWeight: FontWeight.w400,
-                              height: 1.5,
+                              height: 1.6,
                             ),
                           ),
                         ),
-                        16.height,
+                        24.height,
                         
-                        // Additional info section
+                        Text(
+                          'REQUEST DETAILS',
+                          style: AppTextStyle.mediumNormalText.copyWith(
+                            fontSize: 12,
+                            color: AppColors.parentBgColor,
+                            fontWeight: FontWeight.w600,
+                            letterSpacing: 1.2,
+                          ),
+                        ),
+                        12.height,
                         Container(
                           width: double.infinity,
-                          padding: const EdgeInsets.all(16),
+                          padding: const EdgeInsets.all(18),
                           decoration: BoxDecoration(
-                            color: AppColors.parentBgColor.withOpacity(0.1),
-                            borderRadius: BorderRadius.circular(12),
+                            color: AppColors.backgroundColor.withOpacity(0.3),
+                            borderRadius: BorderRadius.circular(16),
                           ),
                           child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Text(
-                                'Request Details',
-                                style: AppTextStyle.mediumHeader.copyWith(
-                                  fontSize: 16,
-                                  color: AppColors.white,
-                                  fontWeight: FontWeight.w600,
-                                ),
+                              _buildDetailRow(
+                                icon: Icons.calendar_today_rounded,
+                                label: 'Start Date',
+                                value: startDate,
                               ),
-                              12.height,
-                              _buildDialogInfoRow('Start Date:', startDate),
-                              8.height,
-                              _buildDialogInfoRow('Return Date:', returnDate),
-                              8.height,
-                              _buildDialogInfoRow('Status:', status),
+                              16.height,
+                              _buildDetailRow(
+                                icon: Icons.event_rounded,
+                                label: 'Return Date',
+                                value: returnDate,
+                              ),
+                              16.height,
+                              _buildDetailRow(
+                                icon: Icons.info_outline_rounded,
+                                label: 'Status',
+                                value: status,
+                                valueColor: _getStatusColor(),
+                              ),
                               if (returnedDate != null) ...[
-                                8.height,
-                                _buildDialogInfoRow('Returned Date:', returnedDate!),
+                                16.height,
+                                _buildDetailRow(
+                                  icon: Icons.check_circle_outline_rounded,
+                                  label: 'Returned Date',
+                                  value: returnedDate!,
+                                  valueColor: isApproved ? AppColors.parentBgColor : Colors.red,
+                                ),
                               ],
                               if (fineAmount > 0) ...[
-                                8.height,
-                                _buildDialogInfoRow('Fine Amount:', '₹$fineAmount'),
+                                16.height,
+                                _buildDetailRow(
+                                  icon: Icons.payment_rounded,
+                                  label: 'Fine Amount',
+                                  value: '₹$fineAmount',
+                                  valueColor: Colors.red,
+                                ),
                               ],
                             ],
                           ),
@@ -328,26 +397,61 @@ class GatepassRequestContainerWidget extends StatelessWidget {
                   ),
                 ),
                 
-                // Dialog Footer
                 Container(
                   width: double.infinity,
-                  padding: const EdgeInsets.all(20),
-                  child: ElevatedButton(
-                    onPressed: () => Navigator.of(context).pop(),
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: AppColors.parentBgColor,
-                      foregroundColor: Colors.white,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(10),
-                      ),
-                      padding: const EdgeInsets.symmetric(vertical: 14),
+                  padding: const EdgeInsets.all(24),
+                  decoration: BoxDecoration(
+                    color: AppColors.backgroundColor.withOpacity(0.3),
+                    borderRadius: const BorderRadius.only(
+                      bottomLeft: Radius.circular(24),
+                      bottomRight: Radius.circular(24),
                     ),
-                    child: Text(
-                      'Close',
-                      style: AppTextStyle.mediumNormalText.copyWith(
-                        color: Colors.white,
-                        fontWeight: FontWeight.w600,
-                        fontSize: 16,
+                  ),
+                  child: Container(
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        colors: [
+                          AppColors.parentBgColor,
+                          AppColors.parentBgColor.withOpacity(0.8),
+                        ],
+                      ),
+                      borderRadius: BorderRadius.circular(14),
+                      boxShadow: [
+                        BoxShadow(
+                          color: AppColors.parentBgColor.withOpacity(0.4),
+                          blurRadius: 12,
+                          offset: const Offset(0, 4),
+                        ),
+                      ],
+                    ),
+                    child: ElevatedButton(
+                      onPressed: () => Navigator.of(context).pop(),
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: Colors.transparent,
+                        shadowColor: Colors.transparent,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(14),
+                        ),
+                        padding: const EdgeInsets.symmetric(vertical: 16),
+                      ),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          const Icon(
+                            Icons.check_circle_rounded,
+                            color: Colors.white,
+                            size: 20,
+                          ),
+                          8.width,
+                          Text(
+                            'Got it',
+                            style: AppTextStyle.mediumNormalText.copyWith(
+                              color: Colors.white,
+                              fontWeight: FontWeight.bold,
+                              fontSize: 16,
+                            ),
+                          ),
+                        ],
                       ),
                     ),
                   ),
@@ -360,29 +464,49 @@ class GatepassRequestContainerWidget extends StatelessWidget {
     );
   }
 
-  Widget _buildDialogInfoRow(String label, String value) {
+  Widget _buildDetailRow({
+    required IconData icon,
+    required String label,
+    required String value,
+    Color? valueColor,
+  }) {
     return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        SizedBox(
-          width: 100,
-          child: Text(
-            label,
-            style: AppTextStyle.mediumNormalText.copyWith(
-              fontSize: 14,
-              color: AppColors.greyTextColor,
-              fontWeight: FontWeight.w500,
-            ),
+        Container(
+          padding: const EdgeInsets.all(8),
+          decoration: BoxDecoration(
+            color: AppColors.parentBgColor.withOpacity(0.15),
+            borderRadius: BorderRadius.circular(8),
+          ),
+          child: Icon(
+            icon,
+            color: AppColors.parentBgColor,
+            size: 18,
           ),
         ),
+        12.width,
         Expanded(
-          child: Text(
-            value,
-            style: AppTextStyle.mediumNormalText.copyWith(
-              fontSize: 14,
-              color: AppColors.white,
-              fontWeight: FontWeight.w400,
-            ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                label,
+                style: AppTextStyle.mediumNormalText.copyWith(
+                  fontSize: 12,
+                  color: AppColors.greyTextColor,
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
+              4.height,
+              Text(
+                value,
+                style: AppTextStyle.mediumNormalText.copyWith(
+                  fontSize: 15,
+                  color: valueColor ?? AppColors.white,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ],
           ),
         ),
       ],
