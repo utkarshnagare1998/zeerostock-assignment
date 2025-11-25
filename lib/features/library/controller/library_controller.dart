@@ -371,11 +371,10 @@ final ILibraryRepo _libraryRepo = LibraryRepo();
         clientId: clientId,
       );
 
-      // Success
-      book.isReserved = true;
-      book.availableCount = (book.availableCount ?? 1) - 1;
       hideLoadingDialog();
       ToastServices.success("Success", "Book reserved successfully!");
+      
+      _loadCurrentTabData();
     } catch (e) {
       hideLoadingDialog();
       ToastServices.error("Error", e.toString());
@@ -419,7 +418,6 @@ final ILibraryRepo _libraryRepo = LibraryRepo();
     }
   }
 
-  /// Return Book Action (from Issued Books tab)
   Future<void> unreserveBook(String reservationId) async {
     try {
       if (reservationId == null) {
@@ -427,10 +425,20 @@ final ILibraryRepo _libraryRepo = LibraryRepo();
         return;
       }
 
+      String? clientId =
+          GetStorage().read(LocalStorageKeyStrings.clientId.toString());
+
+      if (clientId == null) {
+        ToastServices.error("Error", "Missing client information.");
+        return;
+      }
+
       showLoadingDialog();
 
       final bool response = await _libraryRepo.cancelBookReservation(
-          bookId: reservationId.toString());
+        clientId: clientId,
+        reservationId: reservationId.toString(),
+      );
 
       hideLoadingDialog();
 

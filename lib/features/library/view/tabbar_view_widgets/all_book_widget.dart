@@ -40,7 +40,6 @@ class AllBooksTabWidget extends StatelessWidget {
                       builder: (context, constraints) {
                         return SingleChildScrollView(
                           physics: const AlwaysScrollableScrollPhysics(),
-                          // This is important to make RefreshIndicator work even with no data
                           child: ConstrainedBox(
                             constraints: BoxConstraints(
                               minHeight: constraints.maxHeight,
@@ -98,17 +97,12 @@ class AllBooksTabWidget extends StatelessWidget {
           rackName: book.racks?.rackName?.toString(),
           createdAt: book.createdAt,
           onReserveAction: canReserveBooks
-              ? () {
+              ? () async {
                   final controller = Get.find<LibraryController>();
-                  if (book.isReserved == true) {
-                    // controller.unreserveBook(book); // Optional
-                  } else {
-                    controller.reserveBook(book);
-                  }
+                  await controller.reserveBook(book);
                   Navigator.pop(context);
                 }
               : () {
-                  // Show permission denied message
                   Get.snackbar(
                     'Permission Denied',
                     'You don\'t have permission to reserve books',
@@ -117,10 +111,8 @@ class AllBooksTabWidget extends StatelessWidget {
                     snackPosition: SnackPosition.BOTTOM,
                   );
                 },
-          customButtonText: !canReserveBooks
-              ? 'No Permission'
-              : (book.isReserved == true ? 'Cancel Reservation' : 'Reserve Now'),
-          customButtonColor: !canReserveBooks ? Colors.grey : null,
+          customButtonText: !canReserveBooks ? 'No Permission' : 'Reserve Book',
+          customButtonColor: !canReserveBooks ? Colors.grey : AppColors.parentBgColor,
         ),
       ),
     );
