@@ -15,7 +15,7 @@ abstract class ILibraryRepo {
   Future<IssuedBookModelResponse?> getAllIshuBooks({required Map<String, dynamic> mydata, String? clientId});
   Future<IssuedBookModelResponse?> searchIssuedBooks({required Map<String, dynamic> data, String? clientId});
   Future<bool> createBookReservation({required Map<String, dynamic> data, String? clientId});
-  Future<bool> cancelBookReservation({String? bookId});
+  Future<bool> cancelBookReservation({required String clientId, required String reservationId});
   Future<bool> returnBookReservation({String? allotmentId, String? clientId, Map<String, dynamic>? data});
 }
 
@@ -103,9 +103,10 @@ class LibraryRepo implements ILibraryRepo {
   }
 
   @override
-  Future<bool> cancelBookReservation({String? bookId}) async {
+  Future<bool> cancelBookReservation({required String clientId, required String reservationId}) async {
     try {
-      await _service.deleteRequest("${EndPoint.librarayCancleReservationUrl}$bookId");
+      // Correct API path: /auth/api/reserve-books/client/{clientId}/reservation/{reservationId}
+      await _service.deleteRequest("${EndPoint.librarayCancleReservationUrl}$clientId/reservation/$reservationId");
       return true;
     } on DioException catch (e) {
       if (e.response?.data is Map && e.response?.data.containsKey('error') == true) {
