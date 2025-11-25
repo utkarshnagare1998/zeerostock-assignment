@@ -88,14 +88,12 @@ class _GatePassRequestScreenState extends State<GatePassRequestScreen> {
                         final gatepassRequests = controller.allGatepassRequests;
                         final totalRecords = controller.totalRecords;
 
-                            return Expanded(
-                              child: PaginationWidget(
+                        return PaginationWidget(
                           totalRecords: totalRecords,
                           itemCount: gatepassRequests.length,
                           pageSize: controller.pageSize,
-                                fetchData:
-                                    controller.fetchGatepassRequestsPaginated,
-                                shimmer:const  Center(
+                          fetchData: controller.fetchGatepassRequestsPaginated,
+                          shimmer: const Center(
                             child: CircularProgressIndicator(
                               color: AppColors.parentBgColor,
                             ),
@@ -104,14 +102,17 @@ class _GatePassRequestScreenState extends State<GatePassRequestScreen> {
                           itemBuilder: (context, index) {
                             final request = gatepassRequests[index];
                             final startDate = request.startDate != null
-                                      ? DateTimeConversion.formatDateString(request.startDate.toString())
+                                ? DateTimeConversion.formatDateString(
+                                    request.startDate.toString())
                                 : "N/A";
                             final returnDate = request.returnDate != null
-                                      ? DateTimeConversion.formatDateString(request.returnDate.toString())
+                                ? DateTimeConversion.formatDateString(
+                                    request.returnDate.toString())
                                 : "N/A";
 
                             final returnedDate = request.returnedDate != null
-                                      ? DateTimeConversion.formatDateString(request.returnedDate.toString())
+                                ? DateTimeConversion.formatDateString(
+                                    request.returnedDate.toString())
                                 : null;
 
                             final bool isApproved =
@@ -123,28 +124,37 @@ class _GatePassRequestScreenState extends State<GatePassRequestScreen> {
                             final bool showApprovalButtons =
                                 request.status?.toLowerCase() == "pending";
 
-                            // Check permissions for gatepass approval actions
-                                  // Using GRA (Gatepass Request Approvals) permission code
-                                  final bool canApprove = bottomNavController.hasPermissionAction('HGA', 'create') ||
-                                bottomNavController.hasPermissionAction('HGA', 'read');
+                            final bool canApprove =
+                                bottomNavController.hasPermissionAction(
+                                        'HGA', 'create') ||
+                                    bottomNavController.hasPermissionAction(
+                                        'HGA', 'read');
 
-                                  final bool canReject = bottomNavController.hasPermissionAction('HGA', 'create') ||
-                                bottomNavController.hasPermissionAction('HGA', 'read');
+                            final bool canReject =
+                                bottomNavController.hasPermissionAction(
+                                        'HGA', 'create') ||
+                                    bottomNavController.hasPermissionAction(
+                                        'HGA', 'read');
 
                             return GatepassRequestContainerWidget(
-                              firstname: request.gatepassUser?.firstName ?? "Unknown User",
-                              lastname: request.gatepassUser?.lastName ?? "Unknown User",
+                              firstname: request.gatepassUser?.firstName ??
+                                  "Unknown User",
+                              lastname: request.gatepassUser?.lastName ??
+                                  "Unknown User",
                               reason: request.reason ?? "No reason provided",
                               status: request.status ?? "",
                               startDate: startDate,
                               returnDate: returnDate,
                               returnedDate: returnedDate,
                               fineAmount: request.fineAmount ?? 0,
-                                    showApprovalButtons: showApprovalButtons && (canApprove || canReject),
+                              showApprovalButtons:
+                                  showApprovalButtons && (canApprove || canReject),
                               isApproved: isApproved,
                               isRejected: isRejected,
                               onApprove: canApprove
-                                        ? () => controller.approveGatepass(request.gatepassApprovalId.toString(), "approved")
+                                  ? () => controller.approveGatepass(
+                                      request.gatepassApprovalId.toString(),
+                                      "approved")
                                   : () {},
                               onReject: canReject
                                   ? () {
@@ -152,7 +162,9 @@ class _GatePassRequestScreenState extends State<GatePassRequestScreen> {
                                         addCallBack: (value) async {
                                           if (value != null && value.isNotEmpty) {
                                             controller.approveGatepass(
-                                                      request.gatepassApprovalId.toString(), "rejected",
+                                                request.gatepassApprovalId
+                                                    .toString(),
+                                                "rejected",
                                                 reason: value);
                                           }
                                         },
@@ -161,7 +173,7 @@ class _GatePassRequestScreenState extends State<GatePassRequestScreen> {
                                   : () {},
                             );
                           },
-                        ),);
+                        );
                       },
                     ),
                   ),

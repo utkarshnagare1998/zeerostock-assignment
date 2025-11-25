@@ -532,30 +532,63 @@ class GatepassCardWidget extends StatelessWidget {
             children: [
               GestureDetector(
                 onTap: () async {
-                  final gatepassId = _getGatepassId(); // You need to pass this
+                  final gatepassId = _getGatepassId();
 
                   if (gatepassId != null && gatepassId.isNotEmpty) {
-                    const CircularProgressIndicator(
-                      color: AppColors.parentBgColor,
+                    showDialog(
+                      context: context,
+                      barrierDismissible: false,
+                      builder: (BuildContext dialogContext) {
+                        return Center(
+                          child: Container(
+                            padding: const EdgeInsets.all(20),
+                            decoration: BoxDecoration(
+                              color: AppColors.bottomBarBackColor,
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                            child: const CircularProgressIndicator(
+                              color: AppColors.parentBgColor,
+                            ),
+                          ),
+                        );
+                      },
                     );
 
-                    final approvalsList = await controller
-                        .getGatepassApprovals(gatepassId, forceRefresh: true);
+                    try {
+                      final approvalsList = await controller
+                          .getGatepassApprovals(gatepassId, forceRefresh: true);
 
-                    if (context.mounted) {
-                      Navigator.of(context).pop();
-                    }
+                      if (context.mounted) {
+                        Navigator.of(context).pop();
+                      }
 
-                    if (context.mounted &&
-                        approvalsList != null &&
-                        approvalsList.isNotEmpty) {
-                      _showApproversBottomSheet(context, approvalsList);
-                    } else if (context.mounted) {
-                      ToastServices.error(
-                        'error',
-                        'No approvers found for this gatepass.',
-                      );
+                      if (context.mounted) {
+                        if (approvalsList != null && approvalsList.isNotEmpty) {
+                          _showApproversBottomSheet(context, approvalsList);
+                        } else {
+                          ToastServices.error(
+                            'Error',
+                            'No approvers found for this gatepass.',
+                          );
+                        }
+                      }
+                    } catch (e) {
+                      if (context.mounted) {
+                        Navigator.of(context).pop();
+                      }
+                      
+                      if (context.mounted) {
+                        ToastServices.error(
+                          'Error',
+                          'Failed to load approvers. Please try again.',
+                        );
+                      }
                     }
+                  } else {
+                    ToastServices.error(
+                      'Error',
+                      'Invalid gatepass ID.',
+                    );
                   }
                 },
                 child: Container(
@@ -631,6 +664,7 @@ class GatepassCardWidget extends StatelessWidget {
 
   void _showApproversBottomSheet(
       BuildContext context, List<Approval> approverList) {
+    final bottomPadding = MediaQuery.of(context).viewPadding.bottom;
 
     showModalBottomSheet(
       context: context,
@@ -639,7 +673,12 @@ class GatepassCardWidget extends StatelessWidget {
       builder: (context) {
         final size = MediaQuery.of(context).size;
         return Container(
-          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+          padding: EdgeInsets.only(
+            left: 20,
+            right: 20,
+            top: 16,
+            bottom: bottomPadding > 0 ? bottomPadding + 16 : 16,
+          ),
           decoration: BoxDecoration(
             color: AppColors.bottomBarBackColor,
             borderRadius: const BorderRadius.only(
