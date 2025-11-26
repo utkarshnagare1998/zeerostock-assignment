@@ -1,6 +1,6 @@
-
 import 'package:dio/dio.dart';
 import '../../../utils/dependency_locator.dart';
+import '../../../utils/logger_service.dart';
 import '../../../utils/networks/end_point.dart';
 import '../../../utils/networks/network_service.dart';
 import '../model/get_approve_certificate_response_model.dart';
@@ -13,7 +13,9 @@ abstract class ICertificateRepo {
   Future<GetRequestCertificateResponse?> getRequestCertificate({required String clientId});
   Future<Map<String, dynamic>> requestCertificate({required Map<String, dynamic> data, required String clientId});
   Future<String?> requestCertificatePayment({required Map<String, dynamic> data});
-}
+   Future<bool> deleteCertificate(
+      {required String clientId, required String requestId});
+  }
 
 
 class CertificateRepo implements ICertificateRepo {
@@ -42,8 +44,8 @@ class CertificateRepo implements ICertificateRepo {
   Future<GetApproveCertificateResponse?> getApproveCertificate({required String clientId,  int? page,
     int? pageSize,}) async {
     try {
-       final queryParams = <String, dynamic>{};
-      
+      final queryParams = <String, dynamic>{};
+
       // Add pagination parameters
       if (page != null) queryParams["page"] = page.toString();
       if (pageSize != null) queryParams["limit"] = pageSize.toString();
@@ -101,6 +103,23 @@ class CertificateRepo implements ICertificateRepo {
       return null;
     } catch (e) {
       return null;
+    }
+  }
+
+  @override
+  Future<bool> deleteCertificate(
+      {required String clientId, required String requestId}) async {
+    try {
+       await _service.deleteRequest(
+          "${EndPoint.deleteCertificate}$clientId/request/$requestId");
+      return true;
+    } on DioException catch (e) {
+      final errorMessage = e.response?.data['error'] ?? 'Something went wrong';
+      LoggerService.error("API Error: $errorMessage");
+      throw errorMessage;
+    } catch (e) {
+      LoggerService.error("Unexpected Error: $e");
+      throw 'Failed to delete gatepass';
     }
   }
 }

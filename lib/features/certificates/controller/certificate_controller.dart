@@ -455,6 +455,33 @@ class CertificatesController extends GetxController {
     selectedPaymentProvider = null;
     update([requestButtonKey, requestCertificatesListKey]);
   }
+
+  // Delete certificate 
+  Future<void> deleteCertificate(String requestId) async {
+    try {
+      showLoadingDialog();
+      String? clientId =
+          GetStorage().read(LocalStorageKeyStrings.clientId.toString());
+      
+      final success = await certificateRepo.deleteCertificate(
+        clientId: clientId.toString(),
+        requestId: requestId,
+      );
+      
+      hideLoadingDialog();
+      
+      if (success) {
+        ToastServices.success("Success", "Certificate deleted successfully");
+        await getAllCertificates(page: 1);
+      } else {
+        ToastServices.error("Error", "Failed to delete certificate");
+      }
+    } catch (e) {
+      hideLoadingDialog();
+      LoggerService.log('Error deleting certificate: $e');
+      ToastServices.error("Error", e.toString());
+    }
+  }
 }
 
 class CertificateToRequest {
