@@ -17,6 +17,7 @@ import '../../../../utils/logger_service.dart';
 import '../model/document_model.dart';
 import '../repo/document_repo.dart';
 import '../widget/upload_dailog_comfirmation_widget.dart';
+import '../widget/document_upload_details_bottom_sheet.dart';
 
 class DocumentController extends GetxController {
   // GetBuilder keys
@@ -91,61 +92,131 @@ class DocumentController extends GetxController {
     final requirementId = requirement.roleDocumentRequirementId ?? '';
 
     try {
-      _setUploadingState(requirementId, true);
+      final bool expiryRequired =
+          requirement.documentTypes?.expiryRequired == true;
+      final bool documentNumberRequired =
+          requirement.documentTypes?.isDocumentNumberRequired == true;
 
-      // Get allowed extensions from API response
-      final allowedExtensions = _getAllowedExtensions(requirement);
-      
-      if (allowedExtensions.isEmpty) {
-        ToastServices.error('Error', 'No allowed file formats specified');
-        return;
-      }
+      DocumentUploadDetails? uploadDetails;
 
-      LoggerService.log("Allowed extensions: $allowedExtensions");
+      if (expiryRequired || documentNumberRequired) {
+        final context = LocalStorageKeyStrings.appNavKey.currentContext;
+        if (context == null) {
+          ToastServices.error(
+              'Error', 'Unable to open document form. Please try again.');
+          return;
+        }
 
-      // Pick file with dynamic allowed extensions
-      final result = await FilePicker.platform.pickFiles(
-        type: FileType.custom,
-        allowedExtensions: allowedExtensions,
-        allowMultiple: false,
-      );
+        final existingDocument = requirement.uploadedDocument;
 
-      if (result?.files.single.path == null) {
-        LoggerService.log("File picking cancelled by user");
-        return;
-      }
+        uploadDetails = await DocumentUploadDetailsBottomSheet.show(
+          context: context,
+          requirement: requirement,
+          existingDocument: existingDocument,
+        );
 
-      final file = File(result!.files.single.path!);
-      final fileName = result.files.single.name;
+        if (uploadDetails == null) {
+          LoggerService.log('Document upload cancelled from details form');
+          return;
+        }
 
-      LoggerService.log("File selected: $fileName");
+        final bool hasNewFile = uploadDetails.file != null;
+        final bool reuseExistingFile = uploadDetails.shouldReuseExistingFile;
 
-      // Validate file against requirements
-      if (!_validateFile(file, requirement.documentTypes)) {
-        LoggerService.log("File validation failed");
-        return;
-      }
+        if (!hasNewFile && !reuseExistingFile) {
+          ToastServices.error(
+            'Missing File',
+            'Please select a document to continue.',
+          );
+          return;
+        }
 
-      // Show upload confirmation dialog
-      final shouldUpload = await UploadConfirmationDialog.show(
-        context: LocalStorageKeyStrings.appNavKey.currentContext!,
-        fileName: fileName,
-        documentType: requirement.documentTypes?.name ?? 'Unknown',
-      );
+        if (hasNewFile &&
+            !_validateFile(uploadDetails.file!, requirement.documentTypes)) {
+          LoggerService.log("File validation failed");
+          return;
+        }
 
-      if (shouldUpload) {
-        await _uploadFile(file, requirement);
+        _setUploadingState(requirementId, true);
+        try {
+          if (hasNewFile) {
+            await _uploadFile(
+              uploadDetails.file!,
+              requirement,
+              issueDate: uploadDetails.issueDate,
+              expiryDate: uploadDetails.expiryDate,
+              documentNumber: uploadDetails.documentNumber,
+            );
+          } else if (reuseExistingFile) {
+            await _saveMetadataWithExistingFile(
+              requirement,
+              uploadDetails,
+            );
+          }
+        } finally {
+          _setUploadingState(requirementId, false);
+        }
+      } else {
+        final allowedExtensions = _getAllowedExtensions(requirement);
+        
+        if (allowedExtensions.isEmpty) {
+          ToastServices.error('Error', 'No allowed file formats specified');
+          return;
+        }
+
+        LoggerService.log("Allowed extensions: $allowedExtensions");
+
+        final result = await FilePicker.platform.pickFiles(
+          type: FileType.custom,
+          allowedExtensions: allowedExtensions,
+          allowMultiple: false,
+        );
+
+        if (result?.files.single.path == null) {
+          LoggerService.log("File picking cancelled by user");
+          return;
+        }
+
+        final file = File(result!.files.single.path!);
+        final fileName = result.files.single.name;
+
+        LoggerService.log("File selected: $fileName");
+
+        if (!_validateFile(file, requirement.documentTypes)) {
+          LoggerService.log("File validation failed");
+          return;
+        }
+
+        final shouldUpload = await UploadConfirmationDialog.show(
+          context: LocalStorageKeyStrings.appNavKey.currentContext!,
+          fileName: fileName,
+          documentType: requirement.documentTypes?.name ?? 'Unknown',
+        );
+
+        if (shouldUpload) {
+          _setUploadingState(requirementId, true);
+          try {
+            await _uploadFile(file, requirement);
+          } finally {
+            _setUploadingState(requirementId, false);
+          }
+        }
       }
     } catch (e) {
       LoggerService.error("Failed to pick file: $e");
       ToastServices.error('Error', 'Failed to pick file: $e');
-    } finally {
       _setUploadingState(requirementId, false);
     }
   }
 
   /// Main upload process - Updated to use direct upload
-  Future<void> _uploadFile(File file, DocumentRequirement requirement) async {
+  Future<void> _uploadFile(
+    File file,
+    DocumentRequirement requirement, {
+    DateTime? issueDate,
+    DateTime? expiryDate,
+    String? documentNumber,
+  }) async {
     final requirementId = requirement.roleDocumentRequirementId ?? '';
     try {
       showLoadingDialog();
@@ -176,7 +247,14 @@ class DocumentController extends GetxController {
 
       // Step 2: Save metadata using the returned file key
       await _uploadDocumentMetadata(
-          file, requirement, mimeType, uploadResponse!.data!.key);
+        requirement: requirement,
+        originalFilename: fileName,
+        mimeType: mimeType,
+        fileKey: uploadResponse!.data!.key,
+        issueDate: issueDate,
+        expiryDate: expiryDate,
+        documentNumber: documentNumber,
+      );
 
       // Success
       ToastServices.success('Success', 'Document uploaded successfully');
@@ -186,28 +264,59 @@ class DocumentController extends GetxController {
       ToastServices.error('Error', e.toString());
     } finally {
       hideLoadingDialog();
-      _setUploadingState(requirementId, false);
       _setUploadProgress(requirementId, 0.0);
     }
   }
 
-  /// Upload document metadata to backend - Updated to use file key
-  Future<void> _uploadDocumentMetadata(
-    File file,
+  Future<void> _saveMetadataWithExistingFile(
     DocumentRequirement requirement,
-    String mimeType,
-    String fileKey, // New parameter for S3 key
+    DocumentUploadDetails uploadDetails,
   ) async {
-    final fileName = path.basename(file.path);
+    try {
+      showLoadingDialog();
+      await _uploadDocumentMetadata(
+        requirement: requirement,
+        originalFilename: uploadDetails.existingFileName!,
+        mimeType: uploadDetails.existingMimeType!,
+        fileKey: uploadDetails.existingFileKey!,
+        issueDate: uploadDetails.issueDate,
+        expiryDate: uploadDetails.expiryDate,
+        documentNumber: uploadDetails.documentNumber,
+      );
+      ToastServices.success(
+        'Success',
+        'Document details updated successfully',
+      );
+      await getAllDocuments(isRefresh: true);
+    } catch (e) {
+      LoggerService.error("Metadata update failed: $e");
+      ToastServices.error('Error', e.toString());
+    } finally {
+      hideLoadingDialog();
+    }
+  }
+
+  Future<void> _uploadDocumentMetadata({
+    required DocumentRequirement requirement,
+    required String originalFilename,
+    required String mimeType,
+    required String fileKey,
+    DateTime? issueDate,
+    DateTime? expiryDate,
+    String? documentNumber,
+  }) async {
     final clientId = _getClientId();
 
     final success = await _documentRepo.uploadDocumentMetadata(
       clientId: clientId,
       roleDocumentRequirementId: requirement.roleDocumentRequirementId ?? '',
       documentTypeId: requirement.documentTypeId ?? '',
-      originalFilename: fileName,
-      fileKey: fileKey, // Use the S3 key from upload response
+      originalFilename: originalFilename,
+      fileKey: fileKey,
       mimeType: mimeType,
+      issueDate: issueDate,
+      expiryDate: expiryDate,
+      documentNumber: documentNumber,
     );
 
     if (!success) {

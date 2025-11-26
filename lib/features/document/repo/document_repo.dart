@@ -74,6 +74,8 @@ class DocumentRepo {
     required String fileKey, 
     required String mimeType,
     String? documentNumber,
+    DateTime? issueDate,
+    DateTime? expiryDate,
     String approvalStatus = 'pending',
     String notes = 'Uploaded via mobile app',
     bool isActive = true,
@@ -86,11 +88,22 @@ class DocumentRepo {
         "original_filename": originalFilename,
         "file_path": fileKey, 
         "mime_type": mimeType,
-        "document_number": documentNumber ?? _generateDocumentNumber(),
         "approval_status": approvalStatus,
         "notes": notes,
         "is_active": isActive,
       };
+
+      if (documentNumber != null && documentNumber.isNotEmpty) {
+        data["document_number"] = documentNumber;
+      }
+
+      if (issueDate != null) {
+        data["issue_date"] = issueDate.toIso8601String();
+      }
+
+      if (expiryDate != null) {
+        data["expiry_date"] = expiryDate.toIso8601String();
+      }
 
       LoggerService.log("Uploading document metadata for: $originalFilename");
 
@@ -175,10 +188,6 @@ class DocumentRepo {
     return e.message ?? 'Network error occurred';
   }
 
-  /// Generate unique document number
-  String _generateDocumentNumber() {
-    return "DOC-${DateTime.now().millisecondsSinceEpoch}";
-  }
 }
 
 /// Response model for document upload
