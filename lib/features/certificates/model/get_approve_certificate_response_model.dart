@@ -50,6 +50,7 @@ class CertificateElement {
     DateTime? updatedAt;
     CertificatePayment? certificatePayment;
     String? certificateId;
+     DateTime? validTill;
 
     CertificateElement({
         this.id,
@@ -66,6 +67,7 @@ class CertificateElement {
         this.updatedAt,
         this.certificatePayment,
         this.certificateId,
+        this.validTill,
     });
 
     factory CertificateElement.fromJson(Map<String, dynamic> json) => CertificateElement(
@@ -83,6 +85,7 @@ class CertificateElement {
         updatedAt: json["updated_at"] == null ? null : DateTime.parse(json["updated_at"]),
         certificatePayment: json["certificate_payment"] == null ? null : CertificatePayment.fromJson(json["certificate_payment"]),
         certificateId: json["certificate_id"],
+         validTill: json["valid_till"] == null ? null : DateTime.parse(json["valid_till"]),
     );
 
     Map<String, dynamic> toJson() => {
@@ -100,6 +103,7 @@ class CertificateElement {
         "updated_at": updatedAt?.toIso8601String(),
         "certificate_payment": certificatePayment?.toJson(),
         "certificate_id": certificateId,
+         "valid_till": validTill == null ? null : "${validTill!.year.toString().padLeft(4, '0')}-${validTill!.month.toString().padLeft(2, '0')}-${validTill!.day.toString().padLeft(2, '0')}",
     };
 }
 
