@@ -6,6 +6,7 @@ import '../../../utils/constants/local_storage_key_strings.dart';
 import '../../../utils/navigation/app_routes.dart';
 import '../../../utils/themes/app_text_style.dart';
 import '../../../utils/widgets/backgourn_image_widget.dart';
+import '../../../utils/widgets/data_not_found/data_not_found_button_widget.dart';
 import '../controller/fees_details_controller.dart';
 import '../model/fees_details_reponse_components_model.dart';
 import '../widgets/templete_card_widget.dart';
@@ -81,52 +82,12 @@ class _FeeComponentsWidgetState extends State<FeeComponentsWidget> {
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      const Icon(
-                        Icons.warning_amber_rounded,
-                        color: Colors.orange,
-                        size: 48,
+                      DataNotFoundButtonWidget(
+                       title: "No fees templates found",
+                       des:""
+                    
                       ),
                       const SizedBox(height: 16),
-                      Text(
-                        "No fees templates found",
-                        style: AppTextStyle.mediumNormalText.copyWith(
-                          color: AppColors.white,
-                        ),
-                      ),
-                      const SizedBox(height: 8),
-                      ElevatedButton(
-                        onPressed: () {
-                          controller.getFeesDetailsComponents(widget.templateId);
-                        },
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: AppColors.parentBgColor,
-                        ),
-                        child: Text(
-                          "Refresh",
-                          style: AppTextStyle.smallNormalText.copyWith(
-                            color: AppColors.white,
-                          ),
-                        ),
-                      ),
-                      const SizedBox(height: 16),
-                      // Debug info
-                      // Container(
-                      //   padding: const EdgeInsets.all(12),
-                      //   width: double.infinity,
-                      //   margin: const EdgeInsets.symmetric(horizontal: 24),
-                      //   decoration: BoxDecoration(
-                      //     color: AppColors.cardBackgroundColor,
-                      //     borderRadius: BorderRadius.circular(8),
-                      //   ),
-                      //   child: Text(
-                      //     "Response Status: ${controller.feesDetailsModelResponseComponents?.success}\n"
-                      //     "Message: ${controller.feesDetailsModelResponseComponents?.message}\n"
-                      //     "Total Records: ${controller.feesDetailsModelResponseComponents}",
-                      //     style: AppTextStyle.smallNormalText.copyWith(
-                      //       color: AppColors.white.withOpacity(0.7),
-                      //     ),
-                      //   ),
-                      // ),
                     ],
                   ),
                 );

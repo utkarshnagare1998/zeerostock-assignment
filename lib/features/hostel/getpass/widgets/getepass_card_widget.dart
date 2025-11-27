@@ -539,16 +539,9 @@ class GatepassCardWidget extends StatelessWidget {
                       context: context,
                       barrierDismissible: false,
                       builder: (BuildContext dialogContext) {
-                        return Center(
-                          child: Container(
-                            padding: const EdgeInsets.all(20),
-                            decoration: BoxDecoration(
-                              color: AppColors.bottomBarBackColor,
-                              borderRadius: BorderRadius.circular(12),
-                            ),
-                            child: const CircularProgressIndicator(
-                              color: AppColors.parentBgColor,
-                            ),
+                        return const Center(
+                          child:  CircularProgressIndicator(
+                            color: AppColors.parentBgColor,
                           ),
                         );
                       },
