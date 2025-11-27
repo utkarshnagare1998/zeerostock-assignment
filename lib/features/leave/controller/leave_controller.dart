@@ -1304,7 +1304,6 @@ class LeaveController extends GetxController {
     }
   }
 
-  bool _isSunday(DateTime d) => d.weekday == DateTime.sunday;
 
 
 Map<String, String?> _getUserDepartmentAndLocation() {
@@ -1695,19 +1694,24 @@ bool _isHoliday(DateTime d) {
       return false;
     }
   }
-
-  bool _isNonWorkingDay(DateTime d) {
-    if (_isSunday(d) || _isHoliday(d) || _isWeeklyOff(d)) return true;
-
-    final DateTime today = DateTime.now();
-    final DateTime dayOnly = DateTime(d.year, d.month, d.day);
+  
+bool _isNonWorkingDay(DateTime d) {
+  if (_isHoliday(d)) {
+    return true;
+  }
+  
+  if (_isWeeklyOff(d)) {
+    return true;
+  }
+  final DateTime today = DateTime.now();
+  final DateTime dayOnly = DateTime(d.year, d.month, d.day);
     final DateTime currentDayOnly =
         DateTime(today.year, today.month, today.day);
-    if (dayOnly.isAtSameMomentAs(currentDayOnly) && _isHoliday(d)) {
-      return true;
-    }
-    return false;
+  if (dayOnly.isAtSameMomentAs(currentDayOnly) && _isHoliday(d)) {
+    return true;
   }
+  return false;
+}
 
   bool isNonWorkingDay(DateTime d) {
     return _isNonWorkingDay(d);
