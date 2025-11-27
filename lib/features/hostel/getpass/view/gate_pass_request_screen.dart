@@ -64,8 +64,8 @@ class _GatePassRequestScreenState extends State<GatePassRequestScreen> {
               Expanded(
                 child: Padding(
                   padding: EdgeInsets.only(
-                    top: 20, 
-                    left: 20, 
+                    top: 20,
+                    left: 20,
                     right: 20,
                     bottom: bottomPadding > 0 ? bottomPadding : 16,
                   ),
@@ -182,33 +182,29 @@ class _GatePassRequestScreenState extends State<GatePassRequestScreen> {
             ],
           ),
           
-          // SafeArea only for the top positioned elements
-          SafeArea(
-            bottom: false,
-            child: Positioned(
-              top: 0,
-              left: 0,
-              right: 0,
+          Positioned(
+            top: 0,
+            left: 0,
+            right: 0,
               child: Padding(
                 padding: const EdgeInsets.only(top: 20, left: 20, right: 20),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    HcNormalAppbarWidget(title: 'Gatepass Requests'),
-                    20.height,
-                    Text(
-                      "REQUESTS",
-                      style: AppTextStyle.mediumHeader.copyWith(
-                        fontSize: 15,
-                        color: AppColors.white,
-                      ),
-                    ),
-                  ],
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                HcNormalAppbarWidget(title: 'Gatepass Requests'),
+                20.height,
+                Text(
+                  "REQUESTS",
+                  style: AppTextStyle.mediumHeader.copyWith(
+                    fontSize: 15,
+                    color: AppColors.white,
+                  ),
                 ),
-              ),
+              ],
             ),
           ),
-          GatepassDraggableFilterFab(
+          ),
+                    GatepassDraggableFilterFab(
             onTap: () => _openFilterBottomSheet(context),
           ),
         ],
