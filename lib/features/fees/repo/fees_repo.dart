@@ -51,10 +51,11 @@ class FeesRepo implements IFeesRepo {
   Future<FeesDetailsModelResponseComponents?> getFeesDetailsComponnents(
       {required String templeteId, required Map<String, dynamic> data}) async {
     try {
+      String? clientId =
+          GetStorage().read(LocalStorageKeyStrings.clientId.toString());
       FeesDetailsModelResponseComponents? feesDetailsModelResponseComponents;
       final response = await _service.getRequest(
-        "${EndPoint.getFeesDetailsUrlComponents}client/$templeteId",
-        queryParameters: data,
+        "${EndPoint.getFeesDetailsUrlComponents}client/$clientId/template/$templeteId",
       );
       feesDetailsModelResponseComponents =
           FeesDetailsModelResponseComponents.fromJson(response);
