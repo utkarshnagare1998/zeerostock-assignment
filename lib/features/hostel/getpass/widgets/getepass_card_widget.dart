@@ -836,23 +836,23 @@ class GatepassCardWidget extends StatelessWidget {
     }
   }
 
-  void _showReasonPopup(BuildContext context) {
-    showDialog(
-      context: context,
-      builder: (_) => Dialog(
-        backgroundColor: AppColors.bottomBarBackColor,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(16),
-        ),
-        child: LayoutBuilder(
-          builder: (context, constraints) {
+void _showReasonPopup(BuildContext context) {
+  showDialog(
+    context: context,
+    builder: (_) => Dialog(
+      backgroundColor: AppColors.bottomBarBackColor,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: LayoutBuilder(
+        builder: (context, constraints) {
             // Calculate available space
-            final screenWidth = MediaQuery.of(context).size.width;
-            final screenHeight = MediaQuery.of(context).size.height;
+          final screenWidth = MediaQuery.of(context).size.width;
+          final screenHeight = MediaQuery.of(context).size.height;
 
             // Responsive constraints
-            final maxWidth = screenWidth * 0.9;
-            final maxHeight = screenHeight * 0.8;
+          final maxWidth = screenWidth * 0.9;
+          final maxHeight = screenHeight * 0.8;
 
             // Calculate content height with better precision
             final titleHeight = 40.0; // Title height
@@ -861,148 +861,127 @@ class GatepassCardWidget extends StatelessWidget {
             final spacing = 20.0; // Spacing between elements
 
             // Get the reason text
-            final reasonText = reason ?? 'No reason provided';
+          final reasonText = reason ?? 'No reason provided';
 
             // Calculate text height with proper line height and padding
-            final estimatedTextHeight = _calculateTextHeight(
-              reasonText,
+          final estimatedTextHeight = _calculateTextHeight(
+            reasonText,
               maxWidth - 40, // Account for horizontal padding
-              AppTextStyle.smallNormalText.copyWith(
-                color: AppColors.white.withOpacity(0.8),
-                fontSize: 16,
+            AppTextStyle.smallNormalText.copyWith(
+              color: AppColors.white.withOpacity(0.8),
+              fontSize: 16,
                 height: 1.4, // Add line height for better spacing
-              ),
-            );
+            ),
+          );
 
             // Calculate total height needed with extra buffer
             final totalHeight = titleHeight + estimatedTextHeight + buttonHeight + padding + spacing + 20; // Added 20px buffer
 
             // For very long content, always use max height to ensure scrolling works
-            final finalHeight = totalHeight < maxHeight ? totalHeight : maxHeight;
+          final finalHeight = totalHeight < maxHeight ? totalHeight : maxHeight;
 
             // Determine if scrolling is needed
-            final needsScrolling = totalHeight > maxHeight;
+          final needsScrolling = totalHeight > maxHeight;
 
-            return Container(
-              width: maxWidth,
-              height: finalHeight,
-              padding: const EdgeInsets.all(20),
-              decoration: BoxDecoration(
-                color: AppColors.bottomBarBackColor,
-                borderRadius: BorderRadius.circular(16),
-                boxShadow: [
-                  BoxShadow(
-                    color: AppColors.black.withOpacity(0.3),
-                    blurRadius: 24,
-                    offset: const Offset(0, 10),
+          return Container(
+            width: maxWidth,
+            height: finalHeight,
+            padding: const EdgeInsets.all(20),
+            decoration: BoxDecoration(
+              color: AppColors.bottomBarBackColor,
+              borderRadius: BorderRadius.circular(16),
+              boxShadow: [
+                BoxShadow(
+                  color: AppColors.black.withOpacity(0.3),
+                  blurRadius: 24,
+                  offset: const Offset(0, 10),
+                ),
+              ],
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.max, 
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                // Title
+                Text(
+                  'Reason',
+                  style: AppTextStyle.smallNormalText.copyWith(
+                    color: AppColors.white,
+                    fontSize: 20,
+                    fontWeight: FontWeight.bold,
                   ),
-                ],
-              ),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  // Title
-                  Text(
-                    'Reason',
-                    style: AppTextStyle.smallNormalText.copyWith(
-                      color: AppColors.white,
-                      fontSize: 20,
-                      fontWeight: FontWeight.bold,
+                ),
+                20.height,
+                // Scroll indicator (show when scrolling is needed)
+                if (needsScrolling) ...[
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                    decoration: BoxDecoration(
+                      color: AppColors.white.withOpacity(0.1),
+                      borderRadius: BorderRadius.circular(12),
                     ),
-                  ),
-                  20.height,
-                  // Content - with enhanced scrolling for long content
-                  if (!needsScrolling) ...[
-                    // No scrolling needed - content fits
-                    Expanded(
-                      child: Text(
-                        reasonText,
-                        style: AppTextStyle.smallNormalText.copyWith(
-                          color: AppColors.white.withOpacity(0.8),
-                          fontSize: 16,
-                          height: 1.4, // Better line height for readability
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(
+                          Icons.keyboard_arrow_up,
+                          size: 16,
+                          color: AppColors.white.withOpacity(0.6),
                         ),
-                      ),
-                    ),
-                  ] else ...[
-                    // Scrolling needed - content exceeds max height
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          // Subtle scroll indicator
-                          Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                            decoration: BoxDecoration(
-                              color: AppColors.white.withOpacity(0.1),
-                              borderRadius: BorderRadius.circular(12),
-                            ),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Icon(
-                                  Icons.keyboard_arrow_up,
-                                  size: 16,
-                                  color: AppColors.white.withOpacity(0.6),
-                                ),
-                                const SizedBox(width: 4),
-                                Text(
-                                  'Scroll to read more',
-                                  style: AppTextStyle.smallNormalText.copyWith(
-                                    color: AppColors.white.withOpacity(0.6),
-                                    fontSize: 12,
-                                  ),
-                                ),
-                                const SizedBox(width: 4),
-                                Icon(
-                                  Icons.keyboard_arrow_down,
-                                  size: 16,
-                                  color: AppColors.white.withOpacity(0.6),
-                                ),
-                              ],
-                            ),
+                        const SizedBox(width: 4),
+                        Text(
+                          'Scroll to read more',
+                          style: AppTextStyle.smallNormalText.copyWith(
+                            color: AppColors.white.withOpacity(0.6),
+                            fontSize: 12,
                           ),
-                          8.height,
-                          // Scrollable content
-                          Expanded(
-                            child: SingleChildScrollView(
+                        ),
+                        const SizedBox(width: 4),
+                        Icon(
+                          Icons.keyboard_arrow_down,
+                          size: 16,
+                          color: AppColors.white.withOpacity(0.6),
+                        ),
+                      ],
+                    ),
+                  ),
+                  8.height,
+                ],
+                // Scrollable content
+                Expanded(
+                  child: SingleChildScrollView(
                               physics: const BouncingScrollPhysics(), // Smooth scrolling
                               padding: const EdgeInsets.only(bottom: 10), // Add bottom padding for scroll
-                              child: Text(
-                                reasonText,
-                                style: AppTextStyle.smallNormalText.copyWith(
-                                  color: AppColors.white.withOpacity(0.8),
-                                  fontSize: 16,
+                    child: Text(
+                      reasonText,
+                      style: AppTextStyle.smallNormalText.copyWith(
+                        color: AppColors.white.withOpacity(0.8),
+                        fontSize: 16,
                                   height: 1.4, // Better line height for readability
-                                ),
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                  20.height,
-                  // Close Button
-                  Align(
-                    alignment: Alignment.centerRight,
-                    child: TextButton(
-                      onPressed: () => Navigator.pop(context),
-                      child: const Text(
-                        'Close',
-                        style: TextStyle(color: AppColors.white),
                       ),
                     ),
                   ),
-                ],
-              ),
-            );
-          },
-        ),
+                ),
+                20.height,
+                // Close Button
+                Align(
+                  alignment: Alignment.centerRight,
+                  child: TextButton(
+                    onPressed: () => Navigator.pop(context),
+                    child: const Text(
+                      'Close',
+                      style: TextStyle(color: AppColors.white),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          );
+        },
       ),
-    );
-  }
+    ),
+  );
+}
 
   // Helper method to calculate text height with better precision
   double _calculateTextHeight(String text, double maxWidth, TextStyle style) {
