@@ -20,6 +20,8 @@ import 'package:office_book_app/features/leave/view/leave_types_screen.dart';
 import 'package:office_book_app/features/login/controller/forgot_controller.dart';
 import 'package:office_book_app/features/login/view/forgot_password_screen.dart';
 import 'package:office_book_app/features/notice_board/view/notice_screen.dart';
+import 'package:office_book_app/features/payroll/controller/payroll_controller.dart';
+import 'package:office_book_app/features/payroll/view/payroll_screen.dart';
 import 'package:office_book_app/features/syllabus/view/syllabus_screen.dart';
 import 'package:office_book_app/features/timetable/controller/time_table_calendar_controller.dart';
 import 'package:office_book_app/features/timetable/view/time_table_screen.dart';
@@ -544,6 +546,17 @@ class AppRouter {
           return hcCustomTransitionPage(const LeaveTypesScreen());
         },
       ),
+
+        // PayRollScreen
+          GoRoute(
+        path: AppRoutes.payrollScreen,
+        pageBuilder: (context, state) {
+          Get.lazyPut<PayrollController>(() => PayrollController());
+          return hcCustomTransitionPage(const PayRollScreen());
+        },
+      ),
+
+
       GoRoute(
         path: AppRoutes.addAllocationScreen,
         pageBuilder: (context, state) {
