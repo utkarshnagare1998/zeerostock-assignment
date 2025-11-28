@@ -136,6 +136,13 @@ class _GatePassRequestScreenState extends State<GatePassRequestScreen> {
                                     bottomNavController.hasPermissionAction(
                                         'HGA', 'read');
 
+                            final bool hasUserActed = controller.hasUserAlreadyActed(
+                                request.gatepassApprovalId);
+
+                            final bool shouldShowButtons = showApprovalButtons && 
+                                !hasUserActed && 
+                                (canApprove || canReject);
+
                             return GatepassRequestContainerWidget(
                               firstname: request.gatepassUser?.firstName ??
                                   "Unknown User",
@@ -147,16 +154,15 @@ class _GatePassRequestScreenState extends State<GatePassRequestScreen> {
                               returnDate: returnDate,
                               returnedDate: returnedDate,
                               fineAmount: request.fineAmount ?? 0,
-                              showApprovalButtons:
-                                  showApprovalButtons && (canApprove || canReject),
+                              showApprovalButtons: shouldShowButtons,
                               isApproved: isApproved,
                               isRejected: isRejected,
-                              onApprove: canApprove
+                              onApprove: canApprove && !hasUserActed
                                   ? () => controller.approveGatepass(
                                       request.gatepassApprovalId.toString(),
                                       "approved")
                                   : () {},
-                              onReject: canReject
+                              onReject: canReject && !hasUserActed
                                   ? () {
                                       AddReasonSheet.showCommentSheet(
                                         addCallBack: (value) async {
