@@ -626,7 +626,7 @@ Widget _buildExpandableFeeTemplateCard(
                             ),
                             8.width,
                             Text(
-                              "View Fees Components",
+                              "View Fees Details",
                               style: AppTextStyle.mediumNormalText.copyWith(
                                 fontSize: 14,
                                 color: AppColors.parentBgColor,

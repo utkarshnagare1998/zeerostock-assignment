@@ -81,6 +81,7 @@ class TimetableScreen extends StatelessWidget with BackNavigationHandler {
                             ),
                           ),
                    ),
+                   15.height,
                   Expanded(
                     child: GetBuilder<TimetableController>(
                       builder: (_) {
@@ -92,19 +93,34 @@ class TimetableScreen extends StatelessWidget with BackNavigationHandler {
                           );
                         }
         
-                        return SingleChildScrollView(
-                          padding: const EdgeInsets.only(
-                                left: 20.0, right: 20.0,),
-                          child: Column(
-                            children: [
-                              if (controller.showCalendar)
-                                TimetableCalendarWidget(controller: controller),
-                              20.height,
-                              TimetableDateInfoWidget(controller: controller),
-                              15.height,
-                              TimetableScheduleWidget(controller: controller),
-                            ],
-                          ),
+                        return Padding(
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 20.0, vertical: 0),
+                          child:controller.showCalendar
+    ? ListView(
+        physics: const AlwaysScrollableScrollPhysics(),
+        padding: EdgeInsets.zero,
+        children: [
+          TimetableCalendarWidget(controller: controller),
+          20.height,
+        ],
+      )
+    : Column(
+        children: [
+          TimetableDateInfoWidget(controller: controller),
+          15.height,
+          Expanded(
+            child: ListView(
+              physics: const AlwaysScrollableScrollPhysics(),
+              padding: EdgeInsets.zero,
+              children: [
+                TimetableScheduleWidget(controller: controller),
+                20.height,
+              ],
+            ),
+          ),
+        ],
+      )
                         );
                       },
                     ),
