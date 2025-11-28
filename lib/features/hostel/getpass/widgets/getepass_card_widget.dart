@@ -928,7 +928,7 @@ void _showReasonPopup(BuildContext context) {
                           size: 16,
                           color: AppColors.white.withOpacity(0.6),
                         ),
-                        const SizedBox(width: 4),
+                        4.width,
                         Text(
                           'Scroll to read more',
                           style: AppTextStyle.smallNormalText.copyWith(
@@ -936,7 +936,7 @@ void _showReasonPopup(BuildContext context) {
                             fontSize: 12,
                           ),
                         ),
-                        const SizedBox(width: 4),
+                        4.width,
                         Icon(
                           Icons.keyboard_arrow_down,
                           size: 16,
@@ -968,9 +968,9 @@ void _showReasonPopup(BuildContext context) {
                   alignment: Alignment.centerRight,
                   child: TextButton(
                     onPressed: () => Navigator.pop(context),
-                    child: const Text(
+                    child: Text(
                       'Close',
-                      style: TextStyle(color: AppColors.white),
+                      style: AppTextStyle.hintStyle.copyWith(color: AppColors.white),
                     ),
                   ),
                 ),
