@@ -40,6 +40,23 @@ class GatepassRequestController extends GetxController {
   // Response data
   GatepassRequestResponse? gatepassRequestResponse;
   List<Gatepass> allGatepassRequests = [];
+  
+
+  final Set<String> _actedUponApprovalIds = {};
+  
+  bool hasUserAlreadyActed(String? gatepassApprovalId) {
+    if (gatepassApprovalId == null || gatepassApprovalId.isEmpty) {
+      return false;
+    }
+    return _actedUponApprovalIds.contains(gatepassApprovalId);
+  }
+  
+  void markAsActedUpon(String? gatepassApprovalId) {
+    if (gatepassApprovalId != null && gatepassApprovalId.isNotEmpty) {
+      _actedUponApprovalIds.add(gatepassApprovalId);
+      update([gatepassRequestWidgetKey]);
+    }
+  }
 
   @override
   void onInit() {
@@ -153,6 +170,9 @@ class GatepassRequestController extends GetxController {
           GetStorage().read(LocalStorageKeyStrings.clientId).toString();
       await _gatepassRepo.approveRejectGatepass(
           clientId: clientId, data: data, gatepassId: gatepassId);
+      
+      markAsActedUpon(gatepassId);
+      
       ToastServices.success(
         'Success',
         'Gatepass ${action == "approved" ? "approved" : "rejected"} successfully',
