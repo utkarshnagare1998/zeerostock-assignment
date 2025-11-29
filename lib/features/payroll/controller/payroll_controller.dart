@@ -191,7 +191,12 @@ class PayrollController extends GetxController {
 
   String formatMonth(Datum payslip) {
     if (payslip.salaryMonth != null && payslip.salaryMonth!.isNotEmpty) {
-      return payslip.salaryMonth!;
+      try {
+        final parsedDate = DateTime.parse('${payslip.salaryMonth!}-01');
+        return DateFormat('MMMM-yyyy').format(parsedDate);
+      } catch (e) {
+        return payslip.salaryMonth!;
+      }
     }
     final effectiveDate = payslip.paymentDate ?? payslip.payPeriodEnd;
     if (effectiveDate == null) return '-';
