@@ -28,45 +28,50 @@ class TimetableScheduleWidget extends StatelessWidget {
       onRefresh: () async {
         await controller.refreshTimetable();
       },
-      child: SingleChildScrollView(
+      child: ListView(
         physics: const AlwaysScrollableScrollPhysics(),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            if (isToday)
-              Align(
-                alignment: Alignment.centerLeft,
-                child: Text(
-                  "Today's Schedule",
-                  style: AppTextStyle.mediumNormalText.copyWith(
-                    fontSize: 20,
-                    fontWeight: FontWeight.bold,
-                    color: AppColors.textGreyColor,
+        padding: EdgeInsets.zero,
+        shrinkWrap: false, 
+        children: [
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              if (isToday)
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: Text(
+                    "Today's Schedule",
+                    style: AppTextStyle.mediumNormalText.copyWith(
+                      fontSize: 20,
+                      fontWeight: FontWeight.bold,
+                      color: AppColors.textGreyColor,
+                    ),
                   ),
                 ),
-              ),
-            10.height,
-            if (scheduleData.isEmpty)
-              _buildEmptySchedule()
-            else
-              ListView.separated(
-                shrinkWrap: true,
-                physics: const NeverScrollableScrollPhysics(),
-                padding: EdgeInsets.zero,
-                itemCount: scheduleData.length,
-                separatorBuilder: (_, __) => 12.height,
-                itemBuilder: (context, index) {
-                  final schedule = scheduleData[index];
-                  return TimetableScheduleCard(schedule: schedule);
-                },
-              ),
-          ],
-        ),
+              10.height,
+              if (scheduleData.isEmpty)
+                _buildEmptySchedule(context)
+              else
+                ListView.separated(
+                  shrinkWrap: true,
+                  physics: const NeverScrollableScrollPhysics(),
+                  padding: EdgeInsets.zero,
+                  itemCount: scheduleData.length,
+                  separatorBuilder: (_, __) => 12.height,
+                  itemBuilder: (context, index) {
+                    final schedule = scheduleData[index];
+                    return TimetableScheduleCard(schedule: schedule);
+                  },
+                ),
+            ],
+          ),
+        ],
       ),
     );
   }
 
-  Widget _buildEmptySchedule() {
+  Widget _buildEmptySchedule(BuildContext context) {
+    
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(40),
