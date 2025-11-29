@@ -41,42 +41,32 @@ class TimetableScheduleWidget extends StatelessWidget {
         10.height,
         if (scheduleData.isEmpty)
           _buildEmptyScheduleWithRefresh(context)
-        else SizedBox(
-            height: MediaQuery.of(context).size.height * 0.5,
-            child: RefreshIndicator.adaptive(
-              color: AppColors.parentBgColor,
-              backgroundColor: AppColors.cardBackgroundColor,
-              onRefresh: () async {
-                await controller.refreshTimetable();
-              },
-              child: ListView.builder(
-                itemCount: scheduleData.length,
-                itemBuilder: (context, index) {
-                  final schedule = scheduleData[index];
-                  return TimetableScheduleCard(schedule: schedule);
-                },
-              ),
-            ),
+        else
+          ListView.separated(
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
+            padding: EdgeInsets.zero,
+            itemCount: scheduleData.length,
+            separatorBuilder: (_, __) => 12.height,
+            itemBuilder: (context, index) {
+              final schedule = scheduleData[index];
+              return TimetableScheduleCard(schedule: schedule);
+            },
           ),
       ],
     );
   }
 
   Widget _buildEmptyScheduleWithRefresh(BuildContext context) {
-    return SizedBox(
-      height: MediaQuery.of(context).size.height * 0.5,
-      child: RefreshIndicator.adaptive(
-        color: AppColors.parentBgColor,
-        backgroundColor: AppColors.cardBackgroundColor,
-        onRefresh: () async {
-          await controller.refreshTimetable();
-        },
-        child: ListView(
-          physics: const AlwaysScrollableScrollPhysics(), 
-          children: [
-            _buildEmptySchedule(),
-          ],
-        ),
+    return RefreshIndicator.adaptive(
+      color: AppColors.parentBgColor,
+      backgroundColor: AppColors.cardBackgroundColor,
+      onRefresh: () async {
+        await controller.refreshTimetable();
+      },
+      child: SingleChildScrollView(
+        physics: const AlwaysScrollableScrollPhysics(),
+        child: _buildEmptySchedule(),
       ),
     );
   }
@@ -90,6 +80,7 @@ class TimetableScheduleWidget extends StatelessWidget {
         borderRadius: BorderRadius.circular(15),
       ),
       child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
         children: [
           Icon(
             Icons.event_busy,

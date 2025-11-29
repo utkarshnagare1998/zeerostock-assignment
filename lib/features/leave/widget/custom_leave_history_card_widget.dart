@@ -47,6 +47,10 @@ class CustomLeaveHistoryCardWidget extends StatelessWidget {
       padding: const EdgeInsets.only(bottom: 10),
       child: GetBuilder<LeaveController>(
         builder: (controller) {
+          final String displayReason =
+              (leaveRequest?.leaveReason?.trim().isNotEmpty ?? false)
+                  ? leaveRequest!.leaveReason!.trim()
+                  : reason;
 
           return GestureDetector(
             onTap: onToggleReason,
@@ -290,7 +294,7 @@ class CustomLeaveHistoryCardWidget extends StatelessWidget {
                                   ),
                                 ),
                                 TextSpan(
-                text: reason.isNotEmpty ? reason : 'No reason provided',
+                text: displayReason.isNotEmpty ? displayReason : 'No reason provided',
                                   style: AppTextStyle.mediumNormalText.copyWith(
                                     color: AppColors.white,
                                     fontSize: 14,
@@ -313,7 +317,7 @@ class CustomLeaveHistoryCardWidget extends StatelessWidget {
                                   ),
                                 ),
                                 TextSpan(
-                text: reason.isNotEmpty ? reason : 'No reason provided',
+                text: displayReason.isNotEmpty ? displayReason : 'No reason provided',
                                   style: AppTextStyle.mediumNormalText.copyWith(
                                     color: AppColors.white,
                                     fontSize: 14,
@@ -357,8 +361,8 @@ class CustomLeaveHistoryCardWidget extends StatelessWidget {
                                           ),
                                         ),
                                         TextSpan(
-                                          text: reason.isNotEmpty
-                                              ? reason
+                                          text: displayReason.isNotEmpty
+                                              ? displayReason
                                               : 'No reason provided',
                                           style: AppTextStyle.mediumNormalText
                                               .copyWith(
@@ -384,8 +388,8 @@ class CustomLeaveHistoryCardWidget extends StatelessWidget {
                                           ),
                                         ),
                                         TextSpan(
-                                          text: reason.isNotEmpty
-                                              ? reason
+                                          text: displayReason.isNotEmpty
+                                              ? displayReason
                                               : 'No reason provided',
                                           style: AppTextStyle.mediumNormalText
                                               .copyWith(

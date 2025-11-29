@@ -95,6 +95,7 @@ List<Chapter> chapter =[];
     final today = DateTime.now();
     _selectedDay = DateTime(today.year, today.month, today.day);
     _focusedDay = _selectedDay;
+    showCalendar = false;
     getAllTimeTebal();
   }
 
@@ -116,6 +117,7 @@ List<Chapter> chapter =[];
   void onDaySelected(DateTime selectedDay, DateTime focusedDay) {
     _selectedDay = selectedDay;
     _focusedDay = focusedDay;
+    showCalendar = false;
     update();
   }
 
