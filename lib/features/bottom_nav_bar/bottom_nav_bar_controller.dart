@@ -152,6 +152,14 @@ class BottomNavBarController extends GetxController {
         route: AppRoutes.timeTableScreen,
         permissionCode: 'WT',
         permissionAction: 'read'), 
+
+        // PayRole 
+          NavigationItem(
+      moduleName: 'Timetable',
+      iconIndex: 15,
+      route: AppRoutes.payrollScreen,
+      permissionCode: 'WT',
+    ),
   ];
 
   // Getters
