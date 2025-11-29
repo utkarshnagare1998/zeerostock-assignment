@@ -11,8 +11,9 @@ import '../../../utils/widgets/data_not_found/data_not_found_button_widget.dart'
 import '../../../utils/widgets/hc_normal_appbar_widget.dart';
 import '../controller/fees_details_controller.dart';
 import '../model/fees_details_reponse_components_model.dart';
-import '../widgets/templete_card_widget.dart';
 import 'package:go_router/go_router.dart';
+
+import '../widgets/templete_card_widget.dart';
 
 class FeeComponentsWidget extends StatefulWidget {
   final String templateId;
@@ -37,6 +38,10 @@ class _FeeComponentsWidgetState extends State<FeeComponentsWidget> {
     super.initState();
     controller = Get.find<FeesDetailsController>();
     controller.getFeesDetailsComponents(widget.templateId);
+  }
+
+  Future<void> _refreshData() async {
+    await controller.getFeesDetailsComponents(widget.templateId);
   }
 
   @override
@@ -65,15 +70,24 @@ class _FeeComponentsWidgetState extends State<FeeComponentsWidget> {
                     children: [
                       HcNormalAppbarWidget(title: 'Fees Templates'),
                       15.height,
-                      Padding(
-                        padding: const EdgeInsets.only(left: 10, bottom: 10),
-                        child: Text(
-                          "Available Components (${controller.feesDetailsModelResponseComponents?.data?.components?.length ?? 0})",
-                          style: AppTextStyle.mediumHeader.copyWith(
-                            fontSize: 16,
-                            color: AppColors.white,
-                          ),
-                        ),
+                      GetBuilder<FeesDetailsController>(
+                        id: FeesDetailsController.feesDetailsComponentsId,
+                        builder: (controller) {
+                          final components = controller
+                              .feesDetailsModelResponseComponents
+                              ?.data
+                              ?.components;
+                          return Padding(
+                            padding: const EdgeInsets.only(left: 10, bottom: 10),
+                            child: Text(
+                              "Available Components (${components?.length ?? 0})",
+                              style: AppTextStyle.mediumHeader.copyWith(
+                                fontSize: 16,
+                                color: AppColors.white,
+                              ),
+                            ),
+                          );
+                        },
                       ),
                     ],
                   ),
@@ -96,19 +110,30 @@ class _FeeComponentsWidgetState extends State<FeeComponentsWidget> {
                     );
                   }
 
-              final templates = controller.feesDetailsModelResponseComponents?.data;
+                  final templates = controller.feesDetailsModelResponseComponents?.data;
                   if (templates == null) {
-                return Center(
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      DataNotFoundButtonWidget(
-                        title: "No fees templates found",
+                    return RefreshIndicator.adaptive(
+                      color: AppColors.parentBgColor,
+                      backgroundColor: AppColors.cardBackgroundColor,
+                      onRefresh: _refreshData,
+                      child: SingleChildScrollView(
+                        physics: const AlwaysScrollableScrollPhysics(),
+                        child: SizedBox(
+                          height: MediaQuery.of(context).size.height * 0.5,
+                          child: const Center(
+                            child: Column(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                DataNotFoundButtonWidget(
+                                  title: "No fees templates found",
                        des:""
                     
-                      ),
-                      const SizedBox(height: 16),
-                    ],
+                                ),
+                       SizedBox(height: 16),
+                              ],
+                            ),
+                          ),
+                        ),
                       ),
                     );
                   }
@@ -125,20 +150,25 @@ class _FeeComponentsWidgetState extends State<FeeComponentsWidget> {
   }
 
   Widget _buildTemplatesList(Data templates) {
-    return ListView.builder(
-      padding: const EdgeInsets.only(top: 16, bottom: 16),
-      physics: const BouncingScrollPhysics(),
-      itemCount: 1,
-      itemBuilder: (context, index) {
-        final template = templates;
-        return Padding(
-          padding: const EdgeInsets.only(bottom: 16),
-          child: TemplateCard(
-            template: template,
-            onTap: () => _navigateToComponentsScreen(context, template),
-          ),
-        );
-      },
+    return RefreshIndicator.adaptive(
+      color: AppColors.parentBgColor,
+      backgroundColor: AppColors.cardBackgroundColor,
+      onRefresh: _refreshData,
+      child: ListView.builder(
+        padding: const EdgeInsets.only(top: 16, bottom: 16),
+        physics: const AlwaysScrollableScrollPhysics(),
+        itemCount: 1,
+        itemBuilder: (context, index) {
+          final template = templates;
+          return Padding(
+            padding: const EdgeInsets.only(bottom: 16),
+            child: TemplateCard(
+              template: template,
+              onTap: () => _navigateToComponentsScreen(context, template),
+            ),
+          );
+        },
+      ),
     );
   }
 
