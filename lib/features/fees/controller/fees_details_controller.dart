@@ -166,10 +166,12 @@ class FeesDetailsController extends GetxController {
       }
 
       // Update UI
-      isLoadingFees = true;
+      isLoadingFees = false;
+       isLoadingFees = false;
       update([feeDetailsId]);
     } catch (e) {
-       isLoadingFees = true;
+       isLoading = false;  
+    isLoadingFees = false;
       // Get.snackbar('Error', 'Failed to load fees details: ${e.toString()}');
       update([feeDetailsId]);
     }

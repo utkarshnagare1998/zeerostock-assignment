@@ -258,18 +258,6 @@ List<Chapter> chapter =[];
         } else {
           timeTableList = null;
         }
-
-        if (_apiTimetable.isNotEmpty) {
-          final availableDates = _apiTimetable.keys.toList()..sort();
-          if (_apiTimetable.isNotEmpty) {
-            final today = DateTime.now();
-            final todayNormalized =
-                DateTime(today.year, today.month, today.day);
-
-            _selectedDay = todayNormalized;
-            _focusedDay = todayNormalized;
-          }
-        }
       } else {
         ToastServices.error("Error", "No timetable data available");
       }

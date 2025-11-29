@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:office_book_app/utils/extension/sized_box_extension.dart';
 import '../../../../utils/constants/app_colors.dart';
@@ -23,41 +22,6 @@ class TimetableScheduleWidget extends StatelessWidget {
         selectedDate.month == today.month &&
         selectedDate.day == today.day;
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        if (isToday)
-          Align(
-            alignment: Alignment.centerLeft,
-            child: Text(
-              "Today's Schedule",
-              style: AppTextStyle.mediumNormalText.copyWith(
-                fontSize: 20,
-                fontWeight: FontWeight.bold,
-                color: AppColors.textGreyColor,
-              ),
-            ),
-          ),
-        10.height,
-        if (scheduleData.isEmpty)
-          _buildEmptyScheduleWithRefresh(context)
-        else
-          ListView.separated(
-            shrinkWrap: true,
-            physics: const NeverScrollableScrollPhysics(),
-            padding: EdgeInsets.zero,
-            itemCount: scheduleData.length,
-            separatorBuilder: (_, __) => 12.height,
-            itemBuilder: (context, index) {
-              final schedule = scheduleData[index];
-              return TimetableScheduleCard(schedule: schedule);
-            },
-          ),
-      ],
-    );
-  }
-
-  Widget _buildEmptyScheduleWithRefresh(BuildContext context) {
     return RefreshIndicator.adaptive(
       color: AppColors.parentBgColor,
       backgroundColor: AppColors.cardBackgroundColor,
@@ -66,7 +30,38 @@ class TimetableScheduleWidget extends StatelessWidget {
       },
       child: SingleChildScrollView(
         physics: const AlwaysScrollableScrollPhysics(),
-        child: _buildEmptySchedule(),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            if (isToday)
+              Align(
+                alignment: Alignment.centerLeft,
+                child: Text(
+                  "Today's Schedule",
+                  style: AppTextStyle.mediumNormalText.copyWith(
+                    fontSize: 20,
+                    fontWeight: FontWeight.bold,
+                    color: AppColors.textGreyColor,
+                  ),
+                ),
+              ),
+            10.height,
+            if (scheduleData.isEmpty)
+              _buildEmptySchedule()
+            else
+              ListView.separated(
+                shrinkWrap: true,
+                physics: const NeverScrollableScrollPhysics(),
+                padding: EdgeInsets.zero,
+                itemCount: scheduleData.length,
+                separatorBuilder: (_, __) => 12.height,
+                itemBuilder: (context, index) {
+                  final schedule = scheduleData[index];
+                  return TimetableScheduleCard(schedule: schedule);
+                },
+              ),
+          ],
+        ),
       ),
     );
   }
