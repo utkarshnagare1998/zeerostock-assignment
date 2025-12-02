@@ -77,7 +77,7 @@ class DocumentRepo {
     DateTime? issueDate,
     DateTime? expiryDate,
     String approvalStatus = 'pending',
-    String notes = 'Uploaded via mobile app',
+    // String notes = 'Uploaded via mobile app',   
     bool isActive = true,
   }) async {
     try {
@@ -89,7 +89,6 @@ class DocumentRepo {
         "file_path": fileKey, 
         "mime_type": mimeType,
         "approval_status": approvalStatus,
-        "notes": notes,
         "is_active": isActive,
       };
 

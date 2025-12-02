@@ -164,6 +164,11 @@ class DocumentCardWidget extends StatelessWidget {
                   4.height,
                   _buildDetailRow('Approval Status', 
                     (uploadedDoc.approvalStatus ?? 'unknown').toUpperCase()),
+                  if (uploadedDoc.notes != null &&
+                      uploadedDoc.notes!.isNotEmpty) ...[
+                    4.height,
+                    _buildDetailRow('Rejected Reason', uploadedDoc.notes!),
+                  ],
                 ],
               ),
             ),

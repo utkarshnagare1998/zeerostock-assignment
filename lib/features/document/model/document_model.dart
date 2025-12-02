@@ -243,6 +243,7 @@ class UploadedDocument {
   dynamic issueDate;
   dynamic expiryDate;
   String? documentNumber;
+  String? notes;
   DateTime? createdAt;
   DocumentTypes? documentTypes;
   RoleDocumentRequirements? roleDocumentRequirements;
@@ -258,6 +259,7 @@ class UploadedDocument {
     this.issueDate,
     this.expiryDate,
     this.documentNumber,
+    this.notes,
     this.createdAt,
     this.documentTypes,
     this.roleDocumentRequirements,
@@ -275,6 +277,7 @@ class UploadedDocument {
         issueDate: json["issue_date"],
         expiryDate: json["expiry_date"],
         documentNumber: json["document_number"],
+        notes: json["notes"],
         createdAt: json["created_at"] == null
             ? null
             : DateTime.parse(json["created_at"]),
@@ -298,6 +301,7 @@ class UploadedDocument {
         "issue_date": issueDate,
         "expiry_date": expiryDate,
         "document_number": documentNumber,
+        "notes": notes,
         "created_at": createdAt?.toIso8601String(),
         "document_types": documentTypes?.toJson(),
         "role_document_requirements": roleDocumentRequirements?.toJson(),
