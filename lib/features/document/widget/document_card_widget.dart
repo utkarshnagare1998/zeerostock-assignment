@@ -167,7 +167,7 @@ class DocumentCardWidget extends StatelessWidget {
                   if (uploadedDoc.notes != null &&
                       uploadedDoc.notes!.isNotEmpty) ...[
                     4.height,
-                    _buildDetailRow('Rejected Reason', uploadedDoc.notes!),
+                    _buildRejectedReasonRow(context, 'Rejected Reason', uploadedDoc.notes!),
                   ],
                 ],
               ),
@@ -273,6 +273,74 @@ class DocumentCardWidget extends StatelessWidget {
               fontSize: 12,
               color: AppColors.textGreyColor,
             ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildRejectedReasonRow(
+      BuildContext context, String label, String fullValue) {
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        SizedBox(
+          width: 100,
+          child: Text(
+            '$label:',
+            style: AppTextStyle.mediumNormalText.copyWith(
+              fontSize: 12,
+              color: AppColors.textGreyColor,
+              fontWeight: FontWeight.w500,
+            ),
+          ),
+        ),
+        Expanded(
+          child: GestureDetector(
+            onTap: () {
+              showDialog<void>(
+                context: context,
+                builder: (ctx) {
+                  return AlertDialog(
+                    backgroundColor: AppColors.cardBackgroundColor,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(16),
+                    ),
+                    title: Text(
+                      label,
+                      style: AppTextStyle.mediumNormalText.copyWith(
+                        fontWeight: FontWeight.w600,
+                        color: AppColors.textGreyColor,
+                      ),
+                    ),
+                    content: SingleChildScrollView(
+                      child: Text(
+                        fullValue,
+                        style: AppTextStyle.mediumNormalText.copyWith(
+                          fontSize: 13,
+                          color: AppColors.textGreyColor,
+                        ),
+                      ),
+                    ),
+                    actions: [
+                      TextButton(
+                        onPressed: () => Navigator.of(ctx).pop(),
+                        child: const Text('Close'),
+                      ),
+                    ],
+                  );
+                },
+              );
+            },
+            child: Text(
+              fullValue,
+              style: AppTextStyle.mediumNormalText.copyWith(
+                fontSize: 12,
+                color: AppColors.textGreyColor,
+              ),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              ),
           ),
         ),
       ],
