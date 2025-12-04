@@ -5,6 +5,7 @@ import 'package:office_book_app/features/payroll/controller/payroll_controller.d
 import 'package:office_book_app/features/payroll/widgets/payroll_card_widget.dart';
 import 'package:office_book_app/utils/constants/app_colors.dart';
 import 'package:office_book_app/utils/constants/app_images.dart';
+import 'package:office_book_app/utils/date_conversion.dart';
 import 'package:office_book_app/utils/extension/sized_box_extension.dart';
 import 'package:office_book_app/utils/pagination/pagination_widget.dart';
 import 'package:office_book_app/utils/themes/app_text_style.dart';
@@ -143,9 +144,7 @@ class PayRollScreen extends StatelessWidget with BackNavigationHandler {
                                 ),
                                 PayrollDetailItem(
                                   title: 'Payment Date',
-                                  value: controller.formatDate(
-                                    payslip.paymentDate,
-                                  ),
+                                  value: DateTimeConversion.formatDateString(payslip.paymentDate.toString())
                                 ),
                                 PayrollDetailItem(
                                   title: 'Gross Pay',
