@@ -6,7 +6,7 @@ import '../../utils/constants/app_colors.dart';
 import '../configuration/controller/configuration_controller.dart';
 import 'bottom_nav_bar_controller.dart';
 
-class BottomNavBar extends StatelessWidget {
+class BottomNavBar extends StatefulWidget {
   final bool isLast;
 
   const BottomNavBar({
@@ -15,16 +15,29 @@ class BottomNavBar extends StatelessWidget {
   });
 
   @override
+  State<BottomNavBar> createState() => _BottomNavBarState();
+}
+
+class _BottomNavBarState extends State<BottomNavBar> {
+  final ScrollController _scrollController = ScrollController();
+
+  @override
+  void dispose() {
+    _scrollController.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     // Initialize controller
     if (!Get.isRegistered<BottomNavBarController>()) {
       Get.put<BottomNavBarController>(BottomNavBarController(),
           permanent: true);
-    ConfigurationController().refreshData();
+      ConfigurationController().refreshData();
     }
     final controller = Get.find<BottomNavBarController>();
     controller.fetchAppVersion(context);
-    
+
     return GetBuilder<BottomNavBarController>(
       id: controller.bottomBarWidgetKey,
       builder: (logic) {
@@ -50,22 +63,6 @@ class BottomNavBar extends StatelessWidget {
   }
 
   Widget _buildNavBar(BottomNavBarController logic) {
-    // Create a scroll controller
-    final ScrollController scrollController = ScrollController();
-
-    // If isLast is true, scroll to the end after the widget is built
-    if (isLast) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (scrollController.hasClients) {
-          scrollController.animateTo(
-            scrollController.position.maxScrollExtent,
-            duration: const Duration(milliseconds: 300),
-            curve: Curves.easeInOut,
-          );
-        }
-      });
-    }
-
     return SafeArea(
       bottom: true,
       top: false,
@@ -74,7 +71,8 @@ class BottomNavBar extends StatelessWidget {
       child: Align(
         alignment: Alignment.centerLeft,
         child: SingleChildScrollView(
-          controller: scrollController,
+          key: const PageStorageKey("bottom_nav_scroll"), 
+          controller: _scrollController,
           scrollDirection: Axis.horizontal,
           physics: const BouncingScrollPhysics(),
           child: Row(
@@ -157,6 +155,6 @@ class PermissionBasedWidget extends StatelessWidget {
       return child;
     } else {
       return fallbackWidget ?? const SizedBox.shrink();
-    }
   }
+}
 }
