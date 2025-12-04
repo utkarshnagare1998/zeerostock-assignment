@@ -497,7 +497,7 @@ class NoticeScreen extends StatelessWidget with BackNavigationHandler {
     showModalBottomSheet(
       context: context,
       builder: (context) => Container(
-        padding: const EdgeInsets.all(20),
+        padding: const EdgeInsets.only(bottom: 50,top: 20,left: 20,right: 20),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -526,7 +526,7 @@ class NoticeScreen extends StatelessWidget with BackNavigationHandler {
                   ),
                 ),
                 trailing:
-                    const Icon(Icons.download, color: AppColors.parentBgColor),
+                    const Icon(Icons.visibility, color: AppColors.parentBgColor),
                 onTap: () {
                   _handleAttachmentAction(attachment, controller);
                 },
