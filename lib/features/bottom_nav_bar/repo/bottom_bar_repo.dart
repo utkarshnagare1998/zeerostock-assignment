@@ -95,36 +95,36 @@ Future<DateFormatDeviceCheck?> dateformatDeviceCheck(String? clientId) async {
       LoggerService.log("dateformatDeviceCheck failed: Device ID is null");
       return null;
     }
-
+ 
     final endpoint = "${EndPoint.dateFormatDeviceCheck}$deviceId/setup";
 
     final requestBody = {
       "client_id": clientId,
     };
-
+ 
     final response = await _service.putRequest(endpoint, body: requestBody);
     LoggerService.log("dateformatDeviceCheck success");
     return DateFormatDeviceCheck.fromJson(response);
   } on DioError catch (dioError) {
-    String errorMessage = "The device ID is already registered on another device";
-
-    if (dioError.response != null &&
-        dioError.response?.data is Map<String, dynamic>) {
+    if (dioError.response != null && dioError.response?.data is Map) {
+      String? errorMessage;
       if (dioError.response?.data['message'] != null) {
         errorMessage = dioError.response?.data['message'];
-      }
-      else if (dioError.response?.data['error'] != null) {
+      } else if (dioError.response?.data['error'] != null) {
         errorMessage = dioError.response?.data['error'];
       }
-    }
-
+       if (errorMessage != null) {
     LoggerService.log("dateformatDeviceCheck failed: $errorMessage");
-    
     ToastServices.error("Device Error", errorMessage);
+      } else {
+        LoggerService.log("dateformatDeviceCheck failed: No error message in response");
+      }
+      } else {
+       LoggerService.log("dateformatDeviceCheck failed: ${dioError.message}");
+       }  
     return null;
   } catch (e, stackTrace) {
     LoggerService.log("dateformatDeviceCheck failed: $e\n$stackTrace");
-    ToastServices.error("Error", "Unexpected error occurred");
     return null;
   }
 }
