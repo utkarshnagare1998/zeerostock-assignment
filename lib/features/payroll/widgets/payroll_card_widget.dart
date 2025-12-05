@@ -66,24 +66,24 @@ class PayrollCardWidget extends StatelessWidget {
                   ],
                 ),
               ),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                decoration: BoxDecoration(
-                  color: statusColor.withOpacity(0.15),
-                  borderRadius: BorderRadius.circular(8),
-                  border: Border.all(
-                    color: statusColor.withOpacity(0.4),
-                  ),
-                ),
-                child: Text(
-                  statusLabel,
-                  style: AppTextStyle.smallNormalText.copyWith(
-                    color: statusColor,
-                    fontWeight: FontWeight.w600,
-                    fontSize: 12,
-                  ),
-                ),
-              ),
+              // Container(
+              //   padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+              //   decoration: BoxDecoration(
+              //     color: statusColor.withOpacity(0.15),
+              //     borderRadius: BorderRadius.circular(8),
+              //     border: Border.all(
+              //       color: statusColor.withOpacity(0.4),
+              //     ),
+              //   ),
+              //   child: Text(
+              //     statusLabel,
+              //     style: AppTextStyle.smallNormalText.copyWith(
+              //       color: statusColor,
+              //       fontWeight: FontWeight.w600,
+              //       fontSize: 12,
+              //     ),
+              //   ),
+              // ),
             ],
           ),
           

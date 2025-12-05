@@ -46,4 +46,5 @@ class AppRoutes {
   static const String holidayCalendarScreen= '/holiday-calendar-screen';
   static const String leaveTypeScreen = '/leave-type-screen';
   static const String payrollScreen = '/payroll-screen';
+    static const String tripDetailsScreen = '/trip-details-screen';
 }
