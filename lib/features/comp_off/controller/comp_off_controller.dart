@@ -140,7 +140,7 @@ class CompOffController extends GetxController {
 
     showLoadingDialog();
     try {
-      final ok = await _repo.applyCompOff(data: payload);
+      final ok = await _repo.applyCompOff(data: payload,clientId: clientId.toString());
       hideLoadingDialog();
      
       if (ok) {

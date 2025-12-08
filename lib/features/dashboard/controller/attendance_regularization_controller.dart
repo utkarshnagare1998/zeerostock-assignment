@@ -360,7 +360,7 @@ String formatTimeOfDayToUTC(TimeOfDay? time) {
 
     showLoadingDialog();
     try {
-      bool response = await dashboardRepo.regulationalRequest(data: payload);
+      bool response = await dashboardRepo.regulationalRequest(data: payload,clientId: clientId);
       if (response) {
         LocalStorageKeyStrings.appNavKey.currentContext?.pop();
         ToastServices.success(AppStrings.successText, AppStrings.regularizationRequestText);
