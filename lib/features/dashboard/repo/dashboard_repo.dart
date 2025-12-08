@@ -17,7 +17,7 @@ abstract class IDashboardRepo {
       {required Map<String, dynamic> data });
   Future<RegularizetionConfigrationResponseModel?>
       getRegularizetionconfigration();
-  Future<bool> regulationalRequest({required Map<String, dynamic> data,required String clientId});
+  Future<bool> regulationalRequest({required Map<String, dynamic> data});
   Future<bool> applyCompOff({required Map<String, dynamic> data});
   Future<ShiftResponseModel?> getShiftData({
     required String clientId,
@@ -75,9 +75,9 @@ class DashboardRepo implements IDashboardRepo {
   }
 
   @override
-  Future<bool> regulationalRequest({required Map<String, dynamic> data , required String clientId}) async {
+  Future<bool> regulationalRequest({required Map<String, dynamic> data}) async {
     try {
-      await _service.postRequest('${EndPoint.regulizationRequestUrl}/client/$clientId', body: data);
+      await _service.postRequest(EndPoint.regulizationRequestUrl, body: data);
       return true;
     } on DioException catch (dioError) {
       throw dioError;
