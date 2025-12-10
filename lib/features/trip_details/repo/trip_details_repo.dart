@@ -9,6 +9,7 @@ import '../model/trips_card_details_model.dart' as card_detail;
 import '../model/route_participants.dart' as route_participant;
 import '../model/payment_summary_model.dart';
 import '../model/trip_installment_model.dart';
+import '../model/payment_history_model.dart';
 
 abstract class ITripDetailsRepo {
   Future<TripsRetrievedModel?> getTrips({
@@ -32,6 +33,11 @@ abstract class ITripDetailsRepo {
   });
 
   Future<TransportInstallmentModel?> getTransportInstallments({
+    required String clientId,
+    required String routeParticipantId,
+  });
+
+  Future<PaymentHistoryModel?> getPaymentHistory({
     required String clientId,
     required String routeParticipantId,
   });
@@ -155,6 +161,29 @@ class TripDetailsRepo implements ITripDetailsRepo {
     } catch (e) {
       LoggerService.error(
           'TripDetailsRepo unexpected transport installment error: $e');
+      return null;
+    }
+  }
+
+  @override
+  Future<PaymentHistoryModel?> getPaymentHistory({
+    required String clientId,
+    required String routeParticipantId,
+  }) async {
+    try {
+      final response = await _service.getRequest(
+        '${EndPoint.getTripParticipantsUrl}$clientId/participant/$routeParticipantId/payment-summary/myown',
+      );
+      return PaymentHistoryModel.fromJson(response);
+    } on DioException catch (e) {
+      final dynamic errorBody = e.response?.data;
+      LoggerService.error(
+        'TripDetailsRepo Dio payment history error: ${errorBody is Map<String, dynamic> ? (errorBody['message'] ?? errorBody['error']) : errorBody ?? e.message}',
+      );
+      return null;
+    } catch (e) {
+      LoggerService.error(
+          'TripDetailsRepo unexpected payment history error: $e');
       return null;
     }
   }

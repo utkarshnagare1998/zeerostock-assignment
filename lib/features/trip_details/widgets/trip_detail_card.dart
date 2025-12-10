@@ -13,14 +13,12 @@ class TripDetailCard extends StatelessWidget {
     this.onViewPressed,
     this.onTap,
     this.margin,
-    this.onPaymentHistoryTap,
   });
 
   final Datum trip;
   final VoidCallback? onViewPressed;
   final VoidCallback? onTap;
   final EdgeInsetsGeometry? margin;
-  final VoidCallback? onPaymentHistoryTap;
 
   @override
   Widget build(BuildContext context) {
@@ -119,18 +117,6 @@ class TripDetailCard extends StatelessWidget {
                     Column(
                       crossAxisAlignment: CrossAxisAlignment.end,
                       children: [
-                        // Payment History link
-                        TextButton(
-                          onPressed: onPaymentHistoryTap,
-                          child: Text(
-                            'Payment History',
-                            style: AppTextStyle.smallHeader.copyWith(
-                              color: AppColors.parentBgColor,
-                              decoration: TextDecoration.underline,
-                            ),
-                          ),
-                        ),
-                        const SizedBox(height: 4),
                         _StatusChip(status: trip.status),
                       ],
                     ),

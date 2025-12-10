@@ -80,8 +80,6 @@ class TripDetailsScreen extends StatelessWidget with BackNavigationHandler {
                                       onViewPressed: () => controller
                                           .openTripDetail(trip, context),
                                       margin: EdgeInsets.zero,
-                                      onPaymentHistoryTap: () => controller
-                                          .openPaymentHistory(trip, context),
                                     ),
                                   ],
                                 ),

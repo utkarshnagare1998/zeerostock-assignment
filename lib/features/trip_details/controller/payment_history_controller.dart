@@ -5,6 +5,7 @@ import '../../../utils/constants/local_storage_key_strings.dart';
 import '../../../utils/networks/toast_services/toast_services.dart';
 import '../model/payment_summary_model.dart';
 import '../model/trip_installment_model.dart';
+import '../model/payment_history_model.dart';
 import '../model/route_participants.dart' as route_participant;
 import '../repo/trip_details_repo.dart';
 
@@ -19,7 +20,7 @@ class PaymentHistoryController extends GetxController {
   String? errorMessage;
   String? routeParticipantId;
   List<Datum> installments = [];
-  Set<String> expandedIds = {};
+  List<Payment> payments = [];
 
   @override
   void onInit() {
@@ -73,10 +74,11 @@ class PaymentHistoryController extends GetxController {
         );
         installments = installmentRes?.data ?? [];
 
-        // default expand first installment
-        if (installments.isNotEmpty) {
-          expandedIds = {installments.first.id ?? ''};
-        }
+        final PaymentHistoryModel? historyRes = await _repo.getPaymentHistory(
+          clientId: clientId,
+          routeParticipantId: matched.id!,
+        );
+        payments = historyRes?.payments ?? [];
       }
     } catch (e) {
       errorMessage = 'Something went wrong.';
@@ -84,16 +86,6 @@ class PaymentHistoryController extends GetxController {
       isLoading = false;
       update();
     }
-  }
-
-  void toggleExpand(String? id) {
-    if (id == null) return;
-    if (expandedIds.contains(id)) {
-      expandedIds.remove(id);
-    } else {
-      expandedIds.add(id);
-    }
-    update();
   }
 }
 
