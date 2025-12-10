@@ -10,7 +10,6 @@ import 'transport_installments_screen.dart';
 import 'payment_history_list_screen.dart';
 import '../model/payment_history_model.dart';
 
-
 class PaymentHistoryScreen extends StatelessWidget {
   const PaymentHistoryScreen({super.key, required this.routeId});
 
@@ -24,16 +23,27 @@ class PaymentHistoryScreen extends StatelessWidget {
         return Scaffold(
           backgroundColor: AppColors.backgroundColor,
           appBar: AppBar(
-            backgroundColor: AppColors.backgroundColor,
+            backgroundColor: Colors.transparent,
             elevation: 0,
             leading: IconButton(
-              icon: const Icon(Icons.arrow_back, color: AppColors.white),
+              icon: Container(
+                padding: const EdgeInsets.all(8),
+                decoration: BoxDecoration(
+                  color: AppColors.white.withOpacity(0.1),
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: const Icon(Icons.arrow_back, color: AppColors.white, size: 20),
+              ),
               onPressed: () => Navigator.of(context).pop(),
             ),
             title: Text(
-              'Payment History',
-              style: AppTextStyle.largeHeader.copyWith(color: AppColors.white),
+              'Payment Overview',
+              style: AppTextStyle.largeHeader.copyWith(
+                color: AppColors.white,
+                fontWeight: FontWeight.bold,
+              ),
             ),
+            centerTitle: false,
           ),
           body: controller.isLoading
               ? const Center(
@@ -41,34 +51,191 @@ class PaymentHistoryScreen extends StatelessWidget {
                     color: AppColors.parentBgColor,
                   ),
                 )
-              : SafeArea(
-                  child: SingleChildScrollView(
-                    padding: const EdgeInsets.all(16),
+              : controller.summary == null && controller.errorMessage != null
+                  ? _buildErrorState(controller.errorMessage!)
+                  : SafeArea(
+                      child: SingleChildScrollView(
+                        padding: const EdgeInsets.all(16),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            _SummaryCards(summary: controller.summary),
+                            const SizedBox(height: 24),
+                            _InstallmentSection(controller: controller),
+                            const SizedBox(height: 24),
+                            _PaymentHistorySection(controller: controller),
+                            const SizedBox(height: 32),
+                          ],
+                        ),
+                      ),
+                    ),
+        );
+      },
+    );
+  }
+
+  Widget _buildErrorState(String message) {
+    return Center(
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Icon(
+            Icons.error_outline,
+            size: 80,
+            color: AppColors.hintTextColor.withOpacity(0.5),
+          ),
+          const SizedBox(height: 16),
+          Text(
+            message,
+            style: AppTextStyle.mediumNormalText.copyWith(
+              color: AppColors.hintTextColor,
+            ),
+            textAlign: TextAlign.center,
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _SummaryCards extends StatelessWidget {
+  const _SummaryCards({required this.summary});
+
+  final Summary? summary;
+
+  @override
+  Widget build(BuildContext context) {
+    final totalAmount = summary?.totalFees ?? 0;
+    final paidAmount = summary?.totalPaid ?? 0;
+    final pendingAmount = summary?.remainingAmount ?? 0;
+
+    return Column(
+      children: [
+        // Large Total Card
+        Container(
+          padding: const EdgeInsets.all(15),
+          
+          decoration: BoxDecoration(
+            border: Border.all(color: AppColors.parentBgColor),
+            gradient: LinearGradient(
+              colors: [
+                AppColors.transparent,
+                AppColors.transparent,
+              ],
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+            ),
+            borderRadius: BorderRadius.circular(20),
+            boxShadow: [
+              BoxShadow(
+                color: AppColors.transparent,
+                blurRadius: 12,
+                offset: const Offset(0, 6),
+              ),
+            ],
+          ),
+          child: Column(
+            children: [
+              Row(
+                children: [
+                  Container(
+                    padding: const EdgeInsets.all(12),
+                    decoration: BoxDecoration(
+                      color: AppColors.white.withOpacity(0.15),
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: const Icon(
+                      Icons.account_balance_wallet,
+                      color: AppColors.white,
+                      size: 28,
+                    ),
+                  ),
+                  const SizedBox(width: 16),
+                  Expanded(
                     child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        _SummaryRow(summary: controller.summary),
-                        const SizedBox(height: 16),
-                        _InstallmentSection(controller: controller),
-                        const SizedBox(height: 16),
-                        _PaymentHistorySection(controller: controller),
-                        const SizedBox(height: 12),
-                        if (controller.errorMessage != null &&
-                            controller.summary == null)
-                          Center(
-                            child: Text(
-                              controller.errorMessage!,
-                              style: AppTextStyle.mediumNormalText
-                                  .copyWith(color: AppColors.white),
-                            ),
+                        Text(
+                          'Total Amount',
+                          style: AppTextStyle.mediumNormalText.copyWith(
+                            color: AppColors.white.withOpacity(0.8),
+                            fontSize: 14,
                           ),
-                        const SizedBox(height: 32),
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          '₹${totalAmount.toStringAsFixed(2)}',
+                          style: AppTextStyle.largeHeader.copyWith(
+                            color: AppColors.white,
+                            fontSize: 32,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
                       ],
                     ),
                   ),
-                ),
-        );
-      },
+                ],
+              ),
+              const SizedBox(height: 20),
+              Container(
+                height: 1,
+                color: AppColors.white.withOpacity(0.2),
+              ),
+              const SizedBox(height: 20),
+              Row(
+                children: [
+                  Expanded(
+                    child: _buildMiniStat(
+                      'Paid',
+                      '₹${paidAmount.toStringAsFixed(2)}',
+                      Icons.check_circle,
+                      AppColors.parentBgColor,
+                    ),
+                  ),
+                  Container(
+                    width: 1,
+                    height: 40,
+                    color: AppColors.white.withOpacity(0.2),
+                  ),
+                  Expanded(
+                    child: _buildMiniStat(
+                      'Pending',
+                      '₹${pendingAmount.toStringAsFixed(2)}',
+                      Icons.pending,
+                      AppColors.orangeColor,
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildMiniStat(String label, String value, IconData icon, Color color) {
+    return Column(
+      children: [
+        Icon(icon, color: color, size: 24),
+        const SizedBox(height: 8),
+        Text(
+          label,
+          style: AppTextStyle.smallNormalText.copyWith(
+            color: AppColors.white.withOpacity(0.7),
+            fontSize: 12,
+          ),
+        ),
+        const SizedBox(height: 4),
+        Text(
+          value,
+          style: AppTextStyle.mediumHeader.copyWith(
+            color: AppColors.white,
+            fontSize: 16,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+      ],
     );
   }
 }
@@ -90,13 +257,26 @@ class _InstallmentSection extends StatelessWidget {
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Text(
-              'Transport Installments',
-              style:
-                  AppTextStyle.mediumHeader.copyWith(color: AppColors.white),
+            Row(
+              children: [
+                Icon(
+                  Icons.receipt_long,
+                  color: AppColors.white,
+                  size: 20,
+                ),
+                const SizedBox(width: 8),
+                Text(
+                  'Transport Installments',
+                  style: AppTextStyle.mediumHeader.copyWith(
+                    color: AppColors.white,
+                    fontWeight: FontWeight.bold,
+                    fontSize: 18,
+                  ),
+                ),
+              ],
             ),
             if (showViewAll)
-              TextButton(
+              TextButton.icon(
                 onPressed: () {
                   Navigator.of(context).push(
                     MaterialPageRoute(
@@ -106,11 +286,15 @@ class _InstallmentSection extends StatelessWidget {
                     ),
                   );
                 },
-                child: const Text('View All'),
+                icon: const Icon(Icons.arrow_forward, size: 16),
+                label: const Text('View All'),
+                style: TextButton.styleFrom(
+                  foregroundColor: AppColors.parentBgColor,
+                ),
               ),
           ],
         ),
-        const SizedBox(height: 8),
+        const SizedBox(height: 12),
         _InstallmentCard(installment: first),
       ],
     );
@@ -136,13 +320,26 @@ class _PaymentHistorySection extends StatelessWidget {
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Text(
-              'Payment History',
-              style:
-                  AppTextStyle.mediumHeader.copyWith(color: AppColors.white),
+            Row(
+              children: [
+                Icon(
+                  Icons.history,
+                  color: AppColors.white,
+                  size: 20,
+                ),
+                const SizedBox(width: 8),
+                Text(
+                  'Payment History',
+                  style: AppTextStyle.mediumHeader.copyWith(
+                    color: AppColors.white,
+                    fontWeight: FontWeight.bold,
+                    fontSize: 18,
+                  ),
+                ),
+              ],
             ),
             if (showViewAll)
-              TextButton(
+              TextButton.icon(
                 onPressed: () {
                   Navigator.of(context).push(
                     MaterialPageRoute(
@@ -152,13 +349,204 @@ class _PaymentHistorySection extends StatelessWidget {
                     ),
                   );
                 },
-                child: const Text('View All'),
+                icon: const Icon(Icons.arrow_forward, size: 16),
+                label: const Text('View All'),
+                style: TextButton.styleFrom(
+                  foregroundColor: AppColors.parentBgColor,
+                ),
               ),
           ],
         ),
-        const SizedBox(height: 8),
+        const SizedBox(height: 12),
         _PaymentHistoryCard(payment: first),
       ],
+    );
+  }
+}
+
+class _InstallmentCard extends StatelessWidget {
+  const _InstallmentCard({required this.installment});
+
+  final Datum installment;
+
+  @override
+  Widget build(BuildContext context) {
+    final String installmentNum = installment.installmentNumber?.toString() ?? '-';
+    final String remaining = installment.remainingAmount ?? '0';
+    final String total = installment.totalAmount ?? '0';
+    final String dueDate = _formatDate(installment.dueDate);
+    final String status = installment.status ?? 'Unknown';
+    final bool isPaid = status.toLowerCase() == 'paid';
+    final bool isPending = status.toLowerCase() == 'pending';
+
+    return Container(
+      decoration: BoxDecoration(
+        color: AppColors.cardBackgroundColor,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(
+          color: isPaid
+              ? AppColors.greenColor.withOpacity(0.3)
+              : AppColors.divideColor.withOpacity(0.3),
+        ),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.1),
+            blurRadius: 8,
+            offset: const Offset(0, 2),
+          ),
+        ],
+      ),
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          borderRadius: BorderRadius.circular(16),
+          onTap: () {
+            if (isPending) {
+              _handlePayment(context);
+            }
+          },
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.all(12),
+                      decoration: BoxDecoration(
+                        color: isPaid
+                            ? AppColors.greenColor.withOpacity(0.15)
+                            : AppColors.orangeColor.withOpacity(0.15),
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: Icon(
+                        isPaid ? Icons.check_circle : Icons.schedule,
+                        color: isPaid ? AppColors.greenColor : AppColors.orangeColor,
+                        size: 24,
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            '₹$total',
+                            style: AppTextStyle.largeHeader.copyWith(
+                              color: AppColors.white,
+                              fontWeight: FontWeight.bold,
+                              fontSize: 24,
+                            ),
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            'Installment #$installmentNum',
+                            style: AppTextStyle.smallNormalText.copyWith(
+                              color: AppColors.hintTextColor,
+                              fontSize: 12,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    _StatusChip(label: status),
+                  ],
+                ),
+                const SizedBox(height: 16),
+                Container(
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: AppColors.backgroundColor.withOpacity(0.5),
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  child: Column(
+                    children: [
+                      _buildInfoRow(Icons.calendar_today, 'Due Date', dueDate),
+                      if (!isPaid) ...[
+                        const SizedBox(height: 8),
+                        _buildInfoRow(Icons.pending_actions, 'Remaining', '₹$remaining'),
+                      ],
+                    ],
+                  ),
+                ),
+                if (isPending) ...[
+                  const SizedBox(height: 12),
+                  SizedBox(
+                    width: double.infinity,
+                    height: 44,
+                    child: ElevatedButton(
+                      onPressed: () => _handlePayment(context),
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: AppColors.parentBgColor,
+                        foregroundColor: Colors.white,
+                        elevation: 0,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                      ),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          const Icon(Icons.payment, size: 18),
+                          const SizedBox(width: 8),
+                          Text(
+                            'Make Payment',
+                            style: AppTextStyle.mediumHeader.copyWith(
+                              color: Colors.white,
+                              fontSize: 14,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ],
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildInfoRow(IconData icon, String label, String value) {
+    return Row(
+      children: [
+        Icon(icon, size: 16, color: AppColors.hintTextColor),
+        const SizedBox(width: 8),
+        Text(
+          '$label: ',
+          style: AppTextStyle.smallNormalText.copyWith(
+            color: AppColors.hintTextColor,
+            fontSize: 12,
+          ),
+        ),
+        Expanded(
+          child: Text(
+            value.isEmpty ? '-' : value,
+            style: AppTextStyle.mediumNormalText.copyWith(
+              color: AppColors.white,
+              fontSize: 13,
+            ),
+            overflow: TextOverflow.ellipsis,
+          ),
+        ),
+      ],
+    );
+  }
+
+  void _handlePayment(BuildContext context) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: const Text('Payment flow not configured'),
+        backgroundColor: AppColors.orangeColor,
+        behavior: SnackBarBehavior.floating,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(10),
+        ),
+      ),
     );
   }
 }
@@ -170,165 +558,151 @@ class _PaymentHistoryCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final String txnId = payment.transactionId ?? '-';
-    final String paidAmount = payment.amount?.toString() ?? '-';
+    final String paidAmount = payment.amount?.toString() ?? '0';
     final String paidDate = _formatDate(payment.date);
     final String payType = payment.paymentMode ?? payment.type ?? '-';
     final String status = payment.paymentStatus ?? '-';
+    final bool isPaid = status.toLowerCase() == 'paid';
 
     return Container(
-      margin: const EdgeInsets.symmetric(vertical: 6),
-      padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
         color: AppColors.cardBackgroundColor,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: AppColors.divideColor.withOpacity(0.6)),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Text(
-                'Transaction: $txnId',
-                style:
-                    AppTextStyle.mediumHeader.copyWith(color: AppColors.white),
-              ),
-              _StatusChip(label: status),
-            ],
-          ),
-          const SizedBox(height: 10),
-          _row('Paid Amount', paidAmount),
-          const SizedBox(height: 6),
-          _row('Payment Date', paidDate),
-          const SizedBox(height: 6),
-          _row('Payment Type', payType),
-          const SizedBox(height: 10),
-          Align(
-            alignment: Alignment.centerRight,
-            child: TextButton(
-              onPressed: () {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(content: Text('View Receipt not configured')),
-                );
-              },
-              child: const Text('View Receipt'),
-            ),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(
+          color: isPaid 
+              ? AppColors.greenColor.withOpacity(0.3)
+              : AppColors.divideColor.withOpacity(0.3),
+        ),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.1),
+            blurRadius: 8,
+            offset: const Offset(0, 2),
           ),
         ],
       ),
-    );
-  }
-
-  Widget _row(String label, String value) {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-      children: [
-        Text(
-          label,
-          style: AppTextStyle.smallNormalText
-              .copyWith(color: AppColors.hintTextColor),
-        ),
-        Text(
-          value.isEmpty ? '-' : value,
-          style: AppTextStyle.mediumHeader.copyWith(
-            color: AppColors.white,
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-class _InstallmentCard extends StatelessWidget {
-  const _InstallmentCard({
-    required this.installment,
-  });
-
-  final Datum installment;
-
-  @override
-  Widget build(BuildContext context) {
-    final String title =
-        'Installment ${installment.installmentNumber ?? '-'}';
-    final String remaining = installment.remainingAmount ?? '-';
-    final String total = installment.totalAmount ?? '-';
-    final String dueDate = _formatDate(installment.dueDate);
-    final String status = installment.status ?? '-';
-
-    return Container(
-      margin: const EdgeInsets.symmetric(vertical: 6),
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: AppColors.cardBackgroundColor,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: AppColors.divideColor.withOpacity(0.6)),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Text(
-                title,
-                style:
-                    AppTextStyle.mediumHeader.copyWith(color: AppColors.white),
-              ),
-              _StatusChip(label: status),
-            ],
-          ),
-          const SizedBox(height: 10),
-          _row('No. of Installment', installment.installmentNumber?.toString() ?? '-'),
-          const SizedBox(height: 6),
-          _row('Remaining Amount', remaining),
-          const SizedBox(height: 6),
-          _row('Total Amount', total),
-          const SizedBox(height: 6),
-          _row('Due Date', dueDate),
-          const SizedBox(height: 10),
-          if (status.toLowerCase() == 'pending')
-            Align(
-              alignment: Alignment.centerRight,
-              child: ElevatedButton(
-                onPressed: () => _handlePayment(context),
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.parentBgColor,
-                  foregroundColor: AppColors.black,
-                  shape: RoundedRectangleBorder(
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          borderRadius: BorderRadius.circular(16),
+          onTap: () {
+            ScaffoldMessenger.of(context).showSnackBar(
+              const SnackBar(content: Text('View Receipt not configured')),
+            );
+          },
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.all(12),
+                      decoration: BoxDecoration(
+                        color: isPaid 
+                            ? AppColors.greenColor.withOpacity(0.15)
+                            : AppColors.orangeColor.withOpacity(0.15),
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: Icon(
+                        isPaid ? Icons.check_circle : Icons.schedule,
+                        color: isPaid ? AppColors.greenColor : AppColors.orangeColor,
+                        size: 24,
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            '₹$paidAmount',
+                            style: AppTextStyle.largeHeader.copyWith(
+                              color: AppColors.white,
+                              fontWeight: FontWeight.bold,
+                              fontSize: 24,
+                            ),
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            paidDate,
+                            style: AppTextStyle.smallNormalText.copyWith(
+                              color: AppColors.hintTextColor,
+                              fontSize: 12,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    _StatusChip(label: status),
+                  ],
+                ),
+                const SizedBox(height: 16),
+                Container(
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: AppColors.backgroundColor.withOpacity(0.5),
                     borderRadius: BorderRadius.circular(10),
                   ),
+                  child: Column(
+                    children: [
+                      _buildInfoRow(Icons.tag, 'Transaction ID', txnId),
+                      const SizedBox(height: 8),
+                      _buildInfoRow(Icons.payment, 'Payment Mode', payType),
+                    ],
+                  ),
                 ),
-                child: const Text('Get Payment'),
-              ),
+                const SizedBox(height: 12),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.end,
+                  children: [
+                    TextButton.icon(
+                      onPressed: () {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(content: Text('View Receipt not configured')),
+                        );
+                      },
+                      icon: const Icon(Icons.receipt, size: 18),
+                      label: const Text('View Receipt'),
+                      style: TextButton.styleFrom(
+                        foregroundColor: AppColors.parentBgColor,
+                        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
             ),
-        ],
+          ),
+        ),
       ),
     );
   }
 
-  Widget _row(String label, String value) {
+  Widget _buildInfoRow(IconData icon, String label, String value) {
     return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
+        Icon(icon, size: 16, color: AppColors.hintTextColor),
+        const SizedBox(width: 8),
         Text(
-          label,
-          style: AppTextStyle.smallNormalText
-              .copyWith(color: AppColors.hintTextColor),
+          '$label: ',
+          style: AppTextStyle.smallNormalText.copyWith(
+            color: AppColors.hintTextColor,
+            fontSize: 12,
+          ),
         ),
-        Text(
-          value.isEmpty ? '-' : value,
-          style: AppTextStyle.mediumHeader.copyWith(
-            color: AppColors.white,
+        Expanded(
+          child: Text(
+            value.isEmpty ? '-' : value,
+            style: AppTextStyle.mediumNormalText.copyWith(
+              color: AppColors.white,
+              fontSize: 13,
+            ),
+            overflow: TextOverflow.ellipsis,
           ),
         ),
       ],
-    );
-  }
-
-  void _handlePayment(BuildContext context) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Payment flow not configured')),
     );
   }
 }
@@ -341,67 +715,45 @@ class _StatusChip extends StatelessWidget {
   Widget build(BuildContext context) {
     final String status = label.toLowerCase();
     Color color;
+    IconData icon;
+    
     switch (status) {
       case 'paid':
         color = AppColors.greenColor;
+        icon = Icons.check_circle;
         break;
       case 'pending':
         color = AppColors.orangeColor;
+        icon = Icons.pending;
         break;
       default:
         color = AppColors.hintTextColor;
+        icon = Icons.info;
     }
+    
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
       decoration: BoxDecoration(
         color: color.withOpacity(0.15),
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: color.withOpacity(0.6)),
+        border: Border.all(color: color.withOpacity(0.5), width: 1.5),
       ),
-      child: Text(
-        label.isEmpty ? '-' : label,
-        style: AppTextStyle.smallHeader.copyWith(
-          color: color,
-          fontSize: 12,
-        ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: 14, color: color),
+          const SizedBox(width: 4),
+          Text(
+            label.isEmpty ? '-' : label.toUpperCase(),
+            style: AppTextStyle.smallHeader.copyWith(
+              color: color,
+              fontSize: 11,
+              fontWeight: FontWeight.bold,
+              letterSpacing: 0.5,
+            ),
+          ),
+        ],
       ),
-    );
-  }
-}
-
-class _SummaryRow extends StatelessWidget {
-  const _SummaryRow({required this.summary});
-
-  final Summary? summary;
-
-  @override
-  Widget build(BuildContext context) {
-    final cards = [
-      _SummaryCard(
-        title: 'Total Amount',
-        value: summary?.totalFees ?? 0,
-        valueColor: AppColors.white,
-      ),
-      _SummaryCard(
-        title: 'Fees Paid',
-        value: summary?.totalPaid ?? 0,
-        valueColor: AppColors.greenColor,
-      ),
-      _SummaryCard(
-        title: 'Fees Pending',
-        value: summary?.remainingAmount ?? 0,
-        valueColor: AppColors.redColorDark,
-      ),
-    ];
-
-    return Row(
-      children: [
-        Expanded(child: cards[0]),
-        const SizedBox(width: 12),
-        Expanded(child: cards[1]),
-        const SizedBox(width: 12),
-        Expanded(child: cards[2]),
-      ],
     );
   }
 }
@@ -409,64 +761,9 @@ class _SummaryRow extends StatelessWidget {
 String _formatDate(DateTime? date) {
   if (date == null) return '-';
   try {
-    return '${date.day.toString().padLeft(2, '0')}/${date.month.toString().padLeft(2, '0')}/${date.year}';
+    final months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    return '${months[date.month - 1]} ${date.day.toString().padLeft(2, '0')}, ${date.year}';
   } catch (_) {
     return '-';
   }
 }
-
-class _SummaryCard extends StatelessWidget {
-  const _SummaryCard({
-    required this.title,
-    required this.value,
-    required this.valueColor,
-  });
-
-  final String title;
-  final num value;
-  final Color valueColor;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(16),
-      constraints: const BoxConstraints(minHeight: 110),
-      decoration: BoxDecoration(
-        color: AppColors.backgroundColor,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: AppColors.divideColor.withOpacity(0.1)),
-        boxShadow: const [
-          BoxShadow(
-            color: Colors.black26,
-            blurRadius: 6,
-            offset: Offset(0, 2),
-          )
-        ],
-      ),
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            title,
-            style: AppTextStyle.mediumNormalText.copyWith(
-              color: AppColors.hintTextColor,
-              fontWeight: FontWeight.w500,
-            ),
-          ),
-          const SizedBox(height: 8),
-          Text(
-            '₹ ${value.toString()}',
-            style: AppTextStyle.largeHeader.copyWith(
-              color: valueColor,
-              fontSize: 18,
-              fontWeight: FontWeight.w700,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-

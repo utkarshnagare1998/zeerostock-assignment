@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
+import 'package:office_book_app/utils/date_conversion.dart';
 
 import '../../../utils/constants/app_colors.dart';
 import '../../../utils/themes/app_text_style.dart';
@@ -13,126 +14,602 @@ class TripDetailBottomSheet extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final String routeTitle =
-        '${tripDetail.route?.boardingPoint ?? '-'} - ${tripDetail.route?.droppingPoint ?? '-'}';
+        '${tripDetail.route?.boardingPoint ?? 'Not specified'} → ${tripDetail.route?.droppingPoint ?? 'Not specified'}';
 
     return DraggableScrollableSheet(
-      initialChildSize: 0.8,
-      minChildSize: 0.6,
+      initialChildSize: 0.85,
+      minChildSize: 0.5,
       maxChildSize: 0.95,
       builder: (context, scrollController) {
         return Container(
-          decoration: const BoxDecoration(
+          decoration: BoxDecoration(
             color: AppColors.backgroundColor,
-            borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
+            borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withOpacity(0.2),
+                blurRadius: 20,
+                offset: const Offset(0, -5),
+              ),
+            ],
           ),
-          padding: const EdgeInsets.all(16),
-          child: SingleChildScrollView(
-            controller: scrollController,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
+          child: Column(
+            children: [
+              // Drag Handle
+              Container(
+                margin: const EdgeInsets.only(top: 12, bottom: 8),
+                width: 40,
+                height: 4,
+                decoration: BoxDecoration(
+                  color: AppColors.hintTextColor.withOpacity(0.3),
+                  borderRadius: BorderRadius.circular(2),
+                ),
+              ),
+
+              // Header
+              Padding(
+                padding: const EdgeInsets.fromLTRB(20, 8, 20, 16),
+                child: Row(
                   children: [
+                    Container(
+                      padding: const EdgeInsets.all(10),
+                      decoration: BoxDecoration(
+                        color: AppColors.blueColor.withOpacity(0.15),
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: Icon(
+                        Icons.route,
+                        color: AppColors.blueColor,
+                        size: 24,
+                      ),
+                    ),
+                    const SizedBox(width: 12),
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
                             'Trip Details',
-                            style: AppTextStyle.largeHeader
-                                .copyWith(color: AppColors.white),
+                            style: AppTextStyle.largeHeader.copyWith(
+                              color: AppColors.white,
+                              fontSize: 20,
+                              fontWeight: FontWeight.w700,
+                            ),
                           ),
                           const SizedBox(height: 4),
                           Text(
                             routeTitle,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: AppTextStyle.mediumNormalText
-                                .copyWith(color: AppColors.hintTextColor),
+                            style: AppTextStyle.mediumNormalText.copyWith(
+                              color: AppColors.hintTextColor,
+                              fontSize: 13,
+                            ),
                           ),
                         ],
                       ),
                     ),
                     IconButton(
-                      icon: const Icon(Icons.close, color: AppColors.white),
+                      icon: Container(
+                        padding: const EdgeInsets.all(8),
+                        decoration: BoxDecoration(
+                          color: AppColors.divideColor.withOpacity(0.2),
+                          shape: BoxShape.circle,
+                        ),
+                        child: const Icon(Icons.close, color: AppColors.white, size: 20),
+                      ),
                       onPressed: () => Navigator.of(context).pop(),
                     ),
                   ],
                 ),
-                const SizedBox(height: 16),
-                _sectionDivider(),
-                const SizedBox(height: 12),
-                _SectionTitle(title: 'Trip Information'),
-                _doubleRow(
-                  leftLabel: 'Start Date',
-                  leftValue: _formatDate(tripDetail.startDate),
-                  rightLabel: 'Start Time',
-                  rightValue: _formatTime(tripDetail.startTime),
+              ),
+
+              // Scrollable Content
+              Expanded(
+                child: SingleChildScrollView(
+                  controller: scrollController,
+                  padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      // Trip Schedule Section
+                      _buildSectionHeader(
+                        icon: Icons.schedule,
+                        title: 'Trip Schedule',
+                        color: AppColors.greenColor,
+                      ),
+                      const SizedBox(height: 12),
+                      _buildScheduleCard(),
+                      const SizedBox(height: 24),
+
+                      // Route Information Section
+                      _buildSectionHeader(
+                        icon: Icons.map,
+                        title: 'Route Information',
+                        color: AppColors.blueColor,
+                      ),
+                      const SizedBox(height: 12),
+                      _buildRouteCard(),
+                      const SizedBox(height: 24),
+
+                      // Driver Information Section
+                      _buildSectionHeader(
+                        icon: Icons.person,
+                        title: 'Driver Information',
+                        color: AppColors.brushOranageColor,
+                      ),
+                      const SizedBox(height: 12),
+                      _buildDriverCard(),
+                      const SizedBox(height: 24),
+
+                      // Vehicle Information Section
+                      _buildSectionHeader(
+                        icon: Icons.directions_bus,
+                        title: 'Vehicle Information',
+                        color: Colors.purple,
+                      ),
+                      const SizedBox(height: 12),
+                      _buildVehicleCard(),
+                      const SizedBox(height: 20),
+                    ],
+                  ),
                 ),
-                const SizedBox(height: 12),
-                _doubleRow(
-                  leftLabel: 'End Date',
-                  leftValue: _formatDate(tripDetail.endDate),
-                  rightLabel: 'End Time',
-                  rightValue: _formatTime(tripDetail.endTime),
-                ),
-                const SizedBox(height: 16),
-                _sectionDivider(),
-                const SizedBox(height: 12),
-                _SectionTitle(title: 'Route Information'),
-                _doubleRow(
-                  leftLabel: 'Route Number',
-                  leftValue: (tripDetail.route?.routeNumber ?? '').toString(),
-                  rightLabel: 'Boarding Point',
-                  rightValue: tripDetail.route?.boardingPoint ?? '-',
-                ),
-                const SizedBox(height: 12),
-                _infoRow(
-                  label: 'Dropping Point',
-                  value: tripDetail.route?.droppingPoint ?? '-',
-                ),
-                const SizedBox(height: 16),
-                _sectionDivider(),
-                const SizedBox(height: 12),
-                _SectionTitle(title: 'Driver Information'),
-                _doubleRow(
-                  leftLabel: 'Name',
-                  leftValue: _driverName(tripDetail.driver),
-                  rightLabel: 'Phone',
-                  rightValue: tripDetail.driver?.phone ?? '-',
-                ),
-                const SizedBox(height: 16),
-                _sectionDivider(),
-                const SizedBox(height: 12),
-                _SectionTitle(title: 'Vehicle Information'),
-                _doubleRow(
-                  leftLabel: 'Vehicle Number',
-                  leftValue: tripDetail.vehicle?.vehicleNumber ?? '-',
-                  rightLabel: 'Vehicle Type',
-                  rightValue: tripDetail.vehicle?.vehicleType ?? '-',
-                ),
-                const SizedBox(height: 12),
-                _infoRow(
-                  label: 'Capacity',
-                  value: (tripDetail.vehicle?.capacity ?? '').toString(),
-                ),
-              ],
-            ),
+              ),
+            ],
           ),
         );
       },
     );
   }
 
+  Widget _buildSectionHeader({
+    required IconData icon,
+    required String title,
+    required Color color,
+  }) {
+    return Row(
+      children: [
+        Container(
+          padding: const EdgeInsets.all(6),
+          decoration: BoxDecoration(
+            color: color.withOpacity(0.15),
+            borderRadius: BorderRadius.circular(8),
+          ),
+          child: Icon(icon, color: color, size: 18),
+        ),
+        const SizedBox(width: 10),
+        Text(
+          title.toUpperCase(),
+          style: AppTextStyle.smallHeader.copyWith(
+            color: AppColors.hintTextColor,
+            fontSize: 11,
+            fontWeight: FontWeight.w700,
+            letterSpacing: 1.2,
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildScheduleCard() {
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: AppColors.cardBackgroundColor,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(
+          color: AppColors.divideColor.withOpacity(0.2),
+        ),
+      ),
+      child: Column(
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: _buildInfoItem(
+                  icon: Icons.event,
+                  label: 'Start Date',
+                  value: _formatDate(tripDetail.startDate),
+                  iconColor: AppColors.greenColor,
+                ),
+              ),
+              Container(
+                width: 1,
+                height: 40,
+                color: AppColors.divideColor.withOpacity(0.3),
+                margin: const EdgeInsets.symmetric(horizontal: 12),
+              ),
+              Expanded(
+                child: _buildInfoItem(
+                  icon: Icons.access_time,
+                  label: 'Start Time',
+                  value: _formatTime(tripDetail.startTime),
+                  iconColor: AppColors.greenColor,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 16),
+          Container(
+            height: 1,
+            color: AppColors.divideColor.withOpacity(0.2),
+          ),
+          const SizedBox(height: 16),
+          Row(
+            children: [
+              Expanded(
+                child: _buildInfoItem(
+                  icon: Icons.event_available,
+                  label: 'End Date',
+                  value: DateTimeConversion.formatDateString(tripDetail.endDate),
+                  iconColor: AppColors.yellowColor,
+                ),
+              ),
+              Container(
+                width: 1,
+                height: 40,
+                color: AppColors.divideColor.withOpacity(0.3),
+                margin: const EdgeInsets.symmetric(horizontal: 12),
+              ),
+              Expanded(
+                child: _buildInfoItem(
+                  icon: Icons.schedule,
+                  label: 'End Time',
+                  value: _formatTime(tripDetail.endTime),
+                  iconColor: AppColors.yellowColor,
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildRouteCard() {
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: AppColors.cardBackgroundColor,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(
+          color: AppColors.divideColor.withOpacity(0.2),
+        ),
+      ),
+      child: Column(
+        children: [
+          _buildDataRow(
+            label: 'Route Number',
+            value: (tripDetail.route?.routeNumber ?? '').toString(),
+            icon: Icons.numbers,
+          ),
+          const SizedBox(height: 16),
+          _buildLocationRow(
+            label: 'Boarding Point',
+            value: tripDetail.route?.boardingPoint ?? 'Not specified',
+            icon: Icons.trip_origin,
+            iconColor: AppColors.greenColor,
+          ),
+          const SizedBox(height: 12),
+          Padding(
+            padding: const EdgeInsets.only(left: 20),
+            child: Row(
+              children: [
+                Container(
+                  width: 2,
+                  height: 20,
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: [
+                        AppColors.greenColor.withOpacity(0.5),
+                        AppColors.redColorDark.withOpacity(0.5),
+                      ],
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Icon(
+                  Icons.arrow_downward,
+                  size: 16,
+                  color: AppColors.hintTextColor,
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 12),
+          _buildLocationRow(
+            label: 'Dropping Point',
+            value: tripDetail.route?.droppingPoint ?? 'Not specified',
+            icon: Icons.location_on,
+            iconColor: AppColors.redColorDark,
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildDriverCard() {
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: AppColors.cardBackgroundColor,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(
+          color: AppColors.divideColor.withOpacity(0.2),
+        ),
+      ),
+      child: Row(
+        children: [
+          Container(
+            padding: const EdgeInsets.all(16),
+            decoration: BoxDecoration(
+              color: AppColors.brushOranageColor.withOpacity(0.15),
+              shape: BoxShape.circle,
+            ),
+            child: Icon(
+              Icons.person,
+              color: AppColors.brushOranageColor,
+              size: 32,
+            ),
+          ),
+          const SizedBox(width: 16),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Driver Name',
+                  style: AppTextStyle.smallHeader.copyWith(
+                    color: AppColors.hintTextColor,
+                    fontSize: 11,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  _driverName(tripDetail.driver),
+                  style: AppTextStyle.mediumHeader.copyWith(
+                    color: AppColors.white,
+                    fontSize: 16,
+                    fontWeight: FontWeight.w600,
+                  ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+                const SizedBox(height: 12),
+                Row(
+                  children: [
+                    Icon(
+                      Icons.phone,
+                      size: 16,
+                      color: AppColors.hintTextColor,
+                    ),
+                    const SizedBox(width: 6),
+                    Text(
+                      tripDetail.driver?.phone ?? 'Not available',
+                      style: AppTextStyle.mediumNormalText.copyWith(
+                        color: AppColors.white.withOpacity(0.9),
+                        fontSize: 14,
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildVehicleCard() {
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: AppColors.cardBackgroundColor,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(
+          color: AppColors.divideColor.withOpacity(0.2),
+        ),
+      ),
+      child: Column(
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: _buildInfoItem(
+                  icon: Icons.confirmation_number,
+                  label: 'Vehicle Number',
+                  value: tripDetail.vehicle?.vehicleNumber ?? 'Not specified',
+                  iconColor: Colors.purple,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 16),
+          Container(
+            height: 1,
+            color: AppColors.divideColor.withOpacity(0.2),
+          ),
+          const SizedBox(height: 16),
+          Row(
+            children: [
+              Expanded(
+                child: _buildInfoItem(
+                  icon: Icons.category,
+                  label: 'Vehicle Type',
+                  value: tripDetail.vehicle?.vehicleType ?? 'Not specified',
+                  iconColor: Colors.purple,
+                ),
+              ),
+              Container(
+                width: 1,
+                height: 40,
+                color: AppColors.divideColor.withOpacity(0.3),
+                margin: const EdgeInsets.symmetric(horizontal: 12),
+              ),
+              Expanded(
+                child: _buildInfoItem(
+                  icon: Icons.airline_seat_flat_angled_rounded,
+                  label: 'Capacity',
+                  value: (tripDetail.vehicle?.capacity ?? 0).toString(),
+                  iconColor: Colors.purple,
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildInfoItem({
+    required IconData icon,
+    required String label,
+    required String value,
+    required Color iconColor,
+  }) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Icon(
+              icon,
+              size: 14,
+              color: iconColor,
+            ),
+            const SizedBox(width: 6),
+            Expanded(
+              child: Text(
+                label,
+                style: AppTextStyle.smallHeader.copyWith(
+                  color: AppColors.hintTextColor,
+                  fontSize: 11,
+                ),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 6),
+        Text(
+          value.isEmpty ? 'Not specified' : value,
+          style: AppTextStyle.mediumHeader.copyWith(
+            color: AppColors.white,
+            fontSize: 15,
+            fontWeight: FontWeight.w600,
+          ),
+          maxLines: 2,
+          overflow: TextOverflow.ellipsis,
+        ),
+      ],
+    );
+  }
+
+  Widget _buildDataRow({
+    required String label,
+    required String value,
+    required IconData icon,
+  }) {
+    return Row(
+      children: [
+        Icon(
+          icon,
+          size: 18,
+          color: AppColors.blueColor,
+        ),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                label,
+                style: AppTextStyle.smallHeader.copyWith(
+                  color: AppColors.hintTextColor,
+                  fontSize: 11,
+                ),
+              ),
+              const SizedBox(height: 4),
+              Text(
+                value.isEmpty ? 'Not specified' : value,
+                style: AppTextStyle.mediumHeader.copyWith(
+                  color: AppColors.white,
+                  fontSize: 15,
+                  fontWeight: FontWeight.w600,
+                ),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildLocationRow({
+    required String label,
+    required String value,
+    required IconData icon,
+    required Color iconColor,
+  }) {
+    return Row(
+      children: [
+        Container(
+          padding: const EdgeInsets.all(8),
+          decoration: BoxDecoration(
+            color: iconColor.withOpacity(0.15),
+            shape: BoxShape.circle,
+          ),
+          child: Icon(
+            icon,
+            size: 16,
+            color: iconColor,
+          ),
+        ),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                label,
+                style: AppTextStyle.smallHeader.copyWith(
+                  color: AppColors.hintTextColor,
+                  fontSize: 11,
+                ),
+              ),
+              const SizedBox(height: 4),
+              Text(
+                value,
+                style: AppTextStyle.mediumHeader.copyWith(
+                  color: AppColors.white,
+                  fontSize: 15,
+                  fontWeight: FontWeight.w600,
+                ),
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
   static String _formatDate(dynamic date) {
-    if (date == null) return '-';
+    if (date == null) return 'Not specified';
     try {
       if (date is DateTime) {
-        return DateFormat('dd/MM/yyyy').format(date);
+        return DateFormat('MMM dd, yyyy').format(date);
       }
-      return DateFormat('dd/MM/yyyy').format(DateTime.parse(date.toString()));
+      return DateFormat('MMM dd, yyyy').format(DateTime.parse(date.toString()));
     } catch (_) {
-      return '-';
+      return 'Not specified';
     }
   }
 
@@ -154,73 +631,6 @@ class TripDetailBottomSheet extends StatelessWidget {
     final last = driver?.lastName?.trim() ?? '';
     final title = driver?.title?.trim() ?? '';
     final combined = [title, first, last].where((e) => e.isNotEmpty).join(' ');
-    return combined.isEmpty ? '-' : combined;
-  }
-
-  Widget _infoRow({required String label, required String value}) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 4),
-      child: Row(
-        children: [
-          SizedBox(
-            width: 120,
-            child: Text(
-              '$label:',
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: AppTextStyle.mediumNormalText
-                  .copyWith(color: AppColors.hintTextColor),
-            ),
-          ),
-          const SizedBox(width: 8),
-          Expanded(
-            child: Text(
-              value.isEmpty ? '-' : value,
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-              style:
-                  AppTextStyle.mediumHeader.copyWith(color: AppColors.white),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _doubleRow({
-    required String leftLabel,
-    required String leftValue,
-    required String rightLabel,
-    required String rightValue,
-  }) {
-    return Row(
-      children: [
-        Expanded(child: _infoRow(label: leftLabel, value: leftValue)),
-        const SizedBox(width: 12),
-        Expanded(child: _infoRow(label: rightLabel, value: rightValue)),
-      ],
-    );
-  }
-
-  Widget _sectionDivider() {
-    return const Divider(color: AppColors.divideColor, thickness: 1);
+    return combined.isEmpty ? 'Not assigned' : combined;
   }
 }
-
-class _SectionTitle extends StatelessWidget {
-  const _SectionTitle({required this.title});
-  final String title;
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 8),
-      child: Text(
-        title,
-        style: AppTextStyle.smallHeader.copyWith(color: AppColors.white),
-      ),
-    );
-  }
-}
-
-
