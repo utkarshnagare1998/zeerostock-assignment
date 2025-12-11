@@ -159,7 +159,7 @@ class AttendanceDetailPage extends StatelessWidget {
             runSpacing: 12,
             children: [
               _buildSummaryChip('Present', presentDays.toString(), const Color(0xff3fe817)),
-              _buildSummaryChip('Working', workingDays.toString(), const Color(0xff008000)),
+              _buildSummaryChip('Working', workingDays.toString(), const Color(0xFFB85AFF)),
               _buildSummaryChip('Absent', absentDays.toString(), const Color(0xffDC3545)),
               _buildSummaryChip('Leave', leaveDays.toString(), const Color(0xffFFC107)),
               _buildSummaryChip('Holiday', holidays.toString(), const Color(0xff4fc3f7)),
@@ -823,7 +823,7 @@ class AttendanceDetailPage extends StatelessWidget {
       return const Color(0xffffa1ad);
     }
     else if(upperStatus.contains('W')){
-      return const Color(0xff008000);
+      return const Color(0xFFB85AFF);
     }
    else if (upperStatus.contains('P') ||
         upperStatus.contains('RR')) {

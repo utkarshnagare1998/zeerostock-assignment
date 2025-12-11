@@ -279,7 +279,7 @@ if (hasNoValidStatus) {
               } else if (isLate && status.toUpperCase() == "WO") {
                 textColor = const Color(0xFFFFA1AD);
               } else if (isLate && status.toUpperCase() == "W") {
-                textColor = const Color(0xff008000);
+                textColor = const Color(0xFFB85AFF);
               }else if (isLate && status.toUpperCase() == "HR"){
                 textColor = const Color(0xff3fe817);
               }
@@ -337,7 +337,7 @@ if (hasNoValidStatus) {
                 } else if (status.contains("HFD")) {
                   textColor = Colors.amber.shade700;
                 } else if (status.contains("W")) {
-                  textColor = const Color(0xff008000);
+                  textColor = const Color(0xFFB85AFF);
                 } else if (status.contains("L")) {
                   textColor = const Color(0xffFFC107); // Leave
                 } else if (status.contains("H")) {

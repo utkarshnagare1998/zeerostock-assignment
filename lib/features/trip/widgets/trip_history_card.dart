@@ -4,6 +4,8 @@ import 'package:office_book_app/utils/extension/sized_box_extension.dart';
 import '../../../utils/constants/app_colors.dart';
 import '../../../utils/date_conversion.dart';
 import '../../../utils/themes/app_text_style.dart';
+import '../../../utils/widgets/bottomSheet/common_bottom_sheet.dart';
+import '../widgets/trip_passengers_bottom_sheet.dart';
 
 class TripHistoryCard extends StatelessWidget {
   final String? route;
@@ -11,6 +13,12 @@ class TripHistoryCard extends StatelessWidget {
   final String? onBoardedCount;
   final String? startTime;
   final String? endTime;
+  final String? type;
+  final String? tripId;
+  final String? routeId;
+  final DateTime? startDate;
+  final String? tripStatus;
+  final DateTime? endDate;
   final VoidCallback? onTap;
 
   const TripHistoryCard({
@@ -20,6 +28,12 @@ class TripHistoryCard extends StatelessWidget {
     this.onBoardedCount,
     this.startTime,
     this.endTime,
+    this.type,
+    this.tripId,
+    this.routeId,
+    this.startDate,
+    this.tripStatus,
+    this.endDate,
     this.onTap,
   });
 
@@ -96,10 +110,36 @@ class TripHistoryCard extends StatelessWidget {
                               ),
                             ],
                           ),
-                        ],
-                      ),
-                    ),
-                    // Status indicator
+                                                    4.height,
+
+                          Row(
+                            children: [
+                              if (type != null && type!.isNotEmpty) ...[
+                            4.height,
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: 8, vertical: 4),
+                              decoration: BoxDecoration(
+                                color: AppColors.parentBgColor.withOpacity(0.2),
+                                borderRadius: BorderRadius.circular(8),
+                                border: Border.all(
+                                  color: AppColors.parentBgColor.withOpacity(0.3),
+                                  width: 1,
+                                ),
+                              ),
+                              child: Text(
+                                type!.toUpperCase(),
+                                style: AppTextStyle.mediumNormalText.copyWith(
+                                  color: AppColors.parentBgColor,
+                                  fontSize: 10,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                            ),
+                          ],                         
+                           9.width,
+
+                              // Status indicator
                     Container(
                       padding: const EdgeInsets.symmetric(
                           horizontal: 8, vertical: 4),
@@ -120,6 +160,14 @@ class TripHistoryCard extends StatelessWidget {
                         ),
                       ),
                     ),
+                            ],
+                          ),
+                          
+                          
+                        ],
+                      ),
+                    ),
+                    
                   ],
                 ),
 
@@ -138,7 +186,7 @@ class TripHistoryCard extends StatelessWidget {
                 Row(
                   children: [
                     Expanded(
-                      child: _buildTripInfoColumn(
+                      child: _buildPassengersColumn(
                         icon: Icons.people_outline,
                         title: "Passengers",
                         value: (onBoardedCount != null &&
@@ -146,6 +194,14 @@ class TripHistoryCard extends StatelessWidget {
                             ? onBoardedCount!
                             : "0",
                         subtitle: "onboarded",
+                        tripId: tripId,
+                        routeId: routeId,
+                        type: type,
+                        startDate: startDate,
+                        startTime: startTime,
+                        tripStatus: tripStatus,
+                        endDate: endDate,
+                        endTime: endTime,
                       ),
                     ),
                     Container(
@@ -235,4 +291,100 @@ class TripHistoryCard extends StatelessWidget {
       ),
     );
   }
+
+  Widget _buildPassengersColumn({
+    required IconData icon,
+    required String title,
+    required String value,
+    String? subtitle,
+    String? tripId,
+    String? routeId,
+    String? type,
+    DateTime? startDate,
+    String? startTime,
+    String? tripStatus,
+    DateTime? endDate,
+    String? endTime,
+  }) {
+    final passengerCount = int.tryParse(value) ?? 0;
+    final isClickable = passengerCount > 0 && tripId != null && routeId != null;
+
+    Widget content = Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 8),
+      child: Column(
+        children: [
+          Icon(
+            icon,
+            size: 20,
+            color: AppColors.dateTextColor,
+          ),
+          4.height,
+          Text(
+            title,
+            style: AppTextStyle.mediumNormalText.copyWith(
+              color: AppColors.dateTextColor,
+              fontSize: 12,
+            ),
+            textAlign: TextAlign.center,
+          ),
+          2.height,
+          RichText(
+            textAlign: TextAlign.center,
+            text: TextSpan(
+              text: value,
+              style: AppTextStyle.mediumHeader.copyWith(
+                color: AppColors.white,
+                fontSize: 14,
+                fontWeight: FontWeight.w600,
+              ),
+              children: subtitle != null
+                  ? [
+                      TextSpan(
+                        text: '\n$subtitle',
+                        style: AppTextStyle.mediumNormalText.copyWith(
+                          color: AppColors.dateTextColor,
+                          fontSize: 10,
+                        ),
+                      ),
+                    ]
+                  : null,
+            ),
+          ),
+        ],
+      ),
+    );
+
+    if (isClickable) {
+      return Builder(
+        builder: (context) => GestureDetector(
+          onTap: () {
+            CommonBottomSheet.show(
+              body: TripPassengersBottomSheet(
+                tripId: tripId,
+                routeId: routeId,
+                type: type,
+                tripStartDate: startDate,
+                tripStartTime: startTime,
+                tripStatus: tripStatus,
+                tripEndDate: endDate,
+                tripEndTime: endTime,
+              ),
+              constraints: BoxConstraints(
+                maxWidth: MediaQuery.of(context).size.width,
+                maxHeight: MediaQuery.of(context).size.height * 0.5,
+              ),
+            );
+          },
+          child:content,
+           
+          ),
+        );
+      
+    }
+
+    return content;
+  }
 }
+
+
+

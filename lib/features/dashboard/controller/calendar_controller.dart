@@ -679,7 +679,7 @@ Color getColorForStatus(String status, {bool isLate = false}) {
       case 'wo':
         return const Color(0xffffa1ad); 
       case 'w':
-        return const Color(0xff008000);
+        return const Color(0xFFB85AFF);
       case 'regularize_pending':
       case 'comp_off_pending':
         return const Color(0xff6dffde);
@@ -711,7 +711,7 @@ Color getColorForStatus(String status, {bool isLate = false}) {
     case 'wo':
       return const Color(0xffffa1ad); 
       case 'w':
-      return Color(0xff008000);
+      return Color(0xFFB85AFF);
     case 'p':
     case 'rr':
       return const Color(0xff3fe817); // Present

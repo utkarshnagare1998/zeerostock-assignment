@@ -125,12 +125,6 @@ class _CustomDateRangeCalenderState extends State<CustomDateRangeCalender> {
             rangeStartDay: _startDate,
             rangeEndDay: _endDate,
             enabledDayPredicate: (day) {
-              final now = DateTime.now();
-              final today = DateTime(now.year, now.month, now.day);
-
-              if (day.isBefore(today)) {
-                return false;
-              }
 
               try {
                 if (Get.isRegistered<ProfileController>()) {
