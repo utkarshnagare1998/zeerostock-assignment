@@ -116,7 +116,6 @@ class NoticeController extends GetxController {
           allNotices.addAll(converted);
         }
         
-        // ✅ Apply client-side filtering as backup
         _applyClientSideFiltering();
         
         totalRecords = response.totalCount;
@@ -124,33 +123,33 @@ class NoticeController extends GetxController {
         currentPage = response.page;
         hasError = false;
         
-        LoggerService.log("📊 Final noticeList count: ${noticeList.length}");
+        LoggerService.log(" Final noticeList count: ${noticeList.length}");
       } else {
         _setError(response?.message ?? 'Failed to load notices');
-        LoggerService.log("❌ API Error: ${response?.message}");
+        LoggerService.log(" API Error: ${response?.message}");
       }
     }
   } catch (e) {
     _setError('An error occurred while loading notices');
-    LoggerService.log("💥 Exception in getAllNotices: $e");
+    LoggerService.log(" Exception in getAllNotices: $e");
   } finally {
     _setLoading(false);
   }
 }
 
-  // ✅ Client-side filtering as backup
+  //  Client-side filtering as backup
   void _applyClientSideFiltering() {
   List<Notice> filtered = List.from(allNotices);
 
     // Apply search filter
   if (searchQuery.isNotEmpty) {
-    LoggerService.log("🔍 Applying client-side search for: '$searchQuery'");
+    LoggerService.log(" Applying client-side search for: '$searchQuery'");
     filtered = filtered.where((notice) {
       final searchLower = searchQuery.toLowerCase();
       return notice.title.toLowerCase().contains(searchLower) ||
           notice.message.toLowerCase().contains(searchLower);
     }).toList();
-    LoggerService.log("🔍 Client-side search result: ${filtered.length} notices");
+    LoggerService.log(" Client-side search result: ${filtered.length} notices");
   }
 
   noticeList = filtered;
@@ -165,7 +164,7 @@ class NoticeController extends GetxController {
     isLoadingMore = true;
     currentPage++;
 
-    LoggerService.log("📄 Loading more notices - Page: $currentPage");
+    LoggerService.log(" Loading more notices - Page: $currentPage");
 
     if (selectedFilter == 'active') {
       final response = await _noticeRepo.getActiveNotices(
@@ -200,7 +199,7 @@ class NoticeController extends GetxController {
     }
     return false;
   } catch (e) {
-    LoggerService.log("❌ Load more error: $e");
+    LoggerService.log(" Load more error: $e");
     return false;
   } finally {
     isLoadingMore = false;
@@ -209,13 +208,13 @@ class NoticeController extends GetxController {
 
   // Refresh data
   Future<void> refreshData() async {
-    LoggerService.log("🔄 Refreshing notices data");
+    LoggerService.log(" Refreshing notices data");
     await getAllNotices(isRefresh: true);
   }
 
   void onSearchChanged(String query) {
     final trimmedQuery = query.trim();
-    LoggerService.log("🔍 Search query changed: '$query' -> '$trimmedQuery'");
+    LoggerService.log(" Search query changed: '$query' -> '$trimmedQuery'");
 
     searchQuery = trimmedQuery;
     currentPage = 1;
@@ -255,7 +254,7 @@ class NoticeController extends GetxController {
   Timer? _searchDebounceTimer;
 
   void clearSearch() {
-    LoggerService.log("🧹 Clearing search");
+    LoggerService.log(" Clearing search");
     searchController.clear();
     searchQuery = '';
     currentPage = 1;
@@ -265,7 +264,7 @@ class NoticeController extends GetxController {
   }
 
   void setFilter(String filter) {
-    LoggerService.log("📋 Filter changed from '$selectedFilter' to '$filter'");
+    LoggerService.log("Filter changed from '$selectedFilter' to '$filter'");
     selectedFilter = filter;
     _searchDebounceTimer?.cancel();
     searchController.clear();
@@ -339,7 +338,7 @@ class NoticeController extends GetxController {
   void _setError(String message) {
     hasError = true;
     errorMessage = message;
-    LoggerService.log("❌ Error set: $message");
+    LoggerService.log(" Error set: $message");
     update([noticeListId]);
   }
 
