@@ -23,7 +23,7 @@ class NoticeCardWidget extends StatelessWidget {
     required this.createdAt,
     this.attachmentTypes = const [],
     this.onTap,
-    this.onAttachmentTap,
+    this.onAttachmentTap, 
   });
 
   @override
@@ -68,8 +68,8 @@ class NoticeCardWidget extends StatelessWidget {
                         overflow: TextOverflow.ellipsis,
                       ),
                     ),
-                    //8.width,
-                    //_buildStatusChip(status),
+                    8.width,
+                    _buildStatusChip(status),
                   ],
                 ),
 
@@ -133,44 +133,44 @@ class NoticeCardWidget extends StatelessWidget {
     );
   }
 
-  // Widget _buildStatusChip(String status) {
-  //   Color chipColor;
-  //   Color textColor;
-  //   String displayStatus;
+  Widget _buildStatusChip(String status) {
+    Color chipColor;
+    Color textColor;
+    String displayStatus;
 
-  //   switch (status.toLowerCase()) {
-  //     case 'active':
-  //       chipColor = Colors.green.withOpacity(0.1);
-  //       textColor = Colors.green;
-  //       displayStatus = 'Active';
-  //       break;
-  //     case 'inactive':
-  //       chipColor = Colors.red.withOpacity(0.1);
-  //       textColor = Colors.red;
-  //       displayStatus = 'Inactive';
-  //       break;
-  //     default:
-  //       chipColor = Colors.orange.withOpacity(0.1);
-  //       textColor = Colors.orange;
-  //       displayStatus = status;
-  //   }
+    switch (status.toLowerCase()) {
+      case 'active':
+        chipColor = Colors.green.withOpacity(0.1);
+        textColor = Colors.green;
+        displayStatus = 'Active';
+        break;
+      case 'inactive':
+        chipColor = Colors.red.withOpacity(0.1);
+        textColor = Colors.red;
+        displayStatus = 'Inactive';
+        break;
+      default:
+        chipColor = Colors.orange.withOpacity(0.1);
+        textColor = Colors.orange;
+        displayStatus = status;
+    }
 
-  //   return Container(
-  //     padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-  //     decoration: BoxDecoration(
-  //       color: chipColor,
-  //       borderRadius: BorderRadius.circular(12),
-  //     ),
-  //     child: Text(
-  //       displayStatus,
-  //       style: AppTextStyle.mediumNormalText.copyWith(
-  //         fontSize: 11,
-  //         fontWeight: FontWeight.w600,
-  //         color: textColor,
-  //       ),
-  //     ),
-  //   );
-  // }
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+      decoration: BoxDecoration(
+        color: chipColor,
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Text(
+        displayStatus,
+        style: AppTextStyle.mediumNormalText.copyWith(
+          fontSize: 11,
+          fontWeight: FontWeight.w600,
+          color: textColor,
+        ),
+      ),
+    );
+  }
 
   Widget _buildAttachmentSection() {
     return GestureDetector(
@@ -200,13 +200,13 @@ class NoticeCardWidget extends StatelessWidget {
               ),
             ),
             ...attachmentTypes.take(3).map((type) => Padding(
-              padding: const EdgeInsets.only(left: 4),
-              child: Icon(
-                _getAttachmentIcon(type),
-                size: 16,
-                color: AppColors.parentBgColor.withOpacity(0.8),
-              ),
-            )),
+                  padding: const EdgeInsets.only(left: 4),
+                  child: Icon(
+                    _getAttachmentIcon(type),
+                    size: 16,
+                    color: AppColors.parentBgColor.withOpacity(0.8),
+                  ),
+                )),
             if (attachmentTypes.length > 3) ...[
               4.width,
               Text(
@@ -216,14 +216,6 @@ class NoticeCardWidget extends StatelessWidget {
                   color: AppColors.parentBgColor.withOpacity(0.8),
                   fontWeight: FontWeight.w500,
                 ),
-              ),
-            ],
-            if (onAttachmentTap != null) ...[
-              8.width,
-              const Icon(
-                Icons.open_in_new,
-                size: 14,
-                color: AppColors.parentBgColor,
               ),
             ],
           ],
