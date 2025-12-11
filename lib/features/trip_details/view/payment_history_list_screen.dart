@@ -4,6 +4,7 @@ import 'package:get_storage/get_storage.dart';
 import 'package:office_book_app/features/trip_details/model/payment_history_model.dart';
 import 'package:office_book_app/utils/constants/local_storage_key_strings.dart';
 import 'package:office_book_app/utils/date_conversion.dart';
+import 'package:office_book_app/utils/networks/toast_services/toast_services.dart';
 
 import '../../../utils/constants/app_colors.dart';
 import '../../../utils/themes/app_text_style.dart';
@@ -360,9 +361,7 @@ class _PaymentHistoryCard extends StatelessWidget {
 
   void _handleDownloadReceipt(BuildContext context) async {
     if (payment.id == null || payment.id!.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Payment ID is missing')),
-      );
+      ToastServices.error('Download Failed', 'Payment ID is missing');
       return;
     }
 
@@ -370,9 +369,7 @@ class _PaymentHistoryCard extends StatelessWidget {
     final clientId = GetStorage().read(LocalStorageKeyStrings.clientId)?.toString() ?? '';
     
     if (clientId.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Client information is missing')),
-      );
+      ToastServices.error('Download Failed', 'Client information is missing');
       return;
     }
 
@@ -381,11 +378,9 @@ class _PaymentHistoryCard extends StatelessWidget {
       clientId: clientId,
     );
 
-    // if (!success && context.mounted) {
-    //   ScaffoldMessenger.of(context).showSnackBar(
-    //     const SnackBar(content: Text('Failed to download receipt')),
-    //   );
-    // }
+    if (!success) {
+      ToastServices.error('Download Failed', 'Unable to download receipt');
+    }
   }
 }
 

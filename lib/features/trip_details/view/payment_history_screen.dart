@@ -5,6 +5,7 @@ import 'package:office_book_app/features/trip_details/model/payment_history_mode
 import 'package:office_book_app/features/trip_details/model/payment_summary_model.dart';
 import 'package:office_book_app/features/trip_details/model/trip_installment_model.dart';
 import 'package:office_book_app/utils/constants/local_storage_key_strings.dart';
+import 'package:office_book_app/utils/networks/toast_services/toast_services.dart';
 
 import '../../../utils/constants/app_colors.dart';
 import '../../../utils/themes/app_text_style.dart';
@@ -544,16 +545,7 @@ class _InstallmentCard extends StatelessWidget {
   }
 
   void _handlePayment(BuildContext context) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: const Text('Payment flow not configured'),
-        backgroundColor: AppColors.orangeColor,
-        behavior: SnackBarBehavior.floating,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(10),
-        ),
-      ),
-    );
+    ToastServices.info('Info', 'Payment flow not configured');
   }
 }
 
@@ -711,39 +703,27 @@ class _PaymentHistoryCard extends StatelessWidget {
 
   void _handleDownloadReceipt(BuildContext context) async {
     if (payment.id == null || payment.id!.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Payment ID is missing')),
-      );
+      ToastServices.error('Download Failed', 'Payment ID is missing');
       return;
     }
 
     if (routeParticipantId.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Route participant ID is missing')),
-      );
+      ToastServices.error('Download Failed', 'Route participant ID is missing');
       return;
     }
 
     final clientId = GetStorage().read(LocalStorageKeyStrings.clientId)?.toString() ?? '';
     
     if (clientId.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Client information is missing')),
-      );
+      ToastServices.error('Download Failed', 'Client information is missing');
       return;
     }
 
     final controller = PaymentHistoryListController(routeParticipantId: routeParticipantId);
-    final success = await controller.downloadReceipt(
+    await controller.downloadReceipt(
       paymentId: payment.id!,
       clientId: clientId,
     );
-
-    // if (!success && context.mounted) {
-    //   ScaffoldMessenger.of(context).showSnackBar(
-    //     const SnackBar(content: Text('Failed to download receipt')),
-    //   );
-    // }
   }
 }
 
