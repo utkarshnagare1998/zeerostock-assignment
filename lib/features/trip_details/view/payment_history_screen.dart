@@ -1,14 +1,17 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:get_storage/get_storage.dart';
+import 'package:office_book_app/features/trip_details/model/payment_history_model.dart';
 import 'package:office_book_app/features/trip_details/model/payment_summary_model.dart';
 import 'package:office_book_app/features/trip_details/model/trip_installment_model.dart';
+import 'package:office_book_app/utils/constants/local_storage_key_strings.dart';
 
 import '../../../utils/constants/app_colors.dart';
 import '../../../utils/themes/app_text_style.dart';
 import '../controller/payment_history_controller.dart';
+import '../controller/payment_history_list_controller.dart';
 import 'transport_installments_screen.dart';
 import 'payment_history_list_screen.dart';
-import '../model/payment_history_model.dart';
 
 class PaymentHistoryScreen extends StatelessWidget {
   const PaymentHistoryScreen({super.key, required this.routeId});
@@ -358,7 +361,10 @@ class _PaymentHistorySection extends StatelessWidget {
           ],
         ),
         const SizedBox(height: 12),
-        _PaymentHistoryCard(payment: first),
+        _PaymentHistoryCard(
+          payment: first,
+          routeParticipantId: controller.routeParticipantId ?? '',
+        ),
       ],
     );
   }
@@ -552,8 +558,12 @@ class _InstallmentCard extends StatelessWidget {
 }
 
 class _PaymentHistoryCard extends StatelessWidget {
-  const _PaymentHistoryCard({required this.payment});
+  const _PaymentHistoryCard({
+    required this.payment,
+    required this.routeParticipantId,
+  });
   final Payment payment;
+  final String routeParticipantId;
 
   @override
   Widget build(BuildContext context) {
@@ -586,9 +596,6 @@ class _PaymentHistoryCard extends StatelessWidget {
         child: InkWell(
           borderRadius: BorderRadius.circular(16),
           onTap: () {
-            ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(content: Text('View Receipt not configured')),
-            );
           },
           child: Padding(
             padding: const EdgeInsets.all(16),
@@ -658,13 +665,9 @@ class _PaymentHistoryCard extends StatelessWidget {
                   mainAxisAlignment: MainAxisAlignment.end,
                   children: [
                     TextButton.icon(
-                      onPressed: () {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(content: Text('View Receipt not configured')),
-                        );
-                      },
+                      onPressed: () => _handleDownloadReceipt(context),
                       icon: const Icon(Icons.receipt, size: 18),
-                      label: const Text('View Receipt'),
+                      label: const Text('Download Receipt'),
                       style: TextButton.styleFrom(
                         foregroundColor: AppColors.parentBgColor,
                         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
@@ -704,6 +707,43 @@ class _PaymentHistoryCard extends StatelessWidget {
         ),
       ],
     );
+  }
+
+  void _handleDownloadReceipt(BuildContext context) async {
+    if (payment.id == null || payment.id!.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Payment ID is missing')),
+      );
+      return;
+    }
+
+    if (routeParticipantId.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Route participant ID is missing')),
+      );
+      return;
+    }
+
+    final clientId = GetStorage().read(LocalStorageKeyStrings.clientId)?.toString() ?? '';
+    
+    if (clientId.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Client information is missing')),
+      );
+      return;
+    }
+
+    final controller = PaymentHistoryListController(routeParticipantId: routeParticipantId);
+    final success = await controller.downloadReceipt(
+      paymentId: payment.id!,
+      clientId: clientId,
+    );
+
+    // if (!success && context.mounted) {
+    //   ScaffoldMessenger.of(context).showSnackBar(
+    //     const SnackBar(content: Text('Failed to download receipt')),
+    //   );
+    // }
   }
 }
 
