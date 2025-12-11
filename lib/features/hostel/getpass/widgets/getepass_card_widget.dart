@@ -48,7 +48,7 @@ class GatepassCardWidget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final GatepassController controller = Get.find<GatepassController>();
-    final statusText = status?.toUpperCase() ?? 'PENDING';
+    final statusText = getStatusText().toUpperCase();
     final hasReturned = returnedDate != null;
     final hasFine = fineAmount != null && fineAmount! > 0;
     final isOverdue = _isOverdue();
@@ -198,12 +198,7 @@ class GatepassCardWidget extends StatelessWidget {
                             child: Row(
                               mainAxisSize: MainAxisSize.min,
                               children: [
-                                Icon(
-                                  _getStatusIcon(statusText),
-                                  size: 16,
-                                  color: AppColors.whiteColor,
-                                ),
-                                6.width,
+                              
                                 Text(
                                   statusText,
                                   style: AppTextStyle.smallNormalText.copyWith(
@@ -524,7 +519,7 @@ class GatepassCardWidget extends StatelessWidget {
 
   Widget _buildApproversButton(
       BuildContext context, GatepassController controller) {
-    final statusText = status?.toUpperCase() ?? 'PENDING';
+    final statusText = getStatusText().toUpperCase();
 
     return statusText == 'PENDING' || statusText == 'Pending'
         ? Row(
@@ -1068,23 +1063,16 @@ void _showReasonPopup(BuildContext context) {
         return Colors.red;
       case 'pending':
         return Colors.orange;
+         case 'late':
+        return const Color(0xffea580c);
+          case 'returned':
+        return const Color(0xFFca8a04);
       default:
         return Colors.grey;
     }
   }
 
-  IconData _getStatusIcon(String status) {
-    switch (status.toLowerCase()) {
-      case 'approved':
-        return Icons.check_circle_rounded;
-      case 'rejected':
-        return Icons.cancel_rounded;
-      case 'pending':
-        return Icons.schedule_rounded;
-      default:
-        return Icons.help_rounded;
-    }
-  }
+ 
 
   Color _getStatusBorderColor(String status) {
     return _getStatusColor(status).withOpacity(0.3);
@@ -1100,4 +1088,79 @@ void _showReasonPopup(BuildContext context) {
       return false;
     }
   }
+String getStatusText() {
+  final serverStatus = (status ?? "Pending").toLowerCase();
+  if (serverStatus == 'pending') {
+    return "Pending";
+  }
+  if (serverStatus == 'rejected') {
+    return "Rejected";
+  }
+  DateTime? start;
+  DateTime? expectedReturn;
+  DateTime? actualReturn;
+
+  try {
+    if (startDate != null && startDate!.isNotEmpty) {
+      start = DateTime.parse(startDate!);
+    }
+    if (returnDate != null && returnDate!.isNotEmpty) {
+      expectedReturn = DateTime.parse(returnDate!);
+    }
+    if (returnedDate != null && returnedDate!.isNotEmpty) {
+      actualReturn = DateTime.parse(returnedDate!);
+    }
+  } catch (e) {
+  }
+
+  DateTime toDateOnly(DateTime d) => DateTime(d.year, d.month, d.day);
+
+  if (start != null && expectedReturn != null) {
+    final startDateOnly = toDateOnly(start);
+    final returnDateOnly = toDateOnly(expectedReturn);
+    if (returnDateOnly.isBefore(startDateOnly)) {
+      return "-";
+    }
+  }
+
+  if (actualReturn != null && expectedReturn != null) {
+    final actual = toDateOnly(actualReturn);
+    final expected = toDateOnly(expectedReturn);
+
+    if (actual.isAfter(expected)) {
+      return "Late"; 
+    }
+  }
+
+  if (actualReturn != null) {
+    final actual = toDateOnly(actualReturn);
+
+    if (start != null && expectedReturn != null) {
+      final startDateOnly = toDateOnly(start);
+      final returnDateOnly = toDateOnly(expectedReturn);
+
+      if ((actual.isAtSameMomentAs(startDateOnly) || actual.isAfter(startDateOnly)) &&
+          (actual.isBefore(returnDateOnly) || actual.isAtSameMomentAs(returnDateOnly))) {
+        return "Returned";
+      }
+
+      if (actual.isBefore(startDateOnly)) {
+        return "Returned";
+      }
+    }
+
+    return "Returned";
+  }
+
+  if (expectedReturn != null) {
+    final expected = toDateOnly(expectedReturn);
+    final today = toDateOnly(DateTime.now());
+
+    if (actualReturn == null && today.isAfter(expected)) {
+      return "Late";
+    }
+  }
+
+  return status ?? "Approved";
+}
 }

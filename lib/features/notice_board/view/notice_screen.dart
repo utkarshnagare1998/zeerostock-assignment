@@ -31,6 +31,7 @@ class NoticeScreen extends StatelessWidget with BackNavigationHandler {
     final bottomController = Get.find<BottomNavBarController>();
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
+         controller.clearSearch();
       if (controller.noticeList.isEmpty) {
         controller.getAllNotices();
       }
@@ -127,10 +128,10 @@ class NoticeScreen extends StatelessWidget with BackNavigationHandler {
         margin: const EdgeInsets.only(bottom: 16),
         child: Row(
           children: [
-            _buildFilterChip('All', 'all', controller),
-            8.width,
-            _buildFilterChip('Active', 'active', controller),
-            8.width,
+              _buildFilterChip('Active', 'active', controller),
+             8.width,
+             _buildFilterChip('All', 'all', controller),
+           
             // _buildFilterChip('Expired', 'expired', controller),
             const Spacer(),
             // IconButton(
