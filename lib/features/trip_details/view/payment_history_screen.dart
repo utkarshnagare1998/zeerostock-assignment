@@ -5,6 +5,7 @@ import 'package:office_book_app/features/trip_details/model/payment_history_mode
 import 'package:office_book_app/features/trip_details/model/payment_summary_model.dart';
 import 'package:office_book_app/features/trip_details/model/trip_installment_model.dart';
 import 'package:office_book_app/utils/constants/local_storage_key_strings.dart';
+import 'package:office_book_app/utils/extension/sized_box_extension.dart';
 import 'package:office_book_app/utils/networks/toast_services/toast_services.dart';
 
 import '../../../utils/constants/app_colors.dart';
@@ -64,11 +65,11 @@ class PaymentHistoryScreen extends StatelessWidget {
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
                             _SummaryCards(summary: controller.summary),
-                            const SizedBox(height: 24),
+                            24.height,
                             _InstallmentSection(controller: controller),
-                            const SizedBox(height: 24),
+                            24.height,
                             _PaymentHistorySection(controller: controller),
-                            const SizedBox(height: 32),
+                             32.height,
                           ],
                         ),
                       ),
@@ -88,7 +89,7 @@ class PaymentHistoryScreen extends StatelessWidget {
             size: 80,
             color: AppColors.hintTextColor.withOpacity(0.5),
           ),
-          const SizedBox(height: 16),
+           16.height,
           Text(
             message,
             style: AppTextStyle.mediumNormalText.copyWith(
@@ -154,7 +155,7 @@ class _SummaryCards extends StatelessWidget {
                       size: 28,
                     ),
                   ),
-                  const SizedBox(width: 16),
+                   16.width,
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -166,8 +167,7 @@ class _SummaryCards extends StatelessWidget {
                             fontSize: 14,
                           ),
                         ),
-                        const SizedBox(height: 4),
-                        Text(
+                        4.height,                        Text(
                           '₹${totalAmount.toStringAsFixed(2)}',
                           style: AppTextStyle.largeHeader.copyWith(
                             color: AppColors.white,
@@ -180,12 +180,12 @@ class _SummaryCards extends StatelessWidget {
                   ),
                 ],
               ),
-              const SizedBox(height: 20),
+              20.height,
               Container(
                 height: 1,
                 color: AppColors.white.withOpacity(0.2),
               ),
-              const SizedBox(height: 20),
+              20.height,
               Row(
                 children: [
                   Expanded(
@@ -222,7 +222,7 @@ class _SummaryCards extends StatelessWidget {
     return Column(
       children: [
         Icon(icon, color: color, size: 24),
-        const SizedBox(height: 8),
+        8.height,
         Text(
           label,
           style: AppTextStyle.smallNormalText.copyWith(
@@ -230,7 +230,7 @@ class _SummaryCards extends StatelessWidget {
             fontSize: 12,
           ),
         ),
-        const SizedBox(height: 4),
+        4.height,
         Text(
           value,
           style: AppTextStyle.mediumHeader.copyWith(
@@ -268,7 +268,7 @@ class _InstallmentSection extends StatelessWidget {
                   color: AppColors.white,
                   size: 20,
                 ),
-                const SizedBox(width: 8),
+                8.width,
                 Text(
                   'Transport Installments',
                   style: AppTextStyle.mediumHeader.copyWith(
@@ -298,7 +298,7 @@ class _InstallmentSection extends StatelessWidget {
               ),
           ],
         ),
-        const SizedBox(height: 12),
+        12.height,
         _InstallmentCard(installment: first),
       ],
     );
@@ -331,7 +331,7 @@ class _PaymentHistorySection extends StatelessWidget {
                   color: AppColors.white,
                   size: 20,
                 ),
-                const SizedBox(width: 8),
+                8.width,
                 Text(
                   'Payment History',
                   style: AppTextStyle.mediumHeader.copyWith(
@@ -361,7 +361,7 @@ class _PaymentHistorySection extends StatelessWidget {
               ),
           ],
         ),
-        const SizedBox(height: 12),
+        12.height,
         _PaymentHistoryCard(
           payment: first,
           routeParticipantId: controller.routeParticipantId ?? '',
@@ -433,7 +433,7 @@ class _InstallmentCard extends StatelessWidget {
                         size: 24,
                       ),
                     ),
-                    const SizedBox(width: 12),
+                    12.width,
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -446,7 +446,7 @@ class _InstallmentCard extends StatelessWidget {
                               fontSize: 24,
                             ),
                           ),
-                          const SizedBox(height: 2),
+                          2.height,
                           Text(
                             'Installment #$installmentNum',
                             style: AppTextStyle.smallNormalText.copyWith(
@@ -460,7 +460,7 @@ class _InstallmentCard extends StatelessWidget {
                     _StatusChip(label: status),
                   ],
                 ),
-                const SizedBox(height: 16),
+                16.height,
                 Container(
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
@@ -471,14 +471,14 @@ class _InstallmentCard extends StatelessWidget {
                     children: [
                       _buildInfoRow(Icons.calendar_today, 'Due Date', dueDate),
                       if (!isPaid) ...[
-                        const SizedBox(height: 8),
+                        8.height,
                         _buildInfoRow(Icons.pending_actions, 'Remaining', '₹$remaining'),
                       ],
                     ],
                   ),
                 ),
                 if (isPending) ...[
-                  const SizedBox(height: 12),
+                  12.height,
                   SizedBox(
                     width: double.infinity,
                     height: 44,
@@ -496,7 +496,7 @@ class _InstallmentCard extends StatelessWidget {
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
                           const Icon(Icons.payment, size: 18),
-                          const SizedBox(width: 8),
+                          8.width,
                           Text(
                             'Make Payment',
                             style: AppTextStyle.mediumHeader.copyWith(
@@ -522,7 +522,7 @@ class _InstallmentCard extends StatelessWidget {
     return Row(
       children: [
         Icon(icon, size: 16, color: AppColors.hintTextColor),
-        const SizedBox(width: 8),
+        8.width,
         Text(
           '$label: ',
           style: AppTextStyle.smallNormalText.copyWith(
@@ -610,7 +610,7 @@ class _PaymentHistoryCard extends StatelessWidget {
                         size: 24,
                       ),
                     ),
-                    const SizedBox(width: 12),
+                    12.width,
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -623,7 +623,7 @@ class _PaymentHistoryCard extends StatelessWidget {
                               fontSize: 24,
                             ),
                           ),
-                          const SizedBox(height: 2),
+                          2.height,
                           Text(
                             paidDate,
                             style: AppTextStyle.smallNormalText.copyWith(
@@ -637,7 +637,7 @@ class _PaymentHistoryCard extends StatelessWidget {
                     _StatusChip(label: status),
                   ],
                 ),
-                const SizedBox(height: 16),
+                16.height,
                 Container(
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
@@ -647,12 +647,12 @@ class _PaymentHistoryCard extends StatelessWidget {
                   child: Column(
                     children: [
                       _buildInfoRow(Icons.tag, 'Transaction ID', txnId),
-                      const SizedBox(height: 8),
+                      8.height,
                       _buildInfoRow(Icons.payment, 'Payment Mode', payType),
                     ],
                   ),
                 ),
-                const SizedBox(height: 12),
+                12.height,
                 Row(
                   mainAxisAlignment: MainAxisAlignment.end,
                   children: [
@@ -679,7 +679,7 @@ class _PaymentHistoryCard extends StatelessWidget {
     return Row(
       children: [
         Icon(icon, size: 16, color: AppColors.hintTextColor),
-        const SizedBox(width: 8),
+        8.width,
         Text(
           '$label: ',
           style: AppTextStyle.smallNormalText.copyWith(
@@ -762,7 +762,7 @@ class _StatusChip extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           Icon(icon, size: 14, color: color),
-          const SizedBox(width: 4),
+          4.width,
           Text(
             label.isEmpty ? '-' : label.toUpperCase(),
             style: AppTextStyle.smallHeader.copyWith(

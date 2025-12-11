@@ -3,6 +3,7 @@ import 'package:intl/intl.dart';
 
 import '../../../utils/constants/app_colors.dart';
 import '../../../utils/themes/app_text_style.dart';
+import '../../../utils/extension/sized_box_extension.dart';
 import '../model/trips_card_details_model.dart' as card_detail;
 
 class TripDetailPopup extends StatelessWidget {
@@ -40,7 +41,7 @@ class TripDetailPopup extends StatelessWidget {
                             style: AppTextStyle.largeHeader
                                 .copyWith(color: AppColors.white),
                           ),
-                          const SizedBox(height: 4),
+                          4.height,
                           Text(
                             routeTitle,
                             maxLines: 1,
@@ -60,9 +61,9 @@ class TripDetailPopup extends StatelessWidget {
                     ),
                   ],
                 ),
-                const SizedBox(height: 16),
+                16.height,
                 _sectionDivider(),
-                const SizedBox(height: 12),
+                12.height,
                 const _SectionTitle(title: 'Trip Information'),
                 _doubleRow(
                   leftLabel: 'Start Date',
@@ -70,16 +71,16 @@ class TripDetailPopup extends StatelessWidget {
                   rightLabel: 'Start Time',
                   rightValue: _formatTime(tripDetail.startTime),
                 ),
-                const SizedBox(height: 12),
+                12.height,
                 _doubleRow(
                   leftLabel: 'End Date',
                   leftValue: _formatDate(tripDetail.endDate),
                   rightLabel: 'End Time',
                   rightValue: _formatTime(tripDetail.endTime),
                 ),
-                const SizedBox(height: 16),
+                16.height,
                 _sectionDivider(),
-                const SizedBox(height: 12),
+                12.height,
                 const _SectionTitle(title: 'Route Information'),
                 _doubleRow(
                   leftLabel: 'Route Number',
@@ -87,14 +88,14 @@ class TripDetailPopup extends StatelessWidget {
                   rightLabel: 'Boarding Point',
                   rightValue: tripDetail.route?.boardingPoint ?? '-',
                 ),
-                const SizedBox(height: 12),
+                12.height,
                 _infoRow(
                   label: 'Dropping Point',
                   value: tripDetail.route?.droppingPoint ?? '-',
                 ),
-                const SizedBox(height: 16),
+                16.height,
                 _sectionDivider(),
-                const SizedBox(height: 12),
+                12.height,
                 const _SectionTitle(title: 'Driver Information'),
                 _doubleRow(
                   leftLabel: 'Name',
@@ -102,9 +103,9 @@ class TripDetailPopup extends StatelessWidget {
                   rightLabel: 'Phone',
                   rightValue: tripDetail.driver?.phone ?? '-',
                 ),
-                const SizedBox(height: 16),
+                16.height,
                 _sectionDivider(),
-                const SizedBox(height: 12),
+                12.height,
                 const _SectionTitle(title: 'Vehicle Information'),
                 _doubleRow(
                   leftLabel: 'Vehicle Number',
@@ -112,7 +113,7 @@ class TripDetailPopup extends StatelessWidget {
                   rightLabel: 'Vehicle Type',
                   rightValue: tripDetail.vehicle?.vehicleType ?? '-',
                 ),
-                const SizedBox(height: 12),
+                12.height,
                 _infoRow(
                   label: 'Capacity',
                   value: (tripDetail.vehicle?.capacity ?? '').toString(),
@@ -173,7 +174,7 @@ class TripDetailPopup extends StatelessWidget {
                   .copyWith(color: AppColors.hintTextColor),
             ),
           ),
-          const SizedBox(width: 8),
+          8.width,
           Expanded(
             child: Text(
               value.isEmpty ? '-' : value,
@@ -197,7 +198,7 @@ class TripDetailPopup extends StatelessWidget {
     return Row(
       children: [
         Expanded(child: _infoRow(label: leftLabel, value: leftValue)),
-        const SizedBox(width: 12),
+        12.width,
         Expanded(child: _infoRow(label: rightLabel, value: rightValue)),
       ],
     );

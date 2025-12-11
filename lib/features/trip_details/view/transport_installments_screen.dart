@@ -3,6 +3,7 @@ import 'package:office_book_app/features/trip_details/model/trip_installment_mod
 
 import '../../../utils/constants/app_colors.dart';
 import '../../../utils/themes/app_text_style.dart';
+import '../../../utils/extension/sized_box_extension.dart';
 
 class TransportInstallmentsScreen extends StatelessWidget {
   const TransportInstallmentsScreen({
@@ -135,7 +136,7 @@ class TransportInstallmentsScreen extends StatelessWidget {
     return Column(
       children: [
         Icon(icon, color: color, size: 28),
-        const SizedBox(height: 8),
+        8.height,
         Text(
           label,
           style: AppTextStyle.smallNormalText.copyWith(
@@ -143,7 +144,7 @@ class TransportInstallmentsScreen extends StatelessWidget {
             fontSize: 12,
           ),
         ),
-        const SizedBox(height: 4),
+        4.height,
         Text(
           value,
           style: AppTextStyle.mediumHeader.copyWith(
@@ -225,7 +226,7 @@ class _InstallmentCard extends StatelessWidget {
                         size: 24,
                       ),
                     ),
-                    const SizedBox(width: 12),
+                    12.width,
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -238,7 +239,7 @@ class _InstallmentCard extends StatelessWidget {
                               fontSize: 24,
                             ),
                           ),
-                          const SizedBox(height: 2),
+                          2.height,
                           Text(
                             'Installment #$installmentNum',
                             style: AppTextStyle.smallNormalText.copyWith(
@@ -252,7 +253,7 @@ class _InstallmentCard extends StatelessWidget {
                     _StatusChip(label: status),
                   ],
                 ),
-                const SizedBox(height: 16),
+                16.height,
                 Container(
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
@@ -267,7 +268,7 @@ class _InstallmentCard extends StatelessWidget {
                         dueDate,
                       ),
                       if (!isPaid) ...[
-                        const SizedBox(height: 8),
+                        8.height,
                         _buildInfoRow(
                           Icons.pending_actions,
                           'Remaining Amount',
@@ -278,7 +279,7 @@ class _InstallmentCard extends StatelessWidget {
                   ),
                 ),
                 if (isPending) ...[
-                  const SizedBox(height: 12),
+                  12.height,
                   SizedBox(
                     width: double.infinity,
                     height: 44,
@@ -296,7 +297,7 @@ class _InstallmentCard extends StatelessWidget {
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
                           const Icon(Icons.payment, size: 18),
-                          const SizedBox(width: 8),
+                          8.width,
                           Text(
                             'Make Payment',
                             style: AppTextStyle.mediumHeader.copyWith(
@@ -311,7 +312,7 @@ class _InstallmentCard extends StatelessWidget {
                   ),
                 ],
                 if (isPaid) ...[
-                  const SizedBox(height: 12),
+                  12.height,
                   Container(
                     padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 16),
                     decoration: BoxDecoration(
@@ -329,7 +330,7 @@ class _InstallmentCard extends StatelessWidget {
                           color: AppColors.greenColor,
                           size: 18,
                         ),
-                        const SizedBox(width: 8),
+                        8.width,
                         Text(
                           'Payment Completed',
                           style: AppTextStyle.mediumHeader.copyWith(
@@ -358,7 +359,7 @@ class _InstallmentCard extends StatelessWidget {
           size: 16,
           color: AppColors.hintTextColor,
         ),
-        const SizedBox(width: 8),
+        8.width,
         Text(
           '$label: ',
           style: AppTextStyle.smallNormalText.copyWith(
@@ -386,7 +387,7 @@ class _InstallmentCard extends StatelessWidget {
         content: Row(
           children: [
             const Icon(Icons.info_outline, color: Colors.white),
-            const SizedBox(width: 12),
+            12.width,
             const Expanded(
               child: Text('Payment flow not configured'),
             ),
@@ -437,7 +438,7 @@ class _StatusChip extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           Icon(icon, size: 14, color: color),
-          const SizedBox(width: 4),
+          4.width,
           Text(
             label.isEmpty ? '-' : label.toUpperCase(),
             style: AppTextStyle.smallHeader.copyWith(

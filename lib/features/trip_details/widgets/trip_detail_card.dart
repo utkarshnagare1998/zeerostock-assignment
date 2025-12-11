@@ -3,6 +3,7 @@ import 'package:intl/intl.dart';
 
 import '../../../utils/constants/app_colors.dart';
 import '../../../utils/themes/app_text_style.dart';
+import '../../../utils/extension/sized_box_extension.dart';
 import '../model/trips_retrieved_model.dart';
 
 class TripDetailCard extends StatelessWidget {
@@ -84,7 +85,7 @@ class TripDetailCard extends StatelessWidget {
                             size: 14,
                           ),
                         ),
-                        const SizedBox(width: 10),
+                        10.width,
                         Text(
                           'Trip Status',
                           style: AppTextStyle.smallHeader.copyWith(
@@ -130,7 +131,7 @@ class TripDetailCard extends StatelessWidget {
                         letterSpacing: 1.2,
                       ),
                     ),
-                    const SizedBox(height: 12),
+                    12.height,
                     
                     // From Location
                     Row(
@@ -147,7 +148,7 @@ class TripDetailCard extends StatelessWidget {
                             size: 16,
                           ),
                         ),
-                        const SizedBox(width: 12),
+                        12.width,
                         Expanded(
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
@@ -159,7 +160,7 @@ class TripDetailCard extends StatelessWidget {
                                   fontSize: 11,
                                 ),
                               ),
-                              const SizedBox(height: 2),
+                              2.height,
                               Text(
                                 trip.route?.boardingPoint ?? 'Not specified',
                                 style: AppTextStyle.mediumHeader.copyWith(
@@ -210,7 +211,7 @@ class TripDetailCard extends StatelessWidget {
                             size: 16,
                           ),
                         ),
-                        const SizedBox(width: 12),
+                        12.width,
                         Expanded(
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
@@ -222,7 +223,7 @@ class TripDetailCard extends StatelessWidget {
                                   fontSize: 11,
                                 ),
                               ),
-                              const SizedBox(height: 2),
+                              2.height,
                               Text(
                                 trip.route?.droppingPoint ?? 'Not specified',
                                 style: AppTextStyle.mediumHeader.copyWith(
@@ -239,7 +240,7 @@ class TripDetailCard extends StatelessWidget {
                       ],
                     ),
 
-                    const SizedBox(height: 20),
+                    20.height,
 
                     // Driver Section
                     Text(
@@ -251,7 +252,7 @@ class TripDetailCard extends StatelessWidget {
                         letterSpacing: 1.2,
                       ),
                     ),
-                    const SizedBox(height: 12),
+                    12.height,
                     Container(
                       padding: const EdgeInsets.all(12),
                       decoration: BoxDecoration(
@@ -275,7 +276,7 @@ class TripDetailCard extends StatelessWidget {
                               size: 20,
                             ),
                           ),
-                          const SizedBox(width: 12),
+                          12.width,
                           Expanded(
                             child: Text(
                               driverName,
@@ -292,7 +293,7 @@ class TripDetailCard extends StatelessWidget {
                       ),
                     ),
 
-                    const SizedBox(height: 20),
+                    20.height,
 
                     // Trip Info Grid
                     Text(
@@ -304,7 +305,7 @@ class TripDetailCard extends StatelessWidget {
                         letterSpacing: 1.2,
                       ),
                     ),
-                    const SizedBox(height: 12),
+                    12.height,
                     
                     Row(
                       children: [
@@ -316,7 +317,7 @@ class TripDetailCard extends StatelessWidget {
                             iconColor: AppColors.greenColor,
                           ),
                         ),
-                        const SizedBox(width: 12),
+                        12.width,
                         Expanded(
                           child: _InfoCard(
                             icon: Icons.event_available,
@@ -327,7 +328,7 @@ class TripDetailCard extends StatelessWidget {
                         ),
                       ],
                     ),
-                    const SizedBox(height: 12),
+                    12.height,
                     
                     Row(
                       children: [
@@ -339,7 +340,7 @@ class TripDetailCard extends StatelessWidget {
                             iconColor: AppColors.brushOranageColor,
                           ),
                         ),
-                        const SizedBox(width: 12),
+                        12.width,
                         Expanded(
                           child: _InfoCard(
                             icon: Icons.directions_bus,
@@ -374,7 +375,7 @@ class TripDetailCard extends StatelessWidget {
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
                         const Icon(Icons.visibility, size: 20),
-                        const SizedBox(width: 10),
+                        10.width,
                         Text(
                           'View Full Details',
                           style: AppTextStyle.mediumHeader.copyWith(
@@ -383,7 +384,7 @@ class TripDetailCard extends StatelessWidget {
                             fontWeight: FontWeight.w600,
                           ),
                         ),
-                        const SizedBox(width: 8),
+                        8.width,
                         const Icon(Icons.arrow_forward, size: 18),
                       ],
                     ),
@@ -485,7 +486,7 @@ class _InfoCard extends StatelessWidget {
                 size: 16,
                 color: iconColor,
               ),
-              const SizedBox(width: 6),
+              6.width,
               Expanded(
                 child: Text(
                   label,
@@ -500,7 +501,7 @@ class _InfoCard extends StatelessWidget {
               ),
             ],
           ),
-          const SizedBox(height: 6),
+          6.height,
           Text(
             value,
             style: AppTextStyle.mediumHeader.copyWith(

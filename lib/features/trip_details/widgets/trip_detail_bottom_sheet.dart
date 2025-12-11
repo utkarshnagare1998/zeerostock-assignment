@@ -4,6 +4,7 @@ import 'package:office_book_app/utils/date_conversion.dart';
 
 import '../../../utils/constants/app_colors.dart';
 import '../../../utils/themes/app_text_style.dart';
+import '../../../utils/extension/sized_box_extension.dart';
 import '../model/trips_card_details_model.dart' as card_detail;
 
 class TripDetailBottomSheet extends StatelessWidget {
@@ -63,7 +64,7 @@ class TripDetailBottomSheet extends StatelessWidget {
                         size: 24,
                       ),
                     ),
-                    const SizedBox(width: 12),
+                    12.width,
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -76,7 +77,7 @@ class TripDetailBottomSheet extends StatelessWidget {
                               fontWeight: FontWeight.w700,
                             ),
                           ),
-                          const SizedBox(height: 4),
+                          4.height,
                           Text(
                             routeTitle,
                             maxLines: 1,
@@ -118,9 +119,9 @@ class TripDetailBottomSheet extends StatelessWidget {
                         title: 'Trip Schedule',
                         color: AppColors.greenColor,
                       ),
-                      const SizedBox(height: 12),
+                      12.height,
                       _buildScheduleCard(),
-                      const SizedBox(height: 24),
+                      24.height,
 
                       // Route Information Section
                       _buildSectionHeader(
@@ -128,9 +129,9 @@ class TripDetailBottomSheet extends StatelessWidget {
                         title: 'Route Information',
                         color: AppColors.blueColor,
                       ),
-                      const SizedBox(height: 12),
+                      12.height,
                       _buildRouteCard(),
-                      const SizedBox(height: 24),
+                      24.height,
 
                       // Driver Information Section
                       _buildSectionHeader(
@@ -138,9 +139,9 @@ class TripDetailBottomSheet extends StatelessWidget {
                         title: 'Driver Information',
                         color: AppColors.brushOranageColor,
                       ),
-                      const SizedBox(height: 12),
+                      12.height,
                       _buildDriverCard(),
-                      const SizedBox(height: 24),
+                      24.height,
 
                       // Vehicle Information Section
                       _buildSectionHeader(
@@ -148,9 +149,9 @@ class TripDetailBottomSheet extends StatelessWidget {
                         title: 'Vehicle Information',
                         color: Colors.purple,
                       ),
-                      const SizedBox(height: 12),
+                      12.height,
                       _buildVehicleCard(),
-                      const SizedBox(height: 20),
+                      20.height,
                     ],
                   ),
                 ),
@@ -177,7 +178,7 @@ class TripDetailBottomSheet extends StatelessWidget {
           ),
           child: Icon(icon, color: color, size: 18),
         ),
-        const SizedBox(width: 10),
+        10.width,
         Text(
           title.toUpperCase(),
           style: AppTextStyle.smallHeader.copyWith(
@@ -229,12 +230,12 @@ class TripDetailBottomSheet extends StatelessWidget {
               ),
             ],
           ),
-          const SizedBox(height: 16),
+          16.height,
           Container(
             height: 1,
             color: AppColors.divideColor.withOpacity(0.2),
           ),
-          const SizedBox(height: 16),
+          16.height,
           Row(
             children: [
               Expanded(
@@ -283,14 +284,14 @@ class TripDetailBottomSheet extends StatelessWidget {
             value: (tripDetail.route?.routeNumber ?? '').toString(),
             icon: Icons.numbers,
           ),
-          const SizedBox(height: 16),
+          16.height,
           _buildLocationRow(
             label: 'Boarding Point',
             value: tripDetail.route?.boardingPoint ?? 'Not specified',
             icon: Icons.trip_origin,
             iconColor: AppColors.greenColor,
           ),
-          const SizedBox(height: 12),
+          12.height,
           Padding(
             padding: const EdgeInsets.only(left: 20),
             child: Row(
@@ -309,7 +310,7 @@ class TripDetailBottomSheet extends StatelessWidget {
                     ),
                   ),
                 ),
-                const SizedBox(width: 8),
+                8.width,
                 Icon(
                   Icons.arrow_downward,
                   size: 16,
@@ -318,7 +319,7 @@ class TripDetailBottomSheet extends StatelessWidget {
               ],
             ),
           ),
-          const SizedBox(height: 12),
+          12.height,
           _buildLocationRow(
             label: 'Dropping Point',
             value: tripDetail.route?.droppingPoint ?? 'Not specified',
@@ -354,7 +355,7 @@ class TripDetailBottomSheet extends StatelessWidget {
               size: 32,
             ),
           ),
-          const SizedBox(width: 16),
+          16.width,
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -366,7 +367,7 @@ class TripDetailBottomSheet extends StatelessWidget {
                     fontSize: 11,
                   ),
                 ),
-                const SizedBox(height: 4),
+                4.height,
                 Text(
                   _driverName(tripDetail.driver),
                   style: AppTextStyle.mediumHeader.copyWith(
@@ -377,7 +378,7 @@ class TripDetailBottomSheet extends StatelessWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),
-                const SizedBox(height: 12),
+                12.height,
                 Row(
                   children: [
                     Icon(
@@ -385,7 +386,7 @@ class TripDetailBottomSheet extends StatelessWidget {
                       size: 16,
                       color: AppColors.hintTextColor,
                     ),
-                    const SizedBox(width: 6),
+                    6.width,
                     Text(
                       tripDetail.driver?.phone ?? 'Not available',
                       style: AppTextStyle.mediumNormalText.copyWith(
@@ -427,12 +428,12 @@ class TripDetailBottomSheet extends StatelessWidget {
               ),
             ],
           ),
-          const SizedBox(height: 16),
+          16.height,
           Container(
             height: 1,
             color: AppColors.divideColor.withOpacity(0.2),
           ),
-          const SizedBox(height: 16),
+          16.height,
           Row(
             children: [
               Expanded(
@@ -480,7 +481,7 @@ class TripDetailBottomSheet extends StatelessWidget {
               size: 14,
               color: iconColor,
             ),
-            const SizedBox(width: 6),
+            6.width,
             Expanded(
               child: Text(
                 label,
@@ -494,7 +495,7 @@ class TripDetailBottomSheet extends StatelessWidget {
             ),
           ],
         ),
-        const SizedBox(height: 6),
+        6.height,
         Text(
           value.isEmpty ? 'Not specified' : value,
           style: AppTextStyle.mediumHeader.copyWith(
@@ -521,7 +522,7 @@ class TripDetailBottomSheet extends StatelessWidget {
           size: 18,
           color: AppColors.blueColor,
         ),
-        const SizedBox(width: 12),
+        12.width,
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -533,7 +534,7 @@ class TripDetailBottomSheet extends StatelessWidget {
                   fontSize: 11,
                 ),
               ),
-              const SizedBox(height: 4),
+              4.height,
               Text(
                 value.isEmpty ? 'Not specified' : value,
                 style: AppTextStyle.mediumHeader.copyWith(
@@ -571,7 +572,7 @@ class TripDetailBottomSheet extends StatelessWidget {
             color: iconColor,
           ),
         ),
-        const SizedBox(width: 12),
+        12.width,
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -583,7 +584,7 @@ class TripDetailBottomSheet extends StatelessWidget {
                   fontSize: 11,
                 ),
               ),
-              const SizedBox(height: 4),
+              4.height,
               Text(
                 value,
                 style: AppTextStyle.mediumHeader.copyWith(
