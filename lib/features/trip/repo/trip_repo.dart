@@ -1,4 +1,5 @@
 import 'package:get_storage/get_storage.dart';
+import 'package:office_book_app/features/trip/model/trip_particepents_module.dart';
 import 'package:office_book_app/utils/constants/local_storage_key_strings.dart';
 
 import '../../../utils/dependency_locator.dart';
@@ -72,6 +73,10 @@ abstract class ITripRepo {
     String? clientId,
     String? tripId,
   });
+  Future<TripParticepentsModule?> getTripParticepents({
+    String? clientId,
+    String? tripId,
+  }); 
 }
 
 
@@ -252,6 +257,18 @@ class TripRepo implements ITripRepo {
         "${EndPoint.getAllRecentTripsUrl}/$clientId/trip/$tripId",
       );
       return CurrentTripResponseModel.fromJson(response);
+    } catch (e) {
+      return null;
+    }
+  }
+  
+  @override
+  Future<TripParticepentsModule?> getTripParticepents({String? clientId, String? tripId}) async{
+    try {
+      final response = await _service.getRequest(
+        "${EndPoint.onboardTripStatusParticipents}$clientId/trip/$tripId",
+      );
+      return TripParticepentsModule.fromJson(response);
     } catch (e) {
       return null;
     }

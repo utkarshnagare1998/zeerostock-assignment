@@ -531,8 +531,14 @@ class _RecentTripScreenStateState extends State<RecentTripScreenState>
                                               endTime: trip.endTime ?? "N/A",
                                               startTime:
                                                   trip.startTime ?? "N/A",
+                                              startDate: trip.startDate,
+                                              tripStatus: trip.status,
+                                              endDate: trip.endDate,
                                               onBoardedCount:
                                                   "${trip.participantsCount ?? 0}",
+                                              type: trip.type,
+                                              tripId: trip.tripsId,
+                                              routeId: trip.routeId,
                                             ),
                                           );
                                         },
