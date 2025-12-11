@@ -25,6 +25,8 @@ import 'package:office_book_app/features/payroll/view/payroll_screen.dart';
 import 'package:office_book_app/features/syllabus/view/syllabus_screen.dart';
 import 'package:office_book_app/features/timetable/controller/time_table_calendar_controller.dart';
 import 'package:office_book_app/features/timetable/view/time_table_screen.dart';
+import 'package:office_book_app/features/trip_details/controller/trip_details_controller.dart';
+import 'package:office_book_app/features/trip_details/view/trip_details_screen.dart';
 
 import '../../features/asset_managment/controller/new_assets_controller.dart';
 import '../../features/asset_managment/view/new_assets_screen.dart';
@@ -553,6 +555,16 @@ class AppRouter {
         pageBuilder: (context, state) {
           Get.lazyPut<PayrollController>(() => PayrollController());
           return hcCustomTransitionPage(const PayRollScreen());
+        },
+      ),
+
+
+      // Trip Details Screen
+        GoRoute(
+        path: AppRoutes.tripDetailsScreen,
+        pageBuilder: (context, state) {
+          Get.lazyPut<TripDetailsController>(() => TripDetailsController());
+          return hcCustomTransitionPage( TripDetailsScreen());
         },
       ),
 
