@@ -76,8 +76,10 @@ class DashboardRepo implements IDashboardRepo {
 
   @override
   Future<bool> regulationalRequest({required Map<String, dynamic> data}) async {
+    String? clientId =
+        GetStorage().read(LocalStorageKeyStrings.clientId.toString());
     try {
-      await _service.postRequest(EndPoint.regulizationRequestUrl, body: data);
+      await _service.postRequest("${EndPoint.regulizationRequestUrl}/client/$clientId", body: data);
       return true;
     } on DioException catch (dioError) {
       throw dioError;
