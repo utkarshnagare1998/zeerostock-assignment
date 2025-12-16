@@ -26,6 +26,7 @@ class AppStrings {
   static const String totalBreakTimeText = "Total break";
   static const String punchOutText = "Punch Out";
   static const String attendanceRegularizationText ="Attendance Regularization";
+  static const String editAttendanceRegularizationText = "Edit Attendance Regularization";
   static const String startTimeText = "Start Time";
   static const String endTimeText = "End Time";
   static const String explainTheReasonText = "Explain the reason for regularization";
