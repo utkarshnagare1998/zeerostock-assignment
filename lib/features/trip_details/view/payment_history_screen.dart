@@ -5,6 +5,7 @@ import 'package:office_book_app/features/trip_details/model/payment_history_mode
 import 'package:office_book_app/features/trip_details/model/payment_summary_model.dart';
 import 'package:office_book_app/features/trip_details/model/trip_installment_model.dart';
 import 'package:office_book_app/utils/constants/local_storage_key_strings.dart';
+import 'package:office_book_app/utils/date_conversion.dart';
 import 'package:office_book_app/utils/extension/sized_box_extension.dart';
 import 'package:office_book_app/utils/networks/toast_services/toast_services.dart';
 
@@ -381,7 +382,7 @@ class _InstallmentCard extends StatelessWidget {
     final String installmentNum = installment.installmentNumber?.toString() ?? '-';
     final String remaining = installment.remainingAmount ?? '0';
     final String total = installment.totalAmount ?? '0';
-    final String dueDate = _formatDate(installment.dueDate);
+    // final String dueDate = _formatDate(installment.dueDate);
     final String status = installment.status ?? 'Unknown';
     final bool isPaid = status.toLowerCase() == 'paid';
     final bool isPending = status.toLowerCase() == 'pending';
@@ -469,7 +470,7 @@ class _InstallmentCard extends StatelessWidget {
                   ),
                   child: Column(
                     children: [
-                      _buildInfoRow(Icons.calendar_today, 'Due Date', dueDate),
+                      _buildInfoRow(Icons.calendar_today, 'Due Date', DateTimeConversion.formatBackendDateWithIST(installment.dueDate.toString())),
                       if (!isPaid) ...[
                         8.height,
                         _buildInfoRow(Icons.pending_actions, 'Remaining', '₹$remaining'),

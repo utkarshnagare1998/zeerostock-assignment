@@ -27,6 +27,8 @@ class TripDetailsScreen extends StatelessWidget with BackNavigationHandler {
       backgroundColor: AppColors.backgroundColor,
       drawer: const CustomDrawer(),
       body: SafeArea(
+        top: false,
+        bottom: true,
         child: Stack(
           children: [
             Column(
@@ -59,24 +61,58 @@ class TripDetailsScreen extends StatelessWidget with BackNavigationHandler {
                                 color: AppColors.parentBgColor,
                               ),
                             ),
-                            noResultFound: const DataNotFoundButtonWidget(),
+                            noResultFound: const DataNotFoundButtonWidget(
+                              title: "No Trip Details Available",
+                              des: "",
+                              buttonActive: false,
+                            ),
                             itemBuilder: (context, index) {
                               final trip = controller.trips[index];
                               return Padding(
-                                padding:
-                                    const EdgeInsets.symmetric(vertical: 8),
+                                padding: const EdgeInsets.symmetric(
+                                  vertical: 8,
+                                ),
                                 child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.end,
                                   children: [
-                                    TextButton(
-                                      onPressed: () => controller
-                                          .openPaymentHistory(trip, context),
-                                      child: const Text('Payment History'),
-                                    ),
+                                    // Show "Payment History" button only once (above the first card)
+                                    // if (index == 0)
+                                    //   TextButton(
+                                    //     onPressed: () => controller
+                                    //         .openPaymentHistory(trip, context),
+                                    //     child: const Text('Payment History'),
+                                    //   ),
+                                    if (index == 0)
+                                      InkWell(
+                                        onTap: () {
+                                          controller.openPaymentHistory(
+                                              trip, context);
+                                        },
+                                        child: const Row(
+                                          children: [
+                                            Icon(
+                                              Icons.history,
+                                              color: AppColors.parentBgColor,
+                                              size: 16,
+                                            ),
+                                            SizedBox(width: 4),
+                                            Text(
+                                              "Payment History",
+                                              style: TextStyle(
+                                                fontSize: 12,
+                                                fontWeight: FontWeight.w500,
+                                                color: AppColors.parentBgColor,
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                      ),
                                     TripDetailCard(
                                       trip: trip,
                                       onTap: () => controller.openTripDetail(
-                                          trip, context),
+                                        trip,
+                                        context,
+                                      ),
                                       onViewPressed: () => controller
                                           .openTripDetail(trip, context),
                                       margin: EdgeInsets.zero,
