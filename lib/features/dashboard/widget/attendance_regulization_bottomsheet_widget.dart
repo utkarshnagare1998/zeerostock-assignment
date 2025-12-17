@@ -247,7 +247,6 @@ class _AttendanceRegularizationBottomSheetState
     }
     return null;
   }
-
   @override
   Widget build(BuildContext context) {
     final attendance = calencontroller.selectedDateAttendance;
@@ -274,13 +273,16 @@ class _AttendanceRegularizationBottomSheetState
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisSize: MainAxisSize.min,
               children: [
-                Text(
-                  AppStrings.attendanceRegularizationText,
-                  style: AppTextStyle.mediumNormalText.copyWith(
-                      fontSize: 24,
-                      fontWeight: FontWeight.bold,
-                      color: AppColors.white),
-                ),
+               Text(
+                   widget.isEditMode
+                  ? AppStrings.editAttendanceRegularizationText
+                 : AppStrings.attendanceRegularizationText,
+                 style: AppTextStyle.mediumNormalText.copyWith(
+              fontSize: 24,
+              fontWeight: FontWeight.bold,
+                     color: AppColors.white,
+                     ),
+                   ),
                 8.height,
                 Text(
                     DateTimeConversion.formatDateTime(calencontroller.selectedDate),
@@ -735,162 +737,231 @@ class _AttendanceRegularizationBottomSheetState
     );
   }
 
-  Widget _buildShiftDropdown() {
-    return GetBuilder<ShiftController>(
-      id: ShiftController.shiftDropdownKey,
-      builder: (shiftCtrl) {
-        if (shiftCtrl.isShiftsLoading) {
-          return const Center(
-            child: CircularProgressIndicator(color: AppColors.parentBgColor),
-          );
-        }
-
-        if (shiftCtrl.selectedShiftForRegularization == null &&
-            shiftCtrl.availableShifts.isNotEmpty) {
-          final currentShift = shiftCtrl.availableShifts
-              .firstWhereOrNull((shift) => shift.isCurrent == true);
-
-          if (currentShift != null) {
-            shiftCtrl.selectedShiftForRegularization =
-                currentShift.id?.toString();
-            shiftCtrl.update([ShiftController.shiftDropdownKey]);
-          } else if (shiftCtrl.availableShifts.length == 1) {
-            final singleShift = shiftCtrl.availableShifts.first;
-            shiftCtrl.selectedShiftForRegularization =
-                singleShift.id?.toString();
-            shiftCtrl.update([ShiftController.shiftDropdownKey]);
-          }
-        }
-
-        final isDropdownDisabled = shiftCtrl.availableShifts.length == 1 &&
-            shiftCtrl.selectedShiftForRegularization != null;
-
-        String? shiftTiming;
-
-        final selectedShift = shiftCtrl.availableShifts.firstWhereOrNull(
-            (shift) => shift.id?.toString() == shiftCtrl.selectedShiftForRegularization,
+ Widget _buildShiftDropdown() {
+  return GetBuilder<ShiftController>(
+    id: ShiftController.shiftDropdownKey,
+    builder: (shiftCtrl) {
+      if (shiftCtrl.isShiftsLoading) {
+        return const Center(
+          child: CircularProgressIndicator(color: AppColors.parentBgColor),
         );
+      }
 
-        if (selectedShift != null &&
-            selectedShift.inTime != null &&
-            selectedShift.outTime != null) {
-          try {
-            final selectedDate = DateTime.now();
+      if (shiftCtrl.selectedShiftForRegularization == null &&
+          shiftCtrl.availableShifts.isNotEmpty) {
+        final currentShift = shiftCtrl.availableShifts
+            .firstWhereOrNull((shift) => shift.isCurrent == true);
 
-              final startUtc = DateFormat("HH:mm:ss").parse(selectedShift.inTime!, true);
-              final endUtc = DateFormat("HH:mm:ss").parse(selectedShift.outTime!, true);
-
-            final startLocal = startUtc.toLocal();
-            final endLocal = endUtc.toLocal();
-
-            final formattedStart = DateFormat('hh:mm a').format(
-              DateTime(selectedDate.year, selectedDate.month, selectedDate.day,
-                  startLocal.hour, startLocal.minute),
-            );
-            final formattedEnd = DateFormat('hh:mm a').format(
-              DateTime(selectedDate.year, selectedDate.month, selectedDate.day,
-                  endLocal.hour, endLocal.minute),
-            );
-
-            shiftTiming = "$formattedStart - $formattedEnd";
-          } catch (e) {
-            debugPrint("Shift time parse error: $e");
-          }
+        if (currentShift != null) {
+          shiftCtrl.selectedShiftForRegularization =
+              currentShift.id?.toString();
+          shiftCtrl.update([ShiftController.shiftDropdownKey]);
+        } else if (shiftCtrl.availableShifts.length == 1) {
+          final singleShift = shiftCtrl.availableShifts.first;
+          shiftCtrl.selectedShiftForRegularization =
+              singleShift.id?.toString();
+          shiftCtrl.update([ShiftController.shiftDropdownKey]);
         }
+      }
 
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                Text(
-                  'Select Shift',
-                  style: AppTextStyle.largeHeader.copyWith(
-                    fontSize: 14,
-                    color: Colors.white,
-                  ),
+      final isDropdownDisabled = shiftCtrl.availableShifts.length == 1 &&
+          shiftCtrl.selectedShiftForRegularization != null;
+
+      String? shiftTiming;
+
+      final selectedShift = shiftCtrl.availableShifts.firstWhereOrNull(
+          (shift) => shift.id?.toString() == shiftCtrl.selectedShiftForRegularization,
+      );
+
+      if (selectedShift != null &&
+          selectedShift.inTime != null &&
+          selectedShift.outTime != null) {
+        try {
+          final selectedDate = DateTime.now();
+
+          final startUtc = DateFormat("HH:mm:ss").parse(selectedShift.inTime!, true);
+          final endUtc = DateFormat("HH:mm:ss").parse(selectedShift.outTime!, true);
+
+          final startLocal = startUtc.toLocal();
+          final endLocal = endUtc.toLocal();
+
+          final formattedStart = DateFormat('hh:mm a').format(
+            DateTime(selectedDate.year, selectedDate.month, selectedDate.day,
+                startLocal.hour, startLocal.minute),
+          );
+          final formattedEnd = DateFormat('hh:mm a').format(
+            DateTime(selectedDate.year, selectedDate.month, selectedDate.day,
+                endLocal.hour, endLocal.minute),
+          );
+
+          shiftTiming = "$formattedStart - $formattedEnd";
+        } catch (e) {
+          debugPrint("Shift time parse error: $e");
+        }
+      }
+
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Text(
+                'Select Shift',
+                style: AppTextStyle.largeHeader.copyWith(
+                  fontSize: 14,
+                  color: Colors.white,
                 ),
-                4.width,
-                Text('*',
-                      style: AppTextStyle.largeHeader.copyWith(color: Colors.red, fontSize: 16)),
-              ],
-            ),
-            10.height,
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 12),
+              ),
+              4.width,
+              Text('*',
+                    style: AppTextStyle.largeHeader.copyWith(color: Colors.red, fontSize: 16)),
+            ],
+          ),
+          10.height,
+          InkWell(
+            onTap: isDropdownDisabled ? null : () {
+              showModalBottomSheet(
+                context: context,
+                backgroundColor: Colors.transparent,
+                isScrollControlled: true,
+                builder: (BuildContext context) {
+                  return Container(
+                    decoration: BoxDecoration(
+                      color: AppColors.bottomBarBackColor,
+                      borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+                    ),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        16.height,
+                        Text(
+                          'Select Shift',
+                          style: AppTextStyle.mediumNormalText.copyWith(
+                            fontSize: 18,
+                            fontWeight: FontWeight.bold,
+                            color: AppColors.white,
+                          ),
+                        ),
+                        Divider(color: AppColors.textGreyColor),
+                        ListView.builder(
+                          shrinkWrap: true,
+                          itemCount: shiftCtrl.availableShifts.length,
+                          itemBuilder: (context, index) {
+                            final shift = shiftCtrl.availableShifts[index];
+                            final isSelected = shift.id?.toString() == 
+                                shiftCtrl.selectedShiftForRegularization;
+                            return InkWell(
+                              onTap: () {
+                                shiftCtrl.selectedShiftForRegularization = 
+                                    shift.id?.toString();
+                                shiftCtrl.update([ShiftController.shiftDropdownKey]);
+                                controller.validateFields();
+                                for (int i = 0; i < adjustmentEntries.length; i++) {
+                                  adjustmentEntries[i].outTimeError = 
+                                      validateAdjustmentTimes(i);
+                                }
+                                adjustmentEntries.refresh();
+                                updateSaveButtonState();
+                                Navigator.pop(context);
+                              },
+                              child: Container(
+                                padding: EdgeInsets.symmetric(
+                                    horizontal: 16, vertical: 16),
+                                decoration: BoxDecoration(
+                                  color: isSelected 
+                                      ? AppColors.parentBgColor.withOpacity(0.2)
+                                      : Colors.transparent,
+                                  border: Border(
+                                    bottom: BorderSide(
+                                      color: AppColors.textGreyColor.withOpacity(0.3),
+                                      width: 0.5,
+                                    ),
+                                  ),
+                                ),
+                                child: Row(
+                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                  children: [
+                                    Text(
+                                      shift.shiftType ?? 'Unknown',
+                                      style: AppTextStyle.mediumNormalText.copyWith(
+                                        color: isSelected 
+                                            ? AppColors.parentBgColor
+                                            : AppColors.white,
+                                        fontWeight: isSelected 
+                                            ? FontWeight.bold 
+                                            : FontWeight.normal,
+                                      ),
+                                    ),
+                                    if (isSelected)
+                                      Icon(
+                                        Icons.check,
+                                        color: AppColors.parentBgColor,
+                                        size: 20,
+                                      ),
+                                  ],
+                                ),
+                              ),
+                            );
+                          },
+                        ),
+                        20.height,
+                      ],
+                    ),
+                  );
+                },
+              );
+            },
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
               decoration: BoxDecoration(
                 color: AppColors.bottomBarBackColor,
                 border: Border.all(color: AppColors.textGreyColor),
                 borderRadius: BorderRadius.circular(8),
               ),
-              child: IgnorePointer(
-                ignoring: isDropdownDisabled,
-                child: DropdownButtonHideUnderline(
-                  child: DropdownButton<String>(
-                    isExpanded: true,
-                    value: shiftCtrl.selectedShiftForRegularization != null &&
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text(
+                    shiftCtrl.selectedShiftForRegularization != null &&
                             shiftCtrl.availableShifts.any((shift) => 
                               shift.id?.toString() == shiftCtrl.selectedShiftForRegularization)
-                        ? shiftCtrl.selectedShiftForRegularization
-                        : null,
-                    hint: Text(
-                      'Select Shift',
-                      style: AppTextStyle.mediumNormalText.copyWith(
-                        color: AppColors.textGreyColor,
-                      ),
-                    ),
-                    dropdownColor: AppColors.bottomBarBackColor,
-                    icon: Icon(
-                      Icons.arrow_drop_down,
-                      color: isDropdownDisabled
-                          ? AppColors.textGreyColor.withOpacity(0.4)
-                          : AppColors.white,
-                    ),
+                        ? shiftCtrl.availableShifts
+                            .firstWhere((shift) => 
+                              shift.id?.toString() == shiftCtrl.selectedShiftForRegularization)
+                            .shiftType ?? 'Unknown'
+                        : 'Select Shift',
                     style: AppTextStyle.mediumNormalText.copyWith(
-                      color: AppColors.white,
+                      color: shiftCtrl.selectedShiftForRegularization != null
+                          ? AppColors.white
+                          : AppColors.textGreyColor,
                     ),
-                    items: shiftCtrl.availableShifts.map((shift) {
-                      return DropdownMenuItem<String>(
-                        value: shift.id?.toString(),
-                        child: Text(
-                          shift.shiftType ?? 'Unknown',
-                          style: AppTextStyle.mediumNormalText.copyWith(
-                            color: AppColors.white,
-                          ),
-                        ),
-                      );
-                    }).toList(),
-                    onChanged: (String? newValue) {
-                      shiftCtrl.selectedShiftForRegularization = newValue;
-                      shiftCtrl.update([ShiftController.shiftDropdownKey]);
-                      controller.validateFields();
-                      for (int i = 0; i < adjustmentEntries.length; i++) {
-                        adjustmentEntries[i].outTimeError = validateAdjustmentTimes(i);
-                      }
-                      adjustmentEntries.refresh();
-                      updateSaveButtonState();
-                    },
                   ),
-                ),
+                  Icon(
+                    Icons.arrow_drop_down,
+                    color: isDropdownDisabled
+                        ? AppColors.textGreyColor.withOpacity(0.4)
+                        : AppColors.white,
+                  ),
+                ],
               ),
             ),
-            if (shiftTiming != null) ...[
-              8.height,
-              Text(
-                "Shift Timing: $shiftTiming",
-                style: AppTextStyle.mediumNormalText.copyWith(
-                  color: AppColors.parentBgColor,
-                  fontSize: 13,
-                  fontWeight: FontWeight.w600,
-                ),
+          ),
+          if (shiftTiming != null) ...[
+            8.height,
+            Text(
+              "Shift Timing: $shiftTiming",
+              style: AppTextStyle.mediumNormalText.copyWith(
+                color: AppColors.parentBgColor,
+                fontSize: 13,
+                fontWeight: FontWeight.w600,
               ),
-            ],
+            ),
           ],
-        );
-      },
-    );
-  }
-
+        ],
+      );
+    },
+  );
+}
   Widget _buildTimePicker(
       String label, bool isStartTime, BuildContext context) {
     bool _isSelectedDateToday() {
