@@ -264,7 +264,7 @@ class _PaymentHistoryCard extends StatelessWidget {
                           ),
                           2.height,
                           Text(
-                            DateTimeConversion.formatDateString(
+                            DateTimeConversion.formatBackendDateWithIST(
                               payment.date.toString(),
                             ),
                             style: AppTextStyle.smallNormalText.copyWith(

@@ -210,7 +210,7 @@ class TripDetailBottomSheet extends StatelessWidget {
                 child: _buildInfoItem(
                   icon: Icons.event,
                   label: 'Start Date',
-                  value: _formatDate(tripDetail.startDate),
+                  value: DateTimeConversion.formatBackendDateWithIST(tripDetail.startDate.toString()),
                   iconColor: AppColors.greenColor,
                 ),
               ),
@@ -242,7 +242,7 @@ class TripDetailBottomSheet extends StatelessWidget {
                 child: _buildInfoItem(
                   icon: Icons.event_available,
                   label: 'End Date',
-                  value: DateTimeConversion.formatDateString(tripDetail.endDate),
+                  value: DateTimeConversion.formatBackendDateWithIST(tripDetail.endDate),
                   iconColor: AppColors.yellowColor,
                 ),
               ),
@@ -602,17 +602,17 @@ class TripDetailBottomSheet extends StatelessWidget {
     );
   }
 
-  static String _formatDate(dynamic date) {
-    if (date == null) return 'Not specified';
-    try {
-      if (date is DateTime) {
-        return DateFormat('MMM dd, yyyy').format(date);
-      }
-      return DateFormat('MMM dd, yyyy').format(DateTime.parse(date.toString()));
-    } catch (_) {
-      return 'Not specified';
-    }
-  }
+  // static String _formatDate(dynamic date) {
+  //   if (date == null) return 'Not specified';
+  //   try {
+  //     if (date is DateTime) {
+  //       return DateFormat('MMM dd, yyyy').format(date);
+  //     }
+  //     return DateFormat('MMM dd, yyyy').format(DateTime.parse(date.toString()));
+  //   } catch (_) {
+  //     return 'Not specified';
+  //   }
+  // }
 
   static String _formatTime(dynamic time) {
     if (time == null) return '-';

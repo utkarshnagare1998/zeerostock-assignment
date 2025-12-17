@@ -1,5 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:get_storage/get_storage.dart';
 import 'package:office_book_app/features/trip_details/model/trip_installment_model.dart';
+import 'package:office_book_app/features/payement_gateway/widget/payment_bottom_sheet.dart';
+import 'package:office_book_app/utils/constants/local_storage_key_strings.dart';
+import 'package:office_book_app/utils/date_conversion.dart';
+import 'package:office_book_app/utils/networks/toast_services/toast_services.dart';
 
 import '../../../utils/constants/app_colors.dart';
 import '../../../utils/themes/app_text_style.dart';
@@ -172,7 +177,7 @@ class _InstallmentCard extends StatelessWidget {
     final String installmentNum = installment.installmentNumber?.toString() ?? '-';
     final String remaining = installment.remainingAmount ?? '0';
     final String total = installment.totalAmount ?? '0';
-    final String dueDate = _formatDate(installment.dueDate);
+    // final String dueDate = _formatDate(installment.dueDate);
     final String status = installment.status ?? 'Unknown';
     final bool isPaid = status.toLowerCase() == 'paid';
     final bool isPending = status.toLowerCase() == 'pending';
@@ -265,7 +270,7 @@ class _InstallmentCard extends StatelessWidget {
                       _buildInfoRow(
                         Icons.calendar_today,
                         'Due Date',
-                        dueDate,
+                        DateTimeConversion.formatBackendDateWithIST(installment.dueDate.toString()),
                       ),
                       if (!isPaid) ...[
                         8.height,
@@ -382,23 +387,59 @@ class _InstallmentCard extends StatelessWidget {
   }
 
   void _handlePayment(BuildContext context) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Row(
-          children: [
-            const Icon(Icons.info_outline, color: Colors.white),
-            12.width,
-            const Expanded(
-              child: Text('Payment flow not configured'),
-            ),
-          ],
-        ),
-        backgroundColor: AppColors.orangeColor,
-        behavior: SnackBarBehavior.floating,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(10),
-        ),
-      ),
+    if ((installment.routeParticipantId ?? '').isEmpty) {
+      ToastServices.error('Error', 'Route participant information is missing.');
+      return;
+    }
+
+    // if ((installment.clientId ?? '').isEmpty) {
+    //   ToastServices.error('Error', 'Client information is missing.');
+    //   return;
+    // }
+
+    // if ((installment.id ?? '').isEmpty) {
+    //   ToastServices.error('Error', 'Installment information is missing.');
+    //   return;
+    // }
+
+    // Get userId from local storage
+    final String? userId = GetStorage().read(LocalStorageKeyStrings.loggedInUserId)?.toString();
+    if (userId == null || userId.isEmpty) {
+      ToastServices.error('Error', 'User information is missing. Please login again.');
+      return;
+    }
+
+ final String? clientId = GetStorage().read(LocalStorageKeyStrings.clientId)?.toString();
+    if (clientId == null || clientId.isEmpty) {
+      ToastServices.error('Error', 'Client information is missing. Please login again.');
+      return;
+    }
+    // Parse remaining amount
+    final double amount = double.tryParse(installment.remainingAmount ?? '0') ?? 0.0;
+    if (amount <= 0) {
+      ToastServices.error('Error', 'Invalid payment amount.');
+      return;
+    }
+
+    // Show payment bottom sheet
+    PaymentBottomSheet.show(
+      context: context,
+      clientId:clientId ,
+      feesDetailsId: '', 
+      installmentId: '', 
+      academicSessionId: '', 
+      amount: amount,
+      referenceId: installment.routeParticipantId!, 
+      userId: userId,
+      receivedBy: userId, 
+      type: 'transport', 
+      requestedBy: userId, 
+      installment: null, 
+      template: null, 
+      templateId: null, 
+      returnUrl: null, 
+      subtype: null,
+      paymentMode: null,
     );
   }
 }
