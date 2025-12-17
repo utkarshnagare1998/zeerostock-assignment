@@ -4,6 +4,7 @@ import 'package:get_storage/get_storage.dart';
 import 'package:office_book_app/features/profile/controller/profile_controller.dart';
 import 'package:office_book_app/utils/constants/local_storage_key_strings.dart';
 import 'package:office_book_app/utils/extension/sized_box_extension.dart';
+import 'package:office_book_app/utils/logger_service.dart';
 import 'package:office_book_app/utils/navigation/app_routes.dart';
 import '../../../utils/constants/app_colors.dart';
 import '../../../utils/constants/app_strings.dart';
@@ -85,17 +86,8 @@ class _AttendanceRegularizationBottomSheetState
         )
         ?.inTime;
 
-    final AttendanceAdjustmentEntry? lastEntry =
-        adjustmentEntries.lastWhereOrNull(
-      (entry) => entry.outTime != null,
-    );
-    final TimeOfDay? lastOut = lastEntry?.outTime;
-
     if (firstIn != null) {
       controller.startTime = firstIn;
-    }
-    if (lastOut != null) {
-      controller.endTime = lastOut;
     }
 
     controller.update([controller.timePickerWidgetKey]);
@@ -211,6 +203,21 @@ class _AttendanceRegularizationBottomSheetState
     if (attendance == null) return;
 
     adjustmentEntries.clear();
+    TimeOfDay? apiEndTime;
+    if (attendance.workPeriods != null && attendance.workPeriods!.isNotEmpty) {
+      DateTime? lastPunchOut;
+      for (final p in attendance.workPeriods!) {
+        if (p.punchOutTime != null) {
+          if (lastPunchOut == null || p.punchOutTime!.isAfter(lastPunchOut)) {
+            lastPunchOut = p.punchOutTime;
+          }
+        }
+      }
+      if (lastPunchOut != null) {
+        final local = lastPunchOut.toLocal();
+        apiEndTime = TimeOfDay(hour: local.hour, minute: local.minute);
+      }
+    }
 
     final List<Map<String, dynamic>> allEvents = [];
     bool isSameTime(DateTime a, DateTime b) {
@@ -363,7 +370,7 @@ class _AttendanceRegularizationBottomSheetState
           }
           currentPunchIn = timeOfDay;
         }
-        else if (status == 'break' ||
+        else if (
             status == 'punch_out' ||
             status == 'out') {
           if (currentPunchIn != null) {
@@ -377,7 +384,7 @@ class _AttendanceRegularizationBottomSheetState
           }
         }
       } catch (e) {
-        debugPrint('Error building adjustment entries: $e');
+        LoggerService.log('Error building adjustment entries: $e');
         continue;
       }
     }
@@ -394,16 +401,18 @@ class _AttendanceRegularizationBottomSheetState
         endTime = TimeOfDay(hour: now.hour, minute: now.minute);
       }
 
-      adjustmentEntries.add(
-        AttendanceAdjustmentEntry(
-          inTime: currentPunchIn,
-          outTime: endTime,
-        ),
-      );
+if (currentPunchIn != null) {
+  adjustmentEntries.add(
+    AttendanceAdjustmentEntry(
+      inTime: currentPunchIn,
+      outTime: null, 
+    ),
+  );
+}
     }
     if (adjustmentEntries.isNotEmpty) {
       controller.startTime = adjustmentEntries.first.inTime;
-      controller.endTime = adjustmentEntries.last.outTime;
+      controller.endTime = apiEndTime;
       controller.update([controller.timePickerWidgetKey]);
       adjustmentEntries.refresh();
       updateSaveButtonState();
@@ -892,6 +901,7 @@ class _AttendanceRegularizationBottomSheetState
                     );
                   }),
                 ],
+                15.height,
                 GetBuilder<AttendanceRegularizationController>(
                   id: controller.errorWidgetkey,
                   builder: (controller) => TitleTextFormField(
@@ -1116,7 +1126,6 @@ class _AttendanceRegularizationBottomSheetState
 
           return Container(
           margin: EdgeInsets.only(bottom: index == adjustmentEntries.length - 1 ? 0 : 10), 
-        padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
               color: AppColors.bottomBarBackColor,
               borderRadius: BorderRadius.circular(8),
@@ -1125,6 +1134,7 @@ class _AttendanceRegularizationBottomSheetState
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Row(
+                  mainAxisAlignment: MainAxisAlignment.start,
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     _buildAdjustmentTimePicker(index, true, context),
