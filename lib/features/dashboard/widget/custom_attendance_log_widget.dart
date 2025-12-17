@@ -147,7 +147,7 @@ class CustomAttendanceLogWidget extends StatelessWidget {
                             body: const AttendanceRegularizationBottomSheet(),
                             constraints: BoxConstraints(
                               maxWidth: MediaQuery.of(context).size.width,
-                              maxHeight: MediaQuery.of(context).size.height,
+                              maxHeight: MediaQuery.of(context).size.height * 0.8,
                             ),
                           ).whenComplete(() {
                 regularizationController.resetForm();
@@ -467,62 +467,67 @@ class CustomAttendanceLogWidget extends StatelessWidget {
                   fontWeight: FontWeight.bold),
             ),
             GetBuilder<CalendarController>(
-              builder: (controller) {
-                final selectedDate = controller.selectedDate;
+  builder: (controller) {
+    final selectedDate = controller.selectedDate;
     final status = controller.getShiftStatus(selectedDate).trim().toUpperCase();
 
-                final isSunday = selectedDate.weekday == DateTime.sunday;
-                final isHoliday = status == 'H';
-                final isCompOff = status == 'CO';
-                final isCompOffPending = status == 'COMP_OFF_PENDING';
-     final isWeeklyOff = status == 'WO' || status == 'WEEKLY_OFF' || status == 'WEEKLY OFF';
-    if ((isSunday || isHoliday || isWeeklyOff) && !isCompOff && !isCompOffPending) {
-                  return InkWell(
-                    onTap: () {
-                      if (status == 'REGULARIZE_PENDING') {
-                        ToastServices.error("Error","You have already applied regularization request");
+    final isSunday = selectedDate.weekday == DateTime.sunday;
+    final isHoliday = status == 'H';
+    final isCompOff = status == 'CO';
+    final isCompOffPending = status == 'COMP_OFF_PENDING';
+    final isWeeklyOff = status == 'WO' || status == 'WEEKLY_OFF' || status == 'WEEKLY OFF';
+    final isValidSunday = isSunday && (isHoliday || isWeeklyOff);
 
-                        return;
-                      }
+    if ( (isValidSunday || (!isSunday && (isHoliday || isWeeklyOff))) 
+         && !isCompOff 
+         && !isCompOffPending) 
+    {
+      return InkWell(
+        onTap: () {
+          if (status == 'REGULARIZE_PENDING') {
+            ToastServices.error("Error","You have already applied regularization request");
 
-                      if (status == 'RR') {
-                        ToastServices.error("Error","You have already applied regularization request");
+            return;
+          }
 
-                        return;
-                      }
+          if (status == 'RR') {
+            ToastServices.error("Error","You have already applied regularization request");
 
-                      CommonBottomSheet.show(
-                        body: CompOffApplySheet(selectedDate: selectedDate),
-                        constraints: BoxConstraints(
-                          maxWidth: MediaQuery.of(context).size.width,
-                          maxHeight: MediaQuery.of(context).size.height,
-                        ),
-                      );
-                    },
-                    child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                      decoration: BoxDecoration(
-                        border: Border.all(
-                          color: AppColors.textGreyColor,
-                          width: 0.3,
-                        ),
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                      child: Text(
-                        'Compensatory Off',
-                        style: AppTextStyle.mediumNormalText.copyWith(
-                          color: AppColors.white,
-                          fontSize: 15,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                    ),
-                  );
-                } else {
-                  return const SizedBox.shrink();
-                }
-              },
+            return;
+          }
+
+          CommonBottomSheet.show(
+            body: CompOffApplySheet(selectedDate: selectedDate),
+            constraints: BoxConstraints(
+              maxWidth: MediaQuery.of(context).size.width,
+              maxHeight: MediaQuery.of(context).size.height,
             ),
+          );
+        },
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+          decoration: BoxDecoration(
+            border: Border.all(
+              color: AppColors.textGreyColor,
+              width: 0.3,
+            ),
+            borderRadius: BorderRadius.circular(8),
+          ),
+          child: Text(
+            'Compensatory Off',
+            style: AppTextStyle.mediumNormalText.copyWith(
+              color: AppColors.white,
+              fontSize: 15,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+        ),
+      );
+                } else {
+      return const SizedBox.shrink();
+    }
+  },
+),
           ],
         ),
         const Row(

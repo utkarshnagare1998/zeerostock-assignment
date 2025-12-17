@@ -28,45 +28,50 @@ class AssignmentDetailScreen extends StatelessWidget {
 
     return Scaffold(
       backgroundColor: AppColors.backgroundColor,
-      body: Stack(
-        children: [
-          const Column(
-            children: [
-              BackgroundImageWidget(
-                mobileHeightFactor: 0.25,
-                webHeight: 0.2,
-                imagePath: AppImages.dashboardScreenBgImage,
-              ),
-            ],
-          ),
-          Padding(
-            padding: const EdgeInsets.only(top: 20, left: 20, right: 20),
-            child: Column(
+      body: Padding(
+        padding:  EdgeInsets.only(
+          bottom: MediaQuery.of(context).padding.bottom,
+        ),
+        child: Stack(
+          children: [
+            const Column(
               children: [
-                HcNormalAppbarWidget(title: 'Assignment Details'),
-                20.height,
-                Expanded(
-                  child: GetBuilder<AssignmentController>(
-                    id: controller.assignmentDetailUiChangeKey,
-                    builder: (controller) => SingleChildScrollView(
-                      child: Column(
-                        children: [
-                          _buildAssignmentInfo(),
-                          15.height,
-                          if (assignment.assignmentLinks?.isNotEmpty == true)
-                            _buildAttachments(controller),
-                          15.height,
-                          _buildSubmissionForm(controller),
-                          20.height,
-                        ],
-                      ),
-                    ),
-                  ),
+                BackgroundImageWidget(
+                  mobileHeightFactor: 0.25,
+                  webHeight: 0.2,
+                  imagePath: AppImages.dashboardScreenBgImage,
                 ),
               ],
             ),
-          ),
-        ],
+            Padding(
+              padding: const EdgeInsets.only(top: 20, left: 20, right: 20),
+              child: Column(
+                children: [
+                  HcNormalAppbarWidget(title: 'Assignment Details'),
+                  20.height,
+                  Expanded(
+                    child: GetBuilder<AssignmentController>(
+                      id: controller.assignmentDetailUiChangeKey,
+                      builder: (controller) => SingleChildScrollView(
+                        child: Column(
+                          children: [
+                            _buildAssignmentInfo(),
+                            15.height,
+                            if (assignment.assignmentLinks?.isNotEmpty == true)
+                              _buildAttachments(controller),
+                            15.height,
+                            _buildSubmissionForm(controller),
+                            20.height,
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -135,7 +140,19 @@ class AssignmentDetailScreen extends StatelessWidget {
       title: "Submit Assignment",
       children: [
         // Notes Field
-        Text("Notes *", style: _labelStyle()),
+       RichText(
+  text: TextSpan(
+    text: "Notes ",
+    style: _labelStyle(), 
+    children: [
+      TextSpan(
+        text: "*",
+        style: _labelStyle().copyWith(color: Colors.red),
+      ),
+    ],
+  ),
+),
+
         8.height,
         CustomTextField(
           controller: controller.notesController,

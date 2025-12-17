@@ -20,6 +20,7 @@ import 'package:intl/intl.dart';
 import 'package:go_router/go_router.dart';
 import '../../bottom_nav_bar/bottom_nav_bar_controller.dart';
 import '../../leave/model/regularization_response_model.dart';
+import 'package:collection/collection.dart';
 
 class AttendanceAdjustmentEntry {
   TimeOfDay? inTime;
@@ -59,7 +60,76 @@ class _AttendanceRegularizationBottomSheetState
 
   final String adjustmentEntriesKey = 'adjustmentEntries';
 
-    final RxList<AttendanceAdjustmentEntry> adjustmentEntries = <AttendanceAdjustmentEntry>[].obs;
+  final RxList<AttendanceAdjustmentEntry> adjustmentEntries =
+      <AttendanceAdjustmentEntry>[].obs;
+
+  void _patchLastAdjustmentOutTime() {
+    if (adjustmentEntries.isNotEmpty && controller.endTime != null) {
+      final lastEntry = adjustmentEntries.last;
+      if (lastEntry.outTime == null) {
+        lastEntry.outTime = controller.endTime;
+        lastEntry.outTimeError =
+            validateAdjustmentTimes(adjustmentEntries.length - 1);
+        adjustmentEntries.refresh();
+        updateSaveButtonState();
+      }
+    }
+  }
+
+  void _syncMainTimesFromAdjustments() {
+    if (adjustmentEntries.isEmpty) return;
+
+    final TimeOfDay? firstIn = adjustmentEntries
+        .firstWhereOrNull(
+          (entry) => entry.inTime != null,
+        )
+        ?.inTime;
+
+    final AttendanceAdjustmentEntry? lastEntry =
+        adjustmentEntries.lastWhereOrNull(
+      (entry) => entry.outTime != null,
+    );
+    final TimeOfDay? lastOut = lastEntry?.outTime;
+
+    if (firstIn != null) {
+      controller.startTime = firstIn;
+    }
+    if (lastOut != null) {
+      controller.endTime = lastOut;
+    }
+
+    controller.update([controller.timePickerWidgetKey]);
+  }
+
+  void _syncFirstEntryWithStartTime() {
+    if (adjustmentEntries.isEmpty || controller.startTime == null) return;
+
+    final firstEntry = adjustmentEntries.first;
+    final startMinutes =
+        controller.startTime!.hour * 60 + controller.startTime!.minute;
+    final firstInMinutes = firstEntry.inTime != null
+        ? (firstEntry.inTime!.hour * 60 + firstEntry.inTime!.minute)
+        : -1;
+
+    if (firstInMinutes < startMinutes) {
+      firstEntry.inTime = controller.startTime;
+      firstEntry.inTimeError = null;
+      adjustmentEntries.refresh();
+    }
+  }
+
+  void _syncLastEntryWithEndTime() {
+    if (adjustmentEntries.isEmpty || controller.endTime == null) return;
+
+    final lastIndex = adjustmentEntries.length - 1;
+    final lastEntry = adjustmentEntries[lastIndex];
+
+    if (lastEntry.outTime != controller.endTime) {
+      lastEntry.outTime = controller.endTime;
+      lastEntry.outTimeError = validateAdjustmentTimes(lastIndex);
+      adjustmentEntries.refresh();
+    }
+  }
 
   @override
   void initState() {
@@ -68,33 +138,426 @@ class _AttendanceRegularizationBottomSheetState
       if (shiftController.availableShifts.isEmpty) {
         await shiftController.fetchShifts();
       }
-      
-      shiftController.initializeShiftForRegularization();    
+
+      shiftController.initializeShiftForRegularization();
       if (widget.isEditMode && widget.editData != null) {
-        _populateFormWithEditData();
+        _populateFormWithEditData(); 
+      } else {
+        _prefillAdjustmentEntriesFromAttendance(); 
+      }
+      _syncMainTimesFromAdjustments();
+    });
+  }
+
+  String? validateInTimeWithOutTime(int index) {
+    final entry = adjustmentEntries[index];
+    if (entry.inTime != null && entry.outTime != null) {
+      final inMinutes = entry.inTime!.hour * 60 + entry.inTime!.minute;
+      final outMinutes = entry.outTime!.hour * 60 + entry.outTime!.minute;
+
+      if (inMinutes >= outMinutes) {
+        return 'Start must be before End time';
+      }
+    }
+    return null;
+  }
+
+  bool canAddAdjustmentAfter(int index) {
+    final entry = adjustmentEntries[index];
+
+    if (entry.inTime == null) {
+      return false;
+    }
+
+    if (entry.inTimeError != null && entry.inTimeError!.isNotEmpty) {
+      return false;
+    }
+
+    if (entry.outTimeError != null && entry.outTimeError!.isNotEmpty) {
+      return false;
+    }
+
+    if (entry.outTime != null && index < adjustmentEntries.length - 1) {
+      final nextEntry = adjustmentEntries[index + 1];
+      if (nextEntry.inTime != null) {
+        final nextInMinutes =
+            nextEntry.inTime!.hour * 60 + nextEntry.inTime!.minute;
+        final outMinutes = entry.outTime!.hour * 60 + entry.outTime!.minute;
+        if (outMinutes == nextInMinutes) {
+          return false;
+        }
+      }
+    }
+
+    return true;
+  }
+
+  Map<String, TimeOfDay?> getTimeConstraintsForNewEntry(int afterIndex) {
+    TimeOfDay? minTime;
+    TimeOfDay? maxTime;
+
+    if (afterIndex >= 0 && afterIndex < adjustmentEntries.length) {
+      minTime = adjustmentEntries[afterIndex].outTime;
+    }
+
+    if (afterIndex + 1 < adjustmentEntries.length) {
+      maxTime = adjustmentEntries[afterIndex + 1].inTime;
+    }
+
+    return {'minTime': minTime, 'maxTime': maxTime};
+  }
+  void _prefillAdjustmentEntriesFromAttendance() {
+    final attendance = calencontroller.selectedDateAttendance;
+    if (attendance == null) return;
+
+    adjustmentEntries.clear();
+
+    final List<Map<String, dynamic>> allEvents = [];
+    bool isSameTime(DateTime a, DateTime b) {
+      return a.year == b.year &&
+          a.month == b.month &&
+          a.day == b.day &&
+          a.hour == b.hour &&
+          a.minute == b.minute;
+    }
+
+    if (attendance.workPeriods != null) {
+      for (final p in attendance.workPeriods!) {
+        if (p.punchInTime != null) {
+          allEvents.add({
+            'time': p.punchInTime,
+            'status': 'punch_in',
+          });
+        }
+        if (p.punchOutTime != null) {
+          allEvents.add({
+            'time': p.punchOutTime,
+            'status': 'punch_out',
+          });
+        }
+      }
+    }
+    if (attendance.inTime != null) {
+      allEvents.add({
+        'time': attendance.inTime,
+        'status': 'in',
+      });
+    }
+    if (attendance.outTime != null) {
+      allEvents.add({
+        'time': attendance.outTime,
+        'status': 'out',
+      });
+    }
+
+    if (attendance.breaks != null) {
+      for (final b in attendance.breaks!) {
+        if (b.breakTime != null) {
+          allEvents.add({
+            'time': b.breakTime,
+            'status': 'break',
+          });
+        }
+        if (b.resumeTime != null) {
+          allEvents.add({
+            'time': b.resumeTime,
+            'status': 'resume',
+          });
+        }
+      }
+    }
+
+    if (allEvents.isEmpty) {
+      return;
+    }
+
+    const priority = {
+      'in': 1,
+      'punch_in': 2,
+      'resume': 3,
+      'break': 4,
+      'punch_out': 5,
+      'out': 6,
+    };
+
+    allEvents.sort((a, b) {
+      try {
+        final DateTime timeA = DateTime.parse(a['time'].toString());
+        final DateTime timeB = DateTime.parse(b['time'].toString());
+
+        final cmp = timeA.compareTo(timeB);
+        if (cmp != 0) return cmp;
+
+        final statusA = a['status'].toString();
+        final statusB = b['status'].toString();
+        final pA = priority[statusA] ?? 999;
+        final pB = priority[statusB] ?? 999;
+        return pA.compareTo(pB);
+      } catch (_) {
+        return 0;
       }
     });
+
+    final List<Map<String, dynamic>> dedupEvents = [];
+
+    for (final event in allEvents) {
+      try {
+        final DateTime currentTime =
+            DateTime.parse(event['time'].toString()).toLocal();
+        final String currentStatus = event['status'].toString();
+
+        if (dedupEvents.isEmpty) {
+          dedupEvents.add(event);
+          continue;
+        }
+
+        final Map<String, dynamic> last = dedupEvents.last;
+        final DateTime lastTime =
+            DateTime.parse(last['time'].toString()).toLocal();
+        final String lastStatus = last['status'].toString();
+
+        if (isSameTime(currentTime, lastTime)) {
+          if ((lastStatus == 'in' && currentStatus == 'punch_in') ||
+              (lastStatus == 'punch_in' && currentStatus == 'in')) {
+            last['status'] = 'punch_in';
+            continue;
+          }
+
+          if ((lastStatus == 'out' && currentStatus == 'punch_out') ||
+              (lastStatus == 'punch_out' && currentStatus == 'out')) {
+            last['status'] = 'punch_out';
+            continue;
+          }
+
+          if (lastStatus == currentStatus) {
+            continue;
+          }
+
+          dedupEvents.add(event);
+        } else {
+          dedupEvents.add(event);
+        }
+      } catch (e) {
+        continue;
+      }
+    }   
+
+    TimeOfDay? currentPunchIn;
+
+    for (final e in dedupEvents) {
+      try {
+        final DateTime eventTime =
+            DateTime.parse(e['time'].toString()).toLocal();
+        final status = e['status'].toString();
+        final timeOfDay =
+            TimeOfDay(hour: eventTime.hour, minute: eventTime.minute);
+
+        if (status == 'in' || status == 'punch_in' || status == 'resume') {
+          if (currentPunchIn != null) {
+            adjustmentEntries.add(
+              AttendanceAdjustmentEntry(
+                inTime: currentPunchIn,
+                outTime: timeOfDay,
+              ),
+            );
+          }
+          currentPunchIn = timeOfDay;
+        }
+        else if (status == 'break' ||
+            status == 'punch_out' ||
+            status == 'out') {
+          if (currentPunchIn != null) {
+            adjustmentEntries.add(
+              AttendanceAdjustmentEntry(
+                inTime: currentPunchIn,
+                outTime: timeOfDay,
+              ),
+            );
+            currentPunchIn = null;
+          }
+        }
+      } catch (e) {
+        debugPrint('Error building adjustment entries: $e');
+        continue;
+      }
+    }
+
+    if (currentPunchIn != null) {
+      final now = DateTime.now();
+      final selectedDate = calencontroller.selectedDate;
+      final isToday = selectedDate.year == now.year &&
+          selectedDate.month == now.month &&
+          selectedDate.day == now.day;
+
+      TimeOfDay? endTime;
+      if (isToday) {
+        endTime = TimeOfDay(hour: now.hour, minute: now.minute);
+      }
+
+      adjustmentEntries.add(
+        AttendanceAdjustmentEntry(
+          inTime: currentPunchIn,
+          outTime: endTime,
+        ),
+      );
+    }
+    if (adjustmentEntries.isNotEmpty) {
+      controller.startTime = adjustmentEntries.first.inTime;
+      controller.endTime = adjustmentEntries.last.outTime;
+      controller.update([controller.timePickerWidgetKey]);
+      adjustmentEntries.refresh();
+      updateSaveButtonState();
+    }
+
   }
 
   void _populateFormWithEditData() {
     final editData = widget.editData!;
 
     controller.reasonControllerr.text = editData.reason ?? '';
+    adjustmentEntries.clear();
+    if (editData.logs != null && editData.logs!.isNotEmpty) {
 
-    if (editData.inTime != null && editData.inTime!.isNotEmpty) {
-        final parsedIn = _parseTimeString(DateTimeConversion.formatTimeStringWithIST(editData.inTime!));
-      controller.startTime = parsedIn ?? controller.startTime;
+      for (var log in editData.logs!) {
+        TimeOfDay? inTime;
+        TimeOfDay? outTime;
+
+        if (log.inTime != null && log.inTime!.isNotEmpty) {
+          try {
+            final parsedIn = DateTime.parse(log.inTime!);
+            inTime = TimeOfDay(hour: parsedIn.hour, minute: parsedIn.minute);
+          } catch (e) {
+            try {
+              inTime = _parseTimeString(
+                  DateTimeConversion.formatTimeStringWithIST(log.inTime!));
+            } catch (e2) {
+            }
+          }
+        }
+
+        if (log.outTime != null && log.outTime!.isNotEmpty) {
+          try {
+            final parsedOut = DateTime.parse(log.outTime!);
+            outTime = TimeOfDay(hour: parsedOut.hour, minute: parsedOut.minute);
+          } catch (e) {
+            try {
+              outTime = _parseTimeString(
+                  DateTimeConversion.formatTimeStringWithIST(log.outTime!));
+            } catch (e2) {
+            }
+          }
+        }
+
+        if (inTime != null || outTime != null) {
+          adjustmentEntries.add(
+            AttendanceAdjustmentEntry(
+              inTime: inTime,
+              outTime: outTime,
+            ),
+          );
+        } else {
+        }
+      }
     }
-    if (editData.outTime != null && editData.outTime!.isNotEmpty) {
-        final parsedOut = _parseTimeString(DateTimeConversion.formatTimeStringWithIST(editData.outTime!));
-      controller.endTime = parsedOut ?? controller.endTime;
+
+    if (adjustmentEntries.isEmpty) {
+      TimeOfDay? parsedIn;
+      TimeOfDay? parsedOut;
+
+      if (editData.inTime != null && editData.inTime!.isNotEmpty) {
+        try {
+          final parsed = DateTime.parse(editData.inTime!);
+          parsedIn = TimeOfDay(hour: parsed.hour, minute: parsed.minute);
+        } catch (e) {
+          try {
+            parsedIn = _parseTimeString(
+                DateTimeConversion.formatTimeStringWithIST(editData.inTime!));
+          } catch (e2) {
+          }
+        }
+      }
+
+      if (editData.outTime != null && editData.outTime!.isNotEmpty) {
+        try {
+          final parsed = DateTime.parse(editData.outTime!);
+          parsedOut = TimeOfDay(hour: parsed.hour, minute: parsed.minute);
+        } catch (e) {
+          try {
+            parsedOut = _parseTimeString(
+                DateTimeConversion.formatTimeStringWithIST(editData.outTime!));
+          } catch (e2) {
+          }
+        }
+      }
+
+      if (parsedIn != null || parsedOut != null) {
+        adjustmentEntries.add(
+          AttendanceAdjustmentEntry(
+            inTime: parsedIn,
+            outTime: parsedOut,
+          ),
+        );
+      }
+    }
+    if (adjustmentEntries.isNotEmpty) {
+      controller.startTime = adjustmentEntries.first.inTime;
+      final lastOutTime = adjustmentEntries.last.outTime;
+      if (lastOutTime != null) {
+        controller.endTime = lastOutTime;
+      } else {
+        if (editData.outTime != null && editData.outTime!.isNotEmpty) {
+          try {
+            try {
+              final parsed = DateTime.parse(editData.outTime!);
+              controller.endTime =
+                  TimeOfDay(hour: parsed.hour, minute: parsed.minute);
+            } catch (e) {
+              final parsedOut = _parseTimeString(
+                  DateTimeConversion.formatTimeStringWithIST(
+                      editData.outTime!));
+              if (parsedOut != null) {
+                controller.endTime = parsedOut;
+              }
+            }
+          } catch (e) {
+          }
+        }
+      }
+    } else {
+      if (editData.inTime != null && editData.inTime!.isNotEmpty) {
+        try {
+          try {
+            final parsed = DateTime.parse(editData.inTime!);
+            controller.startTime =
+                TimeOfDay(hour: parsed.hour, minute: parsed.minute);
+          } catch (e) {
+            final parsedIn = _parseTimeString(
+                DateTimeConversion.formatTimeStringWithIST(editData.inTime!));
+            controller.startTime = parsedIn ?? controller.startTime;
+          }
+        } catch (e) {
+        }
+      }
+      if (editData.outTime != null && editData.outTime!.isNotEmpty) {
+        try {
+          try {
+            final parsed = DateTime.parse(editData.outTime!);
+            controller.endTime =
+                TimeOfDay(hour: parsed.hour, minute: parsed.minute);
+          } catch (e) {
+            final parsedOut = _parseTimeString(
+                DateTimeConversion.formatTimeStringWithIST(editData.outTime!));
+            controller.endTime = parsedOut ?? controller.endTime;
+          }
+        } catch (e) {
+        }
+      }
     }
 
     if (editData.shiftId != null && editData.shiftId!.isNotEmpty) {
-      final shiftExists = shiftController.availableShifts.any(
-        (shift) => shift.id?.toString() == editData.shiftId
-      );
-      
+      final shiftExists = shiftController.availableShifts
+          .any((shift) => shift.id?.toString() == editData.shiftId);
+
       if (shiftExists) {
         shiftController.updateShiftForRegularization(editData.shiftId);
       } else {
@@ -102,7 +565,9 @@ class _AttendanceRegularizationBottomSheetState
       }
     }
 
+    adjustmentEntries.refresh();
     controller.update([controller.timePickerWidgetKey]);
+    updateSaveButtonState();
   }
 
   TimeOfDay? _parseTimeString(String timeStr) {
@@ -151,46 +616,70 @@ class _AttendanceRegularizationBottomSheetState
     return '';
   }
   bool get isSaveButtonEnabled {
-  final regularizetion = calencontroller.regularizetionConfigration;
-  final isRegularizationEnabled = (regularizetion?.configuration != null &&
-      regularizetion!.configuration!.regularizationReasonRequired == true);
-  final reasonFilled = !isRegularizationEnabled || controller.reasonControllerr.text.trim().isNotEmpty;
-  final startTimeSet = controller.startTime != null;
-  final endTimeSet = controller.endTime != null;
-  final shiftSelected = shiftController.selectedShiftForRegularization != null &&
-        shiftController.selectedShiftForRegularization!.isNotEmpty;
-  
-  final noTimeError = controller.errorMessage.isEmpty;
+    final regularizetion = calencontroller.regularizetionConfigration;
+    final isRegularizationEnabled = (regularizetion?.configuration != null &&
+        regularizetion!.configuration!.regularizationReasonRequired == true);
+    final attendanceAdjustmentEntry = (regularizetion?.configuration != null &&
+        regularizetion!.configuration!.attendanceAdjustmentAllowed == true);
 
-  bool allAdjustmentsValid = true;
-  if (adjustmentEntries.isNotEmpty) {
-    for (var entry in adjustmentEntries) {
-      if (entry.inTime == null || entry.outTime == null) {
+    final reasonFilled = !isRegularizationEnabled ||
+        controller.reasonControllerr.text.trim().isNotEmpty;
+    final shiftSelected =
+        shiftController.selectedShiftForRegularization != null &&
+            shiftController.selectedShiftForRegularization!.isNotEmpty;
+
+    final noTimeError = controller.errorMessage.isEmpty;
+
+    bool allAdjustmentsValid = true;
+
+    if (attendanceAdjustmentEntry) {
+      if (adjustmentEntries.isNotEmpty) {
+        for (var entry in adjustmentEntries) {
+          if (entry.inTime == null || entry.outTime == null) {
+            allAdjustmentsValid = false;
+            break;
+          }
+          if (entry.outTimeError != null && entry.outTimeError!.isNotEmpty) {
+            allAdjustmentsValid = false;
+            break;
+          }
+        }
+      } else {
         allAdjustmentsValid = false;
-        break;
       }
-      if (entry.outTimeError != null && entry.outTimeError!.isNotEmpty) {
-        allAdjustmentsValid = false;
-        break;
-      }
+    } else {
+      allAdjustmentsValid =
+          (controller.startTime != null && controller.endTime != null);
     }
-  }
 
-  return reasonFilled && startTimeSet && endTimeSet && shiftSelected && allAdjustmentsValid && noTimeError;
-}
+    return reasonFilled && shiftSelected && allAdjustmentsValid && noTimeError;
+  }
 
   void updateSaveButtonState() {
     controller.isSaveButtonEnable = isSaveButtonEnabled;
     controller.update([controller.timePickerWidgetKey]);
   }
-
   void addAdjustmentEntry() {
     adjustmentEntries.add(AttendanceAdjustmentEntry());
+    adjustmentEntries.refresh();
+    updateSaveButtonState();
+  }
+  void addAdjustmentEntryAfter(int index) {
+    final constraints = getTimeConstraintsForNewEntry(index);
+    final newEntry = AttendanceAdjustmentEntry(
+      inTime: constraints['minTime'],
+      outTime: null,
+    );
+    adjustmentEntries.insert(index + 1, newEntry);
+    adjustmentEntries.refresh();
+
     updateSaveButtonState();
   }
 
   void removeAdjustmentEntry(int index) {
     adjustmentEntries.removeAt(index);
+    adjustmentEntries.refresh();
+    _syncMainTimesFromAdjustments();
     updateSaveButtonState();
   }
 
@@ -201,47 +690,72 @@ class _AttendanceRegularizationBottomSheetState
       final outMinutes = entry.outTime!.hour * 60 + entry.outTime!.minute;
 
       final selectedShiftId = shiftController.selectedShiftForRegularization;
-      if (selectedShiftId == null || selectedShiftId.isEmpty) {
-        return 'Please select a shift first';
-      }
-      
-      final selectedShift = shiftController.availableShifts.firstWhereOrNull(
-        (shift) => shift.id?.toString() == selectedShiftId,
-      );
-      
-      if (selectedShift == null) {
-        return 'Invalid shift selected';
-      }
-      
-      final isOvernight = selectedShift.isOvernight ?? false;
-      
-      if (inMinutes == outMinutes) {
-        return 'In time cannot be the same as out time';
-      }
-      
-      final selectedDate = calencontroller.selectedDate;
-      final now = DateTime.now();
-      final isToday = selectedDate.year == now.year &&
-                      selectedDate.month == now.month &&
-                      selectedDate.day == now.day;
-      
-      if (!isOvernight && isToday) {
-        final currentMinutes = now.hour * 60 + now.minute;
-        
-        if (inMinutes > currentMinutes) {
-          return 'In time cannot be in the future for today';
-        }
-        
-        if (outMinutes > currentMinutes) {
-          return 'Out time cannot be in the future for today';
-        }
-      }
-      
-      if (isOvernight) {
-        return null;
-      } else {
-        if (outMinutes <= inMinutes) {
-          return 'Out time must be after in time';
+
+      if (selectedShiftId != null && selectedShiftId.isNotEmpty) {
+        final selectedShift = shiftController.availableShifts.firstWhereOrNull(
+          (shift) => shift.id?.toString() == selectedShiftId,
+        );
+
+        if (selectedShift != null) {
+          final isOvernight = selectedShift.isOvernight ?? false;
+
+          final selectedDate = calencontroller.selectedDate;
+          final now = DateTime.now();
+          final isToday = selectedDate.year == now.year &&
+              selectedDate.month == now.month &&
+              selectedDate.day == now.day;
+
+          if (!isOvernight && isToday) {
+            final currentMinutes = now.hour * 60 + now.minute;
+
+            if (inMinutes > currentMinutes) {
+              return 'In time cannot be in the future for today';
+            }
+
+            if (outMinutes > currentMinutes) {
+              return 'Out time cannot be in the future for today';
+            }
+          }
+
+          if (index > 0) {
+            final prevEntry = adjustmentEntries[index - 1];
+            if (prevEntry.outTime != null) {
+              final prevOutMinutes =
+                  prevEntry.outTime!.hour * 60 + prevEntry.outTime!.minute;
+              if (inMinutes < prevOutMinutes) {
+                return 'Start time must be equal to or after previous end time';
+              }
+            }
+          }
+
+          if (index < adjustmentEntries.length - 1) {
+            final nextEntry = adjustmentEntries[index + 1];
+            if (nextEntry.inTime != null) {
+              final nextInMinutes =
+                  nextEntry.inTime!.hour * 60 + nextEntry.inTime!.minute;
+              if (outMinutes > nextInMinutes) {
+                return 'End time must be equal to or before next start time';
+              }
+            }
+          } else {
+            if (controller.endTime != null) {
+              final endMinutes =
+                  controller.endTime!.hour * 60 + controller.endTime!.minute;
+
+              if (outMinutes != endMinutes) {
+                return 'Out time must be same as ${controller.endTime!.format(context)}';
+              }
+            }
+          }
+
+          if (isOvernight) {
+            return null;
+          } else {
+            final isLastEntry = index == adjustmentEntries.length - 1;
+            if (!isLastEntry && outMinutes <= inMinutes) {
+              return 'End must be after Start time';
+            }
+          }
         }
       }
     }
@@ -303,38 +817,81 @@ class _AttendanceRegularizationBottomSheetState
                   builder: (controller) {
                     final totalHours = calculateTotalHours();
                     if (totalHours.isNotEmpty) {
-                      return Text(
-                        'Total Duration: $totalHours',
-                        style: AppTextStyle.mediumNormalText.copyWith(
-                          color: AppColors.parentBgColor,
-                          fontSize: 14,
-                          fontWeight: FontWeight.w600,
+                      return Padding(
+                        padding: const EdgeInsets.only(top: 8),
+                        child: Text(
+                          'Total Duration: $totalHours',
+                          style: AppTextStyle.mediumNormalText.copyWith(
+                            color: AppColors.parentBgColor,
+                            fontSize: 14,
+                            fontWeight: FontWeight.w600,
+                          ),
                         ),
                       );
                     }
                     return const SizedBox.shrink();
                   },
                 ),
-                
-                Obx(() {
-                  if (adjustmentEntries.isEmpty) return const SizedBox.shrink();
-                  return Column(
-                    children: [
-                      10.height,
-                      ListView.builder(
-                        shrinkWrap: true,
-                        physics: const NeverScrollableScrollPhysics(),
-                        itemCount: adjustmentEntries.length,
-                        itemBuilder: (context, index) {
-                          return _buildAdjustmentEntry(index, context);
-                        },
-                      ),
-                    ],
-                  );
-                }),
-            
-                //  15.height,
-            
+                10.height,
+                if (attendanceAdjustmentEntry) ...[
+                  Obx(() {
+                    return Column(
+                      children: [
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.start,
+                          children: [
+                            Text(
+                              'Attendance Adjustment',
+                              style: AppTextStyle.mediumNormalText.copyWith(
+                                color: AppColors.white,
+                                fontSize: 16,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                            10.width,
+                            InkWell(
+                              onTap: () => addAdjustmentEntry(),
+                              borderRadius: BorderRadius.circular(10),
+                              child: Container(
+                                padding: const EdgeInsets.all(4),
+                                decoration: const BoxDecoration(
+                                  color: Colors.green,
+                                  shape: BoxShape.circle,
+                                ),
+                                child: const Icon(
+                                  Icons.add,
+                                  color: Colors.white,
+                                  size: 16,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                        10.height,
+                        if (adjustmentEntries.isEmpty)
+                          Padding(
+                            padding: const EdgeInsets.symmetric(vertical: 16),
+                            child: Text(
+                              'No attendance logs found for this date',
+                              style: AppTextStyle.mediumNormalText.copyWith(
+                                color: AppColors.textGreyColor,
+                                fontSize: 14,
+                              ),
+                            ),
+                          )
+                        else
+                          ListView.builder(
+                            shrinkWrap: true,
+                            physics: const NeverScrollableScrollPhysics(),
+                            itemCount: adjustmentEntries.length,
+                            itemBuilder: (context, index) {
+                              return _buildAdjustmentEntry(index, context);
+                            },
+                          ),
+                      ],
+                    );
+                  }),
+                ],
                 GetBuilder<AttendanceRegularizationController>(
                   id: controller.errorWidgetkey,
                   builder: (controller) => TitleTextFormField(
@@ -347,12 +904,12 @@ class _AttendanceRegularizationBottomSheetState
                     controller: controller.reasonControllerr,
                     onChanged: (_) => updateSaveButtonState(),
                     validator: (value) {
-                        if (isRegularizationEnabled) {
-        if (value == null || value.isEmpty) {
-          return AppStrings.pleaseenterAReasonText;
-        }
-      }
-      return null; 
+                      if (isRegularizationEnabled) {
+                        if (value == null || value.isEmpty) {
+                          return AppStrings.pleaseenterAReasonText;
+                        }
+                      }
+                      return null;
                     },
                   ),
                 ),
@@ -479,30 +1036,52 @@ class _AttendanceRegularizationBottomSheetState
                               onPressed: isSaveButtonEnabled
                                   ? () {
                                       if (controller.validate()) {
-                                          List<Map<String, String>> adjustmentTimes = [];
-                                        for (var entry in adjustmentEntries) {
-                                            if (entry.inTime != null && entry.outTime != null) {
-                                            adjustmentTimes.add({
-                                                'inTime': entry.inTime!.format(context),
-                                                'outTime': entry.outTime!.format(context),
+                                        final List<Map<String, String>>
+                                            logPayload = [];
+
+                                        for (final entry in adjustmentEntries) {
+                                          if (entry.inTime != null &&
+                                              entry.outTime != null) {
+                                            logPayload.add({
+                                              'in_time': controller
+                                                  .formatTimeOfDayToUTC(
+                                                      entry.inTime),
+                                              'out_time': controller
+                                                  .formatTimeOfDayToUTC(
+                                                      entry.outTime),
                                             });
                                           }
                                         }
 
-                                          if (widget.isEditMode && widget.editData != null) {
-                                            controller.updateRegularizationRequest(
-                                              regularizationId: widget.editData!.id!,
-                                              date: DateTimeConversion.formatHeaderDate(
-                                                  calencontroller.selectedDate),
-                                              shiftId: shiftController.getSelectedShiftId(),
-                                            adjustmentTimes: adjustmentTimes,
+                                        if (logPayload.isNotEmpty) {
+                                          controller.startTime =
+                                              adjustmentEntries.first.inTime;
+                                          controller.endTime =
+                                              adjustmentEntries.last.outTime;
+                                        }
+
+                                        if (widget.isEditMode &&
+                                            widget.editData != null) {
+                                          controller
+                                              .updateRegularizationRequest(
+                                            regularizationId:
+                                                widget.editData!.id!,
+                                            date: DateTimeConversion
+                                                .formatHeaderDate(
+                                              calencontroller.selectedDate,
+                                            ),
+                                            shiftId: shiftController
+                                                .getSelectedShiftId(),
+                                            adjustmentTimes: logPayload,
                                           );
                                         } else {
                                           controller.regularizationRequest(
                                             DateTimeConversion.formatHeaderDate(
-                                                calencontroller.selectedDate),
-                                              shiftId: shiftController.getSelectedShiftId(),
-                                            adjustmentTimes: adjustmentTimes,
+                                              calencontroller.selectedDate,
+                                            ),
+                                            shiftId: shiftController
+                                                .getSelectedShiftId(),
+                                            adjustmentTimes: logPayload,
                                           );
                                         }
                                       }
@@ -525,60 +1104,89 @@ class _AttendanceRegularizationBottomSheetState
   }
 
   Widget _buildAdjustmentEntry(int index, BuildContext context) {
-    return Obx(() {
-      final entry = adjustmentEntries[index];
-      return Container(
+    return GetBuilder<AttendanceRegularizationController>(
+        id: 'adjustment_entry_$index',
+        builder: (ctrl) {
+          if (index >= adjustmentEntries.length) {
+            return const SizedBox.shrink();
+          }
+
+          final entry = adjustmentEntries[index];
+          final canAddAfter = canAddAdjustmentAfter(index);
+
+          return Container(
           margin: EdgeInsets.only(bottom: index == adjustmentEntries.length - 1 ? 0 : 10), 
         padding: const EdgeInsets.all(12),
-        decoration: BoxDecoration(
-          color: AppColors.bottomBarBackColor,
-          border: Border.all(color: AppColors.textGreyColor.withOpacity(0.5)),
-          borderRadius: BorderRadius.circular(8),
-        ),
-        child: Column(
-          children: [
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            decoration: BoxDecoration(
+              color: AppColors.bottomBarBackColor,
+              borderRadius: BorderRadius.circular(8),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  'Adjustment ${index + 1}',
-                  style: AppTextStyle.mediumNormalText.copyWith(
-                    color: AppColors.white,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-                InkWell(
-                  onTap: () => removeAdjustmentEntry(index),
-                  child: Container(
-                    padding: const EdgeInsets.all(4),
-                    decoration: const BoxDecoration(
-                      color: Colors.red,
-                      shape: BoxShape.circle,
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    _buildAdjustmentTimePicker(index, true, context),
+                    _buildAdjustmentTimePicker(index, false, context),
+                    5.width,
+                    Padding(
+                      padding: const EdgeInsets.only(top: 11),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.end,
+                        children: [
+                          Opacity(
+                            opacity: canAddAfter ? 1.0 : 0.4,
+                            child: InkWell(
+                              onTap: canAddAfter
+                                  ? () => addAdjustmentEntryAfter(index)
+                                  : null,
+                              borderRadius: BorderRadius.circular(20),
+                              child: Container(
+                                padding: const EdgeInsets.all(4),
+                                decoration: BoxDecoration(
+                                  color:
+                                      canAddAfter ? Colors.green : Colors.grey,
+                                  shape: BoxShape.circle,
+                                ),
+                                child: const Icon(
+                                  Icons.add,
+                                  color: Colors.white,
+                                  size: 16,
+                                ),
+                              ),
+                            ),
+                          ),
+                          8.width,
+                          InkWell(
+                            onTap: () => removeAdjustmentEntry(index),
+                            borderRadius: BorderRadius.circular(20),
+                            child: Container(
+                              padding: const EdgeInsets.all(4),
+                              decoration: const BoxDecoration(
+                                color: Colors.red,
+                                shape: BoxShape.circle,
+                              ),
+                              child: const Icon(
+                                Icons.remove,
+                                color: Colors.white,
+                                size: 16,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
-                    child: const Icon(
-                      Icons.remove,
-                      color: Colors.white,
-                      size: 16,
-                    ),
-                  ),
+                  ],
                 ),
               ],
             ),
-            8.height,
-            Row(
-              children: [
-                _buildAdjustmentTimePicker('In Time', index, true, context),
-                _buildAdjustmentTimePicker('Out Time', index, false, context),
-              ],
-            ),
-          ],
-        ),
-      );
-    });
+          );
+        });
   }
 
   Widget _buildAdjustmentTimePicker(
-      String label, int index, bool isInTime, BuildContext context) {
+      int index, bool isInTime, BuildContext context) {
     bool _isSelectedDateToday() {
       final selectedDate = calencontroller.selectedDate;
       final today = DateTime.now();
@@ -592,37 +1200,48 @@ class _AttendanceRegularizationBottomSheetState
       return TimeOfDay(hour: now.hour, minute: now.minute);
     }
 
-    bool _isEndTimeAfterCurrentTime(TimeOfDay endTime) {
-      final currentTime = _getCurrentTimeOfDay();
-      final endMinutes = endTime.hour * 60 + endTime.minute;
-      final currentMinutes = currentTime.hour * 60 + currentTime.minute;
-      return endMinutes > currentMinutes;
-    }
+    return GetBuilder<AttendanceRegularizationController>(
+      id: 'adjustment_entry_$index',
+      builder: (ctrl) {
+        if (index >= adjustmentEntries.length) {
+          return const SizedBox.shrink();
+        }
 
-    return Expanded(
-      child: Padding(
-        padding: EdgeInsets.only(
-            right: isInTime ? 8.0 : 0, left: isInTime ? 0 : 8.0),
-        child: Obx(() {
-          final entry = adjustmentEntries[index];
-          return Column(
+        final entry = adjustmentEntries[index];
+
+        return Expanded(
+          child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(label,
-                  style: AppTextStyle.largeHeader
-                      .copyWith(fontSize: 14, color: Colors.white)),
-              10.height,
               GestureDetector(
                 onTap: () async {
+                  final currentTime = isInTime
+                      ? (entry.inTime ?? TimeOfDay.now())
+                      : (entry.outTime ?? TimeOfDay.now());
+
                   final TimeOfDay? picked = await showTimePicker(
                     context: context,
-                    initialTime: TimeOfDay.now(),
+                    initialTime: currentTime,
                     builder: (BuildContext context, Widget? child) {
                       return Theme(
                         data: ThemeData.dark().copyWith(
-                          colorScheme: const ColorScheme.dark(
+                          primaryColor: AppColors.parentBgColor,
+                          colorScheme: ColorScheme.dark(
                             primary: AppColors.parentBgColor,
-                            surface: AppColors.bottomBarBackColor,
+                            onPrimary: Colors.white,
+                            surface: Colors.grey[800]!,
+                            onSurface: Colors.white,
+                          ),
+                          timePickerTheme: TimePickerThemeData(
+                            backgroundColor: const Color(0xFF363845),
+                            hourMinuteTextColor: AppColors.backgroundColor,
+                            dialHandColor: AppColors.parentBgColor,
+                            dialBackgroundColor: Colors.grey[700],
+                            dayPeriodColor: WidgetStateColor.resolveWith(
+                              (states) => states.contains(WidgetState.selected)
+                                  ? AppColors.parentBgColor
+                                  : AppColors.bottomBarBackColor,
+                            ),
                           ),
                         ),
                         child: child!,
@@ -631,107 +1250,325 @@ class _AttendanceRegularizationBottomSheetState
                   );
 
                   if (picked != null) {
+                    if (isInTime && index == 0) {
+                      if (controller.startTime == null) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(
+                            content: Text('Please select start time first'),
+                            backgroundColor: Colors.red,
+                          ),
+                        );
+                        return;
+                      }
+
+                      final startMinutes = controller.startTime!.hour * 60 +
+                          controller.startTime!.minute;
+                      final pickedMinutes = picked.hour * 60 + picked.minute;
+
+                      if (pickedMinutes != startMinutes) {
+                        adjustmentEntries[index].inTime = picked;
+                        adjustmentEntries[index].inTimeError =
+                            'Start time must be same as ${controller.startTime!.format(context)}';
+                        controller.update(['adjustment_entry_$index']);
+                        updateSaveButtonState();
+                        return;
+                      }
+                    }
+
+                    if (!isInTime && index == adjustmentEntries.length - 1) {
+                      if (controller.endTime == null) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(
+                            content: Text('Please select end time first'),
+                            backgroundColor: Colors.red,
+                            duration: Duration(seconds: 2),
+                          ),
+                        );
+                        return;
+                      }
+
+                      final endMinutes = controller.endTime!.hour * 60 +
+                          controller.endTime!.minute;
+                      final pickedMinutes = picked.hour * 60 + picked.minute;
+
+                      if (pickedMinutes != endMinutes) {
+                        adjustmentEntries[index].outTime = picked;
+                        adjustmentEntries[index].outTimeError =
+                            'End must be equal to ${controller.endTime!.format(context)}';
+                        controller.update(['adjustment_entry_$index']);
+                        updateSaveButtonState();
+                        return;
+                      }
+                    }
+
+                    if (isInTime && index > 0) {
+                      final prevEntry = adjustmentEntries[index - 1];
+                      if (prevEntry.outTime != null) {
+                        final prevOutMinutes = prevEntry.outTime!.hour * 60 +
+                            prevEntry.outTime!.minute;
+                        final pickedMinutes = picked.hour * 60 + picked.minute;
+
+                        if (pickedMinutes < prevOutMinutes) {
+                          adjustmentEntries[index].inTime = picked;
+                          adjustmentEntries[index].inTimeError =
+                              'Start must be equal to or after ${prevEntry.outTime!.format(context)}';
+
+                          if (adjustmentEntries[index].outTime != null) {
+                            adjustmentEntries[index].outTimeError =
+                                validateAdjustmentTimes(index);
+                          }
+
+                          controller.update(['adjustment_entry_$index']);
+                          updateSaveButtonState();
+                          return;
+                        }
+                      }
+
+                      if (index < adjustmentEntries.length - 1) {
+                        final nextEntry = adjustmentEntries[index + 1];
+                        if (nextEntry.inTime != null) {
+                          final nextInMinutes = nextEntry.inTime!.hour * 60 +
+                              nextEntry.inTime!.minute;
+                          final pickedMinutes =
+                              picked.hour * 60 + picked.minute;
+
+                          if (pickedMinutes > nextInMinutes) {
+                            adjustmentEntries[index].inTime = picked;
+                            adjustmentEntries[index].inTimeError =
+                                'Start must be before ${nextEntry.inTime!.format(context)}';
+                            controller.update(['adjustment_entry_$index']);
+                            updateSaveButtonState();
+                            return;
+                          }
+                        }
+                      }
+                    }
+
+                    if (!isInTime && index < adjustmentEntries.length - 1) {
+                      final nextEntry = adjustmentEntries[index + 1];
+                      if (nextEntry.inTime != null) {
+                        final nextInMinutes = nextEntry.inTime!.hour * 60 +
+                            nextEntry.inTime!.minute;
+                        final pickedMinutes = picked.hour * 60 + picked.minute;
+
+                        if (pickedMinutes > nextInMinutes) {
+                          adjustmentEntries[index].outTime = picked;
+                          adjustmentEntries[index].outTimeError =
+                              'End must be equal to or before ${nextEntry.inTime!.format(context)}';
+                          controller.update(['adjustment_entry_$index']);
+                          updateSaveButtonState();
+                          return;
+                        }
+                      }
+                    }
+
                     if (!isInTime && _isSelectedDateToday()) {
-                      if (_isEndTimeAfterCurrentTime(picked)) {
-                        final currentTime = _getCurrentTimeOfDay();
-                        adjustmentEntries[index].outTime = currentTime;
+                      final currentMinutes = _getCurrentTimeOfDay().hour * 60 +
+                          _getCurrentTimeOfDay().minute;
+                      final pickedMinutes = picked.hour * 60 + picked.minute;
+
+                      if (pickedMinutes > currentMinutes) {
+                        adjustmentEntries[index].outTime =
+                            _getCurrentTimeOfDay();
                       } else {
                         adjustmentEntries[index].outTime = picked;
                       }
                     } else {
                       if (isInTime) {
                         adjustmentEntries[index].inTime = picked;
+                        adjustmentEntries[index].inTimeError = null;
+
+                        if (adjustmentEntries[index].outTime != null) {
+                          final inMinutes = picked.hour * 60 + picked.minute;
+                          final outMinutes =
+                              adjustmentEntries[index].outTime!.hour * 60 +
+                                  adjustmentEntries[index].outTime!.minute;
+
+                          if (inMinutes >= outMinutes) {
+                            adjustmentEntries[index].outTimeError =
+                                'End must be after Start time';
+                          } else {
+                            adjustmentEntries[index].outTimeError = null;
+                          }
+                        }
+
+                        if (index == 0) {
+                          controller.startTime = picked;
+                          controller.update([controller.timePickerWidgetKey]);
+                        }
                       } else {
                         adjustmentEntries[index].outTime = picked;
+
+                        if (adjustmentEntries[index].inTime != null) {
+                          final inMinutes =
+                              adjustmentEntries[index].inTime!.hour * 60 +
+                                  adjustmentEntries[index].inTime!.minute;
+                          final outMinutes = picked.hour * 60 + picked.minute;
+
+                          final isLastEntry =
+                              index == adjustmentEntries.length - 1;
+
+                          if (!isLastEntry && outMinutes <= inMinutes) {
+                            adjustmentEntries[index].outTimeError =
+                                'End must be after Start time';
+                          } else {
+                            adjustmentEntries[index].outTimeError = null;
+                          }
+                        } else {
+                          adjustmentEntries[index].outTimeError = null;
+                        }
+
+                        if (index == adjustmentEntries.length - 1) {
+                          controller.endTime = picked;
+                          controller.update([controller.timePickerWidgetKey]);
+                        }
                       }
                     }
-                    adjustmentEntries[index].outTimeError =
-                        validateAdjustmentTimes(index);
-                    adjustmentEntries.refresh();
+
+                    if (!isInTime) {
+                      final validationError = validateAdjustmentTimes(index);
+                      if (validationError != null &&
+                          validationError.isNotEmpty) {
+                        if (adjustmentEntries[index].outTimeError == null ||
+                            !adjustmentEntries[index]
+                                .outTimeError!
+                                .contains('End must be after Start time')) {
+                          adjustmentEntries[index].outTimeError =
+                              validationError;
+                        }
+                      }
+                    } else {
+                      if (adjustmentEntries[index].outTime != null) {
+                        final validationError = validateAdjustmentTimes(index);
+                        if (validationError != null &&
+                            validationError.isNotEmpty) {
+                          adjustmentEntries[index].outTimeError =
+                              validationError;
+                        }
+                      }
+                    }
+
+                    if (isInTime) {
+                      if (index > 0 &&
+                          adjustmentEntries[index - 1].outTime != null) {
+                        adjustmentEntries[index - 1].outTimeError =
+                            validateAdjustmentTimes(index - 1);
+                        controller.update(['adjustment_entry_${index - 1}']);
+                      }
+                    } else {
+                      if (index < adjustmentEntries.length - 1) {
+                        if (adjustmentEntries[index + 1].inTime != null) {
+                          final nextEntry = adjustmentEntries[index + 1];
+                          final currentOutMinutes =
+                              picked.hour * 60 + picked.minute;
+                          final nextInMinutes = nextEntry.inTime!.hour * 60 +
+                              nextEntry.inTime!.minute;
+
+                          if (currentOutMinutes > nextInMinutes) {
+                            adjustmentEntries[index + 1].inTimeError =
+                                'Start must be equal to or after ${picked.format(context)}';
+                          } else {
+                            adjustmentEntries[index + 1].inTimeError = null;
+                          }
+                        }
+
+                        if (adjustmentEntries[index + 1].outTime != null) {
+                          adjustmentEntries[index + 1].outTimeError =
+                              validateAdjustmentTimes(index + 1);
+                        }
+                        controller.update(['adjustment_entry_${index + 1}']);
+                      }
+                    }
+
+                    controller.update(['adjustment_entry_$index']);
                     updateSaveButtonState();
                   }
                 },
-                child: Column(
-                  children: [
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                          vertical: 10, horizontal: 12),
-                      decoration: BoxDecoration(
-                        color: AppColors.bottomBarBackColor,
-                        border: Border.all(color: AppColors.textGreyColor),
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Text(
-                            isInTime
-                                ? (entry.inTime != null
-                                      ? entry.inTime!.format(context).split(" ")[0]
-                                    : "--:--")
-                                : (entry.outTime != null
-                                      ? entry.outTime!.format(context).split(" ")[0]
-                                    : "--:--"),
-                              style: AppTextStyle.mediumNormalText.copyWith(
-                                  fontSize: 16, color: AppColors.white),
-                          ),
-                          Row(
-                            children: [
-                              Text(
-                                AppStrings.amText,
-                                style: AppTextStyle.mediumNormalText.copyWith(
-                                    color: (isInTime ? entry.inTime : entry.outTime) !=
-                                              null &&
-                                          (isInTime
-                                                      ? entry.inTime!
-                                                      : entry.outTime!)
-                                                  .period ==
-                                              DayPeriod.am
-                                      ? AppColors.parentBgColor
-                                      : Colors.grey,
-                                  fontWeight: FontWeight.bold,
-                                ),
-                              ),
-                              const Text("|",
-                                  style: TextStyle(color: Colors.grey)),
-                              Text(
-                                AppStrings.pmText,
-                                style: AppTextStyle.mediumNormalText.copyWith(
-                                    color: (isInTime ? entry.inTime : entry.outTime) !=
-                                              null &&
-                                          (isInTime
-                                                      ? entry.inTime!
-                                                      : entry.outTime!)
-                                                  .period ==
-                                              DayPeriod.pm
-                                      ? AppColors.parentBgColor
-                                      : Colors.grey,
-                                  fontWeight: FontWeight.bold,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ],
-                      ),
+                child: Padding(
+                  padding: EdgeInsets.only(right: isInTime ? 5 : 0),
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                        vertical: 10, horizontal: 12),
+                    decoration: BoxDecoration(
+                      color: AppColors.bottomBarBackColor,
+                      border: Border.all(color: AppColors.textGreyColor),
+                      borderRadius: BorderRadius.circular(8),
                     ),
-                    if (!isInTime && entry.outTimeError != null)
-                      Padding(
-                        padding: const EdgeInsets.only(top: 4),
-                        child: Text(
-                          entry.outTimeError!,
-                          style: AppTextStyle.mediumHeader.copyWith(
-                            color: Colors.redAccent,
-                            fontSize: 11,
-                          ),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Text(
+                          isInTime
+                              ? (entry.inTime != null
+                                  ? entry.inTime!.format(context).split(" ")[0]
+                                  : "--:--")
+                              : (entry.outTime != null
+                                  ? entry.outTime!.format(context).split(" ")[0]
+                                  : "--:--"),
+                          style: AppTextStyle.mediumNormalText.copyWith(
+                                  fontSize: 16, color: AppColors.white),
                         ),
-                      ),
-                  ],
+                        Row(
+                          children: [
+                            Text(
+                              AppStrings.amText,
+                              style: AppTextStyle.mediumNormalText.copyWith(
+                                    color: (isInTime ? entry.inTime : entry.outTime) !=
+                                                null &&
+                                            (isInTime
+                                                        ? entry.inTime!
+                                                        : entry.outTime!)
+                                                    .period ==
+                                                DayPeriod.am
+                                        ? AppColors.parentBgColor
+                                        : Colors.grey,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                            const Text("|",
+                                style: TextStyle(color: Colors.grey)),
+                            Text(
+                              AppStrings.pmText,
+                              style: AppTextStyle.mediumNormalText.copyWith(
+                                    color: (isInTime ? entry.inTime : entry.outTime) !=
+                                                null &&
+                                            (isInTime
+                                                        ? entry.inTime!
+                                                        : entry.outTime!)
+                                                    .period ==
+                                                DayPeriod.pm
+                                        ? AppColors.parentBgColor
+                                        : Colors.grey,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
                 ),
               ),
+
+              if ((isInTime && entry.inTimeError != null) ||
+                  (!isInTime && entry.outTimeError != null))
+                Padding(
+                  padding: const EdgeInsets.only(top: 6, right: 5),
+                  child: Text(
+                    isInTime ? entry.inTimeError! : entry.outTimeError!,
+                    style: AppTextStyle.mediumHeader.copyWith(
+                      color: Colors.redAccent,
+                      fontSize: 11,
+                      fontWeight: FontWeight.w500,
+                    ),
+                    maxLines: 2,
+                    overflow: TextOverflow.visible,
+                  ),
+                ),
             ],
-          );
-        }),
-      ),
+          ),
+        );
+      },
     );
   }
 
@@ -829,7 +1666,7 @@ class _AttendanceRegularizationBottomSheetState
                   child: DropdownButton<String>(
                     isExpanded: true,
                     value: shiftCtrl.selectedShiftForRegularization != null &&
-                            shiftCtrl.availableShifts.any((shift) => 
+                            shiftCtrl.availableShifts.any((shift) =>
                               shift.id?.toString() == shiftCtrl.selectedShiftForRegularization)
                         ? shiftCtrl.selectedShiftForRegularization
                         : null,
@@ -922,57 +1759,62 @@ class _AttendanceRegularizationBottomSheetState
           children: [
             Row(
               children: [
-                  Text(
-                    label,
-                    style: AppTextStyle.largeHeader.copyWith(
-                      fontSize: 14,
-                      color: Colors.white,
-                    ),
+                Text(
+                  label,
+                  style: AppTextStyle.largeHeader.copyWith(
+                    fontSize: 14,
+                    color: Colors.white,
                   ),
+                ),
                 4.width,
-                  Text(
-                    '*',
-                    style: AppTextStyle.largeHeader.copyWith(
-                      color: Colors.red,
-                      fontSize: 16,
-                    ),
+                Text(
+                  '*',
+                  style: AppTextStyle.largeHeader.copyWith(
+                    color: Colors.red,
+                    fontSize: 16,
                   ),
+                ),
               ],
             ),
             10.height,
             GestureDetector(
               onTap: () async {
-  final pickedTime = await controller.pickTime(
-    isStartTime: isStartTime,
-    context: context,
-  );
+                final pickedTime = await controller.pickTime(
+                  isStartTime: isStartTime,
+                  context: context,
+                );
 
-  if (pickedTime != null) {
-    if (!isStartTime) {
-      final selectedDate = calencontroller.selectedDate;
-      final now = DateTime.now();
-      final isToday = selectedDate.year == now.year &&
-          selectedDate.month == now.month &&
-          selectedDate.day == now.day;
+                if (pickedTime != null) {
+                  if (isStartTime) {
+                    controller.startTime = pickedTime;
+                    _syncFirstEntryWithStartTime();
+                  } else {
+                    final selectedDate = calencontroller.selectedDate;
+                    final now = DateTime.now();
+                    final isToday = selectedDate.year == now.year &&
+                        selectedDate.month == now.month &&
+                        selectedDate.day == now.day;
 
       final currentTime = TimeOfDay(hour: now.hour, minute: now.minute);
       final pickedMinutes = pickedTime.hour * 60 + pickedTime.minute;
       final currentMinutes = currentTime.hour * 60 + currentTime.minute;
 
-      if (isToday && pickedMinutes > currentMinutes) {
-        controller.endTime = currentTime;
-      } else {
-        controller.endTime = pickedTime;
-      }
-    } else {
-      controller.startTime = pickedTime;
-    }
+                    final TimeOfDay finalEndTime;
+                    if (isToday && pickedMinutes > currentMinutes) {
+                      finalEndTime = currentTime;
+                    } else {
+                      finalEndTime = pickedTime;
+                    }
 
-    controller.validateFields();
-    controller.update([controller.timePickerWidgetKey]);
-    updateSaveButtonState();
-  }
-},
+                    controller.endTime = finalEndTime;
+                    _syncLastEntryWithEndTime();
+                  }
+
+                  controller.validateFields();
+                  controller.update([controller.timePickerWidgetKey]);
+                  updateSaveButtonState();
+                }
+              },
               child: GetBuilder<AttendanceRegularizationController>(
                 id: controller.timePickerWidgetKey,
                 builder: (controller) {
@@ -1002,48 +1844,48 @@ class _AttendanceRegularizationBottomSheetState
                             ),
                             Row(
                               children: [
-                                  Text(
-                                    AppStrings.amText,
-                                    style: AppTextStyle.mediumNormalText.copyWith(
-                                      color: selectedTime != null &&
-                                              selectedTime.period == DayPeriod.am
-                                          ? AppColors.parentBgColor
-                                          : Colors.grey,
-                                      fontWeight: FontWeight.bold,
-                                    ),
+                                Text(
+                                  AppStrings.amText,
+                                  style: AppTextStyle.mediumNormalText.copyWith(
+                                    color: selectedTime != null &&
+                                            selectedTime.period == DayPeriod.am
+                                        ? AppColors.parentBgColor
+                                        : Colors.grey,
+                                    fontWeight: FontWeight.bold,
                                   ),
+                                ),
                                 const Text("|",
                                     style: TextStyle(color: Colors.grey)),
-                                  Text(
-                                    AppStrings.pmText,
-                                    style: AppTextStyle.mediumNormalText.copyWith(
-                                      color: selectedTime != null &&
-                                              selectedTime.period == DayPeriod.pm
-                                          ? AppColors.parentBgColor
-                                          : Colors.grey,
-                                      fontWeight: FontWeight.bold,
-                                    ),
+                                Text(
+                                  AppStrings.pmText,
+                                  style: AppTextStyle.mediumNormalText.copyWith(
+                                    color: selectedTime != null &&
+                                            selectedTime.period == DayPeriod.pm
+                                        ? AppColors.parentBgColor
+                                        : Colors.grey,
+                                    fontWeight: FontWeight.bold,
                                   ),
+                                ),
                               ],
                             ),
                           ],
                         ),
                       ),
-                       SizedBox(
-                height: 18,  
-                child: Text(
-                  errorMessage.isNotEmpty ? errorMessage : "",
-                     softWrap: true,
-                   overflow: TextOverflow.visible,
-                   maxLines: 2,
-                       style: AppTextStyle.mediumHeader.copyWith(
-                   color: errorMessage.isNotEmpty
-                     ? Colors.redAccent
-                       : Colors.transparent,
-                       fontSize: 13,
-                  ),
-                     ),
-                    ),
+                      SizedBox(
+                        height: 18,
+                        child: Text(
+                          errorMessage.isNotEmpty ? errorMessage : "",
+                          softWrap: true,
+                          overflow: TextOverflow.visible,
+                          maxLines: 2,
+                          style: AppTextStyle.mediumHeader.copyWith(
+                            color: errorMessage.isNotEmpty
+                                ? Colors.redAccent
+                                : Colors.transparent,
+                            fontSize: 13,
+                          ),
+                        ),
+                      ),
                     ],
                   );
                 },
