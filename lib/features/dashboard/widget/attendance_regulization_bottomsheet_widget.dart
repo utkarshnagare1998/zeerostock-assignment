@@ -370,8 +370,8 @@ class _AttendanceRegularizationBottomSheetState
           }
           currentPunchIn = timeOfDay;
         }
-        else if (
-            status == 'punch_out' ||
+        else if (status == 'break' ||
+            status == 'punch_out' || 
             status == 'out') {
           if (currentPunchIn != null) {
             adjustmentEntries.add(

@@ -274,115 +274,100 @@ String formatTimeOfDayToUTC(TimeOfDay? time) {
     update([timePickerWidgetKey, errorWidgetkey]);
   }
 
-  void regularizationRequest(
-    String date, {
-    String? shiftId,
-    List<Map<String, String>>? adjustmentTimes,
-  }) async {
-    if (!validate()) {
-      return;
-    }
+void regularizationRequest(
+  String date, {
+  String? shiftId,
+  List<Map<String, String>>? adjustmentTimes,
+}) async {
+  if (!validate()) {
+    return;
+  }
 
-    if (shiftId == null || shiftId.isEmpty) {
-      ToastServices.error("Error", "Please select a shift");
-      return;
-    }
+  if (shiftId == null || shiftId.isEmpty) {
+    ToastServices.error("Error", "Please select a shift");
+    return;
+  }
 
-    String formattedDate = date;
-    if (!date.contains("T00:00:00.000Z")) {
-      try {
-        DateTime parsedDate = DateTime.parse(date);
-        formattedDate = DateFormat("yyyy-MM-dd'T00:00:00.000Z'").format(parsedDate);
-      } catch (e) {
-      }
-    }
-
-    // Get approver ID
-    String? approverId;
-    final String? mappedManagerId = GetStorage().read(LocalStorageKeyStrings.searchManagerId);
-    
-    if (mappedManagerId != null && mappedManagerId.trim().isNotEmpty) {
-      approverId = mappedManagerId;
-    } else if (hasSelfLeaveApproverPermission) {
-      approverId = GetStorage().read(LocalStorageKeyStrings.loggedInUserId);
-    } else {
-      approverId = null;
-    }
-
-    String? clientId = GetStorage().read(LocalStorageKeyStrings.clientId);
-
-    if (approverId == null || approverId.isEmpty) {
-      LocalStorageKeyStrings.appNavKey.currentContext?.pop();
-      ToastServices.error("Error", "No approver found. Please contact your administrator.");
-      return;
-    }
-
-    if (clientId == null || clientId.isEmpty) {
-      LocalStorageKeyStrings.appNavKey.currentContext?.pop();
-      ToastServices.error("Error", "Client information missing. Please contact your administrator.");
-      return;
-    }
-
-    List<Map<String, String>> logsList = [
-      {
-        "in_time": formatTimeOfDayToUTC(startTime),
-        "out_time": formatTimeOfDayToUTC(endTime),
-      }
-    ];
-
-    if (adjustmentTimes != null && adjustmentTimes.isNotEmpty) {
-      for (var adjustment in adjustmentTimes) {
-        TimeOfDay? inTime = parseTimeString(adjustment['inTime'] ?? '');
-        TimeOfDay? outTime = parseTimeString(adjustment['outTime'] ?? '');
-        
-        if (inTime != null && outTime != null) {
-          logsList.add({
-            "in_time": formatTimeOfDayToUTC(inTime),
-            "out_time": formatTimeOfDayToUTC(outTime),
-          });
-        }
-      }
-    }
-
-    Map<String, dynamic> payload = {
-      "client_id": clientId,
-      "approved_by": [approverId],
-      "in_time": formatTimeOfDayToUTC(startTime),
-      "out_time": formatTimeOfDayToUTC(endTime),
-      "logs": logsList, 
-      "date": formatDateToISO(calencontroller.selectedDate),
-      "reason": reasonControllerr.text.trim(),
-      "shift_id": [shiftId],
-      "type": "regularization",
-      "status": "RR",
-    };
-
-    showLoadingDialog();
+  String formattedDate = date;
+  if (!date.contains("T00:00:00.000Z")) {
     try {
-      bool response = await dashboardRepo.regulationalRequest(data: payload,clientId: clientId);
-      if (response) {
-        LocalStorageKeyStrings.appNavKey.currentContext?.pop();
-        ToastServices.success(AppStrings.successText, AppStrings.regularizationRequestText);
-      } else {
-        LocalStorageKeyStrings.appNavKey.currentContext?.pop();
-        ToastServices.error("Error", "Something went wrong. Please try again later!");
-      }
-    } on DioException catch (dioError) {
-      LocalStorageKeyStrings.appNavKey.currentContext?.pop();
-      final errorData = dioError.response?.data;
-      final errorMessage = errorData?['error'] ??
-          errorData?['message'] ??
-          dioError.message ??
-          "Something went wrong. Please try again.";
-
-      ToastServices.error("Error", errorMessage);
+      DateTime parsedDate = DateTime.parse(date);
+      formattedDate = DateFormat("yyyy-MM-dd'T00:00:00.000Z'").format(parsedDate);
     } catch (e) {
-      LocalStorageKeyStrings.appNavKey.currentContext?.pop();
-      ToastServices.error("Error", "Something went wrong. Please try again later!");
-    } finally {
-      hideLoadingDialog();
     }
   }
+
+  // Get approver ID
+  String? approverId;
+  final String? mappedManagerId = GetStorage().read(LocalStorageKeyStrings.searchManagerId);
+  
+  if (mappedManagerId != null && mappedManagerId.trim().isNotEmpty) {
+    approverId = mappedManagerId;
+  } else if (hasSelfLeaveApproverPermission) {
+    approverId = GetStorage().read(LocalStorageKeyStrings.loggedInUserId);
+  } else {
+    approverId = null;
+  }
+
+  String? clientId = GetStorage().read(LocalStorageKeyStrings.clientId);
+
+  if (approverId == null || approverId.isEmpty) {
+    LocalStorageKeyStrings.appNavKey.currentContext?.pop();
+    ToastServices.error("Error", "No approver found. Please contact your administrator.");
+    return;
+  }
+
+  if (clientId == null || clientId.isEmpty) {
+    LocalStorageKeyStrings.appNavKey.currentContext?.pop();
+    ToastServices.error("Error", "Client information missing. Please contact your administrator.");
+    return;
+  }
+
+  List<Map<String, String>> logsList = [];
+  
+  if (adjustmentTimes != null && adjustmentTimes.isNotEmpty) {
+    logsList = adjustmentTimes;
+  }
+
+  Map<String, dynamic> payload = {
+    "client_id": clientId,
+    "approved_by": [approverId],
+    "in_time": formatTimeOfDayToUTC(startTime),
+    "out_time": formatTimeOfDayToUTC(endTime),
+    "logs": logsList, 
+    "date": formatDateToISO(calencontroller.selectedDate),
+    "reason": reasonControllerr.text.trim(),
+    "shift_id": [shiftId],
+    "type": "regularization",
+    "status": "RR",
+  };
+
+  showLoadingDialog();
+  try {
+      bool response = await dashboardRepo.regulationalRequest(data: payload,clientId: clientId);
+    if (response) {
+      LocalStorageKeyStrings.appNavKey.currentContext?.pop();
+      ToastServices.success(AppStrings.successText, AppStrings.regularizationRequestText);
+    } else {
+      LocalStorageKeyStrings.appNavKey.currentContext?.pop();
+      ToastServices.error("Error", "Something went wrong. Please try again later!");
+    }
+  } on DioException catch (dioError) {
+    LocalStorageKeyStrings.appNavKey.currentContext?.pop();
+    final errorData = dioError.response?.data;
+    final errorMessage = errorData?['error'] ??
+        errorData?['message'] ??
+        dioError.message ??
+        "Something went wrong. Please try again.";
+
+    ToastServices.error("Error", errorMessage);
+  } catch (e) {
+    LocalStorageKeyStrings.appNavKey.currentContext?.pop();
+    ToastServices.error("Error", "Something went wrong. Please try again later!");
+  } finally {
+    hideLoadingDialog();
+  }
+}
 
   void updateRegularizationRequest({
   required String regularizationId,
