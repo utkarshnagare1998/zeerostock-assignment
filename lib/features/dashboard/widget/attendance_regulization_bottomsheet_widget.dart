@@ -625,44 +625,45 @@ if (currentPunchIn != null) {
     return '';
   }
   bool get isSaveButtonEnabled {
-    final regularizetion = calencontroller.regularizetionConfigration;
-    final isRegularizationEnabled = (regularizetion?.configuration != null &&
-        regularizetion!.configuration!.regularizationReasonRequired == true);
-    final attendanceAdjustmentEntry = (regularizetion?.configuration != null &&
-        regularizetion!.configuration!.attendanceAdjustmentAllowed == true);
+  final regularizetion = calencontroller.regularizetionConfigration;
+  final isRegularizationEnabled = (regularizetion?.configuration != null &&
+      regularizetion!.configuration!.regularizationReasonRequired == true);
+  final attendanceAdjustmentEntry = (regularizetion?.configuration != null &&
+      regularizetion!.configuration!.attendanceAdjustmentAllowed == true);
 
-    final reasonFilled = !isRegularizationEnabled ||
-        controller.reasonControllerr.text.trim().isNotEmpty;
-    final shiftSelected =
-        shiftController.selectedShiftForRegularization != null &&
-            shiftController.selectedShiftForRegularization!.isNotEmpty;
+  final reasonFilled = !isRegularizationEnabled ||
+      controller.reasonControllerr.text.trim().isNotEmpty;
+  final shiftSelected =
+      shiftController.selectedShiftForRegularization != null &&
+          shiftController.selectedShiftForRegularization!.isNotEmpty;
 
-    final noTimeError = controller.errorMessage.isEmpty;
+  final noTimeError = controller.errorMessage.isEmpty;
 
-    bool allAdjustmentsValid = true;
+  bool allAdjustmentsValid = true;
 
-    if (attendanceAdjustmentEntry) {
-      if (adjustmentEntries.isNotEmpty) {
-        for (var entry in adjustmentEntries) {
-          if (entry.inTime == null || entry.outTime == null) {
-            allAdjustmentsValid = false;
-            break;
-          }
-          if (entry.outTimeError != null && entry.outTimeError!.isNotEmpty) {
-            allAdjustmentsValid = false;
-            break;
-          }
+  if (attendanceAdjustmentEntry) {
+    if (adjustmentEntries.isNotEmpty) {
+      for (var entry in adjustmentEntries) {
+        if (entry.inTime == null || entry.outTime == null) {
+          allAdjustmentsValid = false;
+          break;
         }
-      } else {
-        allAdjustmentsValid = false;
+        if (entry.outTimeError != null && entry.outTimeError!.isNotEmpty) {
+          allAdjustmentsValid = false;
+          break;
+        }
       }
     } else {
       allAdjustmentsValid =
           (controller.startTime != null && controller.endTime != null);
     }
-
-    return reasonFilled && shiftSelected && allAdjustmentsValid && noTimeError;
+  } else {
+    allAdjustmentsValid =
+        (controller.startTime != null && controller.endTime != null);
   }
+
+  return reasonFilled && shiftSelected && allAdjustmentsValid && noTimeError;
+}
 
   void updateSaveButtonState() {
     controller.isSaveButtonEnable = isSaveButtonEnabled;
@@ -1262,13 +1263,12 @@ if (currentPunchIn != null) {
                   if (picked != null) {
                     if (isInTime && index == 0) {
                       if (controller.startTime == null) {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(
-                            content: Text('Please select start time first'),
-                            backgroundColor: Colors.red,
-                          ),
-                        );
-                        return;
+                      
+                        adjustmentEntries[index].outTime = picked;
+  adjustmentEntries[index].outTimeError = null;
+  
+  controller.endTime = picked;
+  controller.update([controller.timePickerWidgetKey]);
                       }
 
                       final startMinutes = controller.startTime!.hour * 60 +
