@@ -27,14 +27,17 @@ class LoginFields extends StatelessWidget {
   @override
     Widget build(BuildContext context) {
     final LoginController loginController = Get.find<LoginController>();
-WidgetsBinding.instance.addPostFrameCallback((_) {
-  if (loginController.phoneFocusNode.hasFocus) {
-    loginController.phoneFocusNode.unfocus();
-  }
-  loginController.autovalidateMode = false;
-  loginController.update([loginController.phoneValidationKey]);
-});
 
+    // Removed post-frame unfocus logic that was closing the keyboard
+    // whenever the widget rebuilt, causing unstable typing behaviour.
+    // Validation state is already handled inside the controller.
+// WidgetsBinding.instance.addPostFrameCallback((_) {
+//   if (loginController.phoneFocusNode.hasFocus) {
+//     loginController.phoneFocusNode.unfocus();
+//   }
+//   loginController.autovalidateMode = false;
+//   loginController.update([loginController.phoneValidationKey]);
+// });
     final GlobalKey<FormState> formKey = GlobalKey<FormState>();
  
     return Scaffold(

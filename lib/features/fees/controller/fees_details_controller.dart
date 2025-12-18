@@ -72,6 +72,7 @@ class FeesDetailsController extends GetxController {
   final List<bool> expandedTemplates = <bool>[];
   bool isLoading = true;
   bool hasLoadedData = false;
+  bool _isFetchingAll = false;
 
   // Repository instance
   final IFeesRepo feesRepo = FeesRepo(); 
@@ -103,9 +104,10 @@ class FeesDetailsController extends GetxController {
   
   Future<void> _initApis() async {
     if (hasLoadedData) return;
-     await fetchAcademicSessions(); 
-     await fetchFeesTotalDetails();
-     await fetchFeesDetails();
+    hasLoadedData = true;
+    await fetchAcademicSessions();
+    await fetchFeesTotalDetails();
+    await fetchFeesDetails();
   }
 
   void refreshData() {
@@ -117,6 +119,8 @@ class FeesDetailsController extends GetxController {
 
   // Method to refresh all data
   Future<void> _refreshAllData() async {
+    if (_isFetchingAll) return;
+    _isFetchingAll = true;
     try {
       // Show loading state
       isLoading = true;
@@ -136,6 +140,7 @@ class FeesDetailsController extends GetxController {
     } finally {
       isLoading = false;
       update([feeDetailsId, academicSessionId]);
+      _isFetchingAll = false;
     }
   }
 
@@ -151,7 +156,7 @@ class FeesDetailsController extends GetxController {
   Future<void> fetchFeesDetails() async {
     try {
       isLoading = true;
-       isLoadingFees = true;
+      isLoadingFees = true;
       update([feeDetailsId]);
 
       await getFeesDetailsFromApi();
@@ -166,33 +171,21 @@ class FeesDetailsController extends GetxController {
       }
 
       // Update UI
+      isLoading = false;
       isLoadingFees = false;
-       isLoadingFees = false;
       update([feeDetailsId]);
     } catch (e) {
-       isLoading = false;  
-    isLoadingFees = false;
+      isLoading = false;
+      isLoadingFees = false;
       // Get.snackbar('Error', 'Failed to load fees details: ${e.toString()}');
       update([feeDetailsId]);
     }
   }
  Future<void>  fetchFeesTotalDetails() async {
     try {
-      isLoading = true;
-      update([feeDetailsId]);
-
       await getFeesDetailsTotalFromApi();
-      _convertApiDataToTemplates();
-      expandedTemplates.clear();
-      for (int i = 0; i < feesTemplates.length; i++) {
-        expandedTemplates.add(false);
-      }
-      isLoading = false;
-      update([feeDetailsId]);
     } catch (e) {
-      isLoading = false;
        ToastServices.error("Error", "Failed to refresh data");
-      update([feeDetailsId]);
     }
   }
 
@@ -483,6 +476,7 @@ void _convertApiDataToTemplates() {
       update([academicSessionId]);
 
       // Refresh fees details with the new academic session
+      fetchFeesTotalDetails();
       fetchFeesDetails();
     }
   }

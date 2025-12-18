@@ -190,21 +190,33 @@ Future<TimeOfDay?> pickTime({
 
   // Validation for submit
  bool validate() {
- 
-  if (startTime != null && endTime != null) {
-    final startMinutes = startTime!.hour * 60 + startTime!.minute;
-    final endMinutes = endTime!.hour * 60 + endTime!.minute;
-    
-    if (endMinutes <= startMinutes) {
-      errorMessage = "End time should be after start time";
-      update([errorWidgetkey]);
-      return false;
-    }
+  if (startTime == null || endTime == null) {
+    errorMessage = "Please select both start and end times";
+    update([errorWidgetkey]);
+    return false;
   }
 
   if (errorMessage.isNotEmpty) {
     update([errorWidgetkey]);
     return false;
+  }
+    final ShiftController shiftController = Get.find<ShiftController>();
+    final selectedShiftId = shiftController.selectedShiftForRegularization;
+    final Shift? selectedShift = shiftController.availableShifts.firstWhereOrNull(
+      (shift) => shift.id?.toString() == selectedShiftId,
+    );
+    
+    final isOvernight = selectedShift?.isOvernight ?? false;
+    
+    if (!isOvernight) {
+      final startMinutes = startTime!.hour * 60 + startTime!.minute;
+      final endMinutes = endTime!.hour * 60 + endTime!.minute;
+      
+      if (endMinutes <= startMinutes) {
+        errorMessage = "End time should be after start time";
+        update([errorWidgetkey]);
+        return false;
+      }
   }
 
   final regularizetion = calencontroller.regularizetionConfigration;
@@ -344,7 +356,7 @@ void regularizationRequest(
 
   showLoadingDialog();
   try {
-      bool response = await dashboardRepo.regulationalRequest(data: payload,clientId: clientId);
+      bool response = await dashboardRepo.regulationalRequest(data: payload);
     if (response) {
       LocalStorageKeyStrings.appNavKey.currentContext?.pop();
       ToastServices.success(AppStrings.successText, AppStrings.regularizationRequestText);

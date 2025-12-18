@@ -124,7 +124,7 @@ class _CreateGatepassScreenState extends State<CreateGatepassScreen> {
                                           await CalendarHelper.showCustomCalendar(
                                         context: context,
                                         initialDate: DateTime.now(),
-                                        firstDate: DateTime.now(),
+                                        firstDate: DateTime(DateTime.now().year, DateTime.now().month, DateTime.now().day),
                                         lastDate:
                                             DateTime.now().add(const Duration(days: 365)),
                                         title: 'Select Start Date',
