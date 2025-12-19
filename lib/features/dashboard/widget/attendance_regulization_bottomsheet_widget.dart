@@ -473,7 +473,7 @@ bool _isOvernightShift() {
 
         if (log.inTime != null && log.inTime!.isNotEmpty) {
           try {
-            final parsedIn = DateTime.parse(log.inTime!);
+            final parsedIn = DateTime.parse(log.inTime!).toLocal();
             inTime = TimeOfDay(hour: parsedIn.hour, minute: parsedIn.minute);
           } catch (e) {
             try {
@@ -486,7 +486,7 @@ bool _isOvernightShift() {
 
         if (log.outTime != null && log.outTime!.isNotEmpty) {
           try {
-            final parsedOut = DateTime.parse(log.outTime!);
+            final parsedOut = DateTime.parse(log.outTime!).toLocal();
             outTime = TimeOfDay(hour: parsedOut.hour, minute: parsedOut.minute);
           } catch (e) {
             try {
@@ -515,7 +515,7 @@ bool _isOvernightShift() {
 
       if (editData.inTime != null && editData.inTime!.isNotEmpty) {
         try {
-          final parsed = DateTime.parse(editData.inTime!);
+          final parsed = DateTime.parse(editData.inTime!).toLocal();
           parsedIn = TimeOfDay(hour: parsed.hour, minute: parsed.minute);
         } catch (e) {
           try {
@@ -528,7 +528,7 @@ bool _isOvernightShift() {
 
       if (editData.outTime != null && editData.outTime!.isNotEmpty) {
         try {
-          final parsed = DateTime.parse(editData.outTime!);
+          final parsed = DateTime.parse(editData.outTime!).toLocal();
           parsedOut = TimeOfDay(hour: parsed.hour, minute: parsed.minute);
         } catch (e) {
           try {
@@ -557,7 +557,7 @@ bool _isOvernightShift() {
         if (editData.outTime != null && editData.outTime!.isNotEmpty) {
           try {
             try {
-              final parsed = DateTime.parse(editData.outTime!);
+              final parsed = DateTime.parse(editData.outTime!).toLocal();
               controller.endTime =
                   TimeOfDay(hour: parsed.hour, minute: parsed.minute);
             } catch (e) {
@@ -576,7 +576,7 @@ bool _isOvernightShift() {
       if (editData.inTime != null && editData.inTime!.isNotEmpty) {
         try {
           try {
-            final parsed = DateTime.parse(editData.inTime!);
+            final parsed = DateTime.parse(editData.inTime!).toLocal();
             controller.startTime =
                 TimeOfDay(hour: parsed.hour, minute: parsed.minute);
           } catch (e) {
