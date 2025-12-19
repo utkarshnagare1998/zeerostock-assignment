@@ -142,6 +142,11 @@ class DarkThemeWeekCalendarWidget extends StatelessWidget {
         'label': 'Weekly Off',
         'color': const Color(0xFFFFA1AD),
       },
+
+      {
+        'label': 'Working',
+        'color': const Color(0xFFB85AFF),
+      },
     ];
 
     return Container(
