@@ -148,7 +148,7 @@ class CustomAttendanceLogWidget extends StatelessWidget {
                             body: const AttendanceRegularizationBottomSheet(),
                             constraints: BoxConstraints(
                               maxWidth: MediaQuery.of(context).size.width,
-                              maxHeight: MediaQuery.of(context).size.height,
+                              maxHeight: MediaQuery.of(context).size.height * 0.8,
                             ),
                           ).whenComplete(() {
                 regularizationController.resetForm();
@@ -559,47 +559,47 @@ class CustomAttendanceLogWidget extends StatelessWidget {
                       if (status == 'REGULARIZE_PENDING') {
                         ToastServices.error("Error","You have already applied regularization request");
 
-                        return;
-                      }
+            return;
+          }
 
-                      if (status == 'RR') {
-                        ToastServices.error("Error","You have already applied regularization request");
+          if (status == 'RR') {
+            ToastServices.error("Error","You have already applied regularization request");
 
-                        return;
-                      }
+            return;
+          }
 
-                      CommonBottomSheet.show(
-                        body: CompOffApplySheet(selectedDate: selectedDate),
-                        constraints: BoxConstraints(
-                          maxWidth: MediaQuery.of(context).size.width,
-                          maxHeight: MediaQuery.of(context).size.height,
-                        ),
-                      );
-                    },
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                      decoration: BoxDecoration(
-                        border: Border.all(
-                          color: AppColors.textGreyColor,
-                          width: 0.3,
-                        ),
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                      child: Text(
-                        'Compensatory Off',
-                        style: AppTextStyle.mediumNormalText.copyWith(
-                          color: AppColors.white,
-                          fontSize: 15,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                    ),
-                  );
-                } else {
-                  return const SizedBox.shrink();
-                }
-              },
+          CommonBottomSheet.show(
+            body: CompOffApplySheet(selectedDate: selectedDate),
+            constraints: BoxConstraints(
+              maxWidth: MediaQuery.of(context).size.width,
+              maxHeight: MediaQuery.of(context).size.height,
             ),
+          );
+        },
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+          decoration: BoxDecoration(
+            border: Border.all(
+              color: AppColors.textGreyColor,
+              width: 0.3,
+            ),
+            borderRadius: BorderRadius.circular(8),
+          ),
+          child: Text(
+            'Compensatory Off',
+            style: AppTextStyle.mediumNormalText.copyWith(
+              color: AppColors.white,
+              fontSize: 15,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+        ),
+      );
+                } else {
+      return const SizedBox.shrink();
+    }
+  },
+),
           ],
         ),
         const Row(

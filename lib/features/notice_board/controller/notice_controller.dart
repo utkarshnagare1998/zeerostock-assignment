@@ -34,7 +34,7 @@ class NoticeController extends GetxController {
   bool isLoadingMore = false;
 
   // Filter & Search
-  String selectedFilter = 'all';
+  String selectedFilter = 'active';
   String searchQuery = '';
 
   // Search controller for the text field
