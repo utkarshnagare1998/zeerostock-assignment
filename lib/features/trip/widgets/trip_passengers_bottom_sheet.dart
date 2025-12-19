@@ -153,7 +153,7 @@ class TripPassengersBottomSheet extends StatelessWidget {
 
                                   final tripType =
                                       controller.type?.toLowerCase() ??
-                                          'pickup';
+                                          'pick-up';
                                   final location = tripType == 'drop'
                                       ? "${passenger.droppingPoint.boardingPoint} ➝ ${passenger.boardingPoint.boardingPoint}"
                                       : "${passenger.boardingPoint.boardingPoint} ➝ ${passenger.droppingPoint.boardingPoint}";

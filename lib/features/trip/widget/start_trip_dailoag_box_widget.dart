@@ -37,11 +37,11 @@ class _StartTripConfirmationDialogState extends State<StartTripConfirmationDialo
   String _getPathKey(String displayPath) {
     switch (displayPath) {
       case 'Pick-Up':
-        return 'P';
+        return 'pick-up';
       case 'Drop':
-        return 'D';
+        return 'drop';
       default:
-        return 'P';
+        return 'pick-up';
     }
   }
 

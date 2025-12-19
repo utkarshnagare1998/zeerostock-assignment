@@ -13,18 +13,29 @@ import '../../../utils/widgets/hc_normal_appbar_widget.dart';
 import '../controller/assignment_controller.dart';
 import '../model/assignment_model.dart';
 
-class AssignmentDetailScreen extends StatelessWidget {
+class AssignmentDetailScreen extends StatefulWidget {
   final Assignment assignment;
 
   const AssignmentDetailScreen({super.key, required this.assignment});
 
   @override
+  State<AssignmentDetailScreen> createState() => _AssignmentDetailScreenState();
+}
+
+class _AssignmentDetailScreenState extends State<AssignmentDetailScreen> {
+  Assignment get assignment => widget.assignment;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      Get.find<AssignmentController>().initializeForAssignment(assignment);
+    });
+  }
+
+  @override
   Widget build(BuildContext context) {
     final controller = Get.find<AssignmentController>();
-
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      controller.initializeForAssignment(assignment);
-    });
 
     return Scaffold(
       backgroundColor: AppColors.backgroundColor,
