@@ -810,20 +810,6 @@ String? validateAdjustmentTimes(int index) {
   if (isToday) {
     final currentMinutes = now.hour * 60 + now.minute;
 
-    if (!isOvernight) {
-      if (inMinutes > currentMinutes) {
-        return 'Start time cannot be in the future for today';
-      }
-      if (outMinutes > currentMinutes) {
-        return 'End time cannot be in the future for today';
-      }
-    } else {
-      if (entry.inTime!.period == DayPeriod.pm &&
-          TimeOfDay.now().period == DayPeriod.pm &&
-          inMinutes > currentMinutes) {
-        return 'Start time cannot be in the future for today';
-      }
-    }
   }
 if (index > 0) {
   final prevEntry = adjustmentEntries[index - 1];
@@ -837,15 +823,15 @@ if (index > 0) {
       if (!timesMatch) {
         if (isValidOvernightTransition(prevEntry.outTime!, entry.inTime!)) {
           if (inMinutes != prevOutMinutes) {
-            return 'Start time must be equal to ${formatTimeOfDay(prevEntry.outTime!)}';
+            return 'End time must be equal to ${formatTimeOfDay(prevEntry.outTime!)}';
           }
         } else {
-          return 'Start time must be equal to ${formatTimeOfDay(prevEntry.outTime!)}';
+          return 'End time must be equal to ${formatTimeOfDay(prevEntry.outTime!)}';
         }
       }
     } else {
       if (inMinutes < prevOutMinutes) {
-        return 'Start time must be equal to or after previous end time';
+        return 'End time must be equal to or after previous end time';
       }
     }
   }
@@ -2046,24 +2032,31 @@ if (index > 0) {
                     _syncFirstEntryWithStartTime();
                   } else {
                     final selectedDate = calencontroller.selectedDate;
-                    final now = DateTime.now();
-                    final isToday = selectedDate.year == now.year &&
-                        selectedDate.month == now.month &&
-                        selectedDate.day == now.day;
+  final now = DateTime.now();
+  final isToday = selectedDate.year == now.year &&
+      selectedDate.month == now.month &&
+      selectedDate.day == now.day;
 
-      final currentTime = TimeOfDay(hour: now.hour, minute: now.minute);
-      final pickedMinutes = pickedTime.hour * 60 + pickedTime.minute;
-      final currentMinutes = currentTime.hour * 60 + currentTime.minute;
+  final selectedShiftId = shiftController.selectedShiftForRegularization;
+  final selectedShift = shiftController.availableShifts.firstWhereOrNull(
+    (shift) => shift.id?.toString() == selectedShiftId,
+  );
+  final isOvernightShift = selectedShift?.isOvernight ?? false;
 
-                    final TimeOfDay finalEndTime;
-                    if (isToday && pickedMinutes > currentMinutes) {
-                      finalEndTime = currentTime;
-                    } else {
-                      finalEndTime = pickedTime;
-                    }
+  final currentTime = TimeOfDay(hour: now.hour, minute: now.minute);
+  final pickedMinutes = pickedTime.hour * 60 + pickedTime.minute;
+  final currentMinutes = currentTime.hour * 60 + currentTime.minute;
 
-                    controller.endTime = finalEndTime;
-                    _syncLastEntryWithEndTime();
+  final TimeOfDay finalEndTime;
+  
+  if (!isOvernightShift && isToday && pickedMinutes > currentMinutes) {
+    finalEndTime = currentTime;
+  } else {
+    finalEndTime = pickedTime;
+  }
+
+  controller.endTime = finalEndTime;
+  _syncLastEntryWithEndTime();
                   }
                   for (int i = 0; i < adjustmentEntries.length; i++) {
                     if (adjustmentEntries[i].inTime != null &&
