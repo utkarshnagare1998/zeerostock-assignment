@@ -39,9 +39,10 @@ class _AssignmentDetailScreenState extends State<AssignmentDetailScreen> {
 
     return Scaffold(
       backgroundColor: AppColors.backgroundColor,
-      body: SafeArea(
-        top: false,
-        bottom : true,
+      body: Padding(
+        padding:  EdgeInsets.only(
+          bottom: MediaQuery.of(context).padding.bottom,
+        ),
         child: Stack(
           children: [
             const Column(
@@ -54,8 +55,7 @@ class _AssignmentDetailScreenState extends State<AssignmentDetailScreen> {
               ],
             ),
             Padding(
-              padding:
-                  const EdgeInsets.only(top: 20, left: 20, right: 20, bottom: 20),
+              padding: const EdgeInsets.only(top: 20, left: 20, right: 20),
               child: Column(
                 children: [
                   HcNormalAppbarWidget(title: 'Assignment Details'),
@@ -64,7 +64,6 @@ class _AssignmentDetailScreenState extends State<AssignmentDetailScreen> {
                     child: GetBuilder<AssignmentController>(
                       id: controller.assignmentDetailUiChangeKey,
                       builder: (controller) => SingleChildScrollView(
-                        padding: const EdgeInsets.only(bottom: 20),
                         child: Column(
                           children: [
                             _buildAssignmentInfo(),
@@ -151,18 +150,20 @@ class _AssignmentDetailScreenState extends State<AssignmentDetailScreen> {
     return _buildCard(
       title: "Submit Assignment",
       children: [
-        RichText(
-          text: TextSpan(
-            text: "Notes ",
-            style: _labelStyle(),
-            children: [
-              TextSpan(
-                text: "*",
-                style: _labelStyle().copyWith(color: Colors.red),
-              ),
-            ],
-          ),
-        ),
+        // Notes Field
+       RichText(
+  text: TextSpan(
+    text: "Notes ",
+    style: _labelStyle(), 
+    children: [
+      TextSpan(
+        text: "*",
+        style: _labelStyle().copyWith(color: Colors.red),
+      ),
+    ],
+  ),
+),
+
         8.height,
         CustomTextField(
           controller: controller.notesController,
