@@ -31,6 +31,7 @@ class NoticeScreen extends StatelessWidget with BackNavigationHandler {
     final bottomController = Get.find<BottomNavBarController>();
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
+         controller.clearSearch();
       if (controller.noticeList.isEmpty) {
         controller.getAllNotices();
       }
@@ -127,10 +128,10 @@ class NoticeScreen extends StatelessWidget with BackNavigationHandler {
         margin: const EdgeInsets.only(bottom: 16),
         child: Row(
           children: [
-            _buildFilterChip('All', 'all', controller),
-            8.width,
-            _buildFilterChip('Active', 'active', controller),
-            8.width,
+              _buildFilterChip('Active', 'active', controller),
+             8.width,
+             _buildFilterChip('All', 'all', controller),
+           
             // _buildFilterChip('Expired', 'expired', controller),
             const Spacer(),
             // IconButton(
@@ -497,7 +498,7 @@ class NoticeScreen extends StatelessWidget with BackNavigationHandler {
     showModalBottomSheet(
       context: context,
       builder: (context) => Container(
-        padding: const EdgeInsets.all(20),
+        padding: const EdgeInsets.only(bottom: 50,top: 20,left: 20,right: 20),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -526,7 +527,7 @@ class NoticeScreen extends StatelessWidget with BackNavigationHandler {
                   ),
                 ),
                 trailing:
-                    const Icon(Icons.download, color: AppColors.parentBgColor),
+                    const Icon(Icons.visibility, color: AppColors.parentBgColor),
                 onTap: () {
                   _handleAttachmentAction(attachment, controller);
                 },

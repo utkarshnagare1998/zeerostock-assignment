@@ -138,6 +138,7 @@ class DocumentTypes {
   int? maxFileSizeMb;
   List<String>? allowedFormats; 
   bool? expiryRequired;
+  bool? isDocumentNumberRequired;
   DocumentCategory? documentCategory;
 
   DocumentTypes({
@@ -147,6 +148,7 @@ class DocumentTypes {
     this.maxFileSizeMb,
     this.allowedFormats,
     this.expiryRequired,
+    this.isDocumentNumberRequired,
     this.documentCategory,
   });
 
@@ -160,6 +162,7 @@ class DocumentTypes {
             ? []
             : List<String>.from(json["allowed_formats"]!.map((x) => x.toString())),
         expiryRequired: json["expiry_required"],
+        isDocumentNumberRequired: json["is_document_number_required"],
         documentCategory: json["document_category"] == null
             ? null
             : DocumentCategory.fromJson(json["document_category"]),
@@ -174,6 +177,7 @@ class DocumentTypes {
             ? []
             : List<dynamic>.from(allowedFormats!.map((x) => x)),
         "expiry_required": expiryRequired,
+        "is_document_number_required": isDocumentNumberRequired,
         "document_category": documentCategory?.toJson(),
       };
 }
@@ -238,6 +242,8 @@ class UploadedDocument {
   String? mimeType;
   dynamic issueDate;
   dynamic expiryDate;
+  String? documentNumber;
+  String? notes;
   DateTime? createdAt;
   DocumentTypes? documentTypes;
   RoleDocumentRequirements? roleDocumentRequirements;
@@ -252,6 +258,8 @@ class UploadedDocument {
     this.mimeType,
     this.issueDate,
     this.expiryDate,
+    this.documentNumber,
+    this.notes,
     this.createdAt,
     this.documentTypes,
     this.roleDocumentRequirements,
@@ -268,6 +276,8 @@ class UploadedDocument {
         mimeType: json["mime_type"],
         issueDate: json["issue_date"],
         expiryDate: json["expiry_date"],
+        documentNumber: json["document_number"],
+        notes: json["notes"],
         createdAt: json["created_at"] == null
             ? null
             : DateTime.parse(json["created_at"]),
@@ -290,6 +300,8 @@ class UploadedDocument {
         "mime_type": mimeType,
         "issue_date": issueDate,
         "expiry_date": expiryDate,
+        "document_number": documentNumber,
+        "notes": notes,
         "created_at": createdAt?.toIso8601String(),
         "document_types": documentTypes?.toJson(),
         "role_document_requirements": roleDocumentRequirements?.toJson(),

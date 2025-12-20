@@ -27,7 +27,7 @@ class DashboardController extends GetxController {
   final CalendarController calendarController = Get.find<CalendarController>();
     final ShiftController shiftController = Get.find<ShiftController>();
 
-
+  bool isPunchInLoading = false;
   // Widget rebuild keys
   final String dashboardUiChangeKey = "leaveUi";
   final String calendarShimmerKey = 'calendarShimmerKey';
@@ -37,7 +37,6 @@ class DashboardController extends GetxController {
   bool isActive = false;
   bool isLoading = true;
 
-
   Map<String, String> attendanceStatus = {
     "2023-03-02": "present",
     "2023-03-05": "absent",
@@ -45,81 +44,83 @@ class DashboardController extends GetxController {
     "2023-03-15": "pending",
   };
 
-Future<void> handlePunchIn(BuildContext context) async {
-  try {
-    final String? clientId = GetStorage().read(LocalStorageKeyStrings.clientId)?.toString();
-    final String? userId = GetStorage().read(LocalStorageKeyStrings.loggedInUserId)?.toString();
+  Future<void> handlePunchIn(BuildContext context) async {
+    if (isPunchInLoading) return;
+    
+    isPunchInLoading = true;
+    update([punchInKey]);
 
-    if (clientId == null || userId == null) {
-      ToastServices.error("Error", "Missing client or user.");
-      return;
-    }
+    try {
+      final String? clientId = GetStorage().read(LocalStorageKeyStrings.clientId)?.toString();
+      final String? userId = GetStorage().read(LocalStorageKeyStrings.loggedInUserId)?.toString();
 
-    final ShiftResponseModel? resp = await dashboardRepo.getShiftData(
-      clientId: clientId,
-      userId: userId,
-    );
-
-    final List<Shift> allShifts = resp?.shifts ?? [];
-
-    if (allShifts.length == 1) {
-      final Shift onlyShift = allShifts.first;
-
-      if (onlyShift.id != null) {
-        GetStorage().write(LocalStorageKeyStrings.shiftId.toString(), onlyShift.id);
+      if (clientId == null || userId == null) {
+        ToastServices.error("Error", "Missing client or user.");
+        return;
       }
-      if ((onlyShift.shiftType ?? '').isNotEmpty) {
-        GetStorage().write(LocalStorageKeyStrings.shiftName.toString(), onlyShift.shiftType);
+
+      final ShiftResponseModel? resp = await dashboardRepo.getShiftData(
+        clientId: clientId,
+        userId: userId,
+      );
+
+      final List<Shift> allShifts = resp?.shifts ?? [];
+
+      if (allShifts.length == 1) {
+        final Shift onlyShift = allShifts.first;
+
+        if (onlyShift.id != null) {
+          GetStorage().write(LocalStorageKeyStrings.shiftId.toString(), onlyShift.id);
+        }
+        if ((onlyShift.shiftType ?? '').isNotEmpty) {
+          GetStorage().write(LocalStorageKeyStrings.shiftName.toString(), onlyShift.shiftType);
+        }
+
+        final bool success = await puntchInOut("in_time", "punch_in");
+
+        if (success) {
+          await shiftController.fetchShifts();
+          update([ShiftController.shiftDropdownKey]);
+        }
+        return;
+      }
+
+      final Shift? current = allShifts.firstWhereOrNull((s) => s.isCurrent == true);
+      final String? preSelectId = current?.id;
+
+      final Shift? selected = await shiftController.showShiftSelectionSheet(
+        context,
+        allShifts,
+        preSelectedShiftId: preSelectId,
+      );
+
+      if (selected == null) return;
+
+      if (selected.id != null) {
+        GetStorage().write(LocalStorageKeyStrings.shiftId.toString(), selected.id);
+      }
+      if ((selected.shiftType ?? '').isNotEmpty) {
+        GetStorage().write(LocalStorageKeyStrings.shiftName.toString(), selected.shiftType);
       }
 
       final bool success = await puntchInOut("in_time", "punch_in");
 
-
-      await shiftController.fetchShifts();
-      update([ShiftController.shiftDropdownKey]);
-      return;
+      if (success) {
+        await shiftController.fetchShifts();
+        update([ShiftController.shiftDropdownKey]);
+      }
+    } finally {
+      isPunchInLoading = false;
+      update([punchInKey]);
+      if (Get.isDialogOpen ?? false) hideLoadingDialog();
     }
-
-    final Shift? current = allShifts.firstWhereOrNull((s) => s.isCurrent == true);
-    final String? preSelectId = current?.id;
-
-    final Shift? selected = await shiftController.showShiftSelectionSheet(
-      context,
-      allShifts,
-      preSelectedShiftId: preSelectId,
-    );
-
-    if (selected == null) return;
-
-    if (selected.id != null) {
-      GetStorage().write(LocalStorageKeyStrings.shiftId.toString(), selected.id);
-    }
-    if ((selected.shiftType ?? '').isNotEmpty) {
-      GetStorage().write(LocalStorageKeyStrings.shiftName.toString(), selected.shiftType);
-    }
-
-    final bool success = await puntchInOut("in_time", "punch_in");
-
-    if (success) {
-      await shiftController.fetchShifts();
-      update([ShiftController.shiftDropdownKey]);
-    } else {
-    }
-  } finally {
-    if (Get.isDialogOpen ?? false) hideLoadingDialog();
   }
-}
-
-
 
   @override
   void onInit() {
     isPunchIn = storage.read(isPunchInKey) ?? false;
     isOnBreak = storage.read(isOnBreakKey) ?? false;
     super.onInit();
-    // Future.microtask(() async {
-    //     await enforceLocationPermission();
-    //   });
     update([BottomNavBarController().bottomBarWidgetKey]);
     Timer(const Duration(seconds: 2), () {
       isLoading = false;
@@ -271,7 +272,6 @@ Future<void> handlePunchIn(BuildContext context) async {
   Future<bool> puntchInOut(String mode, String action) async {
     try {   
       showLoadingDialog();
-
     String? shiftId = GetStorage().read(LocalStorageKeyStrings.shiftId);
       if (shiftId == null || (shiftId is String && shiftId.trim().isEmpty)) {
         final List<Shift> shifts = shiftController.availableShifts;
@@ -299,7 +299,6 @@ Future<void> handlePunchIn(BuildContext context) async {
         data["shift_id"] = shiftId;
       }
               String clientID = GetStorage().read(LocalStorageKeyStrings.clientId);
-
 
       ProfileController? profileController = Get.isRegistered<ProfileController>()
           ? Get.find<ProfileController>()
@@ -370,7 +369,6 @@ Future<void> handlePunchIn(BuildContext context) async {
     final DateTime yesterday = DateTime.now().subtract(const Duration(days: 1));
       final String isoPunchInDate = DateFormat('yyyy-MM-dd').format(yesterday);
     final String outTime = DateFormat('HH:mm:ss').format(DateTime.now().toUtc());
-
 
       Map<String, dynamic> data = {
         "client_id": GetStorage().read(LocalStorageKeyStrings.clientId),
@@ -485,7 +483,6 @@ Future<void> handlePunchIn(BuildContext context) async {
 
       final yesterdayAttendance = calendarController.getAttendanceForDate(yesterday);
         if (yesterdayAttendance != null) {
-          // fixWorkPeriodOutTime(yesterdayAttendance, outTime);
           bool hasServerPunchOutData = false;
 
           if (yesterdayAttendance.outTime != null) {
@@ -601,5 +598,4 @@ Future<void> handlePunchIn(BuildContext context) async {
 
     return attendance.outTime ?? latestPeriodOut;
   }
-
 }

@@ -58,6 +58,28 @@ class NetworkService {
     return response.data;
   }
 
+  Future<List<int>?> getPdfRequest(
+    String url, {
+    String? baseUrl,
+    Map<String, dynamic>? queryParameters,
+    bool unauthorizedFallback = false,
+  }) async {
+    final dioInstance = _createDioInstance(unauthorizedFallback);
+    Uri endpoint = Uri.https(baseUrl ?? _baseUrl, url, queryParameters);
+    Uri.decodeQueryComponent(endpoint.toString());
+    Response response = await dioInstance.getUri(
+      endpoint,
+      options: Options(
+        responseType: ResponseType.bytes,
+        validateStatus: (status) => status != null && status < 500,
+      ),
+    );
+    if (response.statusCode == 200 && response.data != null) {
+      return response.data as List<int>;
+    }
+    return null;
+  }
+
   Future<dynamic> postRequest(
     String url, {
     Map<String, dynamic>? body,

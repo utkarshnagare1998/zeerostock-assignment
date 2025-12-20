@@ -21,9 +21,42 @@ class GatepassRequestController extends GetxController {
   int totalRecords = 0;
   bool hasMoreData = true;
 
+
+  String _selectedStatus = 'pending';
+  String get selectedStatus => _selectedStatus;
+
+  void setSelectedStatus(String status) {
+    _selectedStatus = status;
+    getAllGatepassRequest(page: 1, pageSize: pageSize);
+  }
+
+  void resetFilterToDefault() {
+    if (_selectedStatus != 'pending') {
+      _selectedStatus = 'pending';
+      getAllGatepassRequest(page: 1, pageSize: pageSize);
+    }
+  }
+
   // Response data
   GatepassRequestResponse? gatepassRequestResponse;
   List<Gatepass> allGatepassRequests = [];
+  
+
+  final Set<String> _actedUponApprovalIds = {};
+  
+  bool hasUserAlreadyActed(String? gatepassApprovalId) {
+    if (gatepassApprovalId == null || gatepassApprovalId.isEmpty) {
+      return false;
+    }
+    return _actedUponApprovalIds.contains(gatepassApprovalId);
+  }
+  
+  void markAsActedUpon(String? gatepassApprovalId) {
+    if (gatepassApprovalId != null && gatepassApprovalId.isNotEmpty) {
+      _actedUponApprovalIds.add(gatepassApprovalId);
+      update([gatepassRequestWidgetKey]);
+    }
+  }
 
   @override
   void onInit() {
@@ -80,10 +113,13 @@ class GatepassRequestController extends GetxController {
     String clientId = GetStorage().read(LocalStorageKeyStrings.clientId).toString();
 
     Map<String, dynamic> queryParams = {
-      "status": "pending",
       "page": page.toString(),
       "limit": pageSize.toString(),
     };
+
+    if (_selectedStatus.toLowerCase() != 'all') {
+      queryParams["status"] = _selectedStatus;
+    }
 
     final response = await _gatepassRepo.getAllGatepassesReqeust(
       clientId: clientId, 
@@ -134,6 +170,9 @@ class GatepassRequestController extends GetxController {
           GetStorage().read(LocalStorageKeyStrings.clientId).toString();
       await _gatepassRepo.approveRejectGatepass(
           clientId: clientId, data: data, gatepassId: gatepassId);
+      
+      markAsActedUpon(gatepassId);
+      
       ToastServices.success(
         'Success',
         'Gatepass ${action == "approved" ? "approved" : "rejected"} successfully',

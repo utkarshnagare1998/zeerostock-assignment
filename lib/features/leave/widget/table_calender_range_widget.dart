@@ -125,12 +125,6 @@ class _CustomDateRangeCalenderState extends State<CustomDateRangeCalender> {
             rangeStartDay: _startDate,
             rangeEndDay: _endDate,
             enabledDayPredicate: (day) {
-              final now = DateTime.now();
-              final today = DateTime(now.year, now.month, now.day);
-
-              if (day.isBefore(today)) {
-                return false;
-              }
 
               try {
                 if (Get.isRegistered<ProfileController>()) {
@@ -169,8 +163,13 @@ class _CustomDateRangeCalenderState extends State<CustomDateRangeCalender> {
             // },
             onRangeSelected: (start, end, focusedDay) {
               setState(() {
-                _startDate = start;
-                _endDate = end;
+                if (start != null && end == null) {
+                  _startDate = start;
+                  _endDate = start;
+                } else {
+                  _startDate = start;
+                  _endDate = end;
+                }
               });
             },
             onPageChanged: (focusedDay) {

@@ -495,6 +495,8 @@ class CustomDrawer extends StatelessWidget {
   Widget build(BuildContext context) {
     final BottomNavBarController controller =
         Get.find<BottomNavBarController>();
+    
+    final bottomPadding = MediaQuery.of(context).viewPadding.bottom;
 
     return Drawer(
       // width: MediaQuery.of(context).size.width * 0.75,
@@ -832,7 +834,7 @@ class CustomDrawer extends StatelessWidget {
                 isDestructive: true,
               ),
             ),
-            20.height,
+            SizedBox(height: bottomPadding > 0 ? bottomPadding + 20 : 20),
             // Footer
             // _buildFooter(),
           ],

@@ -482,6 +482,7 @@ class _FeesDetailsScreenState extends State<FeesDetailsScreen>
       returnUrl: "",
       installment: installment,
       template: template,
+      type: 'academic', 
     ).then((_) {
       controller.refreshData();
     });
@@ -701,7 +702,7 @@ class _FeesDetailsScreenState extends State<FeesDetailsScreen>
                               ),
                               const SizedBox(width: 8),
                               Text(
-                                "View Fee Components",
+                                "View Fees Details",
                                 style: AppTextStyle.mediumNormalText.copyWith(
                                   fontSize: 14,
                                   color: AppColors.parentBgColor,

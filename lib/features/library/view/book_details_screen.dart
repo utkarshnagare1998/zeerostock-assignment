@@ -87,13 +87,13 @@ class BookDetailsScreen extends StatelessWidget {
             _buildBookHeaderCard(),
             20.height,
             _buildBookDetailsCard(),
-            20.height,
+            // 20.height,
             if (description != null && description!.isNotEmpty)
               _buildDescriptionCard(),
             if (description != null && description!.isNotEmpty) 20.height,
             30.height,
             _buildActionButtons(canReserveBooks),
-            20.height,
+            35.height,
           ],
         ),
       ),
@@ -278,7 +278,6 @@ class BookDetailsScreen extends StatelessWidget {
   }
 
   Widget _buildActionButtons(bool canReserveBooks) {
-    // Determine button properties based on permissions
     Color buttonColor;
     String buttonText;
     VoidCallback? buttonAction;
@@ -296,17 +295,9 @@ class BookDetailsScreen extends StatelessWidget {
         );
       };
     } else {
-      // Use custom values if provided, otherwise determine based on state
-      buttonColor = customButtonColor ??
-          (isReserved
-              ? Colors.red
-              : (isAvailable ? AppColors.parentBgColor : Colors.grey));
-      buttonText = customButtonText ??
-          (isReserved
-              ? 'Unreserve Book'
-              : (isAvailable ? 'Reserve Book' : 'Not Available'));     buttonAction = isAvailable || isReserved
-          ? (onReserveAction ?? _defaultReserveAction)
-          : null;
+      buttonColor = customButtonColor ?? AppColors.parentBgColor;
+      buttonText = customButtonText ?? 'Reserve Book';
+      buttonAction = onReserveAction ?? _defaultReserveAction;
     }
 
     return Row(

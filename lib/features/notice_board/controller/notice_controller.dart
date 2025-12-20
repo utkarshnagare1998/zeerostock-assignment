@@ -6,6 +6,8 @@ import 'package:get_storage/get_storage.dart';
 import '../../../../utils/logger_service.dart';
 import '../../../../utils/constants/local_storage_key_strings.dart';
 import '../../../utils/mic/office_book_webluncher.dart';
+import '../model/get_active_notices.dart' as active_model;
+import '../model/get_all_notices.dart' as all_model;
 import '../model/notice_model.dart';
 import '../repo/notice_repo.dart';
 
@@ -32,7 +34,7 @@ class NoticeController extends GetxController {
   bool isLoadingMore = false;
 
   // Filter & Search
-  String selectedFilter = 'all';
+  String selectedFilter = 'active';
   String searchQuery = '';
 
   // Search controller for the text field
@@ -55,156 +57,164 @@ class NoticeController extends GetxController {
 
   // Main data fetch
   Future<void> getAllNotices({bool isRefresh = false}) async {
-    if (clientId.isEmpty) {
-      _setError('Client ID not found. Please login again.');
-      return;
+  if (clientId.isEmpty) {
+    _setError('Client ID not found. Please login again.');
+    return;
+  }
+
+  try {
+    if (isRefresh) {
+      currentPage = 1;
+      noticeList.clear();
+      allNotices.clear();
     }
 
-    try {
-      if (isRefresh) {
-        currentPage = 1;
-        noticeList.clear();
-        allNotices.clear(); // ✅ Clear all notices on refresh
-      }
+    _setLoading(true);
 
-      _setLoading(true);
 
-      // ✅ First try with API search
-      LoggerService.log("📡 Making API call with search: '$searchQuery', filter: '$selectedFilter'");
-
-      final response = await _noticeRepo.getAllGatepasses(
+    if (selectedFilter == 'active') {
+      final response = await _noticeRepo.getActiveNotices(
         clientId: clientId,
         page: currentPage,
         limit: pageSize,
-        status: selectedFilter == 'all' ? null : selectedFilter,
         searchQuery: searchQuery.isNotEmpty ? searchQuery : null,
       );
 
       if (response?.success == true) {
-        LoggerService.log("✅ API Response received: ${response!.data.notices.length} notices");
-
+        final converted = response!.notices.map(_mapActiveNotice).toList();
+                
         if (isRefresh) {
-          allNotices = response.data.notices;
+          allNotices = converted;
+          noticeList = converted; 
         } else {
-          allNotices.addAll(response.data.notices);
-        }
-
-        // ✅ Apply client-side filtering as backup
-        _applyClientSideFiltering();
-
-        totalRecords = response.data.pagination.totalItems;
-        totalPages = response.data.pagination.totalPages;
-        currentPage = response.data.pagination.currentPage;
-
-        hasError = false;
-        LoggerService.log("📊 Final filtered notices: ${noticeList.length}");
-
-        // ✅ Debug log the first few notice titles
-        if (noticeList.isNotEmpty) {
-          for (int i = 0; i < (noticeList.length > 3 ? 3 : noticeList.length); i++) {
-            LoggerService.log("📝 Notice ${i + 1}: ${noticeList[i].title}");
-          }
+          allNotices.addAll(converted);
+          noticeList.addAll(converted);
         }
         
+        totalRecords = response.totalCount;
+        totalPages = response.totalPages;
+        currentPage = response.page;
+        hasError = false;
+        
+      } else {
+        _setError(response?.message ?? 'Failed to load active notices');
+      }
+    } else {
+      final response = await _noticeRepo.getAllNotices(
+        clientId: clientId,
+        page: currentPage,
+        limit: pageSize,
+        searchQuery: searchQuery.isNotEmpty ? searchQuery : null,
+      );
+
+      if (response?.success == true) {
+        final converted = response!.notices.map(_mapAllNotice).toList();
+                
+        if (isRefresh) {
+          allNotices = converted;
+        } else {
+          allNotices.addAll(converted);
+        }
+        
+        _applyClientSideFiltering();
+        
+        totalRecords = response.totalCount;
+        totalPages = response.totalPages;
+        currentPage = response.page;
+        hasError = false;
+        
+        LoggerService.log(" Final noticeList count: ${noticeList.length}");
       } else {
         _setError(response?.message ?? 'Failed to load notices');
-        LoggerService.log("❌ API Error: ${response?.message}");
+        LoggerService.log(" API Error: ${response?.message}");
       }
-    } catch (e) {
-      _setError('An error occurred while loading notices');
-      LoggerService.log("💥 Exception in getAllNotices: $e");
-    } finally {
-      _setLoading(false);
     }
+  } catch (e) {
+    _setError('An error occurred while loading notices');
+    LoggerService.log(" Exception in getAllNotices: $e");
+  } finally {
+    _setLoading(false);
   }
+}
 
-  // ✅ Client-side filtering as backup
+  //  Client-side filtering as backup
   void _applyClientSideFiltering() {
-    List<Notice> filtered = List.from(allNotices);
+  List<Notice> filtered = List.from(allNotices);
 
     // Apply search filter
-    if (searchQuery.isNotEmpty) {
-      LoggerService.log("🔍 Applying client-side search for: '$searchQuery'");
-      filtered = filtered.where((notice) {
-        final searchLower = searchQuery.toLowerCase();
-        return notice.title.toLowerCase().contains(searchLower) ||
-            notice.message.toLowerCase().contains(searchLower);
-      }).toList();
-      LoggerService.log("🔍 Client-side search result: ${filtered.length} notices");
-    }
-
-    // Apply status filter
-    if (selectedFilter != 'all') {
-      LoggerService.log("📋 Applying status filter: $selectedFilter");
-      filtered = filtered.where((notice) {
-        if (selectedFilter == 'active') {
-          // Check if notice is active and not expired
-          try {
-            final validTill = DateTime.parse(notice.validTill);
-            final isNotExpired = DateTime.now().isBefore(validTill);
-            final isActive = notice.status.toLowerCase() == 'active';
-            return isActive && isNotExpired;
-          } catch (e) {
-            return notice.status.toLowerCase() == 'active';
-          }
-        } else if (selectedFilter == 'expired') {
-          try {
-            final validTill = DateTime.parse(notice.validTill);
-            return DateTime.now().isAfter(validTill);
-          } catch (e) {
-            return false;
-          }
-        }
-        return notice.status.toLowerCase() == selectedFilter;
-      }).toList();
-      LoggerService.log("📋 Status filter result: ${filtered.length} notices");
-    }
-
-    noticeList = filtered;
+  if (searchQuery.isNotEmpty) {
+    LoggerService.log(" Applying client-side search for: '$searchQuery'");
+    filtered = filtered.where((notice) {
+      final searchLower = searchQuery.toLowerCase();
+      return notice.title.toLowerCase().contains(searchLower) ||
+          notice.message.toLowerCase().contains(searchLower);
+    }).toList();
+    LoggerService.log(" Client-side search result: ${filtered.length} notices");
   }
+
+  noticeList = filtered;
+  update([noticeListId]);
+}
 
   // Load more for pagination
   Future<bool> loadMore() async {
-    if (isLoadingMore || currentPage >= totalPages || clientId.isEmpty) return false;
+  if (isLoadingMore || currentPage >= totalPages || clientId.isEmpty) return false;
 
-    try {
-      isLoadingMore = true;
-      currentPage++;
+  try {
+    isLoadingMore = true;
+    currentPage++;
 
-      LoggerService.log("📄 Loading more notices - Page: $currentPage");
+    LoggerService.log(" Loading more notices - Page: $currentPage");
 
-      final response = await _noticeRepo.getAllGatepasses(
+    if (selectedFilter == 'active') {
+      final response = await _noticeRepo.getActiveNotices(
         clientId: clientId,
         page: currentPage,
         limit: pageSize,
-        status: selectedFilter == 'all' ? null : selectedFilter,
         searchQuery: searchQuery.isNotEmpty ? searchQuery : null,
       );
 
       if (response?.success == true) {
-        allNotices.addAll(response!.data.notices);
-        _applyClientSideFiltering(); // ✅ Reapply filtering
+        final converted = response!.notices.map(_mapActiveNotice).toList();
+        allNotices.addAll(converted);
+        noticeList.addAll(converted); 
         update([noticeListId]);
         return true;
       }
-      return false;
-    } catch (e) {
-      LoggerService.log("❌ Load more error: $e");
-      return false;
-    } finally {
-      isLoadingMore = false;
+    } else {
+      final response = await _noticeRepo.getAllNotices(
+        clientId: clientId,
+        page: currentPage,
+        limit: pageSize,
+        searchQuery: searchQuery.isNotEmpty ? searchQuery : null,
+      );
+
+      if (response?.success == true) {
+        final converted = response!.notices.map(_mapAllNotice).toList();
+        allNotices.addAll(converted);
+        _applyClientSideFiltering();
+        update([noticeListId]);
+        return true;
+      }
     }
+    return false;
+  } catch (e) {
+    LoggerService.log(" Load more error: $e");
+    return false;
+  } finally {
+    isLoadingMore = false;
   }
+}
 
   // Refresh data
   Future<void> refreshData() async {
-    LoggerService.log("🔄 Refreshing notices data");
+    LoggerService.log(" Refreshing notices data");
     await getAllNotices(isRefresh: true);
   }
 
   void onSearchChanged(String query) {
     final trimmedQuery = query.trim();
-    LoggerService.log("🔍 Search query changed: '$query' -> '$trimmedQuery'");
+    LoggerService.log(" Search query changed: '$query' -> '$trimmedQuery'");
 
     searchQuery = trimmedQuery;
     currentPage = 1;
@@ -244,7 +254,7 @@ class NoticeController extends GetxController {
   Timer? _searchDebounceTimer;
 
   void clearSearch() {
-    LoggerService.log("🧹 Clearing search");
+    LoggerService.log(" Clearing search");
     searchController.clear();
     searchQuery = '';
     currentPage = 1;
@@ -254,13 +264,16 @@ class NoticeController extends GetxController {
   }
 
   void setFilter(String filter) {
-    LoggerService.log("📋 Filter changed from '$selectedFilter' to '$filter'");
+    LoggerService.log("Filter changed from '$selectedFilter' to '$filter'");
     selectedFilter = filter;
+    _searchDebounceTimer?.cancel();
+    searchController.clear();
+    searchQuery = '';
     currentPage = 1;
     noticeList.clear();
     allNotices.clear();
     getAllNotices(isRefresh: true);
-    update([filterId]);
+    update([filterId, noticeListId]);
   }
 
   // Utility methods
@@ -325,8 +338,60 @@ class NoticeController extends GetxController {
   void _setError(String message) {
     hasError = true;
     errorMessage = message;
-    LoggerService.log("❌ Error set: $message");
+    LoggerService.log(" Error set: $message");
     update([noticeListId]);
+  }
+
+  Notice _mapAllNotice(all_model.Notice n) {
+    return Notice(
+      noticeId: n.noticeId,
+      clientId: n.clientId,
+      title: n.title,
+      message: n.message,
+      validTill: n.validTill.toIso8601String(),
+      status: n.status,
+      createdAt: n.createdAt.toIso8601String(),
+      noticeTargets: n.noticeTargets
+          .map((t) => NoticeTarget(
+                noticeTargetId: t.noticeTargetId,
+                targetType: t.targetType.toString().split('.').last,
+                targetId: t.targetId,
+              ))
+          .toList(),
+      attachments: n.noticeAttachments
+          .map((a) => Attachment(
+                id: a.id,
+                attachmentType: a.attachmentType,
+                attachmentLink: a.attachmentLink,
+              ))
+          .toList(),
+    );
+  }
+
+  Notice _mapActiveNotice(active_model.Notice n) {
+    return Notice(
+      noticeId: n.noticeId,
+      clientId: n.clientId,
+      title: n.title,
+      message: n.message,
+      validTill: n.validTill.toIso8601String(),
+      status: n.status,
+      createdAt: n.createdAt.toIso8601String(),
+      noticeTargets: n.noticeTargets
+          .map((t) => NoticeTarget(
+                noticeTargetId: t.noticeTargetId,
+                targetType: t.targetType.toString(),
+                targetId: t.targetId,
+              ))
+          .toList(),
+      attachments: n.noticeAttachments
+          .map((a) => Attachment(
+                id: a.id,
+                attachmentType: a.attachmentType,
+                attachmentLink: a.attachmentLink,
+              ))
+          .toList(),
+    );
   }
 
   @override

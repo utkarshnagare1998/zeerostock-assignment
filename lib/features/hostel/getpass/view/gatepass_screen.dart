@@ -12,6 +12,7 @@ import '../../../../utils/logger_service.dart';
 import '../../../../utils/navigation/app_routes.dart';
 import '../../../../utils/networks/toast_services/toast_services.dart';
 import '../../../../utils/pagination/pagination_widget.dart';
+import '../../../../utils/themes/app_text_style.dart';
 import '../../../../utils/widgets/backgourn_image_widget.dart';
 import '../../../../utils/widgets/buttons/primary_elevated_button.dart';
 import '../../../../utils/widgets/custom_drawer_widget.dart';
@@ -61,6 +62,7 @@ class GatepassScreen extends StatelessWidget with BackNavigationHandler {
         }
       },
       child: Scaffold(
+        resizeToAvoidBottomInset: false,
         key: scaffoldKey,
         drawer: const CustomDrawer(),
         backgroundColor: AppColors.backgroundColor,
@@ -124,68 +126,171 @@ class GatepassScreen extends StatelessWidget with BackNavigationHandler {
                                             .hostelPayment?.paymentStatus
                                             ?.toString() ??
                                         '';
+                                    final gatepassId = gatepass.gatepassId ?? '';
+                                    final statusLower =
+                                        gatepass.status?.toLowerCase() ?? '';
+                                    final canModify = statusLower == 'pending' &&
+                                        gatepass.returnedDate == null;
 
                                     return Container(
                                       key: ValueKey(
                                           'gatepass_${gatepass.gatepassId}_$index'),
-                                      child: GatepassCardWidget(
-                                        reason: gatepass.reason,
-                                        startDate:
-                                            gatepass.startDate.toString(),
-                                        returnDate:
-                                            gatepass.returnDate.toString(),
-                                        returnedDate:
-                                            gatepass.returnedDate.toString(),
-                                        status: gatepass.status.toString(),
-                                        fineAmount: gatepass.fineAmount,
-                                        firstName: gatepass
-                                                .gatepassUser?.firstName
-                                                .toString() ??
-                                            '',
-                                        lastName: gatepass
-                                            .gatepassUser?.lastName
-                                            .toString(),
-                                        paidStatus: gatepass
-                                                .hostelPayment?.paymentStatus ??
-                                            '',
-                                        onDownload: () {
-                                          final paymentId = gatepass
-                                                  .hostelPayment?.id
-                                                  ?.toString() ??
-                                              '';
-                                          final gatepassId =
-                                              gatepass.gatepassId.toString();
-                                          final clientId = GetStorage().read(
-                                              LocalStorageKeyStrings.clientId);
-                                          controller.downloadReceipt(
-                                              paymentId: paymentId,
-                                              clientId: clientId,
-                                              gatepassId: gatepassId);
-                                        },
-                                        onPay: () {
-                                          // Open payment bottom sheet for gatepass fine
-                                          PaymentBottomSheet.show(
-                                            context: context,
-                                            clientId: gatepass.clientId ?? '',
-                                            templateId: '', // not used for gatepass
-                                            feesDetailsId: '', // not used for gatepass
-                                            installmentId: '', // not used for gatepass
-                                            academicSessionId: '', // not used for gatepass
-                                            amount: (gatepass.fineAmount ?? 0).toDouble(),
-                                            referenceId: gatepass.gatepassId ?? '',
-                                            userId: controller.gatepassResponse?.userId ?? '',
-                                            receivedBy: controller.gatepassResponse?.userId ?? '',
-                                            returnUrl: '',
-                                            installment: null,
-                                            template: null,
+                                      child: GetBuilder<GatepassController>(
+                                       id: controller.gatepassListKey,
+                                        builder: (controller) {
+                                          final cachedApprovals = gatepassId.isNotEmpty 
+                                            ? controller.getCachedApprovals(gatepassId) 
+                                            : null;
+                                          return GatepassCardWidget(
+                                             gatepassId: gatepass.gatepassId,
+                                            reason: gatepass.reason,
+                                            startDate:
+                                                gatepass.startDate.toString(),
+                                            returnDate:
+                                                gatepass.returnDate.toString(),
+                                            returnedDate:
+                                                gatepass.returnedDate.toString(),
+                                            status: gatepass.status.toString(),
+                                            fineAmount: gatepass.fineAmount,
+                                            firstName: gatepass
+                                                    .gatepassUser?.firstName
+                                                    .toString() ??
+                                                '',
+                                            lastName: gatepass
+                                                .gatepassUser?.lastName
+                                                .toString(),
+                                            approvals: cachedApprovals,
+                                            paidStatus: gatepass
+                                                    .hostelPayment?.paymentStatus ??
+                                                '',
+                                            onEdit: canModify &&
+                                                    gatepass.gatepassId != null
+                                                ? () {
+                                                    LocalStorageKeyStrings
+                                                        .appNavKey
+                                                        .currentContext
+                                                        ?.push(
+                                                      AppRoutes.crateGatePassScreen,
+                                                      extra: gatepass,
+                                                    );
+                                                  }
+                                                : null,
+                                            onDelete: canModify &&
+                                                    gatepass.gatepassId != null
+                                                ? () {
+                                                    showDialog(
+                                                      context: context,
+                                                      builder: (dialogContext) {
+                                                        return AlertDialog(
+                                                          backgroundColor:
+                                                              AppColors
+                                                                  .bottomBarBackColor,
+                                                          shape:
+                                                              RoundedRectangleBorder(
+                                                            borderRadius:
+                                                                BorderRadius
+                                                                    .circular(16),
+                                                          ),
+                                                          title: Text(
+                                                            'Delete Gatepass',
+                                                            style: AppTextStyle
+                                                                .mediumHeader
+                                                                .copyWith(
+                                                              color:
+                                                                  AppColors.white,
+                                                              fontSize: 18,
+                                                            ),
+                                                          ),
+                                                          content: Text(
+                                                            'Are you sure you want to delete this gatepass?',
+                                                            style: AppTextStyle
+                                                                .smallNormalText
+                                                                .copyWith(
+                                                              color: AppColors
+                                                                  .white
+                                                                  .withOpacity(
+                                                                      0.8),
+                                                              fontSize: 14,
+                                                            ),
+                                                          ),
+                                                          actions: [
+                                                            TextButton(
+                                                              onPressed: () =>
+                                                                  Navigator.of(
+                                                                          dialogContext)
+                                                                      .pop(),
+                                                              child: const Text(
+                                                                'Cancel',
+                                                                style: TextStyle(
+                                                                  color: AppColors
+                                                                      .textGreyColor,
+                                                                ),
+                                                              ),
+                                                            ),
+                                                            TextButton(
+                                                              onPressed: () {
+                                                                Navigator.of(
+                                                                        dialogContext)
+                                                                    .pop();
+                                                                controller
+                                                                    .deleteGatepass(
+                                                                        gatepass
+                                                                            .gatepassId!);
+                                                              },
+                                                             child: const Text(
+                                                                'Delete',
+                                                                style: TextStyle(
+                                                                    color: AppColors
+                                                                        .redColorDark),
+                                                              ),
+                                                            ),
+                                                           
+                                                          ],
+                                                        );
+                                                      },
+                                                    );
+                                                  }
+                                                : null,
+                                            onDownload: () {
+                                              final paymentId = gatepass
+                                                      .hostelPayment?.id
+                                                      ?.toString() ??
+                                                  '';
+                                              final gatepassId =
+                                                  gatepass.gatepassId.toString();
+                                              final clientId = GetStorage().read(
+                                                  LocalStorageKeyStrings.clientId);
+                                              controller.downloadReceipt(
+                                                  paymentId: paymentId,
+                                                  clientId: clientId,
+                                                  gatepassId: gatepassId);
+                                            },
+                                            onPay: () {
+                                              // Open payment bottom sheet for gatepass fine
+                                              PaymentBottomSheet.show(
+                                                context: context,
+                                                clientId: gatepass.clientId ?? '',
+                                                templateId: '', // not used for gatepass
+                                                feesDetailsId: '', // not used for gatepass
+                                                installmentId: '', // not used for gatepass
+                                                academicSessionId: '', // not used for gatepass
+                                                amount: (gatepass.fineAmount ?? 0).toDouble(),
+                                                referenceId: gatepass.gatepassId ?? '',
+                                                userId: controller.gatepassResponse?.userId ?? '',
+                                                receivedBy: controller.gatepassResponse?.userId ?? '',
+                                                returnUrl: '',
+                                                installment: null,
+                                                template: null,
 
-                                            type: 'hostel',
-                                            requestedBy: controller.gatepassResponse?.userId ?? '',
-                                            subtype: 'gatepass',
-                                            paymentMode: 'upi',
-                                          ).then((_) {
-                                            controller.refreshData();
-                                          });
+                                                type: 'hostel',
+                                                requestedBy: controller.gatepassResponse?.userId ?? '',
+                                                subtype: 'gatepass',
+                                                paymentMode: 'upi',
+                                              ).then((_) {
+                                                controller.refreshData();
+                                              });
+                                            },
+                                          );
                                         },
                                       ),
                                     );

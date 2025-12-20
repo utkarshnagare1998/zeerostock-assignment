@@ -1,3 +1,4 @@
+import 'package:get_storage/get_storage.dart';
 import 'package:office_book_app/features/certificates/model/payment_provider_model.dart';
 import 'package:office_book_app/features/hostel/hoste_fees/model/hostel_fee_admission.dart';
 import 'package:office_book_app/features/hostel/hoste_fees/model/hostel_fee_details_model.dart';
@@ -7,6 +8,7 @@ import 'package:office_book_app/utils/dependency_locator.dart';
 import 'package:office_book_app/utils/logger_service.dart';
 import 'package:office_book_app/utils/networks/end_point.dart';
 import 'package:office_book_app/utils/networks/network_service.dart';
+import '../../../../utils/constants/local_storage_key_strings.dart';
 import '../model/hostel_fees_total_calculetion_model.dart';
 
 class HostelFeesRepo {
@@ -22,9 +24,11 @@ class HostelFeesRepo {
   Future<FeesDetailsModelResponse?> getFeesDetails(
       {required Map<String, dynamic> data}) async {
     try {
+     String? clientId =
+          GetStorage().read(LocalStorageKeyStrings.clientId.toString());
       FeesDetailsModelResponse? feesDetailsModelResponse;
       final response = await _service.getRequest(
-        EndPoint.getFeesDetailsUrl,
+      "${ EndPoint.getFeesDetailsUrl}$clientId/getalldetails",
         queryParameters: data,
       );
       feesDetailsModelResponse = FeesDetailsModelResponse.fromJson(response);
@@ -51,7 +55,7 @@ class HostelFeesRepo {
     try {
       FeesDetailsModelResponseComponents? feesDetailsModelResponseComponents;
       final response = await _service.getRequest(
-        "${EndPoint.getFeesDetailsUrlComponents}$templeteId",
+        "${EndPoint.getFeesDetailsUrlComponents}client/$templeteId",
         queryParameters: data,
       );
       feesDetailsModelResponseComponents =

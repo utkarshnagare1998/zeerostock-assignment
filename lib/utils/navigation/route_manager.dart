@@ -20,9 +20,13 @@ import 'package:office_book_app/features/leave/view/leave_types_screen.dart';
 import 'package:office_book_app/features/login/controller/forgot_controller.dart';
 import 'package:office_book_app/features/login/view/forgot_password_screen.dart';
 import 'package:office_book_app/features/notice_board/view/notice_screen.dart';
+import 'package:office_book_app/features/payroll/controller/payroll_controller.dart';
+import 'package:office_book_app/features/payroll/view/payroll_screen.dart';
 import 'package:office_book_app/features/syllabus/view/syllabus_screen.dart';
 import 'package:office_book_app/features/timetable/controller/time_table_calendar_controller.dart';
 import 'package:office_book_app/features/timetable/view/time_table_screen.dart';
+import 'package:office_book_app/features/trip_details/controller/trip_details_controller.dart';
+import 'package:office_book_app/features/trip_details/view/trip_details_screen.dart';
 
 import '../../features/asset_managment/controller/new_assets_controller.dart';
 import '../../features/asset_managment/view/new_assets_screen.dart';
@@ -49,6 +53,7 @@ import '../../features/group/view/group_screen.dart';
 
 import '../../features/hostel/getpass/controller/gatepass_request_controller.dart';
 import '../../features/hostel/getpass/controller/getpass_controller.dart';
+import '../../features/hostel/getpass/model/getpass_response_model.dart';
 import '../../features/hostel/getpass/view/create_gatepass_screen.dart';
 import '../../features/hostel/getpass/view/gate_pass_request_screen.dart';
 import '../../features/hostel/getpass/view/gatepass_screen.dart';
@@ -432,8 +437,11 @@ class AppRouter {
       GoRoute(
           path: AppRoutes.crateGatePassScreen,
           pageBuilder: (context, state) {
+            final gatepass = state.extra as Gatepass?;
             Get.lazyPut<GatepassController>(() => GatepassController());
-            return hcCustomTransitionPage(const CreateGatepassScreen());
+            return hcCustomTransitionPage(CreateGatepassScreen(
+              gatepass: gatepass,
+            ));
           }),
       GoRoute(
           path: AppRoutes.gatepassRequestScreen,
@@ -540,6 +548,27 @@ class AppRouter {
           return hcCustomTransitionPage(const LeaveTypesScreen());
         },
       ),
+
+        // PayRollScreen
+          GoRoute(
+        path: AppRoutes.payrollScreen,
+        pageBuilder: (context, state) {
+          Get.lazyPut<PayrollController>(() => PayrollController());
+          return hcCustomTransitionPage(const PayRollScreen());
+        },
+      ),
+
+
+      // Trip Details Screen
+        GoRoute(
+        path: AppRoutes.tripDetailsScreen,
+        pageBuilder: (context, state) {
+          Get.lazyPut<TripDetailsController>(() => TripDetailsController());
+          return hcCustomTransitionPage( TripDetailsScreen());
+        },
+      ),
+
+
       GoRoute(
         path: AppRoutes.addAllocationScreen,
         pageBuilder: (context, state) {

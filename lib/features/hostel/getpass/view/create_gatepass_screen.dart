@@ -17,9 +17,11 @@ import '../../../../utils/widgets/custom_drawer_widget.dart';
 import '../../../../utils/widgets/custom_text_fieldform_widget/custom_text_fieldform_widget.dart';
 import '../../../../utils/widgets/hc_normal_appbar_widget.dart';
 import '../controller/getpass_controller.dart';
+import '../model/getpass_response_model.dart';
 
 class CreateGatepassScreen extends StatefulWidget {
-  const CreateGatepassScreen({super.key});
+  final Gatepass? gatepass;
+  const CreateGatepassScreen({super.key, this.gatepass});
 
   @override
   State<CreateGatepassScreen> createState() => _CreateGatepassScreenState();
@@ -33,7 +35,11 @@ class _CreateGatepassScreenState extends State<CreateGatepassScreen> {
   @override
   void initState() {
     super.initState();
-    controller.clearForm(); // 👈 this clears the old form data
+    if (widget.gatepass != null) {
+      controller.formForEdit(widget.gatepass!);
+    } else {
+      controller.clearForm(); // 👈 this clears the old form data
+    }
   }
 
   @override
@@ -47,7 +53,7 @@ class _CreateGatepassScreenState extends State<CreateGatepassScreen> {
        bottom: true,
       top: false,
       child: Scaffold(
-        resizeToAvoidBottomInset: false,
+        resizeToAvoidBottomInset: true,
         key: scaffoldKey,
         drawer: const CustomDrawer(),
         backgroundColor: AppColors.backgroundColor,
@@ -77,7 +83,9 @@ class _CreateGatepassScreenState extends State<CreateGatepassScreen> {
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Text(
-                                    'Create New Gatepass',
+                                    widget.gatepass != null
+                                        ? 'Update Gatepass'
+                                        : 'Create New Gatepass',
                                     style: AppTextStyle.smallNormalText.copyWith(
                                       fontSize: 24,
                                       fontWeight: FontWeight.bold,
@@ -86,68 +94,7 @@ class _CreateGatepassScreenState extends State<CreateGatepassScreen> {
                                   ),
                                   20.height,
       
-                                  /// Reason Field
-                                Row(
-                                    children: [
-                                      Text(
-                                        'Reason ',
-                                        style: AppTextStyle.smallNormalText.copyWith(
-                                          fontSize: 16,
-                                          fontWeight: FontWeight.w500,
-                                          color: AppColors.white,
-                                        ),
-                                      ),
-                                      Text(
-                                        '*',
-                                        style: AppTextStyle.smallNormalText.copyWith(
-                                          fontSize: 16,
-                                          fontWeight: FontWeight.w500,
-                                          color: AppColors.redColorDark,
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                  8.height,
-                                  Container(
-                                    constraints: const BoxConstraints(
-                                      minHeight: 10,
-                                      maxHeight: 80,
-                                    ),
-                                    decoration: const BoxDecoration(
-                                      border: Border(
-                                        bottom: BorderSide(
-                                          color: Colors.grey,
-                                          width: 1,
-                                        ),
-                                      ),
-                                    ),
-                                    child: TextFormField(
-                                      controller: controller.reasonController,
-                                      maxLines: null,
-                                      style: AppTextStyle.smallNormalText.copyWith(
-                                        color: AppColors.white,
-                                        fontSize: 18,
-                                      ),
-                                      decoration: InputDecoration(
-                                        hintText: 'Enter reason for gatepass',
-                                        hintStyle: AppTextStyle.smallNormalText.copyWith(
-                                          color: AppColors.textGreyColor,
-                                          fontSize: 15,
-                                        ),
-                                        border: InputBorder.none,
-                                        contentPadding: const EdgeInsets.symmetric(vertical: 16),
-                                      ),
-                                      validator: (value) {
-                                        if (value == null || value.trim().isEmpty) {
-                                          return 'Please enter reason';
-                                        }
-                                        if (value.trim().length < 3) {
-                                          return 'Reason must be at least 3 characters';
-                                        }
-                                        return null;
-                                      },
-                                    ),
-                                  ),
+                                
                                   20.height,
       
                                   /// Start Date Field
@@ -177,7 +124,7 @@ class _CreateGatepassScreenState extends State<CreateGatepassScreen> {
                                           await CalendarHelper.showCustomCalendar(
                                         context: context,
                                         initialDate: DateTime.now(),
-                                        firstDate: DateTime.now(),
+                                        firstDate: DateTime(DateTime.now().year, DateTime.now().month, DateTime.now().day),
                                         lastDate:
                                             DateTime.now().add(const Duration(days: 365)),
                                         title: 'Select Start Date',
@@ -189,12 +136,13 @@ class _CreateGatepassScreenState extends State<CreateGatepassScreen> {
                                     },
                                     child: AbsorbPointer(
                                       child: CustomTextField(
+                                        border: true,
                                         controller: controller.startDateController,
                                         hintText: 'Select start date',
                                         readOnly: true,
                                         suffixIcon: const Icon(
                                           Icons.calendar_today,
-                                          color: AppColors.parentBgColor,
+                                          color: AppColors.greyTextColor,
                                         ),
                                         validator: (value) {
                                           if (value == null || value.trim().isEmpty) {
@@ -254,12 +202,13 @@ class _CreateGatepassScreenState extends State<CreateGatepassScreen> {
                                     },
                                     child: AbsorbPointer(
                                       child: CustomTextField(
+                                        border: true,
                                         controller: controller.returnDateController,
                                         hintText: 'Select return date',
                                         readOnly: true,
                                         suffixIcon: const Icon(
                                           Icons.calendar_today,
-                                          color: AppColors.parentBgColor,
+                                          color: AppColors.greyTextColor,
                                         ),
                                         validator: (value) {
                                           if (value == null || value.trim().isEmpty) {
@@ -270,70 +219,126 @@ class _CreateGatepassScreenState extends State<CreateGatepassScreen> {
                                       ),
                                     ),
                                   ),
+                                  20.height,
+                                    /// Reason Field
+                                Row(
+                                    children: [
+                                      Text(
+                                        'Reason ',
+                                        style: AppTextStyle.smallNormalText.copyWith(
+                                          fontSize: 16,
+                                          fontWeight: FontWeight.w500,
+                                          color: AppColors.white,
+                                        ),
+                                      ),
+                                      Text(
+                                        '*',
+                                        style: AppTextStyle.smallNormalText.copyWith(
+                                          fontSize: 16,
+                                          fontWeight: FontWeight.w500,
+                                          color: AppColors.redColorDark,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                  8.height,
+                                  CustomTextField(
+                                        border: true,
+                                        controller: controller.reasonController,
+                                        hintText: 'Enter reason for gatepass',
+                                        readOnly: false,
+                                        maxLines: 4,
+                                       
+                                        validator: (value) {
+                                      if (value == null || value.trim().isEmpty) {
+                                        return 'Please enter reason';
+                                      }
+                                      if (value.trim().length < 3) {
+                                        return 'Reason must be at least 3 characters';
+                                      }
+                                      return null;
+                                    },
+                                      ),
                                   40.height,
+                                   Column(
+                                     children: [
+                                       SizedBox(
+                                         width: double.infinity,
+                                         child: GetBuilder<GatepassController>(
+                                           id: controller.applyButtonKey,
+                                           builder: (_) => PrimaryElevatedButton(
+                                             label: controller.isCreating
+                                                 ? 'Applying...'
+                                                 : widget.gatepass != null
+                                                     ? 'Update'
+                                                     : 'Apply',
+                                             onPressed: controller.isCreating
+                                                 ? null
+                                                 : () {
+                                                  FocusScope.of(context).unfocus(); 
+                                                     controller.formSubmitted = true;
+                                                     controller.update([controller.createFormKey]);
+                                                     if (formKey.currentState?.validate() ?? false) {
+                                                       if (controller.selectedStartDate == null) {
+                                                         ToastServices.error('Error', 'Please select start date');
+                                                         return;
+                                                       }
+                                                       if (controller.selectedReturnDate == null) {
+                                                         ToastServices.error('Error', 'Please select return date');
+                                                         return;
+                                                       }
+                                                       if (controller.selectedReturnDate!
+                                                           .isBefore(controller.selectedStartDate!)) {
+                                                         ToastServices.error('Error', 'Return date cannot be before start date');
+                                                         return;
+                                                       }
+                                                       if (widget.gatepass != null &&
+                                                           widget.gatepass!
+                                                               .gatepassId != null) {
+                                                                
+                                                         controller.updateGatepass(
+                                                           context,
+                                                           widget.gatepass!
+                                                               .gatepassId!,
+
+                                                         );
+                                                         
+                                                       } else {
+                                                         controller
+                                                             .createGatepass(context);
+                                                       }
+                                                     }
+                                                   },
+                                             buttonColor: AppColors.parentBgColor,
+                                             borderRadius: 10,
+                                             height: 50,
+                                           ),
+                                         ),
+                                       ),
+                                       16.height,
+                                       SizedBox(
+                                         width: double.infinity,
+                                         child: PrimaryOutlinedButton(
+                                           onPressed: () {
+                                             controller.clearForm();
+                                             LocalStorageKeyStrings
+                                                 .appNavKey.currentContext
+                                                 ?.pop();
+                                           },
+                                           borderColor: AppColors.parentBgColor,
+                                           textColor: AppColors.parentBgColor,
+                                           label: 'Cancel',
+                                         ),
+                                       ),
+                                     ],
+                                   ),
+                                   30.height,
                                 ],
                               ),
+                              
                             ),
-                          ),
-      
-                          /// Action Buttons
-                          Container(
-                            padding: const EdgeInsets.all(20),
-                            child: Column(
-                              children: [
-                                SizedBox(
-                                  width: double.infinity,
-                                  child: GetBuilder<GatepassController>(
-                                    id: controller.applyButtonKey,
-                                    builder: (_) => PrimaryElevatedButton(
-                                      label: controller.isCreating
-                                          ? 'Applying...'
-                                          : 'Apply',
-                                      onPressed: controller.isCreating
-                                          ? null
-                                          : () {
-                                              controller.formSubmitted = true;
-                                              controller.update([controller.createFormKey]);
-                                              if (formKey.currentState?.validate() ?? false) {
-                                                if (controller.selectedStartDate == null) {
-                                                  ToastServices.error('Error', 'Please select start date');
-                                                  return;
-                                                }
-                                                if (controller.selectedReturnDate == null) {
-                                                  ToastServices.error('Error', 'Please select return date');
-                                                  return;
-                                                }
-                                                if (controller.selectedReturnDate!
-                                                    .isBefore(controller.selectedStartDate!)) {
-                                                  ToastServices.error('Error', 'Return date cannot be before start date');
-                                                  return;
-                                                }
-                                                controller.createGatepass(context);
-                                              }
-                                            },
-                                      buttonColor: AppColors.parentBgColor,
-                                      borderRadius: 10,
-                                      height: 50,
-                                    ),
-                                  ),
-                                ),
-                                16.height,
-                                SizedBox(
-                                  width: double.infinity,
-                                  child: PrimaryOutlinedButton(
-                                    onPressed: () {
-                                      LocalStorageKeyStrings
-                                          .appNavKey.currentContext
-                                          ?.pop();
-                                    },
-                                    borderColor: AppColors.parentBgColor,
-                                    textColor: AppColors.parentBgColor,
-                                    label: 'Cancel',
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
+                            
+                          ),                         
                         ],
                       ),
                     ),
@@ -348,7 +353,7 @@ class _CreateGatepassScreenState extends State<CreateGatepassScreen> {
               left: 20,
               right: 20,
               child: HcNormalAppbarWidget(
-                title: 'Create Gatepass',
+                title: widget.gatepass != null ? 'Update Gatepass' : 'Create Gatepass',
               ),
             ),
           ],

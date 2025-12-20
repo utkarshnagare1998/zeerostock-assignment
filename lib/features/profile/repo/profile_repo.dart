@@ -83,7 +83,7 @@ class ProfileRepo implements IProfileRepo {
       
       try {
         final response = await _service.getRequest(
-          EndPoint.admissionDetailsUrl,
+          "${EndPoint.admissionDetailsUrl}$id/getaddmissionbyuserid",
           queryParameters: data
         );
         

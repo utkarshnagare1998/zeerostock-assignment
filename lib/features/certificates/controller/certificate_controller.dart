@@ -138,9 +138,8 @@ class CertificatesController extends GetxController {
 
       String? clientId =
           GetStorage().read(LocalStorageKeyStrings.clientId.toString());
-      Map<String, dynamic> data = {"client_id": clientId};
       _getRequestCertificateResponse =
-          await certificateRepo.getRequestCertificate(data: data);
+          await certificateRepo.getRequestCertificate(clientId: clientId.toString());
 
       // Update the available certificates list based on API response
       if (_getRequestCertificateResponse != null &&
@@ -171,12 +170,12 @@ class CertificatesController extends GetxController {
   GetRequestCertificateResponse? get getRequestCertificateResponse =>
       _getRequestCertificateResponse;
 
-  Future<void> downloadCertificate(String id) async {
+  Future<void> downloadCertificate(String id , String clientId) async {
     final formatter = DateFormat('dd-MM-yyyy_HHmmss');
     final formattedDate = formatter.format(DateTime.now());
     final filename = 'certificate_$formattedDate.pdf';
     final url =
-        'https://${EndPoint.appBaseUrl}/auth/api/certificate-master/$id/download';
+        'https://${EndPoint.appBaseUrl}/auth/api/certificate-master/client/$clientId/$id/download';
     await DownloadUtility.downloadFile(
       url: url,
       filename: filename,
@@ -455,6 +454,33 @@ class CertificatesController extends GetxController {
     selectedCertificate = null;
     selectedPaymentProvider = null;
     update([requestButtonKey, requestCertificatesListKey]);
+  }
+
+  // Delete certificate 
+  Future<void> deleteCertificate(String requestId) async {
+    try {
+      showLoadingDialog();
+      String? clientId =
+          GetStorage().read(LocalStorageKeyStrings.clientId.toString());
+      
+      final success = await certificateRepo.deleteCertificate(
+        clientId: clientId.toString(),
+        requestId: requestId,
+      );
+      
+      hideLoadingDialog();
+      
+      if (success) {
+        ToastServices.success("Success", "Certificate deleted successfully");
+        await getAllCertificates(page: 1);
+      } else {
+        ToastServices.error("Error", "Failed to delete certificate");
+      }
+    } catch (e) {
+      hideLoadingDialog();
+      LoggerService.log('Error deleting certificate: $e');
+      ToastServices.error("Error", e.toString());
+    }
   }
 }
 

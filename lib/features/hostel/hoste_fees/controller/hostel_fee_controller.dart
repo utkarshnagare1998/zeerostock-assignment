@@ -207,7 +207,7 @@ static const String feeDetailsId = 'fees_details_id';
       }
 
       Map<String, dynamic> data = {
-        "client_id": clientId,
+        // "client_id": clientId,
         "addmission_id": admissionId,
         // "academic_session": academicSessionIdValue ?? "",
       };

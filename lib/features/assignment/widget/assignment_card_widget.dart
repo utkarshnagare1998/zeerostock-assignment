@@ -193,7 +193,10 @@ class AssignmentCard extends StatelessWidget {
                           Text(
                             DateTimeConversion.formatDateTime(dueDate),
                             style: AppTextStyle.mediumNormalText.copyWith(
-                              color: _isOverdue() ? Colors.red : (titleColor ?? AppColors.white),
+                              color: _isOverdue()
+    ? Colors.red
+    : Colors.green,
+
                               fontSize: 14,
                               fontWeight: FontWeight.w500,
                             ),
@@ -262,14 +265,19 @@ class AssignmentCard extends StatelessWidget {
   //     return dueDate!.toString();
   //   }
   // }
-
   bool _isOverdue() {
-    if (dueDate == null) return false;
-    try {
-      final date = DateTime.parse(dueDate!.toString());
-      return date.isBefore(DateTime.now());
-    } catch (e) {
-      return false;
-    }
-  }
+  if (dueDate == null) return false;
+
+  final now = DateTime.now();
+  final date = DateTime(
+    dueDate!.year,
+    dueDate!.month,
+    dueDate!.day,
+  );
+
+  final today = DateTime(now.year, now.month, now.day);
+
+  return date.isBefore(today); 
+}
+
 }

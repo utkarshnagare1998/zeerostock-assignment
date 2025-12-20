@@ -89,7 +89,7 @@ class _CurrentTripScreenState extends State<CurrentTripScreen>
                         ).paddingSymmetric(horizontal: 20),
                         Expanded(
                           child: _buildRefreshableContent()
-                              .paddingSymmetric(horizontal: 20),
+                              .paddingSymmetric(horizontal: 10),
                         ),
                         const Padding(
                           padding: EdgeInsets.only(left: 20, bottom: 20),
@@ -277,7 +277,7 @@ class _CurrentTripScreenState extends State<CurrentTripScreen>
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
           decoration: BoxDecoration(
-            color: currentTrip.type == "Pick-up"
+            color: (currentTrip.type?.toLowerCase() == "pick-up")
                 ? AppColors.parentBgColor
                 : AppColors.bottomBarBackColor,
             borderRadius: BorderRadius.circular(20),
@@ -811,7 +811,7 @@ Widget _buildNextStopSection() {
               child: PassengerTileWidget(
                 name: "${user?.firstName ?? ''} ${user?.lastName ?? ''}".trim(),
                 location:
-               (GetStorage().read(LocalStorageKeyStrings.tripType).toString() == 'Drop')
+               (GetStorage().read(LocalStorageKeyStrings.tripType).toString().toLowerCase() == 'drop')
               ? "${participant.droppingPoint?.boardingPoint ?? '-'} ➝ ${participant.boardingPoint?.boardingPoint ?? '-'}"
               : "${participant.boardingPoint?.boardingPoint ?? '-'} ➝ ${participant.droppingPoint?.boardingPoint ?? '-'}",
                 imageUrl: user?.profileImage ?? '',

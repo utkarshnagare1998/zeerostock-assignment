@@ -1,3 +1,5 @@
+import 'package:get_storage/get_storage.dart';
+import '../../../utils/constants/local_storage_key_strings.dart';
 import '../../../utils/dependency_locator.dart';
 import '../../../utils/logger_service.dart';
 import '../../../utils/networks/end_point.dart';
@@ -28,14 +30,14 @@ class FeesRepo implements IFeesRepo {
   factory FeesRepo() => _instance;
 
   final NetworkService _service = getIt<NetworkService>();
-
+  String? clientId =GetStorage().read(LocalStorageKeyStrings.clientId.toString());
   @override
   Future<FeesDetailsModelResponse?> getFeesDetails(
       {required Map<String, dynamic> data}) async {
     try {
       FeesDetailsModelResponse? feesDetailsModelResponse;
       final response = await _service.getRequest(
-        EndPoint.getFeesDetailsUrl,
+        "${EndPoint.getFeesDetailsUrl}$clientId/getalldetails",
         queryParameters: data,
       );
       feesDetailsModelResponse = FeesDetailsModelResponse.fromJson(response);
@@ -49,10 +51,11 @@ class FeesRepo implements IFeesRepo {
   Future<FeesDetailsModelResponseComponents?> getFeesDetailsComponnents(
       {required String templeteId, required Map<String, dynamic> data}) async {
     try {
+      String? clientId =
+          GetStorage().read(LocalStorageKeyStrings.clientId.toString());
       FeesDetailsModelResponseComponents? feesDetailsModelResponseComponents;
       final response = await _service.getRequest(
-        "${EndPoint.getFeesDetailsUrlComponents}$templeteId",
-        queryParameters: data,
+        "${EndPoint.getFeesDetailsUrlComponents}client/$clientId/template/$templeteId",
       );
       feesDetailsModelResponseComponents =
           FeesDetailsModelResponseComponents.fromJson(response);

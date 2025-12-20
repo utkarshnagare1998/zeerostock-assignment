@@ -1,20 +1,29 @@
-import 'package:office_book_app/features/notice_board/model/notice_model.dart';
+import 'package:office_book_app/features/notice_board/model/get_active_notices.dart'
+    as active_model;
+import 'package:office_book_app/features/notice_board/model/get_all_notices.dart'
+    as all_model;
+import 'package:office_book_app/features/notice_board/model/get_all_notices.dart';
 
 import '../../../../utils/dependency_locator.dart';
 import '../../../../utils/logger_service.dart';
 import '../../../../utils/networks/end_point.dart';
 import '../../../../utils/networks/network_service.dart';
+import '../model/get_active_notices.dart';
 
 abstract class INoticeRep {
-  Future<NoticeResponse?> getAllGatepasses({
+  Future<GetAllNotices?> getAllNotices({
     required String clientId,
     int page,
     int limit,
-    String? status,
     String? searchQuery,
   });
-  Future<String?> getPresignedUrl(
-      {required String noticeKey});
+  Future<GetActiveNotices?> getActiveNotices({
+    required String clientId,
+    int page,
+    int limit,
+    String? searchQuery,
+  });
+  Future<String?> getPresignedUrl({required String noticeKey});
 }
 
 class NoticeRepo implements INoticeRep {
@@ -25,11 +34,10 @@ class NoticeRepo implements INoticeRep {
   final NetworkService _service = getIt<NetworkService>();
 
   @override
-  Future<NoticeResponse?> getAllGatepasses({
+  Future<GetAllNotices?> getAllNotices({
     required String clientId,
     int page = 1,
     int limit = 10,
-    String? status,
     String? searchQuery,
   }) async {
     try {
@@ -38,64 +46,55 @@ class NoticeRepo implements INoticeRep {
         'limit': limit.toString(),
       };
 
-      if (status != null && status.isNotEmpty) {
-        queryParams['status'] = status;
-        LoggerService.log("📋 Adding status filter: $status");
-      }
-
       if (searchQuery != null && searchQuery.isNotEmpty) {
         queryParams['k'] = searchQuery;
-        LoggerService.log("🔍 Adding search query: '$searchQuery' (param: k)-----------------------------");
       }
 
-      final baseUrl = "${EndPoint.getAllNoticesUrl}$clientId/notices";
-      LoggerService.log("🌐 API Call Details:");
-      LoggerService.log("   URL: $baseUrl");
-      LoggerService.log("   Params: $queryParams");
-
-      final queryString = queryParams.entries
-          .map((e) => '${e.key}=${Uri.encodeComponent(e.value)}')
-          .join('&');
-      LoggerService.log("   Full URL: $baseUrl?$queryString");
-
       final response = await _service.getRequest(
-        baseUrl,
+        "${EndPoint.getAllNoticesUrl}$clientId",
         queryParameters: queryParams,
       );
 
-      if (response != null) {
-        LoggerService.log("✅ API Response received");
+      if (response == null) return null;
 
-        try {
-          final noticeResponse = NoticeResponse.fromJson(response);
-          LoggerService.log("📊 Response parsed successfully");
-          LoggerService.log("   Success: ${noticeResponse.success}");
-          LoggerService.log("   Message: ${noticeResponse.message}");
-          LoggerService.log("   Total notices: ${noticeResponse.data.notices.length}");
-          LoggerService.log("   Total items: ${noticeResponse.data.pagination.totalItems}");
+      return GetAllNotices.fromJson(response);
+    } catch (e, stackTrace) {
+      LoggerService.error("Error in getAllNotices: $e");
+      LoggerService.error("Stack trace: $stackTrace");
+      return null;
+    }
+  }
 
-          if (noticeResponse.data.notices.isNotEmpty) {
-            LoggerService.log("📝 First few notices:");
-            for (int i = 0; i < (noticeResponse.data.notices.length > 3 ? 3 : noticeResponse.data.notices.length); i++) {
-              final notice = noticeResponse.data.notices[i];
-              LoggerService.log("   ${i + 1}. ${notice.title} (${notice.status})");
-            }
-          }
+  @override
+  Future<GetActiveNotices?> getActiveNotices({
+    required String clientId,
+    int page = 1,
+    int limit = 10,
+    String? searchQuery,
+  }) async {
+    try {
+      final Map<String, dynamic> queryParams = {
+        'page': page.toString(),
+        'limit': limit.toString(),
+        'status': 'active',
+      };
 
-          return noticeResponse;
-        } catch (parseError) {
-          LoggerService.error("❌ Error parsing response: $parseError");
-          LoggerService.log("🔍 Raw response type: ${response.runtimeType}");
-          LoggerService.log("🔍 Raw response keys: ${response is Map ? response.keys : 'Not a map'}");
-          return null;
-        }
-      } else {
-        LoggerService.log("❌ API returned null response");
-        return null;
+      if (searchQuery != null && searchQuery.isNotEmpty) {
+        queryParams['k'] = searchQuery;
       }
-    } catch (e) {
-      LoggerService.error("💥 Network error in getAllGatepasses: $e");
-      LoggerService.error("Stack trace: ${StackTrace.current}");
+
+      final response = await _service.getRequest(
+        "${EndPoint.getAllNoticesUrl}$clientId",
+        queryParameters: queryParams,
+      );
+
+      if (response == null) return null;
+
+      return GetActiveNotices.fromJson(
+          response );
+    } catch (e, stackTrace) {
+      LoggerService.error("Error in getActiveNotices: $e");
+      LoggerService.error("Stack trace: $stackTrace");
       return null;
     }
   }

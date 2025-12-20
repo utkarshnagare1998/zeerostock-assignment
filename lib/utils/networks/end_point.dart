@@ -47,7 +47,7 @@ class EndPoint {
   static const String userRoleUrl = '/auth/api/roles/';
   static const String leaveCountUrl = '/auth/api/leave-management/client/';
   static const String saveFirebaseToken = '/auth/api/firebase-tokens';
-  static const String getFeesDetailsUrl = '/auth/api/fees-installment/getalldetails';
+  static const String getFeesDetailsUrl = '/auth/api/fees-installment/client/';
   static const String getFeesTotalDetailsUrl = '/auth/api/fees-installment/client/';   
   static const String getFeesDetailsUrlComponents = '/auth/api/fees-template/';
   static const String getApprovedCertificateUrl = '/auth/api/certificate_requests/approved';
@@ -60,7 +60,7 @@ class EndPoint {
   static const String markAttendanceByFace = '/auth/api/attendance/user';
   static const String initicalPaymentUrl ='/auth/api/fees-payment/upi/initiate';
   static const String   getFeesPaymentHistoryUrl = 'auth/api/fees-payment/client/';
-  static const String admissionDetailsUrl =  '/auth/api/fees-installment/getaddmissionbyuserid';
+  static const String admissionDetailsUrl =  '/auth/api/fees-installment/client/';
   static const String academicSectionUrl = '/auth/api/academic-session';
   static const String paymentProcessUrl =  '/auth/api/fees-payment/upi/process-response';
   static const String paymentInitialCertificateUrl = '/auth/api/certificate_requests/upi/initiate';
@@ -68,12 +68,12 @@ class EndPoint {
   static const String libraryGetAllBooksUrl = '/auth/api/books/client/';
   static const String libraryGetAllReserveBookUrl = '/auth/api/reserve-books/client/';
   static const String libraryGetAllIssuedBookUrl = '/auth/api/book-allotment/client/';
-  static const String librarayCancleReservationUrl = '/auth/api/reserve-books/';
+  static const String librarayCancleReservationUrl = '/auth/api/reserve-books/client/';
   static const String libraryPaymentInitialUrl = '/auth/api/book-allotment/upi/initiate';
   static const String libraryPaymentProcessUrl = "/auth/api/book-allotment/upi/process-response";
   static const String getAppVersionCheckUrl = '/auth/api/app/version';
   static const String shiftGetUrl = 'auth/api/shifts/client/';
-    static const String updateLeave = 'auth/api/leave-management/';
+  static const String updateLeave = 'auth/api/leave-management/';
   // hostel urls
   static const String getAllGatepassesUrl = '/auth/api/hostel/gatepass/client/';
   static const String getAllHostelFeesUrl = '/auth/api/fees-installment/getalldetails';
@@ -115,6 +115,9 @@ class EndPoint {
   // Asset Management
   static const String assetCategories = '/auth/api/asset-categories/client/';
   static const String assetRequests = '/auth/api/asset-request/client/';
+
+  static const String deleteCertificate = '/auth/api/certificate_requests/client/';
+  static const String payrollPayslipUrl = '/auth/api/payslip/client/';
 }
 
 // schoolbook://certificates/certificates/request?certificateId=5b57c4a4-dbdd-42cb-9d38-65d3ca3c7b6aproduct_details=&payload=oV05dfntXol__hKHoj_hM122dMmYaRM5ma2vL8RnQFrrC_ZQjCRC3MYwttd8oPQdgZlxj23O--qZbWkmpwIEVfk2gMi4ppPVN2t3fwQ-pXD5VzY5E56JfM5fNUR2D7izp37vkfDoEK7fdnKL7B8q-RUnzx_JxykDCHuM16n6J6rzG-iIjv0ECrT8ZrVIC_CPJQAoLgnK603yITxeT-_3mlJ-NPbe0ZN1CLQGYkUkSPA&merchant_code=PERP00276&scheme_code=PERP00276_S1

@@ -95,6 +95,7 @@ List<Chapter> chapter =[];
     final today = DateTime.now();
     _selectedDay = DateTime(today.year, today.month, today.day);
     _focusedDay = _selectedDay;
+    showCalendar = false;
     getAllTimeTebal();
   }
 
@@ -116,6 +117,7 @@ List<Chapter> chapter =[];
   void onDaySelected(DateTime selectedDay, DateTime focusedDay) {
     _selectedDay = selectedDay;
     _focusedDay = focusedDay;
+    showCalendar = false;
     update();
   }
 
@@ -255,18 +257,6 @@ List<Chapter> chapter =[];
           timeTableList = _timeTableResponseModel!.timetables!.first;
         } else {
           timeTableList = null;
-        }
-
-        if (_apiTimetable.isNotEmpty) {
-          final availableDates = _apiTimetable.keys.toList()..sort();
-          if (_apiTimetable.isNotEmpty) {
-            final today = DateTime.now();
-            final todayNormalized =
-                DateTime(today.year, today.month, today.day);
-
-            _selectedDay = todayNormalized;
-            _focusedDay = todayNormalized;
-          }
         }
       } else {
         ToastServices.error("Error", "No timetable data available");

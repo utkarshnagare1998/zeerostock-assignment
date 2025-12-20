@@ -2,11 +2,13 @@
 
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:get_storage/get_storage.dart';
 import 'package:office_book_app/utils/extension/sized_box_extension.dart';
 import 'package:office_book_app/utils/pagination/pagination_widget.dart';
 
 import '../../../utils/constants/app_colors.dart';
 import '../../../utils/constants/app_images.dart';
+import '../../../utils/constants/local_storage_key_strings.dart';
 import '../../../utils/date_conversion.dart';
 import '../../../utils/logger_service.dart';
 import '../../../utils/themes/app_text_style.dart';
@@ -21,6 +23,7 @@ import '../../../features/bottom_nav_bar/bottom_nav_bar_controller.dart'; // Add
 import '../../bottom_nav_bar/bottom_navigation_handler.dart';
 import '../controller/certificate_controller.dart';
 import '../widget/bottomsheet_widget.dart';
+import '../../leave/widget/delete_confirmation_dialog.dart';
 
 class CertificateScreen extends StatelessWidget with BackNavigationHandler {
   const CertificateScreen({super.key});
@@ -142,18 +145,44 @@ class CertificateScreen extends StatelessWidget with BackNavigationHandler {
                                                     MainAxisAlignment
                                                         .spaceBetween,
                                                 children: [
-                                                  Text(
-                                                    certificate.certificate?.name
-                                                            .toString() ??
-                                                        'Certificate Request',
-                                                    style: AppTextStyle
-                                                        .smallNormalText
-                                                        .copyWith(
-                                                      fontWeight: FontWeight.bold,
-                                                      color: AppColors.white,
-                                                      fontSize: 16,
+                                                  Expanded(
+                                                    child: Text(
+                                                      certificate.certificate?.name
+                                                              .toString() ??
+                                                          'Certificate Request',
+                                                      style: AppTextStyle
+                                                          .smallNormalText
+                                                          .copyWith(
+                                                        fontWeight: FontWeight.bold,
+                                                        color: AppColors.white,
+                                                        fontSize: 16,
+                                                      ),
                                                     ),
                                                   ),
+                                                  if (certificate.status?.toLowerCase() == 'pending' || 
+                                                      certificate.status?.toLowerCase() == 'rejected')
+                                                    IconButton(
+                                                      icon: const Icon(
+                                                        Icons.delete_outline,
+                                                        color: AppColors.redColor,
+                                                        size: 20,
+                                                      ),
+                                                      onPressed: () {
+                                                        DeleteConfirmationDialog.show(
+                                                          context: context,
+                                                          title: "Delete Certificate",
+                                                          message: "Are you sure you want to delete this certificate request?",
+                                                          onCancel: () {},
+                                                          onConfirm: () {
+                                                            controller.deleteCertificate(
+                                                              certificate.id ?? '',
+                                                            );
+                                                          },
+                                                        );
+                                                      },
+                                                      padding: EdgeInsets.zero,
+                                                      constraints: const BoxConstraints(),
+                                                    ),
                                                 ],
                                               ),
                                               const SizedBox(height: 8),
@@ -306,6 +335,41 @@ class CertificateScreen extends StatelessWidget with BackNavigationHandler {
                                                     ],
                                                   ),
                                                 ),
+
+                                              if (certificate.status?.toLowerCase() == 'approved' &&
+                                                  certificate.validTill != null)
+                                                Padding(
+                                                  padding: const EdgeInsets.only(
+                                                      top: 4.0),
+                                                  child: Row(
+                                                    children: [
+                                                      Text(
+                                                        'Available Till: ',
+                                                        style: AppTextStyle
+                                                            .smallNormalText
+                                                            .copyWith(
+                                                          color: AppColors.white
+                                                              .withOpacity(0.7),
+                                                        ),
+                                                      ),
+                                                      Expanded(
+                                                        child: Text(
+                                                          DateTimeConversion
+                                                              .formatDateTime(
+                                                                  certificate.validTill),
+                                                          style: AppTextStyle
+                                                              .smallNormalText
+                                                              .copyWith(
+                                                            color:
+                                                                AppColors.white,
+                                                          ),
+                                                          overflow: TextOverflow
+                                                              .ellipsis,
+                                                        ),
+                                                      ),
+                                                    ],
+                                                  ),
+                                                ),
         
                                               12.height,
         
@@ -363,12 +427,13 @@ class CertificateScreen extends StatelessWidget with BackNavigationHandler {
                                                               )
                                                             : TextButton.icon(
                                                                 onPressed: () {
+                                                                  String clientId= GetStorage().read(LocalStorageKeyStrings.clientId.toString());
                                                                   LoggerService.log(
                                                                       "Download certificate button pressed for ID: ${certificate.id}");
                                                                   controller.downloadCertificate(
                                                                       certificate
                                                                               .id ??
-                                                                          '');
+                                                                          '',clientId);
                                                                 },
                                                                 icon: const Icon(
                                                                   Icons.download,

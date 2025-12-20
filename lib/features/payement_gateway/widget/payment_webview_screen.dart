@@ -87,14 +87,34 @@ class _PaymentWebViewScreenState extends State<PaymentWebViewScreen> {
             LoggerService.log("=== NAVIGATION REQUEST ===");
             LoggerService.log("URL: ${request.url}");
             
-            // Check if this is a completion URL
-            if (_isCompletionUrl(request.url)) {
-              LoggerService.log("Completion URL detected, preventing navigation");
-              _handlePaymentCompletion(request.url);
-              return NavigationDecision.prevent;
+            try {
+              final uri = Uri.parse(request.url);
+              final scheme = uri.scheme.toLowerCase();
+              
+              // Log deep link attempts (UPI, payment apps, etc.)
+              if (scheme == 'upi' || scheme == 'paytm' || scheme == 'tez' || 
+                  scheme == 'phonepe' || scheme == 'gpay' || scheme == 'bhim') {
+                LoggerService.log("=== UPI/PAYMENT APP DEEP LINK DETECTED ===");
+                LoggerService.log("Scheme: $scheme");
+                LoggerService.log("Allowing navigation to open payment app...");
+                // Allow deep links to proceed - they will open the UPI/payment app
+                return NavigationDecision.navigate;
+              }
+              
+              // Check if this is a completion URL (only for HTTP/HTTPS)
+              if (_isCompletionUrl(request.url)) {
+                LoggerService.log("Completion URL detected, preventing navigation");
+                _handlePaymentCompletion(request.url);
+                return NavigationDecision.prevent;
+              }
+              
+              LoggerService.log("Allowing navigation to: ${request.url}");
+              return NavigationDecision.navigate;
+            } catch (e) {
+              LoggerService.log("Error processing navigation request: $e");
+              // On error, allow navigation to proceed
+              return NavigationDecision.navigate;
             }
-            
-            return NavigationDecision.navigate;
           },
           onWebResourceError: (WebResourceError error) {
             LoggerService.log("=== WEBVIEW ERROR ===");
@@ -118,45 +138,105 @@ class _PaymentWebViewScreenState extends State<PaymentWebViewScreen> {
   }
 
   bool _isCompletionUrl(String url) {
-    final lowerUrl = url.toLowerCase();
-    
-    // Common completion URL patterns
-    final completionPatterns = [
-      'success',
-      'failure', 
-      'failed',
-      'error',
-      'cancel',
-      'cancelled',
-      'complete',
-      'return',
-      'response',
-      'result',
-      'callback',
-      'redirect',
-    ];
-    
-    // Check URL path and query parameters
-    for (String pattern in completionPatterns) {
-      if (lowerUrl.contains(pattern)) {
-        LoggerService.log("Completion pattern '$pattern' found in URL");
-        return true;
-      }
-    }
-    
-    // Check for status parameters
     try {
       final uri = Uri.parse(url);
+      final lowerUrl = url.toLowerCase();
+      
+      // CRITICAL: Exclude deep links (UPI, payment apps, etc.) - these should be allowed to navigate
+      // Deep link schemes that should NOT be treated as completion URLs
+      final deepLinkSchemes = [
+        'upi',
+        'paytm',
+        'tez',
+        'phonepe',
+        'gpay',
+        'bhim',
+        'whatsapp',
+        'intent',
+        'market',
+        'playstore',
+      ];
+      
+      final scheme = uri.scheme.toLowerCase();
+      if (deepLinkSchemes.contains(scheme)) {
+        LoggerService.log("Deep link detected (scheme: $scheme), allowing navigation");
+        return false; // Allow deep links to proceed
+      }
+      
+      // Only check HTTP/HTTPS URLs for completion patterns
+      if (scheme != 'http' && scheme != 'https') {
+        LoggerService.log("Non-HTTP scheme detected ($scheme), not a completion URL");
+        return false;
+      }
+      
+      // Check URL path for completion indicators (not query parameters)
+      final path = uri.path.toLowerCase();
+      final completionPathPatterns = [
+        '/success',
+        '/failure', 
+        '/failed',
+        '/error',
+        '/cancel',
+        '/cancelled',
+        '/complete',
+        '/return',
+        '/response',
+        '/result',
+        '/callback',
+        '/redirect',
+        '/payment-return',
+        '/payment-success',
+        '/payment-failure',
+      ];
+      
+      for (String pattern in completionPathPatterns) {
+        if (path.contains(pattern)) {
+          LoggerService.log("Completion path pattern '$pattern' found in URL path");
+          return true;
+        }
+      }
+      
+      // Check for status parameters in query string (but not in transaction notes)
       final params = uri.queryParameters;
       
+      // Check for actual status parameters (not transaction notes)
       if (params.containsKey('status') || 
           params.containsKey('payment_status') ||
           params.containsKey('transaction_status') ||
           params.containsKey('response') ||
           params.containsKey('result')) {
-        LoggerService.log("Status parameter found in URL");
-        return true;
+        // Additional validation: ensure it's not a UPI deep link parameter
+        // UPI links have 'tn' (transaction note) which might contain "complete"
+        // but actual completion URLs have status parameters with values
+        final statusValue = params['status']?.toLowerCase() ?? 
+                           params['payment_status']?.toLowerCase() ?? 
+                           params['transaction_status']?.toLowerCase() ?? '';
+        
+        if (statusValue.isNotEmpty && 
+            (statusValue == 'success' || 
+             statusValue == 'failed' || 
+             statusValue == 'failure' || 
+             statusValue == 'cancelled' ||
+             statusValue == 'completed')) {
+          LoggerService.log("Status parameter found with valid value: $statusValue");
+          return true;
+        }
       }
+      
+      // Check for specific completion URL patterns in the host/path
+      // HDFC SmartGateway completion URLs typically have specific patterns
+      if (uri.host.contains('smartgateway') || uri.host.contains('hdfc')) {
+        // For HDFC, only treat specific completion pages as completion URLs
+        if (path.contains('/confirmation/') || 
+            path.contains('/success') || 
+            path.contains('/failure') ||
+            params.containsKey('payment_status') ||
+            params.containsKey('order_status')) {
+          LoggerService.log("HDFC completion page detected");
+          return true;
+        }
+      }
+      
     } catch (e) {
       LoggerService.log("Error parsing URL for completion check: $e");
     }
@@ -167,30 +247,50 @@ void _analyzeUrlForCompletion(String url) {
   LoggerService.log("=== ANALYZING URL FOR COMPLETION ===");
   LoggerService.log("URL: $url");
 
-  final uri = Uri.parse(url);
+  try {
+    final uri = Uri.parse(url);
 
-  // Case 1: Check for retry count parameter - Close WebView immediately
-  if (uri.queryParameters.containsKey('retry_count')) {
-    final retryCount = uri.queryParameters['retry_count'];
-    LoggerService.log("=== RETRY COUNT DETECTED: $retryCount ===");
-    LoggerService.log("=== CLOSING WEBVIEW DUE TO RETRY ===");
-    
-    _handlePaymentFailure(url, reason: "Payment failed after $retryCount retries");
-    return;
-  }
+    // Case 1: Check for retry count parameter - Close WebView immediately
+    if (uri.queryParameters.containsKey('retry_count')) {
+      final retryCount = uri.queryParameters['retry_count'];
+      LoggerService.log("=== RETRY COUNT DETECTED: $retryCount ===");
+      LoggerService.log("=== CLOSING WEBVIEW DUE TO RETRY ===");
+      
+      _handlePaymentFailure(url, reason: "Payment failed after $retryCount retries");
+      return;
+    }
 
-  // Case 2: Deep link handled by processors
-  if (uri.toString().contains("payment-return")) {
-    _handlePaymentCompletion(uri.toString());
-    return;
-  }
+    // Case 2: Deep link handled by processors
+    if (uri.toString().contains("payment-return")) {
+      _handlePaymentCompletion(uri.toString());
+      return;
+    }
 
-  // Case 3: Bank confirmation page (HDFC SmartGateway etc.)
-  if (uri.path.contains("/confirmation/") || uri.host.contains("smartgateway")) {
-    LoggerService.log("=== CONFIRMATION PAGE DETECTED ===");
-    // Just detect the confirmation page, don't handle completion yet
-    // The actual closing will be handled by the 5-second delay in _handlePaymentCompletion
-    return;
+    // Case 3: HDFC PostTxnWaitScn - This is a waiting screen, NOT completion
+    // Wait for actual completion URL, don't treat this as completion
+    if (uri.queryParameters.containsKey('page') && 
+        uri.queryParameters['page'] == 'PostTxnWaitScn') {
+      LoggerService.log("=== POST TRANSACTION WAIT SCREEN DETECTED ===");
+      LoggerService.log("Waiting for payment completion...");
+      // This is just a waiting screen, don't handle as completion yet
+      // The payment gateway will redirect to actual completion URL after UPI payment
+      return;
+    }
+
+    // Case 4: Bank confirmation page (HDFC SmartGateway etc.)
+    if (uri.path.contains("/confirmation/") || 
+        (uri.host.contains("smartgateway") && 
+         (uri.queryParameters.containsKey('payment_status') ||
+          uri.queryParameters.containsKey('order_status') ||
+          uri.path.contains('/success') ||
+          uri.path.contains('/failure')))) {
+      LoggerService.log("=== CONFIRMATION PAGE DETECTED ===");
+      // This is the actual completion page, handle it
+      _handlePaymentCompletion(uri.toString());
+      return;
+    }
+  } catch (e) {
+    LoggerService.log("Error analyzing URL for completion: $e");
   }
 }
 

@@ -531,8 +531,14 @@ class _RecentTripScreenStateState extends State<RecentTripScreenState>
                                               endTime: trip.endTime ?? "N/A",
                                               startTime:
                                                   trip.startTime ?? "N/A",
+                                              startDate: trip.startDate,
+                                              tripStatus: trip.status,
+                                              endDate: trip.endDate,
                                               onBoardedCount:
                                                   "${trip.participantsCount ?? 0}",
+                                              type: trip.type,
+                                              tripId: trip.tripsId,
+                                              routeId: trip.routeId,
                                             ),
                                           );
                                         },
@@ -652,12 +658,12 @@ class _RecentTripScreenStateState extends State<RecentTripScreenState>
     DateTime now = DateTime.now();
     String formattedDate = DateFormat('yyyy-MM-dd').format(now);
     String formattedTime = DateFormat('HH:mm:ss').format(now);
-     final normalizedType = selectedPath.toLowerCase().replaceAll('-', '').trim();
+    final type = selectedPath.toLowerCase().trim();
 
     Map<String, dynamic> data = {
       "start_date": formattedDate,
       "start_time": formattedTime,
-      "type": normalizedType,
+      "type": type,
       "route_id": selectedRouteData!.route!.id!,
       "driver_id": selectedRouteData!.driverId!,
       "vehicle_id": selectedRouteData!.vehicleId!,

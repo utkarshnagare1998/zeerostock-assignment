@@ -26,6 +26,8 @@ class AppImages {
     "assets/images/library_icon.svg",
     "assets/images/asset_management.svg",
     "assets/images/timetable_icon.svg",
+    "assets/images/asset_management.svg",
+    "assets/images/Icon core-bus-alt.svg",
   ];
   /// snackbar images,
   static const String unionCancleIcon = "assets/images/union_cancle_icon.svg";

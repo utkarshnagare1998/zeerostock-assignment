@@ -4,6 +4,7 @@ import '../../../../utils/dependency_locator.dart';
 import '../../../../utils/logger_service.dart';
 import '../../../../utils/networks/end_point.dart';
 import '../../../../utils/networks/network_service.dart';
+import '../model/get_gatepass_approvals.dart';
 import '../model/getepass_reqeust_response.dart';
 import '../model/getpass_response_model.dart';
 
@@ -26,8 +27,20 @@ abstract class IGatepassRepo {
     String? clientId,
     String? gatepassId,
   });
-}
+  Future<GetGatepassApprovals?> getGatepassApprovers(
+    String clientId,  String? gatepassId
+  );
+  Future<bool> updateGatepass({
+    required String clientId,
+    required String gatepassId,
+    required Map<String, dynamic> data,
+  });
 
+  Future<bool> deleteGatepass({
+    required String clientId,
+    required String gatepassId,
+  });
+}
 
 class GatepassRepo implements IGatepassRepo {
   static final _instance = GatepassRepo._internal();
@@ -111,6 +124,60 @@ class GatepassRepo implements IGatepassRepo {
     } catch (e) {
       LoggerService.error("Unexpected Error: $e");
       throw 'Failed to approve/reject gatepass';
+    }
+  }
+
+  @override
+  Future<GetGatepassApprovals?> getGatepassApprovers(
+       String clientId,  String? gatepassId) async {
+    try {
+      final response =await _service.getRequest(
+          "${EndPoint.getAllGatepassesUrl}$clientId/gatepass/$gatepassId/approvals");
+      return GetGatepassApprovals.fromJson(response);
+    } catch (e) {
+      return null;
+    }
+  }
+
+  @override
+  Future<bool> updateGatepass({
+    required String clientId,
+    required String gatepassId,
+    required Map<String, dynamic> data,
+  }) async {
+    try {
+      await _service.putRequest(
+        "${EndPoint.getAllGatepassesUrl}$clientId/gatepass/$gatepassId",
+        body: data,
+      );
+      return true;
+    } on DioException catch (e) {
+      final errorMessage = e.response?.data['error'] ?? 'Something went wrong';
+      LoggerService.error("API Error: $errorMessage");
+      throw errorMessage;
+    } catch (e) {
+      LoggerService.error("Unexpected Error: $e");
+      throw 'Failed to update gatepass';
+    }
+  }
+
+  @override
+  Future<bool> deleteGatepass({
+    required String clientId,
+    required String gatepassId,
+  }) async {
+    try {
+      await _service.deleteRequest(
+        "${EndPoint.getAllGatepassesUrl}$clientId/gatepass/$gatepassId",
+      );
+      return true;
+    } on DioException catch (e) {
+      final errorMessage = e.response?.data['error'] ?? 'Something went wrong';
+      LoggerService.error("API Error: $errorMessage");
+      throw errorMessage;
+    } catch (e) {
+      LoggerService.error("Unexpected Error: $e");
+      throw 'Failed to delete gatepass';
     }
   }
 }

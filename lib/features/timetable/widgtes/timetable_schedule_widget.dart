@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:office_book_app/utils/extension/sized_box_extension.dart';
 import '../../../../utils/constants/app_colors.dart';
@@ -23,65 +22,56 @@ class TimetableScheduleWidget extends StatelessWidget {
         selectedDate.month == today.month &&
         selectedDate.day == today.day;
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        if (isToday)
-          Align(
-            alignment: Alignment.centerLeft,
-            child: Text(
-              "Today's Schedule",
-              style: AppTextStyle.mediumNormalText.copyWith(
-                fontSize: 20,
-                fontWeight: FontWeight.bold,
-                color: AppColors.textGreyColor,
-              ),
-            ),
+    return RefreshIndicator.adaptive(
+      color: AppColors.parentBgColor,
+      backgroundColor: AppColors.cardBackgroundColor,
+      onRefresh: () async {
+        await controller.refreshTimetable();
+      },
+      child: ListView(
+        physics: const AlwaysScrollableScrollPhysics(),
+        padding: EdgeInsets.zero,
+        shrinkWrap: false, 
+        children: [
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              if (isToday)
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: Text(
+                    "Today's Schedule",
+                    style: AppTextStyle.mediumNormalText.copyWith(
+                      fontSize: 20,
+                      fontWeight: FontWeight.bold,
+                      color: AppColors.textGreyColor,
+                    ),
+                  ),
+                ),
+              10.height,
+              if (scheduleData.isEmpty)
+                _buildEmptySchedule(context)
+              else
+                ListView.separated(
+                  shrinkWrap: true,
+                  physics: const NeverScrollableScrollPhysics(),
+                  padding: EdgeInsets.zero,
+                  itemCount: scheduleData.length,
+                  separatorBuilder: (_, __) => 12.height,
+                  itemBuilder: (context, index) {
+                    final schedule = scheduleData[index];
+                    return TimetableScheduleCard(schedule: schedule);
+                  },
+                ),
+            ],
           ),
-        10.height,
-        if (scheduleData.isEmpty)
-          _buildEmptyScheduleWithRefresh(context)
-        else SizedBox(
-            height: MediaQuery.of(context).size.height * 0.5,
-            child: RefreshIndicator.adaptive(
-              color: AppColors.parentBgColor,
-              backgroundColor: AppColors.cardBackgroundColor,
-              onRefresh: () async {
-                await controller.refreshTimetable();
-              },
-              child: ListView.builder(
-                itemCount: scheduleData.length,
-                itemBuilder: (context, index) {
-                  final schedule = scheduleData[index];
-                  return TimetableScheduleCard(schedule: schedule);
-                },
-              ),
-            ),
-          ),
-      ],
-    );
-  }
-
-  Widget _buildEmptyScheduleWithRefresh(BuildContext context) {
-    return SizedBox(
-      height: MediaQuery.of(context).size.height * 0.5,
-      child: RefreshIndicator.adaptive(
-        color: AppColors.parentBgColor,
-        backgroundColor: AppColors.cardBackgroundColor,
-        onRefresh: () async {
-          await controller.refreshTimetable();
-        },
-        child: ListView(
-          physics: const AlwaysScrollableScrollPhysics(), 
-          children: [
-            _buildEmptySchedule(),
-          ],
-        ),
+        ],
       ),
     );
   }
 
-  Widget _buildEmptySchedule() {
+  Widget _buildEmptySchedule(BuildContext context) {
+    
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(40),
@@ -90,6 +80,7 @@ class TimetableScheduleWidget extends StatelessWidget {
         borderRadius: BorderRadius.circular(15),
       ),
       child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
         children: [
           Icon(
             Icons.event_busy,

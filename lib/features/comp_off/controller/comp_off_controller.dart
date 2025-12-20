@@ -129,6 +129,9 @@ class CompOffController extends GetxController {
  
   Future<void> submit() async {
     if (!validate()) return;
+
+    String clientId =
+        GetStorage().read(LocalStorageKeyStrings.clientId)?.toString() ?? '';
    
     final payload = {
       'client_id': clientId,
@@ -140,7 +143,7 @@ class CompOffController extends GetxController {
 
     showLoadingDialog();
     try {
-      final ok = await _repo.applyCompOff(data: payload);
+      final ok = await _repo.applyCompOff(data: payload,clientId: clientId);
       hideLoadingDialog();
      
       if (ok) {

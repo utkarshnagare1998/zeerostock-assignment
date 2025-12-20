@@ -22,6 +22,7 @@ import 'attendance_regulization_bottomsheet_widget.dart';
 import '../../comp_off/widget/comp_off_apply_sheet.dart';
 import 'custom_in_out_row_history_widget.dart';
 import 'custom_time_tracker_widget.dart';
+import '../../holiday_calendar/controller/holiday_calendar_controller.dart';
 
 class ColorPair {
   final Color left;
@@ -147,7 +148,7 @@ class CustomAttendanceLogWidget extends StatelessWidget {
                             body: const AttendanceRegularizationBottomSheet(),
                             constraints: BoxConstraints(
                               maxWidth: MediaQuery.of(context).size.width,
-                              maxHeight: MediaQuery.of(context).size.height,
+                              maxHeight: MediaQuery.of(context).size.height * 0.8,
                             ),
                           ).whenComplete(() {
                 regularizationController.resetForm();
@@ -469,60 +470,136 @@ class CustomAttendanceLogWidget extends StatelessWidget {
             GetBuilder<CalendarController>(
               builder: (controller) {
                 final selectedDate = controller.selectedDate;
-    final status = controller.getShiftStatus(selectedDate).trim().toUpperCase();
-
+                final status = controller.getShiftStatus(selectedDate).trim().toUpperCase();
+                
+                final attendanceData = controller.getAttendanceForDate(selectedDate);
+                
+                final bool hasUserAction = historyLogs.isNotEmpty ||
+                    (attendanceData?.inTime != null) ||
+                    (attendanceData?.outTime != null) ||
+                    (attendanceData?.breaks != null && attendanceData!.breaks!.isNotEmpty) ||
+                    (attendanceData?.workPeriods != null && attendanceData!.workPeriods!.isNotEmpty);
+                
                 final isSunday = selectedDate.weekday == DateTime.sunday;
-                final isHoliday = status == 'H';
                 final isCompOff = status == 'CO';
                 final isCompOffPending = status == 'COMP_OFF_PENDING';
-     final isWeeklyOff = status == 'WO' || status == 'WEEKLY_OFF' || status == 'WEEKLY OFF';
-    if ((isSunday || isHoliday || isWeeklyOff) && !isCompOff && !isCompOffPending) {
+                
+                final isHolidayCurrent = status == 'H' || status == 'HOLIDAY';
+                final isWeeklyOffCurrent = status == 'WO' || status == 'WEEKLY_OFF' || status == 'WEEKLY OFF';
+                
+                bool isHolidayOriginal = isHolidayCurrent;
+                try {
+                  if (Get.isRegistered<HolidayController>()) {
+                    final HolidayController holidayController = Get.find<HolidayController>();
+                    final DateTime dayOnly = DateTime(selectedDate.year, selectedDate.month, selectedDate.day);
+                    for (final h in holidayController.allHolidays) {
+                      final DateTime? hDate = h.date == null
+                          ? null
+                          : DateTime(h.date!.year, h.date!.month, h.date!.day);
+                      if (hDate != null && hDate.isAtSameMomentAs(dayOnly)) {
+                        isHolidayOriginal = true;
+                        break;
+                      }
+                    }
+                  }
+                } catch (_) {
+                }
+                
+                bool isWeeklyOffOriginal = isWeeklyOffCurrent;
+                if (!isWeeklyOffCurrent && hasUserAction && isSunday) {
+                  isWeeklyOffOriginal = true;
+                } else if (!isWeeklyOffCurrent && hasUserAction) {
+                  final String monthKey = "${selectedDate.year}-${selectedDate.month.toString().padLeft(2, '0')}";
+                  final monthAttendance = controller.getAttendanceDataForMonth(monthKey);
+                  if (monthAttendance != null && monthAttendance.attendances != null) {
+                    final weekday = selectedDate.weekday;
+                    int woCountForThisWeekday = 0;
+                    int totalCountForThisWeekday = 0;
+                    
+                    for (var att in monthAttendance.attendances!) {
+                      if (att.dateInIsoFormat != null) {
+                        try {
+                          final attDate = DateTime.parse(att.dateInIsoFormat!);
+                          if (attDate.weekday == weekday) {
+                            totalCountForThisWeekday++;
+                            final attStatus = (att.status ?? '').trim().toUpperCase();
+                            if (attStatus == 'WO' || attStatus == 'WEEKLY_OFF' || attStatus == 'WEEKLY OFF') {
+                              woCountForThisWeekday++;
+                            }
+                          }
+                        } catch (_) {}
+                      }
+                    }
+                    
+                    if (totalCountForThisWeekday >= 2 && woCountForThisWeekday >= (totalCountForThisWeekday * 0.5)) {
+                      isWeeklyOffOriginal = true;
+                    }
+                  }
+                }
+                
+                bool shouldShowButton = false;
+                
+                if (isSunday && hasUserAction) {
+                  shouldShowButton = true;
+                }
+                else if (isWeeklyOffCurrent || (isWeeklyOffOriginal && hasUserAction)) {
+                  shouldShowButton = true;
+                }
+                else if (isHolidayCurrent || (isHolidayOriginal && hasUserAction)) {
+                  shouldShowButton = true;
+                }
+                
+                if (isCompOff || isCompOffPending) {
+                  shouldShowButton = false;
+                }
+                
+                if (shouldShowButton) {
                   return InkWell(
                     onTap: () {
                       if (status == 'REGULARIZE_PENDING') {
                         ToastServices.error("Error","You have already applied regularization request");
 
-                        return;
-                      }
+            return;
+          }
 
-                      if (status == 'RR') {
-                        ToastServices.error("Error","You have already applied regularization request");
+          if (status == 'RR') {
+            ToastServices.error("Error","You have already applied regularization request");
 
-                        return;
-                      }
+            return;
+          }
 
-                      CommonBottomSheet.show(
-                        body: CompOffApplySheet(selectedDate: selectedDate),
-                        constraints: BoxConstraints(
-                          maxWidth: MediaQuery.of(context).size.width,
-                          maxHeight: MediaQuery.of(context).size.height,
-                        ),
-                      );
-                    },
-                    child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                      decoration: BoxDecoration(
-                        border: Border.all(
-                          color: AppColors.textGreyColor,
-                          width: 0.3,
-                        ),
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                      child: Text(
-                        'Compensatory Off',
-                        style: AppTextStyle.mediumNormalText.copyWith(
-                          color: AppColors.white,
-                          fontSize: 15,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                    ),
-                  );
-                } else {
-                  return const SizedBox.shrink();
-                }
-              },
+          CommonBottomSheet.show(
+            body: CompOffApplySheet(selectedDate: selectedDate),
+            constraints: BoxConstraints(
+              maxWidth: MediaQuery.of(context).size.width,
+              maxHeight: MediaQuery.of(context).size.height,
             ),
+          );
+        },
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+          decoration: BoxDecoration(
+            border: Border.all(
+              color: AppColors.textGreyColor,
+              width: 0.3,
+            ),
+            borderRadius: BorderRadius.circular(8),
+          ),
+          child: Text(
+            'Compensatory Off',
+            style: AppTextStyle.mediumNormalText.copyWith(
+              color: AppColors.white,
+              fontSize: 15,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+        ),
+      );
+                } else {
+      return const SizedBox.shrink();
+    }
+  },
+),
           ],
         ),
         const Row(

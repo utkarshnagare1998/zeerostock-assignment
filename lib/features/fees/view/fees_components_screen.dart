@@ -1,15 +1,19 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:office_book_app/utils/extension/sized_box_extension.dart';
 import '../../../utils/constants/app_colors.dart';
 import '../../../utils/constants/app_images.dart';
 import '../../../utils/constants/local_storage_key_strings.dart';
 import '../../../utils/navigation/app_routes.dart';
 import '../../../utils/themes/app_text_style.dart';
 import '../../../utils/widgets/backgourn_image_widget.dart';
+import '../../../utils/widgets/data_not_found/data_not_found_button_widget.dart';
+import '../../../utils/widgets/hc_normal_appbar_widget.dart';
 import '../controller/fees_details_controller.dart';
 import '../model/fees_details_reponse_components_model.dart';
-import '../widgets/templete_card_widget.dart';
 import 'package:go_router/go_router.dart';
+
+import '../widgets/templete_card_widget.dart';
 
 class FeeComponentsWidget extends StatefulWidget {
   final String templateId;
@@ -27,6 +31,7 @@ class FeeComponentsWidget extends StatefulWidget {
 
 class _FeeComponentsWidgetState extends State<FeeComponentsWidget> {
   late FeesDetailsController controller;
+  Data? templates;
 
   @override
   void initState() {
@@ -35,106 +40,109 @@ class _FeeComponentsWidgetState extends State<FeeComponentsWidget> {
     controller.getFeesDetailsComponents(widget.templateId);
   }
 
+  Future<void> _refreshData() async {
+    await controller.getFeesDetailsComponents(widget.templateId);
+  }
+
   @override
   Widget build(BuildContext context) {
+    final double headerHeight = MediaQuery.of(context).size.height * 0.25;
+
     return Scaffold(
       backgroundColor: AppColors.backgroundColor,
-      appBar: AppBar(
-        title: Text(
-          "Fee Templates",
-          style: AppTextStyle.mediumHeader.copyWith(
-            fontSize: 18,
-            color: AppColors.white,
-          ),
-        ),
-        backgroundColor: AppColors.parentBgColor,
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: AppColors.white),
-          onPressed: () => Navigator.of(context).pop(),
-        ),
-      ),
-      body: Stack(
+      body: Column(
         children: [
-          const Column(
-            children: [
-              BackgroundImageWidget(
-                mobileHeightFactor: 0.25,
-                webHeight: 0.2,
-                imagePath: AppImages.dashboardScreenBgImage,
-              ),
-            ],
-          ),
-          GetBuilder<FeesDetailsController>(
-            id: FeesDetailsController.feesDetailsComponentsId,
-            builder: (controller) {
-              if (controller.isLoading) {
-                return const Center(
-                  child: CircularProgressIndicator(
-                    color: AppColors.parentBgColor,
-                  ),
-                );
-              }
-
-              final templates = controller.feesDetailsModelResponseComponents?.data;
-              if (templates == null) {
-                return Center(
+          SizedBox(
+            height: headerHeight,
+            width: double.infinity,
+            child: Stack(
+              fit: StackFit.expand,
+              children: [
+                const BackgroundImageWidget(
+                  mobileHeightFactor: 0.25,
+                  webHeight: 0.2,
+                  imagePath: AppImages.dashboardScreenBgImage,
+                ),
+                Padding(
+                  padding: const EdgeInsets.only(top: 20, left: 10, right: 20),
                   child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Icon(
-                        Icons.warning_amber_rounded,
-                        color: Colors.orange,
-                        size: 48,
-                      ),
-                      const SizedBox(height: 16),
-                      Text(
-                        "No fee templates found",
-                        style: AppTextStyle.mediumNormalText.copyWith(
-                          color: AppColors.white,
-                        ),
-                      ),
-                      const SizedBox(height: 8),
-                      ElevatedButton(
-                        onPressed: () {
-                          controller.getFeesDetailsComponents(widget.templateId);
+                      HcNormalAppbarWidget(title: 'Fees Templates'),
+                      15.height,
+                      GetBuilder<FeesDetailsController>(
+                        id: FeesDetailsController.feesDetailsComponentsId,
+                        builder: (controller) {
+                          final components = controller
+                              .feesDetailsModelResponseComponents
+                              ?.data
+                              ?.components;
+                          return Padding(
+                            padding: const EdgeInsets.only(left: 10, bottom: 10),
+                            child: Text(
+                              "Available Components (${components?.length ?? 0})",
+                              style: AppTextStyle.mediumHeader.copyWith(
+                                fontSize: 16,
+                                color: AppColors.white,
+                              ),
+                            ),
+                          );
                         },
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: AppColors.parentBgColor,
-                        ),
-                        child: Text(
-                          "Refresh",
-                          style: AppTextStyle.smallNormalText.copyWith(
-                            color: AppColors.white,
-                          ),
-                        ),
-                      ),
-                      const SizedBox(height: 16),
-                      // Debug info
-                      Container(
-                        padding: const EdgeInsets.all(12),
-                        width: double.infinity,
-                        margin: const EdgeInsets.symmetric(horizontal: 24),
-                        decoration: BoxDecoration(
-                          color: AppColors.cardBackgroundColor,
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                        child: Text(
-                          "Response Status: ${controller.feesDetailsModelResponseComponents?.success}\n"
-                          "Message: ${controller.feesDetailsModelResponseComponents?.message}\n"
-                          "Total Records: ${controller.feesDetailsModelResponseComponents}",
-                          style: AppTextStyle.smallNormalText.copyWith(
-                            color: AppColors.white.withOpacity(0.7),
-                          ),
-                        ),
                       ),
                     ],
                   ),
-                );
-              }
+                ),
+              ],
+            ),
+          ),
+
+          Expanded(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 20),
+              child: GetBuilder<FeesDetailsController>(
+                id: FeesDetailsController.feesDetailsComponentsId,
+                builder: (controller) {
+                  if (controller.isLoading) {
+                    return const Center(
+                      child: CircularProgressIndicator(
+                        color: AppColors.parentBgColor,
+                      ),
+                    );
+                  }
+
+                  final templates = controller.feesDetailsModelResponseComponents?.data;
+                  if (templates == null) {
+                    return RefreshIndicator.adaptive(
+                      color: AppColors.parentBgColor,
+                      backgroundColor: AppColors.cardBackgroundColor,
+                      onRefresh: _refreshData,
+                      child: SingleChildScrollView(
+                        physics: const AlwaysScrollableScrollPhysics(),
+                        child: SizedBox(
+                          height: MediaQuery.of(context).size.height * 0.5,
+                          child: const Center(
+                            child: Column(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                DataNotFoundButtonWidget(
+                                  title: "No fees templates found",
+                       des:""
+                    
+                                ),
+                       SizedBox(height: 16),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
+                    );
+                  }
 
               // Templates found - display them
-              return _buildTemplatesList(templates);
-            },
+                  return _buildTemplatesList(templates);
+                },
+              ),
+            ),
           ),
         ],
       ),
@@ -142,47 +150,25 @@ class _FeeComponentsWidgetState extends State<FeeComponentsWidget> {
   }
 
   Widget _buildTemplatesList(Data templates) {
-    return Column(
-      children: [
-        Container(
-          padding: const EdgeInsets.all(16),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Text(
-                "Available Templates (${templates.name})",
-                style: AppTextStyle.mediumHeader.copyWith(
-                  fontSize: 16,
-                  color: AppColors.white,
-                ),
-              ),
-              // Text(
-              //   "Session: ${templates.academicSession?.session ?? 'N/A'}",
-              //   style: AppTextStyle.smallNormalText.copyWith(
-              //     color: AppColors.white.withOpacity(0.8),
-              //   ),
-              // ),
-            ],
-          ),
-        ),
-        Expanded(
-          child: ListView.builder(
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            physics: const BouncingScrollPhysics(),
-            itemCount: 1,
-            itemBuilder: (context, index) {
-              final template = templates;
-              return Padding(
-                padding: const EdgeInsets.only(bottom: 16),
-                child: TemplateCard(
-                  template: template,
-                  onTap: () => _navigateToComponentsScreen(context, template),
-                ),
-              );
-            },
-          ),
-        ),
-      ],
+    return RefreshIndicator.adaptive(
+      color: AppColors.parentBgColor,
+      backgroundColor: AppColors.cardBackgroundColor,
+      onRefresh: _refreshData,
+      child: ListView.builder(
+        padding: const EdgeInsets.only(top: 16, bottom: 16),
+        physics: const AlwaysScrollableScrollPhysics(),
+        itemCount: 1,
+        itemBuilder: (context, index) {
+          final template = templates;
+          return Padding(
+            padding: const EdgeInsets.only(bottom: 16),
+            child: TemplateCard(
+              template: template,
+              onTap: () => _navigateToComponentsScreen(context, template),
+            ),
+          );
+        },
+      ),
     );
   }
 

@@ -110,7 +110,7 @@ class DocumentCardWidget extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                _buildDetailRow('Description', documentType?.description ?? 'No description'),
+                _buildDescriptionRow(context, 'Description', documentType?.description ?? 'No description'),
                 8.height,
                 _buildDetailRow('Max File Size', '${documentType?.maxFileSizeMb ?? 5} MB'),
                 8.height,
@@ -164,6 +164,11 @@ class DocumentCardWidget extends StatelessWidget {
                   4.height,
                   _buildDetailRow('Approval Status', 
                     (uploadedDoc.approvalStatus ?? 'unknown').toUpperCase()),
+                  if (uploadedDoc.notes != null &&
+                      uploadedDoc.notes!.isNotEmpty) ...[
+                    4.height,
+                    _buildRejectedReasonRow(context, 'Rejected Reason', uploadedDoc.notes!),
+                  ],
                 ],
               ),
             ),
@@ -268,6 +273,142 @@ class DocumentCardWidget extends StatelessWidget {
               fontSize: 12,
               color: AppColors.textGreyColor,
             ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildDescriptionRow(
+      BuildContext context, String label, String fullValue) {
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        SizedBox(
+          width: 100,
+          child: Text(
+            '$label:',
+            style: AppTextStyle.mediumNormalText.copyWith(
+              fontSize: 12,
+              color: AppColors.textGreyColor,
+              fontWeight: FontWeight.w500,
+            ),
+          ),
+        ),
+        Expanded(
+          child: GestureDetector(
+            onTap: () {
+              showDialog<void>(
+                context: context,
+                builder: (ctx) {
+                  return AlertDialog(
+                    backgroundColor: AppColors.cardBackgroundColor,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(16),
+                    ),
+                    title: Text(
+                      label,
+                      style: AppTextStyle.mediumNormalText.copyWith(
+                        fontWeight: FontWeight.w600,
+                        color: AppColors.textGreyColor,
+                      ),
+                    ),
+                    content: SingleChildScrollView(
+                      child: Text(
+                        fullValue.isEmpty ? 'No description' : fullValue,
+                        style: AppTextStyle.mediumNormalText.copyWith(
+                          fontSize: 13,
+                          color: AppColors.textGreyColor,
+                        ),
+                      ),
+                    ),
+                    actions: [
+                      TextButton(
+                        onPressed: () => Navigator.of(ctx).pop(),
+                        child: const Text('Close'),
+                      ),
+                    ],
+                  );
+                },
+              );
+            },
+            child: Text(
+              fullValue.isEmpty ? 'No description' : fullValue,
+              style: AppTextStyle.mediumNormalText.copyWith(
+                fontSize: 12,
+                color: AppColors.textGreyColor,
+              ),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildRejectedReasonRow(
+      BuildContext context, String label, String fullValue) {
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        SizedBox(
+          width: 100,
+          child: Text(
+            '$label:',
+            style: AppTextStyle.mediumNormalText.copyWith(
+              fontSize: 12,
+              color: AppColors.textGreyColor,
+              fontWeight: FontWeight.w500,
+            ),
+          ),
+        ),
+        Expanded(
+          child: GestureDetector(
+            onTap: () {
+              showDialog<void>(
+                context: context,
+                builder: (ctx) {
+                  return AlertDialog(
+                    backgroundColor: AppColors.cardBackgroundColor,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(16),
+                    ),
+                    title: Text(
+                      label,
+                      style: AppTextStyle.mediumNormalText.copyWith(
+                        fontWeight: FontWeight.w600,
+                        color: AppColors.textGreyColor,
+                      ),
+                    ),
+                    content: SingleChildScrollView(
+                      child: Text(
+                        fullValue,
+                        style: AppTextStyle.mediumNormalText.copyWith(
+                          fontSize: 13,
+                          color: AppColors.textGreyColor,
+                        ),
+                      ),
+                    ),
+                    actions: [
+                      TextButton(
+                        onPressed: () => Navigator.of(ctx).pop(),
+                        child: const Text('Close'),
+                      ),
+                    ],
+                  );
+                },
+              );
+            },
+            child: Text(
+              fullValue,
+              style: AppTextStyle.mediumNormalText.copyWith(
+                fontSize: 12,
+                color: AppColors.textGreyColor,
+              ),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              ),
           ),
         ),
       ],
