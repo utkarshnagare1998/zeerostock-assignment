@@ -163,8 +163,13 @@ class _CustomDateRangeCalenderState extends State<CustomDateRangeCalender> {
             // },
             onRangeSelected: (start, end, focusedDay) {
               setState(() {
-                _startDate = start;
-                _endDate = end;
+                if (start != null && end == null) {
+                  _startDate = start;
+                  _endDate = start;
+                } else {
+                  _startDate = start;
+                  _endDate = end;
+                }
               });
             },
             onPageChanged: (focusedDay) {
