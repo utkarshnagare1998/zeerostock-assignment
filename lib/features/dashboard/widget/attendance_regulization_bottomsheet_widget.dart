@@ -100,11 +100,11 @@ class _AttendanceRegularizationBottomSheetState
     final period = time.period == DayPeriod.am ? 'AM' : 'PM';
     return '$hour:$minute $period';
   }
-
   void validateAllEntriesOnLoad() {
-    for (int i = 0; i < adjustmentEntries.length; i++) {
-      final entry = adjustmentEntries[i];
+  for (int i = 0; i < adjustmentEntries.length; i++) {
+    final entry = adjustmentEntries[i];
 
+    if (entry.hasInteracted) {
       if (entry.inTime != null && entry.outTime != null) {
         entry.outTimeError = validateAdjustmentTimes(i);
       } else if (i == adjustmentEntries.length - 1) {
@@ -116,9 +116,9 @@ class _AttendanceRegularizationBottomSheetState
             entry.outTimeError = 'End time is required';
           }
         } else if (entry.inTime == null && entry.outTime != null) {
-          entry.inTimeError = 'In time is required';
+          entry.inTimeError = 'Start time is required';
         } else if (entry.inTime == null && entry.outTime == null) {
-          entry.inTimeError = 'In time is required';
+          entry.inTimeError = 'Start time is required';
           if (controller.endTime != null) {
             entry.outTimeError =
                 'End time is required (must be ${formatTimeOfDay(controller.endTime!)})';
@@ -127,12 +127,13 @@ class _AttendanceRegularizationBottomSheetState
           }
         }
       }
-
-      controller.update(['adjustment_entry_$i']);
     }
-    adjustmentEntries.refresh();
-    updateSaveButtonState();
+
+    controller.update(['adjustment_entry_$i']);
   }
+  adjustmentEntries.refresh();
+  updateSaveButtonState();
+}
   void _syncMainTimesFromAdjustments() {
     if (adjustmentEntries.isEmpty) return;
 
@@ -166,16 +167,19 @@ class _AttendanceRegularizationBottomSheetState
   }
 
   void _syncLastEntryWithEndTime() {
-    if (adjustmentEntries.isEmpty || controller.endTime == null) return;
+  if (adjustmentEntries.isEmpty || controller.endTime == null) return;
 
-    final lastIndex = adjustmentEntries.length - 1;
-    final lastEntry = adjustmentEntries[lastIndex];
+  final lastIndex = adjustmentEntries.length - 1;
+  final lastEntry = adjustmentEntries[lastIndex];
 
-    lastEntry.outTime = controller.endTime;
+  lastEntry.outTime = controller.endTime;
+  
+  if (lastEntry.hasInteracted) {
     lastEntry.outTimeError = validateAdjustmentTimes(lastIndex);
-    adjustmentEntries.refresh();
-    controller.update(['adjustment_entry_$lastIndex']);
-  }
+  } 
+  adjustmentEntries.refresh();
+  controller.update(['adjustment_entry_$lastIndex']);
+}
 
   @override
   void initState() {
@@ -757,22 +761,30 @@ class _AttendanceRegularizationBottomSheetState
     updateSaveButtonState();
   }
 
-  void addAdjustmentEntryAfter(int index) {
+ void addAdjustmentEntryAfter(int index) {
     final constraints = getTimeConstraintsForNewEntry(index);
     final newEntry = AttendanceAdjustmentEntry(
       inTime: constraints['minTime'],
       outTime: null,
+      hasInteracted: false, 
     );
     adjustmentEntries.insert(index + 1, newEntry);
     adjustmentEntries.refresh();
 
     _syncFirstEntryWithStartTime();
     _syncLastEntryWithEndTime();
-    validateAllEntriesOnLoad();
+    
+    for (int i = 0; i < adjustmentEntries.length; i++) {
+      if (adjustmentEntries[i].hasInteracted) {
+        if (adjustmentEntries[i].inTime != null && adjustmentEntries[i].outTime != null) {
+          adjustmentEntries[i].outTimeError = validateAdjustmentTimes(i);
+        }
+        controller.update(['adjustment_entry_$i']);
+      }
+    }
 
     updateSaveButtonState();
   }
-
   void removeAdjustmentEntry(int index) {
     adjustmentEntries.removeAt(index);
     adjustmentEntries.refresh();
@@ -1568,7 +1580,7 @@ if (picked != null) {
         }
       }
 
-      if (effectivePicked >= effectiveNextIn) {
+      if (effectivePicked > effectiveNextIn) {
         adjustmentEntries[index].outTimeError =
             'End time must be before or equal to ${formatTimeOfDay(nextEntry.inTime!)}';
       } else {
