@@ -786,11 +786,21 @@ class _AttendanceRegularizationBottomSheetState
     updateSaveButtonState();
   }
   void removeAdjustmentEntry(int index) {
-    adjustmentEntries.removeAt(index);
-    adjustmentEntries.refresh();
-    _syncMainTimesFromAdjustments();
-    updateSaveButtonState();
+  adjustmentEntries.removeAt(index);
+  adjustmentEntries.refresh();
+  _syncMainTimesFromAdjustments();
+  
+  for (int i = 0; i < adjustmentEntries.length; i++) {
+    if (adjustmentEntries[i].inTime != null && adjustmentEntries[i].outTime != null) {
+      adjustmentEntries[i].outTimeError = validateAdjustmentTimes(i);
+      adjustmentEntries[i].inTimeError = null; 
+      validateAdjustmentTimes(i);
+    }
+    controller.update(['adjustment_entry_$i']);
   }
+  
+  updateSaveButtonState();
+}
 String? validateAdjustmentTimes(int index) {
   final entry = adjustmentEntries[index];
 
