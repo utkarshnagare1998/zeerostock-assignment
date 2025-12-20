@@ -1619,52 +1619,65 @@ if (picked != null) {
     updateSaveButtonState();
     return;
   }
-
   if (!isInTime && index < adjustmentEntries.length - 1) {
-    final nextEntry = adjustmentEntries[index + 1];
-    adjustmentEntries[index].outTime = picked;
+  final nextEntry = adjustmentEntries[index + 1];
+  
+  final previousOutTime = adjustmentEntries[index].outTime;
+  adjustmentEntries[index].outTime = picked;
+  
+  if (nextEntry.inTime != null) {
+    final pickedMinutes = picked.hour * 60 + picked.minute;
+    final nextInMinutes = nextEntry.inTime!.hour * 60 + 
+        nextEntry.inTime!.minute;
+
+    int effectivePicked = pickedMinutes;
+    int effectiveNextIn = nextInMinutes;
     
-    if (nextEntry.inTime != null) {
-      final pickedMinutes = picked.hour * 60 + picked.minute;
-      final nextInMinutes = nextEntry.inTime!.hour * 60 + 
-          nextEntry.inTime!.minute;
+    if (isOvernight) {
+      if (picked.period == DayPeriod.am) {
+        effectivePicked += 1440;
+      }
+      if (nextEntry.inTime!.period == DayPeriod.am) {
+        effectiveNextIn += 1440;
+      }
+    }
 
-      int effectivePicked = pickedMinutes;
-      int effectiveNextIn = nextInMinutes;
-      
-      if (isOvernight) {
-        if (picked.period == DayPeriod.am) {
-          effectivePicked += 1440;
-        }
-        if (nextEntry.inTime!.period == DayPeriod.am) {
-          effectiveNextIn += 1440;
-        }
-      }
-
-      if (effectivePicked > effectiveNextIn) {
-        adjustmentEntries[index].outTimeError =
-            'End time must be before or equal to ${formatTimeOfDay(nextEntry.inTime!)}';
-      } else {
-        adjustmentEntries[index].outTimeError = null;
-      }
-      
-      if (effectiveNextIn < effectivePicked) {
-        adjustmentEntries[index + 1].inTimeError =
-            'Start time must be after or equal to ${formatTimeOfDay(picked)}';
-      } else {
-        adjustmentEntries[index + 1].inTimeError = null;
-      }
-      
-      controller.update(['adjustment_entry_${index + 1}']);
+    if (effectivePicked > effectiveNextIn) {
+      adjustmentEntries[index].outTimeError =
+          'End time must be before or equal to ${formatTimeOfDay(nextEntry.inTime!)}';
     } else {
       adjustmentEntries[index].outTimeError = null;
     }
     
-    controller.update(['adjustment_entry_$index']);
-    adjustmentEntries.refresh();
-    updateSaveButtonState();
-    return;
+    if (effectiveNextIn < effectivePicked) {
+      adjustmentEntries[index + 1].inTimeError =
+          'Start time must be after or equal to ${formatTimeOfDay(picked)}';
+    } else {
+      adjustmentEntries[index + 1].inTimeError = null;
+    }
+    
+    controller.update(['adjustment_entry_${index + 1}']);
+  } else {
+    adjustmentEntries[index].outTimeError = null;
   }
+  
+  if (adjustmentEntries[index].inTime != null) {
+    final inMinutes = adjustmentEntries[index].inTime!.hour * 60 + 
+        adjustmentEntries[index].inTime!.minute;
+    final outMinutes = picked.hour * 60 + picked.minute;
+    
+    if (outMinutes <= inMinutes && !isOvernight) {
+      adjustmentEntries[index].outTimeError = 'End time must be after Start time';
+    } else if (adjustmentEntries[index].outTimeError == 'End time must be after Start time') {
+      adjustmentEntries[index].outTimeError = null;
+    }
+  }
+  
+  controller.update(['adjustment_entry_$index']);
+  adjustmentEntries.refresh();
+  updateSaveButtonState();
+  return;
+}
 
   if (isInTime) {
     adjustmentEntries[index].inTime = picked;

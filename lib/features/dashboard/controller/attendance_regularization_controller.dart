@@ -339,6 +339,11 @@ void regularizationRequest(
   
   if (adjustmentTimes != null && adjustmentTimes.isNotEmpty) {
     logsList = adjustmentTimes;
+  } else if (startTime != null && endTime != null) {
+    logsList.add({
+      "in_time": formatTimeOfDayToUTC(startTime),
+      "out_time": formatTimeOfDayToUTC(endTime),
+    });
   }
 
   Map<String, dynamic> payload = {
