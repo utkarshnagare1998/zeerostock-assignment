@@ -155,7 +155,7 @@ class BottomNavBarController extends GetxController {
 
         // PayRole 
       NavigationItem(
-      moduleName: 'my_payroll',
+      moduleName: 'Payroll Management',
       iconIndex: 15,
       route: AppRoutes.payrollScreen,
       permissionCode: 'PMP',
