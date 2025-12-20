@@ -28,12 +28,14 @@ class AttendanceAdjustmentEntry {
   TimeOfDay? outTime;
   String? inTimeError;
   String? outTimeError;
+  bool hasInteracted;
 
   AttendanceAdjustmentEntry({
     this.inTime,
     this.outTime,
     this.inTimeError,
     this.outTimeError,
+    this.hasInteracted = false
   });
 }
 
@@ -792,9 +794,27 @@ String? validateAdjustmentTimes(int index) {
 
   final bool isOvernight = selectedShift.isOvernight ?? false;
 
+  // Parse shift timing constraints from the selected shift
+  TimeOfDay? shiftInTime;
+  TimeOfDay? shiftOutTime;
+  
+  try {
+    if (selectedShift.inTime != null && selectedShift.inTime!.isNotEmpty) {
+      final DateTime parsedIn = DateTime.parse(selectedShift.inTime!).toLocal();
+      shiftInTime = TimeOfDay(hour: parsedIn.hour, minute: parsedIn.minute);
+    }
+    if (selectedShift.outTime != null && selectedShift.outTime!.isNotEmpty) {
+      final DateTime parsedOut = DateTime.parse(selectedShift.outTime!).toLocal();
+      shiftOutTime = TimeOfDay(hour: parsedOut.hour, minute: parsedOut.minute);
+    }
+  } catch (e) {
+    LoggerService.log('Error parsing shift times: $e');
+  }
+
   int inMinutes = entry.inTime!.hour * 60 + entry.inTime!.minute;
   int outMinutes = entry.outTime!.hour * 60 + entry.outTime!.minute;
 
+  // Handle overnight shift calculations
   if (isOvernight && outMinutes <= inMinutes) {
     outMinutes += 1440;
   }
@@ -819,7 +839,35 @@ String? validateAdjustmentTimes(int index) {
       }
     }
   } else {
-    entry.inTimeError = null;
+    // For first entry, validate against shift's start time
+    if (shiftInTime != null && index == 0) {
+      int shiftInMinutes = shiftInTime.hour * 60 + shiftInTime.minute;
+      int entryInMinutes = entry.inTime!.hour * 60 + entry.inTime!.minute;
+      
+      // For overnight shifts, adjust if entry time is in AM and shift starts in PM
+      if (isOvernight) {
+        if (shiftInTime.period == DayPeriod.pm && entry.inTime!.period == DayPeriod.am) {
+          entryInMinutes += 1440;
+        }
+        if (shiftInTime.period == DayPeriod.pm) {
+          // Shift starts in PM, so PM times are earlier in the shift
+          if (entry.inTime!.period == DayPeriod.pm && entryInMinutes < shiftInMinutes) {
+            entry.inTimeError = 'Start time must be after or equal to shift start time ${formatTimeOfDay(shiftInTime)}';
+          } else {
+            entry.inTimeError = null;
+          }
+        }
+      } else {
+        // For regular shifts, simple comparison
+        if (entryInMinutes < shiftInMinutes) {
+          entry.inTimeError = 'Start time must be after or equal to shift start time ${formatTimeOfDay(shiftInTime)}';
+        } else {
+          entry.inTimeError = null;
+        }
+      }
+    } else {
+      entry.inTimeError = null;
+    }
   }
 
   if (outMinutes <= inMinutes) {
@@ -833,35 +881,50 @@ String? validateAdjustmentTimes(int index) {
       int currentOutMinutesForComparison = entry.outTime!.hour * 60 + entry.outTime!.minute;
       
       if (isOvernight) {
+        // Apply overnight adjustment to current out time if needed
+        final currentInMinutes = entry.inTime!.hour * 60 + entry.inTime!.minute;
+        if (currentOutMinutesForComparison <= currentInMinutes) {
+          currentOutMinutesForComparison += 1440;
+        }
+        
+        // Apply overnight adjustment to next in time if needed
         if (nextInMinutes < currentOutMinutesForComparison) {
           nextInMinutes += 1440;
         }
       }
       
-      if (currentOutMinutesForComparison >= nextInMinutes) {
+      // Changed from >= to > to allow equal times (e.g., 12:34 AM = 12:34 AM is valid)
+      if (currentOutMinutesForComparison > nextInMinutes) {
         return 'End time must be before or equal to ${formatTimeOfDay(nextEntry.inTime!)}';
       }
     }
   }
 
-  if (index == adjustmentEntries.length - 1 && controller.endTime != null) {
-    int expectedEndMinutes = controller.endTime!.hour * 60 + controller.endTime!.minute;
-    int actualOutMinutes = entry.outTime!.hour * 60 + entry.outTime!.minute;
+  // For last entry, validate against shift's end time OR controller.endTime
+  if (index == adjustmentEntries.length - 1) {
+    // Prefer controller.endTime if set, otherwise use shift's out time
+    TimeOfDay? expectedEndTime = controller.endTime ?? shiftOutTime;
     
-    if (isOvernight) {
-      final inTimeMinutes = entry.inTime!.hour * 60 + entry.inTime!.minute;
+    if (expectedEndTime != null) {
+      int expectedEndMinutes = expectedEndTime.hour * 60 + expectedEndTime.minute;
+      int actualOutMinutes = entry.outTime!.hour * 60 + entry.outTime!.minute;
       
-      if (expectedEndMinutes <= inTimeMinutes) {
-        expectedEndMinutes += 1440;
+      if (isOvernight) {
+        final inTimeMinutes = entry.inTime!.hour * 60 + entry.inTime!.minute;
+        
+        // Adjust for overnight: if end time is in AM and entry in time is in PM
+        if (expectedEndTime.period == DayPeriod.am && entry.inTime!.period == DayPeriod.pm) {
+          expectedEndMinutes += 1440;
+        }
+        
+        if (actualOutMinutes <= inTimeMinutes) {
+          actualOutMinutes += 1440;
+        }
       }
       
-      if (actualOutMinutes <= inTimeMinutes) {
-        actualOutMinutes += 1440;
+      if (actualOutMinutes != expectedEndMinutes) {
+        return 'End time must be ${formatTimeOfDay(expectedEndTime)}';
       }
-    }
-    
-    if (actualOutMinutes != expectedEndMinutes) {
-      return 'End time must be ${formatTimeOfDay(controller.endTime!)}';
     }
   }
 
@@ -1461,6 +1524,14 @@ if (picked != null) {
         updateSaveButtonState();
         return;
       }
+       if (prevEntry.hasInteracted) {
+        adjustmentEntries[index - 1].outTime = picked;
+        adjustmentEntries[index - 1].outTimeError = validateAdjustmentTimes(index - 1, );
+        controller.update(['adjustment_entry_${index - 1}']);
+      } else {
+        // Just re-validate previous entry's out-time error);
+        controller.update(['adjustment_entry_${index - 1}']);
+      }
     }
     
     adjustmentEntries[index].inTime = picked;
@@ -1779,11 +1850,18 @@ if (picked != null) {
                                         shiftCtrl.update(
                                             [ShiftController.shiftDropdownKey]);
                                         controller.validateFields();
+                                        // Re-validate all adjustment entries with new shift timing
                                         for (int i = 0;
                                             i < adjustmentEntries.length;
                                             i++) {
                                           adjustmentEntries[i].outTimeError =
                                               validateAdjustmentTimes(i);
+                                          // Also clear and re-validate inTimeError
+                                          if (i == 0) {
+                                            adjustmentEntries[i].inTimeError = null;
+                                            validateAdjustmentTimes(i);
+                                          }
+                                          controller.update(['adjustment_entry_$i']);
                                         }
                                         adjustmentEntries.refresh();
                                         updateSaveButtonState();
