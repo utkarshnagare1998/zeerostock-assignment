@@ -163,12 +163,12 @@ class BottomNavBarController extends GetxController {
     ),
 
     // Trip Details Module
-     NavigationItem(
-      moduleName: 'Timetable',
-      iconIndex: 16,
-      route: AppRoutes.tripDetailsScreen,
-      permissionCode: 'WT',
-    ),
+    //  NavigationItem(
+    //   moduleName: 'Timetable',
+    //   iconIndex: 16,
+    //   route: AppRoutes.tripDetailsScreen,
+    //   permissionCode: 'WT',
+    // ),
   ];
 
   // Getters
