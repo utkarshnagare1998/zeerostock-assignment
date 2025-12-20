@@ -155,10 +155,11 @@ class BottomNavBarController extends GetxController {
 
         // PayRole 
       NavigationItem(
-      moduleName: 'Timetable',
+      moduleName: 'my_payroll',
       iconIndex: 15,
       route: AppRoutes.payrollScreen,
-      permissionCode: 'WT',
+      permissionCode: 'PMP',
+      permissionAction: 'read'
     ),
 
     // Trip Details Module
