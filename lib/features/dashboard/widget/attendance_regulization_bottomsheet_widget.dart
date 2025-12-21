@@ -29,13 +29,15 @@ class AttendanceAdjustmentEntry {
   String? inTimeError;
   String? outTimeError;
   bool hasInteracted;
+  bool isManuallyEntered; // Track if times were manually entered vs patched
 
   AttendanceAdjustmentEntry({
     this.inTime,
     this.outTime,
     this.inTimeError,
     this.outTimeError,
-    this.hasInteracted = false
+    this.hasInteracted = false,
+    this.isManuallyEntered = false,
   });
 }
 
@@ -166,14 +168,14 @@ class _AttendanceRegularizationBottomSheetState
     controller.update(['adjustment_entry_0']);
   }
 
- void _syncLastEntryWithEndTime() {
+  void _syncLastEntryWithEndTime() {
   if (adjustmentEntries.isEmpty || controller.endTime == null) return;
 
   final lastIndex = adjustmentEntries.length - 1;
   final lastEntry = adjustmentEntries[lastIndex];
 
   lastEntry.outTime = controller.endTime;
-  
+  // Don't mark as manually entered when syncing from main end time
   lastEntry.outTimeError = validateAdjustmentTimes(lastIndex);
   
   adjustmentEntries.refresh();
@@ -434,6 +436,7 @@ class _AttendanceRegularizationBottomSheetState
               AttendanceAdjustmentEntry(
                 inTime: currentPunchIn,
                 outTime: timeOfDay,
+                isManuallyEntered: false, // Patching from attendance, not manually entered
               ),
             );
           }
@@ -446,6 +449,7 @@ class _AttendanceRegularizationBottomSheetState
               AttendanceAdjustmentEntry(
                 inTime: currentPunchIn,
                 outTime: timeOfDay,
+                isManuallyEntered: false, // Patching from attendance, not manually entered
               ),
             );
             currentPunchIn = null;
@@ -474,6 +478,7 @@ class _AttendanceRegularizationBottomSheetState
           AttendanceAdjustmentEntry(
             inTime: currentPunchIn,
             outTime: null,
+            isManuallyEntered: false, // Patching from attendance, not manually entered
           ),
         );
       }
@@ -527,6 +532,7 @@ class _AttendanceRegularizationBottomSheetState
             AttendanceAdjustmentEntry(
               inTime: inTime,
               outTime: outTime,
+              isManuallyEntered: false, // Patching from edit data, not manually entered
             ),
           );
         } else {}
@@ -566,6 +572,7 @@ class _AttendanceRegularizationBottomSheetState
           AttendanceAdjustmentEntry(
             inTime: parsedIn,
             outTime: parsedOut,
+            isManuallyEntered: false, // Patching from edit data, not manually entered
           ),
         );
       }
@@ -705,15 +712,20 @@ class _AttendanceRegularizationBottomSheetState
 
     if (attendanceAdjustmentEntry) {
       if (adjustmentEntries.isNotEmpty) {
-        for (var entry in adjustmentEntries) {
-          if (entry.inTime == null || entry.outTime == null) {
-            allAdjustmentsValid = false;
-            break;
-          }
-          if ((entry.inTimeError != null && entry.inTimeError!.isNotEmpty) ||
-              (entry.outTimeError != null && entry.outTimeError!.isNotEmpty)) {
-            allAdjustmentsValid = false;
-            break;
+        // ISSUE 4 FIX: Check if main end time is empty when adjustments exist
+        if (controller.endTime == null) {
+          allAdjustmentsValid = false;
+        } else {
+          for (var entry in adjustmentEntries) {
+            if (entry.inTime == null || entry.outTime == null) {
+              allAdjustmentsValid = false;
+              break;
+            }
+            if ((entry.inTimeError != null && entry.inTimeError!.isNotEmpty) ||
+                (entry.outTimeError != null && entry.outTimeError!.isNotEmpty)) {
+              allAdjustmentsValid = false;
+              break;
+            }
           }
         }
       } else {
@@ -852,7 +864,7 @@ void removeAdjustmentEntry(int index) {
   adjustmentEntries.refresh();
   updateSaveButtonState();
 }
-String? validateAdjustmentTimes(int index) {
+  String? validateAdjustmentTimes(int index) {
   final entry = adjustmentEntries[index];
 
   if (entry.inTime == null || entry.outTime == null) return null;
@@ -892,6 +904,29 @@ String? validateAdjustmentTimes(int index) {
     outMinutes += 1440;
   }
 
+  // ISSUE 3 FIX: Validate adjustment start time against main start time
+  if (index == 0 && controller.startTime != null) {
+    int mainStartMinutes = controller.startTime!.hour * 60 + controller.startTime!.minute;
+    int entryInMinutes = entry.inTime!.hour * 60 + entry.inTime!.minute;
+    
+    // For overnight shifts, handle period differences
+    if (isOvernight) {
+      if (controller.startTime!.period == DayPeriod.pm && entry.inTime!.period == DayPeriod.am) {
+        entryInMinutes += 1440;
+      }
+    }
+    
+    // Adjustment start time must be >= main start time
+    if (entryInMinutes < mainStartMinutes) {
+      entry.inTimeError = 'Start time must be after or equal to main start time ${formatTimeOfDay(controller.startTime!)}';
+    } else {
+      // Clear error if validation passes
+      if (entry.inTimeError != null && entry.inTimeError!.contains('main start time')) {
+        entry.inTimeError = null;
+      }
+    }
+  }
+
   if (index > 0) {
     final prevEntry = adjustmentEntries[index - 1];
     if (prevEntry.outTime != null) {
@@ -908,11 +943,14 @@ String? validateAdjustmentTimes(int index) {
       if (inMinutes < prevOutMinutes) {
         entry.inTimeError = 'Start time must be after or equal to ${formatTimeOfDay(prevEntry.outTime!)}';
       } else {
-        entry.inTimeError = null;
+        // Only clear error if it was about previous entry, not main start time
+        if (entry.inTimeError != null && !entry.inTimeError!.contains('main start time')) {
+          entry.inTimeError = null;
+        }
       }
     }
   } else {
-    // For first entry, validate against shift's start time
+    // For first entry, validate against shift's start time AND main start time
     if (shiftInTime != null && index == 0) {
       int shiftInMinutes = shiftInTime.hour * 60 + shiftInTime.minute;
       int entryInMinutes = entry.inTime!.hour * 60 + entry.inTime!.minute;
@@ -925,26 +963,41 @@ String? validateAdjustmentTimes(int index) {
         if (shiftInTime.period == DayPeriod.pm) {
           // Shift starts in PM, so PM times are earlier in the shift
           if (entry.inTime!.period == DayPeriod.pm && entryInMinutes < shiftInMinutes) {
-            entry.inTimeError = 'Start time must be after or equal to shift start time ${formatTimeOfDay(shiftInTime)}';
+            // Only set error if not already set by main start time validation
+            if (entry.inTimeError == null || !entry.inTimeError!.contains('main start time')) {
+              entry.inTimeError = 'Start time must be after or equal to shift start time ${formatTimeOfDay(shiftInTime)}';
+            }
           } else {
-            entry.inTimeError = null;
+            // Only clear if not set by main start time validation
+            if (entry.inTimeError != null && !entry.inTimeError!.contains('main start time')) {
+              entry.inTimeError = null;
+            }
           }
         }
       } else {
         // For regular shifts, simple comparison
         if (entryInMinutes < shiftInMinutes) {
-          entry.inTimeError = 'Start time must be after or equal to shift start time ${formatTimeOfDay(shiftInTime)}';
+          // Only set error if not already set by main start time validation
+          if (entry.inTimeError == null || !entry.inTimeError!.contains('main start time')) {
+            entry.inTimeError = 'Start time must be after or equal to shift start time ${formatTimeOfDay(shiftInTime)}';
+          }
         } else {
-          entry.inTimeError = null;
+          // Only clear if not set by main start time validation
+          if (entry.inTimeError != null && !entry.inTimeError!.contains('main start time')) {
+            entry.inTimeError = null;
+          }
         }
       }
-    } else {
-      entry.inTimeError = null;
     }
   }
 
+  // ISSUE 2 FIX: Only show same time error if manually entered
   if (outMinutes <= inMinutes) {
-    return 'End time must be after Start time';
+    if (entry.isManuallyEntered) {
+      return 'End time must be after Start time';
+    }
+    // If patched, don't show error
+    return null;
   }
 
   if (index < adjustmentEntries.length - 1) {
@@ -1501,9 +1554,19 @@ String? validateAdjustmentTimes(int index) {
 
 if (picked != null) {
   final isOvernight = _isOvernightShift();
+  final entry = adjustmentEntries[index];
+  
+  // ISSUE 1 FIX: Track if time actually changed
+  final previousTime = isInTime ? entry.inTime : entry.outTime;
+  final timeChanged = previousTime == null || 
+      previousTime.hour != picked.hour || 
+      previousTime.minute != picked.minute ||
+      previousTime.period != picked.period;
 
   if (isInTime && index == 0) {
     adjustmentEntries[index].inTime = picked;
+    adjustmentEntries[index].isManuallyEntered = true; // Mark as manually entered
+    adjustmentEntries[index].hasInteracted = true;
     
     if (controller.startTime != null) {
       final startMinutes = controller.startTime!.hour * 60 +
@@ -1534,30 +1597,38 @@ if (picked != null) {
   }
 
   if (!isInTime && index == adjustmentEntries.length - 1) {
-    adjustmentEntries[index].outTime = picked;
-    
-    if (controller.endTime != null) {
-      final endMinutes = controller.endTime!.hour * 60 +
-          controller.endTime!.minute;
-      final pickedMinutes = picked.hour * 60 + picked.minute;
+    // ISSUE 1 FIX: Only update and validate if time actually changed
+    if (timeChanged) {
+      adjustmentEntries[index].outTime = picked;
+      adjustmentEntries[index].isManuallyEntered = true; // Mark as manually entered
+      adjustmentEntries[index].hasInteracted = true;
+      
+      if (controller.endTime != null) {
+        final endMinutes = controller.endTime!.hour * 60 +
+            controller.endTime!.minute;
+        final pickedMinutes = picked.hour * 60 + picked.minute;
 
-      int effectiveEndMinutes = endMinutes;
-      int effectivePickedMinutes = pickedMinutes;
+        int effectiveEndMinutes = endMinutes;
+        int effectivePickedMinutes = pickedMinutes;
 
-      if (isOvernight &&
-          controller.endTime!.period == DayPeriod.am &&
-          picked.period == DayPeriod.am) {
-        effectiveEndMinutes += 1440;
-        effectivePickedMinutes += 1440;
-      }
+        if (isOvernight &&
+            controller.endTime!.period == DayPeriod.am &&
+            picked.period == DayPeriod.am) {
+          effectiveEndMinutes += 1440;
+          effectivePickedMinutes += 1440;
+        }
 
-      if (effectivePickedMinutes != effectiveEndMinutes) {
-        adjustmentEntries[index].outTimeError =
-            'End time must be ${formatTimeOfDay(controller.endTime!)}';
+        if (effectivePickedMinutes != effectiveEndMinutes) {
+          adjustmentEntries[index].outTimeError =
+              'End time must be ${formatTimeOfDay(controller.endTime!)}';
+        } else {
+          adjustmentEntries[index].outTimeError = null;
+        }
       } else {
-        adjustmentEntries[index].outTimeError = null;
+        adjustmentEntries[index].outTimeError = validateAdjustmentTimes(index);
       }
     } else {
+      // Time didn't change, but still validate to ensure errors persist
       adjustmentEntries[index].outTimeError = validateAdjustmentTimes(index);
     }
 
@@ -1589,6 +1660,8 @@ if (picked != null) {
 
       if (effectivePicked < effectivePrevOut) {
         adjustmentEntries[index].inTime = picked;
+        adjustmentEntries[index].isManuallyEntered = true; // Mark as manually entered
+        adjustmentEntries[index].hasInteracted = true;
         adjustmentEntries[index].inTimeError =
             'Start time must be after or equal to ${formatTimeOfDay(prevEntry.outTime!)}';
         
@@ -1597,19 +1670,21 @@ if (picked != null) {
         updateSaveButtonState();
         return;
       }
-       if (prevEntry.hasInteracted) {
-        adjustmentEntries[index - 1].outTime = picked;
-        adjustmentEntries[index - 1].outTimeError = validateAdjustmentTimes(index - 1, );
-        controller.update(['adjustment_entry_${index - 1}']);
-      } else {
-        // Just re-validate previous entry's out-time error);
+      // DO NOT automatically update previous entry's outTime - let user set it independently
+      // Just re-validate previous entry to ensure it's still valid
+      if (prevEntry.outTime != null) {
+        prevEntry.outTimeError = validateAdjustmentTimes(index - 1);
         controller.update(['adjustment_entry_${index - 1}']);
       }
     }
     
+    // Set the new inTime for current entry
     adjustmentEntries[index].inTime = picked;
+    adjustmentEntries[index].isManuallyEntered = true; // Mark as manually entered
+    adjustmentEntries[index].hasInteracted = true;
     adjustmentEntries[index].inTimeError = null;
     
+    // Validate current entry
     if (adjustmentEntries[index].outTime != null) {
       adjustmentEntries[index].outTimeError = validateAdjustmentTimes(index);
     }
@@ -1624,6 +1699,8 @@ if (picked != null) {
   
   final previousOutTime = adjustmentEntries[index].outTime;
   adjustmentEntries[index].outTime = picked;
+  adjustmentEntries[index].isManuallyEntered = true; // Mark as manually entered
+  adjustmentEntries[index].hasInteracted = true;
   
   if (nextEntry.inTime != null) {
     final pickedMinutes = picked.hour * 60 + picked.minute;
@@ -1646,7 +1723,7 @@ if (picked != null) {
       adjustmentEntries[index].outTimeError =
           'End time must be before or equal to ${formatTimeOfDay(nextEntry.inTime!)}';
     } else {
-      adjustmentEntries[index].outTimeError = null;
+      adjustmentEntries[index].outTimeError = validateAdjustmentTimes(index);
     }
     
     if (effectiveNextIn < effectivePicked) {
@@ -1658,19 +1735,7 @@ if (picked != null) {
     
     controller.update(['adjustment_entry_${index + 1}']);
   } else {
-    adjustmentEntries[index].outTimeError = null;
-  }
-  
-  if (adjustmentEntries[index].inTime != null) {
-    final inMinutes = adjustmentEntries[index].inTime!.hour * 60 + 
-        adjustmentEntries[index].inTime!.minute;
-    final outMinutes = picked.hour * 60 + picked.minute;
-    
-    if (outMinutes <= inMinutes && !isOvernight) {
-      adjustmentEntries[index].outTimeError = 'End time must be after Start time';
-    } else if (adjustmentEntries[index].outTimeError == 'End time must be after Start time') {
-      adjustmentEntries[index].outTimeError = null;
-    }
+    adjustmentEntries[index].outTimeError = validateAdjustmentTimes(index);
   }
   
   controller.update(['adjustment_entry_$index']);
@@ -1681,6 +1746,8 @@ if (picked != null) {
 
   if (isInTime) {
     adjustmentEntries[index].inTime = picked;
+    adjustmentEntries[index].isManuallyEntered = true; // Mark as manually entered
+    adjustmentEntries[index].hasInteracted = true;
     adjustmentEntries[index].inTimeError = null;
     
     if (index == 0) {
@@ -1689,6 +1756,8 @@ if (picked != null) {
     }
   } else {
     adjustmentEntries[index].outTime = picked;
+    adjustmentEntries[index].isManuallyEntered = true; // Mark as manually entered
+    adjustmentEntries[index].hasInteracted = true;
     adjustmentEntries[index].outTimeError = validateAdjustmentTimes(index);
   }
 
@@ -1790,6 +1859,25 @@ if (picked != null) {
                                 ? 'End time is required (must be ${formatTimeOfDay(controller.endTime!)})'
                                 : 'End time is required')
                             : ''),
+                    style: AppTextStyle.mediumHeader.copyWith(
+                      color: Colors.redAccent,
+                      fontSize: 11,
+                      fontWeight: FontWeight.w500,
+                    ),
+                    maxLines: 2,
+                    overflow: TextOverflow.visible,
+                  ),
+                ),
+              // ISSUE 4 FIX: Show error when main end time is empty but adjustments exist
+              if (!isInTime && 
+                  index == adjustmentEntries.length - 1 &&
+                  controller.endTime == null &&
+                  adjustmentEntries.isNotEmpty &&
+                  entry.outTime != null)
+                Padding(
+                  padding: const EdgeInsets.only(top: 6, right: 5),
+                  child: Text(
+                    'Main end time is required when adjustments are filled',
                     style: AppTextStyle.mediumHeader.copyWith(
                       color: Colors.redAccent,
                       fontSize: 11,
@@ -2112,15 +2200,29 @@ if (picked != null) {
             10.height,
             GestureDetector(
               onTap: () async {
+                // ISSUE 1 FIX: Track previous time to detect actual changes
+                final previousTime = isStartTime ? controller.startTime : controller.endTime;
+                
                 final pickedTime = await controller.pickTime(
                   isStartTime: isStartTime,
                   context: context,
                 );
 
                 if (pickedTime != null) {
+                  // ISSUE 1 FIX: Only process if time actually changed
+                  final timeChanged = previousTime == null ||
+                      previousTime.hour != pickedTime.hour ||
+                      previousTime.minute != pickedTime.minute ||
+                      previousTime.period != pickedTime.period;
+
                   if (isStartTime) {
-                    controller.startTime = pickedTime;
-                    _syncFirstEntryWithStartTime();
+                    if (timeChanged) {
+                      controller.startTime = pickedTime;
+                      _syncFirstEntryWithStartTime();
+                    } else {
+                      // Time didn't change, but still validate to ensure errors persist
+                      _syncFirstEntryWithStartTime();
+                    }
                   } else {
                     final selectedDate = calencontroller.selectedDate;
                     final now = DateTime.now();
@@ -2154,9 +2256,16 @@ if (picked != null) {
                       finalEndTime = pickedTime;
                     }
 
-                    controller.endTime = finalEndTime;
-                    _syncLastEntryWithEndTime();
+                    if (timeChanged) {
+                      controller.endTime = finalEndTime;
+                      _syncLastEntryWithEndTime();
+                    } else {
+                      // Time didn't change, but still validate to ensure errors persist
+                      _syncLastEntryWithEndTime();
+                    }
                   }
+                  
+                  // Always validate all entries to ensure errors persist
                   for (int i = 0; i < adjustmentEntries.length; i++) {
                     if (adjustmentEntries[i].inTime != null &&
                         adjustmentEntries[i].outTime != null) {

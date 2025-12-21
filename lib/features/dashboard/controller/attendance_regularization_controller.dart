@@ -52,6 +52,9 @@ class AttendanceRegularizationController extends GetxController {
     update([timePickerWidgetKey]);
   }
 
+  // Track if times were manually entered (not patched from logs)
+  bool _isManuallyEnteredMainTimes = false;
+
   void validateFields() {
     final clientId = GetStorage().read(LocalStorageKeyStrings.clientId);
     final managerData = profileController.profileUserDataResponse;
@@ -66,7 +69,8 @@ class AttendanceRegularizationController extends GetxController {
     errorMessage = "";
     
     if (startTime != null && endTime != null) {
-      final shiftValidation = validateTimesAgainstShift(startTime!, endTime!);
+      // ISSUE 2 FIX: Only show same time error if manually entered
+      final shiftValidation = validateTimesAgainstShift(startTime!, endTime!, _isManuallyEnteredMainTimes);
       if (shiftValidation != null) {
         errorMessage = shiftValidation;
         isSaveButtonEnable = false;
@@ -83,7 +87,7 @@ class AttendanceRegularizationController extends GetxController {
     update([timePickerWidgetKey, errorWidgetkey]);
   }
 
-  String? validateTimesAgainstShift(TimeOfDay start, TimeOfDay end) {
+  String? validateTimesAgainstShift(TimeOfDay start, TimeOfDay end, bool isManuallyEntered) {
     try {
       final ShiftController shiftController = Get.find<ShiftController>();
       final selectedShiftId = shiftController.selectedShiftForRegularization;
@@ -105,7 +109,8 @@ class AttendanceRegularizationController extends GetxController {
       
       final isOvernight = selectedShift.isOvernight ?? false;
       
-      if (startMinutes == endMinutes) {
+      // ISSUE 2 FIX: Only show same time error if manually entered
+      if (startMinutes == endMinutes && isManuallyEntered) {
         return 'Start time cannot be the same as end time';
       }
       
@@ -144,6 +149,9 @@ Future<TimeOfDay?> pickTime({
   required bool isStartTime,
   required BuildContext context,
 }) async {
+  // ISSUE 1 FIX: Track previous time to detect actual changes
+  final previousTime = isStartTime ? startTime : endTime;
+  
   TimeOfDay? pickedTime = await showTimePicker(
     context: context,
     initialTime: isStartTime
@@ -177,12 +185,24 @@ Future<TimeOfDay?> pickTime({
   );
 
   if (pickedTime != null) {
-    if (isStartTime) {
-      startTime = pickedTime;
+    // ISSUE 1 FIX: Only update and mark as manually entered if time actually changed
+    final timeChanged = previousTime == null ||
+        previousTime.hour != pickedTime.hour ||
+        previousTime.minute != pickedTime.minute ||
+        previousTime.period != pickedTime.period;
+    
+    if (timeChanged) {
+      if (isStartTime) {
+        startTime = pickedTime;
+      } else {
+        endTime = pickedTime;
+      }
+      _isManuallyEnteredMainTimes = true; // Mark as manually entered
+      validateFields();
     } else {
-      endTime = pickedTime;
+      // Time didn't change, but still validate to ensure errors persist
+      validateFields();
     }
-    validateFields();
     update([timePickerWidgetKey, errorWidgetkey]);
   }
   return pickedTime; 
@@ -283,6 +303,7 @@ String formatTimeOfDayToUTC(TimeOfDay? time) {
     endTime = null;
     errorMessage = "";
     isRegularizeBottomSheetOpen = false;
+    _isManuallyEnteredMainTimes = false; // Reset manually entered flag
     update([timePickerWidgetKey, errorWidgetkey]);
   }
 
