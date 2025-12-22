@@ -9,7 +9,7 @@ import '../../../utils/themes/app_text_style.dart';
 import 'package:go_router/go_router.dart';
 
 import '../controller/profile_controller.dart';
- 
+
 class InformationContainerWidget extends StatelessWidget {
   final String statusLabel;
   final String phonenumbervalue;
@@ -20,31 +20,32 @@ class InformationContainerWidget extends StatelessWidget {
   final String empIdvalue;
   final String managervalue;
   final String joiningDatevalue;
+  final String attendanceType;
 
   final String name;
   final String relationship;
   final String phoneNo;
- 
-  const InformationContainerWidget({
-    super.key,
-    required this.phonenumbervalue,
-    required this.datebirthvalue,
-    required this.emailvalue,
-    required this.locationvalue,
-    required this.deptvalue,
-    required this.managervalue,
-    required this.joiningDatevalue,
-    required this.empIdvalue,
-    required this.statusLabel,
-    required this.name,
-    required this.relationship,
-    required this.phoneNo,
-  });
- 
+
+  const InformationContainerWidget(
+      {super.key,
+      required this.phonenumbervalue,
+      required this.datebirthvalue,
+      required this.emailvalue,
+      required this.locationvalue,
+      required this.deptvalue,
+      required this.managervalue,
+      required this.joiningDatevalue,
+      required this.empIdvalue,
+      required this.statusLabel,
+      required this.name,
+      required this.relationship,
+      required this.phoneNo,
+      r, required this.attendanceType});
+
   /// Helper function: hides fields with empty or "--" value
   bool _isValidValue(String value) =>
       value.isNotEmpty && value != "--" && value != "null";
- 
+
   /// Builds a text row for info
   Widget _buildInfoRow(String label, String value, {double? maxWidth}) {
     if (!_isValidValue(value)) return const SizedBox.shrink();
@@ -63,8 +64,8 @@ class InformationContainerWidget extends StatelessWidget {
             children: [
               Text(
                 label,
-                  style: AppTextStyle.veryLargeHeader
-                      .copyWith(color: AppColors.textGreyColor, fontSize: 13),
+                style: AppTextStyle.veryLargeHeader
+                    .copyWith(color: AppColors.textGreyColor, fontSize: 13),
                 overflow: TextOverflow.ellipsis,
                 maxLines: 1,
               ),
@@ -135,7 +136,7 @@ class InformationContainerWidget extends StatelessWidget {
       },
     );
   }
- 
+
   Widget _buildContainer(
       {required String title, required Widget child, Widget? trailing}) {
     return Container(
@@ -171,7 +172,7 @@ class InformationContainerWidget extends StatelessWidget {
       ),
     );
   }
- 
+
   bool _hasOrganizationInfo() {
     final clientName =
         GetStorage().read(LocalStorageKeyStrings.clientName)?.toString() ?? '';
@@ -179,25 +180,25 @@ class InformationContainerWidget extends StatelessWidget {
         GetStorage().read(LocalStorageKeyStrings.roleName)?.toString() ?? '';
     return _isValidValue(clientName) || _isValidValue(roleName);
   }
- 
+
   bool _hasEmergencyInfo() {
     return _isValidValue(name) ||
         _isValidValue(relationship) ||
         _isValidValue(phoneNo);
   }
- 
+
   bool _hasOfficialInfo() {
     return _isValidValue(managervalue) ||
         _isValidValue(deptvalue) ||
         _isValidValue(locationvalue);
   }
- 
+
   bool _hasPersonalInfo() {
     return _isValidValue(phonenumbervalue) ||
         _isValidValue(emailvalue) ||
-        _isValidValue(datebirthvalue);
+        _isValidValue(datebirthvalue) || _isValidValue(attendanceType);
   }
- 
+
   @override
   Widget build(BuildContext context) {
     return SafeArea(
@@ -219,7 +220,7 @@ class InformationContainerWidget extends StatelessWidget {
                           builder: (context, constraints) {
                             double availableWidth = constraints.maxWidth;
                             double itemWidth = (availableWidth - 20) / 2;
-       
+
                             return Row(
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
@@ -232,13 +233,29 @@ class InformationContainerWidget extends StatelessWidget {
                           },
                         ),
                         10.height,
-                        _buildInfoRow("Date of Birth", datebirthvalue),
+                         LayoutBuilder(
+                          builder: (context, constraints) {
+                            double availableWidth = constraints.maxWidth;
+                            double itemWidth = (availableWidth - 20) / 2;
+
+                            return Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                _buildInfoRow("Date of Birth", datebirthvalue,
+                                    maxWidth: itemWidth),
+                                _buildInfoRow("Attendance Type", attendanceType,
+                                    maxWidth: itemWidth),
+                              ],
+                            );
+                          },
+                        ),
+                        
                       ],
                     ),
                   ),
-       
+
                 5.height,
-       
+
                 // Official Information
                 if (_hasOfficialInfo())
                   _buildContainer(
@@ -261,9 +278,9 @@ class InformationContainerWidget extends StatelessWidget {
                       },
                     ),
                   ),
-       
+
                 5.height,
-       
+
                 // Organization Information
                 if (_hasOrganizationInfo())
                   _buildContainer(
@@ -274,13 +291,13 @@ class InformationContainerWidget extends StatelessWidget {
                         double itemWidth = (availableWidth - 20) / 2;
                         final clientName =
                             GetStorage().read(LocalStorageKeyStrings.clientName)
-                                    ?.toString() ??
-                                '';
+                                ?.toString() ??
+                            '';
                         final roleName =
                             GetStorage().read(LocalStorageKeyStrings.roleName)
-                                    ?.toString() ??
-                                '';
-       
+                                ?.toString() ??
+                            '';
+
                         return Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
@@ -293,21 +310,21 @@ class InformationContainerWidget extends StatelessWidget {
                       },
                     ),
                   ),
-       
+
                 5.height,
-       
+
                 // Emergency Contact
-      _buildEmergencyContactSection(),
+                _buildEmergencyContactSection(),
                 10.height,
-       
+
                 // Delete Account Permanently
                 _buildMenuItem("Delete Account Permanently", () {
                   LocalStorageKeyStrings.appNavKey.currentContext
                       ?.push(AppRoutes.accountDeleteScreen);
                 }),
-       
+
                 5.height,
-       
+
                 // Log Out
                 _buildMenuItem("Log Out", () async {
                   if (GetStorage().read(LocalStorageKeyStrings.tripsId) == null) {
@@ -325,46 +342,46 @@ class InformationContainerWidget extends StatelessWidget {
   }
 
   Widget _buildEmergencyContactSection() {
-  bool isInvalid(String? s) =>
+    bool isInvalid(String? s) =>
       s == null || s.trim().isEmpty || s.trim() == '-' || s.trim().toLowerCase() == 'null';
 
-  if (isInvalid(name) && isInvalid(relationship) && isInvalid(phoneNo)) {
-    return const SizedBox.shrink();
-  }
+    if (isInvalid(name) && isInvalid(relationship) && isInvalid(phoneNo)) {
+      return const SizedBox.shrink();
+    }
 
-  List<Widget> validFields = [];
+    List<Widget> validFields = [];
 
-  if (!isInvalid(name)) {
-    validFields.add(_buildInfoRow("Name", name));
-  }
-  if (!isInvalid(relationship)) {
-    validFields.add(_buildInfoRow("Relationship", relationship));
-  }
-  if (!isInvalid(phoneNo)) {
-    validFields.add(_buildInfoRow("Phone No.", phoneNo));
-  }
+    if (!isInvalid(name)) {
+      validFields.add(_buildInfoRow("Name", name));
+    }
+    if (!isInvalid(relationship)) {
+      validFields.add(_buildInfoRow("Relationship", relationship));
+    }
+    if (!isInvalid(phoneNo)) {
+      validFields.add(_buildInfoRow("Phone No.", phoneNo));
+    }
 
-  return _buildContainer(
-    title: "Emergency Contact",
-    child: LayoutBuilder(
-      builder: (context, constraints) {
-        double availableWidth = constraints.maxWidth;
+    return _buildContainer(
+      title: "Emergency Contact",
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          double availableWidth = constraints.maxWidth;
         double itemWidth = (availableWidth - 20 * (validFields.length - 1)) / validFields.length;
 
-        return Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: validFields
-              .map((field) => SizedBox(width: itemWidth, child: field))
-              .toList(),
-        );
-      },
-    ),
-  );
-}
+          return Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: validFields
+                .map((field) => SizedBox(width: itemWidth, child: field))
+                .toList(),
+          );
+        },
+      ),
+    );
+  }
 
 
 
- 
+
   Widget _buildMenuItem(String title, Function() onTap) {
     return InkWell(
       onTap: onTap,
@@ -394,7 +411,7 @@ class InformationContainerWidget extends StatelessWidget {
       ),
     );
   }
- 
+
   void _showTripDialog(BuildContext context) {
     showDialog(
       context: context,
@@ -414,11 +431,11 @@ class InformationContainerWidget extends StatelessWidget {
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                              const Icon(
-                                Icons.directions_car,
-                                color: Colors.white,
-                                size: 20,
-                              ),
+                const Icon(
+                  Icons.directions_car,
+                  color: Colors.white,
+                  size: 20,
+                ),
                 8.width,
                 Text(
                   "Trip in Progress",
@@ -462,7 +479,7 @@ class InformationContainerWidget extends StatelessWidget {
       },
     );
   }
- 
+
   Future<bool> _exitAppDialog(BuildContext context) async {
     return await showDialog(
           barrierDismissible: false,
@@ -519,4 +536,3 @@ class InformationContainerWidget extends StatelessWidget {
         false;
   }
 }
- 
