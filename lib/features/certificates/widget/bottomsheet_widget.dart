@@ -68,169 +68,171 @@ class BottomsheetWidget extends StatelessWidget {
               ],
             ),
             20.height,
-            GetBuilder<CertificatesController>(
-              id: controller.requestCertificatesListKey,
-              builder: (_) {
-                if (controller.requestCertificateLoading) {
-                  return const Center(
-                    child: CircularProgressIndicator(color: AppColors.white),
-                  );
-                }
+            Flexible(
+              child: GetBuilder<CertificatesController>(
+                id: controller.requestCertificatesListKey,
+                builder: (_) {
+                  if (controller.requestCertificateLoading) {
+                    return const Center(
+                      child: CircularProgressIndicator(color: AppColors.parentBgColor),
+                    );
+                  }
       
-                if (controller.getRequestCertificateResponse == null ||
-                    controller.getRequestCertificateResponse!.certificates ==
-                        null ||
-                    controller
-                        .getRequestCertificateResponse!.certificates!.isEmpty) {
-                  return Center(
-                    child: Text(
-                      'No certificates available',
-                      style: AppTextStyle.smallNormalText
-                          .copyWith(color: AppColors.white),
-                    ),
-                  );
-                }
+                  if (controller.getRequestCertificateResponse == null ||
+                      controller.getRequestCertificateResponse!.certificates ==
+                          null ||
+                      controller
+                          .getRequestCertificateResponse!.certificates!.isEmpty) {
+                    return Center(
+                      child: Text(
+                        'No certificates available',
+                        style: AppTextStyle.smallNormalText
+                            .copyWith(color: AppColors.white),
+                      ),
+                    );
+                  }
       
-                return ListView.builder(
-                  padding: EdgeInsets.zero,
-                  shrinkWrap: true,
-                  physics: const NeverScrollableScrollPhysics(),
-                  itemCount: controller
-                      .getRequestCertificateResponse!.certificates!.length,
-                  itemBuilder: (context, index) {
-                    final certificate = controller
-                        .getRequestCertificateResponse!.certificates![index];
-                    final certId = certificate.id ?? '';
-                    final isSelected = controller.isCertificateSelected(certId);
-                    final bool isPaid = certificate.isPaid ?? false;
-                    final int amount = certificate.fees ?? 0;
-                    final bool avalable = certificate.availableInApp == true;
+                  return ListView.builder(
+                    padding: EdgeInsets.zero,
+                    shrinkWrap: true,
+                    physics: const BouncingScrollPhysics(),
+                    itemCount: controller
+                        .getRequestCertificateResponse!.certificates!.length,
+                    itemBuilder: (context, index) {
+                      final certificate = controller
+                          .getRequestCertificateResponse!.certificates![index];
+                      final certId = certificate.id ?? '';
+                      final isSelected = controller.isCertificateSelected(certId);
+                      final bool isPaid = certificate.isPaid ?? false;
+                      final int amount = certificate.fees ?? 0;
+                      final bool avalable = certificate.availableInApp == true;
       
-                    return Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        if(avalable)
-                        Theme(
-                          data: Theme.of(context).copyWith(
-                            radioTheme: RadioThemeData(
-                              fillColor: MaterialStateProperty.resolveWith<Color>(
-                                (Set<MaterialState> states) {
-                                  if (states.contains(MaterialState.selected)) {
-                                    return AppColors.parentBgColor;
-                                  }
-                                  return Colors.white;
-                                },
+                      return Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          if(avalable)
+                          Theme(
+                            data: Theme.of(context).copyWith(
+                              radioTheme: RadioThemeData(
+                                fillColor: MaterialStateProperty.resolveWith<Color>(
+                                  (Set<MaterialState> states) {
+                                    if (states.contains(MaterialState.selected)) {
+                                      return AppColors.parentBgColor;
+                                    }
+                                    return Colors.white;
+                                  },
+                                ),
                               ),
+                              unselectedWidgetColor: Colors.white,
                             ),
-                            unselectedWidgetColor: Colors.white,
-                          ),
-                          child: RadioListTile<String>(
-                            contentPadding: EdgeInsets.zero,
-                            title: Row(
-                              children: [
-                                Expanded(
-                                  child: Text(
-                                    certificate.certificateName ?? 'Unknown',
-                                    style: AppTextStyle.smallNormalText.copyWith(
-                                      color: AppColors.white,
-                                      fontSize: 14,
+                            child: RadioListTile<String>(
+                              contentPadding: EdgeInsets.zero,
+                              title: Row(
+                                children: [
+                                  Expanded(
+                                    child: Text(
+                                      certificate.certificateName ?? 'Unknown',
+                                      style: AppTextStyle.smallNormalText.copyWith(
+                                        color: AppColors.white,
+                                        fontSize: 14,
+                                      ),
                                     ),
                                   ),
-                                ),
-                                if (isPaid)
-                                  Row(
-                                    children: [
-                                      Text(
-                                        '₹${amount.toStringAsFixed(2)}',
-                                        style:
-                                            AppTextStyle.smallNormalText.copyWith(
-                                          color: AppColors.white,
-                                          fontSize: 14,
-                                          fontWeight: FontWeight.bold,
-                                        ),
-                                      ),
-                                      5.width,
-                                      Container(
-                                        padding: const EdgeInsets.symmetric(
-                                            horizontal: 6, vertical: 2),
-                                        decoration: BoxDecoration(
-                                          color: Colors.orange.withOpacity(0.2),
-                                          borderRadius: BorderRadius.circular(8),
-                                          border:
-                                              Border.all(color: Colors.orange),
-                                        ),
-                                        child: Text(
-                                          'PAID',
-                                          style: AppTextStyle.smallNormalText
-                                              .copyWith(
-                                            color: Colors.orange,
-                                            fontSize: 10,
+                                  if (isPaid)
+                                    Row(
+                                      children: [
+                                        Text(
+                                          '₹${amount.toStringAsFixed(2)}',
+                                          style:
+                                              AppTextStyle.smallNormalText.copyWith(
+                                            color: AppColors.white,
+                                            fontSize: 14,
                                             fontWeight: FontWeight.bold,
                                           ),
                                         ),
-                                      ),
-                                    ],
-                                  ),
-                              ],
-                            ),
-                            value: certId,
-                            groupValue: controller.selectedCertificate?.id,
-                            activeColor: AppColors.parentBgColor,
-                            onChanged: (String? value) {
-                              if (value != null) {
-                                final certToRequest = CertificateToRequest(
-                                  id: certId,
-                                  name: certificate.certificateName ?? 'Unknown',
-                                  isPaid: isPaid,
-                                  amount: amount,
-                                );
-                                controller.selectCertificate(certToRequest);
-                              }
-                            },
-                          ),
-                        ),
-                        // Show additional info if the certificate is paid and selected
-                        if (isPaid && isSelected)
-                          Padding(
-                            padding:
-                                const EdgeInsets.only(left: 32.0, bottom: 8.0),
-                            child: Container(
-                              padding: const EdgeInsets.all(8),
-                              decoration: BoxDecoration(
-                                color: Colors.orange.withOpacity(0.1),
-                                borderRadius: BorderRadius.circular(8),
-                                border: Border.all(
-                                    color: Colors.orange.withOpacity(0.3)),
-                              ),
-                              child: Row(
-                                children: [
-                                  const Icon(
-                                    Icons.info_outline,
-                                    color: Colors.orange,
-                                    size: 16,
-                                  ),
-                                  8.width,
-                                  Expanded(
-                                    child: Text(
-                                      'Payment required: ₹${amount.toStringAsFixed(2)}',
-                                      style:
-                                          AppTextStyle.smallNormalText.copyWith(
-                                        color: Colors.orange,
-                                        fontSize: 12,
-                                        fontStyle: FontStyle.italic,
-                                      ),
+                                        5.width,
+                                        Container(
+                                          padding: const EdgeInsets.symmetric(
+                                              horizontal: 6, vertical: 2),
+                                          decoration: BoxDecoration(
+                                            color: Colors.orange.withOpacity(0.2),
+                                            borderRadius: BorderRadius.circular(8),
+                                            border:
+                                                Border.all(color: Colors.orange),
+                                          ),
+                                          child: Text(
+                                            'PAID',
+                                            style: AppTextStyle.smallNormalText
+                                                .copyWith(
+                                              color: Colors.orange,
+                                              fontSize: 10,
+                                              fontWeight: FontWeight.bold,
+                                            ),
+                                          ),
+                                        ),
+                                      ],
                                     ),
-                                  ),
                                 ],
                               ),
+                              value: certId,
+                              groupValue: controller.selectedCertificate?.id,
+                              activeColor: AppColors.parentBgColor,
+                              onChanged: (String? value) {
+                                if (value != null) {
+                                  final certToRequest = CertificateToRequest(
+                                    id: certId,
+                                    name: certificate.certificateName ?? 'Unknown',
+                                    isPaid: isPaid,
+                                    amount: amount,
+                                  );
+                                  controller.selectCertificate(certToRequest);
+                                }
+                              },
                             ),
                           ),
-                        const Divider(color: Colors.white, height: 0),
-                      ],
-                    );
-                  },
-                );
-              },
+                          // Show additional info if the certificate is paid and selected
+                          if (isPaid && isSelected)
+                            Padding(
+                              padding:
+                                  const EdgeInsets.only(left: 32.0, bottom: 8.0),
+                              child: Container(
+                                padding: const EdgeInsets.all(8),
+                                decoration: BoxDecoration(
+                                  color: Colors.orange.withOpacity(0.1),
+                                  borderRadius: BorderRadius.circular(8),
+                                  border: Border.all(
+                                      color: Colors.orange.withOpacity(0.3)),
+                                ),
+                                child: Row(
+                                  children: [
+                                    const Icon(
+                                      Icons.info_outline,
+                                      color: Colors.orange,
+                                      size: 16,
+                                    ),
+                                    8.width,
+                                    Expanded(
+                                      child: Text(
+                                        'Payment required: ₹${amount.toStringAsFixed(2)}',
+                                        style:
+                                            AppTextStyle.smallNormalText.copyWith(
+                                          color: Colors.orange,
+                                          fontSize: 12,
+                                          fontStyle: FontStyle.italic,
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          const Divider(color: Colors.white, height: 0),
+                        ],
+                      );
+                    },
+                  );
+                },
+              ),
             ),
             20.height,
       
