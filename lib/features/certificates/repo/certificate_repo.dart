@@ -70,9 +70,13 @@ class CertificateRepo implements ICertificateRepo {
 
   @override
   Future<GetRequestCertificateResponse?> getRequestCertificate({required String clientId}) async {
+   final queryParams = {
+        "page": "1",
+        "limit": "100"
+      }; 
     try {
       final response = await _service.getRequest(
-       "${ EndPoint.getAllCertificatesUrl}/client/$clientId/",      );
+       "${ EndPoint.getAllCertificatesUrl}/client/$clientId/", queryParameters: queryParams);
       return GetRequestCertificateResponse.fromJson(response);
     } catch (e) {
       return null;
