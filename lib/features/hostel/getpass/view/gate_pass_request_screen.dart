@@ -28,6 +28,7 @@ class GatePassRequestScreen extends StatefulWidget {
 class _GatePassRequestScreenState extends State<GatePassRequestScreen> {
   late final GatepassRequestController gatepassRequestController;
   late final BottomNavBarController bottomNavController;
+  final pageSize=10;
 
 
   @override
@@ -38,6 +39,8 @@ class _GatePassRequestScreenState extends State<GatePassRequestScreen> {
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
       gatepassRequestController.resetFilterToDefault();
+      gatepassRequestController.getAllGatepassRequest(
+          page: 1, pageSize: pageSize);
     });
 
     if (!Get.isRegistered<GatepassDraggableFabController>()) {
