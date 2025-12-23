@@ -60,17 +60,17 @@ class AddNewAssetCard extends StatelessWidget {
                       const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                   decoration: BoxDecoration(
                     color:
-                        controller.getAssetStatusColor(status).withOpacity(0.1),
+                        controller.getCheckoutStatusColor(status).withOpacity(0.1),
                     borderRadius: BorderRadius.circular(20),
                     border: Border.all(
-                      color: controller.getAssetStatusColor(status),
+                      color: controller.getCheckoutStatusColor(status),
                       width: 1,
                     ),
                   ),
                   child: Text(
                     controller.getFormattedAssetStatus(status),
                     style: AppTextStyle.mediumNormalText.copyWith(
-                      color: controller.getAssetStatusColor(status),
+                      color: controller.getCheckoutStatusColor(status),
                       fontWeight: FontWeight.w600,
                       fontSize: 12,
                     ),

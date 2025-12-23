@@ -1,25 +1,24 @@
 
-
 class GetAllRequiersResponseModel {
-    String? message;
-    List<Request>? requests;
-    int? totalCount;
-    int? page;
-    int? limit;
-    int? offset;
+    String message;
+    List<Request> requests;
+    int totalCount;
+    int page;
+    int limit;
+    int offset;
 
     GetAllRequiersResponseModel({
-        this.message,
-        this.requests,
-        this.totalCount,
-        this.page,
-        this.limit,
-        this.offset,
+        required this.message,
+        required this.requests,
+        required this.totalCount,
+        required this.page,
+        required this.limit,
+        required this.offset,
     });
 
     factory GetAllRequiersResponseModel.fromJson(Map<String, dynamic> json) => GetAllRequiersResponseModel(
         message: json["message"],
-        requests: json["requests"] == null ? [] : List<Request>.from(json["requests"]!.map((x) => Request.fromJson(x))),
+        requests: List<Request>.from(json["requests"].map((x) => Request.fromJson(x))),
         totalCount: json["totalCount"],
         page: json["page"],
         limit: json["limit"],
@@ -28,7 +27,7 @@ class GetAllRequiersResponseModel {
 
     Map<String, dynamic> toJson() => {
         "message": message,
-        "requests": requests == null ? [] : List<dynamic>.from(requests!.map((x) => x.toJson())),
+        "requests": List<dynamic>.from(requests.map((x) => x.toJson())),
         "totalCount": totalCount,
         "page": page,
         "limit": limit,
@@ -37,170 +36,212 @@ class GetAllRequiersResponseModel {
 }
 
 class Request {
-    String? assetRequestId;
-    String? clientId;
-    String? userId;
-    String? assetCategoryId;
-    String? requestType;
+    String assetRequestId;
+    String clientId;
+    String userId;
+    String requestType;
     String? description;
-    String? status;
-    String? priority;
-    String? assignedTo;
-    String? resolutionNotes;
-    String? createdBy;
-    String? updatedBy;
-    DateTime? createdAt;
-    DateTime? updatedAt;
+    String status;
+    String priority;
+    dynamic resolutionNotes;
+    int? totalEstimatedCost;
+    String requesterId;
+    String createdBy;
+    String updatedBy;
+    DateTime createdAt;
+    DateTime updatedAt;
+    User user;
+    List<Item> items;
+    Asset? asset;
     DateTime? assignedDate;
-    User? user;
-    AssetCategory? assetCategory;
-    List<Approver>? approvers;
+    dynamic returnDate;
+    int allocatedCount;
 
     Request({
-        this.assetRequestId,
-        this.clientId,
-        this.userId,
-        this.assetCategoryId,
-        this.requestType,
-        this.description,
-        this.status,
-        this.priority,
-        this.assignedTo,
-        this.resolutionNotes,
-        this.createdBy,
-        this.updatedBy,
-        this.createdAt,
-        this.updatedAt,
+        required this.assetRequestId,
+        required this.clientId,
+        required this.userId,
+        required this.requestType,
+        required this.description,
+        required this.status,
+        required this.priority,
+        required this.resolutionNotes,
+        required this.totalEstimatedCost,
+        required this.requesterId,
+        required this.createdBy,
+        required this.updatedBy,
+        required this.createdAt,
+        required this.updatedAt,
+        required this.user,
+        required this.items,
+        required this.asset,
         this.assignedDate,
-        this.user,
-        this.assetCategory,
-        this.approvers,
+        this.returnDate,
+        required this.allocatedCount,
     });
 
     factory Request.fromJson(Map<String, dynamic> json) => Request(
         assetRequestId: json["asset_request_id"],
         clientId: json["client_id"],
         userId: json["user_id"],
-        assetCategoryId: json["asset_category_id"],
         requestType: json["request_type"],
         description: json["description"],
         status: json["status"],
         priority: json["priority"],
-        assignedTo: json["assigned_to"],
         resolutionNotes: json["resolution_notes"],
+        totalEstimatedCost: json["total_estimated_cost"],
+        requesterId: json["requester_id"],
         createdBy: json["created_by"],
         updatedBy: json["updated_by"],
-        createdAt: json["created_at"] == null ? null : DateTime.parse(json["created_at"]),
-        updatedAt: json["updated_at"] == null ? null : DateTime.parse(json["updated_at"]),
+        createdAt: DateTime.parse(json["created_at"]),
+        updatedAt: DateTime.parse(json["updated_at"]),
+        user: User.fromJson(json["user"]),
+        items: List<Item>.from(json["items"].map((x) => Item.fromJson(x))),
+        asset: json["asset"] == null ? null : Asset.fromJson(json["asset"]),
         assignedDate: json["assigned_date"] == null ? null : DateTime.parse(json["assigned_date"]),
-        user: json["user"] == null ? null : User.fromJson(json["user"]),
-        assetCategory: json["asset_category"] == null ? null : AssetCategory.fromJson(json["asset_category"]),
-        approvers: json["approvers"] == null ? [] : List<Approver>.from(json["approvers"]!.map((x) => Approver.fromJson(x))),
+        returnDate: json["return_date"],
+        allocatedCount: json["allocated_count"],
     );
 
     Map<String, dynamic> toJson() => {
         "asset_request_id": assetRequestId,
         "client_id": clientId,
         "user_id": userId,
-        "asset_category_id": assetCategoryId,
         "request_type": requestType,
         "description": description,
         "status": status,
         "priority": priority,
-        "assigned_to": assignedTo,
         "resolution_notes": resolutionNotes,
+        "total_estimated_cost": totalEstimatedCost,
+        "requester_id": requesterId,
         "created_by": createdBy,
         "updated_by": updatedBy,
-        "created_at": createdAt?.toIso8601String(),
-        "updated_at": updatedAt?.toIso8601String(),
-        "assigned_date": assignedDate?.toIso8601String(),
-        "user": user?.toJson(),
-        "asset_category": assetCategory?.toJson(),
-        "approvers": approvers == null ? [] : List<dynamic>.from(approvers!.map((x) => x.toJson())),
+        "created_at": createdAt.toIso8601String(),
+        "updated_at": updatedAt.toIso8601String(),
+        "user": user.toJson(),
+        "items": List<dynamic>.from(items.map((x) => x.toJson())),
+        "asset": asset?.toJson(),
+        "assigned_date": "${assignedDate!.year.toString().padLeft(4, '0')}-${assignedDate!.month.toString().padLeft(2, '0')}-${assignedDate!.day.toString().padLeft(2, '0')}",
+        "return_date": returnDate,
+        "allocated_count": allocatedCount,
     };
 }
 
-class Approver {
-    String? id;
-    String? approverId;
-    int? approvalOrder;
-    Status? status;
-    String? remarks;
+class Asset {
+    String id;
+    String serialNumber;
+    String uniqueIdentifier;
 
-    Approver({
-        this.id,
-        this.approverId,
-        this.approvalOrder,
-        this.status,
-        this.remarks,
+    Asset({
+        required this.id,
+        required this.serialNumber,
+        required this.uniqueIdentifier,
     });
 
-    factory Approver.fromJson(Map<String, dynamic> json) => Approver(
+    factory Asset.fromJson(Map<String, dynamic> json) => Asset(
         id: json["id"],
-        approverId: json["approver_id"],
-        approvalOrder: json["approval_order"],
-        status: statusValues.map[json["status"]]!,
-        remarks: json["remarks"],
+        serialNumber: json["serial_number"],
+        uniqueIdentifier: json["unique_identifier"],
     );
 
     Map<String, dynamic> toJson() => {
         "id": id,
-        "approver_id": approverId,
-        "approval_order": approvalOrder,
-        "status": statusValues.reverse[status],
-        "remarks": remarks,
+        "serial_number": serialNumber,
+        "unique_identifier": uniqueIdentifier,
     };
 }
 
-enum Status {
-    APPROVED,
-    PENDING,
-    REJECTED
+class Item {
+    String id;
+    String requestId;
+    int quantity;
+    int? estimatedUnitCost;
+    int? estimatedTotalCost;
+    AssetCategory assetCategory;
+
+    Item({
+        required this.id,
+        required this.requestId,
+        required this.quantity,
+        required this.estimatedUnitCost,
+        required this.estimatedTotalCost,
+        required this.assetCategory,
+    });
+
+    factory Item.fromJson(Map<String, dynamic> json) => Item(
+        id: json["id"],
+        requestId: json["request_id"],
+        quantity: json["quantity"],
+        estimatedUnitCost: json["estimated_unit_cost"],
+        estimatedTotalCost: json["estimated_total_cost"],
+        assetCategory: AssetCategory.fromJson(json["asset_category"]),
+    );
+
+    Map<String, dynamic> toJson() => {
+        "id": id,
+        "request_id": requestId,
+        "quantity": quantity,
+        "estimated_unit_cost": estimatedUnitCost,
+        "estimated_total_cost": estimatedTotalCost,
+        "asset_category": assetCategory.toJson(),
+    };
 }
 
-final statusValues = EnumValues({
-    "approved": Status.APPROVED,
-    "pending": Status.PENDING,
-    "rejected": Status.REJECTED
-});
-
 class AssetCategory {
-    String? assetCategoryId;
-    String? name;
-    String? code;
+    String assetCategoryId;
+    Name name;
+    String code;
+    String subType;
 
     AssetCategory({
-        this.assetCategoryId,
-        this.name,
-        this.code,
+        required this.assetCategoryId,
+        required this.name,
+        required this.code,
+        required this.subType,
     });
 
     factory AssetCategory.fromJson(Map<String, dynamic> json) => AssetCategory(
         assetCategoryId: json["asset_category_id"],
-        name: json["name"],
+        name: nameValues.map[json["name"]]!,
         code: json["code"],
+        subType: json["sub_type"],
     );
 
     Map<String, dynamic> toJson() => {
         "asset_category_id": assetCategoryId,
-        "name": name,
+        "name": nameValues.reverse[name],
         "code": code,
+        "sub_type": subType,
     };
 }
 
+enum Name {
+    CHAIR,
+    CHARGER,
+    LAPTOP,
+    REMOTE
+}
+
+final nameValues = EnumValues({
+    "Chair": Name.CHAIR,
+    "Charger": Name.CHARGER,
+    "Laptop": Name.LAPTOP,
+    "Remote": Name.REMOTE
+});
+
 class User {
-    String? id;
-    String? firstName;
-    String? lastName;
-    String? email;
-    String? phone;
+    String id;
+    String firstName;
+    String lastName;
+    String email;
+    String phone;
 
     User({
-        this.id,
-        this.firstName,
-        this.lastName,
-        this.email,
-        this.phone,
+        required this.id,
+        required this.firstName,
+        required this.lastName,
+        required this.email,
+        required this.phone,
     });
 
     factory User.fromJson(Map<String, dynamic> json) => User(

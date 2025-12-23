@@ -40,7 +40,6 @@ class AssetRequestRepo implements IAssetRequestRepo {
           ...data!,
           'page': page,
         'limit': limit,
-        'offset': offset,
         },
       );
 

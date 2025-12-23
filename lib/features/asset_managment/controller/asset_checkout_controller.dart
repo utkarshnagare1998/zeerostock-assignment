@@ -1,9 +1,11 @@
+import 'package:flutter/material.dart';
 import 'package:flutter/widgets.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:office_book_app/features/asset_managment/repo/asset_checkout_repo.dart';
+import 'package:office_book_app/utils/constants/app_colors.dart';
 import '../../../utils/constants/local_storage_key_strings.dart';
 import '../../../utils/logger_service.dart';
 import '../../../utils/networks/toast_services/toast_services.dart';
@@ -245,5 +247,39 @@ class AssetCheckoutController extends GetxController {
     selectedStartDate = null;
     selectedReturnDate = null;
     formSubmitted = false;
+  }
+
+   Color getAssetStatusColor(String? status) {
+    if (status == null) return Colors.grey;
+
+    switch (status.toUpperCase()) {
+      case 'APPROVE':
+        return Colors.green;
+      case 'PENDING APPROVAL':
+        return const Color(0xffeab308);
+      case 'CANCLED':
+        return const Color(0xfff97316);
+      case 'REJECTED':
+        return AppColors.redColorDark;
+      default:
+        return Colors.grey;
+    }
+  }
+
+  String getFormattedAssetStatus(String? status) {
+    if (status == null) return 'Unknown';
+
+    switch (status.toLowerCase()) {
+      case 'available':
+        return 'Available';
+      case 'assigned':
+        return 'Assigned';
+      case 'in_maintenance':
+        return 'In Maintenance';
+      case 'lost':
+        return 'Lost';
+      default:
+        return status.toUpperCase();
+    }
   }
 }

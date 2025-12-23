@@ -3,7 +3,9 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:go_router/go_router.dart';
+import 'package:intl/intl.dart';
 import 'package:office_book_app/features/asset_managment/controller/asset_checkout_controller.dart';
+import 'package:office_book_app/features/asset_managment/widget/checkout_details_screen.dart';
 import 'package:office_book_app/utils/extension/sized_box_extension.dart';
 import '../../../../utils/constants/app_colors.dart';
 import '../../../../utils/constants/app_images.dart';
@@ -18,11 +20,15 @@ import '../../../../features/bottom_nav_bar/bottom_nav_bar_controller.dart';
 import '../../../../utils/widgets/user_header_widget.dart';
 import '../../../utils/constants/local_storage_key_strings.dart';
 import '../../../utils/navigation/app_routes.dart';
+import '../../../utils/networks/toast_services/toast_services.dart';
 import '../../../utils/themes/app_text_style.dart';
+import '../../../utils/widgets/loader/show_loading_dialog.dart';
 import '../../bottom_nav_bar/bottom_navigation_handler.dart';
 import '../controller/new_assets_controller.dart';
+import '../widget/add_asset_checkout_card.dart';
 import '../widget/add_new_asset_card.dart';
 import '../widget/asset_request_details_dialog.dart';
+import 'asset_request_details_screen.dart';
 
 class NewAssetsScreen extends StatefulWidget with BackNavigationHandler {
   const NewAssetsScreen({super.key});
@@ -31,23 +37,34 @@ class NewAssetsScreen extends StatefulWidget with BackNavigationHandler {
   State<NewAssetsScreen> createState() => _NewAssetsScreenState();
 }
 
-class _NewAssetsScreenState extends State<NewAssetsScreen> with TickerProviderStateMixin {
+class _NewAssetsScreenState extends State<NewAssetsScreen>
+    with TickerProviderStateMixin {
   late TabController _tabController;
-  
+
   @override
   void initState() {
     super.initState();
     _tabController = TabController(length: 2, vsync: this);
-    
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final NewAssetsController controller = Get.find<NewAssetsController>();
+      final AssetCheckoutController checkoutController =
+          Get.find<AssetCheckoutController>();
+
+      controller.getAllAssetCategories();
+      controller.fetchAssetRequests(1, controller.pageSize);
+    });
+
     _tabController.addListener(() {
-      if (_tabController.indexIsChanging) {
+      if (!_tabController.indexIsChanging) {
         return;
       }
-      
+
       LoggerService.log("Tab changed to index: ${_tabController.index}");
-      
+
       if (_tabController.index == 1) {
-        final AssetCheckoutController checkoutController = Get.find<AssetCheckoutController>();
+        final AssetCheckoutController checkoutController =
+            Get.find<AssetCheckoutController>();
         checkoutController.getAllAssetCheckoutRequest();
       }
     });
@@ -63,7 +80,8 @@ class _NewAssetsScreenState extends State<NewAssetsScreen> with TickerProviderSt
   Widget build(BuildContext context) {
     final GlobalKey<ScaffoldState> scaffoldKey = GlobalKey<ScaffoldState>();
     final NewAssetsController controller = Get.find<NewAssetsController>();
-    final AssetCheckoutController checkoutController = Get.find<AssetCheckoutController>();
+    final AssetCheckoutController checkoutController =
+        Get.find<AssetCheckoutController>();
 
     final BottomNavBarController bottomNavController =
         Get.find<BottomNavBarController>();
@@ -155,15 +173,14 @@ class _NewAssetsScreenState extends State<NewAssetsScreen> with TickerProviderSt
                     tabs: tabs,
                   ),
                 ),
-                
+
                 // TabBarView
                 Expanded(
                   child: TabBarView(
                     controller: _tabController,
                     children: [
                       _buildAssetRequestTab(controller),
-                      
-                      _buildCheckoutRequestTab(checkoutController),
+                      _buildCheckoutRequestTab(checkoutController, controller),
                     ],
                   ),
                 ),
@@ -185,45 +202,6 @@ class _NewAssetsScreenState extends State<NewAssetsScreen> with TickerProviderSt
                     scaffoldKey: scaffoldKey,
                   ),
                   20.height,
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.start,
-                    children: [
-                      12.width,
-                      GetBuilder<NewAssetsController>(
-                        id: controller.createButtonKey,
-                        builder: (_) {
-                        
-                          return PrimaryElevatedButton(
-                            label: "Raise Request",
-                            onPressed: () => {
-                              LocalStorageKeyStrings.appNavKey.currentContext
-                                  ?.push(AppRoutes.assignAssetScreen),
-                             controller.getAssetsNames(controller.currentPage,controller.pageAssetSize,isRefresh: true),
-                            },
-                            buttonColor: AppColors.backgroundColor,
-                            fontSize: 14,
-                            borderRadius: 20,
-                          );
-                        },
-                      ),
-                      GetBuilder<AssetCheckoutController>(
-                        id: controller.createButtonKey,
-                        builder: (_) {
-                          return PrimaryElevatedButton(
-                            label: "Checkout Request",
-                            onPressed: () => {
-                              LocalStorageKeyStrings.appNavKey.currentContext
-                                  ?.push(AppRoutes.addCheckoutScreen),
-                             checkoutController.getCheckoutNames(controller.currentPage,controller.pageAssetSize,isRefresh: true),
-                            },
-                            buttonColor: AppColors.backgroundColor,
-                            fontSize: 14,
-                            borderRadius: 20,
-                          );
-                        },
-                      ),
-                    ],
-                  ),
                   12.height,
                 ],
               ),
@@ -237,142 +215,273 @@ class _NewAssetsScreenState extends State<NewAssetsScreen> with TickerProviderSt
   Widget _buildAssetRequestTab(NewAssetsController controller) {
     return Padding(
       padding: const EdgeInsets.only(left: 20.0, right: 20.0, top: 5),
-      child: RefreshIndicator.adaptive(
-        color: AppColors.parentBgColor,
-        backgroundColor: AppColors.cardBackgroundColor,
-        onRefresh: () async {
-          await controller.refreshData();
-        },
-        child: GetBuilder<NewAssetsController>(
-          id: controller.assetRequestKey,
-          builder: (_) {
-            if (controller.isLoading) {
-              return const Center(
-                child: CircularProgressIndicator(
-                  color: AppColors.parentBgColor,
-                ),
-              );
-            }
-
-            return PaginationWidget(
-              totalRecords: controller.totalRecords,
-              itemCount: controller.assetRequestList.length,
-              pageSize: controller.pageSize,
-              fetchData: controller.fetchAssetRequests,
-              noResultFound: const SingleChildScrollView(
-                child: DataNotFoundButtonWidget(
-                  title: "No asset requests found",
-                  buttonActive: false,
-                ),
-              ),
-              shimmer: Center(
-                child: Container(
-                  padding: const EdgeInsets.all(16),
-                  child: const CircularProgressIndicator(
-                    color: AppColors.parentBgColor,
-                  ),
-                ),
-              ),
-              itemBuilder: (context, index) {
-                final assetMapping = controller.assetRequestList[index];
-
-                return Container(
-                  key: ValueKey('asset_${assetMapping.assetRequestId}_$index'),
-                  child: InkWell(
-                    onTap: () {
-                      // Show dialog with asset details
-                      AssetRequestDetailsDialog.showFromRaw(
-                        context,
-                        assetName: assetMapping.assetCategory?.name ?? 'Unknown',
-                        priority: assetMapping.priority ?? 'Low',
-                        requestType: assetMapping.requestType ?? 'new',
-                        status: assetMapping.status?.name ?? 'Unknown',
-                        description: assetMapping.description?.toString() ?? '--',
-                        requestId: assetMapping.assetRequestId,
-                        createdAt: assetMapping.createdAt,
-                        assignedAt: assetMapping.assignedDate,
-                      );
-                    },
-                    child: AddNewAssetCard(
-                      assetName: assetMapping.assetCategory?.name ?? 'Unknown',
-                      status: assetMapping.status?.name ?? 'Unknown',
-                      description: assetMapping.description.toString() ?? '--',
-                      priority: assetMapping.priority ?? 'Low',
-                    ),
-                  ),
-                );
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          12.width,
+          PrimaryElevatedButton(
+            label: "Raise Request",
+            onPressed: () async {
+              LocalStorageKeyStrings.appNavKey.currentContext
+                  ?.push(AppRoutes.assignAssetScreen);
+              controller.getAssetsNames(
+                  controller.currentPage, controller.pageAssetSize,
+                  isRefresh: true);
+            },
+            buttonColor: AppColors.backgroundColor,
+            fontSize: 14,
+            borderRadius: 20,
+          ),
+          10.height,
+          Expanded(
+            child: RefreshIndicator.adaptive(
+              color: AppColors.parentBgColor,
+              backgroundColor: AppColors.cardBackgroundColor,
+              onRefresh: () async {
+                await controller.refreshData();
               },
-            );
-          },
-        ),
+              child: GetBuilder<NewAssetsController>(
+                id: controller.assetRequestKey,
+                builder: (_) {
+                  if (controller.isLoading) {
+                    return const Center(
+                      child: CircularProgressIndicator(
+                        color: AppColors.parentBgColor,
+                      ),
+                    );
+                  }
+
+                  return PaginationWidget(
+                    totalRecords: controller.totalRecords,
+                    itemCount: controller.assetRequestList.length,
+                    pageSize: controller.pageSize,
+                    fetchData: controller.fetchAssetRequests,
+                    noResultFound: const SingleChildScrollView(
+                      child: DataNotFoundButtonWidget(
+                        title: "No asset requests found",
+                        buttonActive: false,
+                      ),
+                    ),
+                    shimmer: Center(
+                      child: Container(
+                        padding: const EdgeInsets.all(16),
+                        child: const CircularProgressIndicator(
+                          color: AppColors.parentBgColor,
+                        ),
+                      ),
+                    ),
+                    itemBuilder: (context, index) {
+  final assetRequest = controller.assetRequestList[index];
+  
+  return Container(
+    key: ValueKey('asset_${assetRequest.assetRequestId}_$index'),
+    margin: const EdgeInsets.only(bottom: 10),
+    child: InkWell(
+      onTap: () async {
+        showLoadingDialog();
+        
+        final details = await controller.getAssetRequestDetails(
+          assetRequest.assetRequestId ?? '',
+        );
+        
+        hideLoadingDialog();
+        
+        if (details != null && context.mounted) {
+          context.push(
+            AppRoutes.assetRequestDetailsScreen,
+            extra: {
+             'assetName': details.items.isNotEmpty 
+                  ? details.items.first.assetCategory.name 
+                  : 'Unknown', 
+              'priority': details.priority,
+              'requestType': details.requestType,
+              'status': details.status,
+             
+              'createdAt': details.createdAt,
+              'updatedAt': details.updatedAt,
+              'assignedAt': details.allocations.isNotEmpty
+                  ? details.allocations.first.assignedDate
+                  : null,
+              
+              'firstName': details.user.firstName,
+              'lastName': details.user.lastName,
+              'email': details.user.email,
+              'phone': details.user.phone,
+              
+              'quantity': details.items.isNotEmpty 
+                  ? details.items.first.quantity 
+                  : 0,
+              
+              'categorySubType': details.items.isNotEmpty 
+                  ? details.items.first.assetCategory.subType 
+                  : null,
+              
+              'allocatedItems': details.allocations.isNotEmpty
+                  ? details.allocations.map((allocation) => {
+                        'allocationId': allocation.id,
+                        'assetId': allocation.assetId,
+                        'assetCategory': allocation.asset.assetCategory.name,
+                        'serialNumber': allocation.asset.serialNumber,
+                        'uniqueIdentifier': allocation.asset.uniqueIdentifier,
+                        'assignedDate': allocation.assignedDate,
+                        'assignedDateFormatted': DateFormat('dd/MM/yyyy')
+                            .format(allocation.assignedDate),
+                        'returnDate': allocation.returnDate,
+                        'returnDateFormatted': allocation.returnDate != null 
+                            ? DateFormat('dd/MM/yyyy').format(allocation.returnDate)
+                            : null,
+                        'allocationStatus': allocation.status,
+                        'assetStatus': allocation.asset.status,
+                        'assetCode': allocation.asset.assetCategory.code,
+                        'assetSubType': allocation.asset.assetCategory.subType,
+                      }).toList()
+                  : [],
+              
+             
+            },
+          );
+        } else {
+          if (context.mounted) {
+            ToastServices.error('Error', 'Failed to load asset details');
+          }
+        }
+      },
+      child: AddNewAssetCard(
+        assetName: assetRequest.assetCategory?.name ?? 'Unknown',
+        status: assetRequest.status.toString() ?? 'Unknown',
+        description: assetRequest.description?.toString() ?? '--',
+        priority: assetRequest.priority ?? 'Low',
+      ),
+    ),
+  );
+},
+                  );
+                },
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }
 
-  Widget _buildCheckoutRequestTab(AssetCheckoutController checkoutController) {
+  Widget _buildCheckoutRequestTab(AssetCheckoutController checkoutController,
+      NewAssetsController controller) {
     return Padding(
       padding: const EdgeInsets.only(left: 20.0, right: 20.0, top: 5),
-      child: RefreshIndicator.adaptive(
-        color: AppColors.parentBgColor,
-        backgroundColor: AppColors.cardBackgroundColor,
-        onRefresh: () async {
-          await checkoutController.getAllAssetCheckoutRequest();
-        },
-        child: GetBuilder<AssetCheckoutController>(
-          id: checkoutController.assetCheckoutKey,
-          builder: (_) {
-            if (checkoutController.isLoading) {
-              return const Center(
-                child: CircularProgressIndicator(
-                  color: AppColors.parentBgColor,
-                ),
-              );
-            }
-
-            return PaginationWidget(
-              totalRecords: checkoutController.totalRecords,
-              itemCount: checkoutController.checkoutList.length,
-              pageSize: checkoutController.pageSize,
-              fetchData: (page, pageSize) async {
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          PrimaryElevatedButton(
+            label: "Checkout Request",
+            onPressed: () async {
+              await LocalStorageKeyStrings.appNavKey.currentContext
+                  ?.push(AppRoutes.addCheckoutScreen);
+              checkoutController.getAllAssetCheckoutRequest();
+            },
+            buttonColor: AppColors.backgroundColor,
+            fontSize: 14,
+            borderRadius: 20,
+          ),
+          10.height,
+          Expanded(
+            child: RefreshIndicator.adaptive(
+              color: AppColors.parentBgColor,
+              backgroundColor: AppColors.cardBackgroundColor,
+              onRefresh: () async {
                 await checkoutController.getAllAssetCheckoutRequest();
               },
-              noResultFound: const SingleChildScrollView(
-                child: DataNotFoundButtonWidget(
-                  title: "No checkout requests found",
-                  buttonActive: false,
-                ),
-              ),
-              shimmer: Center(
-                child: Container(
-                  padding: const EdgeInsets.all(16),
-                  child: const CircularProgressIndicator(
-                    color: AppColors.parentBgColor,
-                  ),
-                ),
-              ),
-              itemBuilder: (context, index) {
-                final checkout = checkoutController.checkoutList[index];
+              child: GetBuilder<AssetCheckoutController>(
+                id: checkoutController.assetCheckoutKey,
+                builder: (_) {
+                  if (checkoutController.isLoading) {
+                    return const Center(
+                      child: CircularProgressIndicator(
+                        color: AppColors.parentBgColor,
+                      ),
+                    );
+                  }
 
-                return Container(
-                  child: InkWell(
-                    onTap: () {
-                   
+                  return PaginationWidget(
+                    totalRecords: checkoutController.totalRecords,
+                    itemCount: checkoutController.checkoutList.length,
+                    pageSize: checkoutController.pageSize,
+                    fetchData: (page, pageSize) async {
+                      await checkoutController.getAllAssetCheckoutRequest();
                     },
-                    child: AddNewAssetCard(
-                       assetName: checkout.asset.assetCategory.subType != null && 
-               checkout.asset.assetCategory.subType!.isNotEmpty
-        ? '${checkout.asset.assetCategory.name} - ${checkout.asset.assetCategory.subType}'
-        : checkout.asset.assetCategory.name,
-                      status: checkout.status ?? 'Unknown',
-                      description: checkout.description ?? '--',
-                      priority: 'Normal', 
+                    noResultFound: const SingleChildScrollView(
+                      child: DataNotFoundButtonWidget(
+                        title: "No checkout requests found",
+                        buttonActive: false,
+                      ),
                     ),
-                  ),
-                );
-              },
-            );
-          },
-        ),
+                    shimmer: Center(
+                      child: Container(
+                        padding: const EdgeInsets.all(16),
+                        child: const CircularProgressIndicator(
+                          color: AppColors.parentBgColor,
+                        ),
+                      ),
+                    ),
+                    itemBuilder: (context, index) {
+                      final checkout = checkoutController.checkoutList[index];
+                      return Container(
+                        margin: const EdgeInsets.only(bottom: 10),
+                        child: InkWell(
+                          onTap: () {
+                            context.push(
+                              AppRoutes.checkoutDetailsScreen,
+                              extra: {
+                                'assetName': checkout
+                                                .asset.assetCategory.subType !=
+                                            null &&
+                                        checkout.asset.assetCategory.subType!
+                                            .isNotEmpty
+                                    ? '${checkout.asset.assetCategory.name} - ${checkout.asset.assetCategory.subType}'
+                                    : checkout.asset.assetCategory.name,
+                                'assetCategory':
+                                    checkout.asset.assetCategory.name,
+                                'status': checkout.status ?? 'Unknown',
+                                'employeeName':
+                                    '${checkout.user?.firstName ?? ''} ${checkout.user?.lastName ?? ''}'
+                                        .trim(),
+                                'email': checkout.user?.email ?? '--',
+                                'phone': checkout.user?.phone ?? '--',
+                                'serialNumber':
+                                    checkout.asset.serialNumber ?? '--',
+                                'uniqueIdentifier':
+                                    checkout.asset.uniqueIdentifier,
+                                'assetCode':
+                                    checkout.asset.assetCategory.code ?? '--',
+                                'createdDate':
+                                    checkout.createdAt ?? DateTime.now(),
+                                'validFrom': checkout.validFrom,
+                                'validTill': checkout.validTill,
+                                'description': checkout.description,
+                              },
+                            );
+                          },
+                          child: AddAssetCheckoutCard(
+                            assetName: checkout.asset.assetCategory.subType !=
+                                        null &&
+                                    checkout
+                                        .asset.assetCategory.subType!.isNotEmpty
+                                ? '${checkout.asset.assetCategory.name} - ${checkout.asset.assetCategory.subType}'
+                                : checkout.asset.assetCategory.name,
+                            status: checkout.status ?? 'Unknown',
+                            uniqueIdentifier: checkout.asset.uniqueIdentifier,
+                            validFrom: checkout.validFrom,
+                            validTill: checkout.validTill,
+                          ),
+                        ),
+                      );
+                    },
+                  );
+                },
+              ),
+            ),
+          ), 
+        ],
       ),
     );
   }

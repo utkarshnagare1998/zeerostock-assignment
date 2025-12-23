@@ -1,4 +1,6 @@
 import 'package:dio/dio.dart';
+import 'package:office_book_app/features/asset_managment/model/asset_request_details_model.dart';
+import 'package:office_book_app/features/asset_managment/widget/asset_request_details_dialog.dart';
 import '../../../utils/dependency_locator.dart';
 import '../../../utils/logger_service.dart';
 import '../../../utils/networks/network_service.dart';
@@ -16,6 +18,8 @@ abstract class INewAssetCheckoutRepo {
   });
    Future<GetCheckoutRequestNames?> getAssetCheckoutNames(
       {required String clientId, required int page, required int limit , required String userId , String? status});
+
+   Future<AssetRequestDetailsModel?> getAssetDetailsData({required String clientId , required String requestId});   
 }
 
 
@@ -91,4 +95,18 @@ class NewAssetCheckoutRepo implements INewAssetCheckoutRepo {
       return null;
     }
   }
+
+  @override
+  Future<AssetRequestDetailsModel?> getAssetDetailsData(
+    {required String clientId, required String requestId}) async {
+    try {
+      final response = await _service.getRequest(
+        "/auth/api/asset-request/client/$clientId/request/$requestId",
+      );
+      return AssetRequestDetailsModel.fromJson(response);
+    } catch (e) {
+      return null;
+    }
+  }
+
 }

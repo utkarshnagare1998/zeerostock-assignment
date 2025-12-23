@@ -31,8 +31,10 @@ import 'package:office_book_app/features/trip_details/controller/trip_details_co
 import 'package:office_book_app/features/trip_details/view/trip_details_screen.dart';
 
 import '../../features/asset_managment/controller/new_assets_controller.dart';
+import '../../features/asset_managment/view/asset_request_details_screen.dart';
 import '../../features/asset_managment/view/new_assets_screen.dart';
 import '../../features/asset_managment/widget/add_new_asset_widget.dart';
+import '../../features/asset_managment/widget/checkout_details_screen.dart';
 import '../../features/bottom_nav_bar/bottom_nav_bar.dart';
 import '../../features/bottom_nav_bar/bottom_nav_bar_controller.dart';
 import '../../features/bottom_nav_bar/permission_denied_screen.dart';
@@ -463,6 +465,34 @@ class AppRouter {
                 () => BottomNavBarController());
             return hcCustomTransitionPage(const AssetRequestScreen());
           }),
+          GoRoute(
+  path: '/checkout-details-screen',
+  builder: (context, state) {
+    final extra = state.extra as Map<String, dynamic>;
+    return CheckoutDetailsScreen(
+      assetName: extra['assetName'] as String,
+      assetCategory: extra['assetCategory'] as String,
+      status: extra['status'] as String,
+      employeeName: extra['employeeName'] as String,
+      email: extra['email'] as String,
+      phone: extra['phone'] as String,
+      serialNumber: extra['serialNumber'] as String,
+      uniqueIdentifier: extra['uniqueIdentifier'] as String,
+      assetCode: extra['assetCode'] as String,
+      createdDate: extra['createdDate'] as DateTime,
+      validFrom: extra['validFrom'] as DateTime,
+      validTill: extra['validTill'] as DateTime?,
+      description: extra['description'] as String?,
+    );
+  },
+),
+GoRoute(
+  path: AppRoutes.assetRequestDetailsScreen,
+  builder: (context, state) {
+    final data = state.extra as Map<String, dynamic>;
+    return AssetRequestDetailsScreen(data: data);
+  },
+),
       GoRoute(
           path: AppRoutes.documentScreen,
           pageBuilder: (context, state) {

@@ -20,64 +20,76 @@ class GetAllAssetCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return InkWell(
-      onTap: () {
-        if (fullRequest != null) {
-          AssetRequestDetailsDialog.showForAll(context, fullRequest!);
-        } else {
-          AssetRequestDetailsDialog.showForAll(
-            context,
-            allreq.Request(
-              status: asset.status,
-              priority: asset.priority,
-              assetCategory: allreq.AssetCategory(name: asset.assetType),
-              user: allreq.User(firstName: asset.memberName, lastName: ''),
-              requestType: '-',
-              description: '-',
-            ),
-          );
-        }
-      },
-      child: Card(
-      margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(12),
-      ),
-      elevation: 4,
-      shadowColor: Colors.black26,
-      color: AppColors.bottomBarBackColor,
-      child: Padding(
-        padding: const EdgeInsets.all(12.0),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // Asset Name
-            Row(
+        onTap: () {
+          if (fullRequest != null) {
+            AssetRequestDetailsDialog.showForAll(context, fullRequest!);
+          } else {
+            AssetRequestDetailsDialog.showForAll(
+              context,
+              allreq.Request(
+                status: asset.status,
+                priority: asset.priority,
+                user: allreq.User(firstName: asset.memberName, lastName: '', id: '', email: '', phone: ''),
+                requestType: '-',
+                description: '-',
+                assetRequestId: '',
+                clientId: '',
+                userId: '',
+                resolutionNotes: null,
+                totalEstimatedCost: null,
+                requesterId: '',
+                createdBy: '',
+                updatedBy: '',
+                createdAt:DateTime.now(),
+                updatedAt: DateTime.now(),
+                items: [],
+                asset: null,
+                allocatedCount: 1,
+              ),
+            );
+          }
+        },
+        child: Card(
+          margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+          ),
+          elevation: 4,
+          shadowColor: Colors.black26,
+          color: AppColors.bottomBarBackColor,
+          child: Padding(
+            padding: const EdgeInsets.all(12.0),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Expanded(
-                  child: Text(
-                    asset.assetType,
-                    style: AppTextStyle.largeNormalText.copyWith(
-                      color: AppColors.white,
-                      fontSize: 19,
-                      fontWeight: FontWeight.bold,
+                // Asset Name
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        asset.assetType,
+                        style: AppTextStyle.largeNormalText.copyWith(
+                          color: AppColors.white,
+                          fontSize: 19,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
                     ),
-                  ),
+                    _buildStatusRow(asset.status),
+                  ],
                 ),
-                _buildStatusRow(asset.status),
+                10.height,
+                // Member Name
+                _buildInfoRow(Icons.person, asset.memberName, "Member"),
+
+                const SizedBox(height: 4),
+
+                // Priority
+                _buildPriorityRow(asset.priority, "Priority"),
               ],
             ),
-            10.height,
-            // Member Name
-            _buildInfoRow(Icons.person, asset.memberName, "Member"),
-
-            const SizedBox(height: 4),
-
-            // Priority
-            _buildPriorityRow(asset.priority, "Priority"),
-          ],
-        ),
-      ),
-    ));
+          ),
+        ));
   }
 
   Widget _buildInfoRow(IconData icon, String value, String title) {
@@ -159,7 +171,7 @@ class GetAllAssetCard extends StatelessWidget {
       case 'low':
         priorityColor = AppColors.yellowColor;
         break;
-          case 'urgent':
+      case 'urgent':
         priorityColor = AppColors.orange;
         break;
       default:

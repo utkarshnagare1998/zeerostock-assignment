@@ -29,12 +29,14 @@ class AllocatedAsset {
 }
 
 class GetAllocatedAsset {
+  final String? id;
   final String memberName;
   final String assetType;
   final String status;
   final String priority;
 
   GetAllocatedAsset({
+     this.id,
     required this.memberName,
     required this.assetType,
     required this.status,
@@ -43,6 +45,7 @@ class GetAllocatedAsset {
 
   factory GetAllocatedAsset.fromJson(Map<String, dynamic> json) {
     return GetAllocatedAsset(
+      id: json['id']?.toString() ?? '', // safe for int/String
       memberName: json['memberName'] ?? '',
       assetType: json['assetType'] ?? '',
       status: json['status'] ?? '',
