@@ -24,6 +24,14 @@ class AssetsController extends GetxController {
   /// Keys
   final String assetsKey = 'assets_key';
 
+  String selectedStatus = 'all'; 
+int? totalAllRecords;
+
+void setSelectedStatus(String status) {
+  selectedStatus = status;
+  update([assetsKey]);
+}
+
   /// Models
   pending.AssetsPendingRequiersResponseModel?
       _assetsPendingRequiersResponseModel;
@@ -49,7 +57,6 @@ class AssetsController extends GetxController {
 
   int totalPendingRecords = 0;
   int totalApprovedRecords = 0;
-  int totalAllRecords = 0;
 
   int pendingPage = 1;
   int approvedPage = 1;
@@ -67,9 +74,60 @@ class AssetsController extends GetxController {
   List<pending.Request> allPendingRequests = [];
   List<all.Request> allAllocatedRequests = [];
 
+  List<GetAllocatedAsset> allAssetRequests = <GetAllocatedAsset>[].obs;
+  bool isLoading = true;
+
   @override
   void onInit() {
     super.onInit();
+  }
+
+  void getSelectedStatus() {
+    selectedStatus = 'all';
+    getFilteredAssetRequests();
+  }
+
+  Future<void> getFilteredAssetRequests() async {
+    isLoading = true;
+    update([assetsKey]);
+    
+    switch (selectedStatus) {
+      case 'pending':
+        await getPendingAssets();
+        allAssetRequests.clear();
+        for (var req in pendingRequests) {
+          allAssetRequests.add(GetAllocatedAsset(
+            id: req.id,
+            memberName: req.memberName,
+            assetType: req.assetType,
+            status: req.status,
+            priority: req.priority,
+          ));
+        }
+        break;
+      case 'approved':
+        await getApprovedRequiest();
+        allAssetRequests.clear();
+        for (var req in allocatedAssets) {
+          allAssetRequests.add(GetAllocatedAsset(
+            id: req.id,
+            memberName: req.memberName,
+            assetType: req.assetType,
+            status: req.status,
+            priority: req.priority,
+          ));
+        }
+        break;
+      case 'all':
+      default:
+        await getAllRequiest();
+        allAssetRequests.clear();
+        allAssetRequests.addAll(allRequests);
+        break;
+    }
+    
+    isLoading = false;
+    update([assetsKey]);
   }
 
   /// Fetch Pending Assets
@@ -83,7 +141,7 @@ class AssetsController extends GetxController {
 
       Map<String, dynamic> data = {
         "type": "approver",
-        "status": "pending",
+        "exclude_request_type":"purchase"
       };
 
       _assetsPendingRequiersResponseModel =
@@ -224,6 +282,19 @@ class AssetsController extends GetxController {
         hasMoreApproved = allocatedAssets.length < totalApprovedRecords;
       }
 
+      if (selectedStatus == 'approved') {
+        allAssetRequests.clear();
+        for (var req in allocatedAssets) {
+          allAssetRequests.add(GetAllocatedAsset(
+            id: req.id,
+            memberName: req.memberName,
+            assetType: req.assetType,
+            status: req.status,
+            priority: req.priority,
+          ));
+        }
+      }
+
       isLoaddingCount = false;
       update([assetsKey]);
     } catch (e) {
@@ -319,7 +390,7 @@ class AssetsController extends GetxController {
         return GetAllocatedAsset(
           memberName:
               "${req.user?.firstName ?? ''} ${req.user?.lastName ?? ''}",
-          assetType: req.assetCategory?.name ?? '',
+          assetType: req.items.first.assetCategory.name.name ?? '',
           status: req.status ?? '',
           priority: req.priority ?? '',
         );
@@ -334,6 +405,11 @@ class AssetsController extends GetxController {
       LoggerService.log("All tab initial load - Processed: ${allRequests.length} records");
       LoggerService.log("All tab initial load - Total count: $totalAllRecords");
       LoggerService.log("All tab initial load - HasMore: $hasMoreAll");
+
+      if (selectedStatus == 'all') {
+        allAssetRequests.clear();
+        allAssetRequests.addAll(allRequests);
+      }
 
       isLoaddingCount = false;
       update([assetsKey]);
@@ -442,8 +518,7 @@ class AssetsController extends GetxController {
           response['message'] != null &&
           response['message'].toString().isNotEmpty) {
         ToastServices.success("Success", response['message']);
-        await getPendingAssets();
-        await getApprovedRequiest();
+        await getFilteredAssetRequests();
       } else {
         ToastServices.error("Error", "Approval request failed!");
       }
@@ -459,5 +534,5 @@ class AssetsController extends GetxController {
       hideLoadingDialog();
     }
   }
-
+ 
 }

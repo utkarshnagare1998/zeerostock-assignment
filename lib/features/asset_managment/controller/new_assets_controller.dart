@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
+import 'package:office_book_app/features/asset_managment/repo/asset_checkout_repo.dart';
 import '../../../../utils/constants/local_storage_key_strings.dart';
 import '../../../utils/constants/app_colors.dart';
 import '../../../utils/logger_service.dart';
@@ -8,9 +9,12 @@ import '../../../utils/networks/toast_services/toast_services.dart';
 import '../../../utils/widgets/loader/show_loading_dialog.dart';
 import 'package:go_router/go_router.dart';
 
+import '../model/asset_list_response.dart'as asset_list;
 import '../model/asset_list_response.dart';
+import '../model/asset_request_response.dart' as asset_request;
 import '../model/asset_request_response.dart';
 import '../repo/new_asset_management_repo.dart';
+import '../model/asset_request_details_model.dart' as asset_details;
 
 class NewAssetsController extends GetxController {
 //keys
@@ -18,6 +22,7 @@ class NewAssetsController extends GetxController {
   final String createButtonKey = 'createButtonKey';
   final String applyButtonKey = 'applyButtonKey';
   final String listKey = 'listKey';
+  final String assetDetailsKey = 'assetDetailsKey';
 
 // Loading states
   bool isLoading = false;
@@ -44,8 +49,13 @@ class NewAssetsController extends GetxController {
       TextEditingController();
 
   // Lists
-  List<Request> assetRequestList = [];
-  List<AssetCategory> assetCategoryList = [];
+List<asset_request.Request> assetRequestList = [];
+List<asset_details.Request> assetDetailsList = [];
+  List<asset_request.AssetCategory> assetCategoryList = [];
+
+  asset_details.Request? selectedAssetDetails;
+bool isLoadingDetails = false;
+
   Map<String, String> assetsIdByName = {};
   List<String> priorityList = ['low', 'medium', 'high', 'urgent'];
   List<String> requestTypeList = ['new', 'issue', 'return', 'replacement', 'repair'];
@@ -68,17 +78,18 @@ class NewAssetsController extends GetxController {
   AssetListResponse? assetListResponse;
 
   final INewAssetManagementRepo _assetRepo = NewAssetManagementRepo();
+  final INewAssetCheckoutRepo checkoutRepo = NewAssetCheckoutRepo();
 
-List<Map<String, dynamic>> get getAssetList {
-  if (assetsIdByName.isEmpty) {
-    return [
-      {"id": "NA", "name": "No assets available", "enable": false}
-    ];
+  List<Map<String, dynamic>> get getAssetList {
+    if (assetsIdByName.isEmpty) {
+      return [
+        {"id": "NA", "name": "No assets available", "enable": false}
+      ];
+    }
+    return assetsIdByName.entries
+        .map((e) => {'id': e.key, 'name': e.value})
+        .toList();
   }
-  return assetsIdByName.entries
-      .map((e) => {'id': e.key, 'name': e.value})
-      .toList();
-}
 
 
   // Select asset
@@ -133,21 +144,59 @@ List<Map<String, dynamic>> get getAssetList {
     }
   }
 
+  Future<asset_details.Request?> getAssetRequestDetails(String requestId) async {
+  try {
+    isLoadingDetails = true;
+    update([assetDetailsKey]);
+
+    String clientId = GetStorage().read(LocalStorageKeyStrings.clientId);
+    
+    final response = await checkoutRepo.getAssetDetailsData(
+      clientId: clientId,
+      requestId: requestId,
+    );
+
+    if (response != null && response.request != null) {
+      selectedAssetDetails = response.request;
+      isLoadingDetails = false;
+      update([assetDetailsKey]);
+      return response.request;
+    } else {
+      isLoadingDetails = false;
+      update([assetDetailsKey]);
+      LoggerService.log("No data received for request: $requestId");
+      ToastServices.error("Error", "Failed to load asset details");
+      return null;
+    }
+  } catch (e) {
+    isLoadingDetails = false;
+    update([assetDetailsKey]);
+    LoggerService.log("Error fetching asset request details: $e");
+    ToastServices.error("Error", "Failed to load asset details");
+    return null;
+  }
+}
+
+void clearAssetDetails() {
+  selectedAssetDetails = null;
+  update([assetDetailsKey]);
+}
+
   // fetching requests for pagination
   Future<void> fetchAssetRequests(int page, int pageSize) async {
     if (isPaginating || !hasMoreData) return;
-    
+
     try {
       isPaginating = true;
       update([assetRequestKey]);
-      
+
       final clientId = GetStorage().read(LocalStorageKeyStrings.clientId);
       final nextPage = currentPage + 1;
 
       final Map<String,dynamic> myOwnData = {'type': 'myown'};
       final response = await _assetRepo.assetRequests(
           clientId: clientId, page: nextPage, limit: pageSize, data: myOwnData);
-      
+
       if (response != null && response.requests != null) {
         if (response.requests!.isNotEmpty) {
           final newItems = response.requests!
@@ -171,14 +220,14 @@ List<Map<String, dynamic>> get getAssetList {
       } else {
         hasMoreData = false;
       }
-      
+
       isPaginating = false;
       update([assetRequestKey]);
     } catch (e) {
       isPaginating = false;
       update([assetRequestKey]);
       LoggerService.log("Error fetching asset requests pagination: $e");
-      
+
       // Don't show error toast for pagination - just stop loading more
       hasMoreData = false;
     }
@@ -247,7 +296,7 @@ List<Map<String, dynamic>> get getAssetList {
 
       if (response["success"] == true) {
         ToastServices.success("Success", response["message"]);
-         await getAllAssetCategories();
+        await getAllAssetCategories();
         LocalStorageKeyStrings.appNavKey.currentContext?.pop();
         clearData();
       } else {
@@ -275,7 +324,7 @@ List<Map<String, dynamic>> get getAssetList {
     formSubmitted = false;
   }
 
-  Color getAssetStatusColor(String? status) {
+  Color getCheckoutStatusColor(String? status) {
     if (status == null) return Colors.grey;
 
     switch (status.toLowerCase()) {

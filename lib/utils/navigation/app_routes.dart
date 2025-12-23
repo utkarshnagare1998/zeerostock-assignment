@@ -48,4 +48,6 @@ class AppRoutes {
   static const String leaveTypeScreen = '/leave-type-screen';
   static const String payrollScreen = '/payroll-screen';
     static const String tripDetailsScreen = '/trip-details-screen';
+    static const String checkoutDetailsScreen = '/checkout-details-screen';
+    static const String assetRequestDetailsScreen = '/asset-request-details-screen';
 }

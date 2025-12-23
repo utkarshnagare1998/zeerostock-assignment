@@ -88,7 +88,7 @@ class AssetRequestDetailsDialog {
       builder: (_) => _DetailsDialog(
         title: 'Asset Request Details',
         mode: _DetailsMode.all,
-        assetName: req.assetCategory?.name ?? '-',
+        assetName: req.items.first.assetCategory.name!.name ?? '-',
         priority: req.priority ?? '-',
         requestType: req.requestType ?? '-',
         description: (req.description?.toString().isNotEmpty == true)
