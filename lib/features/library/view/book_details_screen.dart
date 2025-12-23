@@ -151,7 +151,7 @@ class BookDetailsScreen extends StatelessWidget {
                 fit: BoxFit.cover,
                 errorBuilder: (context, error, stackTrace) {
                   return const Icon(
-                    Icons.book,
+                    Icons.menu_book_rounded,
                     size: 60,
                     color: AppColors.parentBgColor,
                   );
@@ -159,7 +159,7 @@ class BookDetailsScreen extends StatelessWidget {
               ),
             )
           : const Icon(
-              Icons.book,
+              Icons.menu_book_rounded,
               size: 60,
               color: AppColors.parentBgColor,
             ),
