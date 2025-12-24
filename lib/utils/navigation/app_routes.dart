@@ -50,4 +50,5 @@ class AppRoutes {
     static const String tripDetailsScreen = '/trip-details-screen';
     static const String checkoutDetailsScreen = '/checkout-details-screen';
     static const String assetRequestDetailsScreen = '/asset-request-details-screen';
+    static const String assetRequestDetailWithTabsScreen = '/asset-request-detail-with-tabs';
 }

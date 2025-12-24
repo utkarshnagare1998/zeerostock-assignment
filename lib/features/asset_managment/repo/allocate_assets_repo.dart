@@ -8,6 +8,8 @@ abstract class IAllocateAssetsRepo {
   Future<List<dynamic>> assetAllocate(
       {Map<String, dynamic>? data, String? clientId});
   Future<bool> assignAsset({Map<String, dynamic>? data, String? clientId});
+  Future<List<dynamic>> gettingAssetAllRequests(
+      {Map<String, dynamic>? data, String? clientId});
 }
 
 class AllocateAssetsRepo implements IAllocateAssetsRepo {
@@ -51,6 +53,26 @@ class AllocateAssetsRepo implements IAllocateAssetsRepo {
     } catch (e) {
       LoggerService.error("Unexpected Error: $e");
       throw 'Failed to assign asset';
+    }
+  }
+
+  @override
+  Future<List<dynamic>> gettingAssetAllRequests(
+      {Map<String, dynamic>? data, String? clientId}) async {
+    try {
+      final response = await _service.postRequest(
+        "/auth/api/asset-request/client/$clientId/requests",
+        body: data,
+      );
+
+      return response['assets'] ?? [];
+    } on DioException catch (e) {
+      final errorMessage = e.response?.data['error'] ?? 'Something went wrong';
+      LoggerService.error("API Error: $errorMessage");
+      throw errorMessage;
+    } catch (e) {
+      LoggerService.error("Unexpected Error: $e");
+      throw 'Failed to fetch assets';
     }
   }
 }

@@ -1,5 +1,6 @@
 import 'package:get_storage/get_storage.dart';
 import 'package:office_book_app/features/asset_managment/model/assets_pending_requiest_model.dart' show AssetsPendingRequiersResponseModel;
+import 'package:office_book_app/features/asset_managment/model/workflow_trigger_response_model.dart';
 
 import '../../../utils/constants/local_storage_key_strings.dart';
 import '../../../utils/dependency_locator.dart';
@@ -17,6 +18,7 @@ abstract class IAssetRequestRepo {
   Future<dynamic> getAllRequiest({ Map<String, dynamic> data , int page =1, int limit=0});
   Future<dynamic> approverdrequest({required Map<String, dynamic> data, String? approverId});
   Future<List<Map<String, dynamic>>> getRequestApprovers({required String clientId, required String requestId});
+  Future<WorkflowTriggerResponseModel?> getWorkflowTriggerData({required String clientId, required String triggerId});
 }
 
 /// Implementation
@@ -103,13 +105,22 @@ class AssetRequestRepo implements IAssetRequestRepo {
       LoggerService.log("=== ALL TAB API RESPONSE ===");
       LoggerService.log("Response: $response");
       
-      final model = GetAllRequiersResponseModel.fromJson(response);
-      LoggerService.log("Parsed model - Total count: ${model.totalCount}");
-      LoggerService.log("Parsed model - Requests count: ${model.requests?.length ?? 0}");
-      
-      return model;
-    } catch (e) {
-      LoggerService.log("Error in getAssetRequests: $e");
+      try {
+        final model = GetAllRequiersResponseModel.fromJson(response);
+        LoggerService.log("Parsed model - Total count: ${model.totalCount}");
+        LoggerService.log("Parsed model - Requests count: ${model.requests.length}");
+        
+        if (model.requests.isEmpty) {
+          LoggerService.log("WARNING: Model parsed successfully but requests list is empty");
+        }
+        
+        return model;
+      } catch (parseError, stackTrace) {
+        LoggerService.log("Response data that failed to parse: $response");
+        rethrow;
+      }
+    } catch (e, stackTrace) {
+      LoggerService.log("Error in getAllRequiest: $e");
       return null;
     }
   }
@@ -152,4 +163,18 @@ class AssetRequestRepo implements IAssetRequestRepo {
     }
   }
 
+  @override
+  Future<WorkflowTriggerResponseModel?> getWorkflowTriggerData(
+    {required String clientId, required String triggerId}) async {
+    try {
+      final response = await _service.getRequest(
+        "/auth/api/workflow-trigger/client/$clientId/trigger/$triggerId",
+      );
+      return WorkflowTriggerResponseModel.fromJson(response);
+    } catch (e) {
+      return null;
+    }
+  }
+
 }
+

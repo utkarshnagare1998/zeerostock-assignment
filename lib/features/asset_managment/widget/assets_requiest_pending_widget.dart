@@ -33,29 +33,7 @@ class AssetRequestCard extends StatelessWidget {
         Get.find<BottomNavBarController>();
     final AssetsController assetController = Get.find<AssetsController>();
     final bool currentUserPendingApprover = _isCurrentUserPendingApprover(fullRequest);
-    return InkWell(
-      onTap: () {
-        if (fullRequest != null) {
-          AssetRequestDetailsDialog.showForPending(context, fullRequest!);
-        } else {
-          // Fallback minimal mapping
-          AssetRequestDetailsDialog.showForPending(
-            context,
-            pending.Request(
-              assetRequestId: request.id,
-              status: request.status,
-              priority: request.priority,
-              requestType: '-',
-              description: '-',
-              user: pending.User(firstName: request.memberName, lastName: ''),
-              assetCategory: pending.AssetCategory(name: request.assetType),
-              approvers: [],
-              createdAt: null,
-            ),
-          );
-        }
-      },
-      child: Card(
+    return Card(
       margin: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(12),
@@ -180,7 +158,7 @@ class AssetRequestCard extends StatelessWidget {
           ],
         ),
       ),
-    ));
+    );
   }
 
   bool _isCurrentUserPendingApprover(pending.Request? req) {

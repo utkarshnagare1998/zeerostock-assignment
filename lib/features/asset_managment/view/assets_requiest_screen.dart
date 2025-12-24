@@ -15,10 +15,14 @@ import '../../../utils/widgets/hc_normal_appbar_widget.dart';
 import '../../bottom_nav_bar/bottom_navigation_handler.dart';
 import '../controller/add_allocation_controller.dart';
 import '../controller/assets_requiest_controller.dart';
+import '../controller/new_assets_controller.dart';
+import '../model/asset_request_details_model.dart';
 import '../widget/all_requiest_card.dart';
 import '../widget/allocated_asset_card.dart';
+import '../widget/asset_draggable_filter_fad.dart';
 import '../widget/assets_alloketed.dart';
 import '../widget/assets_requiest_pending_widget.dart';
+import '../widget/assets_pending.dart';
 
 class AssetRequestScreen extends StatefulWidget with BackNavigationHandler {
   const AssetRequestScreen({super.key});
@@ -81,7 +85,7 @@ class _AssetRequestScreenState extends State<AssetRequestScreen> {
                           onRefresh: () async {
                             await controller.getFilteredAssetRequests();
                           },
-                          child: _buildFilteredContent(controller),
+                          child: _buildUnifiedContent(controller),
                         ),
                       ),
                     ),
@@ -109,7 +113,9 @@ class _AssetRequestScreenState extends State<AssetRequestScreen> {
                     ),
                   ),
                 ),
-                _buildFilterFab(context),
+                AssetDraggableFilterFab(
+                  onTap: () => _openFilterBottomSheet(context),
+                ),
               ],
             ),
           ),
@@ -118,7 +124,7 @@ class _AssetRequestScreenState extends State<AssetRequestScreen> {
     );
   }
 
-  Widget _buildFilteredContent(AssetsController controller) {
+  Widget _buildUnifiedContent(AssetsController controller) {
     if (controller.isLoading) {
       return const Center(
         child: CircularProgressIndicator(
@@ -127,7 +133,17 @@ class _AssetRequestScreenState extends State<AssetRequestScreen> {
       );
     }
 
-    if (controller.allAssetRequests.isEmpty) {
+    List<dynamic> requests = [];
+    
+    if (controller.selectedStatus == 'pending') {
+      requests = controller.assetsPendingRequiersResponseModel?.requests ?? [];
+    } else if (controller.selectedStatus == 'approved') {
+      requests = controller.assetsApprovedRequiersResponseModel?.requests ?? [];
+    } else {
+      requests = controller.getAllRequiersResponseModel?.requests ?? [];
+    }
+
+    if (requests.isEmpty) {
       return SingleChildScrollView(
         child: DataNotFoundButtonWidget(
           title: "No ${_getStatusLabel(controller.selectedStatus)} Found",
@@ -136,202 +152,290 @@ class _AssetRequestScreenState extends State<AssetRequestScreen> {
       );
     }
 
-    return _buildRequestsList(controller);
+    return ListView.builder(
+      itemCount: requests.length,
+      itemBuilder: (context, index) {
+        final request = requests[index];
+        final statusString = _getStatusAsString(request.status);
+        final status = statusString.toLowerCase();
+
+        return _buildRequestCard(controller, request, index, status);
+      },
+    );
   }
 
-  Widget _buildRequestsList(AssetsController controller) {
-    switch (controller.selectedStatus) {
+  Widget _buildRequestCard(
+    AssetsController controller,
+    dynamic request,
+    int index,
+    String status,
+  ) {
+    switch (status) {
       case 'pending':
-        return _buildPendingList(controller);
+        return _buildPendingCard(controller, request, index);
+
       case 'approved':
-        return _buildApprovedList(controller);
-      case 'all':
+        return _buildApprovedCard(controller, request, index);
+
       default:
-        return _buildAllList(controller);
+        return _buildGenericCard(request);
     }
   }
 
-  Widget _buildPendingList(AssetsController controller) {
-    return PaginationWidget(
-      totalRecords: controller.totalPendingRecords,
-      fetchData: controller.fetchPendingRequests,
-      itemBuilder: (context, index) {
-        final reqList = controller.assetsPendingRequiersResponseModel?.requests;
-        final fullReq = (reqList != null && index < reqList.length)
-            ? reqList[index]
-            : null;
-        return AssetRequestCard(
-          onApprove: () async {
-                                                    // Map logged-in user to approver entry ID from full request
-            String? approverEntryId;
-            try {
-              final storage = GetStorage();
-                                                      final String? currentUserId = storage.read(LocalStorageKeyStrings.loggedInUserId);
-              if (currentUserId != null && fullReq?.approvers != null) {
-                final match = fullReq!.approvers!.firstWhere(
-                  (a) => (a.approverId ?? '') == currentUserId,
-                );
-                approverEntryId = match.id;
-              }
-            } catch (_) {}
+  Widget _buildPendingCard(
+    AssetsController controller,
+    dynamic request,
+    int index,
+  ) {
+    final AssetRequest assetRequest = AssetRequest(
+      id: request.assetRequestId ?? '',
+      approverId: (request.approvers != null && request.approvers!.isNotEmpty)
+          ? (request.approvers!.first.id ?? '')
+          : '',
+      memberName: "${_getFirstNameAsString(request.user?.firstName ?? '')} ${_getLastNameAsString(request.user?.lastName ?? '')}".trim(),
+      assetType: request.assetCategory?.name ?? '',
+      status: _getStatusAsString(request.status),
+      priority: _getPriorityAsString(request.priority),
+    );
 
-            await controller.approvedRequiest(
-              requiestId: controller.pendingRequests[index].id.toString(),
-                                                      approvedId: approverEntryId ?? controller.pendingRequests[index].approverId?.toString(),
-              status: "approved",
-            );
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: () {
+        context.push(
+          AppRoutes.assetRequestDetailWithTabsScreen,
+          extra: {
+            'requestId': request.assetRequestId ?? '',
+            'request': request.clientId ?? '',
           },
-          onReject: (value) async {
-            String? approverEntryId;
-            try {
-              final storage = GetStorage();
-                                                      final String? currentUserId = storage.read(LocalStorageKeyStrings.loggedInUserId);
-              if (currentUserId != null && fullReq?.approvers != null) {
-                final match = fullReq!.approvers!.firstWhere(
-                  (a) => (a.approverId ?? '') == currentUserId,
-                );
-                approverEntryId = match.id;
-              }
-            } catch (_) {}
-
-            await controller.approvedRequiest(
-              requiestId: controller.pendingRequests[index].id.toString(),
-                                                      approvedId: approverEntryId ?? controller.pendingRequests[index].approverId?.toString(),
-              status: "rejected",
-              remarks: value,
-            );
-          },
-                                                  request: controller
-                                                      .pendingRequests[index],
-          fullRequest: fullReq,
         );
       },
-      itemCount: (controller.assetsPendingRequiersResponseModel?.requests ?? []).length,
-                                              noResultFound:
-                                                  const DataNotFoundButtonWidget(),
-      shimmer: const Center(
-        child: CircularProgressIndicator(
-          color: AppColors.parentBgColor,
-        ),
+      child: AssetRequestCard(
+        onApprove: () async {
+          String? approverEntryId = _getApproverEntryId(request);
+
+          await controller.approvedRequiest(
+            requiestId: request.assetRequestId ?? '',
+            approvedId: approverEntryId ?? request.approvers?.first.id?.toString(),
+            status: "approved",
+          );
+        },
+        onReject: (value) async {
+          String? approverEntryId = _getApproverEntryId(request);
+
+          await controller.approvedRequiest(
+            requiestId: request.assetRequestId ?? '',
+            approvedId: approverEntryId ?? request.approvers?.first.id?.toString(),
+            status: "rejected",
+            remarks: value,
+          );
+        },
+        request: assetRequest,
+        fullRequest: request,
       ),
     );
   }
 
-  Widget _buildApprovedList(AssetsController controller) {
-    return PaginationWidget(
-      totalRecords: controller.totalApprovedRecords,
-      fetchData: controller.fetchApprovedRequests,
-      itemBuilder: (context, index) {
-        final reqList = controller.assetsApprovedRequiersResponseModel?.requests;
-        final req = (reqList != null && index < reqList.length)
-            ? reqList[index]
-            : null;
-        return AllocatedAssetCard(
-                                                  asset: controller
-                                                      .allocatedAssets[index],
-          fullRequest: req,
-          onAllocate: () async {
-                                                    LocalStorageKeyStrings
-                                                        .appNavKey
-                                                        .currentContext!
-                                                        .push(
-                                                            AppRoutes
-                                                                .addAllocationScreen,
-              extra: {
-                                                          'memberName': controller
-                                                              .allocatedAssets[
-                                                                  index]
-                                                              .memberName,
-                                                          "assetType": controller
-                                                              .allocatedAssets[
-                                                                  index]
-                                                              .assetType,
-                "assetRequestId":
-                                                              controller
-                                                                  .allocatedAssets[
-                                                                      index]
-                                                                  .assetRequestId
-                                                        });
-                                                    await addAllocationController
-                                                        .allocateAssetSerialNo(
-                                                      assetCategoryId:
-                                                          controller
-                                                              .allocatedAssets[
-                                                                  index]
-                                                              .id,
-            );
+  Widget _buildApprovedCard(
+    AssetsController controller,
+    dynamic request,
+    int index,
+  ) {
+    AllocatedAsset? allocatedAsset;
+
+    try {
+      allocatedAsset = controller.allocatedAssets.firstWhere(
+        (asset) => asset.assetRequestId == (request.assetRequestId ?? ''),
+      );
+    } catch (e) {
+      allocatedAsset = AllocatedAsset(
+        memberName: [
+          _getFirstNameAsString(request.user?.firstName),
+          _getLastNameAsString(request.user?.lastName)
+        ].where((e) => e.isNotEmpty).join(' '),
+        assetType: () {
+          try {
+            if (request.items != null && request.items.isNotEmpty) {
+              final category = request.items.first.assetCategory;
+              if (category != null) {
+                final nameObj = category.name;
+                if (nameObj != null) {
+                  return (nameObj is String)
+                      ? nameObj
+                      : nameObj.toString();
+                }
+              }
+            }
+          } catch (e) {}
+          return '-';
+        }(),
+        status: _getStatusAsString(request.status),
+        priority: _getPriorityAsString(request.priority),
+        assetRequestId: request.assetRequestId ?? '',
+        id: (request.items != null && request.items.isNotEmpty && request.items.first.assetCategory != null)
+            ? (request.items.first.assetCategory.assetCategoryId ?? '')
+            : '',
+      );
+    }
+
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: () {
+        
+        context.push(
+          AppRoutes.assetRequestDetailWithTabsScreen,
+          extra: {
+            'requestId': request.assetRequestId ?? '',
+            'request': request.clientId ?? '',
           },
         );
       },
-      itemCount: (controller.assetsApprovedRequiersResponseModel?.requests ?? []).length,
-                                              noResultFound:
-                                                  const DataNotFoundButtonWidget(),
-      shimmer: const Center(
-        child: CircularProgressIndicator(
-          color: AppColors.parentBgColor,
-        ),
+      child: AllocatedAssetCard(
+        asset: allocatedAsset,
+        onTap: null, 
+        onAllocate: () async {
+          LocalStorageKeyStrings.appNavKey.currentContext!
+              .push(AppRoutes.addAllocationScreen, extra: {
+            'memberName': allocatedAsset?.memberName ?? '',
+            'assetType': allocatedAsset?.assetType ?? '',
+            'assetRequestId': allocatedAsset?.assetRequestId ?? '',
+          });
+        },
       ),
     );
   }
 
-  Widget _buildAllList(AssetsController controller) {
-    return ListView.builder(
-      itemCount: (controller.getAllRequiersResponseModel?.requests ?? []).length,
-      itemBuilder: (context, index) {
-        final reqList = controller.getAllRequiersResponseModel?.requests ?? [];
-        if (index >= reqList.length) {
-          return const SizedBox.shrink();
+  Widget _buildGenericCard(dynamic request) {
+    String getAssetTypeName() {
+      try {
+        if (request.items != null && request.items.isNotEmpty && request.items.first.assetCategory != null) {
+          final category = request.items.first.assetCategory;
+          final nameObj = category.name;
+          String assetName = '';
+          
+          if (nameObj == null) {
+            assetName = '-';
+          } else if (nameObj is String) {
+            assetName = nameObj;
+          } else {
+            switch (nameObj.toString()) {
+              case 'Name.LAPTOP':
+                assetName = 'Laptop';
+                break;
+              case 'Name.CHAIR':
+                assetName = 'Chair';
+                break;
+              case 'Name.CHARGER':
+                assetName = 'Charger';
+                break;
+              case 'Name.REMOTE':
+                assetName = 'Remote';
+                break;
+              default:
+                assetName = nameObj.toString();
+            }
+          }
+          
+          if (category.subType != null && category.subType!.isNotEmpty) {
+            assetName = '$assetName - ${category.subType!.toUpperCase()}';
+          }
+          
+          return assetName;
         }
-        final req = reqList[index];
-        final minimal = GetAllocatedAsset(
-          memberName: [req.user?.firstName ?? '', req.user?.lastName ?? '']
-              .where((e) => e.isNotEmpty)
-              .join(' '),
-          assetType: req.items.first.assetCategory.name.name ?? '-',
-          status: req.status ?? '-',
-          priority: req.priority ?? '-',
-        );
-        return GetAllAssetCard(
-          asset: minimal,
-          fullRequest: req,
+      } catch (e) {
+        print('Error getting asset type: $e');
+      }
+      return '-';
+    }
+
+    final asset = GetAllocatedAsset(
+      memberName: "${_getFirstNameAsString(request.user?.firstName)} ${_getLastNameAsString(request.user?.lastName)}".trim(),
+      assetType: getAssetTypeName(),
+      status: _getStatusAsString(request.status),
+      priority: _getPriorityAsString(request.priority),
+    );
+
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: () {
+        context.push(
+          AppRoutes.assetRequestDetailWithTabsScreen,
+          extra: {
+            'requestId': request.assetRequestId ?? '',
+            'request': request.clientId ?? '',
+          },
         );
       },
+      child: GetAllAssetCard(
+        asset: asset,
+        fullRequest: request,
+      ),
     );
   }
 
-  Widget _buildFilterFab(BuildContext context) {
-    return Positioned(
-      right: 16,
-      bottom: MediaQuery.of(context).viewPadding.bottom + 80,
-      child: GestureDetector(
-        onTap: () => _openFilterBottomSheet(context),
-        child: Container(
-          width: 56,
-          height: 56,
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              colors: [
-                AppColors.parentBgColor,
-                AppColors.parentBgColor.withOpacity(0.8),
-              ],
-            ),
-            shape: BoxShape.circle,
-            boxShadow: [
-              BoxShadow(
-                color: AppColors.parentBgColor.withOpacity(0.4),
-                blurRadius: 12,
-                offset: const Offset(0, 4),
-              ),
-            ],
-          ),
-          child: const Icon(
-            Icons.filter_list_rounded,
-            color: Colors.white,
-            size: 24,
-          ),
-        ),
-      ),
-    );
+  String _getStatusAsString(dynamic status) {
+    if (status == null) return '';
+    
+    if (status is String) {
+      return status;
+    }
+    return status.toString();
+  }
+
+  String _getPriorityAsString(dynamic priority) {
+    if (priority == null) return '';
+    
+    if (priority is String) {
+      return priority;
+    }
+
+    return priority.toString();
+  }
+
+  String _getRequestTypeAsString(dynamic requestType) {
+    if (requestType == null) return 'new';
+    
+    if (requestType is String) {
+      return requestType;
+    }
+
+    return requestType.toString();
+  }
+
+  String _getFirstNameAsString(dynamic firstName) {
+    if (firstName == null) return '';
+    
+    if (firstName is String) {
+      return firstName;
+    }
+    
+    return firstName.toString();
+  }
+
+  String _getLastNameAsString(dynamic lastName) {
+    if (lastName == null) return '';
+    
+    if (lastName is String) {
+      return lastName;
+    }
+    return lastName.toString();
+  }
+
+  String? _getApproverEntryId(dynamic request) {
+    try {
+      final storage = GetStorage();
+      final String? currentUserId =
+          storage.read(LocalStorageKeyStrings.loggedInUserId);
+
+      if (currentUserId != null && request.approvers != null) {
+        final match = request.approvers!.firstWhere(
+          (a) => (a.approverId ?? '') == currentUserId,
+        );
+        return match.id;
+      }
+    } catch (_) {
+      return null;
+    }
+    return null;
   }
 
   void _openFilterBottomSheet(BuildContext context) {
@@ -343,16 +447,64 @@ class _AssetRequestScreenState extends State<AssetRequestScreen> {
         'color': Colors.blue,
       },
       {
-        'value': 'pending',
-        'label': 'Pending Requests',
+        'value': 'pending_approval',
+        'label': 'Pending Approval',
         'icon': Icons.schedule_rounded,
         'color': Colors.orange,
       },
       {
+        'value': 'replaced',
+        'label': 'Replaced',
+        'icon': Icons.autorenew_rounded,
+        'color': Colors.purple,
+      },
+      {
         'value': 'approved',
-        'label': 'Approved Requests',
+        'label': 'Approved',
         'icon': Icons.check_circle_rounded,
         'color': Colors.green,
+      },
+      {
+        'value': 'rejected',
+        'label': 'Rejected',
+        'icon': Icons.cancel_rounded,
+        'color': Colors.red,
+      },
+      {
+        'value': 'in_progress',
+        'label': 'In Progress',
+        'icon': Icons.hourglass_empty_rounded,
+        'color': Colors.amber,
+      },
+      {
+        'value': 'resolved',
+        'label': 'Resolved',
+        'icon': Icons.task_alt_rounded,
+        'color': Colors.teal,
+      },
+      {
+        'value': 'repaired',
+        'label': 'Repaired',
+        'icon': Icons.build_rounded,
+        'color': Colors.cyan,
+      },
+      {
+        'value': 'allocated',
+        'label': 'Allocated',
+        'icon': Icons.assignment_turned_in_rounded,
+        'color': Colors.indigo,
+      },
+      {
+        'value': 'disallocated',
+        'label': 'Disallocated',
+        'icon': Icons.assignment_return_rounded,
+        'color': Colors.brown,
+      },
+      {
+        'value': 'returned',
+        'label': 'Returned',
+        'icon': Icons.keyboard_return_rounded,
+        'color': Colors.blueGrey,
       },
     ];
 
@@ -489,7 +641,7 @@ class _AssetRequestScreenState extends State<AssetRequestScreen> {
                                           decoration: BoxDecoration(
                                             color: (statusData['color']
                                                     as Color)
-                                                .withOpacity(0.15),
+                                                    .withOpacity(0.15),
                                             borderRadius:
                                                 BorderRadius.circular(12),
                                           ),
@@ -622,6 +774,14 @@ class _AssetRequestScreenState extends State<AssetRequestScreen> {
         return 'Pending Requests';
       case 'approved':
         return 'Approved Requests';
+      case 'rejected':
+        return 'Rejected Requests';
+      case 'in progress':
+        return 'In Progress Requests';
+      case 'resolved':
+        return 'Resolved Requests';
+      case 'allocated':
+        return 'Allocated Requests';
       case 'all':
       default:
         return 'Requests';

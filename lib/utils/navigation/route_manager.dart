@@ -30,10 +30,13 @@ import 'package:office_book_app/features/timetable/view/time_table_screen.dart';
 import 'package:office_book_app/features/trip_details/controller/trip_details_controller.dart';
 import 'package:office_book_app/features/trip_details/view/trip_details_screen.dart';
 
+import '../../features/asset_managment/controller/asset_draaggable_fab_controller.dart';
 import '../../features/asset_managment/controller/new_assets_controller.dart';
+import '../../features/asset_managment/model/get_all_checkout_requests.dart';
 import '../../features/asset_managment/view/asset_request_details_screen.dart';
 import '../../features/asset_managment/view/new_assets_screen.dart';
 import '../../features/asset_managment/widget/add_new_asset_widget.dart';
+import '../../features/asset_managment/widget/asset_detail_request_with_tabs_screen.dart';
 import '../../features/asset_managment/widget/checkout_details_screen.dart';
 import '../../features/bottom_nav_bar/bottom_nav_bar.dart';
 import '../../features/bottom_nav_bar/bottom_nav_bar_controller.dart';
@@ -463,6 +466,8 @@ class AppRouter {
                 () => AddAllocationController());
                    Get.lazyPut<BottomNavBarController>(
                 () => BottomNavBarController());
+                 Get.lazyPut<AssetDraggableFabController>(
+                () => AssetDraggableFabController());
             return hcCustomTransitionPage(const AssetRequestScreen());
           }),
           GoRoute(
@@ -474,8 +479,8 @@ class AppRouter {
       assetCategory: extra['assetCategory'] as String,
       status: extra['status'] as String,
       employeeName: extra['employeeName'] as String,
-      email: extra['email'] as String,
-      phone: extra['phone'] as String,
+      email: emailValues.reverse[extra['email'] as Email] ?? '', 
+      phone: phoneValues.reverse[extra['phone'] as Phone] ?? '',
       serialNumber: extra['serialNumber'] as String,
       uniqueIdentifier: extra['uniqueIdentifier'] as String,
       assetCode: extra['assetCode'] as String,
@@ -492,7 +497,21 @@ GoRoute(
     final data = state.extra as Map<String, dynamic>;
     return AssetRequestDetailsScreen(data: data);
   },
+),  
+    GoRoute(
+  path: AppRoutes.assetRequestDetailWithTabsScreen,
+  builder: (context, state) {
+    final extra = state.extra as Map<String, dynamic>?;
+    Get.lazyPut<NewAssetsController>(() => NewAssetsController());
+    Get.lazyPut<AssetsController>(() => AssetsController());
+    return AssetRequestDetailWithTabsScreen(
+      requestId: extra?['requestId'] as String? ?? '',
+      request: extra?['request'] as String?,
+    );
+  },
 ),
+
+
       GoRoute(
           path: AppRoutes.documentScreen,
           pageBuilder: (context, state) {
