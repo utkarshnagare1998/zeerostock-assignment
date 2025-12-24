@@ -40,7 +40,7 @@ class Datum {
     String userId;
     String clientId;
     DateTime validFrom;
-    DateTime validTill;
+    DateTime? validTill;
     String assetId;
     String status;
     bool isDeleted;
@@ -71,7 +71,7 @@ class Datum {
         userId: json["user_id"],
         clientId: json["client_id"],
         validFrom: DateTime.parse(json["valid_from"]),
-        validTill: DateTime.parse(json["valid_till"]),
+        validTill: json["valid_till"] == null ? null : DateTime.parse(json["valid_till"]),
         assetId: json["asset_id"],
         status: json["status"],
         isDeleted: json["is_deleted"],
@@ -87,7 +87,7 @@ class Datum {
         "user_id": userId,
         "client_id": clientId,
         "valid_from": validFrom.toIso8601String(),
-        "valid_till": validTill.toIso8601String(),
+        "valid_till": validTill?.toIso8601String(),
         "asset_id": assetId,
         "status": status,
         "is_deleted": isDeleted,
@@ -101,7 +101,7 @@ class Datum {
 
 class Asset {
     String id;
-    String serialNumber;
+    String? serialNumber;
     String uniqueIdentifier;
     String assetCategoryId;
     AssetCategory assetCategory;
@@ -165,10 +165,10 @@ class AssetCategory {
 
 class User {
     String id;
-    String firstName;
-    String lastName;
-    String phone;
-    String email;
+    FirstName firstName;
+    LastName lastName;
+    Phone phone;
+    Email email;
 
     User({
         required this.id,
@@ -180,17 +180,69 @@ class User {
 
     factory User.fromJson(Map<String, dynamic> json) => User(
         id: json["id"],
-        firstName: json["first_name"],
-        lastName: json["last_name"],
-        phone: json["phone"],
-        email: json["email"],
+        firstName: firstNameValues.map[json["first_name"]]!,
+        lastName: lastNameValues.map[json["last_name"]]!,
+        phone: phoneValues.map[json["phone"]]!,
+        email: emailValues.map[json["email"]]!,
     );
 
     Map<String, dynamic> toJson() => {
         "id": id,
-        "first_name": firstName,
-        "last_name": lastName,
-        "phone": phone,
-        "email": email,
+        "first_name": firstNameValues.reverse[firstName],
+        "last_name": lastNameValues.reverse[lastName],
+        "phone": phoneValues.reverse[phone],
+        "email": emailValues.reverse[email],
     };
+}
+
+enum Email {
+    DHANASHRI_1_BAAPCOMPANY_COM,
+    RAO_GHUGE_GMAIL_COM
+}
+
+final emailValues = EnumValues({
+    "dhanashri+1@baapcompany.com": Email.DHANASHRI_1_BAAPCOMPANY_COM,
+    "rao.ghuge@gmail.com": Email.RAO_GHUGE_GMAIL_COM
+});
+
+enum FirstName {
+    DHANASHRI,
+    RAO
+}
+
+final firstNameValues = EnumValues({
+    "Dhanashri": FirstName.DHANASHRI,
+    "Rao": FirstName.RAO
+});
+
+enum LastName {
+    GHUGE,
+    GUNJAL
+}
+
+final lastNameValues = EnumValues({
+    "Ghuge": LastName.GHUGE,
+    "Gunjal": LastName.GUNJAL
+});
+
+enum Phone {
+    THE_70208048771,
+    THE_8689988686
+}
+
+final phoneValues = EnumValues({
+    "7020804877+1": Phone.THE_70208048771,
+    "8689988686": Phone.THE_8689988686
+});
+
+class EnumValues<T> {
+    Map<String, T> map;
+    late Map<T, String> reverseMap;
+
+    EnumValues(this.map);
+
+    Map<T, String> get reverse {
+            reverseMap = map.map((k, v) => MapEntry(v, k));
+            return reverseMap;
+    }
 }

@@ -19,93 +19,102 @@ class GetAllAssetCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return InkWell(
-        onTap: () {
-          if (fullRequest != null) {
-            AssetRequestDetailsDialog.showForAll(context, fullRequest!);
-          } else {
-            AssetRequestDetailsDialog.showForAll(
-              context,
-              allreq.Request(
-                status: asset.status,
-                priority: asset.priority,
-                user: allreq.User(firstName: asset.memberName, lastName: '', id: '', email: '', phone: ''),
-                requestType: '-',
-                description: '-',
-                assetRequestId: '',
-                clientId: '',
-                userId: '',
-                resolutionNotes: null,
-                totalEstimatedCost: null,
-                requesterId: '',
-                createdBy: '',
-                updatedBy: '',
-                createdAt:DateTime.now(),
-                updatedAt: DateTime.now(),
-                items: [],
-                asset: null,
-                allocatedCount: 1,
-              ),
-            );
-          }
-        },
-        child: Card(
-          margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
-          ),
-          elevation: 4,
-          shadowColor: Colors.black26,
-          color: AppColors.bottomBarBackColor,
-          child: Padding(
-            padding: const EdgeInsets.all(12.0),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+    final request = fullRequest;
+    String assetType = asset.assetType;
+    if (request != null && request.items.isNotEmpty) {
+      final category = request.items.first.assetCategory;
+      assetType = _getAssetTypeName(category.name.toString(), category.subType);
+    }
+    final quantity = request != null && request.items.isNotEmpty
+        ? request.items.first.quantity.toString()
+        : '-';
+    final condition = request != null ? _formatRequestType(request.requestType?.toString() ?? 'New') : 'New';
+    final requestedBy = request != null
+        ? '${request.user.firstName ?? ''} ${request.user.lastName ?? ''}'.trim()
+        : asset.memberName;
+    final priority = request?.priority ?? asset.priority ?? 'Medium';
+    final status = request?.status ?? asset.status ?? 'Pending';
+
+    return Card(
+      margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(12),
+      ),
+      elevation: 4,
+      shadowColor: Colors.black26,
+      color: AppColors.bottomBarBackColor,
+      child: Padding(
+        padding: const EdgeInsets.all(16.0),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            _buildDataRow('Asset Type', assetType, isBold: true),
+            const Divider(color: AppColors.textGreyColor, height: 20, thickness: 0.5),
+            _buildDataRow('Quantity', quantity),
+            8.height,
+            _buildPriorityRow(priority.toString()),
+            8.height,
+            _buildDataRow('Condition', condition),
+            8.height,
+            _buildDataRow('Requested By', requestedBy),
+            8.height,
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                // Asset Name
-                Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        asset.assetType,
-                        style: AppTextStyle.largeNormalText.copyWith(
-                          color: AppColors.white,
-                          fontSize: 19,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                    ),
-                    _buildStatusRow(asset.status),
-                  ],
+                Text(
+                  'Allocation Status:',
+                  style: AppTextStyle.largeNormalText.copyWith(
+                    color: AppColors.white,
+                    fontSize: 14,
+                    fontWeight: FontWeight.w500,
+                  ),
                 ),
-                10.height,
-                // Member Name
-                _buildInfoRow(Icons.person, asset.memberName, "Member"),
-
-                const SizedBox(height: 4),
-
-                // Priority
-                _buildPriorityRow(asset.priority, "Priority"),
+                _buildStatusBadge(status.toString()),
               ],
             ),
-          ),
-        ));
+          ],
+        ),
+      ),
+    );
   }
 
-  Widget _buildInfoRow(IconData icon, String value, String title) {
+  String _getAssetTypeName(String name, String? subType) {
+    String assetName = name;
+    
+    if (subType != null && subType.isNotEmpty) {
+      assetName = '$assetName - ${subType.toUpperCase()}';
+    }
+    
+    return assetName;
+  }
+
+  String _formatRequestType(String requestType) {
+    if (requestType.isEmpty) return 'New';
+    
+    switch (requestType.toLowerCase()) {
+      case 'new':
+        return 'New';
+      case 'issue':
+        return 'Issue';
+      case 'return':
+        return 'Return';
+      case 'replacement':
+        return 'Replacement';
+      case 'repair':
+        return 'Repair';
+      default:
+        return requestType[0].toUpperCase() + requestType.substring(1).toLowerCase();
+    }
+  }
+
+  Widget _buildDataRow(String label, String value, {bool isBold = false}) {
     return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          "$title: ",
-          style: AppTextStyle.largeNormalText.copyWith(
-            color: AppColors.white,
-            fontWeight: FontWeight.w500,
-            fontSize: 15,
-          ),
-        ),
-        Expanded(
+        SizedBox(
+          width: 120,
           child: Text(
-            value,
+            '$label:',
             style: AppTextStyle.largeNormalText.copyWith(
               color: AppColors.textGreyColor,
               fontSize: 14,
@@ -113,44 +122,13 @@ class GetAllAssetCard extends StatelessWidget {
             ),
           ),
         ),
-      ],
-    );
-  }
-
-  Widget _buildStatusRow(
-    String status,
-  ) {
-    Color bgColor;
-
-    switch (status.toUpperCase()) {
-      case 'ALLOCATED':
-        bgColor = AppColors.blue;
-        break;
-      case 'REJECTED':
-        bgColor = Colors.red.shade600;
-        break;
-      default:
-        bgColor = Colors.grey.shade600;
-    }
-
-    return Row(
-      children: [
-        Container(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-          decoration: BoxDecoration(
-            color: bgColor.withOpacity(0.1),
-            borderRadius: BorderRadius.circular(20),
-            border: Border.all(
-              color: bgColor,
-              width: 1,
-            ),
-          ),
+        Expanded(
           child: Text(
-            status.toUpperCase(),
+            value,
             style: AppTextStyle.largeNormalText.copyWith(
-              color: bgColor,
-              fontSize: 12,
-              fontWeight: FontWeight.bold,
+              color: isBold ? AppColors.white : AppColors.textGreyColor,
+              fontSize: isBold ? 16 : 14,
+              fontWeight: isBold ? FontWeight.bold : FontWeight.normal,
             ),
           ),
         ),
@@ -158,12 +136,13 @@ class GetAllAssetCard extends StatelessWidget {
     );
   }
 
-  Widget _buildPriorityRow(String priority, String title) {
+  Widget _buildPriorityRow(String priority) {
+    final priorityLower = (priority ?? 'medium').toLowerCase();
+    
     Color priorityColor;
-
-    switch (priority.toLowerCase()) {
+    switch (priorityLower) {
       case 'high':
-        priorityColor = Colors.red.shade600;
+        priorityColor = Colors.red;
         break;
       case 'medium':
         priorityColor = Colors.blue.shade600;
@@ -179,13 +158,17 @@ class GetAllAssetCard extends StatelessWidget {
     }
 
     return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          "$title: ",
-          style: AppTextStyle.largeNormalText.copyWith(
-            color: AppColors.white,
-            fontWeight: FontWeight.w500,
-            fontSize: 15,
+        SizedBox(
+          width: 120,
+          child: Text(
+            'Priority:',
+            style: AppTextStyle.largeNormalText.copyWith(
+              color: AppColors.textGreyColor,
+              fontSize: 14,
+              fontWeight: FontWeight.w500,
+            ),
           ),
         ),
         Expanded(
@@ -193,12 +176,61 @@ class GetAllAssetCard extends StatelessWidget {
             priority.toUpperCase(),
             style: AppTextStyle.largeNormalText.copyWith(
               color: priorityColor,
-              fontSize: 13,
+              fontSize: 14,
               fontWeight: FontWeight.bold,
             ),
           ),
         ),
       ],
+    );
+  }
+
+  Widget _buildStatusBadge(String status) {
+    final statusUpper = (status ?? 'PENDING').toUpperCase();
+    
+    Color bgColor;
+    Color textColor;
+
+    switch (statusUpper) {
+      case 'ALLOCATED':
+        bgColor = AppColors.blue;
+        textColor = AppColors.blue;
+        break;
+      case 'REJECTED':
+        bgColor = Colors.red.shade600;
+        textColor = Colors.red.shade600;
+        break;
+      case 'APPROVED':
+        bgColor = Colors.green.shade600;
+        textColor = Colors.green.shade600;
+        break;
+      case 'PENDING':
+        bgColor = Colors.orange.shade600;
+        textColor = Colors.orange.shade600;
+        break;
+      default:
+        bgColor = Colors.grey.shade600;
+        textColor = Colors.grey.shade600;
+    }
+
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+      decoration: BoxDecoration(
+        color: bgColor.withOpacity(0.1),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(
+          color: textColor,
+          width: 1,
+        ),
+      ),
+      child: Text(
+        statusUpper,
+        style: AppTextStyle.largeNormalText.copyWith(
+          color: textColor,
+          fontSize: 12,
+          fontWeight: FontWeight.bold,
+        ),
+      ),
     );
   }
 }

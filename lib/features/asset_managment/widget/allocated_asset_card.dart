@@ -11,34 +11,19 @@ class AllocatedAssetCard extends StatelessWidget {
   final AllocatedAsset asset;
   final VoidCallback? onAllocate;
   final approved.Request? fullRequest;
+  final VoidCallback? onTap;
 
   const AllocatedAssetCard({
     super.key,
     required this.asset,
     this.onAllocate,
     this.fullRequest,
+     this.onTap,
   });
 
   @override
   Widget build(BuildContext context) {
-    return InkWell(
-      onTap: () {
-        if (fullRequest != null) {
-          AssetRequestDetailsDialog.showForApproved(context, fullRequest!);
-        } else {
-          AssetRequestDetailsDialog.showForApproved(
-            context,
-            approved.Request(
-              assetRequestId: asset.assetRequestId,
-              status: asset.status,
-              priority: asset.priority,
-              assetCategory: approved.AssetCategory(name: asset.assetType),
-              user: approved.User(firstName: asset.memberName, lastName: ''),
-            ),
-          );
-        }
-      },
-      child: Card(
+    Widget cardWidget = Card(
       margin: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(12),
@@ -92,7 +77,16 @@ class AllocatedAssetCard extends StatelessWidget {
           ],
         ),
       ),
-    ));
+    );
+    
+    if (onTap != null) {
+      return InkWell(
+        onTap: onTap,
+        child: cardWidget,
+      );
+    }
+    
+    return cardWidget;
   }
 
   Widget _buildInfoRow(IconData icon, String title, String value) {

@@ -88,13 +88,13 @@ class AssetRequestDetailsDialog {
       builder: (_) => _DetailsDialog(
         title: 'Asset Request Details',
         mode: _DetailsMode.all,
-        assetName: req.items.first.assetCategory.name!.name ?? '-',
-        priority: req.priority ?? '-',
-        requestType: req.requestType ?? '-',
+        assetName: req.items.first.assetCategory.name ?? '-',
+        priority: req.priority.toString() ?? '-',
+        requestType: req.requestType.toString() ?? '-',
         description: (req.description?.toString().isNotEmpty == true)
             ? req.description.toString()
             : '-',
-        status: req.status ?? '-',
+        status: req.status.toString() ?? '-',
         createdAt: DateTimeConversion.formatDateTimeWithIST(req.createdAt),
         updatedAt: DateTimeConversion.formatDateTimeWithIST(req.updatedAt),
         assignedAt: DateTimeConversion.formatDateTimeWithIST(req.assignedDate),
