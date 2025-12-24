@@ -6,6 +6,7 @@ import 'package:get_storage/get_storage.dart';
 import '../../../utils/constants/local_storage_key_strings.dart';
 import '../../../utils/networks/toast_services/toast_services.dart';
 import '../../../utils/widgets/loader/app_lottie_loader.dart';
+import '../../trip_details/view/trip_live_tracking_map_screen.dart';
 import '../model/trips_retrieved_model.dart';
 import '../repo/trip_details_repo.dart';
 import '../model/trips_card_details_model.dart' as card_detail;
@@ -210,6 +211,19 @@ class TripDetailsController extends GetxController {
     await Navigator.of(context).push(
       MaterialPageRoute(
         builder: (_) => PaymentHistoryScreen(routeId: routeId),
+      ),
+    );
+  }
+
+ Future<void> openLiveTracking(Datum trip, BuildContext context) async {
+    if ((trip.tripsId ?? '').isEmpty) {
+      ToastServices.error('Error', 'Trip id is missing.');
+      return;
+    }
+
+    await Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (_) => TripLiveTrackingMapScreen(trip: trip),
       ),
     );
   }
