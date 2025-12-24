@@ -501,64 +501,47 @@ class AssetsController extends GetxController {
           _getAllRequiersResponseModel!.requests.isEmpty) {
         allRequests.clear();
       } else {
-        allRequests.value = rawRequests.map((req) {
-          String statusStr = '';
-          if (req.status != null) {
-            if (req.status is String) {
-              statusStr = req.status.toString();
-            } else {
-            }
-          }
-          
-          String priorityStr = '';
-          if (req.priority != null) {
-            if (req.priority is String) {
-              priorityStr = req.priority.toString();
-            } else {
-            }
-          }
-          
-          String assetTypeName = '';
-          try {
-            if (req.items.isNotEmpty && req.items.first.assetCategory != null) {
-              final category = req.items.first.assetCategory;
-              assetTypeName = category.name ?? '';
-              if (category.subType != null && category.subType!.isNotEmpty) {
-                assetTypeName = '$assetTypeName - ${category.subType!.toUpperCase()}';
-              }
-            }
-          } catch (e) {
-          }
-          
-          String memberName = '';
-          try {
-            if (req.user != null) {
-              String firstName = '';
-              String lastName = '';
-              
-              if (req.user.firstName is String) {
-                firstName = req.user.firstName.toString();
-              } else if (req.user.firstName != null) {
-              }
-              
-              if (req.user.lastName is String) {
-                lastName = req.user.lastName.toString();
-              } else if (req.user.lastName != null) {
-              }
-              
-              memberName = "$firstName $lastName".trim();
-            }
-          } catch (e) {
-            LoggerService.log("Error getting user name: $e");
-          }
-          
-          return GetAllocatedAsset(
-            memberName: memberName,
-            assetType: assetTypeName,
-            status: statusStr,
-            priority: priorityStr,
-          );
-        }).toList();
+       allRequests.value = rawRequests.map((req) {
+  String statusStr = '';
+  if (req.status != null) {
+    statusStr = req.status.toString();
+  }
+  
+  String priorityStr = '';
+  if (req.priority != null) {
+    priorityStr = req.priority.toString();
+  }
+  
+  String assetTypeName = '';
+  try {
+    if (req.items != null && req.items.isNotEmpty && req.items.first.assetCategory != null) {
+      final category = req.items.first.assetCategory;
+      assetTypeName = category.name ?? '';
+      if (category.subType != null && category.subType!.isNotEmpty) {
+        assetTypeName = '$assetTypeName - ${category.subType!.toUpperCase()}';
+      }
+    }
+  } catch (e) {
+  }
+  
+  String memberName = '';
+  try {
+    if (req.user != null) {
+      String firstName = req.user.firstName?.toString() ?? '';
+      String lastName = req.user.lastName?.toString() ?? '';
+      memberName = "$firstName $lastName".trim();
+    }
+  } catch (e) {
+    LoggerService.log("Error getting user name: $e");
+  }
+  
+  return GetAllocatedAsset(
+    memberName: memberName.isEmpty ? 'Unknown' : memberName,
+    assetType: assetTypeName.isEmpty ? 'Unknown' : assetTypeName,
+    status: statusStr.isEmpty ? 'unknown' : statusStr,
+    priority: priorityStr.isEmpty ? 'low' : priorityStr,
+  );
+}).toList();
       }
 
       totalAllRecords = _getAllRequiersResponseModel?.totalCount ?? 0;

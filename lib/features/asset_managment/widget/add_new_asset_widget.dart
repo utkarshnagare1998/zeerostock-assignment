@@ -282,7 +282,7 @@ class _AssignAssetWidgetState extends State<AddNewAssetWidget> {
             left: 20,
             right: 20,
             child: HcNormalAppbarWidget(
-              title: 'Create Request',
+              title: 'Create Asset Request',
             ),
           ),
         ],

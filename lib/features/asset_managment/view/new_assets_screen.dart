@@ -216,7 +216,7 @@ class _NewAssetsScreenState extends State<NewAssetsScreen>
     return Padding(
       padding: const EdgeInsets.only(left: 20.0, right: 20.0, top: 5),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.end,
         children: [
           12.width,
           PrimaryElevatedButton(
@@ -228,9 +228,11 @@ class _NewAssetsScreenState extends State<NewAssetsScreen>
                   controller.currentPage, controller.pageAssetSize,
                   isRefresh: true);
             },
-            buttonColor: AppColors.backgroundColor,
+            buttonColor: AppColors.parentBgColor,
             fontSize: 14,
-            borderRadius: 20,
+            borderRadius: 12,
+           iconPath: AppImages.coreArrowRight,
+            showIcon: true,
           ),
           10.height,
           Expanded(
@@ -270,7 +272,7 @@ class _NewAssetsScreenState extends State<NewAssetsScreen>
                         ),
                       ),
                     ),
-                    itemBuilder: (context, index) {
+                 itemBuilder: (context, index) {
   final assetRequest = controller.assetRequestList[index];
   
   return Container(
@@ -290,54 +292,52 @@ class _NewAssetsScreenState extends State<NewAssetsScreen>
           context.push(
             AppRoutes.assetRequestDetailsScreen,
             extra: {
-             'assetName': details.items.isNotEmpty 
-                  ? details.items.first.assetCategory.name 
+              'assetName': details.items.isNotEmpty 
+                  ? (details.items.first.assetCategory.name ?? 'Unknown')
                   : 'Unknown', 
-              'priority': details.priority,
-              'requestType': details.requestType,
-              'status': details.status,
-             
-              'createdAt': details.createdAt,
-              'updatedAt': details.updatedAt,
+              'priority': details.priority ?? 'low',
+              'requestType': details.requestType ?? 'new',
+              'status': details.status ?? 'pending',
+              'description': details.description ?? '--',
+              'createdAt': details.createdAt ?? DateTime.now(),
+              'updatedAt': details.updatedAt ?? DateTime.now(),
               'assignedAt': details.allocations.isNotEmpty
                   ? details.allocations.first.assignedDate
                   : null,
-              
-              'firstName': details.user.firstName,
-              'lastName': details.user.lastName,
-              'email': details.user.email,
-              'phone': details.user.phone,
-              
+              'requestedBy': details.user != null 
+                  ? '${details.user.firstName ?? ''} ${details.user.lastName ?? ''}'.trim()
+                  : '--',
+              'firstName': details.user?.firstName ?? '--',
+              'lastName': details.user?.lastName ?? '--',
+              'email': details.user?.email ?? '--',
+              'phone': details.user?.phone ?? '--',
+              'resolutionNotes': details.resolutionNotes ?? '--',
               'quantity': details.items.isNotEmpty 
-                  ? details.items.first.quantity 
+                  ? (details.items.first.quantity ?? 0)
                   : 0,
-              
               'categorySubType': details.items.isNotEmpty 
                   ? details.items.first.assetCategory.subType 
                   : null,
-              
               'allocatedItems': details.allocations.isNotEmpty
                   ? details.allocations.map((allocation) => {
-                        'allocationId': allocation.id,
-                        'assetId': allocation.assetId,
-                        'assetCategory': allocation.asset.assetCategory.name,
-                        'serialNumber': allocation.asset.serialNumber,
-                        'uniqueIdentifier': allocation.asset.uniqueIdentifier,
-                        'assignedDate': allocation.assignedDate,
+                        'allocationId': allocation.id ?? '',
+                        'assetId': allocation.assetId ?? '',
+                        'assetCategory': allocation.asset?.assetCategory?.name ?? 'Unknown',
+                        'serialNumber': allocation.asset?.serialNumber ?? '--',
+                        'uniqueIdentifier': allocation.asset?.uniqueIdentifier ?? '--',
+                        'assignedDate': allocation.assignedDate ?? DateTime.now(),
                         'assignedDateFormatted': DateFormat('dd/MM/yyyy')
-                            .format(allocation.assignedDate),
+                            .format(allocation.assignedDate ?? DateTime.now()),
                         'returnDate': allocation.returnDate,
                         'returnDateFormatted': allocation.returnDate != null 
-                            ? DateFormat('dd/MM/yyyy').format(allocation.returnDate)
+                            ? DateFormat('dd/MM/yyyy').format(allocation.returnDate!)
                             : null,
-                        'allocationStatus': allocation.status,
-                        'assetStatus': allocation.asset.status,
-                        'assetCode': allocation.asset.assetCategory.code,
-                        'assetSubType': allocation.asset.assetCategory.subType,
+                        'allocationStatus': allocation.status ?? 'unknown',
+                        'assetStatus': allocation.asset?.status ?? 'unknown',
+                        'assetCode': allocation.asset?.assetCategory?.code ?? '--',
+                        'assetSubType': allocation.asset?.assetCategory?.subType,
                       }).toList()
                   : [],
-              
-             
             },
           );
         } else {
@@ -347,10 +347,13 @@ class _NewAssetsScreenState extends State<NewAssetsScreen>
         }
       },
       child: AddNewAssetCard(
-        assetName: assetRequest.assetCategory?.name ?? 'Unknown',
-        status: assetRequest.status.toString() ?? 'Unknown',
+        assetName: assetRequest.items.isNotEmpty 
+            ? (assetRequest.items.first.assetCategory.name ?? 'Unknown')
+            : 'Unknown',
+        status: assetRequest.status?.toString() ?? 'Unknown',
         description: assetRequest.description?.toString() ?? '--',
         priority: assetRequest.priority ?? 'Low',
+        requestType: assetRequest.requestType ?? 'new',
       ),
     ),
   );
@@ -370,7 +373,7 @@ class _NewAssetsScreenState extends State<NewAssetsScreen>
     return Padding(
       padding: const EdgeInsets.only(left: 20.0, right: 20.0, top: 5),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.end,
         children: [
           PrimaryElevatedButton(
             label: "Checkout Request",
@@ -379,9 +382,11 @@ class _NewAssetsScreenState extends State<NewAssetsScreen>
                   ?.push(AppRoutes.addCheckoutScreen);
               checkoutController.getAllAssetCheckoutRequest();
             },
-            buttonColor: AppColors.backgroundColor,
+            buttonColor: AppColors.parentBgColor,
             fontSize: 14,
-            borderRadius: 20,
+            borderRadius: 12,
+           iconPath: AppImages.coreArrowRight,
+           showIcon: true,
           ),
           10.height,
           Expanded(
@@ -406,9 +411,7 @@ class _NewAssetsScreenState extends State<NewAssetsScreen>
                     totalRecords: checkoutController.totalRecords,
                     itemCount: checkoutController.checkoutList.length,
                     pageSize: checkoutController.pageSize,
-                    fetchData: (page, pageSize) async {
-                      await checkoutController.getAllAssetCheckoutRequest();
-                    },
+                    fetchData: checkoutController.fetchCheckoutRequests,
                     noResultFound: const SingleChildScrollView(
                       child: DataNotFoundButtonWidget(
                         title: "No checkout requests found",
@@ -444,7 +447,7 @@ class _NewAssetsScreenState extends State<NewAssetsScreen>
                                 'status': checkout.status ?? 'Unknown',
                                 'employeeName':
                                     '${checkout.user?.firstName ?? ''} ${checkout.user?.lastName ?? ''}'
-                                        .trim(),
+                                        .trim(),  
                                 'email': checkout.user?.email ?? '--',
                                 'phone': checkout.user?.phone ?? '--',
                                 'serialNumber':

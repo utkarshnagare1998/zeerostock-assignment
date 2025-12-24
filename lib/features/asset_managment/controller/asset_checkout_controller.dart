@@ -39,6 +39,7 @@ class AssetCheckoutController extends GetxController {
   bool isCreating = false;
   bool formSubmitted = false;
   bool isLoading = false;
+  bool isPaginating = false;
   bool initialLoaded = false;
   String? errorMessage;
 
@@ -124,7 +125,7 @@ class AssetCheckoutController extends GetxController {
         totalRecords = response.totalRecord ?? 0;
         hasMoreData = checkoutList.length < totalRecords;
         LoggerService.log(
-            "Successfully loaded ${checkoutList.length} asset requests");
+            "Successfully loaded ${checkoutList.length} checkout requests");
       } else {
         checkoutList = [];
         totalRecords = 0;
@@ -138,8 +139,62 @@ class AssetCheckoutController extends GetxController {
     } catch (e) {
       isLoading = false;
       update([assetCheckoutKey]);
-      LoggerService.log("Error fetching asset requests: $e");
-      ToastServices.error("Error", "Failed to load asset requests");
+      LoggerService.log("Error fetching checkout requests: $e");
+      ToastServices.error("Error", "Failed to load checkout requests");
+    }
+  }
+
+  Future<void> fetchCheckoutRequests(int page, int pageSize) async {
+    try {
+      isPaginating = true;
+      update([assetCheckoutKey]);
+
+      final clientId = GetStorage().read(LocalStorageKeyStrings.clientId);
+      final nextPage = currentPage + 1;
+
+
+      final response = await checkoutRepo.getAllCheckoutRequest(
+        clientId: clientId,
+        page: nextPage,
+        limit: pageSize,
+      );
+
+      if (response != null && response.data != null) {
+        if (response.data!.isNotEmpty) {
+          final newItems = response.data!
+              .where(
+                (newItem) => !checkoutList
+                    .any((checkout) => checkout.id == newItem.id),
+              )
+              .toList();
+
+          if (newItems.isNotEmpty) {
+            checkoutList.addAll(newItems);
+            currentPage = nextPage;
+            totalRecords = response.totalRecord ?? totalRecords;
+            hasMoreData = checkoutList.length < totalRecords;
+            LoggerService.log(
+                "Successfully loaded ${newItems.length} more checkout requests. Total: ${checkoutList.length}");
+          } else {
+            hasMoreData = false;
+            LoggerService.log("No new items found, stopping pagination");
+          }
+        } else {
+          hasMoreData = false;
+          LoggerService.log("Empty response, stopping pagination");
+        }
+      } else {
+        hasMoreData = false;
+        LoggerService.log("Null response, stopping pagination");
+      }
+
+      isPaginating = false;
+      update([assetCheckoutKey]);
+    } catch (e) {
+      isPaginating = false;
+      update([assetCheckoutKey]);
+      LoggerService.log("Error fetching checkout requests pagination: $e");
+      hasMoreData = false;
     }
   }
 
@@ -249,37 +304,81 @@ class AssetCheckoutController extends GetxController {
     formSubmitted = false;
   }
 
-   Color getAssetStatusColor(String? status) {
+    Color getStatusColor(String? status) {
     if (status == null) return Colors.grey;
 
-    switch (status.toUpperCase()) {
-      case 'APPROVE':
-        return Colors.green;
-      case 'PENDING APPROVAL':
-        return const Color(0xffeab308);
-      case 'CANCLED':
-        return const Color(0xfff97316);
-      case 'REJECTED':
-        return AppColors.redColorDark;
+    switch (status.toLowerCase()) {
+      case 'pending':
+        return Color(0xfffacc15);
+      case 'allocated':
+        return Color(0xff60a5fa);
+      case 'approved':
+        return Color(0xff4ade80);
+      case 'rejected':
+        return Color(0xffef4444);
+      case 'replaced':
+        return Color(0xff22d3ee);
+      case 'in_progress' || 'in progress':
+        return Color(0xffc084fc);
+      case 'replaced':
+        return Color(0xff22d3ee);
+      case 'returned':
+        return Color(0xff818cf8);
+      case 'pending approval' || 'pending_approval':
+        return Color(0xfffacc15);
+      case 'disallocated':
+        return Color(0xfffb923c);
+        case 'resolved':
+        return Color(0xff22c55e);
+        case 'repaired':
+        return Color(0xff2dd4bf);
+
       default:
-        return Colors.grey;
+        return AppColors.lightGrey;
     }
   }
 
   String getFormattedAssetStatus(String? status) {
-    if (status == null) return 'Unknown';
+    if (status == null || status.isEmpty) return 'Unknown';
 
-    switch (status.toLowerCase()) {
-      case 'available':
-        return 'Available';
-      case 'assigned':
-        return 'Assigned';
-      case 'in_maintenance':
-        return 'In Maintenance';
-      case 'lost':
-        return 'Lost';
+    final cleanStatus = status.trim().toLowerCase();
+
+    final statusValue =
+        cleanStatus.contains('.') ? cleanStatus.split('.').last : cleanStatus;
+
+    switch (statusValue) {
+      case 'pending':
+        return 'Pending';
+      case 'in_progress':
+      case 'inprogress':
+        return 'In Progress';
+      case 'allocated':
+        return 'Allocated';
+      case 'approved':
+        return 'Approved';
+      case 'rejected':
+        return 'Rejected';
+      case 'replaced':
+        return 'Replaced';
+      case 'returned':
+        return 'Returned';
+      case 'pending_approval':
+      case 'pendingapproval': 
+        return 'Pending Approval';
+      case 'resolved':
+        return 'Resolved';
+      case 'repaired':
+        return 'Repaired';
+      case 'disallocated':
+        return 'Disallocated';
       default:
-        return status.toUpperCase();
+        return statusValue
+            .split('_')
+            .map((word) => word[0].toUpperCase() + word.substring(1))
+            .join(' ');
     }
   }
+
+
+ 
 }

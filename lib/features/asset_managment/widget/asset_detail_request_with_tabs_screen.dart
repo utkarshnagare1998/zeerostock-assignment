@@ -198,7 +198,7 @@ class _AssetRequestDetailWithTabsScreenState
                 ),
               ),
               TextSpan(
-                text: _formatStatus(request.status),
+                text: getFormattedAssetStatus(request.status),
                 style: AppTextStyle.mediumNormalText.copyWith(
                   color:_getStatusColor(request.status),
                   fontWeight: FontWeight.bold,
@@ -875,22 +875,79 @@ class _AssetRequestDetailWithTabsScreenState
     return DateFormat('dd MMM yyyy, hh:mm a').format(date);
   }
 
-  Color _getStatusColor(String status) {
+  
+   Color _getStatusColor(String? status) {
+    if (status == null) return Colors.grey;
+
     switch (status.toLowerCase()) {
-      case 'allocated':
-      case 'approved':
-      case 'assigned':
-      case 'completed':
-        return Colors.green;
       case 'pending':
-        return Colors.orange;
+        return Color(0xfffacc15);
+      case 'allocated':
+        return Color(0xff60a5fa);
+      case 'approved':
+        return Color(0xff4ade80);
       case 'rejected':
-        return Colors.red;
-      case 'in_progress':
-      case 'in progress':
-        return Colors.blue;
+        return Color(0xffef4444);
+      case 'replaced':
+        return Color(0xff22d3ee);
+      case 'in_progress' || 'in progress':
+        return Color(0xffc084fc);
+      case 'replaced':
+        return Color(0xff22d3ee);
+      case 'returned':
+        return Color(0xff818cf8);
+      case 'pending approval' || 'pending_approval':
+        return Color(0xfffacc15);
+      case 'disallocated':
+        return Color(0xfffb923c);
+        case 'resolved':
+        return Color(0xff22c55e);
+        case 'repaired':
+        return Color(0xff2dd4bf);
+
       default:
-        return Colors.grey;
+        return AppColors.lightGrey;
+    }
+  }
+
+  String getFormattedAssetStatus(String? status) {
+    if (status == null || status.isEmpty) return 'Unknown';
+
+    final cleanStatus = status.trim().toLowerCase();
+
+    final statusValue =
+        cleanStatus.contains('.') ? cleanStatus.split('.').last : cleanStatus;
+
+    switch (statusValue) {
+      case 'pending':
+        return 'Pending';
+      case 'in_progress':
+      case 'inprogress':
+        return 'In Progress';
+      case 'allocated':
+        return 'Allocated';
+      case 'approved':
+        return 'Approved';
+      case 'rejected':
+        return 'Rejected';
+      case 'replaced':
+        return 'Replaced';
+      case 'returned':
+        return 'Returned';
+      case 'pending_approval':
+      case 'pendingapproval': 
+        return 'Pending Approval';
+      case 'resolved':
+        return 'Resolved';
+      case 'repaired':
+        return 'Repaired';
+      case 'disallocated':
+        return 'Disallocated';
+      default:
+        return statusValue
+            .split('_')
+            .map((word) => word[0].toUpperCase() + word.substring(1))
+            .join(' ');
     }
   }
 

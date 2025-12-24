@@ -470,16 +470,23 @@ class AppRouter {
                 () => AssetDraggableFabController());
             return hcCustomTransitionPage(const AssetRequestScreen());
           }),
-          GoRoute(
+         GoRoute(
   path: '/checkout-details-screen',
   builder: (context, state) {
     final extra = state.extra as Map<String, dynamic>;
+    
+    String rawEmployeeName = extra['employeeName'] as String;
+    String cleanedName = rawEmployeeName
+        .replaceAll('FirstName.', '')
+        .replaceAll('LastName.', '')
+        .trim();
+    
     return CheckoutDetailsScreen(
       assetName: extra['assetName'] as String,
       assetCategory: extra['assetCategory'] as String,
       status: extra['status'] as String,
-      employeeName: extra['employeeName'] as String,
-      email: emailValues.reverse[extra['email'] as Email] ?? '', 
+      employeeName: cleanedName,
+    email: emailValues.reverse[extra['email'] as Email] ?? '', 
       phone: phoneValues.reverse[extra['phone'] as Phone] ?? '',
       serialNumber: extra['serialNumber'] as String,
       uniqueIdentifier: extra['uniqueIdentifier'] as String,

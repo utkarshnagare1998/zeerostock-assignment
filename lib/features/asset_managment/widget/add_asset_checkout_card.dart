@@ -19,7 +19,9 @@ class AddAssetCheckoutCard extends StatelessWidget {
     required this.assetName,
     required this.status,
     this.description,
-    this.uniqueIdentifier,  this.validTill, required this.validFrom, 
+    this.uniqueIdentifier,
+    this.validTill,
+    required this.validFrom,
   });
 
   @override
@@ -49,30 +51,33 @@ class AddAssetCheckoutCard extends StatelessWidget {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text(
-                  assetName,
-                  style: AppTextStyle.mediumNormalText.copyWith(
-                    fontSize: 19,
-                    fontWeight: FontWeight.bold,
-                    color: AppColors.white,
+                Expanded(
+                  child: Text(
+                    assetName,
+                    style: AppTextStyle.mediumNormalText.copyWith(
+                      fontSize: 19,
+                      fontWeight: FontWeight.bold,
+                      color: AppColors.white,
+                    ),
+                    maxLines: 3,
+                    overflow: TextOverflow.ellipsis,
                   ),
                 ),
                 Container(
                   padding:
                       const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                   decoration: BoxDecoration(
-                    color:
-                        controller.getAssetStatusColor(status).withOpacity(0.1),
+                    color: controller.getStatusColor(status).withOpacity(0.1),
                     borderRadius: BorderRadius.circular(20),
                     border: Border.all(
-                      color: controller.getAssetStatusColor(status),
+                      color: controller.getStatusColor(status),
                       width: 1,
                     ),
                   ),
                   child: Text(
                     controller.getFormattedAssetStatus(status),
                     style: AppTextStyle.mediumNormalText.copyWith(
-                      color: controller.getAssetStatusColor(status),
+                      color: controller.getStatusColor(status),
                       fontWeight: FontWeight.w600,
                       fontSize: 12,
                     ),
@@ -84,37 +89,83 @@ class AddAssetCheckoutCard extends StatelessWidget {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text(
-                  'Unique Identifier : \n ${uniqueIdentifier}',
-                  style: AppTextStyle.mediumNormalText.copyWith(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w400,
-                    color: AppColors.white,
+                RichText(
+                  text: TextSpan(
+                    children: [
+                      TextSpan(
+                        text: 'Unique Identifier : ',
+                        style: AppTextStyle.mediumNormalText.copyWith(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w400,
+                          color: AppColors.white, 
+                        ),
+                      ),
+                      TextSpan(
+                        text: uniqueIdentifier,
+                        style: AppTextStyle.mediumNormalText.copyWith(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w400,
+                          color: AppColors.textGreyColor, 
+                        ),
+                      ),
+                    ],
                   ),
                 ),
               ],
             ),
+            10.height,
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text(
-                 'Valid Till : \n ${validTill != null ? controller.formatDate(validTill!) : '--'}',
-                  style: AppTextStyle.mediumNormalText.copyWith(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w400,
-                    color: AppColors.white,
+                RichText(
+                  text: TextSpan(
+                    children: [
+                      TextSpan(
+                        text: 'Valid Till :\n',
+                        style: AppTextStyle.mediumNormalText.copyWith(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w400,
+                          color: AppColors.white, 
+                        ),
+                      ),
+                      TextSpan(
+                        text: validTill != null
+                            ? controller.formatDate(validTill!)
+                            : '--',
+                        style: AppTextStyle.mediumNormalText.copyWith(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w400,
+                          color: AppColors.textGreyColor, 
+                        ),
+                      ),
+                    ],
                   ),
                 ),
-                Text(
-                  'Valid From : \n ${controller.formatDate(validFrom)} ',
-                  style: AppTextStyle.mediumNormalText.copyWith(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w400,
-                    color: AppColors.white,
+                   RichText(
+              text: TextSpan(
+                children: [
+                  TextSpan(
+                    text: 'Valid From :\n',
+                    style: AppTextStyle.mediumNormalText.copyWith(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w400,
+                      color: AppColors.white, 
+                    ),
                   ),
-                ),
+                  TextSpan(
+                    text: controller.formatDate(validFrom),
+                    style: AppTextStyle.mediumNormalText.copyWith(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w400,
+                      color: AppColors.textGreyColor,
+                    ),
+                  ),
+                ],
+              ),
+            ),
               ],
             ),
+         
             5.height,
           ],
         ),

@@ -48,119 +48,124 @@ class CheckoutDetailsScreen extends StatelessWidget {
   }
 
   Widget _buildRequestDetailsTab() {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Row(
+    return SingleChildScrollView(
+      child: Padding(
+        padding: const EdgeInsets.all(12),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            InkWell(
-                onTap: () =>
-                    LocalStorageKeyStrings.appNavKey.currentContext?.pop(),
-                child: Icon(
-                  Icons.arrow_back_outlined,
-                  color: AppColors.white,
-                  size: 18,
-                )),
-            5.width,
-            Text(
-              'Asset Checkout Details',
-              style: AppTextStyle.mediumNormalText.copyWith(
-                fontSize: 20,
-                fontWeight: FontWeight.bold,
-                color: AppColors.white,
-              ),
-            ),
-          ],
-        ),
-        Divider(),
-        20.height,
-
-        RichText(
-          text: TextSpan(
-            children: [
-              TextSpan(
-                text: 'Status: ',
-                style: AppTextStyle.mediumNormalText.copyWith(
-                  color: AppColors.textGreyColor,
-                  fontWeight: FontWeight.bold,
-                  fontSize: 16,
-                ),
-              ),
-              TextSpan(
-                text: _formatStatus(status),
-                style: AppTextStyle.mediumNormalText.copyWith(
-                  color: _getStatusColor(status),
-                  fontWeight: FontWeight.bold,
-                  fontSize: 16,
-                ),
-              ),
-            ],
-          ),
-        ),
-
-        25.height,
-
-        _buildSectionCard(
-          title: 'Employee Details',
-          children: [
-            _buildDetailRow('Employee Name', employeeName),
-            _buildDetailRow('Email', email),
-            _buildDetailRow('Phone', phone),
-          ],
-        ),
-        20.height,
-
-        _buildSectionCard(
-          title: 'Asset Details',
-          children: [
-            _buildDetailRow('Asset Name', assetName),
-            _buildDetailRow('Asset Category', assetCategory),
-            _buildDetailRow('Serial Number', serialNumber),
-            _buildDetailRow('Unique Identifier', uniqueIdentifier),
-            _buildDetailRow('Asset Code', assetCode),
-          ],
-        ),
-        20.height,
-
-        _buildSectionCard(
-          title: 'Date Details',
-          children: [
-            _buildDetailRow('Created Date', _formatDate(createdDate)),
-            _buildDetailRow('Valid From', _formatDate(validFrom)),
-            _buildDetailRow(
-              'Valid Till',
-              validTill != null ? _formatDate(validTill!) : '--',
-            ),
-          ],
-        ),
-        20.height,
-
-        if (description != null && description!.trim().isNotEmpty)
-          _buildSectionCard(
-            title: 'Description',
-            children: [
-              Container(
-                width: double.infinity,
-                padding: const EdgeInsets.all(12),
-                decoration: BoxDecoration(
-                  color: AppColors.backgroundColor,
-                  borderRadius: BorderRadius.circular(8),
-                  border: Border.all(
-                    color: AppColors.textGreyColor.withOpacity(0.3),
-                  ),
-                ),
-                child: Text(
-                  description!,
+            Row(
+              children: [
+                InkWell(
+                    onTap: () =>
+                        LocalStorageKeyStrings.appNavKey.currentContext?.pop(),
+                    child: Icon(
+                      Icons.arrow_back_outlined,
+                      color: AppColors.white,
+                      size: 18,
+                    )),
+                5.width,
+                Text(
+                  'Asset Checkout Details',
                   style: AppTextStyle.mediumNormalText.copyWith(
-                    fontSize: 14,
+                    fontSize: 20,
+                    fontWeight: FontWeight.bold,
                     color: AppColors.white,
-                    height: 1.5,
                   ),
                 ),
+              ],
+            ),
+            Divider(),
+            20.height,
+        
+            RichText(
+              text: TextSpan(
+                children: [
+                  TextSpan(
+                    text: 'Status: ',
+                    style: AppTextStyle.mediumNormalText.copyWith(
+                      color: AppColors.textGreyColor,
+                      fontWeight: FontWeight.bold,
+                      fontSize: 16,
+                    ),
+                  ),
+                  TextSpan(
+                    text: getFormattedAssetStatus(status),
+                    style: AppTextStyle.mediumNormalText.copyWith(
+                      color: _getStatusColor(status),
+                      fontWeight: FontWeight.bold,
+                      fontSize: 16,
+                    ),
+                  ),
+                ],
               ),
-            ],
-          ),
-      ],
+            ),
+        
+            25.height,
+        
+            _buildSectionCard(
+              title: 'Employee Details',
+              children: [
+                _buildDetailRow('Employee Name', employeeName),
+                _buildDetailRow('Email', email),
+                _buildDetailRow('Phone', phone),
+              ],
+            ),
+            20.height,
+        
+            _buildSectionCard(
+              title: 'Asset Details',
+              children: [
+                _buildDetailRow('Asset Name', assetName),
+                _buildDetailRow('Asset Category', assetCategory),
+                _buildDetailRow('Serial Number', serialNumber),
+                _buildDetailRow('Unique Identifier', uniqueIdentifier),
+                _buildDetailRow('Asset Code', assetCode),
+              ],
+            ),
+            20.height,
+        
+            _buildSectionCard(
+              title: 'Date Details',
+              children: [
+                _buildDetailRow('Created Date', _formatDate(createdDate)),
+                _buildDetailRow('Valid From', _formatDate(validFrom)),
+                _buildDetailRow(
+                  'Valid Till',
+                  validTill != null ? _formatDate(validTill!) : '--',
+                ),
+              ],
+            ),
+            20.height,
+        
+            if (description != null && description!.trim().isNotEmpty)
+              _buildSectionCard(
+                title: 'Description',
+                children: [
+                  Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.all(12),
+                    decoration: BoxDecoration(
+                      color: AppColors.backgroundColor,
+                      borderRadius: BorderRadius.circular(8),
+                      border: Border.all(
+                        color: AppColors.textGreyColor.withOpacity(0.3),
+                      ),
+                    ),
+                    child: Text(
+                      description!,
+                      style: AppTextStyle.mediumNormalText.copyWith(
+                        fontSize: 14,
+                        color: AppColors.white,
+                        height: 1.5,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+          ],
+        ),
+      ),
     );
   }
 
@@ -238,20 +243,81 @@ class CheckoutDetailsScreen extends StatelessWidget {
     return DateFormat('dd/MM/yyyy').format(date);
   }
 
-  Color _getStatusColor(String status) {
+   Color _getStatusColor(String? status) {
+    if (status == null) return Colors.grey;
+
     switch (status.toLowerCase()) {
-      case 'approved':
-        return Colors.green;
       case 'pending':
-        return Colors.orange;
+        return Color(0xfffacc15);
+      case 'allocated':
+        return Color(0xff60a5fa);
+      case 'approved':
+        return Color(0xff4ade80);
       case 'rejected':
-        return Colors.red;
+        return Color(0xffef4444);
+      case 'replaced':
+        return Color(0xff22d3ee);
+      case 'in_progress' || 'in progress':
+        return Color(0xffc084fc);
+      case 'replaced':
+        return Color(0xff22d3ee);
       case 'returned':
-        return Colors.blue;
+        return Color(0xff818cf8);
+      case 'pending approval' || 'pending_approval':
+        return Color(0xfffacc15);
+      case 'disallocated':
+        return Color(0xfffb923c);
+        case 'resolved':
+        return Color(0xff22c55e);
+        case 'repaired':
+        return Color(0xff2dd4bf);
+
       default:
-        return Colors.grey;
+        return AppColors.lightGrey;
     }
   }
+
+  String getFormattedAssetStatus(String? status) {
+    if (status == null || status.isEmpty) return 'Unknown';
+
+    final cleanStatus = status.trim().toLowerCase();
+
+    final statusValue =
+        cleanStatus.contains('.') ? cleanStatus.split('.').last : cleanStatus;
+
+    switch (statusValue) {
+      case 'pending':
+        return 'Pending';
+      case 'in_progress':
+      case 'inprogress':
+        return 'In Progress';
+      case 'allocated':
+        return 'Allocated';
+      case 'approved':
+        return 'Approved';
+      case 'rejected':
+        return 'Rejected';
+      case 'replaced':
+        return 'Replaced';
+      case 'returned':
+        return 'Returned';
+      case 'pending_approval':
+      case 'pendingapproval': 
+        return 'Pending Approval';
+      case 'resolved':
+        return 'Resolved';
+      case 'repaired':
+        return 'Repaired';
+      case 'disallocated':
+        return 'Disallocated';
+      default:
+        return statusValue
+            .split('_')
+            .map((word) => word[0].toUpperCase() + word.substring(1))
+            .join(' ');
+    }
+  }
+
 
   String _formatStatus(String status) {
     return status.substring(0, 1).toUpperCase() +

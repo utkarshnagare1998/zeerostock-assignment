@@ -28,12 +28,9 @@ class GetAllAssetCard extends StatelessWidget {
     final quantity = request != null && request.items.isNotEmpty
         ? request.items.first.quantity.toString()
         : '-';
-    final condition = request != null ? _formatRequestType(request.requestType?.toString() ?? 'New') : 'New';
-    final requestedBy = request != null
-        ? '${request.user.firstName ?? ''} ${request.user.lastName ?? ''}'.trim()
-        : asset.memberName;
-    final priority = request?.priority ?? asset.priority ?? 'Medium';
-    final status = request?.status ?? asset.status ?? 'Pending';
+    final requestedBy = request!.requestType.name.toString();
+    final priority = request?.priority.name ?? asset.priority ?? 'Medium';
+    final status = request?.status.name ?? asset.status ?? 'Pending';
 
     return Card(
       margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
@@ -48,30 +45,32 @@ class GetAllAssetCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            _buildDataRow('Asset Type', assetType, isBold: true),
-            const Divider(color: AppColors.textGreyColor, height: 20, thickness: 0.5),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Expanded(
+                  child: Text(
+                        assetType,
+                        style: AppTextStyle.largeNormalText.copyWith(
+                          color: AppColors.white,
+                          fontSize: 17,
+                          fontWeight: FontWeight.w700,
+                        ),
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                ),
+                                    _buildStatusBadge(status),
+
+              ],
+            ),
+             8.height,
             _buildDataRow('Quantity', quantity),
             8.height,
             _buildPriorityRow(priority.toString()),
             8.height,
-            _buildDataRow('Condition', condition),
+            _buildDataRow('Request type', requestedBy),
             8.height,
-            _buildDataRow('Requested By', requestedBy),
-            8.height,
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Text(
-                  'Allocation Status:',
-                  style: AppTextStyle.largeNormalText.copyWith(
-                    color: AppColors.white,
-                    fontSize: 14,
-                    fontWeight: FontWeight.w500,
-                  ),
-                ),
-                _buildStatusBadge(status.toString()),
-              ],
-            ),
           ],
         ),
       ),
@@ -80,17 +79,17 @@ class GetAllAssetCard extends StatelessWidget {
 
   String _getAssetTypeName(String name, String? subType) {
     String assetName = name;
-    
+
     if (subType != null && subType.isNotEmpty) {
       assetName = '$assetName - ${subType.toUpperCase()}';
     }
-    
+
     return assetName;
   }
 
   String _formatRequestType(String requestType) {
     if (requestType.isEmpty) return 'New';
-    
+
     switch (requestType.toLowerCase()) {
       case 'new':
         return 'New';
@@ -103,7 +102,8 @@ class GetAllAssetCard extends StatelessWidget {
       case 'repair':
         return 'Repair';
       default:
-        return requestType[0].toUpperCase() + requestType.substring(1).toLowerCase();
+        return requestType[0].toUpperCase() +
+            requestType.substring(1).toLowerCase();
     }
   }
 
@@ -138,7 +138,7 @@ class GetAllAssetCard extends StatelessWidget {
 
   Widget _buildPriorityRow(String priority) {
     final priorityLower = (priority ?? 'medium').toLowerCase();
-    
+
     Color priorityColor;
     switch (priorityLower) {
       case 'high':
@@ -186,51 +186,99 @@ class GetAllAssetCard extends StatelessWidget {
   }
 
   Widget _buildStatusBadge(String status) {
-    final statusUpper = (status ?? 'PENDING').toUpperCase();
-    
-    Color bgColor;
-    Color textColor;
-
-    switch (statusUpper) {
-      case 'ALLOCATED':
-        bgColor = AppColors.blue;
-        textColor = AppColors.blue;
-        break;
-      case 'REJECTED':
-        bgColor = Colors.red.shade600;
-        textColor = Colors.red.shade600;
-        break;
-      case 'APPROVED':
-        bgColor = Colors.green.shade600;
-        textColor = Colors.green.shade600;
-        break;
-      case 'PENDING':
-        bgColor = Colors.orange.shade600;
-        textColor = Colors.orange.shade600;
-        break;
-      default:
-        bgColor = Colors.grey.shade600;
-        textColor = Colors.grey.shade600;
-    }
-
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
       decoration: BoxDecoration(
-        color: bgColor.withOpacity(0.1),
         borderRadius: BorderRadius.circular(12),
         border: Border.all(
-          color: textColor,
+          color: _getStatusColor(status),
           width: 1,
         ),
       ),
       child: Text(
-        statusUpper,
+        getFormattedAssetStatus(status),
         style: AppTextStyle.largeNormalText.copyWith(
-          color: textColor,
+          color: _getStatusColor(status) ,
           fontSize: 12,
           fontWeight: FontWeight.bold,
         ),
       ),
     );
   }
+
+   Color _getStatusColor(String? status) {
+    if (status == null) return Colors.grey;
+
+    switch (status.toLowerCase()) {
+      case 'pending':
+        return Color(0xfffacc15);
+      case 'allocated':
+        return Color(0xff60a5fa);
+      case 'approved':
+        return Color(0xff4ade80);
+      case 'rejected':
+        return Color(0xffef4444);
+      case 'replaced':
+        return Color(0xff22d3ee);
+      case 'in_progress' || 'in progress':
+        return Color(0xffc084fc);
+      case 'replaced':
+        return Color(0xff22d3ee);
+      case 'returned':
+        return Color(0xff818cf8);
+      case 'pending approval' || 'pending_approval':
+        return Color(0xfffacc15);
+      case 'disallocated':
+        return Color(0xfffb923c);
+        case 'resolved':
+        return Color(0xff22c55e);
+        case 'repaired':
+        return Color(0xff2dd4bf);
+
+      default:
+        return AppColors.lightGrey;
+    }
+  }
+
+  String getFormattedAssetStatus(String? status) {
+    if (status == null || status.isEmpty) return 'Unknown';
+
+    final cleanStatus = status.trim().toLowerCase();
+
+    final statusValue =
+        cleanStatus.contains('.') ? cleanStatus.split('.').last : cleanStatus;
+
+    switch (statusValue) {
+      case 'pending':
+        return 'Pending';
+      case 'in_progress':
+      case 'inprogress':
+        return 'In Progress';
+      case 'allocated':
+        return 'Allocated';
+      case 'approved':
+        return 'Approved';
+      case 'rejected':
+        return 'Rejected';
+      case 'replaced':
+        return 'Replaced';
+      case 'returned':
+        return 'Returned';
+      case 'pending_approval':
+      case 'pendingapproval': 
+        return 'Pending Approval';
+      case 'resolved':
+        return 'Resolved';
+      case 'repaired':
+        return 'Repaired';
+      case 'disallocated':
+        return 'Disallocated';
+      default:
+        return statusValue
+            .split('_')
+            .map((word) => word[0].toUpperCase() + word.substring(1))
+            .join(' ');
+    }
+  }
+
 }

@@ -228,14 +228,7 @@ class _AddCheckoutScreenState extends State<AddCheckoutScreen> with TickerProvid
                                           color: AppColors.white,
                                         ),
                                       ),
-                                      Text(
-                                        '*',
-                                        style: AppTextStyle.smallNormalText.copyWith(
-                                          fontSize: 16,
-                                          fontWeight: FontWeight.w500,
-                                          color: AppColors.redColorDark,
-                                        ),
-                                      ),
+                                    
                                     ],
                                   ),
                                   8.height,
@@ -266,12 +259,7 @@ class _AddCheckoutScreenState extends State<AddCheckoutScreen> with TickerProvid
                                           Icons.calendar_today,
                                           color: AppColors.greyTextColor,
                                         ),
-                                        validator: (value) {
-                                          if (value == null || value.trim().isEmpty) {
-                                            return 'Please select return date';
-                                          }
-                                          return null;
-                                        },
+                                      
                                       ),
                                     ),
                                   ),
@@ -290,14 +278,7 @@ class _AddCheckoutScreenState extends State<AddCheckoutScreen> with TickerProvid
                                           color: AppColors.white,
                                         ),
                                       ),
-                                      Text(
-                                        '*',
-                                        style: AppTextStyle.smallNormalText.copyWith(
-                                          fontSize: 16,
-                                          fontWeight: FontWeight.w500,
-                                          color: AppColors.redColorDark,
-                                        ),
-                                      ),
+                                     
                                     ],
                                   ),
                                   8.height,
@@ -307,19 +288,9 @@ class _AddCheckoutScreenState extends State<AddCheckoutScreen> with TickerProvid
                                         hintText: 'Enter reason',
                                         readOnly: false,
                                         maxLines: 4,
-                                       
-                                        validator: (value) {
-                                      if (value == null || value.trim().isEmpty) {
-                                        return 'Please enter reason';
-                                      }
-                                      if (value.trim().length < 3) {
-                                        return 'Reason must be at least 3 characters';
-                                      }
-                                      return null;
-                                    },
+                                   
                                       ),
                               
-                              // Buttons
                               25.height,
                               Container(
                                 padding: const EdgeInsets.symmetric(vertical: 15),
@@ -400,7 +371,7 @@ class _AddCheckoutScreenState extends State<AddCheckoutScreen> with TickerProvid
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  HcNormalAppbarWidget(title: 'Add Checkout'),
+                  HcNormalAppbarWidget(title: 'Create Checkout Request'),
                 ],
               ),
             ),
