@@ -135,7 +135,7 @@ class AssetCategory {
     String assetCategoryId;
     String name;
     String code;
-    String subType;
+    String? subType;
     bool isActive;
 
     AssetCategory({

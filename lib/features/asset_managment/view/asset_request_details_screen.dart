@@ -24,7 +24,11 @@ class AssetRequestDetailsScreen extends StatelessWidget {
   }
 
   Widget _buildRequestDetailsTab() {
-    final String assetName = data['assetName'] ?? 'Unknown';
+      final String assetCategory = data['assetName'] ?? 'Unknown';
+  final String? categorySubType = data['categorySubType'];
+    final String assetName = categorySubType != null && categorySubType.isNotEmpty
+      ? '$assetCategory - $categorySubType'
+      : assetCategory;
     final String status = data['status'] ?? 'Unknown';
     final String priority = data['priority'] ?? 'Unknown';
     final String requestType = data['requestType'] ?? 'Unknown';
@@ -38,187 +42,190 @@ class AssetRequestDetailsScreen extends StatelessWidget {
     final DateTime? assignedAt = data['assignedAt'];
     final List<dynamic>? allocatedItems = data['allocatedItems'];
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Row(
+    return SingleChildScrollView(
+      child: Padding(
+        padding: const EdgeInsets.all(12),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            InkWell(
-                onTap: () =>
-                    LocalStorageKeyStrings.appNavKey.currentContext?.pop(),
-                child: const Icon(
-                  Icons.arrow_back_outlined,
-                  color: AppColors.white,
-                  size: 18,
-                )),
-            5.width,
-            Text(
-              'Asset Request Details',
-              style: AppTextStyle.mediumNormalText.copyWith(
-                fontSize: 20,
-                fontWeight: FontWeight.bold,
-                color: AppColors.white,
+            Row(
+              children: [
+                InkWell(
+                    onTap: () =>
+                        LocalStorageKeyStrings.appNavKey.currentContext?.pop(),
+                    child: const Icon(
+                      Icons.arrow_back_outlined,
+                      color: AppColors.white,
+                      size: 18,
+                    )),
+                5.width,
+                Text(
+                  'Asset Request Details',
+                  style: AppTextStyle.mediumNormalText.copyWith(
+                    fontSize: 20,
+                    fontWeight: FontWeight.bold,
+                    color: AppColors.white,
+                  ),
+                ),
+              ],
+            ),
+            Divider(),
+            20.height,
+            RichText(
+              text: TextSpan(
+                children: [
+                  TextSpan(
+                    text: 'Status: ',
+                    style: AppTextStyle.mediumNormalText.copyWith(
+                      color: AppColors.textGreyColor,
+                      fontWeight: FontWeight.bold,
+                      fontSize: 16,
+                    ),
+                  ),
+                  TextSpan(
+                    text: getFormattedAssetStatus(status),
+                    style: AppTextStyle.mediumNormalText.copyWith(
+                      color: _getStatusColor(status),
+                      fontWeight: FontWeight.bold,
+                      fontSize: 16,
+                    ),
+                  ),
+                ],
               ),
             ),
-          ],
-        ),
-        Divider(),
-        20.height,
-        RichText(
-          text: TextSpan(
-            children: [
-              TextSpan(
-                text: 'Status: ',
-                style: AppTextStyle.mediumNormalText.copyWith(
-                  color: AppColors.textGreyColor,
-                  fontWeight: FontWeight.bold,
-                  fontSize: 16,
-                ),
-              ),
-              TextSpan(
-                text: _formatStatus(status),
-                style: AppTextStyle.mediumNormalText.copyWith(
-                  color: _getStatusColor(status),
-                  fontWeight: FontWeight.bold,
-                  fontSize: 16,
-                ),
-              ),
-            ],
-          ),
-        ),
-    
-        25.height,
-    
-        if (requestedBy.isNotEmpty || email.isNotEmpty || phone.isNotEmpty)
-          _buildSectionCard(
-            title: 'Requested by',
-            children: [
-              if (requestedBy.isNotEmpty)
-                _buildDetailRow('Name', requestedBy),
-              if (email.isNotEmpty) _buildDetailRow('Email', email),
-              if (phone.isNotEmpty) _buildDetailRow('Phone', phone),
-            ],
-          ),
-        20.height,
-    
-        _buildSectionCard(
-          title: 'Request Information',
-          children: [
-            _buildDetailRow('Asset Category', assetName),
-            _buildDetailRow('Priority', _formatPriority(priority)),
-            _buildDetailRow('Request Type', _formatRequestType(requestType)),
-            if (quantity > 0)
-              _buildDetailRow('Quantity', quantity.toString()),
-            if (data['requestId'] != null)
-              _buildDetailRow('Request ID', data['requestId']),
-          ],
-        ),
-        20.height,
-    
-        _buildSectionCard(
-          title: 'Date Information',
-          children: [
-            if (createdAt != null)
-              _buildDetailRow('Request Date', _formatDate(createdAt)),
-            if (updatedAt != null)
-              _buildDetailRow('Last Updated', _formatDate(updatedAt)),
-            if (assignedAt != null)
-              _buildDetailRow('Assigned Date', _formatDate(assignedAt)),
-          ],
-        ),
-        20.height,
-    
-        if (data['estimatedUnitCost'] != null ||
-            data['totalEstimatedCost'] != null)
-          Column(
-            children: [
+        
+            25.height,
+        
+            if (requestedBy.isNotEmpty || email.isNotEmpty || phone.isNotEmpty)
               _buildSectionCard(
-                title: 'Cost Information',
+                title: 'Requested by',
                 children: [
-                  if (data['estimatedUnitCost'] != null)
-                    _buildDetailRow('Estimated Unit Cost',
-                        '₹${data['estimatedUnitCost']}'),
-                  if (data['estimatedTotalCost'] != null)
-                    _buildDetailRow(
-                        'Item Total Cost', '₹${data['estimatedTotalCost']}'),
-                  if (data['totalEstimatedCost'] != null)
-                    _buildDetailRow('Total Estimated Cost',
-                        '₹${data['totalEstimatedCost']}'),
+                  if (requestedBy.isNotEmpty)
+                    _buildDetailRow('Name', requestedBy),
+                  if (email.isNotEmpty) _buildDetailRow('Email', email),
+                  if (phone.isNotEmpty) _buildDetailRow('Phone', phone),
                 ],
               ),
-              20.height,
-            ],
-          ),
-    
-        if (description.isNotEmpty && description != '--')
-          Column(
-            children: [
-              _buildSectionCard(
-                title: 'Description',
+            20.height,
+        
+            _buildSectionCard(
+              title: 'Asset Information',
+              children: [
+                _buildDetailRow('Asset Category', assetName),
+                _buildDetailRow('Priority', _formatPriority(priority)),
+                _buildDetailRow('Request Type', _formatRequestType(requestType)),
+               _buildDetailRow('Quantity', quantity > 0 ? quantity.toString() : '-'),
+               
+              ],
+            ),
+            20.height,
+        
+            _buildSectionCard(
+              title: 'Date Information',
+              children: [
+                
+                if (createdAt != null)
+                  _buildDetailRow('Request Date', _formatDate(createdAt)),
+                if (updatedAt != null)
+                  _buildDetailRow('Last Updated', _formatDate(updatedAt)),
+               
+              ],
+            ),
+            20.height,
+        
+            if (data['estimatedUnitCost'] != null ||
+                data['totalEstimatedCost'] != null)
+              Column(
                 children: [
-                  Container(
-                    width: double.infinity,
-                    padding: const EdgeInsets.all(12),
-                    decoration: BoxDecoration(
-                      color: AppColors.backgroundColor,
-                      borderRadius: BorderRadius.circular(8),
-                      border: Border.all(
-                        color: AppColors.textGreyColor.withOpacity(0.3),
-                      ),
-                    ),
-                    child: Text(
-                      description,
-                      style: AppTextStyle.mediumNormalText.copyWith(
-                        fontSize: 14,
-                        color: AppColors.white,
-                        height: 1.5,
-                      ),
-                    ),
+                  _buildSectionCard(
+                    title: 'Cost Information',
+                    children: [
+                      if (data['estimatedUnitCost'] != null)
+                        _buildDetailRow('Estimated Unit Cost',
+                            '₹${data['estimatedUnitCost']}'),
+                      if (data['estimatedTotalCost'] != null)
+                        _buildDetailRow(
+                            'Item Total Cost', '₹${data['estimatedTotalCost']}'),
+                      if (data['totalEstimatedCost'] != null)
+                        _buildDetailRow('Total Estimated Cost',
+                            '₹${data['totalEstimatedCost']}'),
+                    ],
                   ),
+                  20.height,
                 ],
               ),
-              20.height,
-            ],
-          ),
-    
-        if (data['resolutionNotes'] != null &&
-            data['resolutionNotes'] != '--' &&
-            data['resolutionNotes'] != 'N/A')
-          Column(
-            children: [
-              _buildSectionCard(
-                title: 'Resolution Notes',
+        
+            if (description.isNotEmpty && description != '--')
+              Column(
                 children: [
-                  Container(
-                    width: double.infinity,
-                    padding: const EdgeInsets.all(12),
-                    decoration: BoxDecoration(
-                      color: AppColors.backgroundColor,
-                      borderRadius: BorderRadius.circular(8),
-                      border: Border.all(
-                        color: AppColors.textGreyColor.withOpacity(0.3),
+                  _buildSectionCard(
+                    title: 'Description',
+                    children: [
+                      Container(
+                        width: double.infinity,
+                        padding: const EdgeInsets.all(12),
+                        decoration: BoxDecoration(
+                          color: AppColors.backgroundColor,
+                          borderRadius: BorderRadius.circular(8),
+                          border: Border.all(
+                            color: AppColors.textGreyColor.withOpacity(0.3),
+                          ),
+                        ),
+                        child: Text(
+                          description,
+                          style: AppTextStyle.mediumNormalText.copyWith(
+                            fontSize: 14,
+                            color: AppColors.white,
+                            height: 1.5,
+                          ),
+                        ),
                       ),
-                    ),
-                    child: Text(
-                      data['resolutionNotes'],
-                      style: AppTextStyle.mediumNormalText.copyWith(
-                        fontSize: 14,
-                        color: AppColors.white,
-                        height: 1.5,
-                      ),
-                    ),
+                    ],
                   ),
+                  20.height,
                 ],
               ),
+        
+            if (data['resolutionNotes'] != null &&
+                data['resolutionNotes'] != '--' 
+            )
+              Column(
+                children: [
+                  _buildSectionCard(
+                    title: 'Resolution Notes',
+                    children: [
+                      Container(
+                        width: double.infinity,
+                        padding: const EdgeInsets.all(12),
+                        decoration: BoxDecoration(
+                          color: AppColors.backgroundColor,
+                          borderRadius: BorderRadius.circular(8),
+                          border: Border.all(
+                            color: AppColors.textGreyColor.withOpacity(0.3),
+                          ),
+                        ),
+                        child: Text(
+                          data['resolutionNotes'],
+                          style: AppTextStyle.mediumNormalText.copyWith(
+                            fontSize: 14,
+                            color: AppColors.white,
+                            height: 1.5,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  20.height,
+                ],
+              ),
+        
+            if (allocatedItems != null && allocatedItems.isNotEmpty) ...[
+              _buildAllocatedItemsSection(allocatedItems),
               20.height,
             ],
-          ),
-    
-        if (allocatedItems != null && allocatedItems.isNotEmpty) ...[
-          _buildAllocatedItemsSection(allocatedItems),
-          20.height,
-        ],
-      ],
+          ],
+        ),
+      ),
     );
   }
 
@@ -426,22 +433,81 @@ class AssetRequestDetailsScreen extends StatelessWidget {
     return DateFormat('dd MMM yyyy, hh:mm a').format(date);
   }
 
-  Color _getStatusColor(String status) {
+  Color _getStatusColor(String? status) {
+    if (status == null) return Colors.grey;
+
     switch (status.toLowerCase()) {
-      case 'allocated':
-      case 'approved':
-      case 'assigned':
-        return Colors.green;
       case 'pending':
-        return Colors.orange;
+        return Color(0xfffacc15);
+      case 'allocated':
+        return Color(0xff60a5fa);
+      case 'approved':
+        return Color(0xff4ade80);
       case 'rejected':
-        return Colors.red;
-      case 'in_progress':
-        return Colors.blue;
+        return Color(0xffef4444);
+      case 'replaced':
+        return Color(0xff22d3ee);
+      case 'in_progress' || 'in progress':
+        return Color(0xffc084fc);
+      case 'replaced':
+        return Color(0xff22d3ee);
+      case 'returned':
+        return Color(0xff818cf8);
+      case 'pending approval' || 'pending_approval':
+        return Color(0xfffacc15);
+      case 'disallocated':
+        return Color(0xfffb923c);
+        case 'resolved':
+        return Color(0xff22c55e);
+        case 'repaired':
+        return Color(0xff2dd4bf);
+
       default:
-        return Colors.grey;
+        return AppColors.lightGrey;
     }
   }
+
+  String getFormattedAssetStatus(String? status) {
+    if (status == null || status.isEmpty) return 'Unknown';
+
+    final cleanStatus = status.trim().toLowerCase();
+
+    final statusValue =
+        cleanStatus.contains('.') ? cleanStatus.split('.').last : cleanStatus;
+
+    switch (statusValue) {
+      case 'pending':
+        return 'Pending';
+      case 'in_progress':
+      case 'inprogress':
+        return 'In Progress';
+      case 'allocated':
+        return 'Allocated';
+      case 'approved':
+        return 'Approved';
+      case 'rejected':
+        return 'Rejected';
+      case 'replaced':
+        return 'Replaced';
+      case 'returned':
+        return 'Returned';
+      case 'pending_approval':
+      case 'pendingapproval': 
+        return 'Pending Approval';
+      case 'resolved':
+        return 'Resolved';
+      case 'repaired':
+        return 'Repaired';
+      case 'disallocated':
+        return 'Disallocated';
+      default:
+        return statusValue
+            .split('_')
+            .map((word) => word[0].toUpperCase() + word.substring(1))
+            .join(' ');
+    }
+  }
+
 
   String _formatStatus(String status) {
     return status.substring(0, 1).toUpperCase() +
