@@ -1,8 +1,10 @@
 import 'dart:async';
 import 'dart:math' as math;
+import 'dart:ui' as ui; 
 
 import 'package:dio/dio.dart'; // For Directions API
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart'; 
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
@@ -29,9 +31,22 @@ class TripLiveTrackingMapController extends GetxController {
   Marker? boardingMarker;
   Marker? droppingMarker;
   Marker? busMarker;
+  Set<Marker> stopMarkers = {};
+  
+  BitmapDescriptor? stopMarkerIcon;
 
   Set<Polyline> polylines = {};
   
+  MapType currentMapType = MapType.normal;
+
+  void toggleMapType() {
+    currentMapType = currentMapType == MapType.normal 
+        ? MapType.hybrid 
+        : MapType.normal;
+    update();
+    LoggerService.log('Map type switched to: $currentMapType');
+  }
+
   LatLng? boardingPoint;
   LatLng? droppingPoint;
   
@@ -127,6 +142,8 @@ class TripLiveTrackingMapController extends GetxController {
 
       LoggerService.log(' TripLiveTracking: STARTING INITIALIZATION');
 
+      await _createCustomMarkerBitmap();
+
       await fetchRouteDetails();
 
       hasInitialDataLoaded = true;
@@ -146,6 +163,48 @@ class TripLiveTrackingMapController extends GetxController {
       LoggerService.log(' TripLiveTracking: Init error → $e\n$stack');
       hasInitialDataLoaded = true;
       update();
+    }
+  }
+
+  Future<void> _createCustomMarkerBitmap() async {
+    try {
+      final ui.PictureRecorder pictureRecorder = ui.PictureRecorder();
+      final Canvas canvas = Canvas(pictureRecorder);
+      final Paint paint = Paint()..color = const Color(0xFFFFC107); // Amber/Yellow
+      final double size = 100.0;
+      
+      canvas.drawCircle(Offset(size / 2, size / 2), size / 2, paint);
+      
+      final Paint borderPaint = Paint()
+        ..color = Colors.black
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 4.0;
+      canvas.drawCircle(Offset(size / 2, size / 2), (size / 2) - 2, borderPaint);
+
+     TextPainter textPainter = TextPainter(textDirection: TextDirection.ltr);
+      textPainter.text = TextSpan(
+        text: String.fromCharCode(Icons.directions_bus.codePoint),
+        style: TextStyle(
+          fontSize: size * 0.6,
+          fontFamily: Icons.directions_bus.fontFamily,
+          color: Colors.black, 
+        ),
+      );
+      textPainter.layout();
+      textPainter.paint(
+        canvas,
+        Offset((size - textPainter.width) / 2, (size - textPainter.height) / 2),
+      );
+
+      final ui.Image image = await pictureRecorder.endRecording().toImage(size.toInt(), size.toInt());
+      final ByteData? data = await image.toByteData(format: ui.ImageByteFormat.png);
+      
+      if (data != null) {
+        stopMarkerIcon = BitmapDescriptor.fromBytes(data.buffer.asUint8List());
+        LoggerService.log('Custom Stop Marker Icon generated successfully');
+      }
+    } catch (e) {
+      LoggerService.log('Error creating custom marker: $e');
     }
   }
 
@@ -364,6 +423,7 @@ class TripLiveTrackingMapController extends GetxController {
 
   void _createMarkers(route_details.Route route) {
     try {
+      stopMarkers.clear();
       if (boardingPoint != null) {
         boardingMarker = Marker(
           markerId: const MarkerId('boarding'),
@@ -391,6 +451,35 @@ class TripLiveTrackingMapController extends GetxController {
         );
         LoggerService.log(' Dropping marker created at $droppingPoint');
       }
+
+      if (route.routeDetails != null && route.routeDetails!.isNotEmpty) {
+        final details = route.routeDetails!;
+        for (int i = 0; i < details.length; i++) {
+          final detail = details[i];
+          if (i == 0 || i == details.length - 1) continue;
+
+          if (detail.coordinates?.lat != null && detail.coordinates?.lng != null) {
+            final pos = LatLng(detail.coordinates!.lat!, detail.coordinates!.lng!);
+            if (pos.latitude == 0 && pos.longitude == 0) continue;
+
+            stopMarkers.add(
+              Marker(
+                markerId: MarkerId('stop_${detail.id ?? i}'),
+                position: pos,
+                infoWindow: InfoWindow(
+                  title: detail.boardingPoint ?? 'Stop ${i + 1}',
+                  snippet: 'Route Stop',
+                ),
+                icon: stopMarkerIcon ?? BitmapDescriptor.defaultMarkerWithHue(BitmapDescriptor.hueYellow),
+                visible: true,
+                anchor: const Offset(0.5, 0.5), 
+              ),
+            );
+          }
+        }
+        LoggerService.log(' Added ${stopMarkers.length} intermediate stop markers');
+      }
+
     } catch (e) {
       LoggerService.log(' Error creating markers → $e');
     }

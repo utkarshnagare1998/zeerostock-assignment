@@ -71,15 +71,34 @@ class _TripLiveTrackingMapScreenState
           GetBuilder<TripLiveTrackingMapController>(
             tag: controllerTag,
             builder: (controller) {
-              return IconButton(
-                icon: const Icon(Icons.my_location, color: Colors.white),
-                onPressed: controller.hasInitialDataLoaded
-                    ? () {
-                        LoggerService.log('🎯 Recenter button pressed');
-                        controller.fitBoundsToRoute();
-                      }
-                    : null,
-                tooltip: 'Recenter Map',
+              return Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  IconButton(
+                    icon: Icon(
+                      controller.currentMapType == MapType.hybrid 
+                          ? Icons.map 
+                          : Icons.satellite_alt,
+                      color: Colors.white,
+                    ),
+                    onPressed: () {
+                      controller.toggleMapType();
+                    },
+                    tooltip: controller.currentMapType == MapType.hybrid 
+                        ? 'Switch to Normal View' 
+                        : 'Switch to Satellite View',
+                  ),
+                  IconButton(
+                    icon: const Icon(Icons.my_location, color: Colors.white),
+                    onPressed: controller.hasInitialDataLoaded
+                        ? () {
+                            LoggerService.log('Recenter button pressed');
+                            controller.fitBoundsToRoute();
+                          }
+                        : null,
+                    tooltip: 'Recenter Map',
+                  ),
+                ],
               );
             },
           ),
@@ -135,6 +154,11 @@ class _TripLiveTrackingMapScreenState
       LoggerService.log('    Added bus marker');
     }
 
+    if (controller.stopMarkers.isNotEmpty) {
+      markers.addAll(controller.stopMarkers);
+      LoggerService.log('    Added ${controller.stopMarkers.length} stop markers');
+    }
+
     LoggerService.log(' Rendering map:');
     LoggerService.log('   - Markers: ${markers.length}');
     LoggerService.log('   - Polylines: ${controller.polylines.length}');
@@ -164,7 +188,7 @@ class _TripLiveTrackingMapScreenState
       buildingsEnabled: false,
       trafficEnabled: false,
       indoorViewEnabled: false,
-      mapType: MapType.normal,
+      mapType: controller.currentMapType,
       padding: const EdgeInsets.only(
         bottom: 200, 
         top: 80,    
