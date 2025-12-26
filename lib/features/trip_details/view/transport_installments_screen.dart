@@ -21,7 +21,6 @@ class TransportInstallmentsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     // Calculate summary
-    final int totalInstallments = installments.length;
     final int paidCount = installments.where((i) => i.status?.toLowerCase() == 'paid').length;
     final int pendingCount = installments.where((i) => i.status?.toLowerCase() == 'pending').length;
     

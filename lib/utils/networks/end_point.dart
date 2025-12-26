@@ -82,6 +82,7 @@ class EndPoint {
   static const String getAllRecentTripsUrl =  '/auth/api/transport-trips/client/';
   static const String getTripParticipantsUrl = '/auth/api/route-participants/client/';
   static const String updateActiveTripLocationUrl ='/auth/api/active/trip/client/';
+  static const String getActiveTripUrl = '/auth/api/active/trip/client/';
   static const String getAllRouteUrl = '/auth/api/vehicle-driver-mapping/client/';
   static const String getNextStopUrl = '/auth/api/routes/client/';
   static const String getStaticsticsUrl = '/auth/api/routes/client/';

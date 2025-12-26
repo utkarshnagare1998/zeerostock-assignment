@@ -242,7 +242,7 @@ class TripDetailBottomSheet extends StatelessWidget {
                 child: _buildInfoItem(
                   icon: Icons.event_available,
                   label: 'End Date',
-                  value: DateTimeConversion.formatBackendDateWithIST(tripDetail.endDate),
+                  value: DateTimeConversion.formatBackendDateWithIST(tripDetail.endDate.toString()),
                   iconColor: AppColors.yellowColor,
                 ),
               ),

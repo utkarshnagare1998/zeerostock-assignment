@@ -35,9 +35,9 @@ class TripsCardDetailsModel {
 class Data {
     String? tripsId;
     DateTime? startDate;
-    dynamic endDate;
+    DateTime? endDate;
     String? startTime;
-    dynamic endTime;
+    String? endTime;
     String? routeId;
     String? vehicleId;
     String? driverId;
@@ -54,6 +54,8 @@ class Data {
     Driver? driver;
     Vehicle? vehicle;
     dynamic caretaker;
+    dynamic boardingPoint;
+    dynamic droppingPoint;
 
     Data({
         this.tripsId,
@@ -77,12 +79,14 @@ class Data {
         this.driver,
         this.vehicle,
         this.caretaker,
+        this.boardingPoint,
+        this.droppingPoint,
     });
 
     factory Data.fromJson(Map<String, dynamic> json) => Data(
         tripsId: json["trips_id"],
         startDate: json["start_date"] == null ? null : DateTime.parse(json["start_date"]),
-        endDate: json["end_date"],
+        endDate: json["end_date"] == null ? null : DateTime.parse(json["end_date"]),
         startTime: json["start_time"],
         endTime: json["end_time"],
         routeId: json["route_id"],
@@ -101,12 +105,14 @@ class Data {
         driver: json["driver"] == null ? null : Driver.fromJson(json["driver"]),
         vehicle: json["vehicle"] == null ? null : Vehicle.fromJson(json["vehicle"]),
         caretaker: json["caretaker"],
+        boardingPoint: json["boarding_point"],
+        droppingPoint: json["dropping_point"],
     );
 
     Map<String, dynamic> toJson() => {
         "trips_id": tripsId,
         "start_date": startDate?.toIso8601String(),
-        "end_date": endDate,
+        "end_date": endDate?.toIso8601String(),
         "start_time": startTime,
         "end_time": endTime,
         "route_id": routeId,
@@ -125,6 +131,8 @@ class Data {
         "driver": driver?.toJson(),
         "vehicle": vehicle?.toJson(),
         "caretaker": caretaker,
+        "boarding_point": boardingPoint,
+        "dropping_point": droppingPoint,
     };
 }
 
