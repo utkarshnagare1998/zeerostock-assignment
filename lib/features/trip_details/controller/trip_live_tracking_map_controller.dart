@@ -34,6 +34,7 @@ class TripLiveTrackingMapController extends GetxController {
   Set<Marker> stopMarkers = {};
   
   BitmapDescriptor? stopMarkerIcon;
+  BitmapDescriptor? liveBusIcon;
 
   Set<Polyline> polylines = {};
   
@@ -143,6 +144,7 @@ class TripLiveTrackingMapController extends GetxController {
       LoggerService.log(' TripLiveTracking: STARTING INITIALIZATION');
 
       await _createCustomMarkerBitmap();
+      await _createLiveBusMarkerBitmap();
 
       await fetchRouteDetails();
 
@@ -521,6 +523,53 @@ class TripLiveTrackingMapController extends GetxController {
     return smoothed;
   }
 
+
+
+  Future<void> _createLiveBusMarkerBitmap() async {
+    try {
+      final ui.PictureRecorder pictureRecorder = ui.PictureRecorder();
+      final Canvas canvas = Canvas(pictureRecorder);
+      final double size = 120.0; 
+      
+      final Paint shadowPaint = Paint()..color = Colors.orange.withOpacity(0.3);
+      canvas.drawCircle(Offset(size / 2, size / 2), size / 2, shadowPaint);
+
+      final Paint bgPaint = Paint()..color = Colors.white;
+      canvas.drawCircle(Offset(size / 2, size / 2), (size / 2) - 8, bgPaint);
+      
+      final Paint borderPaint = Paint()
+        ..color = Colors.deepOrange
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 4.0;
+      canvas.drawCircle(Offset(size / 2, size / 2), (size / 2) - 10, borderPaint);
+
+      TextPainter textPainter = TextPainter(textDirection: TextDirection.ltr);
+      textPainter.text = TextSpan(
+        text: String.fromCharCode(Icons.directions_bus_filled.codePoint),
+        style: TextStyle(
+          fontSize: size * 0.55,
+          fontFamily: Icons.directions_bus_filled.fontFamily,
+          color: Colors.deepOrange, 
+        ),
+      );
+      textPainter.layout();
+      textPainter.paint(
+        canvas,
+        Offset((size - textPainter.width) / 2, (size - textPainter.height) / 2),
+      );
+
+      final ui.Image image = await pictureRecorder.endRecording().toImage(size.toInt(), size.toInt());
+      final ByteData? data = await image.toByteData(format: ui.ImageByteFormat.png);
+      
+      if (data != null) {
+        liveBusIcon = BitmapDescriptor.fromBytes(data.buffer.asUint8List());
+        LoggerService.log('Custom Live Bus Icon generated successfully');
+      }
+    } catch (e) {
+      LoggerService.log('Error creating live bus marker: $e');
+    }
+  }
+
   void startPolling() {
     if (pollingTimer != null) return;
     pollingTimer = Timer.periodic(pollInterval, (_) => fetchActiveTripLocation());
@@ -550,40 +599,55 @@ class TripLiveTrackingMapController extends GetxController {
         '${EndPoint.getActiveTripUrl}$clientId/trip/$tripId',
       );
 
-      if (response == null || response is! Map<String, dynamic>) {
-        isPolling = false;
-        return;
+      dynamic coords;
+      if (response != null && response is Map<String, dynamic>) {
+        final model = active_trip.ActiveTripModel.fromJson(response);
+        if (model.data?.isNotEmpty == true) {
+           coords = model.data!.first.coordinates;
+        }
       }
 
-      final model = active_trip.ActiveTripModel.fromJson(response);
-      final data = model.data?.isNotEmpty == true ? model.data!.first : null;
-      final coords = data?.coordinates;
 
-      if (coords?.lat == null || coords?.lng == null || coords!.lat! == 0 || coords.lng! == 0) {
-        isPolling = false;
-        return;
+      LatLng? targetPosition;
+      String snippetText = 'Live tracking';
+      double rotation = 0.0;
+
+      if (coords?.lat != null && coords?.lng != null && coords!.lat != 0 && coords!.lng != 0) {
+        targetPosition = LatLng(coords.lat!, coords.lng!);
+        previousBusPosition = busMarker?.position;
+        rotation = _calculateBearing(previousBusPosition, targetPosition);
+        snippetText = 'Live tracking';
+      } else {
+        if (busMarker == null && boardingPoint != null) {
+          targetPosition = boardingPoint;
+          snippetText = 'Scheduled Start';
+          rotation = 0.0;
+        } 
+    }
+
+
+      if (targetPosition != null) {
+        busMarker = Marker(
+          markerId: const MarkerId('bus'),
+          position: targetPosition,
+          infoWindow: InfoWindow(
+            title: '🚌 Bus Location',
+            snippet: snippetText,
+          ),
+          icon: liveBusIcon ?? BitmapDescriptor.defaultMarkerWithHue(BitmapDescriptor.hueOrange),
+          rotation: rotation,
+          anchor: const Offset(0.5, 0.5), 
+          zIndex: 10,
+          visible: true,
+        );
+
+        update();
+
+        if (isMapReady && hasTriedInitialFit && snippetText == 'Live tracking') {
+          await _smoothCameraMove(targetPosition);
+        }
       }
 
-      final newBusPosition = LatLng(coords.lat!, coords.lng!);
-      previousBusPosition = busMarker?.position;
-
-      busMarker = Marker(
-        markerId: const MarkerId('bus'),
-        position: newBusPosition,
-        infoWindow: const InfoWindow(
-          title: '🚌 Bus Location',
-          snippet: 'Live tracking',
-        ),
-        icon: BitmapDescriptor.defaultMarkerWithHue(BitmapDescriptor.hueOrange),
-        rotation: _calculateBearing(previousBusPosition, newBusPosition),
-        visible: true,
-      );
-
-      update();
-
-      if (isMapReady && hasTriedInitialFit) {
-        await _smoothCameraMove(newBusPosition);
-      }
     } catch (e) {
       LoggerService.log(' Active trip error → $e');
     } finally {
