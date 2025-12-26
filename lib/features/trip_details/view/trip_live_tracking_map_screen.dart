@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:office_book_app/utils/extension/sized_box_extension.dart';
+import 'package:office_book_app/utils/themes/app_text_style.dart';
 
 import '../../../utils/constants/app_colors.dart';
 import '../../../utils/logger_service.dart';
@@ -251,7 +252,7 @@ class _TripLiveTrackingMapScreenState
                       children: [
                         Text(
                           controller.isActiveTrip ? 'Trip Active' : 'Scheduled',
-                          style: TextStyle(
+                          style:  AppTextStyle.mediumNormalText.copyWith(
                             color: controller.isActiveTrip
                                 ? Colors.green.shade700
                                 : Colors.orange.shade700,
@@ -262,7 +263,7 @@ class _TripLiveTrackingMapScreenState
                         if (controller.isActiveTrip)
                           Text(
                             'Tracking live',
-                            style: TextStyle(
+                            style:  AppTextStyle.mediumNormalText.copyWith(
                               color: Colors.grey.shade600,
                               fontSize: 12,
                             ),
@@ -368,7 +369,7 @@ class _TripLiveTrackingMapScreenState
                           children: [
                             Text(
                               'Bus on Route',
-                              style: TextStyle(
+                              style:  AppTextStyle.mediumNormalText.copyWith(
                                 color: Colors.orange.shade900,
                                 fontWeight: FontWeight.bold,
                                 fontSize: 14,
@@ -377,7 +378,7 @@ class _TripLiveTrackingMapScreenState
                             2.height,
                             Text(
                               'Follow the orange marker',
-                              style: TextStyle(
+                              style:  AppTextStyle.mediumNormalText.copyWith(
                                 color: Colors.orange.shade700,
                                 fontSize: 12,
                               ),
@@ -398,7 +399,7 @@ class _TripLiveTrackingMapScreenState
                             4.width,
                             Text(
                               'LIVE',
-                              style: TextStyle(
+                              style:  AppTextStyle.mediumNormalText.copyWith(
                                 color: Colors.orange.shade700,
                                 fontWeight: FontWeight.bold,
                                 fontSize: 11,
