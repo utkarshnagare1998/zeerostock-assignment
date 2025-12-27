@@ -1,3 +1,5 @@
+import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
 import 'package:get/get.dart';
 import 'package:office_book_app/features/asset_managment/model/asset_request_details_model.dart';
 import 'package:office_book_app/features/asset_managment/model/assets_approved_requiest_model.dart'
@@ -10,8 +12,11 @@ import 'package:office_book_app/features/asset_managment/model/get_all_requiest_
 import 'package:office_book_app/features/asset_managment/repo/assets_requiest_repo.dart';
 import 'package:office_book_app/features/asset_managment/widget/assets_alloketed.dart';
 import 'package:office_book_app/features/asset_managment/widget/assets_pending.dart';
+import 'package:office_book_app/utils/extension/sized_box_extension.dart';
+import '../../../utils/constants/app_colors.dart';
 import '../../../utils/logger_service.dart';
 import '../../../utils/networks/toast_services/toast_services.dart';
+import '../../../utils/themes/app_text_style.dart';
 import '../../../utils/widgets/loader/show_loading_dialog.dart';
 import '../model/workflow_trigger_response_model.dart';
 
@@ -21,8 +26,12 @@ class AssetsController extends GetxController {
   var allocatedAssets = <AllocatedAsset>[].obs;
   var allRequests = <GetAllocatedAsset>[].obs;
 
+  Set<int> expandedLevels = {};
+
   /// Repo
   final IAssetRequestRepo _assetsRepo = AssetRequestRepo();
+
+  TextEditingController rejectReasonController = TextEditingController();
 
   /// Keys
   final String assetsKey = 'assets_key';
@@ -729,5 +738,235 @@ class AssetsController extends GetxController {
       hideLoadingDialog();
     }
   }
+
+Future<void> approveWorkflowRequest({
+  required String clientId,
+  required String approverId,
+  required String requestId,
+}) async {
+  try {
+    showLoadingDialog();
+    
+    Map<String, dynamic> data = {
+      "status": "approved",
+    };
+
+    final response = await _assetsRepo.approveWorkflowTriggerRequest(
+      clientId: clientId,
+      approverId: approverId,
+      data: data,
+    );
+
+    bool isSuccess = false;
+    if (response != null) {
+      if (response['success'] == true || 
+          response['success'] == "true" || 
+          response['success'] == 1 ||
+          response['success'] == "1") {
+        isSuccess = true;
+      }
+    }
+
+    if (isSuccess) {
+      ToastServices.success("Success", response?['message'] ?? "Request approved successfully");
+      
+      _workflowTriggerResponseModel = null;
+      expandedLevels.clear();
+      
+      update([assetsKey]);
+      
+      await getWorkflowTriggerData( 
+        clientId: clientId,
+        triggerId: requestId,
+      );
+      
+      update([assetsKey]);
+      update();
+      
+      update([assetsKey]);
+    } else {
+      ToastServices.error("Error", response?['message'] ?? "Failed to approve request");
+    }
+  } catch (e) {
+    LoggerService.log("Error approving workflow request: $e");
+    ToastServices.error("Error", "Failed to approve request");
+  } finally {
+    hideLoadingDialog();
+  }
+}
+
+Future<void> rejectWorkflowRequest({
+  required String clientId,
+  required String approverId,
+  required String requestId,
+  required String reason,
+}) async {
+  try {
+    if (reason.trim().isEmpty) {
+      ToastServices.error("Error", "Please provide a reason for rejection");
+      return;
+    }
+
+    showLoadingDialog();
+    
+    Map<String, dynamic> data = {
+      "status": "rejected",
+      "reason": reason.trim(),
+    };
+
+    final response = await _assetsRepo.approveWorkflowTriggerRequest(
+      clientId: clientId,
+      approverId: approverId,
+      data: data,
+    );
+
+    bool isSuccess = false;
+    if (response != null) {
+      if (response['success'] == true || 
+          response['success'] == "true" || 
+          response['success'] == 1 ||
+          response['success'] == "1") {
+        isSuccess = true;
+      }
+    }
+
+    if (isSuccess) {
+      ToastServices.success("Success", response?['message'] ?? "Request rejected successfully");
+      rejectReasonController.clear();
+      
+      _workflowTriggerResponseModel = null;
+      expandedLevels.clear();
+            update([assetsKey]);
+      
+      await getWorkflowTriggerData(
+        clientId: clientId,
+        triggerId: requestId,
+      );
+      
+      update([assetsKey]);
+      update();
+      
+      update([assetsKey]);
+    } else {
+      ToastServices.error("Error", response?['message'] ?? "Failed to reject request");
+    }
+  } catch (e) {
+    LoggerService.log("Error rejecting workflow request: $e");
+    ToastServices.error("Error", "Failed to reject request");
+  } finally {
+    hideLoadingDialog();
+  }
+}
+
+void showRejectDialog({
+  required BuildContext context,
+  required String clientId,
+  required String approverId,
+  required String requestId,
+}) {
+  rejectReasonController.clear();
+  
+  showDialog(
+    context: context,
+    builder: (context) => AlertDialog(
+      backgroundColor: AppColors.cardBackgroundColor,
+      title: Text(
+        'Reject Request',
+        style: AppTextStyle.mediumHeader.copyWith(
+          color: AppColors.white,
+          fontSize: 18,
+        ),
+      ),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            'Please provide a reason for rejection:',
+            style: AppTextStyle.mediumNormalText.copyWith(
+              color: AppColors.textGreyColor,
+              fontSize: 14,
+            ),
+          ),
+          16.height,
+          TextField(
+            controller: rejectReasonController,
+            maxLines: 3,
+            style: AppTextStyle.mediumNormalText.copyWith(
+              color: AppColors.white,
+            ),
+            decoration: InputDecoration(
+              hintText: 'Enter rejection reason...',
+              hintStyle: AppTextStyle.mediumNormalText.copyWith(
+                color: AppColors.textGreyColor.withOpacity(0.5),
+              ),
+              filled: true,
+              fillColor: AppColors.backgroundColor,
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(8),
+                borderSide: BorderSide(
+                  color: AppColors.textGreyColor.withOpacity(0.3),
+                ),
+              ),
+              enabledBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(8),
+                borderSide: BorderSide(
+                  color: AppColors.textGreyColor.withOpacity(0.3),
+                ),
+              ),
+              focusedBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(8),
+                borderSide: BorderSide(
+                  color: AppColors.parentBgColor,
+                  width: 2,
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: Text(
+            'Cancel',
+            style: AppTextStyle.mediumNormalText.copyWith(
+              color: AppColors.textGreyColor,
+            ),
+          ),
+        ),
+        ElevatedButton(
+          onPressed: () {
+            Navigator.pop(context);
+            rejectWorkflowRequest(
+              clientId: clientId,
+              approverId: approverId,
+              requestId: requestId,
+              reason: rejectReasonController.text,
+            );
+          },
+          style: ElevatedButton.styleFrom(
+            backgroundColor: Color(0xffef4444),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(8),
+            ),
+          ),
+          child: Text(
+            'Reject',
+            style: AppTextStyle.mediumNormalText.copyWith(
+              color: AppColors.white,
+            ),
+          ),
+        ),
+      ],
+    ),
+  );
+}
+
+@override
+void dispose() {
+  rejectReasonController.dispose();
+  super.dispose();
+}
  
 }

@@ -145,6 +145,7 @@ class AssetCheckoutController extends GetxController {
   }
 
   Future<void> fetchCheckoutRequests(int page, int pageSize) async {
+   if (isPaginating || !hasMoreData) return;
     try {
       isPaginating = true;
       update([assetCheckoutKey]);
