@@ -6,6 +6,7 @@ import 'package:office_book_app/features/asset_managment/controller/add_allocati
 import 'package:office_book_app/features/asset_managment/controller/asset_checkout_controller.dart';
 import 'package:office_book_app/features/asset_managment/controller/asset_management_controller.dart';
 import 'package:office_book_app/features/asset_managment/controller/assets_requiest_controller.dart';
+import 'package:office_book_app/features/asset_managment/controller/new_asset_manager_action_controller.dart';
 import 'package:office_book_app/features/asset_managment/view/add_allocation_screen.dart';
 import 'package:office_book_app/features/asset_managment/view/add_checkout_screen.dart';
 import 'package:office_book_app/features/asset_managment/view/assets_requiest_screen.dart';
@@ -511,6 +512,8 @@ GoRoute(
     final extra = state.extra as Map<String, dynamic>?;
     Get.lazyPut<NewAssetsController>(() => NewAssetsController());
     Get.lazyPut<AssetsController>(() => AssetsController());
+        Get.lazyPut<NewAssetManagerActionController>(() => NewAssetManagerActionController());
+
     return AssetRequestDetailWithTabsScreen(
       requestId: extra?['requestId'] as String? ?? '',
       request: extra?['request'] as String?,

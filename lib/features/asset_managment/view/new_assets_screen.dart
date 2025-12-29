@@ -48,11 +48,9 @@ class _NewAssetsScreenState extends State<NewAssetsScreen>
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final NewAssetsController controller = Get.find<NewAssetsController>();
-      final AssetCheckoutController checkoutController =
-          Get.find<AssetCheckoutController>();
-
-      controller.getAllAssetCategories();
-      controller.fetchAssetRequests(1, controller.pageSize);
+      if (!controller.initialLoaded) {
+        controller.getAllAssetCategories();
+      }
     });
 
     _tabController.addListener(() {
@@ -65,7 +63,9 @@ class _NewAssetsScreenState extends State<NewAssetsScreen>
       if (_tabController.index == 1) {
         final AssetCheckoutController checkoutController =
             Get.find<AssetCheckoutController>();
-        checkoutController.getAllAssetCheckoutRequest();
+        if (!checkoutController.initialLoaded) {
+          checkoutController.getAllAssetCheckoutRequest();
+        }
       }
     });
   }
@@ -85,10 +85,6 @@ class _NewAssetsScreenState extends State<NewAssetsScreen>
 
     final BottomNavBarController bottomNavController =
         Get.find<BottomNavBarController>();
-
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      controller.getAllAssetCategories();
-    });
 
     final List<Tab> tabs = [
       Tab(
@@ -245,7 +241,7 @@ class _NewAssetsScreenState extends State<NewAssetsScreen>
               child: GetBuilder<NewAssetsController>(
                 id: controller.assetRequestKey,
                 builder: (_) {
-                  if (controller.isLoading) {
+                  if (controller.isLoading && !controller.initialLoaded) {
                     return const Center(
                       child: CircularProgressIndicator(
                         color: AppColors.parentBgColor,
@@ -399,7 +395,7 @@ class _NewAssetsScreenState extends State<NewAssetsScreen>
               child: GetBuilder<AssetCheckoutController>(
                 id: checkoutController.assetCheckoutKey,
                 builder: (_) {
-                  if (checkoutController.isLoading) {
+                  if (checkoutController.isLoading && !checkoutController.initialLoaded) {
                     return const Center(
                       child: CircularProgressIndicator(
                         color: AppColors.parentBgColor,

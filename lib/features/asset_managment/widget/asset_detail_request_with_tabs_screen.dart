@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:get_storage/get_storage.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:office_book_app/features/asset_managment/controller/new_assets_controller.dart';
@@ -10,6 +11,7 @@ import '../../../utils/constants/local_storage_key_strings.dart';
 import '../controller/assets_requiest_controller.dart';
 import '../model/asset_request_details_model.dart';
 import '../model/workflow_trigger_response_model.dart';
+import 'new_asset_manager_action_widget.dart';
 
 class AssetRequestDetailWithTabsScreen extends StatefulWidget {
   final String requestId;
@@ -30,9 +32,8 @@ class _AssetRequestDetailWithTabsScreenState
     extends State<AssetRequestDetailWithTabsScreen>
     with SingleTickerProviderStateMixin {
   late TabController _tabController;
-  final NewAssetsController controller = Get.find<NewAssetsController>();
-    final AssetsController assetcontroller = Get.find<AssetsController>();
-
+  final NewAssetsController newAssetsController = Get.find<NewAssetsController>();
+  final AssetsController assetcontroller = Get.find<AssetsController>();
 
   @override
   void initState() {
@@ -42,7 +43,7 @@ class _AssetRequestDetailWithTabsScreenState
   }
 
   void _fetchData() async {
-    await controller.getAssetRequestDetails(widget.requestId);
+    await newAssetsController.getAssetRequestDetails(widget.requestId);
 
     if (widget.request != null) {
       await assetcontroller.getWorkflowTriggerData(
@@ -80,7 +81,8 @@ class _AssetRequestDetailWithTabsScreenState
                           children: [
                             InkWell(
                               onTap: () => LocalStorageKeyStrings
-                                  .appNavKey.currentContext?.pop(),
+                                  .appNavKey.currentContext
+                                  ?.pop(),
                               child: const Icon(
                                 Icons.arrow_back_outlined,
                                 color: AppColors.white,
@@ -89,13 +91,37 @@ class _AssetRequestDetailWithTabsScreenState
                             ),
                             12.width,
                             Expanded(
-                              child: Text(
-                                'Asset Request Details',
-                                style: AppTextStyle.mediumNormalText.copyWith(
-                                  fontSize: 20,
-                                  fontWeight: FontWeight.bold,
-                                  color: AppColors.white,
-                                ),
+                              child: GetBuilder<NewAssetsController>(
+                                id: newAssetsController.assetDetailsKey,
+                                builder: (detailsController) {
+                                  final requestDetails =
+                                      detailsController.selectedAssetDetails;
+
+                                  String requestName = '';
+                                  if (requestDetails != null &&
+                                      requestDetails.items.isNotEmpty) {
+                                    final category =
+                                        requestDetails.items.first.assetCategory;
+                                    final name = category.name ?? '';
+                                    final subType = category.subType ?? '';
+
+                                    if (name.isNotEmpty && subType.isNotEmpty) {
+                                      requestName = ' - $name - $subType';
+                                    } else if (name.isNotEmpty) {
+                                      requestName = ' - $name';
+                                    }
+                                  }
+
+                                  return Text(
+                                    'Asset Request Details$requestName',
+                                    style:
+                                        AppTextStyle.mediumNormalText.copyWith(
+                                      fontSize: 20,
+                                      fontWeight: FontWeight.bold,
+                                      color: AppColors.white,
+                                    ),
+                                  );
+                                },
                               ),
                             ),
                           ],
@@ -145,7 +171,7 @@ class _AssetRequestDetailWithTabsScreenState
 
   Widget _buildRequestDetailsTab() {
     return GetBuilder<NewAssetsController>(
-      id: controller.assetDetailsKey,
+      id: newAssetsController.assetDetailsKey,
       builder: (newController) {
         if (newController.isLoadingDetails) {
           return const Center(
@@ -187,27 +213,27 @@ class _AssetRequestDetailWithTabsScreenState
              
 
               RichText(
-          text: TextSpan(
-            children: [
-              TextSpan(
-                text: 'Status: ',
-                style: AppTextStyle.mediumNormalText.copyWith(
-                  color: AppColors.textGreyColor,
-                  fontWeight: FontWeight.bold,
-                  fontSize: 16,
-                ),
-              ),
-              TextSpan(
-                text: getFormattedAssetStatus(request.status),
-                style: AppTextStyle.mediumNormalText.copyWith(
+                text: TextSpan(
+                  children: [
+                    TextSpan(
+                      text: 'Status: ',
+                      style: AppTextStyle.mediumNormalText.copyWith(
+                        color: AppColors.textGreyColor,
+                        fontWeight: FontWeight.bold,
+                        fontSize: 16,
+                      ),
+                    ),
+                    TextSpan(
+                      text: getFormattedAssetStatus(request.status),
+                      style: AppTextStyle.mediumNormalText.copyWith(
                   color:_getStatusColor(request.status),
-                  fontWeight: FontWeight.bold,
-                  fontSize: 16,
+                        fontWeight: FontWeight.bold,
+                        fontSize: 16,
+                      ),
+                    ),
+                  ],
                 ),
               ),
-            ],
-          ),
-        ),
               25.height,
 
               _buildSectionCard(
@@ -227,21 +253,29 @@ class _AssetRequestDetailWithTabsScreenState
                   if (request.items.isNotEmpty && request.items.first.assetCategory != null)
                     _buildDetailRow('Asset Category',
                         request.items.first.assetCategory.name ?? 'N/A'),
-                  _buildDetailRow('Priority', request.priority.isNotEmpty ? _formatStatus(request.priority) : 'N/A'),
                   _buildDetailRow(
-                      'Request Type', request.requestType.isNotEmpty ? _formatStatus(request.requestType) : 'N/A'),
+                      'Priority',
+                      request.priority.isNotEmpty
+                          ? _formatStatus(request.priority)
+                          : 'N/A'),
+                  _buildDetailRow(
+                      'Request Type',
+                      request.requestType.isNotEmpty
+                          ? _formatStatus(request.requestType)
+                          : 'N/A'),
                   if (request.items.isNotEmpty)
                     _buildDetailRow(
                         'Quantity', request.items.first.quantity.toString()),
                 ],
               ),
               20.height,
-
               _buildSectionCard(
                 title: 'Date Information',
                 children: [
-                  _buildDetailRow('Request Date', _formatDate(request.createdAt)),
-                  _buildDetailRow('Last Updated', _formatDate(request.updatedAt)),
+                  _buildDetailRow(
+                      'Request Date', _formatDate(request.createdAt.toString())),
+                  _buildDetailRow(
+                      'Last Updated', _formatDate(request.updatedAt.toString())),
                 ],
               ),
               20.height,
@@ -345,6 +379,8 @@ class _AssetRequestDetailWithTabsScreenState
     );
   }
 
+  Set<int> expandedLevels = {};
+
   Widget _buildWorkflowTab() {
     return GetBuilder<AssetsController>(
       id: assetcontroller.assetsKey,
@@ -419,7 +455,7 @@ class _AssetRequestDetailWithTabsScreenState
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-                           Text(
+              Text(
                 'Asset Request',
                 style: AppTextStyle.mediumHeader.copyWith(
                   fontSize: 16,
@@ -433,7 +469,7 @@ class _AssetRequestDetailWithTabsScreenState
                 final index = entry.key;
                 final level = entry.value;
                 final isLast = index == workflowData.levels.length - 1;
-                return _buildWorkflowLevelCard(level, isLast);
+                return _buildWorkflowLevelCard(level, isLast, index);
               }).toList(),
             ],
           ),
@@ -442,60 +478,34 @@ class _AssetRequestDetailWithTabsScreenState
     );
   }
 
-  Widget _buildManagerActionTab() {
-    return SingleChildScrollView(
-      padding: const EdgeInsets.all(20.0),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Container(
-            width: double.infinity,
-            padding: const EdgeInsets.all(20),
-            decoration: BoxDecoration(
-              color: AppColors.cardBackgroundColor,
-              borderRadius: BorderRadius.circular(12),
-            ),
-            child: Column(
-              children: [
-                Icon(
-                  Icons.admin_panel_settings_outlined,
-                  size: 60,
-                  color: AppColors.textGreyColor,
-                ),
-                20.height,
-                Text(
-                  'Manager action features will be displayed here',
-                  textAlign: TextAlign.center,
-                  style: AppTextStyle.mediumNormalText.copyWith(
-                    fontSize: 14,
-                    color: AppColors.textGreyColor,
-                  ),
-                ),
-                20.height,
-                Text(
-                  'This section can include:\n• Approve/Reject actions\n• Reassignment options\n• Comments/Notes\n• Status updates',
-                  textAlign: TextAlign.center,
-                  style: AppTextStyle.mediumNormalText.copyWith(
-                    fontSize: 13,
-                    color: AppColors.textGreyColor.withOpacity(0.7),
-                    height: 1.5,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
+Widget _buildWorkflowLevelCard(Level level, bool isLast, int levelIndex) {
+  final workflowData =
+      assetcontroller.workflowTriggerResponseModel!.data.first;
 
-  Widget _buildWorkflowLevelCard(Level level, bool isLast) {
-    final isCompleted = level.status.toLowerCase() == 'completed';
-    final isPending = level.status.toLowerCase() == 'pending';
+  String actualStatus =
+      _getActualLevelStatus(level, levelIndex, workflowData.levels);
 
-    return Column(
-      children: [
-        Container(
+  final isCompleted = actualStatus.toLowerCase() == 'completed';
+  final isRejected = actualStatus.toLowerCase() == 'rejected';
+  final isPending = actualStatus.toLowerCase() == 'pending';
+  final isNotStarted = actualStatus.toLowerCase() == 'not started';
+  final isExpanded = expandedLevels.contains(levelIndex);
+
+  final currentUserId =
+      GetStorage().read(LocalStorageKeyStrings.loggedInUserId);
+
+  return Column(
+    children: [
+      InkWell(
+        onTap: () {
+          if (isExpanded) {
+            expandedLevels.remove(levelIndex);
+          } else {
+            expandedLevels.add(levelIndex);
+          }
+          assetcontroller.update([assetcontroller.assetsKey]);
+        },
+        child: Container(
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
             color: AppColors.cardBackgroundColor,
@@ -503,9 +513,11 @@ class _AssetRequestDetailWithTabsScreenState
             border: Border.all(
               color: isCompleted
                   ? Colors.green.withOpacity(0.5)
-                  : isPending
-                      ? Colors.orange.withOpacity(0.5)
-                      : AppColors.textGreyColor.withOpacity(0.3),
+                  : isRejected
+                      ? Colors.red.withOpacity(0.5)
+                      : isPending
+                          ? Colors.orange.withOpacity(0.5)
+                          : AppColors.textGreyColor.withOpacity(0.3),
               width: 2,
             ),
           ),
@@ -517,16 +529,18 @@ class _AssetRequestDetailWithTabsScreenState
                   Container(
                     padding: const EdgeInsets.all(8),
                     decoration: BoxDecoration(
-                      color: _getStatusColor(level.status).withOpacity(0.2),
+                      color: _getStatusColor(actualStatus).withOpacity(0.2),
                       shape: BoxShape.circle,
                     ),
                     child: Icon(
                       isCompleted
                           ? Icons.check_circle
-                          : isPending
-                              ? Icons.schedule
-                              : Icons.radio_button_unchecked,
-                      color: _getStatusColor(level.status),
+                          : isRejected
+                              ? Icons.cancel
+                              : isPending
+                                  ? Icons.schedule
+                                  : Icons.lock_outline,
+                      color: _getStatusColor(actualStatus),
                       size: 20,
                     ),
                   ),
@@ -558,89 +572,307 @@ class _AssetRequestDetailWithTabsScreenState
                     padding:
                         const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                     decoration: BoxDecoration(
-                      color: _getStatusColor(level.status).withOpacity(0.2),
+                      color: _getStatusColor(actualStatus).withOpacity(0.2),
                       borderRadius: BorderRadius.circular(12),
                     ),
                     child: Text(
-                      level.status.toUpperCase(),
+                      actualStatus.toUpperCase(),
                       style: AppTextStyle.mediumNormalText.copyWith(
                         fontSize: 11,
-                        color: _getStatusColor(level.status),
+                        color: _getStatusColor(actualStatus),
                         fontWeight: FontWeight.w600,
                       ),
                     ),
                   ),
+                  8.width,
+                  Icon(
+                    isExpanded
+                        ? Icons.keyboard_arrow_up
+                        : Icons.keyboard_arrow_down,
+                    color: AppColors.white,
+                    size: 24,
+                  ),
                 ],
               ),
-              if (level.approvers.isNotEmpty) ...[
+
+              if (isExpanded && level.approvers.isNotEmpty) ...[
                 const Divider(color: AppColors.textGreyColor, height: 24),
                 ...level.approvers.map((approver) {
-                  return _buildApproverRow(approver);
+                  bool isCurrentUserApprover =
+                      approver.approvedBy.id == currentUserId;
+                  bool canShowButtons = isPending &&
+                      !isNotStarted &&
+                      !isRejected &&
+                      isCurrentUserApprover &&
+                      approver.canApprove == true &&
+                      approver.status.toLowerCase() == 'pending';
+
+                  return _buildApproverRow(approver, canShowButtons, level);
                 }).toList(),
               ],
             ],
           ),
         ),
-        if (!isLast)
-          Container(
-            margin: const EdgeInsets.symmetric(vertical: 8),
-            height: 30,
-            width: 2,
-            color: AppColors.textGreyColor.withOpacity(0.3),
-          ),
-      ],
+      ),
+      if (!isLast)
+        Container(
+          margin: const EdgeInsets.symmetric(vertical: 8),
+          height: 30,
+          width: 2,
+          color: AppColors.textGreyColor.withOpacity(0.3),
+        ),
+    ],
+  );
+}
+
+
+String _getActualLevelStatus(
+    Level currentLevel, int currentIndex, List<Level> allLevels) {
+  bool anyRejected = currentLevel.approvers
+      .any((approver) => approver.status.toLowerCase() == 'rejected');
+
+  if (anyRejected) {
+    return 'rejected';
+  }
+
+  if (currentLevel.status.toLowerCase() == 'completed') {
+    return 'completed';
+  }
+
+  bool allApproversCompleted = currentLevel.approvers.every((approver) =>
+      approver.status.toLowerCase() == 'approved' ||
+      approver.status.toLowerCase() == 'completed');
+
+  if (allApproversCompleted && currentLevel.approvers.isNotEmpty) {
+    return 'completed';
+  }
+
+  if (currentIndex == 0) {
+    bool hasPendingApprovers = currentLevel.approvers
+        .any((approver) => approver.status.toLowerCase() == 'pending');
+
+    if (hasPendingApprovers) {
+      return 'pending';
+    }
+  }
+
+  if (currentIndex > 0) {
+    Level previousLevel = allLevels[currentIndex - 1];
+
+    bool previousRejected = previousLevel.approvers
+        .any((approver) => approver.status.toLowerCase() == 'rejected');
+
+    if (previousRejected) {
+      return 'not started';
+    }
+
+    bool previousCompleted =
+        previousLevel.status.toLowerCase() == 'completed' ||
+            previousLevel.approvers.every((approver) =>
+                approver.status.toLowerCase() == 'approved' ||
+                approver.status.toLowerCase() == 'completed');
+
+    if (previousCompleted) {
+      bool hasPendingApprovers = currentLevel.approvers
+          .any((approver) => approver.status.toLowerCase() == 'pending');
+
+      if (hasPendingApprovers) {
+        return 'pending';
+      }
+    } else {
+      return 'not started';
+    }
+  }
+
+  return 'not started';
+}
+
+  Widget _buildManagerActionTab() {
+    return NewAssetManagerActionWidget(
+      requestId: widget.requestId,
+      clientId: widget.request,
     );
   }
 
-  Widget _buildApproverRow(Approver approver) {
+  Widget _buildApproverRow(
+      Approver approver, bool showActionButtons, Level level) {
     final fullName =
-        "${approver.approvedBy.firstName} ${approver.approvedBy.lastName}";
+        "${approver.levelApprover.approverUser.firstName} ${approver.levelApprover.approverUser.lastName}";
+        final approverName = '${approver.approvedBy.firstName} ${approver.approvedBy.lastName}';
+    final leavelApprover = level.recipientType.name;
     final isApproved = approver.status.toLowerCase() == 'approved';
     final isRejected = approver.status.toLowerCase() == 'rejected';
     final isPending = approver.status.toLowerCase() == 'pending';
 
+    String? rejectionReason;
+    if (approver.reason != null &&
+        approver.reason.toString().trim().isNotEmpty) {
+      rejectionReason = approver.reason.toString();
+    }
+
     return Container(
-      margin: const EdgeInsets.only(bottom: 8),
-      padding: const EdgeInsets.all(12),
+      margin: const EdgeInsets.only(bottom: 12),
+      padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: AppColors.backgroundColor,
         borderRadius: BorderRadius.circular(8),
       ),
-      child: Row(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          CircleAvatar(
-            radius: 20,
-            backgroundColor: AppColors.parentBgColor.withOpacity(0.3),
-            child: Text(
-              fullName.substring(0, 1).toUpperCase(),
-              style: AppTextStyle.mediumNormalText.copyWith(
-                color: AppColors.white,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-          ),
-          12.width,
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  fullName,
+          Row(
+            children: [
+              CircleAvatar(
+                radius: 24,
+                backgroundColor: AppColors.parentBgColor.withOpacity(0.3),
+                child: Text(
+                  fullName.substring(0, 1).toUpperCase(),
                   style: AppTextStyle.mediumNormalText.copyWith(
-                    fontSize: 14,
                     color: AppColors.white,
+                    fontWeight: FontWeight.bold,
+                    fontSize: 18,
+                  ),
+                ),
+              ),
+              16.width,
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      fullName,
+                      style: AppTextStyle.mediumNormalText.copyWith(
+                        fontSize: 15,
+                        color: AppColors.white,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    4.height,
+                    Text(
+                      leavelApprover,
+                      style: AppTextStyle.mediumNormalText.copyWith(
+                        fontSize: 13,
+                        color: AppColors.textGreyColor,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+
+              if (showActionButtons) ...[
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Container(
+                      height: 36,
+                      padding: const EdgeInsets.symmetric(horizontal: 12),
+                      child: ElevatedButton.icon(
+                        onPressed: () {
+                          assetcontroller.approveWorkflowRequest(
+                            clientId: widget.request!,
+                            approverId: approver.id,
+                            requestId: widget.requestId,
+                          );
+                        },
+                        icon: const Icon(Icons.check_circle, size: 16),
+                        label: const Text(
+                          'Approve',
+                          style: TextStyle(fontSize: 12),
+                        ),
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: Color(0xff4ade80),
+                          foregroundColor: AppColors.white,
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 12,
+                            vertical: 8,
+                          ),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(6),
+                          ),
+                          elevation: 0,
+                        ),
+                      ),
+                    ),
+                    8.width,
+                    Container(
+                      height: 36,
+                      padding: const EdgeInsets.symmetric(horizontal: 12),
+                      child: ElevatedButton.icon(
+                        onPressed: () {
+                          assetcontroller.showRejectDialog(
+                            context: context,
+                            clientId: widget.request!,
+                            approverId: approver.id,
+                            requestId: widget.requestId,
+                          );
+                        },
+                        icon: const Icon(Icons.cancel, size: 16),
+                        label: const Text(
+                          'Reject',
+                          style: TextStyle(fontSize: 12),
+                        ),
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: Color(0xffef4444),
+                          foregroundColor: AppColors.white,
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 12,
+                            vertical: 8,
+                          ),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(6),
+                          ),
+                          elevation: 0,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ] else ...[
+              
+              ],
+            ],
+          ),
+
+          if (!isPending && (isApproved || isRejected)) ...[
+            12.height,
+            Row(
+              children: [
+                Icon(
+                  isApproved ? Icons.check_circle : Icons.cancel,
+                  size: 16,
+                  color: _getStatusColor(approver.status),
+                ),
+                8.width,
+                Text(
+                  "Approved By :",
+                  style: AppTextStyle.mediumNormalText.copyWith(
+                    fontSize: 13,
+                    color: _getStatusColor(approver.status),
                     fontWeight: FontWeight.w600,
                   ),
-                ),
+                ),               
+                8.width,
+                
                 Text(
-                  approver.approvedBy.phone,
+                  approverName,
                   style: AppTextStyle.mediumNormalText.copyWith(
                     fontSize: 12,
-                    color: AppColors.textGreyColor,
+                    color: AppColors.white,
                   ),
                 ),
+                8.width,
+                
+              ],
+            ),
+            Row(
+              children: [
+                 Text("Date Information :",style: AppTextStyle.mediumNormalText.copyWith(
+                    fontSize: 12,
+                    color: AppColors.white,
+                  ),),
+                6.width,
                 Text(
-                  _formatDate(approver.updatedAt),
+                  _formatDate(approver.updatedAt.toString()),
                   style: AppTextStyle.mediumNormalText.copyWith(
                     fontSize: 11,
                     color: AppColors.textGreyColor,
@@ -648,29 +880,49 @@ class _AssetRequestDetailWithTabsScreenState
                 ),
               ],
             ),
-          ),
-          Column(
-            children: [
-              Icon(
-                isApproved
-                    ? Icons.check_circle
-                    : isRejected
-                        ? Icons.cancel
-                        : Icons.schedule,
-                color: _getStatusColor(approver.status),
-                size: 24,
-              ),
-              4.height,
-              Text(
-                approver.status.toUpperCase(),
-                style: AppTextStyle.mediumNormalText.copyWith(
-                  fontSize: 10,
-                  color: _getStatusColor(approver.status),
-                  fontWeight: FontWeight.w600,
+          ],
+
+          if (isRejected &&
+              rejectionReason != null &&
+              rejectionReason != 'null') ...[
+            12.height,
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.all(10),
+              decoration: BoxDecoration(
+                color: Color(0xffef4444).withOpacity(0.1),
+                borderRadius: BorderRadius.circular(6),
+                border: Border.all(
+                  color: Color(0xffef4444).withOpacity(0.3),
                 ),
               ),
-            ],
-          ),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Icon(
+                    Icons.info_outline,
+                    size: 16,
+                    color: Color(0xffef4444),
+                  ),
+                  8.width,
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Reason: $rejectionReason',
+                          style: AppTextStyle.mediumNormalText.copyWith(
+                            fontSize: 12,
+                            color: AppColors.white,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
         ],
       ),
     );
@@ -753,15 +1005,14 @@ class _AssetRequestDetailWithTabsScreenState
                   const Divider(color: AppColors.textGreyColor, height: 16),
                   _buildItemDetailRow(
                       'Serial Number', allocation.asset.serialNumber),
-                  _buildItemDetailRow('Unique ID',
-                      allocation.asset.uniqueIdentifier),
                   _buildItemDetailRow(
-                      'Assigned Date', _formatDate(allocation.assignedDate)),
+                      'Unique ID', allocation.asset.uniqueIdentifier),
+                  _buildItemDetailRow(
+                      'Assigned Date', _formatDate(allocation.assignedDate.toString())),
                   if (allocation.returnDate != null)
                     _buildItemDetailRow(
                         'Return Date', allocation.returnDate.toString()),
-                  _buildItemDetailRow(
-                      'Asset Status', allocation.asset.status),
+                  _buildItemDetailRow('Asset Status', allocation.asset.status),
                 ],
               ),
             );
@@ -871,40 +1122,43 @@ class _AssetRequestDetailWithTabsScreenState
     );
   }
 
-  String _formatDate(DateTime date) {
-    return DateFormat('dd MMM yyyy, hh:mm a').format(date);
-  }
+ String _formatDate(String? isoDate) {
+  if (isoDate == null) return '--';
+  return DateFormat('MM/dd/yyyy, hh:mm a')
+      .format(DateTime.parse(isoDate).toLocal());
+}
 
-  
-   Color _getStatusColor(String? status) {
+  Color _getStatusColor(String? status) {
     if (status == null) return Colors.grey;
 
     switch (status.toLowerCase()) {
+      case 'not started':
+        return Color(0xff6b7280); 
       case 'pending':
         return Color(0xfffacc15);
       case 'allocated':
         return Color(0xff60a5fa);
       case 'approved':
+      case 'completed':
         return Color(0xff4ade80);
       case 'rejected':
         return Color(0xffef4444);
       case 'replaced':
         return Color(0xff22d3ee);
-      case 'in_progress' || 'in progress':
+      case 'in_progress':
+      case 'in progress':
         return Color(0xffc084fc);
-      case 'replaced':
-        return Color(0xff22d3ee);
       case 'returned':
         return Color(0xff818cf8);
-      case 'pending approval' || 'pending_approval':
+      case 'pending approval':
+      case 'pending_approval':
         return Color(0xfffacc15);
       case 'disallocated':
         return Color(0xfffb923c);
-        case 'resolved':
+      case 'resolved':
         return Color(0xff22c55e);
-        case 'repaired':
+      case 'repaired':
         return Color(0xff2dd4bf);
-
       default:
         return AppColors.lightGrey;
     }
@@ -919,6 +1173,8 @@ class _AssetRequestDetailWithTabsScreenState
         cleanStatus.contains('.') ? cleanStatus.split('.').last : cleanStatus;
 
     switch (statusValue) {
+      case 'not started':
+        return 'Not Started';
       case 'pending':
         return 'Pending';
       case 'in_progress':
@@ -928,6 +1184,8 @@ class _AssetRequestDetailWithTabsScreenState
         return 'Allocated';
       case 'approved':
         return 'Approved';
+      case 'completed':
+        return 'Completed';
       case 'rejected':
         return 'Rejected';
       case 'replaced':
@@ -935,7 +1193,7 @@ class _AssetRequestDetailWithTabsScreenState
       case 'returned':
         return 'Returned';
       case 'pending_approval':
-      case 'pendingapproval': 
+      case 'pendingapproval':
         return 'Pending Approval';
       case 'resolved':
         return 'Resolved';
