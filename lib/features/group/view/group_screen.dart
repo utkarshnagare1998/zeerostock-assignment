@@ -233,12 +233,9 @@ class GroupScreen extends StatelessWidget {
                                         GetStorage().write(
                                             LocalStorageKeyStrings.clientName, orgnDetails.orgnName);
                                         GetStorage().write(LocalStorageKeyStrings.isLogin, true);
-
-                                        await bottomNavBarController.fetchBottomNavData(navigateAfterFetch: true);
-
-                                        await bottomNavBarController.refreshAllControllers();
-
                                         await controller.saveFirebaseToken(token ?? "");
+                                        await bottomNavBarController.fetchBottomNavData(navigateAfterFetch: true);
+                                        await bottomNavBarController.refreshAllControllers();
                                        hideLoadingDialog();
 
                                       } else {
