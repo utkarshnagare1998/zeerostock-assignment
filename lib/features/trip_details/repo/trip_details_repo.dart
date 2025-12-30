@@ -81,7 +81,7 @@ class TripDetailsRepo implements ITripDetailsRepo {
   }) async {
     try {
       final response = await _service.getRequest(
-        '${EndPoint.getAllRecentTripsUrl}$clientId/trip/$tripId',
+        '${EndPoint.getAllRecentTripsUrl}$clientId/trip/$tripId/myown',
       );
 
       return card_detail.TripsCardDetailsModel.fromJson(response);
