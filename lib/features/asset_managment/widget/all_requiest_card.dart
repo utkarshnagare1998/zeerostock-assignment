@@ -19,19 +19,6 @@ class GetAllAssetCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final request = fullRequest;
-    String assetType = asset.assetType;
-    if (request != null && request.items.isNotEmpty) {
-      final category = request.items.first.assetCategory;
-      assetType = _getAssetTypeName(category.name.toString(), category.subType);
-    }
-    final quantity = request != null && request.items.isNotEmpty
-        ? request.items.first.quantity.toString()
-        : '-';
-    final requestedBy = request!.requestType.name.toString();
-    final priority = request?.priority.name ?? asset.priority ?? 'Medium';
-    final status = request?.status.name ?? asset.status ?? 'Pending';
-
     return Card(
       margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
       shape: RoundedRectangleBorder(
@@ -41,80 +28,65 @@ class GetAllAssetCard extends StatelessWidget {
       shadowColor: Colors.black26,
       color: AppColors.bottomBarBackColor,
       child: Padding(
-        padding: const EdgeInsets.all(16.0),
+        padding: const EdgeInsets.all(12.0),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
+               crossAxisAlignment: CrossAxisAlignment.start, 
               children: [
                 Expanded(
                   child: Text(
-                        assetType,
-                        style: AppTextStyle.largeNormalText.copyWith(
-                          color: AppColors.white,
-                          fontSize: 17,
-                          fontWeight: FontWeight.w700,
-                        ),
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                      ),
+                    asset.assetType,
+                    style: AppTextStyle.largeNormalText.copyWith(
+                      color: AppColors.white,
+                      fontSize: 17,
+                      fontWeight: FontWeight.bold,
+                    ),
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                  ),
                 ),
-                                    _buildStatusBadge(status),
-
+                _buildStatusRow(asset.status),
               ],
             ),
-             8.height,
-            _buildDataRow('Quantity', quantity),
-            8.height,
-            _buildPriorityRow(priority.toString()),
-            8.height,
-            _buildDataRow('Request type', requestedBy),
-            8.height,
+            10.height,
+            _buildInfoRow(asset.memberName, "Member"),
+
+            if (asset.quantity != null) ...[
+              4.height,
+              _buildInfoRow(asset.quantity.toString(), "Quantity"),
+            ],
+
+              4.height,
+
+            _buildPriorityRow(asset.priority, "Priority"),
+
+            if (asset.requestType != null && asset.requestType!.isNotEmpty) ...[
+              4.height,
+              _buildInfoRow(asset.requestType!, "Request Type"),
+            ],
           ],
         ),
       ),
     );
   }
 
-  String _getAssetTypeName(String name, String? subType) {
-    String assetName = name;
-
-    if (subType != null && subType.isNotEmpty) {
-      assetName = '$assetName - ${subType.toUpperCase()}';
-    }
-
-    return assetName;
-  }
-
-  String _formatRequestType(String requestType) {
-    if (requestType.isEmpty) return 'New';
-
-    switch (requestType.toLowerCase()) {
-      case 'new':
-        return 'New';
-      case 'issue':
-        return 'Issue';
-      case 'return':
-        return 'Return';
-      case 'replacement':
-        return 'Replacement';
-      case 'repair':
-        return 'Repair';
-      default:
-        return requestType[0].toUpperCase() +
-            requestType.substring(1).toLowerCase();
-    }
-  }
-
-  Widget _buildDataRow(String label, String value, {bool isBold = false}) {
+  Widget _buildInfoRow(String value, String title) {
     return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        SizedBox(
-          width: 120,
+        Text(
+          "$title: ",
+          style: AppTextStyle.largeNormalText.copyWith(
+            color: AppColors.white,
+            fontWeight: FontWeight.w500,
+            fontSize: 15,
+          ),
+        ),
+        Expanded(
           child: Text(
-            '$label:',
+            value,
             style: AppTextStyle.largeNormalText.copyWith(
               color: AppColors.textGreyColor,
               fontSize: 14,
@@ -122,13 +94,75 @@ class GetAllAssetCard extends StatelessWidget {
             ),
           ),
         ),
-        Expanded(
+      ],
+    );
+  }
+
+  Widget _buildStatusRow(
+    String status,
+  ) {
+    Color bgColor;
+
+    switch (status.toLowerCase()) {
+      case 'pending':
+        bgColor = Color(0xfffacc15);
+        break;
+      case 'allocated':
+        bgColor = Color(0xff60a5fa);
+        break;
+      case 'approved':
+        bgColor = Color(0xff4ade80);
+        break;
+      case 'rejected':
+        bgColor = Color(0xffef4444);
+        break;
+      case 'replaced':
+        bgColor = Color(0xff22d3ee);
+        break;
+      case 'in_progress' || 'in progress':
+        bgColor = Color(0xffc084fc);
+        break;
+      case 'replaced':
+        bgColor = Color(0xff22d3ee);
+        break;
+      case 'returned':
+        bgColor = Color(0xff818cf8);
+        break;
+      case 'pending approval' || 'pending_approval':
+        bgColor = Color(0xfffacc15);
+        break;
+      case 'disallocated':
+        bgColor = Color(0xfffb923c);
+        break;
+      case 'resolved':
+        bgColor = Color(0xff22c55e);
+        break;
+      case 'repaired':
+        bgColor = Color(0xff2dd4bf);
+        break;
+
+      default:
+        bgColor = AppColors.lightGrey;
+    }
+
+    return Row(
+      children: [
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+          decoration: BoxDecoration(
+            color: bgColor.withOpacity(0.1),
+            borderRadius: BorderRadius.circular(20),
+            border: Border.all(
+              color: bgColor,
+              width: 1,
+            ),
+          ),
           child: Text(
-            value,
+            status.toUpperCase(),
             style: AppTextStyle.largeNormalText.copyWith(
-              color: isBold ? AppColors.white : AppColors.textGreyColor,
-              fontSize: isBold ? 16 : 14,
-              fontWeight: isBold ? FontWeight.bold : FontWeight.normal,
+              color: bgColor,
+              fontSize: 12,
+              fontWeight: FontWeight.bold,
             ),
           ),
         ),
@@ -136,13 +170,12 @@ class GetAllAssetCard extends StatelessWidget {
     );
   }
 
-  Widget _buildPriorityRow(String priority) {
-    final priorityLower = (priority ?? 'medium').toLowerCase();
-
+  Widget _buildPriorityRow(String priority, String title) {
     Color priorityColor;
-    switch (priorityLower) {
+
+    switch (priority.toLowerCase()) {
       case 'high':
-        priorityColor = Colors.red;
+        priorityColor = Colors.red.shade600;
         break;
       case 'medium':
         priorityColor = Colors.blue.shade600;
@@ -158,17 +191,13 @@ class GetAllAssetCard extends StatelessWidget {
     }
 
     return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        SizedBox(
-          width: 120,
-          child: Text(
-            'Priority:',
-            style: AppTextStyle.largeNormalText.copyWith(
-              color: AppColors.textGreyColor,
-              fontSize: 14,
-              fontWeight: FontWeight.w500,
-            ),
+        Text(
+          "$title: ",
+          style: AppTextStyle.largeNormalText.copyWith(
+            color: AppColors.white,
+            fontWeight: FontWeight.w500,
+            fontSize: 15,
           ),
         ),
         Expanded(
@@ -176,7 +205,7 @@ class GetAllAssetCard extends StatelessWidget {
             priority.toUpperCase(),
             style: AppTextStyle.largeNormalText.copyWith(
               color: priorityColor,
-              fontSize: 14,
+              fontSize: 13,
               fontWeight: FontWeight.bold,
             ),
           ),
@@ -198,7 +227,7 @@ class GetAllAssetCard extends StatelessWidget {
       child: Text(
         getFormattedAssetStatus(status),
         style: AppTextStyle.largeNormalText.copyWith(
-          color: _getStatusColor(status) ,
+          color: _getStatusColor(status),
           fontSize: 12,
           fontWeight: FontWeight.bold,
         ),
@@ -206,7 +235,7 @@ class GetAllAssetCard extends StatelessWidget {
     );
   }
 
-   Color _getStatusColor(String? status) {
+  Color _getStatusColor(String? status) {
     if (status == null) return Colors.grey;
 
     switch (status.toLowerCase()) {
@@ -230,9 +259,9 @@ class GetAllAssetCard extends StatelessWidget {
         return Color(0xfffacc15);
       case 'disallocated':
         return Color(0xfffb923c);
-        case 'resolved':
+      case 'resolved':
         return Color(0xff22c55e);
-        case 'repaired':
+      case 'repaired':
         return Color(0xff2dd4bf);
 
       default:
@@ -265,7 +294,7 @@ class GetAllAssetCard extends StatelessWidget {
       case 'returned':
         return 'Returned';
       case 'pending_approval':
-      case 'pendingapproval': 
+      case 'pendingapproval':
         return 'Pending Approval';
       case 'resolved':
         return 'Resolved';

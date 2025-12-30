@@ -159,6 +159,115 @@ class _AssignAssetWidgetState extends State<AddNewAssetWidget> {
                           },
                         ),
 
+20.height,
+
+Text(
+  'Quantity *',
+  style: AppTextStyle.smallNormalText.copyWith(
+    fontSize: 16,
+    fontWeight: FontWeight.w500,
+    color: AppColors.white,
+  ),
+),
+8.height,
+TextFormField(
+  initialValue: controller.selectedQuantity?.toString() ?? '',
+  keyboardType: TextInputType.number,
+  style: AppTextStyle.smallNormalText.copyWith(
+    color: AppColors.white,
+    fontSize: 16,
+  ),
+  decoration: InputDecoration(
+    hintText: 'Enter Quantity',
+    hintStyle: AppTextStyle.smallNormalText.copyWith(
+      color: AppColors.textGreyColor,
+      fontSize: 14,
+    ),
+    filled: true,
+    fillColor: AppColors.white.withOpacity(0.06),
+    enabledBorder: OutlineInputBorder(
+      borderRadius: BorderRadius.circular(8),
+      borderSide: BorderSide(
+        color: Colors.grey.withOpacity(0.4),
+      ),
+    ),
+    focusedBorder: OutlineInputBorder(
+      borderRadius: BorderRadius.circular(8),
+      borderSide: const BorderSide(
+        color: AppColors.parentBgColor,
+      ),
+    ),
+    errorBorder: OutlineInputBorder(
+      borderRadius: BorderRadius.circular(8),
+      borderSide: const BorderSide(
+        color: Colors.red,
+      ),
+    ),
+    focusedErrorBorder: OutlineInputBorder(
+      borderRadius: BorderRadius.circular(8),
+      borderSide: const BorderSide(
+        color: Colors.red,
+      ),
+    ),
+    contentPadding: const EdgeInsets.symmetric(
+      horizontal: 12,
+      vertical: 12,
+    ),
+  ),
+  onChanged: (value) {
+    if (value.isEmpty) {
+      controller.selectedQuantity = null;
+    } else {
+      controller.selectedQuantity = int.tryParse(value);
+    }
+  },
+  validator: (value) {
+    if (value == null || value.isEmpty) {
+      return 'Quantity is required';
+    }
+    final quantity = int.tryParse(value);
+    if (quantity == null) {
+      return 'Please enter a valid number';
+    }
+    if (quantity <= 0) {
+      return 'Quantity must be greater than 0';
+    }
+    return null;
+  },
+  autovalidateMode: AutovalidateMode.onUserInteraction,
+),
+
+17.height,
+GetBuilder<NewAssetsController>(
+  id: controller.listKey,
+  builder: (controller) {
+    return TitleDropdown(
+      title: "Request Type ",
+      isDence: true,
+      textStyle: AppTextStyle.largeNormalText
+          .copyWith(color: AppColors.white),
+      items: controller.requestTypeDropdownItems,
+      selectedValue: controller.selectedRequestType,
+      onChanged: (value) {
+        controller.selectedRequestType = value.toString();
+        controller.update([controller.listKey]);
+      },
+      isTitleRequired: true,
+      hintTextColor: AppColors.white,
+      isSearchable: false,
+      hintText: "Select request type",
+      validator: (value) {
+        if (value == null) {
+          return "Request type is required";
+        }
+        return null;
+      },
+      autovalidateMode: AutovalidateMode.onUserInteraction,
+    );
+  },
+),
+
+
                         17.height,
                         Text(
                           'Description',

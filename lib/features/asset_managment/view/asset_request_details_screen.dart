@@ -430,7 +430,7 @@ class AssetRequestDetailsScreen extends StatelessWidget {
   }
 
   String _formatDate(DateTime date) {
-    return DateFormat('dd MMM yyyy, hh:mm a').format(date);
+    return DateFormat('dd MMM yyyy').format(date);
   }
 
   Color _getStatusColor(String? status) {

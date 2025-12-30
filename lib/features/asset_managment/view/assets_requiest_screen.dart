@@ -31,7 +31,7 @@ class AssetRequestScreen extends StatefulWidget with BackNavigationHandler {
   State<AssetRequestScreen> createState() => _AssetRequestScreenState();
 }
 
-class _AssetRequestScreenState extends State<AssetRequestScreen> {
+class _AssetRequestScreenState extends State<AssetRequestScreen> with WidgetsBindingObserver {
   final AssetsController controller = Get.put(AssetsController());
   final AddAllocationController addAllocationController =
       Get.find<AddAllocationController>();
@@ -39,17 +39,33 @@ class _AssetRequestScreenState extends State<AssetRequestScreen> {
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       controller.getSelectedStatus();
     });
   }
 
   @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    super.didChangeAppLifecycleState(state);
+    if (state == AppLifecycleState.resumed && mounted) {
+      controller.getFilteredAssetRequests();
+    }
+  }
+
+
+  @override
   Widget build(BuildContext context) {
     final bottomPadding = MediaQuery.of(context).viewPadding.bottom;
 
     return GetBuilder<AssetsController>(
-      id:controller.assetsKey,
+      id: controller.assetsKey,
       builder: (controller) {
         return PopScope(
           canPop: false,
@@ -133,18 +149,28 @@ class _AssetRequestScreenState extends State<AssetRequestScreen> {
       );
     }
 
-    List<dynamic> requests = [];
-    
-    if (controller.selectedStatus == 'pending') {
-      requests = controller.assetsPendingRequiersResponseModel?.requests ?? [];
+    int itemCount = 0;
+    int totalRecords = 0;
+    Future<void> Function(int, int) fetchData;
+
+    if (controller.selectedStatus == 'pending' || 
+        controller.selectedStatus == 'pending_approval') {
+      itemCount = controller.pendingRequests.length;
+      totalRecords = controller.totalPendingRecords;
+      fetchData = (page, pageSize) => controller.fetchPendingRequests(page, pageSize);
     } else if (controller.selectedStatus == 'approved') {
-      requests = controller.assetsApprovedRequiersResponseModel?.requests ?? [];
+      itemCount = controller.allocatedAssets.length;
+      totalRecords = controller.totalApprovedRecords;
+      fetchData = (page, pageSize) => controller.fetchApprovedRequests(page, pageSize);
     } else {
-      requests = controller.getAllRequiersResponseModel?.requests ?? [];
+      itemCount = controller.allRequests.length;
+      totalRecords = controller.totalAllRecords ?? 0;
+      fetchData = (page, pageSize) => controller.fetchAllRequests(page, pageSize);
     }
 
-    if (requests.isEmpty) {
+    if (itemCount == 0 && !controller.isLoading) {
       return SingleChildScrollView(
+        physics: const AlwaysScrollableScrollPhysics(),
         child: DataNotFoundButtonWidget(
           title: "No ${_getStatusLabel(controller.selectedStatus)} Found",
           buttonActive: false,
@@ -152,13 +178,56 @@ class _AssetRequestScreenState extends State<AssetRequestScreen> {
       );
     }
 
-    return ListView.builder(
-      itemCount: requests.length,
+    return PaginationWidget(
+      totalRecords: totalRecords,
+      itemCount: itemCount,
+      pageSize: controller.pageSize,
+      fetchData: fetchData,
+      shimmer: const Center(
+        child: CircularProgressIndicator(
+          color: AppColors.parentBgColor,
+        ),
+      ),
+      noResultFound: SingleChildScrollView(
+        physics: const AlwaysScrollableScrollPhysics(),
+        child: DataNotFoundButtonWidget(
+          title: "No ${_getStatusLabel(controller.selectedStatus)} Found",
+          buttonActive: false,
+        ),
+      ),
       itemBuilder: (context, index) {
-        final request = requests[index];
-        final statusString = _getStatusAsString(request.status);
-        final status = statusString.toLowerCase();
+        dynamic request;
+        String status;
 
+        if (controller.selectedStatus == 'pending' || 
+            controller.selectedStatus == 'pending_approval') {
+          final assetRequest = controller.pendingRequests[index];
+          try {
+            request = controller.assetsPendingRequiersResponseModel?.requests?.firstWhere(
+              (r) => r.assetRequestId == assetRequest.id,
+            );
+          } catch (e) {
+            request = null;
+          }
+          status = assetRequest.status.toLowerCase();
+        } else if (controller.selectedStatus == 'approved') {
+          final allocatedAsset = controller.allocatedAssets[index];
+          try {
+            request = controller.assetsApprovedRequiersResponseModel?.requests?.firstWhere(
+              (r) => r.assetRequestId == allocatedAsset.assetRequestId,
+            );
+          } catch (e) {
+            request = null;
+          }
+          status = allocatedAsset.status.toLowerCase();
+        } else {
+          request = controller.getAllRequiersResponseModel?.requests?[index];
+          status = _getStatusAsString(request?.status).toLowerCase();
+        }
+
+        if (request == null) {
+          return const SizedBox.shrink();
+        }
         return _buildRequestCard(controller, request, index, status);
       },
     );
@@ -170,9 +239,17 @@ class _AssetRequestScreenState extends State<AssetRequestScreen> {
     int index,
     String status,
   ) {
+    final bool isFromPendingModel = controller.selectedStatus == 'pending' || 
+                                     controller.selectedStatus == 'pending_approval';
+    
     switch (status) {
       case 'pending':
-        return _buildPendingCard(controller, request, index);
+      case 'pending_approval':
+        if (isFromPendingModel) {
+          return _buildPendingCard(controller, request, index);
+        } else {
+          return _buildGenericCard(request);
+        }
 
       case 'approved':
         return _buildApprovedCard(controller, request, index);
@@ -187,15 +264,75 @@ class _AssetRequestScreenState extends State<AssetRequestScreen> {
     dynamic request,
     int index,
   ) {
+    int? quantity;
+    try {
+      if (request.items != null && request.items.isNotEmpty) {
+        quantity = request.items.fold<int>(0, (sum, item) => sum + (item.quantity ?? 0));
+      }
+    } catch (e) {
+      quantity = null;
+    }
+    
+    String assetType = '';
+    try {
+      if (request.items != null && request.items.isNotEmpty && request.items.first.assetCategory != null) {
+        final category = request.items.first.assetCategory;
+        final nameObj = category.name;
+        if (nameObj != null) {
+          assetType = (nameObj is String) ? nameObj : nameObj.toString();
+          if (assetType.contains('.')) {
+            assetType = assetType.split('.').last;
+          }
+          if (category.subType != null && category.subType.toString().isNotEmpty) {
+            assetType = '$assetType - ${category.subType.toString().toUpperCase()}';
+          }
+        }
+      }
+    } catch (e) {
+    }
+    
+    if (assetType.isEmpty) {
+      try {
+        if (request.assetCategory?.name != null) {
+          String name = request.assetCategory!.name.toString();
+          if (name.contains('.')) {
+            name = name.split('.').last;
+          }
+          if (name == name.toUpperCase() && name.length > 1) {
+            name = name[0] + name.substring(1).toLowerCase();
+          }
+          assetType = name;
+          
+          try {
+            if (request.assetCategory?.subType != null && request.assetCategory!.subType.toString().isNotEmpty) {
+              assetType = '$assetType - ${request.assetCategory!.subType.toString().toUpperCase()}';
+            }
+          } catch (e) {
+          }
+        }
+      } catch (e2) {
+        assetType = '';
+      }
+    }
+    
+    String? approverId;
+    try {
+      if (request.approvers != null && (request.approvers as List).isNotEmpty) {
+        approverId = (request.approvers as List).first.id?.toString() ?? '';
+      }
+    } catch (e) {
+      approverId = null;
+    }
+    
     final AssetRequest assetRequest = AssetRequest(
       id: request.assetRequestId ?? '',
-      approverId: (request.approvers != null && request.approvers!.isNotEmpty)
-          ? (request.approvers!.first.id ?? '')
-          : '',
+      approverId: approverId,
       memberName: "${_getFirstNameAsString(request.user?.firstName ?? '')} ${_getLastNameAsString(request.user?.lastName ?? '')}".trim(),
-      assetType: request.assetCategory?.name ?? '',
+      assetType: assetType.isEmpty ? 'N/A' : assetType,
       status: _getStatusAsString(request.status),
       priority: _getPriorityAsString(request.priority),
+      quantity: quantity,
+      requestType: _getRequestTypeAsString(request.requestType),
     );
 
     return GestureDetector(
@@ -212,19 +349,37 @@ class _AssetRequestScreenState extends State<AssetRequestScreen> {
       child: AssetRequestCard(
         onApprove: () async {
           String? approverEntryId = _getApproverEntryId(request);
+          
+          String? fallbackApproverId;
+          try {
+            if (request.approvers != null && (request.approvers as List).isNotEmpty) {
+              fallbackApproverId = (request.approvers as List).first.id?.toString();
+            }
+          } catch (e) {
+            fallbackApproverId = null;
+          }
 
           await controller.approvedRequiest(
             requiestId: request.assetRequestId ?? '',
-            approvedId: approverEntryId ?? request.approvers?.first.id?.toString(),
+            approvedId: approverEntryId ?? fallbackApproverId,
             status: "approved",
           );
         },
         onReject: (value) async {
           String? approverEntryId = _getApproverEntryId(request);
+          
+          String? fallbackApproverId;
+          try {
+            if (request.approvers != null && (request.approvers as List).isNotEmpty) {
+              fallbackApproverId = (request.approvers as List).first.id?.toString();
+            }
+          } catch (e) {
+            fallbackApproverId = null;
+          }
 
           await controller.approvedRequiest(
             requiestId: request.assetRequestId ?? '',
-            approvedId: approverEntryId ?? request.approvers?.first.id?.toString(),
+            approvedId: approverEntryId ?? fallbackApproverId,
             status: "rejected",
             remarks: value,
           );
@@ -240,47 +395,85 @@ class _AssetRequestScreenState extends State<AssetRequestScreen> {
     dynamic request,
     int index,
   ) {
+    int? quantity;
+    try {
+      if (request.items != null && request.items.isNotEmpty) {
+        quantity = request.items.fold<int>(0, (sum, item) => sum + (item.quantity ?? 0));
+      }
+    } catch (e) {
+      quantity = null;
+    }
+    
+    String getAssetTypeName() {
+      try {
+        if (request.items != null && request.items.isNotEmpty) {
+          final category = request.items.first.assetCategory;
+          if (category != null) {
+            final nameObj = category.name;
+            if (nameObj != null) {
+              String assetName = (nameObj is String) ? nameObj : nameObj.toString();
+              if (assetName.contains('.')) {
+                assetName = assetName.split('.').last;
+              }
+              if (category.subType != null && category.subType.toString().isNotEmpty) {
+                assetName = '$assetName - ${category.subType.toString().toUpperCase()}';
+              }
+              return assetName;
+            }
+          }
+        }
+      } catch (e) {}
+      if (request.assetCategory?.name != null) {
+        String name = request.assetCategory!.name.toString();
+        if (name.contains('.')) {
+          name = name.split('.').last;
+        }
+        return name;
+      }
+      return '-';
+    }
+    
     AllocatedAsset? allocatedAsset;
 
     try {
       allocatedAsset = controller.allocatedAssets.firstWhere(
         (asset) => asset.assetRequestId == (request.assetRequestId ?? ''),
       );
+      if (allocatedAsset.quantity == null || allocatedAsset.requestType == null) {
+        allocatedAsset = AllocatedAsset(
+          memberName: allocatedAsset.memberName,
+          assetType: allocatedAsset.assetType,
+          status: allocatedAsset.status,
+          priority: allocatedAsset.priority,
+          assetRequestId: allocatedAsset.assetRequestId,
+          id: allocatedAsset.id,
+          quantity: allocatedAsset.quantity ?? quantity,
+          requestType: allocatedAsset.requestType ?? _getRequestTypeAsString(request.requestType),
+        );
+      }
     } catch (e) {
       allocatedAsset = AllocatedAsset(
         memberName: [
           _getFirstNameAsString(request.user?.firstName),
           _getLastNameAsString(request.user?.lastName)
         ].where((e) => e.isNotEmpty).join(' '),
-        assetType: () {
-          try {
-            if (request.items != null && request.items.isNotEmpty) {
-              final category = request.items.first.assetCategory;
-              if (category != null) {
-                final nameObj = category.name;
-                if (nameObj != null) {
-                  return (nameObj is String)
-                      ? nameObj
-                      : nameObj.toString();
-                }
-              }
-            }
-          } catch (e) {}
-          return '-';
-        }(),
+        assetType: getAssetTypeName(),
         status: _getStatusAsString(request.status),
         priority: _getPriorityAsString(request.priority),
         assetRequestId: request.assetRequestId ?? '',
-        id: (request.items != null && request.items.isNotEmpty && request.items.first.assetCategory != null)
+        id: (request.items != null && 
+             request.items.isNotEmpty && 
+             request.items.first.assetCategory != null)
             ? (request.items.first.assetCategory.assetCategoryId ?? '')
             : '',
+        quantity: quantity,
+        requestType: _getRequestTypeAsString(request.requestType),
       );
     }
 
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
       onTap: () {
-        
         context.push(
           AppRoutes.assetRequestDetailWithTabsScreen,
           extra: {
@@ -291,7 +484,7 @@ class _AssetRequestScreenState extends State<AssetRequestScreen> {
       },
       child: AllocatedAssetCard(
         asset: allocatedAsset,
-        onTap: null, 
+        onTap: null,
         onAllocate: () async {
           LocalStorageKeyStrings.appNavKey.currentContext!
               .push(AppRoutes.addAllocationScreen, extra: {
@@ -311,7 +504,7 @@ class _AssetRequestScreenState extends State<AssetRequestScreen> {
           final category = request.items.first.assetCategory;
           final nameObj = category.name;
           String assetName = '';
-          
+
           if (nameObj == null) {
             assetName = '-';
           } else if (nameObj is String) {
@@ -334,11 +527,11 @@ class _AssetRequestScreenState extends State<AssetRequestScreen> {
                 assetName = nameObj.toString();
             }
           }
-          
+
           if (category.subType != null && category.subType!.isNotEmpty) {
             assetName = '$assetName - ${category.subType!.toUpperCase()}';
           }
-          
+
           return assetName;
         }
       } catch (e) {
@@ -347,11 +540,22 @@ class _AssetRequestScreenState extends State<AssetRequestScreen> {
       return '-';
     }
 
+    int? quantity;
+    try {
+      if (request.items != null && request.items.isNotEmpty) {
+        quantity = request.items.fold<int>(0, (sum, item) => sum + (item.quantity ?? 0));
+      }
+    } catch (e) {
+      quantity = null;
+    }
+    
     final asset = GetAllocatedAsset(
       memberName: "${_getFirstNameAsString(request.user?.firstName)} ${_getLastNameAsString(request.user?.lastName)}".trim(),
       assetType: getAssetTypeName(),
       status: _getStatusAsString(request.status),
       priority: _getPriorityAsString(request.priority),
+      quantity: quantity,
+      requestType: _getRequestTypeAsString(request.requestType),
     );
 
     return GestureDetector(
@@ -374,50 +578,77 @@ class _AssetRequestScreenState extends State<AssetRequestScreen> {
 
   String _getStatusAsString(dynamic status) {
     if (status == null) return '';
-    
     if (status is String) {
+      if (status.contains('.')) {
+        return status.split('.').last;
+      }
       return status;
     }
-    return status.toString();
+    String statusStr = status.toString();
+    if (statusStr.contains('.')) {
+      return statusStr.split('.').last;
+    }
+    return statusStr;
   }
 
   String _getPriorityAsString(dynamic priority) {
     if (priority == null) return '';
-    
     if (priority is String) {
+      if (priority.contains('.')) {
+        return priority.split('.').last;
+      }
       return priority;
     }
-
-    return priority.toString();
+    String priorityStr = priority.toString();
+    if (priorityStr.contains('.')) {
+      return priorityStr.split('.').last;
+    }
+    return priorityStr;
   }
 
   String _getRequestTypeAsString(dynamic requestType) {
     if (requestType == null) return 'new';
-    
     if (requestType is String) {
+      if (requestType.contains('.')) {
+        return requestType.split('.').last;
+      }
       return requestType;
     }
-
-    return requestType.toString();
+    String requestTypeStr = requestType.toString();
+    if (requestTypeStr.contains('.')) {
+      return requestTypeStr.split('.').last;
+    }
+    return requestTypeStr;
   }
 
   String _getFirstNameAsString(dynamic firstName) {
     if (firstName == null) return '';
-    
     if (firstName is String) {
+      if (firstName.contains('.')) {
+        return firstName.split('.').last;
+      }
       return firstName;
     }
-    
-    return firstName.toString();
+    String firstNameStr = firstName.toString();
+    if (firstNameStr.contains('.')) {
+      return firstNameStr.split('.').last;
+    }
+    return firstNameStr;
   }
 
   String _getLastNameAsString(dynamic lastName) {
     if (lastName == null) return '';
-    
     if (lastName is String) {
+      if (lastName.contains('.')) {
+        return lastName.split('.').last;
+      }
       return lastName;
     }
-    return lastName.toString();
+    String lastNameStr = lastName.toString();
+    if (lastNameStr.contains('.')) {
+      return lastNameStr.split('.').last;
+    }
+    return lastNameStr;
   }
 
   String? _getApproverEntryId(dynamic request) {
@@ -426,11 +657,21 @@ class _AssetRequestScreenState extends State<AssetRequestScreen> {
       final String? currentUserId =
           storage.read(LocalStorageKeyStrings.loggedInUserId);
 
-      if (currentUserId != null && request.approvers != null) {
-        final match = request.approvers!.firstWhere(
-          (a) => (a.approverId ?? '') == currentUserId,
-        );
-        return match.id;
+      if (currentUserId != null) {
+        try {
+          final approvers = request.approvers;
+          if (approvers != null && (approvers is List) && approvers.isNotEmpty) {
+            final match = approvers.firstWhere(
+              (a) => (a.approverId ?? '') == currentUserId,
+              orElse: () => null,
+            );
+            if (match != null) {
+              return match.id?.toString();
+            }
+          }
+        } catch (e) {
+          return null;
+        }
       }
     } catch (_) {
       return null;
@@ -639,11 +880,9 @@ class _AssetRequestScreenState extends State<AssetRequestScreen> {
                                         Container(
                                           padding: const EdgeInsets.all(10),
                                           decoration: BoxDecoration(
-                                            color: (statusData['color']
-                                                    as Color)
-                                                    .withOpacity(0.15),
-                                            borderRadius:
-                                                BorderRadius.circular(12),
+                                            color: (statusData['color'] as Color)
+                                                .withOpacity(0.15),
+                                            borderRadius: BorderRadius.circular(12),
                                           ),
                                           child: Icon(
                                             statusData['icon'] as IconData,
@@ -771,11 +1010,13 @@ class _AssetRequestScreenState extends State<AssetRequestScreen> {
   String _getStatusLabel(String status) {
     switch (status) {
       case 'pending':
+      case 'pending_approval':
         return 'Pending Requests';
       case 'approved':
         return 'Approved Requests';
       case 'rejected':
         return 'Rejected Requests';
+      case 'in_progress':
       case 'in progress':
         return 'In Progress Requests';
       case 'resolved':

@@ -1,5 +1,6 @@
 // asset_repo.dart
 import 'package:dio/dio.dart';
+import 'package:office_book_app/features/asset_managment/model/get_asset_allocation_response_model.dart';
 import '../../../../utils/dependency_locator.dart';
 import '../../../../utils/logger_service.dart';
 import '../../../../utils/networks/network_service.dart';
@@ -19,6 +20,10 @@ abstract class IAssetRepo {
 
   Future<List<dynamic>> fetchAssets(Map<String, dynamic> data, String clientId);
   Future<bool> createAllocation(Map<String, dynamic> data, String clientId);
+  Future<GetAssetAllocationResponseModel?> getAllocationsByRequestId({
+    required String id,required String clientId
+    
+  });
 }
 
 class AssetRepo implements IAssetRepo {
@@ -100,6 +105,18 @@ class AssetRepo implements IAssetRepo {
     } catch (e) {
       LoggerService.error("Unexpected Error: $e");
       throw 'Failed to create allocation';
+    }
+  }
+  
+  @override
+  Future<GetAssetAllocationResponseModel?> getAllocationsByRequestId({required String id ,required String clientId}) async{
+    try {
+      final response = await _service.getRequest(
+        "/auth/api/asset/client/$clientId/asset-mapping/$id",
+      );
+      return GetAssetAllocationResponseModel.fromJson(response);
+    } catch (e) {
+      return null;
     }
   }
 }

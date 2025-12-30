@@ -15,6 +15,7 @@ import '../model/asset_request_response.dart' as asset_request;
 import '../model/asset_request_response.dart';
 import '../repo/new_asset_management_repo.dart';
 import '../model/asset_request_details_model.dart' as asset_details;
+import 'assets_requiest_controller.dart';
 
 class NewAssetsController extends GetxController {
 //keys
@@ -43,6 +44,11 @@ class NewAssetsController extends GetxController {
   String? resolutionNotes;
   String? selectedPriority;
   String? selectedRequestType = 'new';
+  int? selectedQuantity;
+List<String> requestTypeList = ['new', 'return', 'replacement', 'repair', 'retired'];
+
+List<Map<String, String>> get requestTypeDropdownItems =>
+    requestTypeList.map((p) => {"id": p, "name": p}).toList();
 
   final TextEditingController descriptionController = TextEditingController();
   final TextEditingController resolutionNotesController =
@@ -58,7 +64,6 @@ class NewAssetsController extends GetxController {
 
   Map<String, String> assetsIdByName = {};
   List<String> priorityList = ['low', 'medium', 'high', 'urgent'];
-  List<String> requestTypeList = ['new', 'issue', 'return', 'replacement', 'repair'];
 
   @override
   void onInit() {
@@ -102,8 +107,6 @@ class NewAssetsController extends GetxController {
   List<Map<String, String>> get priorityDropdownItems =>
       priorityList.map((p) => {"id": p, "name": p}).toList();
 
-  List<Map<String, String>> get requestTypeDropdownItems =>
-      requestTypeList.map((p) => {"id": p, "name": p}).toList();
 
   Future<void> getAllAssetCategories() async {
     try {
@@ -283,6 +286,7 @@ class NewAssetsController extends GetxController {
         'description': descriptionController.text.trim(),
         'priority': selectedPriority,
         'request_type': selectedRequestType ?? 'new',
+        'quantity': selectedQuantity ?? 1,
         'resolution_notes': resolutionNotesController.text.trim().isEmpty
             ? "N/A"
             : resolutionNotesController.text.trim(),
@@ -316,7 +320,7 @@ class NewAssetsController extends GetxController {
   void clearData() {
     selectedAssetId = null;
     selectedAssetName = null;
-
+    selectedQuantity = null;
     descriptionController.clear();
     resolutionNotesController.clear();
     selectedPriority = null;
