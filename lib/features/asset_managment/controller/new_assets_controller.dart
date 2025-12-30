@@ -117,7 +117,7 @@ List<Map<String, String>> get requestTypeDropdownItems =>
       update([assetRequestKey]);
 
       String clientId = GetStorage().read(LocalStorageKeyStrings.clientId);
-      final Map<String,dynamic> myOwnData = {'type': 'myown'};
+      final Map<String,dynamic> myOwnData = {'exclude_request_type':'purchase','type': 'myown'};
 
       final response = await _assetRepo.assetRequests(
           clientId: clientId, page: currentPage, limit: pageSize, data: myOwnData);
@@ -269,53 +269,51 @@ List<Map<String, String>> get requestTypeDropdownItems =>
   }
 
   Future<void> createAssetRequest() async {
-    try {
-      String clientId = GetStorage().read(LocalStorageKeyStrings.clientId);
-      if (selectedAssetId == null) {
-        ToastServices.error('Error', 'Please Select a asset name');
-        return;
-      }
-
-      showLoadingDialog();
-      isCreating = true;
-      update([applyButtonKey]);
-
-      final Map<String, dynamic> assetRequest = {
-        'asset_category_id': selectedAssetId,
-        'client_id': clientId,
-        'description': descriptionController.text.trim(),
-        'priority': selectedPriority,
-        'request_type': selectedRequestType ?? 'new',
-        'quantity': selectedQuantity ?? 1,
-        'resolution_notes': resolutionNotesController.text.trim().isEmpty
-            ? "N/A"
-            : resolutionNotesController.text.trim(),
-      };
-      LoggerService.log("Payload Data :$assetRequest");
-
-      final response = await _assetRepo.createRequest(
-        clientId: clientId,
-        data: assetRequest,
-      );
-
-      if (response["success"] == true) {
-        ToastServices.success("Success", response["message"]);
-        await getAllAssetCategories();
-        LocalStorageKeyStrings.appNavKey.currentContext?.pop();
-        clearData();
-      } else {
-        ToastServices.error("Error", response["message"]);
-      }
-    } catch (e) {
-      isCreating = false;
-      update([applyButtonKey]);
-      ToastServices.error("error", "Failed to create asset request");
-    } finally {
-      hideLoadingDialog();
-      isCreating = false;
-      update([applyButtonKey]);
+  try {
+    String clientId = GetStorage().read(LocalStorageKeyStrings.clientId);
+    if (selectedAssetId == null) {
+      ToastServices.error('Error', 'Please Select a asset name');
+      return;
     }
+
+    showLoadingDialog();
+    isCreating = true;
+    update([applyButtonKey]);
+
+    final Map<String, dynamic> assetRequest = {
+      'asset_category_id': selectedAssetId,
+      'client_id': clientId,
+      'description': descriptionController.text.trim(),
+      'priority': selectedPriority,
+      'request_type': selectedRequestType ?? 'new',
+      'quantity': selectedQuantity ?? 1,
+      'resolution_notes': resolutionNotesController.text.trim().isEmpty
+          ? "N/A"
+          : resolutionNotesController.text.trim(),
+    };
+
+    final response = await _assetRepo.createRequest(
+      clientId: clientId,
+      data: assetRequest,
+    );
+
+    if (response["success"] == true) {
+      ToastServices.success("Success", response["message"]);
+      clearData();
+      LocalStorageKeyStrings.appNavKey.currentContext?.pop();
+    } else {
+      ToastServices.error("Error", response["message"]);
+    }
+  } catch (e) {
+    isCreating = false;
+    update([applyButtonKey]);
+    ToastServices.error("error", "Failed to create asset request");
+  } finally {
+    hideLoadingDialog();
+    isCreating = false;
+    update([applyButtonKey]);
   }
+}
 
   void clearData() {
     selectedAssetId = null;

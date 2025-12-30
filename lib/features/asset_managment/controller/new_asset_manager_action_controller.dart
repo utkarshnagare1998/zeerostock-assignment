@@ -69,21 +69,27 @@ class NewAssetManagerActionController extends GetxController {
 
     this.requestId = requestId;
 
+    final requestDetails = newAssetsController.selectedAssetDetails;
+    if (requestDetails != null && requestDetails.allocations.isNotEmpty) {
+      allocationId = requestDetails.allocations.first;
+    }
+
     await fetchAllocationData();
 
-    final requestDetails = newAssetsController.selectedAssetDetails;
-    if (requestDetails != null && requestDetails.items.isNotEmpty) {
-      if (allocationData != null) {
+    final requestDetailsAfterFetch = newAssetsController.selectedAssetDetails;
+    if (requestDetailsAfterFetch != null && requestDetailsAfterFetch.items.isNotEmpty) {
+      if (allocationData != null && allocationData!.data.asset != null) {
+        loadAssetsFromAllocationData();
         update([managerActionKey]);
         return;
       }
-      final item = requestDetails.items.first;
+      final item = requestDetailsAfterFetch.items.first;
       assetCategoryId = item.assetCategory.assetCategoryId;
 
-      final requestStatus = requestDetails.status.toLowerCase();
+      final requestStatus = requestDetailsAfterFetch.status.toLowerCase();
       if (requestStatus == 'allocated' &&
-          requestDetails.allocations.isNotEmpty) {
-        final allocations = requestDetails.allocations;
+          requestDetailsAfterFetch.allocations.isNotEmpty) {
+        final allocations = requestDetailsAfterFetch.allocations;
 
         if (allocations.isNotEmpty) {
           selectedAssignedDate = allocations.first.assignedDate;
@@ -95,9 +101,9 @@ class NewAssetManagerActionController extends GetxController {
         final allocationAssetIds =
             allocations.map((allocation) => allocation.assetId).toList();
 
-        if (requestDetails.resolutionNotes != null &&
-            requestDetails.resolutionNotes.toString().trim().isNotEmpty) {
-          notesController.text = requestDetails.resolutionNotes.toString();
+        if (requestDetailsAfterFetch.resolutionNotes != null &&
+            requestDetailsAfterFetch.resolutionNotes.toString().trim().isNotEmpty) {
+          notesController.text = requestDetailsAfterFetch.resolutionNotes.toString();
         }
 
         loadAssets().then((_) {
@@ -143,7 +149,51 @@ class NewAssetManagerActionController extends GetxController {
     }
   }
 
+  void loadAssetsFromAllocationData() {
+    
+    if (allocationData == null) {
+      assetDropdownItems = [];
+      update([managerActionKey]);
+      return;
+    }
+    
+    if (allocationData!.data.asset == null) {
+      assetDropdownItems = [];
+      update([managerActionKey]);
+      return;
+    }
+
+    final asset = allocationData!.data.asset;
+        String uniqueIdentifier;
+    
+    if (asset.uniqueIdentifier != null && asset.uniqueIdentifier.trim().isNotEmpty) {
+      uniqueIdentifier = asset.uniqueIdentifier.trim();
+    } else if (asset.serialNumber != null && 
+               asset.serialNumber.toString().trim().isNotEmpty && 
+               asset.serialNumber.toString().trim() != 'null') {
+      uniqueIdentifier = asset.serialNumber.toString().trim();
+    } else {
+      uniqueIdentifier = asset.id;
+    }
+
+    assetDropdownItems = [
+      {
+        "id": asset.id,
+        "name": uniqueIdentifier,
+        "enable": true,
+        "categoryId": asset.category.assetCategoryId ?? '',
+        "assetName": asset.category.name ?? '',
+      }
+    ];
+  }
+
   Future<void> loadAssets() async {
+    if (allocationData != null && allocationData!.data.asset != null) {
+      loadAssetsFromAllocationData();
+      update([managerActionKey]);
+      return;
+    }
+
     if (assetCategoryId == null || assetCategoryId!.isEmpty) return;
 
     isLoadingAssets = true;
@@ -415,7 +465,7 @@ class NewAssetManagerActionController extends GetxController {
   }
 
   Future<void> fetchAllocationData() async {
-    if (allocationId!.id == null || allocationId!.id.isEmpty) return;
+    if (allocationId == null || allocationId!.id == null || allocationId!.id.isEmpty) return;
 
     final clientId = GetStorage().read(LocalStorageKeyStrings.clientId);
     if (clientId == null) return;

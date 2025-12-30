@@ -5,16 +5,19 @@ import '../../../utils/constants/app_colors.dart';
 import '../../../utils/themes/app_text_style.dart';
 import 'asset_request_details_dialog.dart';
 import '../model/get_all_requiest_model.dart' as allreq;
+import '../model/asset_request_response.dart' as assetResp;
 import 'assets_alloketed.dart';
 
 class GetAllAssetCard extends StatelessWidget {
   final GetAllocatedAsset asset;
   final allreq.Request? fullRequest;
+  final assetResp.Request? assetRequestResponse;
 
   const GetAllAssetCard({
     super.key,
     required this.asset,
     this.fullRequest,
+    this.assetRequestResponse,
   });
 
   @override
@@ -63,9 +66,9 @@ class GetAllAssetCard extends StatelessWidget {
 
             _buildPriorityRow(asset.priority, "Priority"),
 
-            if (asset.requestType != null && asset.requestType!.isNotEmpty) ...[
+            if (_getRequestType() != null && _getRequestType()!.isNotEmpty) ...[
               4.height,
-              _buildInfoRow(asset.requestType!, "Request Type"),
+              _buildInfoRow(_getRequestType()!, "Request Type"),
             ],
           ],
         ),
@@ -308,6 +311,34 @@ class GetAllAssetCard extends StatelessWidget {
             .map((word) => word[0].toUpperCase() + word.substring(1))
             .join(' ');
     }
+  }
+
+  String? _getRequestType() {
+    if (assetRequestResponse != null) {
+      final requestType = assetRequestResponse!.requestType;
+      if (requestType == assetResp.RequestType.REPAIR) {
+        return 'repair';
+      } else if (requestType == assetResp.RequestType.NEW) {
+        return 'new';
+      }
+    }
+    
+    if (fullRequest != null) {
+      final requestType = fullRequest!.requestType;
+      if (requestType == allreq.RequestType.REPAIR) {
+        return 'repair';
+      } else if (requestType == allreq.RequestType.NEW) {
+        return 'new';
+      } else if (requestType == allreq.RequestType.RETIRED) {
+        return 'retired';
+      }
+    }
+    
+    if (asset.requestType != null && asset.requestType!.isNotEmpty) {
+      return asset.requestType;
+    }
+    
+    return null;
   }
 
 }

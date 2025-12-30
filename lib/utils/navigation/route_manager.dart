@@ -7,9 +7,11 @@ import 'package:office_book_app/features/asset_managment/controller/asset_checko
 import 'package:office_book_app/features/asset_managment/controller/asset_management_controller.dart';
 import 'package:office_book_app/features/asset_managment/controller/assets_requiest_controller.dart';
 import 'package:office_book_app/features/asset_managment/controller/new_asset_manager_action_controller.dart';
+import 'package:office_book_app/features/asset_managment/controller/repair_manager_action_controller.dart';
 import 'package:office_book_app/features/asset_managment/view/add_allocation_screen.dart';
 import 'package:office_book_app/features/asset_managment/view/add_checkout_screen.dart';
 import 'package:office_book_app/features/asset_managment/view/assets_requiest_screen.dart';
+import 'package:office_book_app/features/asset_managment/widget/repair_manager_action_widget.dart';
 import 'package:office_book_app/features/assignment/controller/assignment_controller.dart';
 import 'package:office_book_app/features/assignment/view/assignment_screen.dart';
 import 'package:office_book_app/features/dashboard/controller/shift_controller.dart';
@@ -33,6 +35,7 @@ import 'package:office_book_app/features/trip_details/view/trip_details_screen.d
 
 import '../../features/asset_managment/controller/asset_draaggable_fab_controller.dart';
 import '../../features/asset_managment/controller/new_assets_controller.dart';
+import '../../features/asset_managment/controller/unique_identifier_controller.dart';
 import '../../features/asset_managment/model/get_all_checkout_requests.dart';
 import '../../features/asset_managment/view/asset_request_details_screen.dart';
 import '../../features/asset_managment/view/new_assets_screen.dart';
@@ -513,6 +516,8 @@ GoRoute(
     Get.lazyPut<NewAssetsController>(() => NewAssetsController());
     Get.lazyPut<AssetsController>(() => AssetsController());
         Get.lazyPut<NewAssetManagerActionController>(() => NewAssetManagerActionController());
+        Get.lazyPut<RepairManagerActionController>(() => RepairManagerActionController());
+        Get.lazyPut<UniqueIdentifierController>(() => UniqueIdentifierController());
 
     return AssetRequestDetailWithTabsScreen(
       requestId: extra?['requestId'] as String? ?? '',

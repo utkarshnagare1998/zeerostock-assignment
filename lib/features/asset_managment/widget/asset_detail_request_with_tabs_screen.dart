@@ -31,15 +31,29 @@ class AssetRequestDetailWithTabsScreen extends StatefulWidget {
 
 class _AssetRequestDetailWithTabsScreenState
     extends State<AssetRequestDetailWithTabsScreen>
-    with SingleTickerProviderStateMixin {
+    with TickerProviderStateMixin {
   late TabController _tabController;
   final NewAssetsController newAssetsController = Get.find<NewAssetsController>();
   final AssetsController assetcontroller = Get.find<AssetsController>();
+  final NewAssetManagerActionController managerController =
+      Get.find<NewAssetManagerActionController>();
 
   @override
   void initState() {
     super.initState();
     _tabController = TabController(length: 3, vsync: this);
+    
+    _tabController.addListener(() {
+      final showManagerAction = managerController.areAllLevelsCompleted();
+      if (!showManagerAction && _tabController.index == 2) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted) {
+            _tabController.animateTo(1);
+          }
+        });
+      }
+    });
+    
     _fetchData();
   }
 
@@ -66,6 +80,8 @@ class _AssetRequestDetailWithTabsScreenState
     return GetBuilder<AssetsController>(
       id: assetcontroller.assetsKey,
       builder: (controller) {
+        final bool showManagerAction = managerController.areAllLevelsCompleted();
+
         return Scaffold(
           backgroundColor: AppColors.backgroundColor,
           body: Column(
@@ -143,10 +159,11 @@ class _AssetRequestDetailWithTabsScreenState
                           fontSize: 14,
                           fontWeight: FontWeight.normal,
                         ),
-                        tabs: const [
-                          Tab(text: 'Request Details'),
-                          Tab(text: 'Workflow'),
-                          Tab(text: 'Manager Action'),
+                        tabs: [
+                          const Tab(text: 'Request Details'),
+                          const Tab(text: 'Workflow'),
+                          if (showManagerAction)
+                            const Tab(text: 'Manager Action'),
                         ],
                       ),
                     ],
@@ -159,7 +176,8 @@ class _AssetRequestDetailWithTabsScreenState
                   children: [
                     _buildRequestDetailsTab(),
                     _buildWorkflowTab(),
-                    _buildManagerActionTab(),
+                    if (showManagerAction)
+                      _buildManagerActionTab(),
                   ],
                 ),
               ),
@@ -169,7 +187,6 @@ class _AssetRequestDetailWithTabsScreenState
       },
     );
   }
-
   Widget _buildRequestDetailsTab() {
     return GetBuilder<NewAssetsController>(
       id: newAssetsController.assetDetailsKey,
@@ -601,12 +618,16 @@ Widget _buildWorkflowLevelCard(Level level, bool isLast, int levelIndex) {
                 ...level.approvers.map((approver) {
                   bool isCurrentUserApprover =
                       approver.approvedBy.id == currentUserId;
-                  bool canShowButtons = isPending &&
-                      !isNotStarted &&
-                      !isRejected &&
+                  
+                  final levelStatusPending = level.status.toLowerCase() == 'pending';
+                  final approverStatusPending = approver.status.toLowerCase() == 'pending';
+                  
+                  bool canShowButtons = (isPending || levelStatusPending) && 
                       isCurrentUserApprover &&
-                      approver.canApprove == true &&
-                      approver.status.toLowerCase() == 'pending';
+                      approverStatusPending &&
+                      !isRejected &&
+                      !isNotStarted &&
+                      (approver.canApprove == true);
 
                   return _buildApproverRow(approver, canShowButtons, level);
                 }).toList(),
