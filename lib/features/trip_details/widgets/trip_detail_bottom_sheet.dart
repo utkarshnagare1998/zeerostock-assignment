@@ -15,7 +15,7 @@ class TripDetailBottomSheet extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final String routeTitle =
-        '${tripDetail.route?.boardingPoint ?? 'Not specified'} → ${tripDetail.route?.droppingPoint ?? 'Not specified'}';
+        '${tripDetail.boardingPoint?.boardingPoint ?? 'Not specified'} → ${tripDetail.droppingPoint?.boardingPoint ?? 'Not specified'}';
 
     return DraggableScrollableSheet(
       initialChildSize: 0.85,
@@ -142,6 +142,18 @@ class TripDetailBottomSheet extends StatelessWidget {
                       12.height,
                       _buildDriverCard(),
                       24.height,
+
+                      // Caretaker Information Section
+                       if (tripDetail.caretaker != null) ...[
+                        _buildSectionHeader(
+                          icon: Icons.person_outline,
+                          title: 'Caretaker Information',
+                          color: Colors.purple,
+                        ),
+                        12.height,
+                        _buildCaretakerCard(),
+                        24.height,
+                      ],
 
                       // Vehicle Information Section
                       _buildSectionHeader(
@@ -287,7 +299,7 @@ class TripDetailBottomSheet extends StatelessWidget {
           16.height,
           _buildLocationRow(
             label: 'Boarding Point',
-            value: tripDetail.route?.boardingPoint ?? 'Not specified',
+            value: tripDetail.boardingPoint?.boardingPoint ?? 'Not specified',
             icon: Icons.trip_origin,
             iconColor: AppColors.greenColor,
           ),
@@ -322,7 +334,7 @@ class TripDetailBottomSheet extends StatelessWidget {
           12.height,
           _buildLocationRow(
             label: 'Dropping Point',
-            value: tripDetail.route?.droppingPoint ?? 'Not specified',
+            value: tripDetail.droppingPoint?.boardingPoint ?? 'Not specified',
             icon: Icons.location_on,
             iconColor: AppColors.redColorDark,
           ),
@@ -395,6 +407,61 @@ class TripDetailBottomSheet extends StatelessWidget {
                       ),
                     ),
                   ],
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildCaretakerCard() {
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: AppColors.cardBackgroundColor,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(
+          color: AppColors.divideColor.withOpacity(0.2),
+        ),
+      ),
+      child: Row(
+        children: [
+          Container(
+            padding: const EdgeInsets.all(16),
+            decoration: BoxDecoration(
+              color: Colors.purple.withOpacity(0.15),
+              shape: BoxShape.circle,
+            ),
+            child: Icon(
+              Icons.person_outline,
+              color: Colors.purple,
+              size: 32,
+            ),
+          ),
+          16.width,
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Caretaker Name',
+                  style: AppTextStyle.smallHeader.copyWith(
+                    color: AppColors.hintTextColor,
+                    fontSize: 11,
+                  ),
+                ),
+                4.height,
+                Text(
+                  _caretakerName(tripDetail.caretaker),
+                  style: AppTextStyle.mediumHeader.copyWith(
+                    color: AppColors.white,
+                    fontSize: 16,
+                    fontWeight: FontWeight.w600,
+                  ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                 ),
               ],
             ),
@@ -632,6 +699,16 @@ class TripDetailBottomSheet extends StatelessWidget {
     final last = driver?.lastName?.trim() ?? '';
     final title = driver?.title?.trim() ?? '';
     final combined = [title, first, last].where((e) => e.isNotEmpty).join(' ');
+    return combined.isEmpty ? 'Not assigned' : combined;
+  }
+
+  static String _caretakerName(card_detail.Caretaker? caretaker) {
+    if (caretaker == null) return 'Not assigned';
+    final first = caretaker.firstName?.trim() ?? '';
+    final last = caretaker.lastName?.trim() ?? '';
+    final combined = [first, last].where((e) => e.isNotEmpty).join(' ');
+    // Handle case where id is present but names are empty? unlikely but good to have fallback
+    if (combined.isEmpty && (caretaker.id?.isNotEmpty ?? false)) return 'Caretaker #${caretaker.id}';
     return combined.isEmpty ? 'Not assigned' : combined;
   }
 }
