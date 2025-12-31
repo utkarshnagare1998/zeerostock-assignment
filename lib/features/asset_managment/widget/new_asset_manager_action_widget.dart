@@ -14,6 +14,7 @@ import '../controller/assets_requiest_controller.dart';
 import '../controller/new_asset_manager_action_controller.dart';
 import '../controller/new_assets_controller.dart';
 import 'repair_manager_action_widget.dart';
+import 'return_manager_action_widget.dart';
 
 class NewAssetManagerActionWidget extends StatefulWidget {
   final String requestId;
@@ -85,6 +86,13 @@ class _AllocationScreenWidgetState extends State<NewAssetManagerActionWidget> {
         final requestType = requestDetails.requestType.toLowerCase().trim();
         if (requestType == 'repair') {
           return RepairManagerActionWidget(
+            requestId: widget.requestId,
+            clientId: widget.clientId,
+          );
+        }
+        
+        if (requestType == 'return') {
+          return ReturnManagerActionWidget(
             requestId: widget.requestId,
             clientId: widget.clientId,
           );

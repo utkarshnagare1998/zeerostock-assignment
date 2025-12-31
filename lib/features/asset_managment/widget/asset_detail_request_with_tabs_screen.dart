@@ -38,6 +38,21 @@ class _AssetRequestDetailWithTabsScreenState
   final NewAssetManagerActionController managerController =
       Get.find<NewAssetManagerActionController>();
 
+      Future<void> _refreshWorkflowData() async {
+  if (widget.request != null) {
+    await assetcontroller.getWorkflowTriggerData(
+      clientId: widget.request!,
+      triggerId: widget.requestId,
+    );
+  }
+
+  await newAssetsController.getAssetRequestDetails(widget.requestId);
+
+  if (managerController.areAllLevelsCompleted()) {
+     managerController.initializeData(widget.requestId);
+  }
+}
+
   @override
   void initState() {
     super.initState();
@@ -752,8 +767,7 @@ String _getActualLevelStatus(
   }
 Widget _buildApproverRow(
     Approver approver, bool showActionButtons, Level level) {
-  final fullName =
-      "${approver.approvedBy.firstName} ${approver.approvedBy.lastName}";
+   final fullName = '${approver.levelApprover.approverUser.firstName} ${approver.levelApprover.approverUser.lastName}';
   final approverName = '${approver.approvedBy.firstName} ${approver.approvedBy.lastName}';
   final leavelApprover = level.recipientType.name;
   final isApproved = approver.status.toLowerCase() == 'approved';
@@ -839,12 +853,24 @@ Widget _buildApproverRow(
                     SizedBox(
                       height: 36,
                       child: ElevatedButton.icon(
-                        onPressed: () {
-                          assetcontroller.approveWorkflowRequest(
+                        onPressed: () async {
+                          showDialog(
+                        context: context,
+                        barrierDismissible: false,
+                        builder: (context) => const Center(
+                          child: CircularProgressIndicator(
+                            color: AppColors.parentBgColor,
+                          ),
+                        ),
+                      );
+                        await  assetcontroller.approveWorkflowRequest(
                             clientId: widget.request!,
                             approverId: approver.id,
                             requestId: widget.requestId,
                           );
+                          if (context.mounted) Navigator.of(context).pop();
+
+                      await _refreshWorkflowData();
                         },
                         icon: const Icon(Icons.check_circle, size: 16),
                         label: const Text(
@@ -868,13 +894,14 @@ Widget _buildApproverRow(
                     SizedBox(
                       height: 36,
                       child: ElevatedButton.icon(
-                        onPressed: () {
+                        onPressed: () async {
                           assetcontroller.showRejectDialog(
                             context: context,
                             clientId: widget.request!,
                             approverId: approver.id,
                             requestId: widget.requestId,
                           );
+                            await _refreshWorkflowData();
                         },
                         icon: const Icon(Icons.cancel, size: 16),
                         label: const Text(

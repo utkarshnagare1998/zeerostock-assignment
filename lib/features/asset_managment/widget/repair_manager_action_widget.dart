@@ -38,8 +38,13 @@ class _RepairManagerActionWidgetState extends State<RepairManagerActionWidget> {
       if (mounted) {
         try {
           final controller = Get.find<RepairManagerActionController>();
-          if (newAssetsController.selectedAssetDetails == null) {
-            newAssetsController.getAssetRequestDetails(widget.requestId).then((_) {
+          final currentRequestId =
+              newAssetsController.selectedAssetDetails?.assetRequestId;
+          if (currentRequestId != widget.requestId ||
+              newAssetsController.selectedAssetDetails == null) {
+            newAssetsController
+                .getAssetRequestDetails(widget.requestId)
+                .then((_) {
               if (mounted) {
                 controller.initializeData(widget.requestId);
               }
@@ -48,7 +53,8 @@ class _RepairManagerActionWidgetState extends State<RepairManagerActionWidget> {
             controller.initializeData(widget.requestId);
           }
         } catch (e) {
-          LoggerService.error('Error initializing repair manager action widget: $e');
+          LoggerService.error(
+              'Error initializing repair manager action widget: $e');
         }
       }
     });
@@ -58,81 +64,98 @@ class _RepairManagerActionWidgetState extends State<RepairManagerActionWidget> {
   Widget build(BuildContext context) {
     try {
       final controller = Get.find<RepairManagerActionController>();
-      return GetBuilder<NewAssetsController>(
-        id: newAssetsController.assetDetailsKey,
-        builder: (newAssetsCtrl) {
-          return GetBuilder<RepairManagerActionController>(
-            id: controller.repairManagerActionKey,
-            builder: (ctrl) {
-              if (newAssetsCtrl.isLoadingDetails || ctrl.isLoadingRepairData) {
-                return const Center(
-                  child: CircularProgressIndicator(
-                    color: AppColors.parentBgColor,
-                  ),
-                );
-              }
+      return GetBuilder<RepairManagerActionController>(
+        id: controller.repairManagerActionKey,
+        builder: (ctrl) {
+          if (ctrl.isLoadingRepairData) {
+            return const Center(
+              child: CircularProgressIndicator(
+                color: AppColors.parentBgColor,
+              ),
+            );
+          }
 
-              final requestDetails = newAssetsCtrl.selectedAssetDetails;
-              if (requestDetails == null || requestDetails.items.isEmpty) {
-                return Center(
-                  child: Text(
-                    'No request details available',
-                    style: AppTextStyle.mediumNormalText.copyWith(
-                      color: AppColors.textGreyColor,
-                    ),
-                  ),
-                );
-              }
-
-              final item = requestDetails.items.first;
-              final assetCategory = item.assetCategory;
-              final assetTypeName = assetCategory.subType.isNotEmpty
-                  ? '${assetCategory.name} - ${assetCategory.subType}'
-                  : assetCategory.name;
-
-              return SingleChildScrollView(
-                padding: const EdgeInsets.all(20.0),
-                child: Form(
-                  key: ctrl.formKey,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'Repair',
-                        style: AppTextStyle.mediumNormalText.copyWith(
-                          fontSize: 24,
-                          fontWeight: FontWeight.bold,
-                          color: AppColors.white,
-                        ),
-                      ),
-                      30.height,
-
-                      _buildAssetTypeField(assetTypeName),
-                      20.height,
-                      _buildAssetsField(ctrl, item.quantity),
-                      20.height,
-                      _buildTechnicianField(ctrl),
-                      20.height,
-                      _buildIssueDescriptionField(ctrl),
-                      20.height,
-                      _buildEstimateTimeField(ctrl),
-                      20.height,
-                      _buildEstimateCostField(ctrl),
-                      20.height,
-                      _buildPartsRequiredField(ctrl),
-                      20.height,
-                      _buildAssetConditionField(ctrl),
-                      20.height,
-                      _buildWarrantyStatusField(ctrl),
-                      30.height,
-
-                      _buildSaveButton(ctrl),
-                    ],
-                  ),
+          final requestDetails = newAssetsController.selectedAssetDetails;
+          if (requestDetails == null || requestDetails.items.isEmpty) {
+            return Center(
+              child: Text(
+                'No request details available',
+                style: AppTextStyle.mediumNormalText.copyWith(
+                  color: AppColors.textGreyColor,
                 ),
-              );
-            },
-          );
+              ),
+            );
+          }
+
+          final item = requestDetails.items.first;
+          final assetCategory = item.assetCategory;
+          final assetTypeName = assetCategory.subType.isNotEmpty
+              ? '${assetCategory.name} - ${assetCategory.subType}'
+              : assetCategory.name;
+
+          final repairStatus =
+              ctrl.repairRequestStatus?.toLowerCase().trim() ?? '';
+          final requestStatus = requestDetails.status.toLowerCase().trim();
+
+          final isRepaired = repairStatus == 'repaired';
+          final isInProgress = repairStatus == 'in_progress' ||
+              repairStatus == 'inprogress' ||
+              (repairStatus.isEmpty &&
+                  (requestStatus == 'in_progress' ||
+                      requestStatus == 'inprogress'));
+
+          final hasRepairData = ctrl.repairData != null || ctrl.hasExistingData;
+          final isReadOnly = isInProgress || isRepaired;
+
+          return SingleChildScrollView(
+              padding: const EdgeInsets.all(20.0),
+              child: Form(
+                key: ctrl.formKey,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Repair',
+                      style: AppTextStyle.mediumNormalText.copyWith(
+                        fontSize: 24,
+                        fontWeight: FontWeight.bold,
+                        color: AppColors.white,
+                      ),
+                    ),
+                    30.height,
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        _buildAssetTypeField(assetTypeName),
+                        20.height,
+                        _buildAssetsField(ctrl,
+                            requestDetails.items.first.quantity, isReadOnly),
+                        20.height,
+                        _buildTechnicianField(ctrl, isReadOnly),
+                        20.height,
+                        _buildIssueDescriptionField(ctrl, isReadOnly),
+                        20.height,
+                        _buildEstimateTimeField(ctrl, isReadOnly),
+                        20.height,
+                        _buildEstimateCostField(ctrl, isReadOnly),
+                        20.height,
+                        _buildPartsRequiredField(ctrl, isReadOnly),
+                        20.height,
+                        _buildAssetConditionField(ctrl, isReadOnly),
+                        20.height,
+                        _buildWarrantyStatusField(ctrl, isReadOnly),
+                      ],
+                    ),
+                    30.height,
+                    if (isRepaired)
+                      const SizedBox.shrink()
+                    else if (hasRepairData || isInProgress)
+                      _buildMarkAsRepairedButton(ctrl)
+                    else
+                      _buildSaveButton(ctrl),
+                  ],
+                ),
+              ));
         },
       );
     } catch (e) {
@@ -164,7 +187,7 @@ class _RepairManagerActionWidgetState extends State<RepairManagerActionWidget> {
         CustomTextField(
           hintText: assetTypeName,
           readOnly: true,
-          suffixIcon: const Icon(
+          suffixIcon: Icon(
             Icons.search,
             color: AppColors.textGreyColor,
           ),
@@ -173,7 +196,277 @@ class _RepairManagerActionWidgetState extends State<RepairManagerActionWidget> {
     );
   }
 
-  Widget _buildAssetsField(RepairManagerActionController controller, int quantity) {
+  Widget _buildTechnicianField(
+      RepairManagerActionController controller, bool isReadOnly) {
+    if (controller.isLoading) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            'Technician',
+            style: AppTextStyle.mediumNormalText.copyWith(
+              fontSize: 14,
+              color: AppColors.textGreyColor,
+            ),
+          ),
+          8.height,
+          Container(
+            padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 16),
+            decoration: BoxDecoration(
+              border: Border(
+                bottom: BorderSide(
+                  color: AppColors.textGreyColor.withOpacity(0.3),
+                ),
+              ),
+            ),
+            child: Row(
+              children: [
+                SizedBox(
+                  width: 16,
+                  height: 16,
+                  child: CircularProgressIndicator(
+                    strokeWidth: 2,
+                    color: AppColors.parentBgColor,
+                  ),
+                ),
+                12.width,
+                Text(
+                  'Loading technicians...',
+                  style: AppTextStyle.mediumNormalText.copyWith(
+                    fontSize: 14,
+                    color: AppColors.textGreyColor,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      );
+    }
+
+    String? validSelectedValue = controller.selectedTechnicianId;
+    if (validSelectedValue != null &&
+        controller.technicianDropdownItems.isNotEmpty) {
+      final itemExists = controller.technicianDropdownItems.any(
+        (item) => item['id']?.toString() == validSelectedValue.toString(),
+      );
+      if (!itemExists) {
+        validSelectedValue = null;
+      }
+    }
+
+    final items = controller.technicianDropdownItems.isEmpty
+        ? <Map<String, dynamic>>[]
+        : controller.technicianDropdownItems;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          'Technician',
+          style: AppTextStyle.mediumNormalText.copyWith(
+            fontSize: 14,
+            color: AppColors.textGreyColor,
+          ),
+        ),
+        8.height,
+        items.isEmpty
+            ? Container()
+            : isReadOnly
+                ? AbsorbPointer(
+                    child: Opacity(
+                      opacity: 0.6,
+                      child: TitleDropdown(
+                        title: null,
+                        isDence: true,
+                        textStyle: AppTextStyle.largeNormalText.copyWith(
+                          color: AppColors.textGreyColor,
+                          fontSize: 14,
+                        ),
+                        items: items,
+                        selectedValue: validSelectedValue,
+                        onChanged: null,
+                        hintTextColor: AppColors.white,
+                        hintText: "Search name",
+                      ),
+                    ),
+                  )
+                : TitleDropdown(
+                    title: null,
+                    isDence: true,
+                    textStyle: AppTextStyle.largeNormalText.copyWith(
+                      color: AppColors.textGreyColor,
+                      fontSize: 14,
+                    ),
+                    items: items,
+                    selectedValue: validSelectedValue,
+                    onChanged: (value) {
+                      if (value != null) {
+                        controller.setTechnician(value);
+                      }
+                    },
+                    hintTextColor: AppColors.white,
+                    hintText: "Search name",
+                  ),
+      ],
+    );
+  }
+
+  Widget _buildIssueDescriptionField(
+      RepairManagerActionController controller, bool isReadOnly) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        RichText(
+          text: TextSpan(
+            text: 'Issue Description ',
+            style: AppTextStyle.mediumNormalText.copyWith(
+              fontSize: 14,
+              color: AppColors.textGreyColor,
+            ),
+            children: const [
+              TextSpan(text: '*', style: TextStyle(color: Colors.red)),
+            ],
+          ),
+        ),
+        8.height,
+        Container(
+          constraints: const BoxConstraints(
+            minHeight: 100,
+            maxHeight: 200,
+          ),
+          decoration: BoxDecoration(
+            border: Border(
+              bottom: BorderSide(
+                color: AppColors.textGreyColor.withOpacity(0.3),
+                width: 1,
+              ),
+            ),
+          ),
+          child: TextFormField(
+            controller: controller.issueDescriptionController,
+            maxLines: null,
+            readOnly: isReadOnly,
+            style: AppTextStyle.mediumNormalText.copyWith(
+              color: AppColors.white,
+              fontSize: 14,
+            ),
+            decoration: InputDecoration(
+              hintText: 'Issue Description',
+              hintStyle: AppTextStyle.mediumNormalText.copyWith(
+                color: AppColors.textGreyColor,
+                fontSize: 14,
+              ),
+              border: InputBorder.none,
+              contentPadding: const EdgeInsets.symmetric(vertical: 12),
+            ),
+            validator: (value) {
+              if (value == null || value.trim().isEmpty) {
+                return "Issue Description is required";
+              }
+              return null;
+            },
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildEstimateCostField(
+      RepairManagerActionController controller, bool isReadOnly) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          'Estimate Cost',
+          style: AppTextStyle.mediumNormalText.copyWith(
+            fontSize: 14,
+            color: AppColors.textGreyColor,
+          ),
+        ),
+        8.height,
+        CustomTextField(
+          controller: controller.estimateCostController,
+          hintText: 'Estimate Cost',
+          keyboardType: TextInputType.number,
+          readOnly: isReadOnly,
+        ),
+      ],
+    );
+  }
+
+  Widget _buildPartsRequiredField(
+      RepairManagerActionController controller, bool isReadOnly) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          'Parts Required',
+          style: AppTextStyle.mediumNormalText.copyWith(
+            fontSize: 14,
+            color: AppColors.textGreyColor,
+          ),
+        ),
+        8.height,
+        ...controller.partsRequiredControllers.asMap().entries.map((entry) {
+          final index = entry.key;
+          final partController = entry.value;
+
+          return Padding(
+            padding: EdgeInsets.only(
+                bottom: index < controller.partsRequiredControllers.length - 1
+                    ? 12
+                    : 0),
+            child: Row(
+              children: [
+                Expanded(
+                  child: CustomTextField(
+                    controller: partController,
+                    hintText: 'Part Name ${index + 1}',
+                    readOnly: isReadOnly,
+                  ),
+                ),
+                if (index == controller.partsRequiredControllers.length - 1 &&
+                    !isReadOnly)
+                  Padding(
+                    padding: const EdgeInsets.only(left: 8),
+                    child: IconButton(
+                      onPressed: () {
+                        controller.addPartsRequiredField();
+                      },
+                      icon: Icon(
+                        Icons.add_circle_outline,
+                        color: AppColors.parentBgColor,
+                        size: 28,
+                      ),
+                      tooltip: 'Add another part',
+                    ),
+                  ),
+                if (controller.partsRequiredControllers.length > 1 &&
+                    !isReadOnly)
+                  Padding(
+                    padding: const EdgeInsets.only(left: 8),
+                    child: IconButton(
+                      onPressed: () {
+                        controller.removePartsRequiredField(index);
+                      },
+                      icon: Icon(
+                        Icons.remove_circle_outline,
+                        color: Colors.red,
+                        size: 28,
+                      ),
+                      tooltip: 'Remove',
+                    ),
+                  ),
+              ],
+            ),
+          );
+        }).toList(),
+      ],
+    );
+  }
+
+  Widget _buildAssetsField(
+      RepairManagerActionController controller, int quantity, bool isReadOnly) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -257,14 +550,16 @@ class _RepairManagerActionWidgetState extends State<RepairManagerActionWidget> {
             ),
           )
         else
-          _buildUniqueIdentifierDropdown(controller),
+          _buildUniqueIdentifierDropdown(controller, isReadOnly),
       ],
     );
   }
 
-  Widget _buildUniqueIdentifierDropdown(RepairManagerActionController controller) {
+  Widget _buildUniqueIdentifierDropdown(
+      RepairManagerActionController controller, bool isReadOnly) {
     String? validSelectedValue = controller.selectedAssetId;
-    if (validSelectedValue != null && controller.uniqueIdentifierDropdownItems.isNotEmpty) {
+    if (validSelectedValue != null &&
+        controller.uniqueIdentifierDropdownItems.isNotEmpty) {
       final itemExists = controller.uniqueIdentifierDropdownItems.any(
         (item) => item['id']?.toString() == validSelectedValue.toString(),
       );
@@ -272,287 +567,54 @@ class _RepairManagerActionWidgetState extends State<RepairManagerActionWidget> {
         validSelectedValue = null;
       }
     }
-
-    return TitleDropdown(
-      title: null,
-      isDence: true,
-      textStyle: AppTextStyle.largeNormalText.copyWith(
-        color: AppColors.textGreyColor,
-        fontSize: 14,
-      ),
-      items: controller.uniqueIdentifierDropdownItems,
-      selectedValue: validSelectedValue,
-      onChanged: (value) {
-        if (value != null) {
-          controller.selectedAssetId = value;
-          controller.update([controller.repairManagerActionKey]);
-        }
-      },
-      hintTextColor: AppColors.white,
-      hintText: "Select Unique Identifier",
-      validator: (value) {
-        if (value == null || value.toString().isEmpty) {
-          return "Asset Selection is required";
-        }
-        return null;
-      },
-      autovalidateMode: AutovalidateMode.onUserInteraction,
-    );
-  }
-
-Widget _buildTechnicianField(RepairManagerActionController controller) {
-  if (controller.isLoading) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          'Technician',
-          style: AppTextStyle.mediumNormalText.copyWith(
-            fontSize: 14,
-            color: AppColors.textGreyColor,
-          ),
-        ),
-        8.height,
-        Container(
-          padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 16),
-          decoration: BoxDecoration(
-            border: Border(
-              bottom: BorderSide(
-                color: AppColors.textGreyColor.withOpacity(0.3),
-              ),
-            ),
-          ),
-          child: Row(
-            children: [
-              const SizedBox(
-                width: 16,
-                height: 16,
-                child: CircularProgressIndicator(
-                  strokeWidth: 2,
-                  color: AppColors.parentBgColor,
-                ),
-              ),
-              12.width,
-              Text(
-                'Loading technicians...',
-                style: AppTextStyle.mediumNormalText.copyWith(
-                  fontSize: 14,
+    return isReadOnly
+        ? AbsorbPointer(
+            child: Opacity(
+              opacity: 0.6,
+              child: TitleDropdown(
+                title: null,
+                isDence: true,
+                textStyle: AppTextStyle.largeNormalText.copyWith(
                   color: AppColors.textGreyColor,
+                  fontSize: 14,
                 ),
+                items: controller.uniqueIdentifierDropdownItems,
+                selectedValue: validSelectedValue,
+                onChanged: null,
+                hintTextColor: AppColors.white,
+                hintText: "Select Unique Identifier",
               ),
-            ],
-          ),
-        ),
-      ],
-    );
-  }
-
-  String? validSelectedValue = controller.selectedTechnicianId;
-  if (validSelectedValue != null && controller.technicianDropdownItems.isNotEmpty) {
-    final itemExists = controller.technicianDropdownItems.any(
-      (item) => item['id']?.toString() == validSelectedValue.toString(),
-    );
-    if (!itemExists) {
-      validSelectedValue = null;
-    }
-  }
-
-  final items = controller.technicianDropdownItems.isEmpty
-      ? <Map<String, dynamic>>[]
-      : controller.technicianDropdownItems;
-
-  return Column(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    children: [
-      Row(
-        children: [
-          Text(
-            'Technician',
-            style: AppTextStyle.mediumNormalText.copyWith(
-              fontSize: 14,
+            ),
+          )
+        : TitleDropdown(
+            title: null,
+            isDence: true,
+            textStyle: AppTextStyle.largeNormalText.copyWith(
               color: AppColors.textGreyColor,
-            ),
-          ),
-          if (items.isNotEmpty)
-            Padding(
-              padding: const EdgeInsets.only(left: 8),
-              child: Text(
-                '(${items.length} loaded)',
-                style: AppTextStyle.mediumNormalText.copyWith(
-                  fontSize: 12,
-                  color: AppColors.textGreyColor.withOpacity(0.7),
-                ),
-              ),
-            ),
-        ],
-      ),
-      8.height,
-      items.isEmpty
-          ? Container(
-              padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 16),
-              decoration: BoxDecoration(
-                color: AppColors.cardBackgroundColor,
-                borderRadius: BorderRadius.circular(8),
-                border: Border.all(
-                  color: AppColors.textGreyColor.withOpacity(0.3),
-                ),
-              ),
-              child: Row(
-                children: [
-                  const Icon(
-                    Icons.info_outline,
-                    size: 16,
-                    color: AppColors.textGreyColor,
-                  ),
-                  8.width,
-                  Text(
-                    'No technicians available',
-                    style: AppTextStyle.mediumNormalText.copyWith(
-                      fontSize: 14,
-                      color: AppColors.textGreyColor,
-                    ),
-                  ),
-                ],
-              ),
-            )
-          : Column(
-              children: [
-                TitleDropdown(
-                  title: null,
-                  isDence: true,
-                  textStyle: AppTextStyle.largeNormalText.copyWith(
-                    color: AppColors.textGreyColor,
-                    fontSize: 14,
-                  ),
-                  items: items,
-                  selectedValue: validSelectedValue,
-                  onChanged: (value) {
-                    if (value != null) {
-                      controller.setTechnician(value);
-                    }
-                  },
-                  hintTextColor: AppColors.white,
-                  hintText: "Search name",
-                ),
-                if (controller.hasMoreTechnicians)
-                  Padding(
-                    padding: const EdgeInsets.only(top: 8),
-                    child: GestureDetector(
-                      onTap: controller.isLoadingMoreTechnicians
-                          ? null
-                          : () {
-                              controller.loadMoreTechnicians();
-                            },
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(
-                          vertical: 10,
-                          horizontal: 16,
-                        ),
-                        decoration: BoxDecoration(
-                          color: AppColors.parentBgColor.withOpacity(0.1),
-                          borderRadius: BorderRadius.circular(8),
-                          border: Border.all(
-                            color: AppColors.parentBgColor.withOpacity(0.3),
-                          ),
-                        ),
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            if (controller.isLoadingMoreTechnicians)
-                              const SizedBox(
-                                width: 14,
-                                height: 14,
-                                child: CircularProgressIndicator(
-                                  strokeWidth: 2,
-                                  color: AppColors.parentBgColor,
-                                ),
-                              )
-                            else
-                              const Icon(
-                                Icons.refresh,
-                                size: 16,
-                                color: AppColors.parentBgColor,
-                              ),
-                            8.width,
-                            Text(
-                              controller.isLoadingMoreTechnicians
-                                  ? 'Loading more...'
-                                  : 'Load More Technicians',
-                              style: AppTextStyle.mediumNormalText.copyWith(
-                                fontSize: 13,
-                                color: AppColors.parentBgColor,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ),
-              ],
-            ),
-    ],
-  );
-}
-
-  Widget _buildIssueDescriptionField(RepairManagerActionController controller) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        RichText(
-          text: TextSpan(
-            text: 'Issue Description ',
-            style: AppTextStyle.mediumNormalText.copyWith(
-              fontSize: 14,
-              color: AppColors.textGreyColor,
-            ),
-            children: const [
-              TextSpan(text: '*', style: TextStyle(color: Colors.red)),
-            ],
-          ),
-        ),
-        8.height,
-        Container(
-          constraints: const BoxConstraints(
-            minHeight: 100,
-            maxHeight: 200,
-          ),
-          decoration: BoxDecoration(
-            border: Border(
-              bottom: BorderSide(
-                color: AppColors.textGreyColor.withOpacity(0.3),
-                width: 1,
-              ),
-            ),
-          ),
-          child: TextFormField(
-            controller: controller.issueDescriptionController,
-            maxLines: null,
-            style: AppTextStyle.mediumNormalText.copyWith(
-              color: AppColors.white,
               fontSize: 14,
             ),
-            decoration: InputDecoration(
-              hintText: 'Issue Description',
-              hintStyle: AppTextStyle.mediumNormalText.copyWith(
-                color: AppColors.textGreyColor,
-                fontSize: 14,
-              ),
-              border: InputBorder.none,
-              contentPadding: const EdgeInsets.symmetric(vertical: 12),
-            ),
+            items: controller.uniqueIdentifierDropdownItems,
+            selectedValue: validSelectedValue,
+            onChanged: (value) {
+              if (value != null) {
+                controller.selectedAssetId = value;
+                controller.update([controller.repairManagerActionKey]);
+              }
+            },
+            hintTextColor: AppColors.white,
+            hintText: "Select Unique Identifier",
             validator: (value) {
-              if (value == null || value.trim().isEmpty) {
-                return "Issue Description is required";
+              if (value == null || value.toString().isEmpty) {
+                return "Asset Selection is required";
               }
               return null;
             },
-          ),
-        ),
-      ],
-    );
+            autovalidateMode: AutovalidateMode.onUserInteraction,
+          );
   }
 
-  Widget _buildEstimateTimeField(RepairManagerActionController controller) {
+  Widget _buildEstimateTimeField(
+      RepairManagerActionController controller, bool isReadOnly) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -570,19 +632,22 @@ Widget _buildTechnicianField(RepairManagerActionController controller) {
         ),
         8.height,
         GestureDetector(
-          onTap: () async {
-            final DateTime? pickedDate =
-                await CalendarHelper.showCustomCalendar(
-              context: context,
-              initialDate: controller.selectedEstimateTime ?? DateTime.now(),
-              firstDate: DateTime.now(),
-              lastDate: DateTime.now().add(const Duration(days: 365)),
-              title: 'Select Estimate Time',
-            );
-            if (pickedDate != null) {
-              controller.setEstimateTime(pickedDate);
-            }
-          },
+          onTap: isReadOnly
+              ? null
+              : () async {
+                  final DateTime? pickedDate =
+                      await CalendarHelper.showCustomCalendar(
+                    context: context,
+                    initialDate:
+                        controller.selectedEstimateTime ?? DateTime.now(),
+                    firstDate: DateTime.now(),
+                    lastDate: DateTime.now().add(const Duration(days: 365)),
+                    title: 'Select Estimate Time',
+                  );
+                  if (pickedDate != null) {
+                    controller.setEstimateTime(pickedDate);
+                  }
+                },
           child: AbsorbPointer(
             child: CustomTextField(
               controller: controller.estimateTimeController,
@@ -599,95 +664,8 @@ Widget _buildTechnicianField(RepairManagerActionController controller) {
     );
   }
 
-  Widget _buildEstimateCostField(RepairManagerActionController controller) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          'Estimate Cost',
-          style: AppTextStyle.mediumNormalText.copyWith(
-            fontSize: 14,
-            color: AppColors.textGreyColor,
-          ),
-        ),
-        8.height,
-        CustomTextField(
-          controller: controller.estimateCostController,
-          hintText: 'Estimate Cost',
-          keyboardType: TextInputType.number,
-        ),
-      ],
-    );
-  }
-
-  Widget _buildPartsRequiredField(RepairManagerActionController controller) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          'Parts Required',
-          style: AppTextStyle.mediumNormalText.copyWith(
-            fontSize: 14,
-            color: AppColors.textGreyColor,
-          ),
-        ),
-        8.height,
-        ...controller.partsRequiredControllers.asMap().entries.map((entry) {
-          final index = entry.key;
-          final partController = entry.value;
-
-          return Padding(
-            padding: EdgeInsets.only(
-                bottom: index < controller.partsRequiredControllers.length - 1
-                    ? 12
-                    : 0),
-            child: Row(
-              children: [
-                Expanded(
-                  child: CustomTextField(
-                    controller: partController,
-                    hintText: 'Part Name ${index + 1}',
-                  ),
-                ),
-                if (index == controller.partsRequiredControllers.length - 1)
-                  Padding(
-                    padding: const EdgeInsets.only(left: 8),
-                    child: IconButton(
-                      onPressed: () {
-                        controller.addPartsRequiredField();
-                      },
-                      icon: const Icon(
-                        Icons.add_circle_outline,
-                        color: AppColors.parentBgColor,
-                        size: 28,
-                      ),
-                      tooltip: 'Add another part',
-                    ),
-                  ),
-                if (controller.partsRequiredControllers.length > 1)
-                  Padding(
-                    padding: const EdgeInsets.only(left: 8),
-                    child: IconButton(
-                      onPressed: () {
-                        controller.removePartsRequiredField(index);
-                      },
-                      icon: const Icon(
-                        Icons.remove_circle_outline,
-                        color: Colors.red,
-                        size: 28,
-                      ),
-                      tooltip: 'Remove',
-                    ),
-                  ),
-              ],
-            ),
-          );
-        }).toList(),
-      ],
-    );
-  }
-
-  Widget _buildAssetConditionField(RepairManagerActionController controller) {
+  Widget _buildAssetConditionField(
+      RepairManagerActionController controller, bool isReadOnly) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -715,6 +693,7 @@ Widget _buildTechnicianField(RepairManagerActionController controller) {
           child: TextFormField(
             controller: controller.assetConditionController,
             maxLines: null,
+            readOnly: isReadOnly,
             style: AppTextStyle.mediumNormalText.copyWith(
               color: AppColors.white,
               fontSize: 14,
@@ -734,7 +713,8 @@ Widget _buildTechnicianField(RepairManagerActionController controller) {
     );
   }
 
-  Widget _buildWarrantyStatusField(RepairManagerActionController controller) {
+  Widget _buildWarrantyStatusField(
+      RepairManagerActionController controller, bool isReadOnly) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -746,21 +726,40 @@ Widget _buildTechnicianField(RepairManagerActionController controller) {
           ),
         ),
         8.height,
-        TitleDropdown(
-          title: null,
-          isDence: true,
-          textStyle: AppTextStyle.largeNormalText.copyWith(
-            color: AppColors.textGreyColor,
-            fontSize: 14,
-          ),
-          items: controller.warrantyStatusOptions,
-          selectedValue: controller.selectedWarrantyStatus,
-          onChanged: (value) {
-            controller.setWarrantyStatus(value);
-          },
-          hintTextColor: AppColors.white,
-          hintText: "Search warranty status",
-        ),
+        isReadOnly
+            ? AbsorbPointer(
+                child: Opacity(
+                  opacity: 0.6,
+                  child: TitleDropdown(
+                    title: null,
+                    isDence: true,
+                    textStyle: AppTextStyle.largeNormalText.copyWith(
+                      color: AppColors.textGreyColor,
+                      fontSize: 14,
+                    ),
+                    items: controller.warrantyStatusOptions,
+                    selectedValue: controller.selectedWarrantyStatus,
+                    onChanged: null, 
+                    hintTextColor: AppColors.white,
+                    hintText: "Search warranty status",
+                  ),
+                ),
+              )
+            : TitleDropdown(
+                title: null,
+                isDence: true,
+                textStyle: AppTextStyle.largeNormalText.copyWith(
+                  color: AppColors.textGreyColor,
+                  fontSize: 14,
+                ),
+                items: controller.warrantyStatusOptions,
+                selectedValue: controller.selectedWarrantyStatus,
+                onChanged: (value) {
+                  controller.setWarrantyStatus(value);
+                },
+                hintTextColor: AppColors.white,
+                hintText: "Search warranty status",
+              ),
       ],
     );
   }
@@ -774,6 +773,27 @@ Widget _buildTechnicianField(RepairManagerActionController controller) {
             ? null
             : () async {
                 await controller.saveRepairAssetRequestDetail();
+              },
+        buttonColor: AppColors.parentBgColor,
+        borderRadius: 10,
+        height: 50,
+      ),
+    );
+  }
+
+  Widget _buildMarkAsRepairedButton(RepairManagerActionController controller) {
+    return SizedBox(
+      width: double.infinity,
+      child: PrimaryElevatedButton(
+        label: controller.isMarkingAsRepaired
+            ? 'Processing...'
+            : 'Mark as Repaired',
+        onPressed: controller.isMarkingAsRepaired
+            ? null
+            : () async {
+                final success = await controller.markAsRepaired();
+                if (success && mounted) {
+                }
               },
         buttonColor: AppColors.parentBgColor,
         borderRadius: 10,
