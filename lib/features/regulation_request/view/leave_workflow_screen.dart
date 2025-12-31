@@ -180,15 +180,22 @@ class _LeaveWorkflowScreenState extends State<LeaveWorkflowScreen> {
     for (int i = 0; i < controller.levels.length; i++) {
       final l = controller.levels[i];
       final s = l.status?.toLowerCase() ?? '';
-      if (s != 'approved' && s != 'completed') {
+      if (s != 'approved' && s != 'completed' && s != 'rejected') {
         firstPendingIndex = i;
         break;
       }
     }
 
     final status = level.status?.toLowerCase() ?? '';
-    final isApproved = status == 'approved' || status == 'completed';
-    final isRejected = status == 'rejected';
+   String? approverStatus;
+    if (level.approvers != null && level.approvers!.isNotEmpty) {
+      approverStatus = level.approvers!.first.status?.toLowerCase();
+    }
+
+    final isRejected = status == 'rejected' || approverStatus == 'rejected';
+    
+    final isApproved = !isRejected && (status == 'approved' || status == 'completed' || approverStatus == 'approved');
+    
     final isPending = status == 'pending';
     
     bool isActiveLevel = (index == firstPendingIndex);
@@ -373,11 +380,11 @@ class _LeaveWorkflowScreenState extends State<LeaveWorkflowScreen> {
                   // Approver Section
                   _buildApproverSection(level),
                   
-                  if (isApproved) ...[
+                  if (isApproved || isRejected) ...[
                     16.height,
                     Divider(height: 1, color: Colors.white.withOpacity(0.1)),
                     16.height,
-                    _buildApprovalInfo(level),
+                    _buildDecisionInfo(level, isRejected: isRejected),
                   ],
                   
                   if (showActions) ...[
@@ -498,7 +505,7 @@ class _LeaveWorkflowScreenState extends State<LeaveWorkflowScreen> {
     );
   }
 
-  Widget _buildApprovalInfo(Level level) {
+  Widget _buildDecisionInfo(Level level, {required bool isRejected}) {
     final approver = level.approvers != null && level.approvers!.isNotEmpty
         ? level.approvers!.first
         : null;
@@ -507,31 +514,33 @@ class _LeaveWorkflowScreenState extends State<LeaveWorkflowScreen> {
 
     final firstName = approver.approvedBy?.firstName ?? '';
     final lastName = approver.approvedBy?.lastName ?? '';
-    final approveName = "$firstName $lastName".trim(); // Here i want to change the code  
+    final actorName = "$firstName $lastName".trim();
 
     String dateStr = "";
     if (approver.updatedAt != null) {
-      // dateStr = DateFormat('dd MMM yyyy, hh:mm a').format(approver.updatedAt!);
-      DateTimeConversion.formatDateString(approver.updatedAt.toString());
+       dateStr = DateTimeConversion.formatDateString(approver.updatedAt.toString());
     }
+    final color = isRejected ? Colors.red : Colors.green;
+    final icon = isRejected ? Icons.cancel : Icons.check_circle;
+    final mText = isRejected ? "Rejected by" : "Approved by";
 
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: Colors.green.withOpacity(0.1),
+        color: color.withOpacity(0.1),
         borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: Colors.green.withOpacity(0.3)),
+        border: Border.all(color: color.withOpacity(0.3)),
       ),
       child: Row(
         children: [
-          const Icon(Icons.check_circle, color: Colors.green, size: 24),
+          Icon(icon, color: color, size: 24),
           12.width,
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  "Approved by $approveName",
+                  "$mText $actorName",
                   style: AppTextStyle.mediumNormalText.copyWith(
                     color: Colors.white,
                     fontWeight: FontWeight.w600,
