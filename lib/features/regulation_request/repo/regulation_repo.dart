@@ -126,17 +126,37 @@ class RegulationRepo implements IRegulationRepo {
     required String clientId,
     required String triggerId,
   }) async {
-    // API: /auth/api/workflow-trigger/client/{clientId}/trigger/{triggerId}
     final path = '${EndPoint.workflowTriggerUrl}$clientId/trigger/$triggerId';
     final response = await _service.getRequest(
       path,
       queryParameters: {'_t': DateTime.now().millisecondsSinceEpoch.toString()},
     );
-    // Ensure response is a Map before parsing
     if (response is Map<String, dynamic>) {
         return LeaveWorkFlowModel.fromJson(response);
     }
-    // If response is not a Map (e.g. error string or null), throw or return null
     throw Exception("Invalid response format: $response");
+  }
+  Future<bool> updateWorkflowApproverStatus({
+    required String clientId,
+    required String approverId,
+    required String status,
+    String? reason,
+  }) async {
+    final path = '${EndPoint.workflowTriggerUrl}$clientId/approver/$approverId';
+    try {
+      final body = <String, dynamic>{"status": status};
+      if (reason != null && reason.isNotEmpty) {
+        body['reason'] = reason;
+      }
+      
+      final response = await _service.putRequest(
+        path,
+        body: body,
+      );
+      return true;
+    } catch (e) {
+      print("Error updating workflow status: $e");
+      return false;
+    }
   }
 }

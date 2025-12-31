@@ -12,7 +12,10 @@ class LeaveWorkflowController extends GetxController {
   List<Level> levels = [];
   String? errorMessage;
 
+  String? currentTriggerId;
+
   Future<void> fetchWorkflowDetails(String triggerId) async {
+    currentTriggerId = triggerId; 
     isLoading = true;
     errorMessage = null;
     update();
@@ -71,5 +74,55 @@ class LeaveWorkflowController extends GetxController {
       case 'cancelled': return "Cancelled";
       default: return status;
     }
+  }
+  Future<void> takeAction({
+    required Level level,
+    required String status, 
+    String? reason,
+  }) async {
+    String? approverId;
+    if (level.approvers != null) {
+      for (var approver in level.approvers!) {
+        if (approver.canApprove == true) {
+            approverId = approver.id;
+            break;
+        }
+      }
+    }
+
+    if (approverId == null) {
+      Get.snackbar("Error", "No valid approver found for this level.");
+      return;
+    }
+
+    isLoading = true;
+    update();
+
+    final clientId = GetStorage().read(LocalStorageKeyStrings.clientId)?.toString() ?? '';
+    if (clientId.isEmpty) {
+        isLoading = false;
+        update();
+        Get.snackbar("Error", "Client ID missing.");
+        return; 
+    }
+
+    final success = await _repo.updateWorkflowApproverStatus(
+      clientId: clientId, 
+      approverId: approverId, 
+      status: status,
+      reason: reason,
+    );
+
+    if (success) {
+      Get.snackbar("Success", "Request has been $status successfully.");
+      if (currentTriggerId != null) {
+          await fetchWorkflowDetails(currentTriggerId!);
+      }
+    } else {
+       Get.snackbar("Error", "Failed to update status.");
+    }
+    
+    isLoading = false;
+    update();
   }
 }

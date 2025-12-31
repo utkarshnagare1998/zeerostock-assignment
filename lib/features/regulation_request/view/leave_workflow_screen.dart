@@ -1,5 +1,6 @@
 
 import 'package:flutter/material.dart';
+import '../../leave_request/widget/comment_bottom_sheet_widget.dart';
 import 'package:get/get.dart';
 import 'package:office_book_app/utils/date_conversion.dart';
 import 'package:office_book_app/utils/extension/sized_box_extension.dart';
@@ -391,7 +392,7 @@ class _LeaveWorkflowScreenState extends State<LeaveWorkflowScreen> {
                     16.height,
                     Divider(height: 1, color: Colors.white.withOpacity(0.1)),
                     16.height,
-                    _buildActionButtons(),
+                    _buildActionButtons(controller, level),
                   ],
                 ],
               ),
@@ -523,6 +524,7 @@ class _LeaveWorkflowScreenState extends State<LeaveWorkflowScreen> {
     final color = isRejected ? Colors.red : Colors.green;
     final icon = isRejected ? Icons.cancel : Icons.check_circle;
     final mText = isRejected ? "Rejected by" : "Approved by";
+    final reasonText = approver.reason ?? ""; 
 
     return Container(
       padding: const EdgeInsets.all(12),
@@ -531,45 +533,69 @@ class _LeaveWorkflowScreenState extends State<LeaveWorkflowScreen> {
         borderRadius: BorderRadius.circular(8),
         border: Border.all(color: color.withOpacity(0.3)),
       ),
-      child: Row(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(icon, color: color, size: 24),
-          12.width,
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+            Row(
               children: [
-                Text(
-                  "$mText $actorName",
-                  style: AppTextStyle.mediumNormalText.copyWith(
-                    color: Colors.white,
-                    fontWeight: FontWeight.w600,
-                    fontSize: 13,
-                  ),
-                ),
-                4.height,
-                Row(
-                  children: [
-                    Icon(Icons.access_time, size: 12, color: Colors.white.withOpacity(0.5)),
-                    4.width,
-                    Text(
-                      dateStr,
-                      style: AppTextStyle.smallNormalText.copyWith(
-                        color: Colors.white.withOpacity(0.6),
-                        fontSize: 11,
+                Icon(icon, color: color, size: 24),
+                12.width,
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        "$mText $actorName",
+                        style: AppTextStyle.mediumNormalText.copyWith(
+                          color: Colors.white,
+                          fontWeight: FontWeight.w600,
+                          fontSize: 13,
+                        ),
                       ),
-                    ),
-                  ],
+                      4.height,
+                      Row(
+                        children: [
+                          Icon(Icons.access_time, size: 12, color: Colors.white.withOpacity(0.5)),
+                          4.width,
+                          Text(
+                            dateStr,
+                            style: AppTextStyle.smallNormalText.copyWith(
+                              color: Colors.white.withOpacity(0.6),
+                              fontSize: 11,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
                 ),
               ],
             ),
-          ),
+            if (isRejected && reasonText.isNotEmpty) ...[
+               8.height,
+               Container(
+                 width: double.infinity,
+                 padding: const EdgeInsets.all(8),
+                 decoration: BoxDecoration(
+                   color: Colors.black.withOpacity(0.2),
+                   borderRadius: BorderRadius.circular(4),
+                 ),
+                 child: Text(
+                   "Reason: $reasonText",
+                   style: AppTextStyle.smallNormalText.copyWith(
+                     color: Colors.white.withOpacity(0.8),
+                     fontStyle: FontStyle.italic,
+                     fontSize: 12
+                   ),
+                 ),
+               )
+            ]
         ],
       ),
     );
   }
 
-  Widget _buildActionButtons() {
+  Widget _buildActionButtons(LeaveWorkflowController ctrl, Level level) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -588,7 +614,13 @@ class _LeaveWorkflowScreenState extends State<LeaveWorkflowScreen> {
             Expanded(
               child: OutlinedButton.icon(
                 onPressed: () {
-                  // Reject Action
+                   AddReasonSheet.showCommentSheet(
+                     addCallBack: (value) {
+                        if (value.isNotEmpty) {
+                           ctrl.takeAction(level: level, status: 'rejected', reason: value);
+                        }
+                     },
+                   );
                 },
                 icon: const Icon(Icons.close, size: 18),
                 label: const Text("Reject"),
@@ -606,7 +638,7 @@ class _LeaveWorkflowScreenState extends State<LeaveWorkflowScreen> {
             Expanded(
               child: ElevatedButton.icon(
                 onPressed: () {
-                  // Approve Action
+                   ctrl.takeAction(level: level, status: 'approved');
                 },
                 icon: const Icon(Icons.check, size: 18),
                 label: const Text("Approve"),
