@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 import 'package:dio/dio.dart';
 import 'package:get_storage/get_storage.dart';
@@ -97,6 +98,127 @@ class NetworkService {
     }
     return null;
   }
+Future<dynamic> postFormDataRequest(
+  String url, {
+  String? baseUrl,
+  required Map<String, dynamic> data,
+  File? imageFile,
+  bool unauthorizedFallback = false,
+}) async {
+  try {
+    final uploadDio = Dio(BaseOptions(
+      baseUrl: 'https://${baseUrl ?? _baseUrl}',
+      connectTimeout: const Duration(seconds: 120), 
+      receiveTimeout: const Duration(seconds: 120),
+      sendTimeout: const Duration(seconds: 120),
+    ));
+    
+    if (!unauthorizedFallback) {
+      uploadDio.interceptors.add(appInterceptor);
+    }
+
+    String accessToken = GetStorage().read(LocalStorageKeyStrings.accessToken) ?? '';
+    if (accessToken.isEmpty) {
+      throw Exception("Access token not found");
+    }
+
+    final formData = FormData();
+    
+    formData.fields.add(MapEntry('data', jsonEncode(data)));
+    
+    if (imageFile != null && imageFile.existsSync()) {
+      final fileName = imageFile.path.split('/').last;
+      
+      String contentType = 'image/jpeg'; 
+      if (fileName.toLowerCase().endsWith('.png')) {
+        contentType = 'image/png';
+      } else if (fileName.toLowerCase().endsWith('.jpg') || 
+                 fileName.toLowerCase().endsWith('.jpeg')) {
+        contentType = 'image/jpeg';
+      }
+      
+      formData.files.add(MapEntry(
+        'image',
+        await MultipartFile.fromFile(
+          imageFile.path,
+          filename: fileName,
+          contentType: http_parser.MediaType.parse(contentType),
+        ),
+      ));
+      
+    }
+
+
+    Response response = await uploadDio.post(
+      url,
+      data: formData,
+      options: Options(
+        headers: {
+          'Authorization': 'Bearer $accessToken',
+          'Accept': '*/*',
+          'Accept-Language': 'en-US,en;q=0.9',
+        },
+        validateStatus: (status) => status != null && status < 500,
+        followRedirects: false,
+      ),
+      onSendProgress: (sent, total) {
+        if (total > 0) {
+          final progress = (sent / total * 100).toStringAsFixed(0);
+        }
+      },
+    );
+
+    if (response.statusCode == null || response.statusCode! < 200 || response.statusCode! >= 300) {
+      String errorMsg = 'Request failed with status ${response.statusCode}';
+      
+      if (response.data is Map) {
+        errorMsg = response.data['error'] ?? 
+                   response.data['message'] ?? 
+                   response.data['detail'] ??
+                   errorMsg;
+      } else if (response.data is String) {
+        errorMsg = response.data;
+      }
+      
+      throw Exception(errorMsg);
+    }
+
+    if (response.data is Map) {
+      final map = response.data as Map<String, dynamic>;
+      if (map['success'] == false || (map['error'] != null && map['error'].toString().isNotEmpty)) {
+        final errorMsg = map['error'] ?? map['message'] ?? 'Request failed';
+        throw Exception(errorMsg);
+      }
+    }
+
+    return response.data;
+
+  } catch (e) {
+    
+    if (e is DioException) {
+      
+      if (e.response?.statusCode == 401 && unauthorizedFallback) {
+        rethrow;
+      }
+      
+      String errorMsg = 'Network error occurred';
+      if (e.response?.data is Map) {
+        errorMsg = e.response!.data['error'] ?? 
+                   e.response!.data['message'] ?? 
+                   e.response!.data['detail'] ??
+                   errorMsg;
+      } else if (e.response?.data is String) {
+        errorMsg = e.response!.data;
+      } else if (e.message != null) {
+        errorMsg = e.message!;
+      }
+      
+      throw Exception(errorMsg);
+    }
+    
+    rethrow;
+  }
+}
 
   Future<dynamic> postFileRequest(
     String url, {

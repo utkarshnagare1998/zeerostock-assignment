@@ -40,6 +40,7 @@ class AllocatedAssetCard extends StatelessWidget {
             // Header with Asset Name + Allocate button
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
+               crossAxisAlignment: CrossAxisAlignment.start, 
               children: [
                 Text(
                   asset.assetType,
@@ -67,13 +68,21 @@ class AllocatedAssetCard extends StatelessWidget {
             const SizedBox(height: 6),
 
             // Member Name
-            _buildInfoRow(Icons.person, "Member", asset.memberName),
+            _buildInfoRow( "Member", asset.memberName),
+          
+            // Quantity
+            if (asset.quantity != null)
+              _buildInfoRow( "Quantity", asset.quantity.toString()),
 
             // Status with badge color
             _buildStatusRow(asset.status, ),
 
             // Priority with colored text
             _buildPriorityRow(asset.priority),
+            
+            // Request Type
+            if (asset.requestType != null && asset.requestType!.isNotEmpty)
+              _buildInfoRow( "Request Type", asset.requestType!),
           ],
         ),
       ),
@@ -89,7 +98,7 @@ class AllocatedAssetCard extends StatelessWidget {
     return cardWidget;
   }
 
-  Widget _buildInfoRow(IconData icon, String title, String value) {
+  Widget _buildInfoRow( String title, String value) {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 2),
       child: Row(

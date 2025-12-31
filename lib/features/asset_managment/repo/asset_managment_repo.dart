@@ -1,24 +1,42 @@
 // asset_repo.dart
 import 'package:dio/dio.dart';
+import 'package:office_book_app/features/asset_managment/model/get_asset_allocation_response_model.dart';
 import '../../../../utils/dependency_locator.dart';
 import '../../../../utils/logger_service.dart';
 import '../../../../utils/networks/network_service.dart';
 import '../model/asset_response_model.dart';
 import '../model/asset_user_response_model.dart';
+import '../model/asset_allocation_response_model.dart';
 
 abstract class IAssetRepo {
   Future<AssetResponse?> getAllAssetMappings({
     required String clientId,
     int page = 1,
     int limit = 10,
+    
   });
 
   Future<AssetUserResponseModel?> getAllAssetUsers({
     required String clientId,
+     int page = 1,
+    int limit = 20,
   });
 
   Future<List<dynamic>> fetchAssets(Map<String, dynamic> data, String clientId);
   Future<bool> createAllocation(Map<String, dynamic> data, String clientId);
+  Future<GetAssetAllocationResponseModel?> getAllocationsByRequestId({
+    required String id,required String clientId
+    
+  });
+  
+  Future<AssetAllocationResponseModel?> getAssetAllocationsByRequestId({
+    required String assetCategoryId,
+    required String clientId,
+    int page = 1,
+    int limit = 100,
+    required String userId,
+    String? status,
+  });
 }
 
 class AssetRepo implements IAssetRepo {
@@ -54,7 +72,8 @@ class AssetRepo implements IAssetRepo {
 
   @override
   Future<AssetUserResponseModel?> getAllAssetUsers(
-      {required String clientId}) async {
+      {required String clientId, int page = 1,
+    int limit = 20,}) async {
     try {
       final response = await _service.getRequest(
         "/auth/api/users/client/$clientId/users",
@@ -100,6 +119,48 @@ class AssetRepo implements IAssetRepo {
     } catch (e) {
       LoggerService.error("Unexpected Error: $e");
       throw 'Failed to create allocation';
+    }
+  }
+  
+  @override
+  Future<GetAssetAllocationResponseModel?> getAllocationsByRequestId({required String id ,required String clientId}) async{
+    try {
+      final response = await _service.getRequest(
+        "/auth/api/asset/client/$clientId/asset-mapping/$id",
+      );
+      return GetAssetAllocationResponseModel.fromJson(response);
+    } catch (e) {
+      return null;
+    }
+  }
+  
+  @override
+  Future<AssetAllocationResponseModel?> getAssetAllocationsByRequestId({
+    required String assetCategoryId,
+    required String clientId,
+    required String userId,
+    String? status,
+    int page = 1,
+    int limit = 100,
+  }) async {
+    try {
+      final Map<String, dynamic> requestBody = {
+        'page': page,
+        'limit': limit,
+        'asset_category_id': assetCategoryId,
+        'user_id':userId,
+        'status':status
+      };
+
+      final response = await _service.postRequest(
+        "/auth/api/asset/client/$clientId/asset-mapping",
+        body: requestBody,
+      );
+      
+      return AssetAllocationResponseModel.fromJson(response);
+    } catch (e) {
+      LoggerService.error("Error fetching asset allocations: $e");
+      return null;
     }
   }
 }

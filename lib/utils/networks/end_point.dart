@@ -116,7 +116,7 @@ class EndPoint {
   // Asset Management
   static const String assetCategories = '/auth/api/asset-categories/client/';
   static const String assetRequests = '/auth/api/asset-request/client/';
-
+  static const String assetRequestdetail = '/auth/api/asset-request-detail/client/';
   static const String deleteCertificate = '/auth/api/certificate_requests/client/';
   static const String payrollPayslipUrl = '/auth/api/payslip/client/';
 }

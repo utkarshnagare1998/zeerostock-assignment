@@ -229,7 +229,8 @@ final priorityValues = EnumValues({
 
 enum RequestType {
     NEW,
-    RETIRED
+    RETIRED,
+    REPAIR
 }
 
 final requestTypeValues = EnumValues({

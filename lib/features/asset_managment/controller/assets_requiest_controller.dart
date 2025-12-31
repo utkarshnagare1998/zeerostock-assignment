@@ -46,6 +46,21 @@ class AssetsController extends GetxController {
     update([assetsKey]);
   }
 
+  String _extractEnumValue(dynamic value) {
+    if (value == null) return '';
+    if (value is String) {
+      if (value.contains('.')) {
+        return value.split('.').last;
+      }
+      return value;
+    }
+    String valueStr = value.toString();
+    if (valueStr.contains('.')) {
+      return valueStr.split('.').last;
+    }
+    return valueStr;
+  }
+
   /// Models
   pending.AssetsPendingRequiersResponseModel?
       _assetsPendingRequiersResponseModel;
@@ -75,7 +90,7 @@ class AssetsController extends GetxController {
   bool isLoaddingCount = true;
   String? errorMessage;
 
-  int pageSize = 50;
+  int pageSize = 10;
 
   int totalPendingRecords = 0;
   int totalApprovedRecords = 0;
@@ -219,7 +234,7 @@ class AssetsController extends GetxController {
       };
       
       if (status != null && status != 'pending' && status != 'all') {
-        if (status == 'pending_approval') {
+        if (status == 'pending_approval' || status == 'pending approval') {
           data["status"] = "pending_approval";
         } else {
           data["status"] = status;
@@ -237,10 +252,10 @@ class AssetsController extends GetxController {
 
       pendingRequests.value =
           _assetsPendingRequiersResponseModel?.requests?.map((req) {
-                String statusStr = req.status?.toString() ?? '';
-                String priorityStr = req.priority?.toString() ?? '';
-                String firstNameStr = req.user?.firstName?.toString() ?? '';
-                String lastNameStr = req.user?.lastName?.toString() ?? '';
+                String statusStr = _extractEnumValue(req.status);
+                String priorityStr = _extractEnumValue(req.priority);
+                String firstNameStr = _extractEnumValue(req.user?.firstName);
+                String lastNameStr = _extractEnumValue(req.user?.lastName);
                 
                 return AssetRequest(
                   id: req.assetRequestId ?? '',
@@ -295,10 +310,10 @@ class AssetsController extends GetxController {
           _assetsPendingRequiersResponseModel!.requests!.isNotEmpty) {
         final newItems = _assetsPendingRequiersResponseModel!.requests!
             .map((req) {
-              String statusStr = req.status?.toString() ?? '';
-              String priorityStr = req.priority?.toString() ?? '';
-              String firstNameStr = req.user?.firstName?.toString() ?? '';
-              String lastNameStr = req.user?.lastName?.toString() ?? '';
+              String statusStr = _extractEnumValue(req.status);
+              String priorityStr = _extractEnumValue(req.priority);
+              String firstNameStr = _extractEnumValue(req.user?.firstName);
+              String lastNameStr = _extractEnumValue(req.user?.lastName);
               
               return AssetRequest(
                 id: req.assetRequestId ?? '',
@@ -363,13 +378,21 @@ class AssetsController extends GetxController {
       } else {
         allocatedAssets.value =
             _assetsApprovedRequiersResponseModel!.requests!.map((req) {
-          String statusStr = req.status?.toString() ?? '';
-          String priorityStr = req.priority?.toString() ?? '';
-          String firstNameStr = req.user?.firstName?.toString() ?? '';
-          String lastNameStr = req.user?.lastName?.toString() ?? '';
+          String statusStr = _extractEnumValue(req.status);
+          String priorityStr = _extractEnumValue(req.priority);
+          String firstNameStr = _extractEnumValue(req.user?.firstName);
+          String lastNameStr = _extractEnumValue(req.user?.lastName);
+          
+          String assetTypeName = '';
+          if (req.assetCategory != null  && req.assetCategory != null) {
+            final category = req.assetCategory;
+            assetTypeName = category!.name ?? '';
+            
+          } 
+        
           
           return AllocatedAsset(
-            assetType: req.assetCategory?.name ?? '',
+            assetType: assetTypeName.isNotEmpty ? assetTypeName : (req.assetCategory?.name ?? ''),
             memberName: "$firstNameStr $lastNameStr".trim(),
             status: statusStr,
             priority: priorityStr,
@@ -429,13 +452,21 @@ class AssetsController extends GetxController {
           _assetsApprovedRequiersResponseModel!.requests!.isNotEmpty) {
         final newItems = _assetsApprovedRequiersResponseModel!.requests!
             .map((req) {
-              String statusStr = req.status?.toString() ?? '';
-              String priorityStr = req.priority?.toString() ?? '';
-              String firstNameStr = req.user?.firstName?.toString() ?? '';
-              String lastNameStr = req.user?.lastName?.toString() ?? '';
+              String statusStr = _extractEnumValue(req.status);
+              String priorityStr = _extractEnumValue(req.priority);
+              String firstNameStr = _extractEnumValue(req.user?.firstName);
+              String lastNameStr = _extractEnumValue(req.user?.lastName);
+              
+          String assetTypeName = '';
+          if (req.assetCategory != null  && req.assetCategory != null) {
+            final category = req.assetCategory;
+            assetTypeName = category!.name ?? '';
+            
+          } 
+        
               
               return AllocatedAsset(
-                assetType: req.assetCategory?.name ?? '',
+                assetType: assetTypeName.isNotEmpty ? assetTypeName : (req.assetCategory?.name ?? ''),
                 memberName: "$firstNameStr $lastNameStr".trim(),
                 status: statusStr,
                 priority: priorityStr,
@@ -491,12 +522,12 @@ class AssetsController extends GetxController {
 
       LoggerService.log("=== ALL TAB API CALL ===");
       LoggerService.log("Request data: $data");
-      LoggerService.log("Page: 1, Limit: 0 (no pagination)");
+      LoggerService.log("Page: $allPage, Limit: $pageSize");
 
       _getAllRequiersResponseModel = await _assetsRepo.getAllRequiest(
         data: data,
-        page: 1,
-        limit: 0, // Set to 0 to indicate no limit
+        page: allPage,
+        limit: pageSize,
       );
 
       final rawRequests = _getAllRequiersResponseModel?.requests ?? [];
@@ -554,7 +585,7 @@ class AssetsController extends GetxController {
       }
 
       totalAllRecords = _getAllRequiersResponseModel?.totalCount ?? 0;
-      hasMoreAll = false; 
+      hasMoreAll = allRequests.length < totalAllRecords!; 
 
       LoggerService.log("=== PROCESSED REQUESTS ===");
       LoggerService.log("Processed requests count: ${allRequests.length}");
@@ -584,10 +615,26 @@ class AssetsController extends GetxController {
       isAllPaginating = true;
       update([assetsKey]);
 
-      final response = await _assetsRepo.getAllRequiest(data: {
+      Map<String, dynamic> requestData = {
         "exclude_request_type": "purchase",
         "type": "approver",
-      }, page: 1, limit: 0); // Set to 0 to indicate no limit
+      };
+      
+      if (selectedStatus != null && selectedStatus != 'all') {
+        String normalizedStatus = selectedStatus;
+        if (selectedStatus == 'in progress') {
+          normalizedStatus = 'in_progress';
+        } else if (selectedStatus == 'pending_approval') {
+          normalizedStatus = 'pending_approval';
+        }
+        requestData["status"] = normalizedStatus;
+      }
+      
+      final response = await _assetsRepo.getAllRequiest(
+        data: requestData, 
+        page: page, 
+        limit: pageSize
+      );
 
       if (response != null && response.requests != null) {
         if (response.requests!.isNotEmpty) {
@@ -673,7 +720,7 @@ class AssetsController extends GetxController {
 
           allPage = page;
           totalAllRecords = response.totalCount ?? 0;
-          hasMoreAll = false; // Disable pagination since we're loading all records
+          hasMoreAll = allRequests.length < totalAllRecords!;
 
           LoggerService.log("All tab pagination - Page: $page, New items: ${newItems.length}, Total loaded: ${allRequests.length}, Total records: $totalAllRecords, HasMore: $hasMoreAll");
         } else {

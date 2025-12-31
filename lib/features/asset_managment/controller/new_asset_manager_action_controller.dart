@@ -1,20 +1,25 @@
+import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:intl/intl.dart';
+import '../../../utils/constants/app_colors.dart';
 import '../../../utils/constants/local_storage_key_strings.dart';
 import '../../../utils/date_conversion.dart';
 import '../../../utils/networks/toast_services/toast_services.dart';
+import '../../../utils/themes/app_text_style.dart';
 import '../../../utils/widgets/loader/show_loading_dialog.dart';
 import '../controller/add_allocation_controller.dart';
 import '../controller/assets_requiest_controller.dart';
 import '../controller/new_assets_controller.dart';
+import '../model/asset_request_details_model.dart';
+import '../model/get_asset_allocation_response_model.dart';
 import '../repo/allocate_assets_repo.dart';
+import '../repo/asset_managment_repo.dart' as asset_repo;
 
 class NewAssetManagerActionController extends GetxController {
-
-    final String managerActionKey = 'manager_action_key';
-
+  final String managerActionKey = 'manager_action_key';
 
   final AddAllocationController addAllocationController =
       Get.find<AddAllocationController>();
@@ -22,11 +27,13 @@ class NewAssetManagerActionController extends GetxController {
   final NewAssetsController newAssetsController =
       Get.find<NewAssetsController>();
   final IAllocateAssetsRepo _allocateAssetsRepo = AllocateAssetsRepo();
+  final asset_repo.AssetRepo _assetRepo = asset_repo.AssetRepo();
 
   final GlobalKey<FormState> formKey = GlobalKey<FormState>();
 
   final TextEditingController notesController = TextEditingController();
   final TextEditingController assignedDateController = TextEditingController();
+  final ImagePicker imagePicker = ImagePicker();
 
   DateTime? selectedAssignedDate;
   List<String?> selectedAssets = [];
@@ -35,6 +42,12 @@ class NewAssetManagerActionController extends GetxController {
   String? assetCategoryId;
   bool isSaving = false;
   String? requestId;
+  File? selectedImageFile;
+
+  GetAssetAllocationResponseModel? allocationData;
+  bool isLoadingAllocation = false;
+
+  Allocation? allocationId;
 
   @override
   void onInit() {
@@ -48,26 +61,139 @@ class NewAssetManagerActionController extends GetxController {
     super.onClose();
   }
 
-  void initializeData(String requestId) {
-    if (this.requestId == requestId && selectedAssets.isNotEmpty) {
-      return;
+  void initializeData(String requestId) async {
+    if (this.requestId != requestId) {
+      clearData();
+      allocationData = null;
     }
-    
+
     this.requestId = requestId;
+
     final requestDetails = newAssetsController.selectedAssetDetails;
-    if (requestDetails != null && requestDetails.items.isNotEmpty) {
-      final item = requestDetails.items.first;
+    if (requestDetails != null && requestDetails.allocations.isNotEmpty) {
+      allocationId = requestDetails.allocations.first;
+    }
+
+    await fetchAllocationData();
+
+    final requestDetailsAfterFetch = newAssetsController.selectedAssetDetails;
+    if (requestDetailsAfterFetch != null && requestDetailsAfterFetch.items.isNotEmpty) {
+      if (allocationData != null && allocationData!.data.asset != null) {
+        loadAssetsFromAllocationData();
+        update([managerActionKey]);
+        return;
+      }
+      final item = requestDetailsAfterFetch.items.first;
       assetCategoryId = item.assetCategory.assetCategoryId;
 
-      selectedAssets = [null];
+      final requestStatus = requestDetailsAfterFetch.status.toLowerCase();
+      if (requestStatus == 'allocated' &&
+          requestDetailsAfterFetch.allocations.isNotEmpty) {
+        final allocations = requestDetailsAfterFetch.allocations;
 
-      loadAssets();
+        if (allocations.isNotEmpty) {
+          selectedAssignedDate = allocations.first.assignedDate;
+          final DateFormat dateFormatter = DateFormat('MM/dd/yyyy');
+          assignedDateController.text =
+              dateFormatter.format(selectedAssignedDate!);
+        }
+
+        final allocationAssetIds =
+            allocations.map((allocation) => allocation.assetId).toList();
+
+        if (requestDetailsAfterFetch.resolutionNotes != null &&
+            requestDetailsAfterFetch.resolutionNotes.toString().trim().isNotEmpty) {
+          notesController.text = requestDetailsAfterFetch.resolutionNotes.toString();
+        }
+
+        loadAssets().then((_) {
+          final Map<String, Map<String, dynamic>> uniqueAssets = {};
+
+          for (var item in assetDropdownItems) {
+            final id = item['id']?.toString();
+            if (id != null) {
+              uniqueAssets[id] = item;
+            }
+          }
+
+          for (var allocation in allocations) {
+            final assetId = allocation.assetId;
+            final asset = allocation.asset;
+
+            if (!uniqueAssets.containsKey(assetId) && asset != null) {
+              uniqueAssets[assetId] = {
+                "id": assetId,
+                "name": asset.uniqueIdentifier.isNotEmpty
+                    ? asset.uniqueIdentifier
+                    : asset.serialNumber.isNotEmpty
+                        ? asset.serialNumber
+                        : assetId,
+                "categoryId": asset.assetCategory.assetCategoryId,
+                "assetName": asset.assetCategory.name ?? '',
+                "assetRequestId": requestId,
+              };
+            }
+          }
+
+          assetDropdownItems = uniqueAssets.values.toList();
+
+          selectedAssets = allocationAssetIds;
+          update([managerActionKey]);
+        });
+      } else {
+        selectedAssets = [null];
+        loadAssets();
+      }
     } else {
       update([managerActionKey]);
     }
   }
 
+  void loadAssetsFromAllocationData() {
+    
+    if (allocationData == null) {
+      assetDropdownItems = [];
+      update([managerActionKey]);
+      return;
+    }
+    
+    if (allocationData!.data.asset == null) {
+      assetDropdownItems = [];
+      update([managerActionKey]);
+      return;
+    }
+
+    final asset = allocationData!.data.asset;
+        String uniqueIdentifier;
+    
+    if (asset.uniqueIdentifier != null && asset.uniqueIdentifier.trim().isNotEmpty) {
+      uniqueIdentifier = asset.uniqueIdentifier.trim();
+    } else if (asset.serialNumber != null && 
+               asset.serialNumber.toString().trim().isNotEmpty && 
+               asset.serialNumber.toString().trim() != 'null') {
+      uniqueIdentifier = asset.serialNumber.toString().trim();
+    } else {
+      uniqueIdentifier = asset.id;
+    }
+
+    assetDropdownItems = [
+      {
+        "id": asset.id,
+        "name": uniqueIdentifier,
+        "enable": true,
+        "categoryId": asset.category.assetCategoryId ?? '',
+        "assetName": asset.category.name ?? '',
+      }
+    ];
+  }
+
   Future<void> loadAssets() async {
+    if (allocationData != null && allocationData!.data.asset != null) {
+      loadAssetsFromAllocationData();
+      update([managerActionKey]);
+      return;
+    }
+
     if (assetCategoryId == null || assetCategoryId!.isEmpty) return;
 
     isLoadingAssets = true;
@@ -80,7 +206,16 @@ class NewAssetManagerActionController extends GetxController {
         isActive: true,
       );
 
-      assetDropdownItems = addAllocationController.assetDropdownItems;
+      final Map<String, Map<String, dynamic>> uniqueAssets = {};
+
+      for (var item in addAllocationController.assetDropdownItems) {
+        final id = item['id']?.toString();
+        if (id != null && !uniqueAssets.containsKey(id)) {
+          uniqueAssets[id] = Map<String, dynamic>.from(item);
+        }
+      }
+
+      assetDropdownItems = uniqueAssets.values.toList();
     } catch (e) {
       ToastServices.error('Error', 'Failed to load assets');
     } finally {
@@ -98,6 +233,14 @@ class NewAssetManagerActionController extends GetxController {
     final levels = workflowData.data.first.levels;
     for (var level in levels) {
       final status = level.status.toLowerCase();
+
+      final hasRejectedApprover = level.approvers
+          .any((approver) => approver.status.toLowerCase() == 'rejected');
+
+      if (hasRejectedApprover) {
+        return false;
+      }
+
       final allApproversCompleted = level.approvers.every((approver) =>
           approver.status.toLowerCase() == 'approved' ||
           approver.status.toLowerCase() == 'completed');
@@ -129,12 +272,74 @@ class NewAssetManagerActionController extends GetxController {
     }
   }
 
-  void selectAsset(int index, String? value) {
+  void selectAsset(int index, String? value, int quantity) {
     if (value != null && value != "NA") {
       selectedAssets[index] = value;
+
+      if (quantity > 1 &&
+          index == selectedAssets.length - 1 &&
+          selectedAssets.length < quantity) {
+        selectedAssets.add(null);
+      }
     } else {
       selectedAssets[index] = null;
     }
+    update([managerActionKey]);
+  }
+
+  Future<void> pickImage(BuildContext context) async {
+    try {
+      final ImageSource? source = await showDialog<ImageSource>(
+        context: context,
+        builder: (context) => AlertDialog(
+          backgroundColor: AppColors.backgroundColor,
+          title: Text(
+            'Select Image Source',
+            style: AppTextStyle.largeHeader.copyWith(color: AppColors.white),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context, ImageSource.camera),
+              child: Text(
+                'Camera',
+                style: AppTextStyle.mediumHeader.copyWith(
+                  color: AppColors.parentBgColor,
+                ),
+              ),
+            ),
+            TextButton(
+              onPressed: () => Navigator.pop(context, ImageSource.gallery),
+              child: Text(
+                'Gallery',
+                style: AppTextStyle.mediumHeader.copyWith(
+                  color: AppColors.parentBgColor,
+                ),
+              ),
+            ),
+          ],
+        ),
+      );
+
+      if (source == null) return;
+
+      final XFile? pickedFile = await imagePicker.pickImage(
+        source: source,
+        imageQuality: 85,
+        maxWidth: 1920,
+        maxHeight: 1920,
+      );
+
+      if (pickedFile != null) {
+        selectedImageFile = File(pickedFile.path);
+        update([managerActionKey]);
+      }
+    } catch (e) {
+      ToastServices.error('Error', 'Failed to pick image: $e');
+    }
+  }
+
+  void clearImage() {
+    selectedImageFile = null;
     update([managerActionKey]);
   }
 
@@ -155,8 +360,25 @@ class NewAssetManagerActionController extends GetxController {
       return;
     }
 
-    if (selectedAssets.isEmpty || selectedAssets.any((asset) => asset == null)) {
-      ToastServices.error('Error', 'Please select all required assets');
+    if (requestDetails == null || requestDetails.items.isEmpty) {
+      ToastServices.error('Error', 'Request details not found');
+      return;
+    }
+
+    final quantity = requestDetails.items.first.quantity;
+
+    final validAssets = selectedAssets
+        .where((asset) => asset != null && asset != "NA")
+        .toList();
+
+    if (validAssets.length != quantity) {
+      ToastServices.error('Error', 'Please select all $quantity assets');
+      formKey.currentState?.validate();
+      return;
+    }
+
+    if (validAssets.isEmpty) {
+      ToastServices.error('Error', 'Please select at least one asset');
       return;
     }
 
@@ -169,49 +391,69 @@ class NewAssetManagerActionController extends GetxController {
       final DateFormat dateFormatter = DateFormat('yyyy-MM-dd');
       final assignedDateStr = dateFormatter.format(selectedAssignedDate!);
 
-      for (var assetId in selectedAssets) {
-        if (assetId == null) continue;
+      final firstAssetData = assetDropdownItems.firstWhere(
+        (asset) => asset['id'] == validAssets.first,
+        orElse: () => {},
+      );
 
-        final selectedAssetData = assetDropdownItems.firstWhere(
-          (asset) => asset['id'] == assetId,
-          orElse: () => {},
-        );
+      if (firstAssetData.isEmpty) {
+        hideLoadingDialog();
+        isSaving = false;
+        update([managerActionKey]);
+        ToastServices.error('Error', 'Invalid asset selection');
+        return;
+      }
 
-        if (selectedAssetData.isEmpty) continue;
+      final List<String> assetIdArray = validAssets
+          .map((assetId) {
+            final assetData = assetDropdownItems.firstWhere(
+              (asset) => asset['id'] == assetId,
+              orElse: () => {},
+            );
+            return assetData['id'] as String?;
+          })
+          .where((id) => id != null)
+          .cast<String>()
+          .toList();
 
-        final Map<String, dynamic> assignAllocationData = {
-          "asset_category_id": selectedAssetData['categoryId'],
-          "asset_id": selectedAssetData['id'],
-          "asset_request_id": requestId,
-          "assigned_date": assignedDateStr,
-          "client_id": clientId,
-          "is_active": true,
-          "notes": notesController.text.trim().isEmpty
-              ? null
-              : notesController.text.trim(),
-          "return_date": null,
-          "user_id": userId,
-        };
+      final requestStatus = requestDetails.status.toLowerCase();
+      final isUpdate = requestStatus == 'allocated';
 
-        final response = await _allocateAssetsRepo.assignAsset(
-          clientId: clientId,
-          data: assignAllocationData,
-        );
+      final Map<String, dynamic> assignAllocationData = {
+        "asset_category_id": firstAssetData['categoryId'],
+        "asset_id": assetIdArray, 
+        "asset_request_id": requestId,
+        "assigned_date": assignedDateStr,
+        "client_id": clientId,
+        "is_active": true,
+        "notes": notesController.text
+            .trim(),
+        "return_date": null,
+        "user_id": userId,
+      };
 
-        if (!response) {
-          hideLoadingDialog();
-          isSaving = false;
-          update([managerActionKey]);
-          ToastServices.error('Error', 'Failed to assign asset');
-          return;
-        }
+      final response = await _allocateAssetsRepo.assignAsset(
+        clientId: clientId,
+        data: assignAllocationData,
+        imageFile: selectedImageFile,
+        isUpdate: isUpdate, 
+      );
+
+      if (!response) {
+        hideLoadingDialog();
+        isSaving = false;
+        update([managerActionKey]);
+        ToastServices.error('Error', 'Failed to assign asset');
+        return;
       }
 
       await newAssetsController.getAssetRequestDetails(requestId ?? '');
       await assetsController.getAllRequiest();
+      await fetchAllocationData();
 
       hideLoadingDialog();
       isSaving = false;
+      clearData();
       update([managerActionKey]);
       ToastServices.success('Success', 'Assets allocated successfully');
     } catch (e) {
@@ -219,6 +461,28 @@ class NewAssetManagerActionController extends GetxController {
       isSaving = false;
       update([managerActionKey]);
       ToastServices.error('Error', 'Failed to allocate assets: $e');
+    }
+  }
+
+  Future<void> fetchAllocationData() async {
+    if (allocationId == null || allocationId!.id == null || allocationId!.id.isEmpty) return;
+
+    final clientId = GetStorage().read(LocalStorageKeyStrings.clientId);
+    if (clientId == null) return;
+
+    isLoadingAllocation = true;
+    update([managerActionKey]);
+
+    try {
+      allocationData = await _assetRepo.getAllocationsByRequestId(
+        id: allocationId!.id,
+        clientId: clientId,
+      );
+    } catch (e) {
+      allocationData = null;
+    } finally {
+      isLoadingAllocation = false;
+      update([managerActionKey]);
     }
   }
 
@@ -230,6 +494,7 @@ class NewAssetManagerActionController extends GetxController {
     assetCategoryId = null;
     isSaving = false;
     isLoadingAssets = false;
+    selectedImageFile = null;
     update([managerActionKey]);
   }
 }

@@ -1,5 +1,8 @@
+
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:intl/intl.dart';
+import 'package:cached_network_image/cached_network_image.dart';
 import '../../../utils/constants/app_colors.dart';
 import '../../../utils/extension/sized_box_extension.dart';
 import '../../../utils/mic/calenadar_helper.dart';
@@ -7,10 +10,12 @@ import '../../../utils/themes/app_text_style.dart';
 import '../../../utils/widgets/buttons/primary_elevated_button.dart';
 import '../../../utils/widgets/custom_text_fieldform_widget/custom_text_fieldform_widget.dart';
 import '../../../utils/widgets/title_dropdown_widget/title_dropdown.dart';
+import '../controller/assets_requiest_controller.dart';
 import '../controller/new_asset_manager_action_controller.dart';
 import '../controller/new_assets_controller.dart';
+import 'repair_manager_action_widget.dart';
 
-class NewAssetManagerActionWidget extends StatelessWidget {
+class NewAssetManagerActionWidget extends StatefulWidget {
   final String requestId;
   final String? clientId;
 
@@ -21,17 +26,26 @@ class NewAssetManagerActionWidget extends StatelessWidget {
   });
 
   @override
+  State<NewAssetManagerActionWidget> createState() => _AllocationScreenWidgetState();
+}
+
+class _AllocationScreenWidgetState extends State<NewAssetManagerActionWidget> {
+  late final NewAssetManagerActionController managerController;
+  final AssetsController assetsController = Get.find<AssetsController>();
+  final NewAssetsController newAssetsController = Get.find<NewAssetsController>();
+
+  @override
+  void initState() {
+    super.initState();
+    managerController = Get.find<NewAssetManagerActionController>();
+    managerController.initializeData(widget.requestId);
+  }
+
+  @override
   Widget build(BuildContext context) {
-    final controller = Get.find<NewAssetManagerActionController>();
-    final newAssetsController = Get.find<NewAssetsController>();
-
-    if (controller.requestId != requestId) {
-      controller.initializeData(requestId);
-    }
-
     return GetBuilder<NewAssetManagerActionController>(
-      id: controller.managerActionKey,
-      builder: (ctrl) {
+      id: managerController.managerActionKey,
+      builder: (controller) {
         final requestDetails = newAssetsController.selectedAssetDetails;
         if (requestDetails == null || requestDetails.items.isEmpty) {
           return Center(
@@ -44,7 +58,7 @@ class NewAssetManagerActionWidget extends StatelessWidget {
           );
         }
 
-        if (!ctrl.areAllLevelsCompleted()) {
+        if (!controller.areAllLevelsCompleted()) {
           return Center(
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
@@ -68,6 +82,26 @@ class NewAssetManagerActionWidget extends StatelessWidget {
           );
         }
 
+        final requestType = requestDetails.requestType.toLowerCase().trim();
+        if (requestType == 'repair') {
+          return RepairManagerActionWidget(
+            requestId: widget.requestId,
+            clientId: widget.clientId,
+          );
+        }
+
+        if (controller.isLoadingAllocation) {
+          return const Center(
+            child: CircularProgressIndicator(
+              color: AppColors.parentBgColor,
+            ),
+          );
+        }
+
+        if (controller.allocationData != null) {
+          return _buildAllocationInfoView(controller);
+        }
+
         final item = requestDetails.items.first;
         final quantity = item.quantity;
         final user = requestDetails.user;
@@ -80,7 +114,7 @@ class NewAssetManagerActionWidget extends StatelessWidget {
         return SingleChildScrollView(
           padding: const EdgeInsets.all(20.0),
           child: Form(
-            key: ctrl.formKey,
+            key: controller.formKey,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -97,7 +131,7 @@ class NewAssetManagerActionWidget extends StatelessWidget {
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    _buildAssetImageSection(),
+                    _buildAssetImageSection(controller),
                     20.height,
 
                     _buildUserField(userName),
@@ -106,19 +140,19 @@ class NewAssetManagerActionWidget extends StatelessWidget {
                     _buildAssetTypeField(assetTypeName),
                     20.height,
 
-                    _buildAssignedDateField(ctrl, context),
+                    _buildAssignedDateField(controller),
                     20.height,
 
-                    _buildAssetsField(ctrl, quantity),
+                    _buildAssetsField(controller, quantity),
                     20.height,
 
-                    _buildNotesField(ctrl),
+                    _buildNotesField(controller),
                   ],
                 ),
 
                 30.height,
 
-                _buildSaveButton(ctrl),
+                _buildSaveButton(controller),
               ],
             ),
           ),
@@ -127,7 +161,7 @@ class NewAssetManagerActionWidget extends StatelessWidget {
     );
   }
 
-  Widget _buildAssetImageSection() {
+  Widget _buildAssetImageSection(NewAssetManagerActionController controller) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -139,33 +173,73 @@ class NewAssetManagerActionWidget extends StatelessWidget {
           ),
         ),
         8.height,
-        Container(
-          width: double.infinity,
-          height: 150,
-          decoration: BoxDecoration(
-            color: AppColors.cardBackgroundColor,
-            borderRadius: BorderRadius.circular(8),
-            border: Border.all(
-              color: AppColors.textGreyColor.withOpacity(0.3),
+        GestureDetector(
+          onTap: () async {
+            await controller.pickImage(context);
+          },
+          child: Container(
+            width: double.infinity,
+            height: 150,
+            decoration: BoxDecoration(
+              color: AppColors.cardBackgroundColor,
+              borderRadius: BorderRadius.circular(8),
+              border: Border.all(
+                color: AppColors.textGreyColor.withOpacity(0.3),
+              ),
             ),
-          ),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Icon(
-                Icons.upload_file,
-                size: 40,
-                color: AppColors.textGreyColor,
-              ),
-              8.height,
-              Text(
-                'Upload Image',
-                style: AppTextStyle.mediumNormalText.copyWith(
-                  fontSize: 14,
-                  color: AppColors.textGreyColor,
-                ),
-              ),
-            ],
+            child: controller.selectedImageFile != null
+                ? Stack(
+                    children: [
+                      ClipRRect(
+                        borderRadius: BorderRadius.circular(8),
+                        child: Image.file(
+                          controller.selectedImageFile!,
+                          width: double.infinity,
+                          height: 150,
+                          fit: BoxFit.cover,
+                        ),
+                      ),
+                      Positioned(
+                        top: 8,
+                        right: 8,
+                        child: GestureDetector(
+                          onTap: () {
+                            controller.clearImage();
+                          },
+                          child: Container(
+                            padding: const EdgeInsets.all(4),
+                            decoration: BoxDecoration(
+                              color: Colors.red,
+                              shape: BoxShape.circle,
+                            ),
+                            child: Icon(
+                              Icons.close,
+                              color: Colors.white,
+                              size: 20,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  )
+                : Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Icon(
+                        Icons.upload_file,
+                        size: 40,
+                        color: AppColors.textGreyColor,
+                      ),
+                      8.height,
+                      Text(
+                        'Upload Image',
+                        style: AppTextStyle.mediumNormalText.copyWith(
+                          fontSize: 14,
+                          color: AppColors.textGreyColor,
+                        ),
+                      ),
+                    ],
+                  ),
           ),
         ),
       ],
@@ -277,10 +351,7 @@ class NewAssetManagerActionWidget extends StatelessWidget {
     );
   }
 
-  Widget _buildAssignedDateField(
-    NewAssetManagerActionController controller,
-    BuildContext context,
-  ) {
+  Widget _buildAssignedDateField(NewAssetManagerActionController controller) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -326,10 +397,7 @@ class NewAssetManagerActionWidget extends StatelessWidget {
     );
   }
 
-  Widget _buildAssetsField(
-    NewAssetManagerActionController controller,
-    int quantity,
-  ) {
+  Widget _buildAssetsField(NewAssetManagerActionController controller, int quantity) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -353,20 +421,20 @@ class NewAssetManagerActionWidget extends StatelessWidget {
           ),
         ),
         8.height,
+
         ...controller.selectedAssets.asMap().entries.map((entry) {
           final index = entry.key;
           final selectedAsset = entry.value;
-
+          
           return Padding(
-            padding: EdgeInsets.only(
-                bottom: index < controller.selectedAssets.length - 1 ? 12 : 0),
+            padding: EdgeInsets.only(bottom: index < controller.selectedAssets.length - 1 ? 12 : 0),
             child: Row(
               children: [
                 Expanded(
-                  child: _buildAssetDropdown(controller, index, selectedAsset),
+                  child: _buildAssetDropdown(controller, index, selectedAsset, quantity),
                 ),
-                if (quantity > 1 &&
-                    controller.selectedAssets.length < quantity &&
+                if (quantity > 1 && 
+                    controller.selectedAssets.length < quantity && 
                     index == controller.selectedAssets.length - 1)
                   Padding(
                     padding: const EdgeInsets.only(left: 8),
@@ -401,24 +469,6 @@ class NewAssetManagerActionWidget extends StatelessWidget {
             ),
           );
         }).toList(),
-
-        if (controller.assetDropdownItems.isEmpty &&
-            !controller.isLoadingAssets)
-          Container(
-            margin: const EdgeInsets.only(top: 8),
-            padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(
-              color: AppColors.cardBackgroundColor,
-              borderRadius: BorderRadius.circular(8),
-            ),
-            child: Text(
-              'No assets available for this asset type',
-              style: AppTextStyle.mediumNormalText.copyWith(
-                fontSize: 14,
-                color: AppColors.textGreyColor,
-              ),
-            ),
-          ),
       ],
     );
   }
@@ -427,6 +477,7 @@ class NewAssetManagerActionWidget extends StatelessWidget {
     NewAssetManagerActionController controller,
     int index,
     String? selectedValue,
+    int quantity,
   ) {
     final dropdownItems = controller.assetDropdownItems.isNotEmpty
         ? controller.assetDropdownItems
@@ -448,7 +499,7 @@ class NewAssetManagerActionWidget extends StatelessWidget {
       items: dropdownItems,
       selectedValue: selectedValue,
       onChanged: (value) {
-        controller.selectAsset(index, value);
+        controller.selectAsset(index, value, quantity);
       },
       hintTextColor: AppColors.white,
       hintText: "Select Unique Identifier",
@@ -467,16 +518,366 @@ class NewAssetManagerActionWidget extends StatelessWidget {
       width: double.infinity,
       child: PrimaryElevatedButton(
         label: controller.isSaving ? 'Saving...' : 'Save',
-        onPressed: controller.isSaving
-            ? null
-            : () async {
-                if (controller.formKey.currentState?.validate() ?? false) {
-                  await controller.saveAllocations();
-                }
-              },
+        onPressed: controller.isSaving ? null : () async {
+          await controller.saveAllocations();
+        },
         buttonColor: AppColors.parentBgColor,
         borderRadius: 10,
         height: 50,
+      ),
+    );
+  }
+
+  Widget _buildAllocationInfoView(NewAssetManagerActionController controller) {
+  final allocation = controller.allocationData!.data;
+  final DateFormat dateFormatter = DateFormat('MM/dd/yyyy');
+   final displayImageUrl = allocation.presignedImageUrl ?? allocation.imageUrl;
+  
+  return SingleChildScrollView(
+    padding: const EdgeInsets.all(20.0),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        // Title
+        Text(
+          'Allocation',
+          style: AppTextStyle.mediumNormalText.copyWith(
+            fontSize: 24,
+            fontWeight: FontWeight.bold,
+            color: AppColors.white,
+          ),
+        ),
+        30.height,
+
+        Text(
+          'Asset Image (Optional)',
+          style: AppTextStyle.mediumNormalText.copyWith(
+            fontSize: 14,
+            color: AppColors.textGreyColor,
+            fontWeight: FontWeight.w500,
+          ),
+        ),
+        12.height,
+        if (displayImageUrl != null || displayImageUrl != null)
+       Container(
+            height: 120,
+            width: 120,
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(8),
+              color: AppColors.cardBackgroundColor,
+            ),
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(8),
+              child: CachedNetworkImage(
+                imageUrl: displayImageUrl.toString(),
+                fit: BoxFit.cover,
+                placeholder: (context, url) => const Center(
+                  child: CircularProgressIndicator(
+                    color: AppColors.parentBgColor,
+                  ),
+                ),
+                errorWidget: (context, url, error) {
+                  return Container(
+                    color: AppColors.cardBackgroundColor,
+                    child: const Icon(
+                      Icons.broken_image,
+                      color: AppColors.textGreyColor,
+                      size: 40,
+                    ),
+                  );
+                },
+              ),
+            ),
+          )
+        else
+          Container(
+            height: 120,
+            width: 120,
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(8),
+              color: AppColors.cardBackgroundColor,
+              border: Border.all(
+                color: AppColors.textGreyColor.withOpacity(0.3),
+              ),
+            ),
+            child: const Icon(
+              Icons.image_not_supported,
+              color: AppColors.textGreyColor,
+              size: 40,
+            ),
+          ),
+        24.height,
+
+        _buildVerticalInfoField(
+          label: 'User',
+          value: '${allocation.user.firstName} ${allocation.user.lastName}',
+          isRequired: true,
+        ),
+        16.height,
+
+        _buildVerticalInfoField(
+          label: 'Assigned Date',
+          value: dateFormatter.format(allocation.assignedDate),
+          isRequired: true,
+        ),
+        16.height,
+
+        _buildVerticalInfoField(
+          label: 'Asset Type',
+          value: allocation.asset.category.subType.isNotEmpty
+              ? '${allocation.asset.category.name} - ${allocation.asset.category.subType}'
+              : allocation.asset.category.name,
+          isRequired: true,
+        ),
+        16.height,
+
+        _buildVerticalInfoField(
+          label: 'Assets (Quantity: 1)',
+          value: allocation.asset.uniqueIdentifier.isNotEmpty
+              ? allocation.asset.uniqueIdentifier
+              : allocation.asset.serialNumber ?? 'N/A',
+          isRequired: true,
+        ),
+        16.height,
+
+        Text(
+          'Notes',
+          style: AppTextStyle.mediumNormalText.copyWith(
+            fontSize: 14,
+            color: AppColors.textGreyColor,
+            fontWeight: FontWeight.w500,
+          ),
+        ),
+        8.height,
+        Container(
+          width: double.infinity,
+          padding: const EdgeInsets.all(12),
+          decoration: BoxDecoration(
+            color: AppColors.cardBackgroundColor,
+            borderRadius: BorderRadius.circular(8),
+            border: Border.all(
+              color: AppColors.textGreyColor.withOpacity(0.3),
+            ),
+          ),
+          child: Text(
+            allocation.notes.isNotEmpty ? allocation.notes : 'No notes provided',
+            style: AppTextStyle.mediumNormalText.copyWith(
+              fontSize: 14,
+              color: allocation.notes.isNotEmpty 
+                  ? AppColors.white 
+                  : AppColors.textGreyColor,
+              height: 1.5,
+            ),
+          ),
+        ),
+      ],
+    ),
+  );
+}
+
+Widget _buildVerticalInfoField({
+  required String label,
+  required String value,
+  bool isRequired = false,
+}) {
+  return Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      Row(
+        children: [
+          Text(
+            label,
+            style: AppTextStyle.mediumNormalText.copyWith(
+              fontSize: 14,
+              color: AppColors.textGreyColor,
+              fontWeight: FontWeight.w500,
+            ),
+          ),
+          if (isRequired) ...[
+            4.width,
+            Text(
+              '*',
+              style: AppTextStyle.mediumNormalText.copyWith(
+                fontSize: 14,
+                color: Colors.red,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+          ],
+        ],
+      ),
+      8.height,
+      Container(
+        width: double.infinity,
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+        decoration: BoxDecoration(
+          color: AppColors.cardBackgroundColor,
+          borderRadius: BorderRadius.circular(8),
+          border: Border.all(
+            color: AppColors.textGreyColor.withOpacity(0.3),
+          ),
+        ),
+        child: Row(
+          children: [
+            Expanded(
+              child: Text(
+                value,
+                style: AppTextStyle.mediumNormalText.copyWith(
+                  fontSize: 14,
+                  color: AppColors.white,
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
+            ),
+            
+          ],
+        ),
+      ),
+    ],
+  );
+}
+
+Widget _buildInfoRow(String label, String value) {
+  return Row(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      SizedBox(
+        width: 120,
+        child: Text(
+          '$label:',
+          style: AppTextStyle.mediumNormalText.copyWith(
+            fontSize: 13,
+            color: AppColors.textGreyColor,
+          ),
+        ),
+      ),
+      Expanded(
+        child: Text(
+          value,
+          style: AppTextStyle.mediumNormalText.copyWith(
+            fontSize: 13,
+            color: AppColors.white,
+            fontWeight: FontWeight.w500,
+          ),
+        ),
+      ),
+    ],
+  );
+}
+
+  Widget _buildAllocationImage(dynamic imageUrl) {
+    if (imageUrl == null || imageUrl.toString().isEmpty) {
+      return const SizedBox.shrink();
+    }
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          'Asset Image',
+          style: AppTextStyle.mediumNormalText.copyWith(
+            fontSize: 14,
+            color: AppColors.textGreyColor,
+          ),
+        ),
+        8.height,
+        Container(
+          width: double.infinity,
+          height: 200,
+          decoration: BoxDecoration(
+            color: AppColors.cardBackgroundColor,
+            borderRadius: BorderRadius.circular(8),
+            border: Border.all(
+              color: AppColors.textGreyColor.withOpacity(0.3),
+            ),
+          ),
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(8),
+            child: CachedNetworkImage(
+              imageUrl: imageUrl.toString(),
+              fit: BoxFit.cover,
+              placeholder: (context, url) => Center(
+                child: CircularProgressIndicator(
+                  color: AppColors.parentBgColor,
+                ),
+              ),
+              errorWidget: (context, url, error) => Center(
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Icon(
+                      Icons.error_outline,
+                      color: AppColors.textGreyColor,
+                      size: 40,
+                    ),
+                    8.height,
+                    Text(
+                      'Failed to load image',
+                      style: AppTextStyle.mediumNormalText.copyWith(
+                        color: AppColors.textGreyColor,
+                        fontSize: 12,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildInfoCard(String label, String value, IconData icon) {
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: AppColors.cardBackgroundColor,
+        borderRadius: BorderRadius.circular(8),
+        border: Border.all(
+          color: AppColors.textGreyColor.withOpacity(0.1),
+        ),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Container(
+            padding: const EdgeInsets.all(8),
+            decoration: BoxDecoration(
+              color: AppColors.parentBgColor.withOpacity(0.2),
+              borderRadius: BorderRadius.circular(8),
+            ),
+            child: Icon(
+              icon,
+              color: AppColors.parentBgColor,
+              size: 20,
+            ),
+          ),
+          12.width,
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  label,
+                  style: AppTextStyle.mediumNormalText.copyWith(
+                    fontSize: 12,
+                    color: AppColors.textGreyColor,
+                  ),
+                ),
+                4.height,
+                Text(
+                  value,
+                  style: AppTextStyle.mediumNormalText.copyWith(
+                    fontSize: 14,
+                    color: AppColors.white,
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
       ),
     );
   }

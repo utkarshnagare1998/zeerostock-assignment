@@ -7,9 +7,11 @@ import 'package:office_book_app/features/asset_managment/controller/asset_checko
 import 'package:office_book_app/features/asset_managment/controller/asset_management_controller.dart';
 import 'package:office_book_app/features/asset_managment/controller/assets_requiest_controller.dart';
 import 'package:office_book_app/features/asset_managment/controller/new_asset_manager_action_controller.dart';
+import 'package:office_book_app/features/asset_managment/controller/repair_manager_action_controller.dart';
 import 'package:office_book_app/features/asset_managment/view/add_allocation_screen.dart';
 import 'package:office_book_app/features/asset_managment/view/add_checkout_screen.dart';
 import 'package:office_book_app/features/asset_managment/view/assets_requiest_screen.dart';
+import 'package:office_book_app/features/asset_managment/widget/repair_manager_action_widget.dart';
 import 'package:office_book_app/features/assignment/controller/assignment_controller.dart';
 import 'package:office_book_app/features/assignment/view/assignment_screen.dart';
 import 'package:office_book_app/features/dashboard/controller/shift_controller.dart';
@@ -513,6 +515,7 @@ GoRoute(
     Get.lazyPut<NewAssetsController>(() => NewAssetsController());
     Get.lazyPut<AssetsController>(() => AssetsController());
         Get.lazyPut<NewAssetManagerActionController>(() => NewAssetManagerActionController());
+        Get.lazyPut<RepairManagerActionController>(() => RepairManagerActionController());
 
     return AssetRequestDetailWithTabsScreen(
       requestId: extra?['requestId'] as String? ?? '',

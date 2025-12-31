@@ -48,9 +48,9 @@ class Request {
     String assetRequestId;
     String clientId;
     String userId;
-    String requestType;
+    RequestType requestType;
     String? description;
-    String status;
+    Status status;
     String priority;
     String? resolutionNotes;
     dynamic totalEstimatedCost;
@@ -64,7 +64,7 @@ class Request {
     Asset? asset;
     int allocatedCount;
     DateTime? assignedDate;
-    DateTime? returnDate;
+    dynamic returnDate;
 
     Request({
         required this.assetRequestId,
@@ -93,9 +93,9 @@ class Request {
         assetRequestId: json["asset_request_id"],
         clientId: json["client_id"],
         userId: json["user_id"],
-        requestType: json["request_type"],
+        requestType: requestTypeValues.map[json["request_type"]]!,
         description: json["description"],
-        status: json["status"],
+        status: statusValues.map[json["status"]]!,
         priority: json["priority"],
         resolutionNotes: json["resolution_notes"],
         totalEstimatedCost: json["total_estimated_cost"],
@@ -109,16 +109,16 @@ class Request {
         asset: json["asset"] == null ? null : Asset.fromJson(json["asset"]),
         allocatedCount: json["allocated_count"],
         assignedDate: json["assigned_date"] == null ? null : DateTime.parse(json["assigned_date"]),
-        returnDate: json["return_date"] == null ? null : DateTime.parse(json["return_date"]),
+        returnDate: json["return_date"],
     );
 
     Map<String, dynamic> toJson() => {
         "asset_request_id": assetRequestId,
         "client_id": clientId,
         "user_id": userId,
-        "request_type": requestType,
+        "request_type": requestTypeValues.reverse[requestType],
         "description": description,
-        "status": status,
+        "status": statusValues.reverse[status],
         "priority": priority,
         "resolution_notes": resolutionNotes,
         "total_estimated_cost": totalEstimatedCost,
@@ -132,7 +132,7 @@ class Request {
         "asset": asset?.toJson(),
         "allocated_count": allocatedCount,
         "assigned_date": "${assignedDate!.year.toString().padLeft(4, '0')}-${assignedDate!.month.toString().padLeft(2, '0')}-${assignedDate!.day.toString().padLeft(2, '0')}",
-        "return_date": "${returnDate!.year.toString().padLeft(4, '0')}-${returnDate!.month.toString().padLeft(2, '0')}-${returnDate!.day.toString().padLeft(2, '0')}",
+        "return_date": returnDate,
     };
 }
 
@@ -223,6 +223,28 @@ class AssetCategory {
         "sub_type": subType,
     };
 }
+
+enum RequestType {
+    NEW,
+    REPAIR
+}
+
+final requestTypeValues = EnumValues({
+    "new": RequestType.NEW,
+    "repair": RequestType.REPAIR
+});
+
+enum Status {
+    ALLOCATED,
+    APPROVED,
+    REPAIRED
+}
+
+final statusValues = EnumValues({
+    "allocated": Status.ALLOCATED,
+    "approved": Status.APPROVED,
+    "repaired": Status.REPAIRED
+});
 
 class User {
     String id;
