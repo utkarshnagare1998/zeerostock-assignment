@@ -44,22 +44,22 @@ class Datum {
     String assetId;
     String clientId;
     String userId;
-    String? assetRequestId;
+    dynamic assetRequestId;
     DateTime assignedDate;
-    DateTime? returnDate;
+    dynamic returnDate;
     bool isActive;
     bool isDeleted;
     dynamic metadata;
-    String? notes;
-    String? imageUrl;
-    Status status;
+    dynamic notes;
+    dynamic imageUrl;
+    String status;
     String createdBy;
     String updatedBy;
     DateTime createdAt;
     DateTime updatedAt;
     Asset asset;
     User user;
-    String? presignedImageUrl;
+    dynamic presignedImageUrl;
 
     Datum({
         required this.id,
@@ -91,13 +91,13 @@ class Datum {
         userId: json["user_id"],
         assetRequestId: json["asset_request_id"],
         assignedDate: DateTime.parse(json["assigned_date"]),
-        returnDate: json["return_date"] == null ? null : DateTime.parse(json["return_date"]),
+        returnDate: json["return_date"],
         isActive: json["is_active"],
         isDeleted: json["is_deleted"],
         metadata: json["metadata"],
         notes: json["notes"],
         imageUrl: json["image_url"],
-        status: statusValues.map[json["status"]]!,
+        status: json["status"],
         createdBy: json["created_by"],
         updatedBy: json["updated_by"],
         createdAt: DateTime.parse(json["created_at"]),
@@ -114,13 +114,13 @@ class Datum {
         "user_id": userId,
         "asset_request_id": assetRequestId,
         "assigned_date": "${assignedDate.year.toString().padLeft(4, '0')}-${assignedDate.month.toString().padLeft(2, '0')}-${assignedDate.day.toString().padLeft(2, '0')}",
-        "return_date": "${returnDate!.year.toString().padLeft(4, '0')}-${returnDate!.month.toString().padLeft(2, '0')}-${returnDate!.day.toString().padLeft(2, '0')}",
+        "return_date": returnDate,
         "is_active": isActive,
         "is_deleted": isDeleted,
         "metadata": metadata,
         "notes": notes,
         "image_url": imageUrl,
-        "status": statusValues.reverse[status],
+        "status": status,
         "created_by": createdBy,
         "updated_by": updatedBy,
         "created_at": createdAt.toIso8601String(),
@@ -132,8 +132,8 @@ class Datum {
 }
 
 class Asset {
-    Status status;
-    String? serialNumber;
+    String status;
+    dynamic serialNumber;
     String uniqueIdentifier;
     DateTime createdAt;
     DateTime updatedAt;
@@ -149,7 +149,7 @@ class Asset {
     });
 
     factory Asset.fromJson(Map<String, dynamic> json) => Asset(
-        status: statusValues.map[json["status"]]!,
+        status: json["status"],
         serialNumber: json["serial_number"],
         uniqueIdentifier: json["unique_identifier"],
         createdAt: DateTime.parse(json["created_at"]),
@@ -158,7 +158,7 @@ class Asset {
     );
 
     Map<String, dynamic> toJson() => {
-        "status": statusValues.reverse[status],
+        "status": status,
         "serial_number": serialNumber,
         "unique_identifier": uniqueIdentifier,
         "created_at": createdAt.toIso8601String(),
@@ -172,7 +172,7 @@ class AssetCategory {
     String name;
     String code;
     bool isActive;
-    String? subType;
+    String subType;
 
     AssetCategory({
         required this.assetCategoryId,
@@ -199,20 +199,10 @@ class AssetCategory {
     };
 }
 
-enum Status {
-    ALLOCATED,
-    IN_MAINTENANCE
-}
-
-final statusValues = EnumValues({
-    "allocated": Status.ALLOCATED,
-    "in_maintenance": Status.IN_MAINTENANCE
-});
-
 class User {
-    FirstName firstName;
-    LastName lastName;
-    Email email;
+    String firstName;
+    String lastName;
+    String email;
 
     User({
         required this.firstName,
@@ -221,50 +211,14 @@ class User {
     });
 
     factory User.fromJson(Map<String, dynamic> json) => User(
-        firstName: firstNameValues.map[json["first_name"]]!,
-        lastName: lastNameValues.map[json["last_name"]]!,
-        email: emailValues.map[json["email"]]!,
+        firstName: json["first_name"],
+        lastName: json["last_name"],
+        email: json["email"],
     );
 
     Map<String, dynamic> toJson() => {
-        "first_name": firstNameValues.reverse[firstName],
-        "last_name": lastNameValues.reverse[lastName],
-        "email": emailValues.reverse[email],
+        "first_name": firstName,
+        "last_name": lastName,
+        "email": email,
     };
-}
-
-enum Email {
-    RAO_GHUGE_GMAIL_COM
-}
-
-final emailValues = EnumValues({
-    "rao.ghuge@gmail.com": Email.RAO_GHUGE_GMAIL_COM
-});
-
-enum FirstName {
-    RAO
-}
-
-final firstNameValues = EnumValues({
-    "Rao": FirstName.RAO
-});
-
-enum LastName {
-    GHUGE
-}
-
-final lastNameValues = EnumValues({
-    "Ghuge": LastName.GHUGE
-});
-
-class EnumValues<T> {
-    Map<String, T> map;
-    late Map<T, String> reverseMap;
-
-    EnumValues(this.map);
-
-    Map<T, String> get reverse {
-            reverseMap = map.map((k, v) => MapEntry(v, k));
-            return reverseMap;
-    }
 }

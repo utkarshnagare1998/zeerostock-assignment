@@ -1,16 +1,18 @@
+
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:intl/intl.dart';
 import '../../../utils/constants/local_storage_key_strings.dart';
+import '../../../utils/logger_service.dart';
 import '../../../utils/networks/toast_services/toast_services.dart';
 import '../../../utils/widgets/loader/show_loading_dialog.dart';
+import '../model/asset_request_details_model.dart';
 import '../model/asset_user_response_model.dart';
-import '../model/repair_asset_request_detail_response.dart';
+import '../model/asset_allocation_response_model.dart';
 import '../repo/asset_managment_repo.dart';
 import '../repo/manager_action_repo.dart';
 import 'new_assets_controller.dart';
-import 'assets_requiest_controller.dart';
 
 class RepairManagerActionController extends GetxController {
   final String repairManagerActionKey = 'repair_manager_action_key';
@@ -18,7 +20,6 @@ class RepairManagerActionController extends GetxController {
   final IManagerActionRepo _managerActionRepo = ManagerActionRepo();
   final IAssetRepo _assetRepo = AssetRepo();
   final NewAssetsController newAssetsController = Get.find<NewAssetsController>();
-  final AssetsController assetsController = Get.find<AssetsController>();
 
   final GlobalKey<FormState> formKey = GlobalKey<FormState>();
 
@@ -34,15 +35,23 @@ class RepairManagerActionController extends GetxController {
   String? selectedWarrantyStatus;
   DateTime? selectedEstimateTime;
   List<TextEditingController> partsRequiredControllers = [TextEditingController()];
-  
+
   bool isSaving = false;
   bool isLoading = false;
   bool isLoadingRepairData = false;
   String? requestId;
-  
-  RepairAssetRequestDetailResponse? repairData;
+
   AssetUserResponseModel? assetUserResponseModel;
+  AssetAllocationResponseModel? assetAllocationResponseModel;
   List<Map<String, dynamic>> technicianDropdownItems = [];
+  List<Map<String, dynamic>> uniqueIdentifierDropdownItems = [];
+  bool isLoadingUniqueIdentifiers = false;
+
+  int technicianCurrentPage = 1;
+  final int technicianPageLimit = 20;
+  bool hasMoreTechnicians = true;
+  bool isLoadingMoreTechnicians = false;
+
   List<Map<String, dynamic>> warrantyStatusOptions = [
     {"id": "under_warranty", "name": "Under Warranty"},
     {"id": "expired", "name": "Expired"},
@@ -73,93 +82,168 @@ class RepairManagerActionController extends GetxController {
       clearData();
     }
     this.requestId = requestId;
-    await loadRepairData();
-    update([repairManagerActionKey]);
-  }
-
-  Future<void> loadAssetUsers() async {
-    try {
-      isLoading = true;
-      update([repairManagerActionKey]);
-      
-      final clientId = GetStorage().read(LocalStorageKeyStrings.clientId);
-      if (clientId == null) return;
-
-      assetUserResponseModel = await _assetRepo.getAllAssetUsers(clientId: clientId);
-      
-      technicianDropdownItems = [];
-      if (assetUserResponseModel?.data != null) {
-        for (final user in assetUserResponseModel!.data!) {
-          final firstName = user.firstName ?? '';
-          final lastName = user.lastName ?? '';
-          final fullName = '$firstName $lastName'.trim();
-          final userId = user.id;
-
-          if (fullName.isNotEmpty && userId != null) {
-            technicianDropdownItems.add({
-              "id": userId,
-              "name": fullName,
-                "enable": true,
-            });
-          }
-        }
-      }
-    } catch (e) {
-      ToastServices.error('Error', 'Failed to load users');
-    } finally {
-      isLoading = false;
-      update([repairManagerActionKey]);
-    }
-  }
-
-  Future<void> loadRepairData() async {
-    if (requestId == null) return;
-
-    final clientId = GetStorage().read(LocalStorageKeyStrings.clientId);
-    if (clientId == null) return;
 
     isLoadingRepairData = true;
     update([repairManagerActionKey]);
 
     try {
-      repairData = await _managerActionRepo.getRepairAssetRequestDetail(
-        clientId: clientId,
-        requestId: requestId!,
-      );
-
-      if (repairData != null) {
-        final detail = repairData!.detail;
-        
-        issueDescriptionController.text = detail.description;
-        estimateCostController.text = detail.estimateCost;
-        assetConditionController.text = detail.condition;
-        selectedTechnicianId = detail.assignedTo;
-        selectedAssetId = detail.assetId.isNotEmpty ? detail.assetId : null;
-        selectedWarrantyStatus = detail.warrantyStatus;
-        selectedEstimateTime = detail.estimateTime;
-        
-        if (selectedEstimateTime != null) {
-          final DateFormat dateFormatter = DateFormat('MM/dd/yyyy');
-          estimateTimeController.text = dateFormatter.format(selectedEstimateTime!);
-        }
-
-        partsRequiredControllers.clear();
-        if (detail.partsRequired.isNotEmpty) {
-          for (var part in detail.partsRequired) {
-            final controller = TextEditingController(text: part);
-            partsRequiredControllers.add(controller);
-          }
-        } else {
-          partsRequiredControllers.add(TextEditingController());
-        }
-      } else {
-        partsRequiredControllers.clear();
-        partsRequiredControllers.add(TextEditingController());
-      }
+      await loadAssetUsers();
+      await loadUniqueIdentifiers();
     } catch (e) {
-      ToastServices.error('Error', 'Failed to load repair data');
+      LoggerService.error('Error initializing repair manager action: $e');
     } finally {
       isLoadingRepairData = false;
+      update([repairManagerActionKey]);
+    }
+  }
+
+  Future<void> loadAssetUsers({bool loadMore = false}) async {
+    try {
+      if (loadMore) {
+        if (isLoadingMoreTechnicians || !hasMoreTechnicians) return;
+        isLoadingMoreTechnicians = true;
+      } else {
+        isLoading = true;
+        technicianCurrentPage = 1;
+        technicianDropdownItems.clear();
+        hasMoreTechnicians = true;
+      }
+      
+      update([repairManagerActionKey]);
+
+      final clientId = GetStorage().read(LocalStorageKeyStrings.clientId);
+      if (clientId == null) {
+        isLoading = false;
+        isLoadingMoreTechnicians = false;
+        update([repairManagerActionKey]);
+        return;
+      }
+
+ assetUserResponseModel = await _assetRepo.getAllAssetUsers(
+        clientId: clientId,
+        page: technicianCurrentPage,
+        limit: technicianPageLimit,
+      );
+
+      if (assetUserResponseModel?.data != null && assetUserResponseModel!.data.isNotEmpty) {
+
+        for (final user in assetUserResponseModel!.data) {
+          final firstName = user.firstName ?? '';
+          final lastName = user.lastName ?? '';
+          final fullName = '$firstName $lastName'.trim();
+          final userId = user.id;
+
+          if (fullName.isNotEmpty && userId.isNotEmpty) {
+            final exists = technicianDropdownItems.any((item) => item['id'] == userId);
+            if (!exists) {
+              technicianDropdownItems.add({
+                "id": userId,
+                "name": fullName,
+                "enable": true,
+              });
+            }
+          }
+        }
+        if (assetUserResponseModel!.data.length < technicianPageLimit) {
+          hasMoreTechnicians = false;
+        } else {
+          hasMoreTechnicians = true;
+        }
+
+      } else {
+        hasMoreTechnicians = false;
+      }
+    } catch (e) {
+      if (!loadMore) {
+        ToastServices.error('Error', 'Failed to load users: $e');
+      }
+    } finally {
+      isLoading = false;
+      isLoadingMoreTechnicians = false;
+      update([repairManagerActionKey]);
+    }
+  }
+
+  Future<void> loadMoreTechnicians() async {
+    if (!hasMoreTechnicians || isLoadingMoreTechnicians) return;
+    
+    technicianCurrentPage++;
+    await loadAssetUsers(loadMore: true);
+  }
+
+  Future<void> loadUniqueIdentifiers() async {
+    final requestDetails = newAssetsController.selectedAssetDetails;
+    if (requestDetails == null || requestDetails.items.isEmpty) {
+      return;
+    }
+
+    final assetcategoryId = requestDetails.items.first.assetCategory.assetCategoryId;
+    if (assetcategoryId.isEmpty) {
+      return;
+    }
+
+    final clientId = GetStorage().read(LocalStorageKeyStrings.clientId);
+    final userId = GetStorage().read(LocalStorageKeyStrings.loggedInUserId);
+
+    if (clientId == null) {
+      return;
+    }
+
+    if (userId == null) {
+      return;
+    }
+
+    isLoadingUniqueIdentifiers = true;
+    update([repairManagerActionKey]);
+
+    try {
+      LoggerService.info('Loading unique identifiers for asset category: $assetcategoryId');
+      assetAllocationResponseModel = await _assetRepo.getAssetAllocationsByRequestId(
+        assetCategoryId: assetcategoryId,
+        clientId: clientId,
+        page: 1,
+        limit: 100,
+        userId: userId,
+        status: 'allocated'
+      );
+      
+      uniqueIdentifierDropdownItems.clear();
+
+      if (assetAllocationResponseModel != null && assetAllocationResponseModel!.data.isNotEmpty) {
+        final Map<String, Map<String, dynamic>> uniqueAssets = {};
+
+        for (var datum in assetAllocationResponseModel!.data) {
+          final asset = datum.asset;
+          if (asset != null) {
+            String uniqueIdentifier;
+            if (asset.uniqueIdentifier.isNotEmpty) {
+              uniqueIdentifier = asset.uniqueIdentifier.trim();
+            } else if (asset.serialNumber != null &&
+                asset.serialNumber.toString().trim().isNotEmpty &&
+                asset.serialNumber.toString().trim() != 'null') {
+              uniqueIdentifier = asset.serialNumber.toString().trim();
+            } else {
+              uniqueIdentifier = datum.assetId;
+            }
+
+            if (!uniqueAssets.containsKey(datum.assetId)) {
+              uniqueAssets[datum.assetId] = {
+                "id": datum.assetId,
+                "name": uniqueIdentifier,
+                "enable": true,
+                "categoryId": asset.assetCategory.assetCategoryId,
+                "assetName": asset.assetCategory.name ?? '',
+              };
+            }
+          }
+        }
+
+        uniqueIdentifierDropdownItems = uniqueAssets.values.toList();
+      }
+    } catch (e) {
+      uniqueIdentifierDropdownItems.clear();
+    } finally {
+      isLoadingUniqueIdentifiers = false;
       update([repairManagerActionKey]);
     }
   }
@@ -196,12 +280,6 @@ class RepairManagerActionController extends GetxController {
 
   Future<void> saveRepairAssetRequestDetail() async {
     if (!formKey.currentState!.validate()) {
-      return;
-    }
-
-    final requestDetails = newAssetsController.selectedAssetDetails;
-    if (requestDetails == null || requestDetails.items.isEmpty) {
-      ToastServices.error('Error', 'Request details not found');
       return;
     }
 
@@ -244,8 +322,8 @@ class RepairManagerActionController extends GetxController {
         "asset_id": selectedAssetId,
         "description": issueDescriptionController.text.trim(),
         "estimate_time": estimateTimeStr,
-        "estimate_cost": estimateCostController.text.trim().isEmpty 
-            ? "0" 
+        "estimate_cost": estimateCostController.text.trim().isEmpty
+            ? "0"
             : estimateCostController.text.trim(),
         "parts_required": partsRequired,
         "condition": assetConditionController.text.trim(),
@@ -259,59 +337,23 @@ class RepairManagerActionController extends GetxController {
       );
 
       if (response["success"] == true) {
-        await newAssetsController.getAssetRequestDetails(requestId ?? '');
-        await assetsController.getAllRequiest();
-        await loadRepairData();
-
         hideLoadingDialog();
         isSaving = false;
         update([repairManagerActionKey]);
-        ToastServices.success('Success', response["message"] ?? 'Repair request saved successfully');
+        ToastServices.success('Success',
+            response["message"] ?? 'Repair request saved successfully');
       } else {
         hideLoadingDialog();
         isSaving = false;
         update([repairManagerActionKey]);
-        ToastServices.error('Error', response["message"] ?? 'Failed to save repair request');
+        ToastServices.error(
+            'Error', response["message"] ?? 'Failed to save repair request');
       }
     } catch (e) {
       hideLoadingDialog();
       isSaving = false;
       update([repairManagerActionKey]);
       ToastServices.error('Error', 'Failed to save repair request: $e');
-    }
-  }
-
-  Future<void> markAsRepaired() async {
-    if (requestId == null) return;
-
-    final clientId = GetStorage().read(LocalStorageKeyStrings.clientId);
-    if (clientId == null) {
-      ToastServices.error('Error', 'Client ID not found');
-      return;
-    }
-
-    showLoadingDialog();
-
-    try {
-      final response = await _managerActionRepo.markAssetAsRepaired(
-        clientId: clientId,
-        requestId: requestId!,
-      );
-
-      if (response["success"] == true) {
-        await newAssetsController.getAssetRequestDetails(requestId.toString());
-        await assetsController.getAllRequiest();
-        await loadRepairData();
-
-        hideLoadingDialog();
-        ToastServices.success('Success', response["message"] ?? 'Asset marked as repaired successfully');
-      } else {
-        hideLoadingDialog();
-        ToastServices.error('Error', response["message"] ?? 'Failed to mark asset as repaired');
-      }
-    } catch (e) {
-      hideLoadingDialog();
-      ToastServices.error('Error', 'Failed to mark asset as repaired: $e');
     }
   }
 
@@ -328,8 +370,10 @@ class RepairManagerActionController extends GetxController {
     selectedAssetId = null;
     selectedWarrantyStatus = null;
     selectedEstimateTime = null;
-    repairData = null;
+    uniqueIdentifierDropdownItems.clear();
+     technicianCurrentPage = 1;
+    hasMoreTechnicians = true;
+    
     update([repairManagerActionKey]);
   }
 }
-
