@@ -3,6 +3,7 @@ import '../../../utils/networks/end_point.dart';
 import '../../../utils/networks/network_service.dart';
 import '../model/comoff_request_responce_model.dart';
 import '../model/regulation_request_response_model.dart';
+import '../model/leave_work_flow_model.dart';
 
 abstract class IRegulationRepo {
   Future<RegulationRequestResponseModel?> getAllRegulizationRequests({
@@ -118,5 +119,24 @@ class RegulationRepo implements IRegulationRepo {
     } catch (e) {
       return null;
     }
+  }
+
+  // Added: Fetch workflow details
+  Future<LeaveWorkFlowModel?> getWorkflowDetails({
+    required String clientId,
+    required String triggerId,
+  }) async {
+    // API: /auth/api/workflow-trigger/client/{clientId}/trigger/{triggerId}
+    final path = '${EndPoint.workflowTriggerUrl}$clientId/trigger/$triggerId';
+    final response = await _service.getRequest(
+      path,
+      queryParameters: {'_t': DateTime.now().millisecondsSinceEpoch.toString()},
+    );
+    // Ensure response is a Map before parsing
+    if (response is Map<String, dynamic>) {
+        return LeaveWorkFlowModel.fromJson(response);
+    }
+    // If response is not a Map (e.g. error string or null), throw or return null
+    throw Exception("Invalid response format: $response");
   }
 }
