@@ -4,6 +4,7 @@ import 'package:office_book_app/utils/widgets/data_not_found/data_not_found_butt
 
 import '../../../../utils/constants/app_colors.dart';
 import '../../../../features/bottom_nav_bar/bottom_nav_bar_controller.dart';
+import '../../../../utils/pagination/pagination_widget.dart';
 import '../../controller/library_controller.dart';
 import '../../model/book_model.dart';
 import '../../widget/book_card_widget.dart';
@@ -23,6 +24,9 @@ class AllBooksTabWidget extends StatelessWidget {
     return GetBuilder<LibraryController>(
       id: LibraryController.libraryShimmerKey,
       builder: (controller) {
+        if (controller.isLoading && controller.allBooks.isEmpty) {
+          return const LibraryShimmerLoader();
+        }       
         return RefreshIndicator.adaptive(
           color: AppColors.parentBgColor,
           backgroundColor: AppColors.cardBackgroundColor,
@@ -33,48 +37,49 @@ class AllBooksTabWidget extends StatelessWidget {
               await controller.getAllBooksData();
             }
           },
-          child: controller.isLoading
-              ? const LibraryShimmerLoader()
-              : (controller.allBooks.isEmpty
-                  ? LayoutBuilder(
-                      builder: (context, constraints) {
-                        return SingleChildScrollView(
-                          physics: const AlwaysScrollableScrollPhysics(),
-                          child: ConstrainedBox(
-                            constraints: BoxConstraints(
-                              minHeight: constraints.maxHeight,
-                            ),
-                            child: const Center(
-                              child: DataNotFoundButtonWidget(
-                                title: "No Book found",
-                                buttonActive: false,
-                              ),
-                            ),
-                          ),
-                        );
-                      },
-                    )
-                  : ListView.builder(
-                      physics: const AlwaysScrollableScrollPhysics(),
-                      padding: const EdgeInsets.symmetric(horizontal: 20),
-                      itemCount: controller.allBooks.length,
-                      itemBuilder: (context, index) {
-                        final book = controller.allBooks[index];
-                        return BookCard(
-                          bookTitle: book.bookName,
-                          author: book.author,
-                          bookImageUrl: book.bookImg,
-                          isbn: book.isbn,
-                          isReserved: book.isReserved == true,
-                          isAvailable: (book.availableCount ?? 0) > 0,
-                          publisherName: book.publisher?.publisherName?.toString(),
-                          shelfName: book.bookShelf?.shelfName,
-                          rackName: book.racks?.rackName?.toString(),
-                          onReserve: () => controller.reserveBook(book),
-                          onTap: () => _navigateToBookDetails(context, book, canReserveBooks),
-                        );
-                      },
-                    )),
+          child: PaginationWidget(
+            totalRecords: controller.totalItems,
+            itemCount: controller.allBooks.length,
+            pageSize: controller.pageSize,
+            maxExtent: 10,
+            fetchData: (page, limit) async {
+              await controller.loadMoreBooks();
+            },
+            itemBuilder: (context, index) {
+              final book = controller.allBooks[index];
+              return Padding(
+                padding: const EdgeInsets.only(left: 20, right: 20),
+                child: BookCard(
+                  bookTitle: book.bookName,
+                  author: book.author,
+                  bookImageUrl: book.bookImg,
+                  isbn: book.isbn,
+                  isReserved: book.isReserved == true,
+                  isAvailable: (book.availableCount ?? 0) > 0,
+                  publisherName: book.publisher?.publisherName?.toString(),
+                  shelfName: book.bookShelf?.shelfName,
+                  rackName: book.racks?.rackName?.toString(),
+                  onReserve: () => controller.reserveBook(book),
+                  onTap: () => _navigateToBookDetails(context, book, canReserveBooks),
+                ),
+              );
+            },
+            shimmer: const Padding(
+              padding: EdgeInsets.symmetric(horizontal: 20),
+              child: SizedBox(
+                height: 60,
+                child: Center(
+                  child: CircularProgressIndicator(color: AppColors.parentBgColor),
+                ),
+              ),
+            ),
+            noResultFound: const SingleChildScrollView(
+              child: DataNotFoundButtonWidget(
+                title: "No Book found",
+                buttonActive: false,
+              ),
+            ),
+          ),
         );
       },
     );

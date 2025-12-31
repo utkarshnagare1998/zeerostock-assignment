@@ -22,6 +22,12 @@ class LibraryController extends GetxController
   TabController? tabController;
   bool isLoading = false;
   int currentTabIndex = 0; 
+  int totalItems = 0;
+  final int pageSize = 10;
+  int currentPage = 1;
+  int lastFetchedPage = 0;
+  bool isFetchingMore = false;
+  List<Book> paginatedBooks = [];
 
   // Search functionality
   final TextEditingController searchController = TextEditingController();
@@ -42,6 +48,22 @@ class LibraryController extends GetxController
     tabController?.dispose();
     searchController.dispose();
     super.onClose();
+  }
+  
+ Future<void> loadMoreBooks() async {
+    if (searchQuery.isNotEmpty) {
+      if ((_bookModel?.books?.length ?? 0) >= totalItems) {
+        LoggerService.log("No more search data to load");
+        return;
+      }
+      await searchAllBooks(searchQuery, isInitial: false);
+    } else {
+      if (paginatedBooks.length >= totalItems) {
+        LoggerService.log("No more data to load");
+        return;
+      }
+      await getAllBooksData(isInitial: false);
+    }
   }
 
   void _onSearchChanged() {
@@ -140,7 +162,7 @@ final ILibraryRepo _libraryRepo = LibraryRepo();
   BookModel? _bookModel;
   final bookUpdateWidgetKey = "bookUpdateWidgetKey";
   BookModel? get bookModel => _bookModel;
-  List<Book> get allBooks => _bookModel?.books ?? [];
+  List<Book> get allBooks => searchQuery.isNotEmpty ? (_bookModel?.books ?? []) : paginatedBooks;
 
   // Reserved Books Data
   ReserveBookModel? _reserveBookModel;
@@ -156,25 +178,59 @@ final ILibraryRepo _libraryRepo = LibraryRepo();
   List<book> get issuedBooks => _issuedBookModelResponse?.data ?? [];
 
   /// Get All Books Data
-  Future getAllBooksData() async {
+  Future getAllBooksData({bool isInitial = true}) async {
     try {
-      isLoading = true;
-      update([bookUpdateWidgetKey, libraryShimmerKey]);
+      if (isInitial) {
+        isLoading = true;
+        currentPage = 1;
+        lastFetchedPage = 0;
+        paginatedBooks.clear();
+        isFetchingMore = false;
+        update([bookUpdateWidgetKey, libraryShimmerKey]);
+      } else {
+        int nextPage = (paginatedBooks.length ~/ pageSize) + 1;
+
+        if (isFetchingMore ||
+            nextPage <= lastFetchedPage ||
+            paginatedBooks.length >= totalItems) {
+            LoggerService.log("Skipping fetch: Already loading or no new data");
+          return;
+        }
+
+        currentPage = nextPage;
+        isFetchingMore = true;
+      }
 
       String? clientId =
           GetStorage().read(LocalStorageKeyStrings.clientId.toString());
       Map<String, dynamic> data = {
-        "page": 1.toString(),
-        "limit": 100.toString(),
+        "page": currentPage.toString(),
+        "limit": pageSize.toString(),
       };
 
       _bookModel =
           await _libraryRepo.getAllBooks(data: data, clientId: clientId);
 
+      if (_bookModel != null && _bookModel!.books != null) {
+        if (isInitial) {
+          paginatedBooks = List.from(_bookModel!.books!);
+        } else {
+          paginatedBooks.addAll(_bookModel!.books!);
+        }
+        
+        if (_bookModel!.totalBooks != null) {
+          totalItems = _bookModel!.totalBooks!;
+        }
+        
+        lastFetchedPage = currentPage;
+      }
+
       isLoading = false;
+      isFetchingMore = false;
       update([bookUpdateWidgetKey, libraryShimmerKey]);
     } catch (e) {
       isLoading = false;
+      isFetchingMore = false;
       update([bookUpdateWidgetKey, libraryShimmerKey]);
       ToastServices.error(
           "Error", "Something went wrong! Please try after some time!");
@@ -182,31 +238,61 @@ final ILibraryRepo _libraryRepo = LibraryRepo();
   }
 
   /// Search All Books
-  Future<void> searchAllBooks(String query) async {
+  Future<void> searchAllBooks(String query, {bool isInitial = true}) async {
     if (query.trim().isEmpty) {
       getAllBooksData(); 
       return;
     }
 
     try {
-      LoggerService.log('searchAllBooks called with query: "$query"');
-      isLoading = true;
-      isSearching = true;
-      update([bookUpdateWidgetKey, libraryShimmerKey]);
+      LoggerService.log('searchAllBooks called with query: "$query", isInitial: $isInitial');
+      
+      if (isInitial) {
+        isLoading = true;
+        isSearching = true;
+        currentPage = 1;
+        lastFetchedPage = 0;
+        _bookModel = null; 
+        update([bookUpdateWidgetKey, libraryShimmerKey]);
+      } else {
+         int currentCount = _bookModel?.books?.length ?? 0;
+         int nextSearchPage = (currentCount ~/ pageSize) + 1;
+         
+         if (nextSearchPage <= lastFetchedPage || currentCount >= totalItems) {
+             LoggerService.log("Skipping search fetch: Already loading or no new data");
+             return;
+         }
+         currentPage = nextSearchPage;
+      }
 
       String? clientId =
           GetStorage().read(LocalStorageKeyStrings.clientId.toString());
       Map<String, dynamic> data = {
-        "page": 1.toString(),
-        "limit": 10.toString(),
+        "page": currentPage.toString(),
+        "limit": pageSize.toString(),
         "k": query,
       };
 
-      LoggerService.log('Calling API with data: $data, clientId: $clientId');
-      _bookModel =
+      LoggerService.log('Calling search API with data: $data, clientId: $clientId');
+      BookModel? searchResult =
           await _libraryRepo.searchAllBooks(data: data, clientId: clientId);
 
-      LoggerService.log('Search completed. Found ${_bookModel?.books?.length ?? 0} books');
+      LoggerService.log('Search completed. Found ${searchResult?.books?.length ?? 0} books');
+      
+      if (isInitial) {
+        _bookModel = searchResult;
+        if (_bookModel?.totalBooks != null) {
+           totalItems = _bookModel!.totalBooks!;
+        } else {
+           totalItems = _bookModel?.books?.length ?? 0;
+        }
+      } else {
+        if (searchResult?.books != null && _bookModel?.books != null) {
+          _bookModel!.books!.addAll(searchResult!.books!);
+        }
+      }
+      
+      lastFetchedPage = currentPage;
       isLoading = false;
       isSearching = false;
       update([bookUpdateWidgetKey, libraryShimmerKey]);

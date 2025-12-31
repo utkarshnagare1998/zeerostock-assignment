@@ -62,7 +62,7 @@ class BookCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      margin: const EdgeInsets.only(bottom: 16),
+      margin: const EdgeInsets.only(bottom: 4),
       child: Card(
         color: AppColors.bottomBarBackColor,
         elevation: 4,
