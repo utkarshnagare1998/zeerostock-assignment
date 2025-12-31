@@ -55,11 +55,8 @@ class LeaveWorkflowController extends GetxController {
     }
   }
 
-  // Helper to determine if a level is active (i.e. currently pending approval)
   bool isLevelActive(Level level) {
-    // A level is active if its status is 'pending' (or equivalent)
-    // And previous levels are approved (which is implied if this one is pending in a sequential workflow, usually)
-    // But we should check the status string from API.
+
     return (level.status?.toLowerCase() == 'pending');
   }
 
