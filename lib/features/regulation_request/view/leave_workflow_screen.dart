@@ -1,5 +1,6 @@
 
 import 'package:flutter/material.dart';
+import '../../../utils/widgets/data_not_found/data_not_found_button_widget.dart';
 import '../../leave_request/widget/comment_bottom_sheet_widget.dart';
 import 'package:get/get.dart';
 import 'package:office_book_app/utils/date_conversion.dart';
@@ -7,7 +8,6 @@ import 'package:office_book_app/utils/extension/sized_box_extension.dart';
 
 import '../../../utils/constants/app_colors.dart';
 import '../../../utils/themes/app_text_style.dart';
-import '../../../utils/widgets/hc_normal_appbar_widget.dart';
 import '../controller/leave_workflow_controller.dart';
 import '../model/leave_work_flow_model.dart';
 
@@ -49,7 +49,34 @@ class _LeaveWorkflowScreenState extends State<LeaveWorkflowScreen> {
       body: SafeArea(
         child: Column(
           children: [
-            HcNormalAppbarWidget(title: widget.title),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 12.0),
+              child: Row(
+                children: [
+                  InkWell(
+                    onTap: () => Navigator.pop(context),
+                    borderRadius: BorderRadius.circular(20),
+                    child: const Padding(
+                      padding: EdgeInsets.all(8.0),
+                      child: Icon(
+                        Icons.arrow_back,
+                        color: Colors.white, 
+                        size: 24,
+                      ),
+                    ),
+                  ),
+                  8.width,
+                  Text(
+                    widget.title, 
+                    style: AppTextStyle.largeHeader.copyWith(
+                      color: Colors.white, 
+                      fontSize: 20,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ],
+              ),
+            ),
             GetBuilder<LeaveWorkflowController>(
               builder: (ctrl) {
                 if (!ctrl.isLoading && ctrl.levels.isNotEmpty) {
@@ -69,37 +96,19 @@ class _LeaveWorkflowScreenState extends State<LeaveWorkflowScreen> {
 
                   if (ctrl.errorMessage != null) {
                     return Center(
-                      child: Padding(
-                        padding: const EdgeInsets.all(24.0),
-                        child: Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            Icon(Icons.error_outline, size: 64, color: Colors.red.withOpacity(0.7)),
-                            16.height,
-                            Text(
-                              ctrl.errorMessage!,
-                              style: AppTextStyle.mediumNormalText.copyWith(color: Colors.red),
-                              textAlign: TextAlign.center,
-                            ),
-                          ],
-                        ),
+                      child: DataNotFoundButtonWidget(
+                        title: "Error",
+                        des: ctrl.errorMessage,
+                        buttonActive: true,
                       ),
                     );
                   }
 
                   if (ctrl.levels.isEmpty) {
-                    return Center(
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Icon(Icons.assignment_outlined, size: 64, color: Colors.white.withOpacity(0.3)),
-                          16.height,
-                          Text(
-                            "No workflow levels found.",
-                            style: AppTextStyle.mediumNormalText.copyWith(color: Colors.white.withOpacity(0.7)),
-                          ),
-                        ],
-                      ),
+                    return const DataNotFoundButtonWidget(
+                      title: "No workflow levels found",
+                      des: "No workflow levels found for this request.",
+                      buttonActive: false,
                     );
                   }
 
