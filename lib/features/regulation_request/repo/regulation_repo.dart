@@ -3,6 +3,7 @@ import '../../../utils/networks/end_point.dart';
 import '../../../utils/networks/network_service.dart';
 import '../model/comoff_request_responce_model.dart';
 import '../model/regulation_request_response_model.dart';
+import '../model/leave_work_flow_model.dart';
 
 abstract class IRegulationRepo {
   Future<RegulationRequestResponseModel?> getAllRegulizationRequests({
@@ -117,6 +118,45 @@ class RegulationRepo implements IRegulationRepo {
       return response;
     } catch (e) {
       return null;
+    }
+  }
+
+  // Added: Fetch workflow details
+  Future<LeaveWorkFlowModel?> getWorkflowDetails({
+    required String clientId,
+    required String triggerId,
+  }) async {
+    final path = '${EndPoint.workflowTriggerUrl}$clientId/trigger/$triggerId';
+    final response = await _service.getRequest(
+      path,
+      queryParameters: {'_t': DateTime.now().millisecondsSinceEpoch.toString()},
+    );
+    if (response is Map<String, dynamic>) {
+        return LeaveWorkFlowModel.fromJson(response);
+    }
+    throw Exception("Invalid response format: $response");
+  }
+  Future<bool> updateWorkflowApproverStatus({
+    required String clientId,
+    required String approverId,
+    required String status,
+    String? reason,
+  }) async {
+    final path = '${EndPoint.workflowTriggerUrl}$clientId/approver/$approverId';
+    try {
+      final body = <String, dynamic>{"status": status};
+      if (reason != null && reason.isNotEmpty) {
+        body['reason'] = reason;
+      }
+      
+      final response = await _service.putRequest(
+        path,
+        body: body,
+      );
+      return true;
+    } catch (e) {
+      print("Error updating workflow status: $e");
+      return false;
     }
   }
 }

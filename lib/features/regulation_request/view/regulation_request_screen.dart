@@ -24,6 +24,7 @@ import '../widget/regulation_widget.dart';
 import '../widget/draggable_filter_fab.dart';
 import '../model/regulation_request_response_model.dart';
 import '../widget/cancel_regularization_bottom_sheet.dart';
+import 'leave_workflow_screen.dart';
 
 
 class RegulationRequestScreen extends StatefulWidget {
@@ -1180,24 +1181,24 @@ TabBar(
                         fromDate: fromDate,
                         toDate: toDate,
                         reason: request.leaveReason ?? "No reason provided",
-                        showApprovalButtons: showApprovalButtons && (canApprove || canReject),
                         isApproved: isApproved,
-                        onApprove: canApprove
-                            ? () {
-                                controller.approveLeave(request.id, "approved");
-                              }
-                            : () {},
-                        onReject: canReject
-                            ? () {
-                                AddReasonSheet.showCommentSheet(
-                                  addCallBack: (value) async {
-                                    if (value.isNotEmpty) {
-                                      controller.approveLeave(request.id, "rejected", reason: value);
-                                    }
-                                  },
-                                );
-                              }
-                            : () {},
+                        onApprove: null, 
+                        onReject: null, 
+                        showApprovalButtons: false, 
+                        showWorkflowIndicator: true, 
+                        onTap: () {
+                           if (request.id != null) {
+                             Navigator.push(
+                               context,
+                               MaterialPageRoute(
+                                 builder: (context) => LeaveWorkflowScreen(
+                                   triggerId: request.id!,
+                                   title: 'Leave Approval Workflow',
+                                 ),
+                               ),
+                             );
+                           }
+                        },
                         noOfDays: _formatNoOfDays(request.noOfDays),
                         leaveRequest: request,
                         showCancelButton: showCancelButton,

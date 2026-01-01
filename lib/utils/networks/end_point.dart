@@ -37,6 +37,7 @@ class EndPoint {
   static const String regulizationPendingRequestBase = '/auth/api/regularizations/client/';
   static const String comoffRequestUrl = '/auth/api/compensatory-off/client/';
   static const String regulizationApproveRejectUrl = '/auth/api/regularizations/client/';
+  static const String workflowTriggerUrl = '/auth/api/workflow-trigger/client/'; // Added: workflow trigger URL
   static const String compOffUrl = '/auth/api/compensatory-off';
   static const String compOffApproveRejectUrl = '/auth/api/compensatory-off/client/';
   static const String profileUserUrl = '/auth/api/users/';
