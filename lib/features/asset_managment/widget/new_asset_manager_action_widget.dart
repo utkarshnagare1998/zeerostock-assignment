@@ -5,6 +5,7 @@ import 'package:intl/intl.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import '../../../utils/constants/app_colors.dart';
 import '../../../utils/extension/sized_box_extension.dart';
+import '../../../utils/logger_service.dart';
 import '../../../utils/mic/calenadar_helper.dart';
 import '../../../utils/themes/app_text_style.dart';
 import '../../../utils/widgets/buttons/primary_elevated_button.dart';
@@ -15,6 +16,7 @@ import '../controller/new_asset_manager_action_controller.dart';
 import '../controller/new_assets_controller.dart';
 import 'repair_manager_action_widget.dart';
 import 'return_manager_action_widget.dart';
+import 'replacement_manager_action_widget.dart';
 
 class NewAssetManagerActionWidget extends StatefulWidget {
   final String requestId;
@@ -97,6 +99,14 @@ class _AllocationScreenWidgetState extends State<NewAssetManagerActionWidget> {
             clientId: widget.clientId,
           );
         }
+        
+        if (requestType == 'replacement') {
+          return ReplacementManagerActionWidget(
+            requestId: widget.requestId,
+            clientId: widget.clientId,
+          );
+        }
+        
 
         if (controller.isLoadingAllocation) {
           return const Center(

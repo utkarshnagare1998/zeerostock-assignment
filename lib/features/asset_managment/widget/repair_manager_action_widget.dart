@@ -97,7 +97,8 @@ class _RepairManagerActionWidgetState extends State<RepairManagerActionWidget> {
               ctrl.repairRequestStatus?.toLowerCase().trim() ?? '';
           final requestStatus = requestDetails.status.toLowerCase().trim();
 
-          final isRepaired = repairStatus == 'repaired';
+          final isRepaired = repairStatus == 'repaired' || requestStatus == 'repaired';
+          
           final isInProgress = repairStatus == 'in_progress' ||
               repairStatus == 'inprogress' ||
               (repairStatus.isEmpty &&
@@ -148,9 +149,9 @@ class _RepairManagerActionWidgetState extends State<RepairManagerActionWidget> {
                     ),
                     30.height,
                     if (isRepaired)
-                      const SizedBox.shrink()
+                      const SizedBox.shrink() 
                     else if (hasRepairData || isInProgress)
-                      _buildMarkAsRepairedButton(ctrl)
+                      _buildMarkAsRepairedButton(ctrl) 
                     else
                       _buildSaveButton(ctrl),
                   ],
@@ -466,21 +467,53 @@ class _RepairManagerActionWidgetState extends State<RepairManagerActionWidget> {
   }
 
   Widget _buildAssetsField(
-      RepairManagerActionController controller, int quantity, bool isReadOnly) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        RichText(
-          text: TextSpan(
-            text: 'Assets ',
-            style: AppTextStyle.mediumNormalText.copyWith(
-              fontSize: 14,
-              color: AppColors.textGreyColor,
+    RepairManagerActionController controller, int quantity, bool isReadOnly) {
+  return Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      RichText(
+        text: TextSpan(
+          text: 'Assets ',
+          style: AppTextStyle.mediumNormalText.copyWith(
+            fontSize: 14,
+            color: AppColors.textGreyColor,
+          ),
+          children: [
+            const TextSpan(text: '*', style: TextStyle(color: Colors.red)),
+            TextSpan(
+              text: ' (Quantity: $quantity)',
+              style: AppTextStyle.mediumNormalText.copyWith(
+                fontSize: 14,
+                color: AppColors.textGreyColor,
+              ),
             ),
+          ],
+        ),
+      ),
+      8.height,
+      if (controller.isLoadingUniqueIdentifiers)
+        Container(
+          padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 16),
+          decoration: BoxDecoration(
+            border: Border(
+              bottom: BorderSide(
+                color: AppColors.textGreyColor.withOpacity(0.3),
+              ),
+            ),
+          ),
+          child: Row(
             children: [
-              const TextSpan(text: '*', style: TextStyle(color: Colors.red)),
-              TextSpan(
-                text: ' (Quantity: $quantity)',
+              const SizedBox(
+                width: 16,
+                height: 16,
+                child: CircularProgressIndicator(
+                  strokeWidth: 2,
+                  color: AppColors.parentBgColor,
+                ),
+              ),
+              12.width,
+              Text(
+                'Loading unique identifiers...',
                 style: AppTextStyle.mediumNormalText.copyWith(
                   fontSize: 14,
                   color: AppColors.textGreyColor,
@@ -488,130 +521,155 @@ class _RepairManagerActionWidgetState extends State<RepairManagerActionWidget> {
               ),
             ],
           ),
-        ),
-        8.height,
-        if (controller.isLoadingUniqueIdentifiers)
-          Container(
-            padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 16),
-            decoration: BoxDecoration(
-              border: Border(
-                bottom: BorderSide(
-                  color: AppColors.textGreyColor.withOpacity(0.3),
-                ),
+        )
+      else if (controller.uniqueIdentifierDropdownItems.isEmpty)
+        Container(
+          padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 16),
+          decoration: BoxDecoration(
+            color: AppColors.cardBackgroundColor,
+            borderRadius: BorderRadius.circular(8),
+            border: Border.all(
+              color: AppColors.textGreyColor.withOpacity(0.3),
+            ),
+          ),
+          child: Row(
+            children: [
+              const Icon(
+                Icons.info_outline,
+                size: 16,
+                color: AppColors.textGreyColor,
               ),
-            ),
-            child: Row(
-              children: [
-                const SizedBox(
-                  width: 16,
-                  height: 16,
-                  child: CircularProgressIndicator(
-                    strokeWidth: 2,
-                    color: AppColors.parentBgColor,
-                  ),
-                ),
-                12.width,
-                Text(
-                  'Loading unique identifiers...',
-                  style: AppTextStyle.mediumNormalText.copyWith(
-                    fontSize: 14,
-                    color: AppColors.textGreyColor,
-                  ),
-                ),
-              ],
-            ),
-          )
-        else if (controller.uniqueIdentifierDropdownItems.isEmpty)
-          Container(
-            padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 16),
-            decoration: BoxDecoration(
-              color: AppColors.cardBackgroundColor,
-              borderRadius: BorderRadius.circular(8),
-              border: Border.all(
-                color: AppColors.textGreyColor.withOpacity(0.3),
-              ),
-            ),
-            child: Row(
-              children: [
-                const Icon(
-                  Icons.info_outline,
-                  size: 16,
+              8.width,
+              Text(
+                'No unique identifiers available',
+                style: AppTextStyle.mediumNormalText.copyWith(
+                  fontSize: 14,
                   color: AppColors.textGreyColor,
                 ),
-                8.width,
-                Text(
-                  'No unique identifiers available',
-                  style: AppTextStyle.mediumNormalText.copyWith(
-                    fontSize: 14,
-                    color: AppColors.textGreyColor,
+              ),
+            ],
+          ),
+        )
+      else
+        ...controller.selectedAssetIds.asMap().entries.map((entry) {
+          final index = entry.key;
+          final selectedId = entry.value;
+          
+          return Padding(
+            padding: EdgeInsets.only(
+              bottom: index < controller.selectedAssetIds.length - 1 ? 12 : 0,
+            ),
+            child: Row(
+              children: [
+                Expanded(
+                  child: _buildUniqueIdentifierDropdown(
+                    controller, 
+                    isReadOnly,
+                    index: index,
+                    selectedValue: selectedId,
                   ),
                 ),
+                if (index == controller.selectedAssetIds.length - 1 &&
+                    controller.canAddMoreAssets &&
+                    !isReadOnly)
+                  Padding(
+                    padding: const EdgeInsets.only(left: 8),
+                    child: IconButton(
+                      onPressed: () {
+                        controller.addAssetField();
+                      },
+                      icon: const Icon(
+                        Icons.add_circle_outline,
+                        color: AppColors.parentBgColor,
+                        size: 28,
+                      ),
+                      tooltip: 'Add another asset',
+                    ),
+                  ),
+                if (controller.selectedAssetIds.length > 1 && !isReadOnly)
+                  Padding(
+                    padding: const EdgeInsets.only(left: 8),
+                    child: IconButton(
+                      onPressed: () {
+                        controller.removeAssetField(index);
+                      },
+                      icon: const Icon(
+                        Icons.remove_circle_outline,
+                        color: Colors.red,
+                        size: 28,
+                      ),
+                      tooltip: 'Remove',
+                    ),
+                  ),
               ],
             ),
-          )
-        else
-          _buildUniqueIdentifierDropdown(controller, isReadOnly),
-      ],
-    );
-  }
+          );
+        }).toList(),
+    ],
+  );
+    }
 
   Widget _buildUniqueIdentifierDropdown(
-      RepairManagerActionController controller, bool isReadOnly) {
-    String? validSelectedValue = controller.selectedAssetId;
-    if (validSelectedValue != null &&
-        controller.uniqueIdentifierDropdownItems.isNotEmpty) {
-      final itemExists = controller.uniqueIdentifierDropdownItems.any(
-        (item) => item['id']?.toString() == validSelectedValue.toString(),
-      );
-      if (!itemExists) {
-        validSelectedValue = null;
-      }
+  RepairManagerActionController controller, 
+  bool isReadOnly, {
+  int index = 0,
+  String? selectedValue,
+}) {
+  final availableItems = controller.getAvailableIdentifiers(index);
+  
+  String? validSelectedValue = selectedValue;
+  if (validSelectedValue != null && availableItems.isNotEmpty) {
+    final itemExists = availableItems.any(
+      (item) => item['id']?.toString() == validSelectedValue.toString(),
+    );
+    if (!itemExists) {
+      validSelectedValue = null;
     }
-    return isReadOnly
-        ? AbsorbPointer(
-            child: Opacity(
-              opacity: 0.6,
-              child: TitleDropdown(
-                title: null,
-                isDence: true,
-                textStyle: AppTextStyle.largeNormalText.copyWith(
-                  color: AppColors.textGreyColor,
-                  fontSize: 14,
-                ),
-                items: controller.uniqueIdentifierDropdownItems,
-                selectedValue: validSelectedValue,
-                onChanged: null,
-                hintTextColor: AppColors.white,
-                hintText: "Select Unique Identifier",
-              ),
-            ),
-          )
-        : TitleDropdown(
-            title: null,
-            isDence: true,
-            textStyle: AppTextStyle.largeNormalText.copyWith(
-              color: AppColors.textGreyColor,
-              fontSize: 14,
-            ),
-            items: controller.uniqueIdentifierDropdownItems,
-            selectedValue: validSelectedValue,
-            onChanged: (value) {
-              if (value != null) {
-                controller.selectedAssetId = value;
-                controller.update([controller.repairManagerActionKey]);
-              }
-            },
-            hintTextColor: AppColors.white,
-            hintText: "Select Unique Identifier",
-            validator: (value) {
-              if (value == null || value.toString().isEmpty) {
-                return "Asset Selection is required";
-              }
-              return null;
-            },
-            autovalidateMode: AutovalidateMode.onUserInteraction,
-          );
   }
+  return isReadOnly
+      ? AbsorbPointer(
+          child: Opacity(
+            opacity: 0.6,
+            child: TitleDropdown(
+              title: null,
+              isDence: true,
+              textStyle: AppTextStyle.largeNormalText.copyWith(
+                color: AppColors.textGreyColor,
+                fontSize: 14,
+              ),
+              items: availableItems,
+              selectedValue: validSelectedValue,
+              onChanged: null,
+              hintTextColor: AppColors.white,
+              hintText: "Select Unique Identifier ${index + 1}",
+            ),
+          ),
+        )
+      : TitleDropdown(
+          title: null,
+          isDence: true,
+          textStyle: AppTextStyle.largeNormalText.copyWith(
+            color: AppColors.textGreyColor,
+            fontSize: 14,
+          ),
+          items: availableItems,
+          selectedValue: validSelectedValue,
+          onChanged: (value) {
+            if (value != null) {
+              controller.setAsset(index, value);
+            }
+          },
+          hintTextColor: AppColors.white,
+          hintText: "Select Unique Identifier ${index + 1}",
+          validator: index == 0 ? (value) {
+            if (value == null || value.toString().isEmpty) {
+              return "At least one asset selection is required";
+            }
+            return null;
+          } : null,
+          autovalidateMode: index == 0 ? AutovalidateMode.onUserInteraction : null,
+        );
+}
 
   Widget _buildEstimateTimeField(
       RepairManagerActionController controller, bool isReadOnly) {
