@@ -41,7 +41,7 @@ class LeaveWorkflowController extends GetxController {
            levels.sort((a, b) => (a.placementOrder ?? 0).compareTo(b.placementOrder ?? 0));
         } else {
            levels = []; // No levels found but success is true
-           errorMessage = "No workflow levels found for this request.";
+           // errorMessage = "No workflow levels found for this request.";
         }
       } else {
         errorMessage = response?.message ?? "Failed to load workflow details (Unknown error).";
