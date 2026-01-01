@@ -178,28 +178,64 @@ class _LeaveWorkflowScreenState extends State<LeaveWorkflowScreen> {
 
   Widget _buildLevelCard(Level level, int index) {
     int firstPendingIndex = -1;
+    // ignore: unused_local_variable
+    bool isWorkflowTerminated = false;
+    
     for (int i = 0; i < controller.levels.length; i++) {
-      final l = controller.levels[i];
-      final s = l.status?.toLowerCase() ?? '';
-      if (s != 'approved' && s != 'completed' && s != 'rejected') {
-        firstPendingIndex = i;
-        break;
-      }
+        final l = controller.levels[i];
+        final s = l.status?.toLowerCase() ?? '';
+        
+        String? aStatus;
+        if (l.approvers != null && l.approvers!.isNotEmpty) {
+           aStatus = l.approvers!.first.status?.toLowerCase();
+        }
+        
+        bool lRejected = (s == 'rejected' || aStatus == 'rejected' || s == 'cancelled' || aStatus == 'cancelled');
+        bool lApproved = (s == 'approved' || s == 'completed' || aStatus == 'approved');
+        
+        if (lRejected) {
+           isWorkflowTerminated = true; 
+          break; 
+        }
+        
+        if (!lApproved && !lRejected) {
+           firstPendingIndex = i;
+           break;
+        }
     }
-
-    final status = level.status?.toLowerCase() ?? '';
-   String? approverStatus;
+    
+    final rawStatus = level.status?.toLowerCase() ?? '';
+    String? approverStatus;
     if (level.approvers != null && level.approvers!.isNotEmpty) {
       approverStatus = level.approvers!.first.status?.toLowerCase();
     }
 
-    final isRejected = status == 'rejected' || approverStatus == 'rejected';
+    bool isRejected = rawStatus == 'rejected' || approverStatus == 'rejected';
+    bool isCancelled = rawStatus == 'cancelled' || approverStatus == 'cancelled';
     
-    final isApproved = !isRejected && (status == 'approved' || status == 'completed' || approverStatus == 'approved');
+    bool isPreviousTerminated = false;
+    for(int j=0; j<index; j++) {
+       final l = controller.levels[j];
+       final s = l.status?.toLowerCase() ?? '';
+       String? as;
+       if (l.approvers != null && l.approvers!.isNotEmpty) {
+           as = l.approvers!.first.status?.toLowerCase();
+       }
+       if (s == 'rejected' || as == 'rejected' || s == 'cancelled' || as == 'cancelled') {
+         isPreviousTerminated = true;
+         break;
+       }
+    }
+
+    if (isPreviousTerminated) {
+      isCancelled = true;
+       isRejected = false; 
+    }
+
+    final isApproved = !isRejected && !isCancelled && (rawStatus == 'approved' || rawStatus == 'completed' || approverStatus == 'approved');
+    final isPending = !isRejected && !isCancelled && !isApproved && (rawStatus == 'pending');
     
-    final isPending = status == 'pending';
-    
-    bool isActiveLevel = (index == firstPendingIndex);
+    bool isActiveLevel = (index == firstPendingIndex) && !isPreviousTerminated;
     bool isExpanded = expandedLevels.contains(index);
 
     Color statusColor;
@@ -214,6 +250,10 @@ class _LeaveWorkflowScreenState extends State<LeaveWorkflowScreen> {
       statusColor = Colors.red;
       statusText = "Rejected";
       statusIcon = Icons.cancel;
+    } else if (isCancelled) {
+      statusColor = Colors.grey;
+      statusText = "Cancelled"; 
+      statusIcon = Icons.block;
     } else if (isPending) {
       statusColor = Colors.orange;
       statusText = "Pending";
@@ -234,7 +274,7 @@ class _LeaveWorkflowScreenState extends State<LeaveWorkflowScreen> {
       }
     }
     
-    bool showActions = isActiveLevel && canApprove;
+    bool showActions = isActiveLevel && canApprove && !isCancelled && !isRejected;
 
     return Container(
       margin: const EdgeInsets.only(bottom: 16),
