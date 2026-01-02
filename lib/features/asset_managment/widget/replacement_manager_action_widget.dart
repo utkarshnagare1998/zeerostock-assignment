@@ -58,104 +58,81 @@ class _ReplacementManagerActionWidgetState extends State<ReplacementManagerActio
     });
   }
 
-  @override
-  Widget build(BuildContext context) {
-    try {
-      final controller = Get.find<ReplacementManagerActionController>();
-      return GetBuilder<NewAssetsController>(
-        id: newAssetsController.assetDetailsKey,
-        builder: (newAssetsCtrl) {
-          return GetBuilder<ReplacementManagerActionController>(
-            id: controller.replacementManagerActionKey,
-            builder: (ctrl) {
-              if (newAssetsCtrl.isLoadingDetails || ctrl.isLoadingReplacementData) {
-                return const Center(
-                  child: CircularProgressIndicator(
-                    color: AppColors.parentBgColor,
+ @override
+Widget build(BuildContext context) {
+  try {
+    final controller = Get.find<ReplacementManagerActionController>();
+    return GetBuilder<NewAssetsController>(
+      id: newAssetsController.assetDetailsKey,
+      builder: (newAssetsCtrl) {
+        return GetBuilder<ReplacementManagerActionController>(
+          id: controller.replacementManagerActionKey,
+          builder: (ctrl) {
+            if (newAssetsCtrl.isLoadingDetails || ctrl.isLoadingReplacementData) {
+              return const Center(
+                child: CircularProgressIndicator(
+                  color: AppColors.parentBgColor,
+                ),
+              );
+            }
+
+            final requestDetails = newAssetsCtrl.selectedAssetDetails;
+            if (requestDetails == null || requestDetails.items.isEmpty) {
+              return Center(
+                child: Text(
+                  'No request details available',
+                  style: AppTextStyle.mediumNormalText.copyWith(
+                    color: AppColors.textGreyColor,
                   ),
-                );
-              }
+                ),
+              );
+            }
 
-              final requestDetails = newAssetsCtrl.selectedAssetDetails;
-              if (requestDetails == null || requestDetails.items.isEmpty) {
-                return Center(
-                  child: Text(
-                    'No request details available',
-                    style: AppTextStyle.mediumNormalText.copyWith(
-                      color: AppColors.textGreyColor,
-                    ),
-                  ),
-                );
-              }
+            final item = requestDetails.items.first;
+            final assetCategory = item.assetCategory;
+            final assetTypeName = assetCategory.subType.isNotEmpty
+                ? '${assetCategory.name} - ${assetCategory.subType}'
+                : assetCategory.name;
 
-              final item = requestDetails.items.first;
-              final assetCategory = item.assetCategory;
-              final assetTypeName = assetCategory.subType.isNotEmpty
-                  ? '${assetCategory.name} - ${assetCategory.subType}'
-                  : assetCategory.name;
+            final requestStatus = requestDetails.status.toLowerCase().trim();
+            final replacementStatus = ctrl.replacementRequestStatus?.toLowerCase().trim() ?? '';
+            
+            final isReplaced = replacementStatus == 'replaced' || 
+                              requestStatus == 'replaced' ||
+                              requestDetails.allocations.isNotEmpty; 
+            final isInProgress = replacementStatus == 'in_progress' || 
+                               replacementStatus == 'inprogress';
 
-              final requestStatus = requestDetails.status.toLowerCase().trim();
-              final replacementStatus = ctrl.replacementRequestStatus?.toLowerCase().trim() ?? '';
-                            final isReplaced = replacementStatus == 'replaced' || requestStatus == 'replaced';
-                            final isInProgress = replacementStatus == 'in_progress' || 
-                                   replacementStatus == 'inprogress' ||
-                                   (replacementStatus.isEmpty && (requestStatus == 'in_progress' || requestStatus == 'inprogress'));
+            final hasReplacementData = ctrl.hasExistingData;
+final isReadOnly = isReplaced;
 
-              final hasReplacementData = ctrl.hasExistingData;
-              final isReadOnly = isInProgress || isReplaced || hasReplacementData;
-
-              return SingleChildScrollView(
-                padding: const EdgeInsets.all(20.0),
-                child: Form(
-                  key: ctrl.formKey,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'Manager Action',
-                        style: AppTextStyle.mediumNormalText.copyWith(
-                          fontSize: 24,
-                          fontWeight: FontWeight.bold,
-                          color: AppColors.white,
-                        ),
+            return SingleChildScrollView(
+              padding: const EdgeInsets.all(20.0),
+              child: Form(
+                key: ctrl.formKey,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Manager Action',
+                      style: AppTextStyle.mediumNormalText.copyWith(
+                        fontSize: 24,
+                        fontWeight: FontWeight.bold,
+                        color: AppColors.white,
                       ),
-                      30.height,
+                    ),
+                    30.height,
 
-                      LayoutBuilder(
-                        builder: (context, constraints) {
-                          final isWideScreen = constraints.maxWidth > 800;
-                          
-                          if (isWideScreen) {
-                            return Row(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Expanded(
-                                  child: _buildReplacementSection(
-                                    ctrl, 
-                                    assetTypeName, 
-                                    item.quantity, 
-                                    isReadOnly, 
-                                    hasReplacementData, 
-                                    isInProgress, 
-                                    isReplaced
-                                  ),
-                                ),
-                                16.width,
-                                Expanded(
-                                  child: _buildAllocationSection(
-                                    requestDetails,
-                                    item,
-                                    assetTypeName,
-                                    isReadOnly,controller
-                                  ),
-                                ),
-                              ],
-                            );
-                          } else {
-                            return Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                _buildReplacementSection(
+                    LayoutBuilder(
+                      builder: (context, constraints) {
+                        final isWideScreen = constraints.maxWidth > 800;
+                        
+                        if (isWideScreen) {
+                          return Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Expanded(
+                                child: _buildReplacementSection(
                                   ctrl, 
                                   assetTypeName, 
                                   item.quantity, 
@@ -164,37 +141,64 @@ class _ReplacementManagerActionWidgetState extends State<ReplacementManagerActio
                                   isInProgress, 
                                   isReplaced
                                 ),
-                                30.height,
-                                _buildAllocationSection(
+                              ),
+                              16.width,
+                              Expanded(
+                                child: _buildAllocationSection(
                                   requestDetails,
                                   item,
                                   assetTypeName,
-                                  isReadOnly,controller
+                                  isReadOnly,
+                                  ctrl
                                 ),
-                              ],
-                            );
-                          }
-                        },
-                      ),
-                      30.height,
-                      if (!hasReplacementData && !isInProgress && !isReplaced)
-                        _buildSaveButton(ctrl, item.quantity),
-                    ],
-                  ),
+                              ),
+                            ],
+                          );
+                        } else {
+                          return Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              _buildReplacementSection(
+                                ctrl, 
+                                assetTypeName, 
+                                item.quantity, 
+                                isReadOnly, 
+                                hasReplacementData, 
+                                isInProgress, 
+                                isReplaced
+                              ),
+                              30.height,
+                              _buildAllocationSection(
+                                requestDetails,
+                                item,
+                                assetTypeName,
+                                isReadOnly,
+                                ctrl
+                              ),
+                            ],
+                          );
+                        }
+                      },
+                    ),
+                    30.height,
+                    if (!isReplaced)
+                      _buildSaveButton(ctrl, item.quantity),
+                  ],
                 ),
-              );
-            },
-          );
-        },
-      );
-    } catch (e) {
-      return const Center(
-        child: CircularProgressIndicator(
-          color: AppColors.parentBgColor,
-        ),
-      );
-    }
+              ),
+            );
+          },
+        );
+      },
+    );
+  } catch (e) {
+    return const Center(
+      child: CircularProgressIndicator(
+        color: AppColors.parentBgColor,
+      ),
+    );
   }
+}
 
   Widget _buildAssetTypeField(String assetTypeName) {
     return Column(
@@ -226,7 +230,7 @@ class _ReplacementManagerActionWidgetState extends State<ReplacementManagerActio
     );
   }
 
- Widget _buildAssetsField(ReplacementManagerActionController controller, int quantity, bool isReadOnly) {
+Widget _buildAssetsField(ReplacementManagerActionController controller, int quantity, bool isReadOnly) {
   return Column(
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
@@ -250,15 +254,35 @@ class _ReplacementManagerActionWidgetState extends State<ReplacementManagerActio
         ),
       ),
       8.height,
-      if (controller.isLoadingUniqueIdentifiers)
+      
+      if (isReadOnly && controller.selectedAssetIds.where((id) => id != null && id.isNotEmpty).isNotEmpty)
+        ...controller.selectedAssetIds
+            .where((id) => id != null && id.isNotEmpty)
+            .map((selectedId) {
+          final assetData = controller.uniqueIdentifierDropdownItems.firstWhere(
+            (item) => item['id']?.toString() == selectedId,
+            orElse: () => {'name': selectedId},
+          );
+          
+          return Padding(
+            padding: const EdgeInsets.only(bottom: 12),
+            child: CustomTextField(
+              hintText: assetData['name']?.toString() ?? selectedId ?? '',
+              readOnly: true,
+              border: true,
+            
+            ),
+          );
+        }).toList()
+      
+      else if (controller.isLoadingUniqueIdentifiers)
         Container(
           padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 16),
           decoration: BoxDecoration(
-            border: Border(
-              bottom: BorderSide(
-                color: AppColors.textGreyColor.withOpacity(0.3),
-              ),
+            border: Border.all(
+              color: AppColors.greyTextColor.withOpacity(0.3),
             ),
+            borderRadius: BorderRadius.circular(8),
           ),
           child: Row(
             children: [
@@ -281,35 +305,8 @@ class _ReplacementManagerActionWidgetState extends State<ReplacementManagerActio
             ],
           ),
         )
-      else if (controller.uniqueIdentifierDropdownItems.isEmpty)
-        Container(
-          padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 16),
-          decoration: BoxDecoration(
-            color: AppColors.cardBackgroundColor,
-            borderRadius: BorderRadius.circular(8),
-            border: Border.all(
-              color: AppColors.textGreyColor.withOpacity(0.3),
-            ),
-          ),
-          child: Row(
-            children: [
-              const Icon(
-                Icons.info_outline,
-                size: 16,
-                color: AppColors.textGreyColor,
-              ),
-              8.width,
-              Text(
-                'No unique identifiers available',
-                style: AppTextStyle.mediumNormalText.copyWith(
-                  fontSize: 14,
-                  color: AppColors.textGreyColor,
-                ),
-              ),
-            ],
-          ),
-        )
-      else
+      
+      else if (!isReadOnly)
         Column(
           children: [
             ...controller.selectedAssetIds.asMap().entries.map((entry) {
@@ -317,7 +314,6 @@ class _ReplacementManagerActionWidgetState extends State<ReplacementManagerActio
               final selectedAssetId = entry.value;
               final isLastField = index == controller.selectedAssetIds.length - 1;
               final canAddMore = controller.selectedAssetIds.length < quantity;
-              final hasSelection = selectedAssetId != null;
 
               return Padding(
                 padding: EdgeInsets.only(
@@ -334,7 +330,7 @@ class _ReplacementManagerActionWidgetState extends State<ReplacementManagerActio
                         quantity, 
                       ),
                     ),
-                    if (isLastField && canAddMore && !isReadOnly)
+                    if (isLastField && canAddMore && !isReadOnly && controller.uniqueIdentifierDropdownItems.isNotEmpty)
                       Padding(
                         padding: const EdgeInsets.only(left: 8),
                         child: IconButton(
@@ -369,6 +365,17 @@ class _ReplacementManagerActionWidgetState extends State<ReplacementManagerActio
               );
             }).toList(),
           ],
+        )
+      
+      else
+        CustomTextField(
+          hintText: 'No assets selected',
+          readOnly: true,
+          border: true,
+          suffixIcon: const Icon(
+            Icons.info_outline,
+            color: AppColors.textGreyColor,
+          ),
         ),
     ],
   );
@@ -381,8 +388,21 @@ Widget _buildUniqueIdentifierDropdown(
   bool isReadOnly,
   int quantity,
 ) {
+  final dropdownItems = controller.uniqueIdentifierDropdownItems.isEmpty
+      ? [
+          {
+            "id": "no_assets",
+            "name": "No assets available for this asset type",
+            "enable": false,
+          }
+        ]
+      : controller.uniqueIdentifierDropdownItems;
+
   String? validSelectedValue = selectedAssetId;
-  if (validSelectedValue != null && controller.uniqueIdentifierDropdownItems.isNotEmpty) {
+  
+  if (controller.uniqueIdentifierDropdownItems.isEmpty) {
+    validSelectedValue = null;
+  } else if (validSelectedValue != null && controller.uniqueIdentifierDropdownItems.isNotEmpty) {
     final itemExists = controller.uniqueIdentifierDropdownItems.any(
       (item) => item['id']?.toString() == validSelectedValue.toString(),
     );
@@ -421,11 +441,13 @@ Widget _buildUniqueIdentifierDropdown(
     }
   }
 
-  final availableItems = controller.uniqueIdentifierDropdownItems.where((item) {
-    final itemId = item['id']?.toString();
-    if (itemId == validSelectedValue) return true; 
-    return !controller.selectedAssetIds.any((id) => id != null && id.toString() == itemId);
-  }).toList();
+  final availableItems = controller.uniqueIdentifierDropdownItems.isEmpty
+      ? dropdownItems
+      : controller.uniqueIdentifierDropdownItems.where((item) {
+          final itemId = item['id']?.toString();
+          if (itemId == validSelectedValue) return true; 
+          return !controller.selectedAssetIds.any((id) => id != null && id.toString() == itemId);
+        }).toList();
 
   return Container(
     decoration: BoxDecoration(
@@ -443,16 +465,19 @@ Widget _buildUniqueIdentifierDropdown(
         color: AppColors.textGreyColor,
         fontSize: 14,
       ),
-      items: availableItems,
+      items: availableItems.isEmpty ? dropdownItems : availableItems,
       selectedValue: validSelectedValue,
-      onChanged: isReadOnly ? null : (value) {
-        if (value != null) {
+      onChanged: isReadOnly || controller.uniqueIdentifierDropdownItems.isEmpty ? null : (value) {
+        if (value != null && value != "no_assets") {
           controller.onAssetSelected(index, value, quantity);
         }
       },
       hintTextColor: AppColors.white,
       hintText: "Select unique identifier",
       validator: (value) {
+        if (controller.uniqueIdentifierDropdownItems.isEmpty) {
+          return null;
+        }
         if (value == null || value.toString().isEmpty) {
           return "Asset Selection is required";
         }
@@ -776,6 +801,10 @@ Widget _buildAllocationAssetsField(
 ) {
   final hasAllocations = allocations.isNotEmpty;
   
+  final hasAllocationData = controller.allocationSelectedAssetIds
+      .any((id) => id != null && id.isNotEmpty) &&
+      controller.selectedAssignedDate != null;
+  
   return Column(
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
@@ -799,7 +828,8 @@ Widget _buildAllocationAssetsField(
         ),
       ),
       8.height,
-            if (isReadOnly && hasAllocations)
+      
+      if (isReadOnly && hasAllocations)
         ...allocations.map((allocation) {
           final asset = allocation.asset;
           final uniqueIdentifier = asset.uniqueIdentifier.isNotEmpty
@@ -814,26 +844,44 @@ Widget _buildAllocationAssetsField(
               hintText: uniqueIdentifier,
               readOnly: true,
               border: true,
+            ),
+          );
+        }).toList()
+      
+      else if (hasAllocationData && !isReadOnly)
+        ...controller.allocationSelectedAssetIds
+            .where((id) => id != null && id.isNotEmpty)
+            .map((selectedId) {
+          final assetData = controller.allocationAssetDropdownItems.firstWhere(
+            (item) => item['id']?.toString() == selectedId,
+            orElse: () => {'name': selectedId},
+          );
+          
+          return Padding(
+            padding: const EdgeInsets.only(bottom: 12),
+            child: CustomTextField(
+              hintText: assetData['name']?.toString() ?? selectedId ?? '',
+              readOnly: true,
+              border: true,
               suffixIcon: const Icon(
-                Icons.search,
-                color: AppColors.textGreyColor,
+                Icons.check_circle,
+                color: Colors.green,
               ),
             ),
           );
         }).toList()
       
-      else if (!isReadOnly)
+      else if (!isReadOnly && !hasAllocationData)
         Column(
           children: [
             if (controller.isLoadingReplacementData && controller.allocationAssetDropdownItems.isEmpty)
               Container(
                 padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 16),
                 decoration: BoxDecoration(
-                  border: Border(
-                    bottom: BorderSide(
-                      color: AppColors.textGreyColor.withOpacity(0.3),
-                    ),
+                  border: Border.all(
+                    color: AppColors.greyTextColor.withOpacity(0.3),
                   ),
+                  borderRadius: BorderRadius.circular(8),
                 ),
                 child: Row(
                   children: [
@@ -859,17 +907,17 @@ Widget _buildAllocationAssetsField(
             
             else if (controller.allocationAssetDropdownItems.isEmpty)
               Container(
-                padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 16),
                 decoration: BoxDecoration(
-                  color: AppColors.cardBackgroundColor,
-                  borderRadius: BorderRadius.circular(8),
                   border: Border.all(
-                    color: AppColors.textGreyColor.withOpacity(0.3),
+                    color: AppColors.greyTextColor,
+                    width: 1.2,
                   ),
+                  borderRadius: BorderRadius.circular(8),
                 ),
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
                 child: Row(
                   children: [
-                    const Icon(
+                    Icon(
                       Icons.info_outline,
                       size: 16,
                       color: AppColors.textGreyColor,
@@ -877,7 +925,7 @@ Widget _buildAllocationAssetsField(
                     8.width,
                     Expanded(
                       child: Text(
-                        'No available assets found for allocation. Please check asset availability.',
+                        'No assets available for this asset type',
                         style: AppTextStyle.mediumNormalText.copyWith(
                           fontSize: 14,
                           color: AppColors.textGreyColor,
@@ -986,11 +1034,11 @@ Widget _buildAllocationAssetsField(
       
       else
         CustomTextField(
-          hintText: 'No assets available',
+          hintText: 'No assets selected',
           readOnly: true,
           border: true,
           suffixIcon: const Icon(
-            Icons.search,
+            Icons.info_outline,
             color: AppColors.textGreyColor,
           ),
         ),
@@ -1077,10 +1125,17 @@ Widget _buildAllocationAssetDropdown(
           onTap: isReadOnly
               ? null
               : () async {
+                final DateTime today = DateTime(
+  DateTime.now().year,
+  DateTime.now().month,
+  DateTime.now().day,
+);
+
                   final DateTime? pickedDate = await CalendarHelper.showCustomCalendar(
                     context: context,
                     initialDate: controller.selectedAssignedDate ?? DateTime.now(),
-                    firstDate: DateTime.now(),
+                   firstDate: today,
+                   
                     lastDate: DateTime.now().add(const Duration(days: 365)),
                     title: 'Select Assigned Date',
                   );

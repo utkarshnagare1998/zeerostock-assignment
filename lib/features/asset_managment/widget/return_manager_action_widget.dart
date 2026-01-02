@@ -247,7 +247,7 @@ class _ReturnManagerActionWidgetState extends State<ReturnManagerActionWidget> {
                 ),
                 8.width,
                 Text(
-                  'No unique identifiers available',
+                  'No assets available for this asset type',
                   style: AppTextStyle.mediumNormalText.copyWith(
                     fontSize: 14,
                     color: AppColors.textGreyColor,

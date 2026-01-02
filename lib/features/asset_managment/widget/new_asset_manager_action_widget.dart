@@ -502,7 +502,7 @@ class _AllocationScreenWidgetState extends State<NewAssetManagerActionWidget> {
         : [
             {
               "id": "NA",
-              "name": "No unique identifier found",
+              "name": "No assets available for this asset type",
               "enable": false
             }
           ];

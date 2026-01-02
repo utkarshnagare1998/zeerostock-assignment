@@ -818,12 +818,8 @@ Widget _buildApproverRow(Approver approver, bool showActionButtons, Level level)
   if (approver.reason != null && approver.reason.toString().trim().isNotEmpty) {
     rejectionReason = approver.reason.toString();
   }
-
-  final currentUserId = GetStorage().read(LocalStorageKeyStrings.loggedInUserId);
-  bool isCurrentUserApprover = approver.approvedBy.id == currentUserId;
   
   bool canShowButtons = isPending && 
-                       isCurrentUserApprover && 
                        approver.canApprove == true &&
                        !level.approvers.any((a) => a.status.toLowerCase() == 'rejected');
 

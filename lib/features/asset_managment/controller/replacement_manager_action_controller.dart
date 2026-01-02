@@ -85,9 +85,6 @@ class ReplacementManagerActionController extends GetxController {
       status: "available",
       isActive: true,
     );
-      if (allocationAssetDropdownItems.isEmpty && uniqueIdentifierDropdownItems.isNotEmpty) {
-        allocationAssetDropdownItems = List.from(uniqueIdentifierDropdownItems);
-      }
       
       if (allocationSelectedAssetIds.isEmpty) {
         allocationSelectedAssetIds = [null];
@@ -270,11 +267,14 @@ Future<void> loadAllocationAssets({
         replacementRequestStatus = detail.status.toLowerCase().trim();
         hasExistingData = true;
 
-        reasonController.clear();
-        assetConditionController.clear();
-
+         if (reasonController.text.isEmpty || reasonController.text != detail.reason?.toString()) {
         reasonController.text = detail.reason?.toString() ?? '';
+      }
+      
+      if (assetConditionController.text.isEmpty || assetConditionController.text != detail.condition) {
         assetConditionController.text = detail.condition ?? '';
+      }
+
 
         if (detail.asset.isNotEmpty) {
           selectedAssetIds = detail.asset.map((asset) => asset.id).toList();
@@ -427,7 +427,6 @@ void addAssetField({int? maxQuantity}) {
     final assetcategoryId =
         requestDetails!.items.first.assetCategory.assetCategoryId;
     final clientId = GetStorage().read(LocalStorageKeyStrings.clientId);
-    final userId = GetStorage().read(LocalStorageKeyStrings.loggedInUserId);
 
     isLoadingUniqueIdentifiers = true;
     update([replacementManagerActionKey]);
@@ -439,7 +438,6 @@ void addAssetField({int? maxQuantity}) {
               clientId: clientId,
               page: 1,
               limit: 100,
-              userId: userId,
               status: 'allocated');
 
       uniqueIdentifierDropdownItems.clear();
@@ -507,7 +505,7 @@ void addAssetField({int? maxQuantity}) {
   return true;
 }
 
- Future<bool> saveReplacementAssetRequestDetail({int? requiredQuantity, int? allocationQuantity}) async {
+Future<bool> saveReplacementAssetRequestDetail({int? requiredQuantity, int? allocationQuantity}) async {
   if (!formKey.currentState!.validate()) {
     return false;
   }
@@ -537,6 +535,9 @@ void addAssetField({int? maxQuantity}) {
     return false;
   }
 
+  final savedReason = reasonController.text.trim();
+  final savedCondition = assetConditionController.text.trim();
+
   isSaving = true;
   update([replacementManagerActionKey]);
   showLoadingDialog();
@@ -549,10 +550,10 @@ void addAssetField({int? maxQuantity}) {
       "estimate_time": "",
       "estimate_cost": "0",
       "parts_required": [],
-      "condition": assetConditionController.text.trim(),
+      "condition": savedCondition,
       "warranty_status": "",
       "assigned_to": "",
-      "reason": reasonController.text.trim(),
+      "reason": savedReason,
       "status": "in_progress",
       "request_type": "replacement"
     };
@@ -573,12 +574,16 @@ void addAssetField({int? maxQuantity}) {
           hideLoadingDialog();
           isSaving = false;
           update([replacementManagerActionKey]);
+          return false; 
         }
       }
 
       await newAssetsController.getAssetRequestDetails(requestId!);
       
       await loadReplacementData(forceReload: true);
+      
+      reasonController.text = savedReason;
+      assetConditionController.text = savedCondition;
       
       await loadAllocationData();
       

@@ -198,7 +198,6 @@ class ReturnManagerActionController extends GetxController {
         clientId: clientId,
         page: 1,
         limit: 100,
-        userId: userId,
         status: 'allocated'
       );
       
