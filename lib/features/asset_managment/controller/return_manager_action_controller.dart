@@ -86,13 +86,13 @@ class ReturnManagerActionController extends GetxController {
     }
   }
   
-  Future<void> loadReturnData() async {
+  Future<void> loadReturnData({bool forceReload = false}) async {
     final clientId = GetStorage().read(LocalStorageKeyStrings.clientId);
     if (clientId == null || requestId == null) {
       return;
     }
 
-    if (hasExistingData && this.requestId == requestId) {
+    if (!forceReload && hasExistingData && this.requestId == requestId) {
       return;
     }
 
@@ -107,13 +107,52 @@ class ReturnManagerActionController extends GetxController {
         returnRequestStatus = detail.status;
         hasExistingData = true;
         
+        reasonController.clear();
+        assetConditionController.clear();
+        
         reasonController.text = detail.reason?.toString() ?? '';
-        assetConditionController.text = detail.condition;
+        assetConditionController.text = detail.condition ?? '';
         
         if (detail.asset.isNotEmpty) {
           selectedAssetIds = detail.asset.map((asset) => asset.id).toList();
+          
+          final Map<String, Map<String, dynamic>> uniqueAssets = {};
+          
+          for (var item in uniqueIdentifierDropdownItems) {
+            final id = item['id']?.toString();
+            if (id != null) {
+              uniqueAssets[id] = item;
+            }
+          }
+          
+          for (var asset in detail.asset) {
+            final assetId = asset.id;
+            if (!uniqueAssets.containsKey(assetId)) {
+              String uniqueIdentifier;
+              if (asset.uniqueIdentifier.isNotEmpty) {
+                uniqueIdentifier = asset.uniqueIdentifier.trim();
+              } else if (asset.serialNumber != null &&
+                  asset.serialNumber.toString().trim().isNotEmpty &&
+                  asset.serialNumber.toString().trim() != 'null') {
+                uniqueIdentifier = asset.serialNumber.toString().trim();
+              } else {
+                uniqueIdentifier = assetId;
+              }
+              
+              uniqueAssets[assetId] = {
+                "id": assetId,
+                "name": uniqueIdentifier,
+                "enable": true,
+                "categoryId": "",
+                "assetName": asset.categoryName ?? '',
+              };
+            }
+          }
+          
+          uniqueIdentifierDropdownItems = uniqueAssets.values.toList();
         }
         
+        update([returnManagerActionKey]);
       } else {
         hasExistingData = false;
       }
@@ -269,7 +308,11 @@ class ReturnManagerActionController extends GetxController {
       if (response["success"] == true) {
         hideLoadingDialog();
         isSaving = false;
-        await loadReturnData();
+        
+        await newAssetsController.getAssetRequestDetails(requestId!);
+        
+        await loadReturnData(forceReload: true);
+        
         update([returnManagerActionKey]);
         ToastServices.success('Success',
             response["message"] ?? 'Return request saved successfully');

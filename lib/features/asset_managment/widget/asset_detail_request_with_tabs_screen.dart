@@ -631,18 +631,21 @@ Widget _buildWorkflowLevelCard(Level level, bool isLast, int levelIndex) {
               if (isExpanded && level.approvers.isNotEmpty) ...[
                 const Divider(color: AppColors.textGreyColor, height: 24),
                 ...level.approvers.map((approver) {
-                  bool isCurrentUserApprover =
-                      approver.approvedBy.id == currentUserId;
+                  final currentUserId = GetStorage().read(LocalStorageKeyStrings.loggedInUserId);
+                  bool isCurrentUserApprover = approver.approvedBy.id == currentUserId;
                   
                   final levelStatusPending = level.status.toLowerCase() == 'pending';
                   final approverStatusPending = approver.status.toLowerCase() == 'pending';
                   
+                  final hasRejectedApprovers = level.approvers.any(
+                    (a) => a.status.toLowerCase() == 'rejected'
+                  );
+   
                   bool canShowButtons = (isPending || levelStatusPending) && 
-                      isCurrentUserApprover &&
-                      approverStatusPending &&
-                      !isRejected &&
-                      !isNotStarted &&
-                      (approver.canApprove == true);
+                                       approverStatusPending &&
+                                       isCurrentUserApprover && 
+                                       approver.canApprove == true &&
+                                       !hasRejectedApprovers;
 
                   return _buildApproverRow(approver, canShowButtons, level);
                 }).toList(),
@@ -684,12 +687,57 @@ String _getActualLevelStatus(
     return 'completed';
   }
 
-  if (currentIndex == 0) {
-    bool hasPendingApprovers = currentLevel.approvers
-        .any((approver) => approver.status.toLowerCase() == 'pending');
+  bool hasPendingApprovers = currentLevel.approvers
+      .any((approver) => approver.status.toLowerCase() == 'pending');
 
-    if (hasPendingApprovers) {
+  if (hasPendingApprovers) {
+    if (currentIndex == 0) {
       return 'pending';
+    }
+    
+    if (currentIndex > 0) {
+      Level previousLevel = allLevels[currentIndex - 1];
+      
+      bool previousRejected = previousLevel.approvers
+          .any((approver) => approver.status.toLowerCase() == 'rejected');
+      
+      if (previousRejected) {
+        return 'not started';
+      }
+      
+      bool previousCompleted =
+          previousLevel.status.toLowerCase() == 'completed' ||
+              previousLevel.approvers.every((approver) =>
+                  approver.status.toLowerCase() == 'approved' ||
+                  approver.status.toLowerCase() == 'completed');
+      
+      if (previousCompleted) {
+        return 'pending';
+      }
+    }
+  }
+
+  if (currentLevel.status.toLowerCase() == 'pending') {
+    if (currentIndex == 0) {
+      return 'pending';
+    }
+    
+    if (currentIndex > 0) {
+      Level previousLevel = allLevels[currentIndex - 1];
+      bool previousRejected = previousLevel.approvers
+          .any((approver) => approver.status.toLowerCase() == 'rejected');
+      
+      if (!previousRejected) {
+        bool previousCompleted =
+            previousLevel.status.toLowerCase() == 'completed' ||
+                previousLevel.approvers.every((approver) =>
+                    approver.status.toLowerCase() == 'approved' ||
+                    approver.status.toLowerCase() == 'completed');
+        
+        if (previousCompleted) {
+          return 'pending';
+        }
+      }
     }
   }
 
@@ -709,14 +757,7 @@ String _getActualLevelStatus(
                 approver.status.toLowerCase() == 'approved' ||
                 approver.status.toLowerCase() == 'completed');
 
-    if (previousCompleted) {
-      bool hasPendingApprovers = currentLevel.approvers
-          .any((approver) => approver.status.toLowerCase() == 'pending');
-
-      if (hasPendingApprovers) {
-        return 'pending';
-      }
-    } else {
+    if (!previousCompleted) {
       return 'not started';
     }
   }
@@ -765,9 +806,8 @@ String _getActualLevelStatus(
       },
     );
   }
-Widget _buildApproverRow(
-    Approver approver, bool showActionButtons, Level level) {
-   final fullName = '${approver.levelApprover.approverUser.firstName} ${approver.levelApprover.approverUser.lastName}';
+Widget _buildApproverRow(Approver approver, bool showActionButtons, Level level) {
+  final fullName = '${approver.levelApprover.approverUser.firstName} ${approver.levelApprover.approverUser.lastName}';
   final approverName = '${approver.approvedBy.firstName} ${approver.approvedBy.lastName}';
   final leavelApprover = level.recipientType.name;
   final isApproved = approver.status.toLowerCase() == 'approved';
@@ -775,10 +815,17 @@ Widget _buildApproverRow(
   final isPending = approver.status.toLowerCase() == 'pending';
 
   String? rejectionReason;
-  if (approver.reason != null &&
-      approver.reason.toString().trim().isNotEmpty) {
+  if (approver.reason != null && approver.reason.toString().trim().isNotEmpty) {
     rejectionReason = approver.reason.toString();
   }
+
+  final currentUserId = GetStorage().read(LocalStorageKeyStrings.loggedInUserId);
+  bool isCurrentUserApprover = approver.approvedBy.id == currentUserId;
+  
+  bool canShowButtons = isPending && 
+                       isCurrentUserApprover && 
+                       approver.canApprove == true &&
+                       !level.approvers.any((a) => a.status.toLowerCase() == 'rejected');
 
   return Container(
     margin: const EdgeInsets.only(bottom: 12),
@@ -838,11 +885,10 @@ Widget _buildApproverRow(
 
           ],
         ),
-   10.height,
+        10.height,
         Row(
           children: [
-            
-            if (showActionButtons) ...[
+            if (canShowButtons) ...[
               8.width,
               Flexible(
                 child: Wrap(
@@ -855,22 +901,21 @@ Widget _buildApproverRow(
                       child: ElevatedButton.icon(
                         onPressed: () async {
                           showDialog(
-                        context: context,
-                        barrierDismissible: false,
-                        builder: (context) => const Center(
-                          child: CircularProgressIndicator(
-                            color: AppColors.parentBgColor,
-                          ),
-                        ),
-                      );
-                        await  assetcontroller.approveWorkflowRequest(
+                            context: context,
+                            barrierDismissible: false,
+                            builder: (context) => const Center(
+                              child: CircularProgressIndicator(
+                                color: AppColors.parentBgColor,
+                              ),
+                            ),
+                          );
+                          await assetcontroller.approveWorkflowRequest(
                             clientId: widget.request!,
                             approverId: approver.id,
                             requestId: widget.requestId,
                           );
                           if (context.mounted) Navigator.of(context).pop();
-
-                      await _refreshWorkflowData();
+                          await _refreshWorkflowData();
                         },
                         icon: const Icon(Icons.check_circle, size: 16),
                         label: const Text(
@@ -901,7 +946,7 @@ Widget _buildApproverRow(
                             approverId: approver.id,
                             requestId: widget.requestId,
                           );
-                            await _refreshWorkflowData();
+                          await _refreshWorkflowData();
                         },
                         icon: const Icon(Icons.cancel, size: 16),
                         label: const Text(
@@ -940,7 +985,7 @@ Widget _buildApproverRow(
               ),
               8.width,
               Text(
-                  "Approved By :",
+                isApproved ? "Approved By :" : "Rejected By :",
                 style: AppTextStyle.mediumNormalText.copyWith(
                   fontSize: 13,
                   color: _getStatusColor(approver.status),
@@ -948,7 +993,6 @@ Widget _buildApproverRow(
                 ),
               ),               
               8.width,
-                
               Text(
                 approverName,
                 style: AppTextStyle.mediumNormalText.copyWith(
@@ -956,16 +1000,18 @@ Widget _buildApproverRow(
                   color: AppColors.white,
                 ),
               ),
-                8.width,
-                
+              8.width,
             ],
           ),
           Row(
             children: [
-                 Text("Date Information :",style: AppTextStyle.mediumNormalText.copyWith(
+              Text(
+                "Date Information :",
+                style: AppTextStyle.mediumNormalText.copyWith(
                   fontSize: 12,
                   color: AppColors.white,
-                  ),),
+                ),
+              ),
               6.width,
               Text(
                 _formatDate(approver.updatedAt.toString()),
@@ -978,9 +1024,7 @@ Widget _buildApproverRow(
           ),
         ],
 
-        if (isRejected &&
-            rejectionReason != null &&
-            rejectionReason != 'null') ...[
+        if (isRejected && rejectionReason != null && rejectionReason != 'null') ...[
           12.height,
           Container(
             width: double.infinity,

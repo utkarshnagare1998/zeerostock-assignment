@@ -245,13 +245,13 @@ void setAsset(int index, String? assetId) {
       await loadAssetUsers(loadAll: true);
     }
   }
-  Future<void> loadRepairData() async {
+  Future<void> loadRepairData({bool forceReload = false}) async {
   final clientId = GetStorage().read(LocalStorageKeyStrings.clientId);
   if (clientId == null || requestId == null) {
     return;
   }
 
-  if (hasExistingData && repairData != null && this.requestId == requestId) {
+  if (!forceReload && hasExistingData && repairData != null && this.requestId == requestId) {
     return;
   }
 
@@ -585,7 +585,8 @@ void setAsset(int index, String? assetId) {
       isSaving = false;
       repairRequestStatus = "in_progress";
       hasExistingData = true;
-      await loadRepairData();
+            await newAssetsController.getAssetRequestDetails(requestId!);
+            await loadRepairData(forceReload: true);
       update([repairManagerActionKey]);
       ToastServices.success('Success',
           response["message"] ?? 'Repair request saved successfully');
