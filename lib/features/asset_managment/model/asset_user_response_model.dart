@@ -44,7 +44,7 @@ class Datum {
     String id;
     Title title;
     String firstName;
-    String? middleName;
+    dynamic middleName;
     String lastName;
     String email;
     String phone;
@@ -356,9 +356,9 @@ final titleValues = EnumValues({
 
 class UserLocationDepartment {
     String id;
-    String locationId;
+    String? locationId;
     String departmentId;
-    UserLocationDepartmentLocation location;
+    UserLocationDepartmentLocation? location;
     Department department;
 
     UserLocationDepartment({
@@ -373,7 +373,7 @@ class UserLocationDepartment {
         id: json["id"],
         locationId: json["location_id"],
         departmentId: json["department_id"],
-        location: UserLocationDepartmentLocation.fromJson(json["location"]),
+        location: json["location"] == null ? null : UserLocationDepartmentLocation.fromJson(json["location"]),
         department: Department.fromJson(json["department"]),
     );
 
@@ -381,7 +381,7 @@ class UserLocationDepartment {
         "id": id,
         "location_id": locationId,
         "department_id": departmentId,
-        "location": location.toJson(),
+        "location": location?.toJson(),
         "department": department.toJson(),
     };
 }

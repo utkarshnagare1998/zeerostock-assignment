@@ -8,16 +8,18 @@ import '../model/repair_asset_request_detail_response.dart';
 abstract class IManagerActionRepo {
   Future<Map<String, dynamic>> repairAssetRequestDetail(
       {required String clientId, Map<String, dynamic>? data});
-  
+
   Future<RepairAssetRequestDetailResponse?> getRepairAssetRequestDetail({
     required String clientId,
     required String requestId,
   });
-  
+
   Future<Map<String, dynamic>> markAssetAsRepaired({
     required String clientId,
     required String requestId,
   });
+
+  Future<bool> createAllocation(Map<String, dynamic>? data, String clientId);
 }
 
 class ManagerActionRepo implements IManagerActionRepo {
@@ -49,7 +51,7 @@ class ManagerActionRepo implements IManagerActionRepo {
       return {"success": false, "message": e.toString()};
     }
   }
-  
+
   @override
   Future<RepairAssetRequestDetailResponse?> getRepairAssetRequestDetail({
     required String clientId,
@@ -73,7 +75,7 @@ class ManagerActionRepo implements IManagerActionRepo {
       return null;
     }
   }
-  
+
   @override
   Future<Map<String, dynamic>> markAssetAsRepaired({
     required String clientId,
@@ -98,6 +100,23 @@ class ManagerActionRepo implements IManagerActionRepo {
     } catch (e) {
       LoggerService.error("Unexpected Error: $e");
       return {"success": false, "message": e.toString()};
+    }
+  }
+
+  @override
+  Future<bool> createAllocation(
+      Map<String, dynamic>? data, String clientId) async {
+    try {
+      await _service.postRequest("/auth/api/asset/client/$clientId/assign",
+          body: data);
+      return true;
+    } on DioException catch (e) {
+      final errorMessage = e.response?.data['error'] ?? 'Something went wrong';
+      LoggerService.error("API Error: $errorMessage");
+      throw errorMessage;
+    } catch (e) {
+      LoggerService.error("Unexpected Error: $e");
+      throw 'Failed to create allocation';
     }
   }
 }

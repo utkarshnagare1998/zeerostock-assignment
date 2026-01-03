@@ -8,6 +8,9 @@ import 'package:office_book_app/features/asset_managment/controller/asset_manage
 import 'package:office_book_app/features/asset_managment/controller/assets_requiest_controller.dart';
 import 'package:office_book_app/features/asset_managment/controller/new_asset_manager_action_controller.dart';
 import 'package:office_book_app/features/asset_managment/controller/repair_manager_action_controller.dart';
+import 'package:office_book_app/features/asset_managment/controller/retired_manager_action_controller.dart';
+import 'package:office_book_app/features/asset_managment/controller/return_manager_action_controller.dart';
+import 'package:office_book_app/features/asset_managment/controller/replacement_manager_action_controller.dart';
 import 'package:office_book_app/features/asset_managment/view/add_allocation_screen.dart';
 import 'package:office_book_app/features/asset_managment/view/add_checkout_screen.dart';
 import 'package:office_book_app/features/asset_managment/view/assets_requiest_screen.dart';
@@ -516,6 +519,9 @@ GoRoute(
     Get.lazyPut<AssetsController>(() => AssetsController());
         Get.lazyPut<NewAssetManagerActionController>(() => NewAssetManagerActionController());
         Get.lazyPut<RepairManagerActionController>(() => RepairManagerActionController());
+        Get.lazyPut<ReturnManagerActionController>(() => ReturnManagerActionController());
+        Get.lazyPut<ReplacementManagerActionController>(() => ReplacementManagerActionController());
+        Get.lazyPut<RetiredManagerActionController>(() => RetiredManagerActionController());
 
     return AssetRequestDetailWithTabsScreen(
       requestId: extra?['requestId'] as String? ?? '',

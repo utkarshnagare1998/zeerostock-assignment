@@ -62,92 +62,98 @@ class NewAssetManagerActionController extends GetxController {
   }
 
   void initializeData(String requestId) async {
-    if (this.requestId != requestId) {
-      clearData();
-      allocationData = null;
-    }
-
-    this.requestId = requestId;
-
-    final requestDetails = newAssetsController.selectedAssetDetails;
-    if (requestDetails != null && requestDetails.allocations.isNotEmpty) {
-      allocationId = requestDetails.allocations.first;
-    }
-
-    await fetchAllocationData();
-
-    final requestDetailsAfterFetch = newAssetsController.selectedAssetDetails;
-    if (requestDetailsAfterFetch != null && requestDetailsAfterFetch.items.isNotEmpty) {
-      if (allocationData != null && allocationData!.data.asset != null) {
-        loadAssetsFromAllocationData();
-        update([managerActionKey]);
-        return;
-      }
-      final item = requestDetailsAfterFetch.items.first;
-      assetCategoryId = item.assetCategory.assetCategoryId;
-
-      final requestStatus = requestDetailsAfterFetch.status.toLowerCase();
-      if (requestStatus == 'allocated' &&
-          requestDetailsAfterFetch.allocations.isNotEmpty) {
-        final allocations = requestDetailsAfterFetch.allocations;
-
-        if (allocations.isNotEmpty) {
-          selectedAssignedDate = allocations.first.assignedDate;
-          final DateFormat dateFormatter = DateFormat('MM/dd/yyyy');
-          assignedDateController.text =
-              dateFormatter.format(selectedAssignedDate!);
-        }
-
-        final allocationAssetIds =
-            allocations.map((allocation) => allocation.assetId).toList();
-
-        if (requestDetailsAfterFetch.resolutionNotes != null &&
-            requestDetailsAfterFetch.resolutionNotes.toString().trim().isNotEmpty) {
-          notesController.text = requestDetailsAfterFetch.resolutionNotes.toString();
-        }
-
-        loadAssets().then((_) {
-          final Map<String, Map<String, dynamic>> uniqueAssets = {};
-
-          for (var item in assetDropdownItems) {
-            final id = item['id']?.toString();
-            if (id != null) {
-              uniqueAssets[id] = item;
-            }
-          }
-
-          for (var allocation in allocations) {
-            final assetId = allocation.assetId;
-            final asset = allocation.asset;
-
-            if (!uniqueAssets.containsKey(assetId) && asset != null) {
-              uniqueAssets[assetId] = {
-                "id": assetId,
-                "name": asset.uniqueIdentifier.isNotEmpty
-                    ? asset.uniqueIdentifier
-                    : asset.serialNumber.isNotEmpty
-                        ? asset.serialNumber
-                        : assetId,
-                "categoryId": asset.assetCategory.assetCategoryId,
-                "assetName": asset.assetCategory.name ?? '',
-                "assetRequestId": requestId,
-              };
-            }
-          }
-
-          assetDropdownItems = uniqueAssets.values.toList();
-
-          selectedAssets = allocationAssetIds;
-          update([managerActionKey]);
-        });
-      } else {
-        selectedAssets = [null];
-        loadAssets();
-      }
-    } else {
-      update([managerActionKey]);
-    }
+  if (this.requestId != requestId) {
+    clearData();
+    allocationData = null;
   }
+
+  this.requestId = requestId;
+
+  final requestDetails = newAssetsController.selectedAssetDetails;
+  
+  if (requestDetails != null && requestDetails.allocations.isNotEmpty) {
+    allocationId = requestDetails.allocations.first;
+  }
+
+  final requestStatus = requestDetails?.status.toLowerCase() ?? '';
+  
+  if (requestStatus == 'allocated' && allocationId != null) {
+    await fetchAllocationData();
+  }
+
+  final requestDetailsAfterFetch = newAssetsController.selectedAssetDetails;
+  if (requestDetailsAfterFetch != null && requestDetailsAfterFetch.items.isNotEmpty) {
+    if (requestStatus == 'allocated' && 
+        allocationData != null && 
+        allocationData!.data.asset != null) {
+      loadAssetsFromAllocationData();
+      update([managerActionKey]);
+      return;
+    }
+    final item = requestDetailsAfterFetch.items.first;
+    assetCategoryId = item.assetCategory.assetCategoryId;
+
+    if (requestStatus == 'allocated' &&
+        requestDetailsAfterFetch.allocations.isNotEmpty) {
+      final allocations = requestDetailsAfterFetch.allocations;
+
+      if (allocations.isNotEmpty) {
+        selectedAssignedDate = allocations.first.assignedDate;
+        final DateFormat dateFormatter = DateFormat('MM/dd/yyyy');
+        assignedDateController.text =
+            dateFormatter.format(selectedAssignedDate!);
+      }
+
+      final allocationAssetIds =
+          allocations.map((allocation) => allocation.assetId).toList();
+
+      if (requestDetailsAfterFetch.resolutionNotes != null &&
+          requestDetailsAfterFetch.resolutionNotes.toString().trim().isNotEmpty) {
+        notesController.text = requestDetailsAfterFetch.resolutionNotes.toString();
+      }
+
+      loadAssets().then((_) {
+        final Map<String, Map<String, dynamic>> uniqueAssets = {};
+
+        for (var item in assetDropdownItems) {
+          final id = item['id']?.toString();
+          if (id != null) {
+            uniqueAssets[id] = item;
+          }
+        }
+
+        for (var allocation in allocations) {
+          final assetId = allocation.assetId;
+          final asset = allocation.asset;
+
+          if (!uniqueAssets.containsKey(assetId) && asset != null) {
+            uniqueAssets[assetId] = {
+              "id": assetId,
+              "name": asset.uniqueIdentifier.isNotEmpty
+                  ? asset.uniqueIdentifier
+                  : asset.serialNumber.isNotEmpty
+                      ? asset.serialNumber
+                      : assetId,
+              "categoryId": asset.assetCategory.assetCategoryId,
+              "assetName": asset.assetCategory.name ?? '',
+              "assetRequestId": requestId,
+            };
+          }
+        }
+
+        assetDropdownItems = uniqueAssets.values.toList();
+
+        selectedAssets = allocationAssetIds;
+        update([managerActionKey]);
+      });
+    } else {
+      selectedAssets = [null];
+      loadAssets();
+    }
+  } else {
+    update([managerActionKey]);
+  }
+}
 
   void loadAssetsFromAllocationData() {
     

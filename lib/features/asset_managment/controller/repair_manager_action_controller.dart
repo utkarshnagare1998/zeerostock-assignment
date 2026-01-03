@@ -10,6 +10,7 @@ import '../../../utils/widgets/loader/show_loading_dialog.dart';
 import '../model/asset_request_details_model.dart';
 import '../model/asset_user_response_model.dart';
 import '../model/asset_allocation_response_model.dart';
+import '../model/repair_asset_request_detail_response.dart';
 import '../repo/asset_managment_repo.dart';
 import '../repo/manager_action_repo.dart';
 import 'new_assets_controller.dart';
@@ -35,22 +36,38 @@ class RepairManagerActionController extends GetxController {
   String? selectedWarrantyStatus;
   DateTime? selectedEstimateTime;
   List<TextEditingController> partsRequiredControllers = [TextEditingController()];
-
+  
   bool isSaving = false;
   bool isLoading = false;
   bool isLoadingRepairData = false;
+  bool isMarkingAsRepaired = false;
   String? requestId;
+  String? repairRequestStatus; 
+  bool hasExistingData = false; 
+  RepairAssetRequestDetailResponse? repairData; 
+  bool _isInitializing = false; 
+
+  List<String?> selectedAssetIds = [null];
+  
+  void addAssetField() {
+    selectedAssetIds.add(null);
+    update([repairManagerActionKey]);
+  }
+
+  void removeAssetField(int index) {
+    if (selectedAssetIds.length > 1) {
+      selectedAssetIds.removeAt(index);
+      update([repairManagerActionKey]);
+    }
+  }
 
   AssetUserResponseModel? assetUserResponseModel;
   AssetAllocationResponseModel? assetAllocationResponseModel;
   List<Map<String, dynamic>> technicianDropdownItems = [];
+  List<Map<String, dynamic>> allTechnicianItems = []; 
   List<Map<String, dynamic>> uniqueIdentifierDropdownItems = [];
   bool isLoadingUniqueIdentifiers = false;
-
-  int technicianCurrentPage = 1;
-  final int technicianPageLimit = 20;
-  bool hasMoreTechnicians = true;
-  bool isLoadingMoreTechnicians = false;
+  bool hasLoadedAllTechnicians = false; 
 
   List<Map<String, dynamic>> warrantyStatusOptions = [
     {"id": "under_warranty", "name": "Under Warranty"},
@@ -62,7 +79,6 @@ class RepairManagerActionController extends GetxController {
   @override
   void onInit() {
     super.onInit();
-    loadAssetUsers();
   }
 
   @override
@@ -76,57 +92,118 @@ class RepairManagerActionController extends GetxController {
     }
     super.onClose();
   }
+  int get maxAssetFields {
+  final requestDetails = newAssetsController.selectedAssetDetails;
+  return requestDetails?.items.first.quantity ?? 1;
+}
+
+bool get canAddMoreAssets => selectedAssetIds.length < maxAssetFields;
+
+void setAsset(int index, String? assetId) {
+  if (index < selectedAssetIds.length) {
+    selectedAssetIds[index] = assetId;
+    
+    if (index == selectedAssetIds.length - 1 && 
+        assetId != null && 
+        canAddMoreAssets) {
+      addAssetField();
+    }
+    
+    update([repairManagerActionKey]);
+  }
+}
+
+  List<Map<String, dynamic>> getAvailableIdentifiers(int currentIndex) {
+  final selectedIds = selectedAssetIds
+      .asMap()
+      .entries
+      .where((entry) => entry.key != currentIndex && entry.value != null)
+      .map((entry) => entry.value)
+      .toSet();
+  
+  return uniqueIdentifierDropdownItems
+      .where((item) => !selectedIds.contains(item['id']?.toString()))
+      .toList();
+}
 
   void initializeData(String requestId) async {
+    if (_isInitializing && this.requestId == requestId) {
+      return;
+    }
+    
+    if (this.requestId == requestId && hasExistingData && !isLoadingRepairData) {
+      return;
+    }
+    
     if (this.requestId != requestId) {
       clearData();
     }
     this.requestId = requestId;
-
+    
+    _isInitializing = true;
     isLoadingRepairData = true;
     update([repairManagerActionKey]);
 
     try {
-      await loadAssetUsers();
+      await loadAssetUsers(loadAll: false);
       await loadUniqueIdentifiers();
-    } catch (e) {
-      LoggerService.error('Error initializing repair manager action: $e');
+      await loadRepairData();
+      if (!hasExistingData) {
+        final requestDetails = newAssetsController.selectedAssetDetails;
+        if (requestDetails != null && requestDetails.description != null) {
+          final description = requestDetails.description.toString();
+          if (description.isNotEmpty && description != 'null') {
+            issueDescriptionController.text = description;
+          }
+        }
+      }
+      
+      final quantity = newAssetsController.selectedAssetDetails?.items.first.quantity ?? 1;
+    } catch (e, stackTrace) {
+      LoggerService.error('Stack trace: $stackTrace');
     } finally {
+      _isInitializing = false;
       isLoadingRepairData = false;
       update([repairManagerActionKey]);
     }
   }
 
-  Future<void> loadAssetUsers({bool loadMore = false}) async {
+  Future<void> loadAssetUsers({bool loadAll = false}) async {
     try {
-      if (loadMore) {
-        if (isLoadingMoreTechnicians || !hasMoreTechnicians) return;
-        isLoadingMoreTechnicians = true;
-      } else {
-        isLoading = true;
-        technicianCurrentPage = 1;
-        technicianDropdownItems.clear();
-        hasMoreTechnicians = true;
-      }
-      
-      update([repairManagerActionKey]);
-
-      final clientId = GetStorage().read(LocalStorageKeyStrings.clientId);
-      if (clientId == null) {
-        isLoading = false;
-        isLoadingMoreTechnicians = false;
+      if (hasLoadedAllTechnicians && !loadAll && allTechnicianItems.isNotEmpty) {
+        technicianDropdownItems = allTechnicianItems.take(20).toList();
         update([repairManagerActionKey]);
         return;
       }
 
- assetUserResponseModel = await _assetRepo.getAllAssetUsers(
+      if (hasLoadedAllTechnicians && loadAll && allTechnicianItems.isNotEmpty) {
+        technicianDropdownItems = allTechnicianItems;
+        update([repairManagerActionKey]);
+        return;
+      }
+
+      isLoading = true;
+      update([repairManagerActionKey]);
+      
+      final clientId = GetStorage().read(LocalStorageKeyStrings.clientId);
+      if (clientId == null) {
+        isLoading = false;
+        update([repairManagerActionKey]);
+        LoggerService.error('Client ID is null');
+        return;
+      }
+
+      LoggerService.info('Loading technicians for client: $clientId (loadAll: $loadAll)');
+
+      assetUserResponseModel = await _assetRepo.getAllAssetUsers(
         clientId: clientId,
-        page: technicianCurrentPage,
-        limit: technicianPageLimit,
       );
 
+      allTechnicianItems.clear();
+      technicianDropdownItems.clear();
+      
       if (assetUserResponseModel?.data != null && assetUserResponseModel!.data.isNotEmpty) {
-
+      
         for (final user in assetUserResponseModel!.data) {
           final firstName = user.firstName ?? '';
           final lastName = user.lastName ?? '';
@@ -134,43 +211,205 @@ class RepairManagerActionController extends GetxController {
           final userId = user.id;
 
           if (fullName.isNotEmpty && userId.isNotEmpty) {
-            final exists = technicianDropdownItems.any((item) => item['id'] == userId);
-            if (!exists) {
-              technicianDropdownItems.add({
-                "id": userId,
-                "name": fullName,
-                "enable": true,
-              });
-            }
+            allTechnicianItems.add({
+              "id": userId,
+              "name": fullName,
+              "enable": true,
+            });
           }
         }
-        if (assetUserResponseModel!.data.length < technicianPageLimit) {
-          hasMoreTechnicians = false;
-        } else {
-          hasMoreTechnicians = true;
-        }
 
+        if (loadAll) {
+          technicianDropdownItems = allTechnicianItems;
+          hasLoadedAllTechnicians = true;
+        } else {
+          technicianDropdownItems = allTechnicianItems.take(20).toList();
+        }
       } else {
-        hasMoreTechnicians = false;
+        technicianDropdownItems.clear();
+        allTechnicianItems.clear();
       }
     } catch (e) {
-      if (!loadMore) {
-        ToastServices.error('Error', 'Failed to load users: $e');
-      }
+      ToastServices.error('Error', 'Failed to load users: $e');
+      technicianDropdownItems.clear();
+      allTechnicianItems.clear();
     } finally {
       isLoading = false;
-      isLoadingMoreTechnicians = false;
       update([repairManagerActionKey]);
+      update();
     }
   }
 
-  Future<void> loadMoreTechnicians() async {
-    if (!hasMoreTechnicians || isLoadingMoreTechnicians) return;
-    
-    technicianCurrentPage++;
-    await loadAssetUsers(loadMore: true);
+  Future<void> loadAllTechnicians() async {
+    if (!hasLoadedAllTechnicians) {
+      await loadAssetUsers(loadAll: true);
+    }
+  }
+  Future<void> loadRepairData({bool forceReload = false}) async {
+  final clientId = GetStorage().read(LocalStorageKeyStrings.clientId);
+  if (clientId == null || requestId == null) {
+    return;
   }
 
+  if (!forceReload && hasExistingData && repairData != null && this.requestId == requestId) {
+    return;
+  }
+
+  try {
+    final response = await _managerActionRepo.getRepairAssetRequestDetail(
+      clientId: clientId,
+      requestId: requestId!,
+    );
+
+    if (response != null && response.detail != null) {
+      repairData = response;
+      final detail = response.detail;
+      repairRequestStatus = detail.status.toLowerCase().trim();
+      hasExistingData = true;
+
+      issueDescriptionController.clear();
+      estimateCostController.clear();
+      assetConditionController.clear();
+      estimateTimeController.clear();
+
+      issueDescriptionController.text = detail.description;
+      estimateCostController.text = detail.estimateCost;
+      assetConditionController.text = detail.condition;
+
+      if (detail.estimateTime != null) {
+        selectedEstimateTime = detail.estimateTime;
+        final DateFormat dateFormatter = DateFormat('MM/dd/yyyy');
+        estimateTimeController.text = dateFormatter.format(detail.estimateTime);
+      }
+
+      if (detail.assignedTo.isNotEmpty) {
+        selectedTechnicianId = detail.assignedTo;
+      }
+
+      if (detail.warrantyStatus.isNotEmpty) {
+        selectedWarrantyStatus = detail.warrantyStatus;
+      }
+
+      if (detail.partsRequired.isNotEmpty) {
+        for (var controller in partsRequiredControllers) {
+          controller.dispose();
+        }
+        partsRequiredControllers = detail.partsRequired
+            .map((part) => TextEditingController(text: part))
+            .toList();
+      }
+
+      if (detail.asset.isNotEmpty) {
+        selectedAssetIds = detail.asset.map((asset) => asset.id).toList();
+        if (selectedAssetIds.isNotEmpty) {
+          selectedAssetId = selectedAssetIds.first;
+        }
+
+        final Map<String, Map<String, dynamic>> uniqueAssets = {};
+        for (var item in uniqueIdentifierDropdownItems) {
+          final id = item['id']?.toString();
+          if (id != null) {
+            uniqueAssets[id] = item;
+          }
+        }
+        for (var asset in detail.asset) {
+          final assetId = asset.id;
+
+          if (!uniqueAssets.containsKey(assetId)) {
+            String uniqueIdentifier;
+            if (asset.uniqueIdentifier.isNotEmpty) {
+              uniqueIdentifier = asset.uniqueIdentifier.trim();
+            } else if (asset.serialNumber != null && 
+                       asset.serialNumber.toString().trim().isNotEmpty) {
+              uniqueIdentifier = asset.serialNumber.toString().trim();
+            } else {
+              uniqueIdentifier = assetId;
+            }
+
+            uniqueAssets[assetId] = {
+              "id": assetId,
+              "name": uniqueIdentifier,
+              "enable": true,
+              "categoryId": asset.id ?? '',
+              "assetName": asset.categoryName ?? '',
+            };
+          }
+        }
+
+        uniqueIdentifierDropdownItems = uniqueAssets.values.toList();
+      }
+
+      update([repairManagerActionKey]);
+    } else {
+      final requestDetails = newAssetsController.selectedAssetDetails;
+      if (requestDetails != null) {
+        final requestStatus = requestDetails.status.toLowerCase().trim();
+        
+        if (requestStatus == 'repaired' && requestDetails.allocations.isNotEmpty) {
+          repairRequestStatus = requestStatus;
+          hasExistingData = false;
+                    final allocationAssetIds = requestDetails.allocations
+              .map((allocation) => allocation.assetId)
+              .toList();
+          selectedAssetIds = allocationAssetIds.isNotEmpty ? allocationAssetIds : [null];
+          if (selectedAssetIds.isNotEmpty) {
+            selectedAssetId = selectedAssetIds.first;
+          }
+
+          final Map<String, Map<String, dynamic>> uniqueAssets = {};
+
+          for (var item in uniqueIdentifierDropdownItems) {
+            final id = item['id']?.toString();
+            if (id != null) {
+              uniqueAssets[id] = item;
+            }
+          }
+
+          for (var allocation in requestDetails.allocations) {
+            final assetId = allocation.assetId;
+            final asset = allocation.asset;
+
+            if (!uniqueAssets.containsKey(assetId) && asset != null) {
+              String uniqueIdentifier;
+              if (asset.uniqueIdentifier.isNotEmpty) {
+                uniqueIdentifier = asset.uniqueIdentifier.trim();
+              } else if (asset.serialNumber.isNotEmpty) {
+                uniqueIdentifier = asset.serialNumber.trim();
+              } else {
+                uniqueIdentifier = assetId;
+              }
+
+              uniqueAssets[assetId] = {
+                "id": assetId,
+                "name": uniqueIdentifier,
+                "enable": true,
+                "categoryId": asset.assetCategory.assetCategoryId,
+                "assetName": asset.assetCategory.name ?? '',
+              };
+            }
+          }
+
+          uniqueIdentifierDropdownItems = uniqueAssets.values.toList();
+
+          if (requestDetails.description != null &&
+              requestDetails.description.toString().trim().isNotEmpty) {
+            issueDescriptionController.text = requestDetails.description.toString();
+          }
+
+          update([repairManagerActionKey]);
+        }
+      } else {
+        hasExistingData = false;
+        repairData = null;
+        update([repairManagerActionKey]);
+      }
+    }
+  } catch (e) {
+    LoggerService.error('Error loading repair data: $e');
+    hasExistingData = false;
+    update([repairManagerActionKey]);
+  }
+}
   Future<void> loadUniqueIdentifiers() async {
     final requestDetails = newAssetsController.selectedAssetDetails;
     if (requestDetails == null || requestDetails.items.isEmpty) {
@@ -203,10 +442,9 @@ class RepairManagerActionController extends GetxController {
         clientId: clientId,
         page: 1,
         limit: 100,
-        userId: userId,
         status: 'allocated'
       );
-      
+
       uniqueIdentifierDropdownItems.clear();
 
       if (assetAllocationResponseModel != null && assetAllocationResponseModel!.data.isNotEmpty) {
@@ -277,83 +515,143 @@ class RepairManagerActionController extends GetxController {
     selectedWarrantyStatus = status;
     update([repairManagerActionKey]);
   }
-
   Future<void> saveRepairAssetRequestDetail() async {
-    if (!formKey.currentState!.validate()) {
-      return;
-    }
+  if (!formKey.currentState!.validate()) {
+    return;
+  }
 
+  final clientId = GetStorage().read(LocalStorageKeyStrings.clientId);
+  if (clientId == null) {
+    ToastServices.error('Error', 'Client ID not found');
+    return;
+  }
+
+  final selectedAssets = selectedAssetIds
+      .where((id) => id != null && id.isNotEmpty)
+      .toList();
+
+  if (selectedAssets.isEmpty) {
+    ToastServices.error('Error', 'Please select at least one asset');
+    return;
+  }
+
+  if (selectedEstimateTime == null) {
+    ToastServices.error('Error', 'Please select estimate time');
+    return;
+  }
+
+  if (issueDescriptionController.text.trim().isEmpty) {
+    ToastServices.error('Error', 'Please enter issue description');
+    return;
+  }
+
+  isSaving = true;
+  update([repairManagerActionKey]);
+  showLoadingDialog();
+
+  try {
+    final partsRequired = partsRequiredControllers
+        .map((controller) => controller.text.trim())
+        .where((text) => text.isNotEmpty)
+        .toList();
+
+    final DateFormat dateFormatter = DateFormat('yyyy-MM-dd');
+    final estimateTimeStr = dateFormatter.format(selectedEstimateTime!);
+
+    final Map<String, dynamic> data = {
+      "asset_request_id": requestId,
+      "asset_id": selectedAssets,
+      "description": issueDescriptionController.text.trim(),
+      "estimate_time": estimateTimeStr,
+      "estimate_cost": estimateCostController.text.trim().isEmpty 
+          ? "0" 
+          : estimateCostController.text.trim(),
+      "parts_required": partsRequired,
+      "condition": assetConditionController.text.trim(),
+      "warranty_status": selectedWarrantyStatus ?? "unknown",
+      "assigned_to": selectedTechnicianId ?? "",
+      "reason": "",
+      "status": "in_progress"
+    };
+
+    final response = await _managerActionRepo.repairAssetRequestDetail(
+      clientId: clientId,
+      data: data,
+    );
+
+    if (response["success"] == true) {
+      hideLoadingDialog();
+      isSaving = false;
+      repairRequestStatus = "in_progress";
+      hasExistingData = true;
+            await newAssetsController.getAssetRequestDetails(requestId!);
+            await loadRepairData(forceReload: true);
+      update([repairManagerActionKey]);
+      ToastServices.success('Success',
+          response["message"] ?? 'Repair request saved successfully');
+    } else {
+      hideLoadingDialog();
+      isSaving = false;
+      update([repairManagerActionKey]);
+      ToastServices.error(
+          'Error', response["message"] ?? 'Failed to save repair request');
+    }
+  } catch (e) {
+    hideLoadingDialog();
+    isSaving = false;
+    update([repairManagerActionKey]);
+    ToastServices.error('Error', 'Failed to save repair request: $e');
+      return ;
+  }
+}
+
+  Future<bool> markAsRepaired() async {
     final clientId = GetStorage().read(LocalStorageKeyStrings.clientId);
     if (clientId == null) {
       ToastServices.error('Error', 'Client ID not found');
-      return;
+      return false;
     }
 
-    if (selectedAssetId == null || selectedAssetId!.isEmpty) {
-      ToastServices.error('Error', 'Please select an asset');
-      return;
+    if (requestId == null || requestId!.isEmpty) {
+      ToastServices.error('Error', 'Request ID not found');
+      return false;
     }
 
-    if (selectedEstimateTime == null) {
-      ToastServices.error('Error', 'Please select estimate time');
-      return;
-    }
-
-    if (issueDescriptionController.text.trim().isEmpty) {
-      ToastServices.error('Error', 'Please enter issue description');
-      return;
-    }
-
-    isSaving = true;
+    isMarkingAsRepaired = true;
     update([repairManagerActionKey]);
     showLoadingDialog();
 
     try {
-      final partsRequired = partsRequiredControllers
-          .map((controller) => controller.text.trim())
-          .where((text) => text.isNotEmpty)
-          .toList();
-
-      final DateFormat dateFormatter = DateFormat('yyyy-MM-dd');
-      final estimateTimeStr = dateFormatter.format(selectedEstimateTime!);
-
-      final Map<String, dynamic> data = {
-        "asset_request_id": requestId,
-        "asset_id": selectedAssetId,
-        "description": issueDescriptionController.text.trim(),
-        "estimate_time": estimateTimeStr,
-        "estimate_cost": estimateCostController.text.trim().isEmpty
-            ? "0"
-            : estimateCostController.text.trim(),
-        "parts_required": partsRequired,
-        "condition": assetConditionController.text.trim(),
-        "warranty_status": selectedWarrantyStatus ?? "unknown",
-        "assigned_to": selectedTechnicianId ?? "",
-      };
-
-      final response = await _managerActionRepo.repairAssetRequestDetail(
+      final response = await _managerActionRepo.markAssetAsRepaired(
         clientId: clientId,
-        data: data,
+        requestId: requestId!,
       );
 
       if (response["success"] == true) {
         hideLoadingDialog();
-        isSaving = false;
+        isMarkingAsRepaired = false;
+        repairRequestStatus = "repaired";
+        hasExistingData = true;
+        await newAssetsController.getAssetRequestDetails(requestId!);       
+        await loadRepairData();
         update([repairManagerActionKey]);
         ToastServices.success('Success',
-            response["message"] ?? 'Repair request saved successfully');
+            response["message"] ?? 'Asset marked as repaired successfully');
+        return true;
       } else {
         hideLoadingDialog();
-        isSaving = false;
+        isMarkingAsRepaired = false;
         update([repairManagerActionKey]);
         ToastServices.error(
-            'Error', response["message"] ?? 'Failed to save repair request');
+            'Error', response["message"] ?? 'Failed to mark asset as repaired');
+        return false;
       }
     } catch (e) {
       hideLoadingDialog();
-      isSaving = false;
+      isMarkingAsRepaired = false;
       update([repairManagerActionKey]);
-      ToastServices.error('Error', 'Failed to save repair request: $e');
+      ToastServices.error('Error', 'Failed to mark asset as repaired: $e');
+      return false;
     }
   }
 
@@ -371,9 +669,10 @@ class RepairManagerActionController extends GetxController {
     selectedWarrantyStatus = null;
     selectedEstimateTime = null;
     uniqueIdentifierDropdownItems.clear();
-     technicianCurrentPage = 1;
-    hasMoreTechnicians = true;
-    
+    selectedAssetIds = [null];
+    repairRequestStatus = null;
+    hasExistingData = false;
+    repairData = null;
     update([repairManagerActionKey]);
   }
 }
