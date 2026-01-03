@@ -344,14 +344,14 @@ class _NewAssetsScreenState extends State<NewAssetsScreen>
       },
       child: AddNewAssetCard(
         assetName: assetRequest.items.isNotEmpty
-      ? assetRequest.items.first.assetCategory.subType != null &&
-              assetRequest.items.first.assetCategory.subType!.isNotEmpty
-          ? "${assetRequest.items.first.assetCategory.name} - "
-            "${assetRequest.items.first.assetCategory.subType}"
-          : assetRequest.items.first.assetCategory.name
-      : 'Unknown',
-        status: assetRequest.status.toString() ?? 'Unknown',
-        description: assetRequest.description?.toString() ?? '--',
+            ? assetRequest.items.first.assetCategory.subType != null &&
+                    assetRequest.items.first.assetCategory.subType!.isNotEmpty
+                ? "${assetRequest.items.first.assetCategory.name} - "
+                  "${assetRequest.items.first.assetCategory.subType}"
+                : assetRequest.items.first.assetCategory.name ?? 'Unknown'
+            : 'Unknown',
+        status: assetRequest.status ?? 'Unknown',
+        description: assetRequest.description ?? '--',
         priority: assetRequest.priority ?? 'Low',
         requestType: assetRequest.requestType.name ?? 'new',
       ),

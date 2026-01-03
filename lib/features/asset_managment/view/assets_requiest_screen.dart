@@ -852,8 +852,10 @@ class _AssetRequestScreenState extends State<AssetRequestScreen> with WidgetsBin
                               child: Material(
                                 color: Colors.transparent,
                                 child: InkWell(
-                                  onTap: () {
-                                    setState(() => tempSelection = statusValue);
+                                  onTap: () async {
+                                    controller.setSelectedStatus(statusValue);
+                                    if (context.mounted) Navigator.pop(context);
+                                    await controller.getFilteredAssetRequests();
                                   },
                                   borderRadius: BorderRadius.circular(16),
                                   child: AnimatedContainer(

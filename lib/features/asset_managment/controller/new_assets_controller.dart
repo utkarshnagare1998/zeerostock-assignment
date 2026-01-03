@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
+import 'package:dio/dio.dart';
 import 'package:office_book_app/features/asset_managment/repo/asset_checkout_repo.dart';
 import '../../../../utils/constants/local_storage_key_strings.dart';
 import '../../../utils/constants/app_colors.dart';
@@ -11,11 +12,13 @@ import 'package:go_router/go_router.dart';
 
 import '../model/asset_list_response.dart' as asset_list;
 import '../model/asset_list_response.dart';
+import '../model/asset_request_details_model.dart';
 import '../model/asset_request_response.dart' as asset_request;
 import '../model/asset_request_response.dart';
 import '../repo/new_asset_management_repo.dart';
 import '../model/asset_request_details_model.dart' as asset_details;
 import 'assets_requiest_controller.dart';
+import '../model/get_asset_category_model.dart' as asset_category_model;
 
 class NewAssetsController extends GetxController {
 //keys
@@ -53,17 +56,23 @@ List<Map<String, String>> get requestTypeDropdownItems =>
   final TextEditingController descriptionController = TextEditingController();
   final TextEditingController resolutionNotesController =
       TextEditingController();
+  final TextEditingController quantityController = TextEditingController(text: "1");
 
   // Lists
   List<asset_request.Request> assetRequestList = [];
   List<asset_details.Request> assetDetailsList = [];
   List<asset_request.AssetCategory> assetCategoryList = [];
+  List<asset_category_model.Asset> retiredAssetsList = [];
+  String? selectedRetiredAssetId;
+
 
   asset_details.Request? selectedAssetDetails;
   bool isLoadingDetails = false;
 
   Map<String, String> assetsIdByName = {};
   List<String> priorityList = ['low', 'medium', 'high', 'urgent'];
+  String? quantityApiError;
+  int? fetchedQuantity;
 
   @override
   void onInit() {
@@ -75,6 +84,8 @@ List<Map<String, String>> get requestTypeDropdownItems =>
   @override
   void dispose() {
     descriptionController.clear();
+    resolutionNotesController.clear();
+    quantityController.dispose();
     update([assetRequestKey]);
     super.dispose();
   }
@@ -93,6 +104,13 @@ List<Map<String, String>> get requestTypeDropdownItems =>
     }
     return assetsIdByName.entries
         .map((e) => {'id': e.key, 'name': e.value})
+        .toList();
+  }
+
+  List<Map<String, String>> get retiredAssetDropdownItems {
+     return retiredAssetsList
+        .where((e) => e.uniqueIdentifier != null && e.uniqueIdentifier!.isNotEmpty)
+        .map((e) => {"id": e.uniqueIdentifier!, "name": e.uniqueIdentifier!})
         .toList();
   }
 
@@ -255,7 +273,11 @@ List<Map<String, String>> get requestTypeDropdownItems =>
 
       if (response != null && response.data != null) {
         for (var asset in response.data!) {
-          assetsIdByName[asset.assetCategoryId ?? ""] = asset.name ?? '';
+          String name = asset.name ?? '';
+          if (asset.subType != null && asset.subType!.isNotEmpty) {
+          name = "$name - ${asset.subType}";
+          }
+          assetsIdByName[asset.assetCategoryId ?? (asset as dynamic).id] = name;
         }
       }
 
@@ -290,7 +312,14 @@ List<Map<String, String>> get requestTypeDropdownItems =>
       'resolution_notes': resolutionNotesController.text.trim().isEmpty
           ? "N/A"
           : resolutionNotesController.text.trim(),
+          "requester_id": GetStorage().read(LocalStorageKeyStrings.loggedInUserId),
     };
+    
+    // Check if we need to add unique identifier logic for retired
+    // if (selectedRequestType == 'retired' && selectedRetiredAssetId != null) {
+    //     assetRequest['unique_identifier'] = selectedRetiredAssetId;
+    //     assetRequest['quantity'] = 1; 
+    // }
 
     final response = await _assetRepo.createRequest(
       clientId: clientId,
@@ -318,12 +347,17 @@ List<Map<String, String>> get requestTypeDropdownItems =>
   void clearData() {
     selectedAssetId = null;
     selectedAssetName = null;
-    selectedQuantity = null;
+    selectedQuantity = 1;
+    quantityController.text = "1";
     descriptionController.clear();
     resolutionNotesController.clear();
     selectedPriority = null;
     selectedRequestType = 'new';
     formSubmitted = false;
+    quantityApiError = null;
+    retiredAssetsList.clear();
+    selectedRetiredAssetId = null;
+    fetchedQuantity = null;
   }
 
   Color getCheckoutStatusColor(String? status) {
@@ -432,6 +466,102 @@ List<Map<String, String>> get requestTypeDropdownItems =>
         return 'URGENT';
       default:
         return priority.toUpperCase();
+    }
+  }
+  Future<void> getAllocationQuantityDetails(String asstesTypeId) async {
+    quantityApiError = null;
+    try {
+      isLoadingDetails = true;
+      update([assetDetailsKey]);
+
+      final String? clientId =
+          GetStorage().read(LocalStorageKeyStrings.clientId);
+
+      if (clientId == null || clientId.isEmpty) {
+        ToastServices.error("Error", "Client ID not found");
+        return;
+      }
+
+      final response = await checkoutRepo.getAllocationQuantityDetails(
+        clientId: clientId,
+        asstesTypeId: asstesTypeId,
+      );
+
+      if (response.data != null) {
+        final qty = response.data?.allocatedQuantity ?? 1;
+        selectedQuantity = qty;
+        quantityController.text = qty.toString();
+        fetchedQuantity = qty;
+        quantityApiError = null;
+        update([applyButtonKey, listKey]); 
+      } else {
+        selectedQuantity = 1;
+        quantityController.text = "1";
+        fetchedQuantity = null;
+        quantityApiError = null;
+        update([applyButtonKey, listKey]);
+      }
+    } catch (e) {
+      LoggerService.log("Error fetching allocation quantity: $e");
+      String errorMsg = "Failed to fetch allocation details";
+
+      if (e is DioException) {
+          if (e.response != null && e.response?.data != null && e.response?.data is Map) {
+             errorMsg = e.response?.data['message'] ?? e.message ?? "Unknown error";
+          } else {
+             errorMsg = e.message ?? "Unknown error";
+          }
+      } else {
+          errorMsg = e.toString().replaceAll("Exception:", "").trim();
+      }
+
+      quantityApiError = errorMsg;
+      
+      selectedQuantity = 1;
+      quantityController.text = "1";
+      update([applyButtonKey, listKey]);
+
+    } finally {
+      isLoadingDetails = false;
+      update([assetDetailsKey]);
+    }
+  }
+
+  Future<void> getAssetCategoryDetails(String assetTypeId) async {
+    retiredAssetsList.clear();
+    selectedRetiredAssetId = null;
+    update([listKey]); 
+
+    try {
+      isLoadingDetails = true;
+      update([assetDetailsKey, listKey]);
+
+      final String? clientId =
+          GetStorage().read(LocalStorageKeyStrings.clientId);
+
+      if (clientId == null || clientId.isEmpty) {
+        ToastServices.error("Error", "Client ID not found");
+        return;
+      }
+
+      final response = await checkoutRepo.getAssetCategoryDetails(
+        clientId: clientId,
+        assetTypeId: assetTypeId,
+      );
+
+      if (response != null && response.assets != null) {
+         retiredAssetsList = response.assets!;
+      }
+      
+      update([listKey]);
+
+    } catch (e) {
+      LoggerService.log("Error fetching asset category details: $e");
+      ToastServices.error("Error", "Failed to fetch asset details");
+      
+    } finally {
+      isLoadingDetails = false;
+      update([assetDetailsKey, listKey]);
     }
   }
 }
