@@ -6,6 +6,8 @@ import '../../../utils/logger_service.dart';
 import '../../../utils/networks/network_service.dart';
 import '../../../utils/networks/toast_services/toast_services.dart';
 import '../model/get_all_checkout_requests.dart';
+import '../model/get_allocation_qauntity_model.dart';
+import '../model/get_asset_category_model.dart';
 import '../model/get_checkout_requests_names.dart';
 
 abstract class INewAssetCheckoutRepo {
@@ -19,7 +21,9 @@ abstract class INewAssetCheckoutRepo {
    Future<GetCheckoutRequestNames?> getAssetCheckoutNames(
       {required String clientId, required int page, required int limit , required String userId , String? status});
 
-   Future<AssetRequestDetailsModel?> getAssetDetailsData({required String clientId , required String requestId});   
+   Future<AssetRequestDetailsModel?> getAssetDetailsData({required String clientId , required String requestId});
+   Future<GetAllocationQauntityResponseModel> getAllocationQuantityDetails({required String clientId , required String asstesTypeId});
+   Future<AssetCategoryResponceModel?> getAssetCategoryDetails({required String clientId , required String assetTypeId});
 }
 
 
@@ -108,5 +112,27 @@ class NewAssetCheckoutRepo implements INewAssetCheckoutRepo {
       return null;
     }
   }
+  @override
+  Future<GetAllocationQauntityResponseModel> getAllocationQuantityDetails({required String clientId , required String asstesTypeId}) async {
+    try {
+      final response = await _service.getRequest(
+        "/auth/api/asset-request-detail/client/$clientId/asset_type/$asstesTypeId/allocation-qauntity",
+      );
+      return GetAllocationQauntityResponseModel.fromJson(response);
+    } catch (e) {
+      rethrow;
+    }
+  }
+    @override
+  Future<AssetCategoryResponceModel?> getAssetCategoryDetails({required String clientId , required String assetTypeId}) async {
+    try {
+      Map<String, dynamic> data = { 'asset_category_id': assetTypeId,"status": "available"};
+      final response = await _service.postRequest(
+        "auth/api/asset/client/$clientId/assets", body: data,
+      );
+      return AssetCategoryResponceModel.fromJson(response);
+    } catch (e) {
+      return null;
+    }
 
-}
+}}

@@ -5,8 +5,6 @@ import 'package:office_book_app/utils/extension/sized_box_extension.dart';
 import '../../../utils/themes/app_text_style.dart';
 import '../controller/new_assets_controller.dart';
 
-
-
 class AddNewAssetCard extends StatelessWidget {
   final String assetName;
   final String priority;
@@ -45,101 +43,97 @@ class AddNewAssetCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-           Row(
-  crossAxisAlignment: CrossAxisAlignment.start,
-  children: [
-    Expanded(
-      child: Text(
-        assetName,
-        style: AppTextStyle.mediumNormalText.copyWith(
-          fontSize: 19,
-          fontWeight: FontWeight.bold,
-          color: AppColors.white,
-        ),
-        softWrap: true,
-        maxLines: 3, 
-        overflow: TextOverflow.visible,
-      ),
-    ),
-
-    const SizedBox(width: 8),
-
-    Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-      decoration: BoxDecoration(
-        color: controller
-            .getCheckoutStatusColor(status)
-            .withOpacity(0.1),
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(
-          color: controller.getCheckoutStatusColor(status),
-          width: 1,
-        ),
-      ),
-      child: Text(
-        controller.getFormattedAssetStatus(status),
-        style: AppTextStyle.mediumNormalText.copyWith(
-          color: controller.getCheckoutStatusColor(status),
-          fontWeight: FontWeight.w600,
-          fontSize: 12,
-        ),
-      ),
-    ),
-  ],
-),
-
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(
+                  child: Text(
+                    assetName,
+                    style: AppTextStyle.mediumNormalText.copyWith(
+                      fontSize: 19,
+                      fontWeight: FontWeight.bold,
+                      color: AppColors.white,
+                    ),
+                    softWrap: true,
+                    maxLines: 3, 
+                    overflow: TextOverflow.visible,
+                  ),
+                ),
+                8.width,
+                Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                  decoration: BoxDecoration(
+                    color: controller
+                        .getCheckoutStatusColor(status)
+                        .withOpacity(0.1),
+                    borderRadius: BorderRadius.circular(20),
+                    border: Border.all(
+                      color: controller.getCheckoutStatusColor(status),
+                      width: 1,
+                    ),
+                  ),
+                  child: Text(
+                    controller.getFormattedAssetStatus(status),
+                    style: AppTextStyle.mediumNormalText.copyWith(
+                      color: controller.getCheckoutStatusColor(status),
+                      fontWeight: FontWeight.w600,
+                      fontSize: 12,
+                    ),
+                  ),
+                ),
+              ],
+            ),
             10.height,
             Row(
-  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-  children: [
-    RichText(
-      text: TextSpan(
-        children: [
-          TextSpan(
-            text: 'Priority : ',
-            style: AppTextStyle.mediumNormalText.copyWith(
-              fontSize: 13,
-              fontWeight: FontWeight.w400,
-              color: AppColors.white, 
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                RichText(
+                  text: TextSpan(
+                    children: [
+                      TextSpan(
+                        text: 'Priority : ',
+                        style: AppTextStyle.mediumNormalText.copyWith(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w400,
+                          color: AppColors.white,
+                        ),
+                      ),
+                      TextSpan(
+                        text: controller.getPriorityText(priority),
+                        style: AppTextStyle.mediumNormalText.copyWith(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w500,
+                          color: controller.getCheckPriority(priority), 
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                RichText(
+                  text: TextSpan(
+                    children: [
+                      TextSpan(
+                        text: 'Request Type : ',
+                        style: AppTextStyle.mediumNormalText.copyWith(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w400,
+                          color: AppColors.white,
+                        ),
+                      ),
+                      TextSpan(
+                        text: requestType ?? 'New',
+                        style: AppTextStyle.mediumNormalText.copyWith(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w500,
+                          color: AppColors.textGreyColor,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
             ),
-          ),
-          TextSpan(
-            text: controller.getPriorityText(priority),
-            style: AppTextStyle.mediumNormalText.copyWith(
-              fontSize: 13,
-              fontWeight: FontWeight.w500,
-              color: controller.getCheckPriority(priority), 
-            ),
-          ),
-        ],
-      ),
-    ),
-
-    RichText(
-      text: TextSpan(
-        children: [
-          TextSpan(
-            text: 'Request Type : ',
-            style: AppTextStyle.mediumNormalText.copyWith(
-              fontSize: 13,
-              fontWeight: FontWeight.w400,
-              color: AppColors.white, 
-            ),
-          ),
-          TextSpan(
-            text: requestType.toString(),
-            style: AppTextStyle.mediumNormalText.copyWith(
-              fontSize: 13,
-              fontWeight: FontWeight.w500,
-              color: AppColors.textGreyColor, 
-            ),
-          ),
-        ],
-      ),
-    ),
-  ],
-),
-
             5.height,
             if (description != null &&
                 description!.trim().isNotEmpty &&
@@ -158,7 +152,6 @@ class AddNewAssetCard extends StatelessWidget {
                 style: AppTextStyle.mediumNormalText.copyWith(
                     fontSize: 13,
                     color: AppColors.textGreyColor,
-                    
                     overflow: TextOverflow.ellipsis,
                     ),
               ),
