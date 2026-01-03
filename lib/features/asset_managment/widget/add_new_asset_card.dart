@@ -59,7 +59,7 @@ class AddNewAssetCard extends StatelessWidget {
                     overflow: TextOverflow.visible,
                   ),
                 ),
-                const SizedBox(width: 8),
+                8.width,
                 Container(
                   padding:
                       const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
