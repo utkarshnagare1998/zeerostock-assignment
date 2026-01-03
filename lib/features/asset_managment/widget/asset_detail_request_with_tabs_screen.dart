@@ -67,6 +67,10 @@ class _AssetRequestDetailWithTabsScreenState
           }
         });
       }
+    if (_tabController.indexIsChanging) {
+      expandedLevels.clear();
+      assetcontroller.update([assetcontroller.assetsKey]);
+    }
     });
     
     _fetchData();

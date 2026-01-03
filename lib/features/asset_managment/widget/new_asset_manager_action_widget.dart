@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:intl/intl.dart';
 import 'package:cached_network_image/cached_network_image.dart';
+import 'package:office_book_app/features/asset_managment/widget/retired_manager_action_widget.dart';
 import '../../../utils/constants/app_colors.dart';
 import '../../../utils/extension/sized_box_extension.dart';
 import '../../../utils/logger_service.dart';
@@ -104,6 +105,13 @@ class _AllocationScreenWidgetState extends State<NewAssetManagerActionWidget> {
           return ReplacementManagerActionWidget(
             requestId: widget.requestId,
             clientId: widget.clientId,
+          );
+        }
+        
+        if (requestType == 'retired') {
+          return RetiredManagerActionWidget(
+            requestId: widget.requestId,
+           clientId: widget.clientId.toString(),
           );
         }
         
