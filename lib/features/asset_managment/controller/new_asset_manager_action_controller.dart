@@ -227,6 +227,9 @@ void initializeData(String requestId) async {
         "assetName": asset.category.name ?? '',
       }
     ];
+
+    selectedAssets = [asset.id];
+    update([managerActionKey]);
   }
 
   Future<void> loadAssets() async {
