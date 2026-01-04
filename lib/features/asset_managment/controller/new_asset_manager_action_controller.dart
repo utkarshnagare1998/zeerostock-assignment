@@ -47,7 +47,7 @@ class NewAssetManagerActionController extends GetxController {
   GetAssetAllocationResponseModel? allocationData;
   bool isLoadingAllocation = false;
 
-  Allocation? allocationId;
+  AssetCategory? allocationId;
 
   @override
   void onInit() {
@@ -105,7 +105,7 @@ class NewAssetManagerActionController extends GetxController {
       }
 
       final allocationAssetIds =
-          allocations.map((allocation) => allocation.assetId).toList();
+          allocations.map((allocation) => allocationId).toList();
 
       if (requestDetailsAfterFetch.resolutionNotes != null &&
           requestDetailsAfterFetch.resolutionNotes.toString().trim().isNotEmpty) {
@@ -143,7 +143,7 @@ class NewAssetManagerActionController extends GetxController {
 
         assetDropdownItems = uniqueAssets.values.toList();
 
-        selectedAssets = allocationAssetIds;
+       selectedAssets = allocationAssetIds.cast<String?>();
         update([managerActionKey]);
       });
     } else {
@@ -471,7 +471,7 @@ class NewAssetManagerActionController extends GetxController {
   }
 
   Future<void> fetchAllocationData() async {
-    if (allocationId == null || allocationId!.id == null || allocationId!.id.isEmpty) return;
+  if (allocationId == null || allocationId!.assetCategoryId == null || allocationId!.assetCategoryId.isEmpty) return;
 
     final clientId = GetStorage().read(LocalStorageKeyStrings.clientId);
     if (clientId == null) return;
@@ -481,7 +481,7 @@ class NewAssetManagerActionController extends GetxController {
 
     try {
       allocationData = await _assetRepo.getAllocationsByRequestId(
-        id: allocationId!.id,
+        id: allocationId!.assetCategoryId,
         clientId: clientId,
       );
     } catch (e) {

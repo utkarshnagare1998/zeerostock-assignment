@@ -73,16 +73,6 @@ class RetiredManagerActionController extends GetxController {
         requestDetails = response.request;
         LoggerService.log('Successfully loaded asset details for retired request');
         
-        if (requestDetails!.details.isNotEmpty) {
-          final asset = requestDetails!.details.first.asset;
-          if (asset.uniqueIdentifier.isNotEmpty) {
-            uniqueIdentifier = asset.uniqueIdentifier;
-          } else if (asset.serialNumber != null && asset.serialNumber.toString().isNotEmpty) {
-            uniqueIdentifier = asset.serialNumber.toString();
-          } else {
-            uniqueIdentifier = asset.id;
-          }
-        }
         await loadExistingRetiredData(clientId);
         
         _isInitialized = true;
@@ -148,10 +138,13 @@ class RetiredManagerActionController extends GetxController {
        return;
     }
     
-    List<String> assetIds = [];
-    if (requestDetails != null && requestDetails!.allocations.isNotEmpty) {
-      assetIds = requestDetails!.allocations.map((e) => e.assetId).toList();
-    }
+
+List<String> assetIds = [];
+if (requestDetails != null && requestDetails!.allocations.isNotEmpty) {
+  assetIds = requestDetails!.allocations
+      .map((e) => e.assetId as String)
+      .toList();
+}
 
     if (assetIds.isEmpty) {
       ToastServices.error('Error', 'No assets found to retire');

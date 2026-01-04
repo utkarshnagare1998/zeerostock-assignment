@@ -337,8 +337,11 @@ Future<void> loadAllocationAssets({
           final allocationAssetIds = requestDetails.allocations
               .map((allocation) => allocation.assetId)
               .toList();
-          selectedAssetIds =
-              allocationAssetIds.isNotEmpty ? allocationAssetIds : [null];
+          // selectedAssetIds =
+          //     allocationAssetIds.isNotEmpty ? allocationAssetIds : [null];
+          selectedAssetIds = allocationAssetIds.isNotEmpty 
+    ? allocationAssetIds.cast<String?>() 
+    : [];
 
           final Map<String, Map<String, dynamic>> uniqueAssets = {};
 
@@ -438,7 +441,7 @@ void addAssetField({int? maxQuantity}) {
               clientId: clientId,
               page: 1,
               limit: 100,
-              status: 'allocated');
+                            status: 'allocated');
 
       uniqueIdentifierDropdownItems.clear();
 
