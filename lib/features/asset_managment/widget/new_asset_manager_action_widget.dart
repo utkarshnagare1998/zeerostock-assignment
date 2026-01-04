@@ -93,28 +93,28 @@ class _AllocationScreenWidgetState extends State<NewAssetManagerActionWidget> {
             clientId: widget.clientId,
           );
         }
-        
+
         if (requestType == 'return') {
           return ReturnManagerActionWidget(
             requestId: widget.requestId,
             clientId: widget.clientId,
           );
         }
-        
+
         if (requestType == 'replacement') {
           return ReplacementManagerActionWidget(
             requestId: widget.requestId,
             clientId: widget.clientId,
           );
         }
-        
+
         if (requestType == 'retired') {
           return RetiredManagerActionWidget(
             requestId: widget.requestId,
-           clientId: widget.clientId.toString(),
+            clientId: widget.clientId.toString(),
           );
         }
-        
+
 
         if (controller.isLoadingAllocation) {
           return const Center(
@@ -396,12 +396,13 @@ class _AllocationScreenWidgetState extends State<NewAssetManagerActionWidget> {
         8.height,
         GestureDetector(
           onTap: () async {
-            final DateTime? pickedDate = await CalendarHelper.showCustomCalendar(
+            final DateTime? pickedDate =
+                await CalendarHelper.showCustomCalendar(
               context: context,
               initialDate: DateTime.now(),
-              firstDate: DateTime.now(),
-              lastDate: DateTime.now().add(const Duration(days: 365)),
-              title: 'Select Assigned Date',
+              firstDate: DateTime.now(), 
+              lastDate:
+                  DateTime.now(), 
             );
             if (pickedDate != null) {
               controller.setAssignedDate(pickedDate);
@@ -451,7 +452,7 @@ class _AllocationScreenWidgetState extends State<NewAssetManagerActionWidget> {
         ...controller.selectedAssets.asMap().entries.map((entry) {
           final index = entry.key;
           final selectedAsset = entry.value;
-          
+
           return Padding(
             padding: EdgeInsets.only(bottom: index < controller.selectedAssets.length - 1 ? 12 : 0),
             child: Row(
@@ -459,8 +460,8 @@ class _AllocationScreenWidgetState extends State<NewAssetManagerActionWidget> {
                 Expanded(
                   child: _buildAssetDropdown(controller, index, selectedAsset, quantity),
                 ),
-                if (quantity > 1 && 
-                    controller.selectedAssets.length < quantity && 
+                if (quantity > 1 &&
+                    controller.selectedAssets.length < quantity &&
                     index == controller.selectedAssets.length - 1)
                   Padding(
                     padding: const EdgeInsets.only(left: 8),
@@ -545,8 +546,8 @@ class _AllocationScreenWidgetState extends State<NewAssetManagerActionWidget> {
       child: PrimaryElevatedButton(
         label: controller.isSaving ? 'Saving...' : 'Save',
         onPressed: controller.isSaving ? null : () async {
-          await controller.saveAllocations();
-        },
+                await controller.saveAllocations();
+              },
         buttonColor: AppColors.parentBgColor,
         borderRadius: 10,
         height: 50,
@@ -555,129 +556,187 @@ class _AllocationScreenWidgetState extends State<NewAssetManagerActionWidget> {
   }
 
   Widget _buildAllocationInfoView(NewAssetManagerActionController controller) {
-  final allocation = controller.allocationData!.data;
-  final DateFormat dateFormatter = DateFormat('MM/dd/yyyy');
-   final displayImageUrl = allocation.presignedImageUrl ?? allocation.imageUrl;
-  
-  return SingleChildScrollView(
-    padding: const EdgeInsets.all(20.0),
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        // Title
-        Text(
-          'Allocation',
-          style: AppTextStyle.mediumNormalText.copyWith(
-            fontSize: 24,
-            fontWeight: FontWeight.bold,
-            color: AppColors.white,
-          ),
-        ),
-        30.height,
+    final allocation = controller.allocationData!.data;
+    final DateFormat dateFormatter = DateFormat('MM/dd/yyyy');
+    final displayImageUrl = allocation.presignedImageUrl ?? allocation.imageUrl;
 
-        Text(
-          'Asset Image (Optional)',
-          style: AppTextStyle.mediumNormalText.copyWith(
-            fontSize: 14,
-            color: AppColors.textGreyColor,
-            fontWeight: FontWeight.w500,
-          ),
-        ),
-        12.height,
-        if (displayImageUrl != null || displayImageUrl != null)
-       Container(
-            height: 120,
-            width: 120,
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(8),
-              color: AppColors.cardBackgroundColor,
+    return SingleChildScrollView(
+      padding: const EdgeInsets.all(20.0),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // Title
+          Text(
+            'Allocation',
+            style: AppTextStyle.mediumNormalText.copyWith(
+              fontSize: 24,
+              fontWeight: FontWeight.bold,
+              color: AppColors.white,
             ),
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(8),
-              child: CachedNetworkImage(
-                imageUrl: displayImageUrl.toString(),
-                fit: BoxFit.cover,
-                placeholder: (context, url) => const Center(
-                  child: CircularProgressIndicator(
-                    color: AppColors.parentBgColor,
-                  ),
-                ),
-                errorWidget: (context, url, error) {
-                  return Container(
-                    color: AppColors.cardBackgroundColor,
-                    child: const Icon(
-                      Icons.broken_image,
-                      color: AppColors.textGreyColor,
-                      size: 40,
+          ),
+          30.height,
+
+          Text(
+            'Asset Image (Optional)',
+            style: AppTextStyle.mediumNormalText.copyWith(
+              fontSize: 14,
+              color: AppColors.textGreyColor,
+              fontWeight: FontWeight.w500,
+            ),
+          ),
+          12.height,
+          if (displayImageUrl != null || displayImageUrl != null)
+            Container(
+              height: 120,
+              width: 120,
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(8),
+                color: AppColors.cardBackgroundColor,
+              ),
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(8),
+                child: CachedNetworkImage(
+                  imageUrl: displayImageUrl.toString(),
+                  fit: BoxFit.cover,
+                  placeholder: (context, url) => const Center(
+                    child: CircularProgressIndicator(
+                      color: AppColors.parentBgColor,
                     ),
-                  );
-                },
+                  ),
+                  errorWidget: (context, url, error) {
+                    return Container(
+                      color: AppColors.cardBackgroundColor,
+                      child: const Icon(
+                        Icons.broken_image,
+                        color: AppColors.textGreyColor,
+                        size: 40,
+                      ),
+                    );
+                  },
+                ),
+              ),
+            )
+          else
+            Container(
+              height: 120,
+              width: 120,
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(8),
+                color: AppColors.cardBackgroundColor,
+                border: Border.all(
+                  color: AppColors.textGreyColor.withOpacity(0.3),
+                ),
+              ),
+              child: const Icon(
+                Icons.image_not_supported,
+                color: AppColors.textGreyColor,
+                size: 40,
               ),
             ),
-          )
-        else
+          24.height,
+
+          _buildVerticalInfoField(
+            label: 'User',
+            value: '${allocation.user.firstName} ${allocation.user.lastName}',
+            isRequired: true,
+          ),
+          16.height,
+
+          _buildVerticalInfoField(
+            label: 'Assigned Date',
+            value: dateFormatter.format(allocation.assignedDate),
+            isRequired: true,
+          ),
+          16.height,
+
+          _buildVerticalInfoField(
+            label: 'Asset Type',
+            value: allocation.asset.category.subType.isNotEmpty
+                ? '${allocation.asset.category.name} - ${allocation.asset.category.subType}'
+                : allocation.asset.category.name,
+            isRequired: true,
+          ),
+          16.height,
+
+          _buildVerticalInfoField(
+            label: 'Assets (Quantity: 1)',
+            value: allocation.asset.uniqueIdentifier.isNotEmpty
+                ? allocation.asset.uniqueIdentifier
+                : allocation.asset.serialNumber ?? 'N/A',
+            isRequired: true,
+          ),
+          16.height,
+
+          Text(
+            'Notes',
+            style: AppTextStyle.mediumNormalText.copyWith(
+              fontSize: 14,
+              color: AppColors.textGreyColor,
+              fontWeight: FontWeight.w500,
+            ),
+          ),
+          8.height,
           Container(
-            height: 120,
-            width: 120,
+            width: double.infinity,
+            padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(8),
               color: AppColors.cardBackgroundColor,
+              borderRadius: BorderRadius.circular(8),
               border: Border.all(
                 color: AppColors.textGreyColor.withOpacity(0.3),
               ),
             ),
-            child: const Icon(
-              Icons.image_not_supported,
-              color: AppColors.textGreyColor,
-              size: 40,
+            child: Text(
+            allocation.notes.isNotEmpty ? allocation.notes : 'No notes provided',
+              style: AppTextStyle.mediumNormalText.copyWith(
+                fontSize: 14,
+                color: allocation.notes.isNotEmpty
+                    ? AppColors.white
+                    : AppColors.textGreyColor,
+                height: 1.5,
+              ),
             ),
           ),
-        24.height,
+        ],
+      ),
+    );
+  }
 
-        _buildVerticalInfoField(
-          label: 'User',
-          value: '${allocation.user.firstName} ${allocation.user.lastName}',
-          isRequired: true,
-        ),
-        16.height,
-
-        _buildVerticalInfoField(
-          label: 'Assigned Date',
-          value: dateFormatter.format(allocation.assignedDate),
-          isRequired: true,
-        ),
-        16.height,
-
-        _buildVerticalInfoField(
-          label: 'Asset Type',
-          value: allocation.asset.category.subType.isNotEmpty
-              ? '${allocation.asset.category.name} - ${allocation.asset.category.subType}'
-              : allocation.asset.category.name,
-          isRequired: true,
-        ),
-        16.height,
-
-        _buildVerticalInfoField(
-          label: 'Assets (Quantity: 1)',
-          value: allocation.asset.uniqueIdentifier.isNotEmpty
-              ? allocation.asset.uniqueIdentifier
-              : allocation.asset.serialNumber ?? 'N/A',
-          isRequired: true,
-        ),
-        16.height,
-
-        Text(
-          'Notes',
-          style: AppTextStyle.mediumNormalText.copyWith(
-            fontSize: 14,
-            color: AppColors.textGreyColor,
-            fontWeight: FontWeight.w500,
-          ),
+  Widget _buildVerticalInfoField({
+    required String label,
+    required String value,
+    bool isRequired = false,
+  }) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Text(
+              label,
+              style: AppTextStyle.mediumNormalText.copyWith(
+                fontSize: 14,
+                color: AppColors.textGreyColor,
+                fontWeight: FontWeight.w500,
+              ),
+            ),
+            if (isRequired) ...[
+              4.width,
+              Text(
+                '*',
+                style: AppTextStyle.mediumNormalText.copyWith(
+                  fontSize: 14,
+                  color: Colors.red,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+            ],
+          ],
         ),
         8.height,
         Container(
           width: double.infinity,
-          padding: const EdgeInsets.all(12),
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
           decoration: BoxDecoration(
             color: AppColors.cardBackgroundColor,
             borderRadius: BorderRadius.circular(8),
@@ -685,111 +744,53 @@ class _AllocationScreenWidgetState extends State<NewAssetManagerActionWidget> {
               color: AppColors.textGreyColor.withOpacity(0.3),
             ),
           ),
+          child: Row(
+            children: [
+              Expanded(
+                child: Text(
+                  value,
+                  style: AppTextStyle.mediumNormalText.copyWith(
+                    fontSize: 14,
+                    color: AppColors.white,
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+              ),
+            
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildInfoRow(String label, String value) {
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        SizedBox(
+          width: 120,
           child: Text(
-            allocation.notes.isNotEmpty ? allocation.notes : 'No notes provided',
+            '$label:',
             style: AppTextStyle.mediumNormalText.copyWith(
-              fontSize: 14,
-              color: allocation.notes.isNotEmpty 
-                  ? AppColors.white 
-                  : AppColors.textGreyColor,
-              height: 1.5,
+              fontSize: 13,
+              color: AppColors.textGreyColor,
+            ),
+          ),
+        ),
+        Expanded(
+          child: Text(
+            value,
+            style: AppTextStyle.mediumNormalText.copyWith(
+              fontSize: 13,
+              color: AppColors.white,
+              fontWeight: FontWeight.w500,
             ),
           ),
         ),
       ],
-    ),
-  );
-}
-
-Widget _buildVerticalInfoField({
-  required String label,
-  required String value,
-  bool isRequired = false,
-}) {
-  return Column(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    children: [
-      Row(
-        children: [
-          Text(
-            label,
-            style: AppTextStyle.mediumNormalText.copyWith(
-              fontSize: 14,
-              color: AppColors.textGreyColor,
-              fontWeight: FontWeight.w500,
-            ),
-          ),
-          if (isRequired) ...[
-            4.width,
-            Text(
-              '*',
-              style: AppTextStyle.mediumNormalText.copyWith(
-                fontSize: 14,
-                color: Colors.red,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-          ],
-        ],
-      ),
-      8.height,
-      Container(
-        width: double.infinity,
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-        decoration: BoxDecoration(
-          color: AppColors.cardBackgroundColor,
-          borderRadius: BorderRadius.circular(8),
-          border: Border.all(
-            color: AppColors.textGreyColor.withOpacity(0.3),
-          ),
-        ),
-        child: Row(
-          children: [
-            Expanded(
-              child: Text(
-                value,
-                style: AppTextStyle.mediumNormalText.copyWith(
-                  fontSize: 14,
-                  color: AppColors.white,
-                  fontWeight: FontWeight.w500,
-                ),
-              ),
-            ),
-            
-          ],
-        ),
-      ),
-    ],
-  );
-}
-
-Widget _buildInfoRow(String label, String value) {
-  return Row(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    children: [
-      SizedBox(
-        width: 120,
-        child: Text(
-          '$label:',
-          style: AppTextStyle.mediumNormalText.copyWith(
-            fontSize: 13,
-            color: AppColors.textGreyColor,
-          ),
-        ),
-      ),
-      Expanded(
-        child: Text(
-          value,
-          style: AppTextStyle.mediumNormalText.copyWith(
-            fontSize: 13,
-            color: AppColors.white,
-            fontWeight: FontWeight.w500,
-          ),
-        ),
-      ),
-    ],
-  );
-}
+    );
+  }
 
   Widget _buildAllocationImage(dynamic imageUrl) {
     if (imageUrl == null || imageUrl.toString().isEmpty) {

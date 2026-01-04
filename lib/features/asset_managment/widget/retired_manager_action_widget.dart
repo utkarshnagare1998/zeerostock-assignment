@@ -55,7 +55,7 @@ class _RetiredManagerActionWidgetState
         if (controller.requestDetails != null && controller.requestDetails!.allocations.isNotEmpty) {
           var asset = controller.requestDetails!.allocations.first.asset;
           assetCategoryName = asset.assetCategory.name;
-          if (asset.assetCategory.subType.isNotEmpty) {
+          if (asset.assetCategory.subType != null && asset.assetCategory.subType.toString().isNotEmpty) {
             assetCategoryName += ' - ${asset.assetCategory.subType}';
           }
         }

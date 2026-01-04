@@ -15,6 +15,7 @@ import '../model/asset_list_response.dart';
 import '../model/asset_request_details_model.dart';
 import '../model/asset_request_response.dart' as asset_request;
 import '../model/asset_request_response.dart';
+import '../model/get_asset_allocation_response_model.dart' as asset_data;
 import '../repo/new_asset_management_repo.dart';
 import '../model/asset_request_details_model.dart' as asset_details;
 import 'assets_requiest_controller.dart';
@@ -67,6 +68,7 @@ List<Map<String, String>> get requestTypeDropdownItems =>
 
 
   asset_details.Request? selectedAssetDetails;
+  asset_data.Data? selectedAssetData;
   bool isLoadingDetails = false;
 
   Map<String, String> assetsIdByName = {};
