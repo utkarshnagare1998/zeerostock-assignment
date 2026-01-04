@@ -1061,12 +1061,14 @@ void _showReasonPopup(BuildContext context) {
         return Colors.green;
       case 'rejected':
         return Colors.red;
+           case 'out':
+        return Colors.red;
       case 'pending':
         return Colors.orange;
          case 'late':
         return const Color(0xffea580c);
-          case 'returned':
-        return const Color(0xFFca8a04);
+          case 'in':
+        return  Colors.green;
       default:
         return Colors.grey;
     }
@@ -1132,25 +1134,25 @@ String getStatusText() {
     }
   }
 
-  if (actualReturn != null) {
-    final actual = toDateOnly(actualReturn);
+  // if (actualReturn != null) {
+  //   final actual = toDateOnly(actualReturn);
 
-    if (start != null && expectedReturn != null) {
-      final startDateOnly = toDateOnly(start);
-      final returnDateOnly = toDateOnly(expectedReturn);
+  //   if (start != null && expectedReturn != null) {
+  //     final startDateOnly = toDateOnly(start);
+  //     final returnDateOnly = toDateOnly(expectedReturn);
 
-      if ((actual.isAtSameMomentAs(startDateOnly) || actual.isAfter(startDateOnly)) &&
-          (actual.isBefore(returnDateOnly) || actual.isAtSameMomentAs(returnDateOnly))) {
-        return "Returned";
-      }
+  //     if ((actual.isAtSameMomentAs(startDateOnly) || actual.isAfter(startDateOnly)) &&
+  //         (actual.isBefore(returnDateOnly) || actual.isAtSameMomentAs(returnDateOnly))) {
+  //       return "Returned";
+  //     }
 
-      if (actual.isBefore(startDateOnly)) {
-        return "Returned";
-      }
-    }
+  //     if (actual.isBefore(startDateOnly)) {
+  //       return "Returned";
+  //     }
+  //   }
 
-    return "Returned";
-  }
+  //   return "Returned";
+  // }
 
   if (expectedReturn != null) {
     final expected = toDateOnly(expectedReturn);

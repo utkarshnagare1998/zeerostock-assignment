@@ -368,7 +368,7 @@ class HostelAttendanceController extends GetxController {
 
   Future<void> submitAttendance() async {
     if (!hasChanges()) {
-      ToastServices.info(
+      ToastServices.error(
         'No Changes',
         'No attendance changes to save.',
       );

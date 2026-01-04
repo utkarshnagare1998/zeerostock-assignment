@@ -10,6 +10,7 @@ import '../../../utils/constants/app_colors.dart';
 import '../../../utils/themes/app_text_style.dart';
 import '../controller/leave_workflow_controller.dart';
 import '../model/leave_work_flow_model.dart';
+import '../../leave_request/controller/leave_request_controller.dart';
 
 class LeaveWorkflowScreen extends StatefulWidget {
   final String triggerId;
@@ -54,7 +55,12 @@ class _LeaveWorkflowScreenState extends State<LeaveWorkflowScreen> {
               child: Row(
                 children: [
                   InkWell(
-                    onTap: () => Navigator.pop(context),
+                    onTap: () {
+                      Navigator.of(context).pop();
+                      if (Get.isRegistered<LeaveRequestController>()) {
+                        Get.find<LeaveRequestController>().refreshLeaveRequests();
+                      }
+                    },
                     borderRadius: BorderRadius.circular(20),
                     child: const Padding(
                       padding: EdgeInsets.all(8.0),
