@@ -525,6 +525,12 @@ Future<void> _autoSelectSingleGroup(dynamic group, dynamic orgnDetails) async {
     final String identifier = emailController.text.trim();
 
     final checkResult = await checkPasswordExists(identifier);
+
+    if (checkResult["success"] == false) {
+      ToastServices.error("Error", checkResult["message"]);
+      return;
+    }
+
     if (checkResult["exists"] == false && checkResult["message"] != "User not found.") {
       if (isValidPhone(identifier)) {
         GetStorage().write("prefillForgotPhone", identifier);
