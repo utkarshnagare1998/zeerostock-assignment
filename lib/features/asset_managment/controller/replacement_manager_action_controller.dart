@@ -318,9 +318,10 @@ Future<void> loadReplacementData({bool forceReload = false}) async {
       hasExistingData = true;
 
       try {
-        if (detail.reason != null && detail.reason.toString().trim().isNotEmpty) {
-          if (reasonController.text.isEmpty || reasonController.text != detail.reason?.toString()) {
-            reasonController.text = detail.reason?.toString() ?? '';
+        if (detail.reason != null) {
+          final reasonValue = detail.reason.toString().trim();
+          if (reasonValue.isNotEmpty && reasonValue != 'null') {
+            reasonController.text = reasonValue;
           }
         }
       } catch (e) {
@@ -328,9 +329,10 @@ Future<void> loadReplacementData({bool forceReload = false}) async {
       }
       
       try {
-        if (detail.condition != null && detail.condition.trim().isNotEmpty) {
-          if (assetConditionController.text.isEmpty || assetConditionController.text != detail.condition) {
-            assetConditionController.text = detail.condition ?? '';
+        if (detail.condition != null) {
+          final conditionValue = detail.condition.toString().trim();
+          if (conditionValue.isNotEmpty && conditionValue != 'null') {
+            assetConditionController.text = conditionValue;
           }
         }
       } catch (e) {
@@ -519,14 +521,18 @@ Future<void> loadReplacementData({bool forceReload = false}) async {
 
             uniqueIdentifierDropdownItems = uniqueAssets.values.toList();
 
-            if (repairData?.detail.reason != null &&
-                repairData!.detail.reason.toString().trim().isNotEmpty) {
-              reasonController.text = repairData!.detail.reason.toString();
+            if (repairData?.detail.reason != null) {
+              final reasonValue = repairData!.detail.reason.toString().trim();
+              if (reasonValue.isNotEmpty && reasonValue != 'null') {
+                reasonController.text = reasonValue;
+              }
             }
             
-            if (repairData?.detail.condition != null &&
-                repairData!.detail.condition.trim().isNotEmpty) {
-              assetConditionController.text = repairData!.detail.condition;
+            if (repairData?.detail.condition != null) {
+              final conditionValue = repairData!.detail.condition.toString().trim();
+              if (conditionValue.isNotEmpty && conditionValue != 'null') {
+                assetConditionController.text = conditionValue;
+              }
             }
 
             dataLoadKey++;
