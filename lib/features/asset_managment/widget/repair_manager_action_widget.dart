@@ -60,6 +60,16 @@ class _RepairManagerActionWidgetState extends State<RepairManagerActionWidget> {
     });
   }
 
+  @override
+  void dispose() {
+    try {
+      final controller = Get.find<RepairManagerActionController>();
+      controller.clearData();
+    } catch (e) {
+    }
+    super.dispose();
+  }
+
 @override
 Widget build(BuildContext context) {
   try {
@@ -152,6 +162,7 @@ Widget build(BuildContext context) {
                   _buildMarkAsRepairedButton(ctrl)
                 else
                   _buildSaveButton(ctrl),
+                  20.height
               ],
             ),
           ),
@@ -353,43 +364,18 @@ Widget _buildTechnicianField(
           ),
         ),
         8.height,
-        Container(
-          constraints: const BoxConstraints(
-            minHeight: 100,
-            maxHeight: 200,
-          ),
-          decoration: BoxDecoration(
-            border: Border(
-              bottom: BorderSide(
-                color: AppColors.textGreyColor.withOpacity(0.3),
-                width: 1,
-              ),
-            ),
-          ),
-          child: TextFormField(
-            controller: controller.issueDescriptionController,
-            maxLines: null,
-            readOnly: isReadOnly,
-            style: AppTextStyle.mediumNormalText.copyWith(
-              color: AppColors.white,
-              fontSize: 14,
-            ),
-            decoration: InputDecoration(
-              hintText: 'Issue Description',
-              hintStyle: AppTextStyle.mediumNormalText.copyWith(
-                color: AppColors.textGreyColor,
-                fontSize: 14,
-              ),
-              border: InputBorder.none,
-              contentPadding: const EdgeInsets.symmetric(vertical: 12),
-            ),
-            validator: (value) {
-              if (value == null || value.trim().isEmpty) {
-                return "Issue Description is required";
-              }
-              return null;
-            },
-          ),
+        CustomTextField(
+          controller: controller.issueDescriptionController,
+          hintText: 'Issue Description',
+          maxLines: 3,
+          readOnly: isReadOnly,
+          border: true,
+          validator: (value) {
+            if (value == null || value.trim().isEmpty) {
+              return "Issue Description is required";
+            }
+            return null;
+          },
         ),
       ],
     );
@@ -413,6 +399,8 @@ Widget _buildTechnicianField(
           hintText: 'Estimate Cost',
           keyboardType: TextInputType.number,
           readOnly: isReadOnly,
+          border: true,
+          maxLines: 1,
         ),
       ],
     );
@@ -447,6 +435,8 @@ Widget _buildTechnicianField(
                     controller: partController,
                     hintText: 'Part Name ${index + 1}',
                     readOnly: isReadOnly,
+                    border: true,
+                    maxLines: 1,
                   ),
                 ),
                 if (index == controller.partsRequiredControllers.length - 1 &&
@@ -758,37 +748,12 @@ Widget _buildTechnicianField(
           ),
         ),
         8.height,
-        Container(
-          constraints: const BoxConstraints(
-            minHeight: 100,
-            maxHeight: 200,
-          ),
-          decoration: BoxDecoration(
-            border: Border(
-              bottom: BorderSide(
-                color: AppColors.textGreyColor.withOpacity(0.3),
-                width: 1,
-              ),
-            ),
-          ),
-          child: TextFormField(
-            controller: controller.assetConditionController,
-            maxLines: null,
-            readOnly: isReadOnly,
-            style: AppTextStyle.mediumNormalText.copyWith(
-              color: AppColors.white,
-              fontSize: 14,
-            ),
-            decoration: InputDecoration(
-              hintText: 'Asset Condition',
-              hintStyle: AppTextStyle.mediumNormalText.copyWith(
-                color: AppColors.textGreyColor,
-                fontSize: 14,
-              ),
-              border: InputBorder.none,
-              contentPadding: const EdgeInsets.symmetric(vertical: 12),
-            ),
-          ),
+        CustomTextField(
+          controller: controller.assetConditionController,
+          maxLines: 3,
+          readOnly: isReadOnly,
+          border: true,
+          hintText: 'Asset Condition',
         ),
       ],
     );

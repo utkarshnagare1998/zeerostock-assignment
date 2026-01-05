@@ -82,6 +82,7 @@ class RepairManagerActionController extends GetxController {
 
   @override
   void onClose() {
+    clearData(); 
     issueDescriptionController.dispose();
     estimateCostController.dispose();
     assetConditionController.dispose();
@@ -168,94 +169,92 @@ class RepairManagerActionController extends GetxController {
   }
 
   Future<void> loadAssetUsers({bool loadAll = false}) async {
-    try {
+  try {
     if (hasLoadedAllTechnicians && !loadAll && allTechnicianItems.isNotEmpty) {
-        technicianDropdownItems = allTechnicianItems.take(20).toList();
-        update([repairManagerActionKey]);
-        return;
-      }
-
-      if (hasLoadedAllTechnicians && loadAll && allTechnicianItems.isNotEmpty) {
-        technicianDropdownItems = allTechnicianItems;
-        update([repairManagerActionKey]);
-        return;
-      }
-
-      isLoading = true;
+      technicianDropdownItems = allTechnicianItems.take(20).toList();
       update([repairManagerActionKey]);
+      return;
+    }
 
-      final clientId = GetStorage().read(LocalStorageKeyStrings.clientId);
-      if (clientId == null) {
-        isLoading = false;
-        update([repairManagerActionKey]);
-        LoggerService.error('Client ID is null');
-        return;
-      }
+    if (hasLoadedAllTechnicians && loadAll && allTechnicianItems.isNotEmpty) {
+      technicianDropdownItems = allTechnicianItems;
+      update([repairManagerActionKey]);
+      return;
+    }
+
+    isLoading = true;
+    update([repairManagerActionKey]);
+
+    final clientId = GetStorage().read(LocalStorageKeyStrings.clientId);
+    if (clientId == null) {
+      isLoading = false;
+      update([repairManagerActionKey]);
+      LoggerService.error('Client ID is null');
+      return;
+    }
 
     LoggerService.info('Loading technicians for client: $clientId (loadAll: $loadAll)');
 
-      assetUserResponseModel = await _assetRepo.getAllAssetUsers(
-        clientId: clientId,
-      );
-
-      allTechnicianItems.clear();
-      technicianDropdownItems.clear();
+    assetUserResponseModel = await _assetRepo.getAllAssetUsers(
+      clientId: clientId,page: 1, limit: 20
+    );
+if (assetUserResponseModel?.data != null) {
+  for (var user in assetUserResponseModel!.data) {
+    LoggerService.info('User: ${user.firstName} ${user.lastName} (${user.id})');
+  }
+}
+    allTechnicianItems.clear();
+    technicianDropdownItems.clear();
 
     if (assetUserResponseModel?.data != null && assetUserResponseModel!.data.isNotEmpty) {
-      
-        for (final user in assetUserResponseModel!.data) {
-          final firstName = (user.firstName ?? '').trim();
-          final lastName = (user.lastName ?? '').trim();
-          final userId = user.id;
+      for (final user in assetUserResponseModel!.data) {
+        final firstName = user.firstName.trim();
+        final lastName = user.lastName.trim();
+        final userId = user.id;
 
-          String fullName;
-          if (firstName != null &&
-              firstName.toString().isNotEmpty &&
-              lastName != null &&
-              lastName.toString().isNotEmpty) {
-            fullName = '$firstName $lastName';
-          } else if (firstName != null && firstName.toString().isNotEmpty) {
-            fullName = firstName;
-          } else if (lastName != null && lastName.toString().isNotEmpty) {
-            fullName = lastName;
-          } else {
-            fullName = (user.email != null && user.email.toString().isNotEmpty)
-                ? user.email
-                : 'User ${userId.substring(0, 8)}';
-          }
-
-          if (userId != null && userId.toString().isNotEmpty) {
-            allTechnicianItems.add({
-              "id": userId,
-              "name": fullName,
-              "enable": true,
-            });
-          }
-        }
-
-
-        if (loadAll) {
-          technicianDropdownItems = allTechnicianItems;
-          hasLoadedAllTechnicians = true;
+        String fullName;
+        if (firstName.isNotEmpty && lastName.isNotEmpty) {
+          fullName = '$firstName $lastName';
+        } else if (firstName.isNotEmpty) {
+          fullName = firstName;
+        } else if (lastName.isNotEmpty) {
+          fullName = lastName;
         } else {
-          technicianDropdownItems = allTechnicianItems.take(20).toList();
+          fullName = user.email.isNotEmpty 
+              ? user.email 
+              : 'User ${userId.substring(0, 8)}';
         }
-      } else {
-        technicianDropdownItems.clear();
-        allTechnicianItems.clear();
+
+        if (userId.isNotEmpty) {
+          allTechnicianItems.add({
+            "id": userId,
+            "name": fullName,
+            "enable": true,
+          });
+        }
       }
-    } catch (e) {
-      ToastServices.error('Error', 'Failed to load users: $e');
+
+      if (loadAll) {
+        technicianDropdownItems = allTechnicianItems;
+        hasLoadedAllTechnicians = true;
+      } else {
+        technicianDropdownItems = allTechnicianItems.take(20).toList();
+      }
+
+    } else {
       technicianDropdownItems.clear();
       allTechnicianItems.clear();
-    } finally {
-      isLoading = false;
-      update([repairManagerActionKey]);
-      update();
     }
+  } catch (e) {
+    ToastServices.error('Error', 'Failed to load users: $e');
+    technicianDropdownItems.clear();
+    allTechnicianItems.clear();
+  } finally {
+    isLoading = false;
+    update([repairManagerActionKey]);
+    update();
   }
-
-  Future<void> loadAllTechnicians() async {
+}  Future<void> loadAllTechnicians() async {
     if (!hasLoadedAllTechnicians) {
       await loadAssetUsers(loadAll: true);
     }

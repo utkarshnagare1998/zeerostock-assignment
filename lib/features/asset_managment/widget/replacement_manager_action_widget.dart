@@ -58,6 +58,16 @@ class _ReplacementManagerActionWidgetState extends State<ReplacementManagerActio
     });
   }
 
+  @override
+  void dispose() {
+    try {
+      final controller = Get.find<ReplacementManagerActionController>();
+      controller.clearData();
+    } catch (e) {
+    }
+    super.dispose();
+  }
+
  @override
 Widget build(BuildContext context) {
   try {

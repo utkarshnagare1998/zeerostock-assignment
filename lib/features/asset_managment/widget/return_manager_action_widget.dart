@@ -55,6 +55,16 @@ class _ReturnManagerActionWidgetState extends State<ReturnManagerActionWidget> {
     });
   }
 
+  @override
+  void dispose() {
+    try {
+      final controller = Get.find<ReturnManagerActionController>();
+      controller.clearData();
+    } catch (e) {
+    }
+    super.dispose();
+  }
+
 @override
 Widget build(BuildContext context) {
   try {
@@ -87,7 +97,7 @@ Widget build(BuildContext context) {
 
             final item = requestDetails.items.first;
             final assetCategory = item.assetCategory;
-            final assetTypeName = assetCategory.subType.isNotEmpty
+            final assetTypeName = (assetCategory.subType != null && assetCategory.subType.toString().isNotEmpty)
                 ? '${assetCategory.name} - ${assetCategory.subType}'
                 : assetCategory.name;
 

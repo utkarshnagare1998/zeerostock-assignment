@@ -41,6 +41,7 @@ class RetiredManagerActionController extends GetxController {
 
   @override
   void onClose() {
+    clearData(); 
     reasonController.dispose();
     assetConditionController.dispose();
     _isInitialized = false;
@@ -381,6 +382,18 @@ Future<void> loadExistingRetiredData(String clientId) async {
 
   void clearImage() {
     selectedImageFile = null;
+    update([retiredManagerActionKey]);
+  }
+  
+  void clearData() {
+    reasonController.clear();
+    assetConditionController.clear();
+    selectedImageFile = null;
+    _isInitialized = false;
+    requestId = null;
+    requestDetails = null;
+    uniqueIdentifier = '';
+    assetCategoryName = '';
     update([retiredManagerActionKey]);
   }
 }

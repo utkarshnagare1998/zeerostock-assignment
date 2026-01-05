@@ -41,6 +41,16 @@ class _RetiredManagerActionWidgetState
   }
 
   @override
+  void dispose() {
+    try {
+      final controller = Get.find<RetiredManagerActionController>();
+      controller.clearData();
+    } catch (e) {
+    }
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     return GetBuilder<RetiredManagerActionController>(
       id: controller.retiredManagerActionKey,
