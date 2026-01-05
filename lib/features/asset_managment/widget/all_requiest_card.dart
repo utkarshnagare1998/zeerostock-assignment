@@ -325,7 +325,7 @@ class GetAllAssetCard extends StatelessWidget {
     
     if (fullRequest != null) {
       final requestType = fullRequest!.requestType;
-      if (requestType == allreq.RequestType.REPAIR) {
+      if (requestType == allreq.RequestType) {
         return 'repair';
       } else if (requestType == allreq.RequestType.NEW) {
         return 'new';

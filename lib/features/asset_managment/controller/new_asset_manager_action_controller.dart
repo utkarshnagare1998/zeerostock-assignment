@@ -63,10 +63,16 @@ class NewAssetManagerActionController extends GetxController {
   }
 
 void initializeData(String requestId) async {
-  
   if (this.requestId != requestId) {
     clearData();
     allocationData = null;
+  } else {
+    notesController.clear();
+    assignedDateController.clear();
+    selectedAssignedDate = null;
+    selectedImageFile = null; 
+    selectedAssets = [];
+    assetDropdownItems = [];
   }
 
   this.requestId = requestId;
@@ -88,7 +94,7 @@ void initializeData(String requestId) async {
       update([managerActionKey]);
       return;
     }
-      }
+  }
 
   if (requestDetails.items.isEmpty) {
     update([managerActionKey]);
@@ -176,7 +182,7 @@ void initializeData(String requestId) async {
               "assetName": assetCategory?['name']?.toString() ?? '',
               "assetRequestId": requestId,
             };
-                      }
+          }
         } catch (e) {
           LoggerService.error('Error processing allocation: $e');
         }

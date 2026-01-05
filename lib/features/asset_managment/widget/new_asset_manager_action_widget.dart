@@ -448,38 +448,31 @@ Widget _buildAssignedDateField(
         ),
       ),
       8.height,
-      Container(
-        padding:const EdgeInsets.only(left: 5),
-        decoration: BoxDecoration(
-          border: Border.all(color: AppColors.textGreyColor.withOpacity(0.5)),
-          borderRadius: BorderRadius.circular(8)
-        ),
-        child: GestureDetector(
-          onTap: isReadOnly ? null : () async {
-            final DateTime? pickedDate =
-                await CalendarHelper.showCustomCalendar(
-              context: context,
-              initialDate: DateTime.now(),
-              firstDate: DateTime.now(),
-              lastDate: DateTime.now(),
-            );
-            if (pickedDate != null) {
-              controller.setAssignedDate(pickedDate);
-            }
-          },
-          child: AbsorbPointer(
-            child: CustomTextField(
-              controller: controller.assignedDateController,
-              hintText: 'Select date',
-              readOnly: true,
-              border: true, 
-              enabled: !isReadOnly,
-              suffixIcon: Icon(
-                Icons.calendar_today,
-                color: isReadOnly 
-                    ? AppColors.textGreyColor.withOpacity(0.5)
-                    : AppColors.textGreyColor,
-              ),
+      GestureDetector(
+        onTap: isReadOnly ? null : () async {
+          final DateTime? pickedDate =
+              await CalendarHelper.showCustomCalendar(
+            context: context,
+            initialDate: DateTime.now(),
+            firstDate: DateTime.now(),
+            lastDate: DateTime.now(),
+          );
+          if (pickedDate != null) {
+            controller.setAssignedDate(pickedDate);
+          }
+        },
+        child: AbsorbPointer(
+          child: CustomTextField(
+            controller: controller.assignedDateController,
+            hintText: 'Select date',
+            readOnly: true,
+            border: true, 
+            enabled: !isReadOnly,
+            suffixIcon: Icon(
+              Icons.calendar_today,
+              color: isReadOnly 
+                  ? AppColors.textGreyColor.withOpacity(0.5)
+                  : AppColors.textGreyColor,
             ),
           ),
         ),
