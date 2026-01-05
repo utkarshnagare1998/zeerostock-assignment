@@ -351,8 +351,9 @@ void setAsset(int index, String? assetId) {
                     final allocationAssetIds = requestDetails.allocations
               .map((allocation) => allocation.assetId)
               .toList();
-          selectedAssetIds = allocationAssetIds.isNotEmpty ? allocationAssetIds : [null];
-          if (selectedAssetIds.isNotEmpty) {
+selectedAssetIds = allocationAssetIds.isNotEmpty 
+    ? allocationAssetIds.cast<String?>() 
+    : [];          if (selectedAssetIds.isNotEmpty) {
             selectedAssetId = selectedAssetIds.first;
           }
 

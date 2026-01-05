@@ -34,15 +34,18 @@ class _RetiredManagerActionWidgetState
 
     if (!_isInitialized) {
       _isInitialized = true;
-      controller.initializeData(widget.requestId);
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        controller.initializeData(widget.requestId);
+      });
     }
   }
 
   @override
   Widget build(BuildContext context) {
     return GetBuilder<RetiredManagerActionController>(
-      builder: (controller) {
-        if (controller.isLoading) {
+      id: controller.retiredManagerActionKey,
+      builder: (ctrl) {
+        if (ctrl.isLoading) {
           return const Center(
             child: CircularProgressIndicator(
               color: AppColors.parentBgColor,
@@ -50,22 +53,12 @@ class _RetiredManagerActionWidgetState
           );
         }
 
-        String uniqueIdentifier = controller.uniqueIdentifier;
-        String assetCategoryName = '';
-        if (controller.requestDetails != null && controller.requestDetails!.allocations.isNotEmpty) {
-          var asset = controller.requestDetails!.allocations.first.asset;
-          assetCategoryName = asset.assetCategory.name;
-          if (asset.assetCategory.subType.isNotEmpty) {
-            assetCategoryName += ' - ${asset.assetCategory.subType}';
-          }
-        }
-
         return Container(
           padding: const EdgeInsets.all(20.0),
           color: AppColors.backgroundColor,
           child: SingleChildScrollView(
             child: Form(
-              key: controller.formKey,
+              key: ctrl.formKey,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -78,14 +71,19 @@ class _RetiredManagerActionWidgetState
                     ),
                   ),
                   20.height,
-
-                  _buildAssetImageSection(controller),
-                  20.height,
-
-                  _buildReadOnlyField('Asset Category', assetCategoryName),
+                  _buildAssetImageSection(ctrl),
                   20.height,
                   _buildReadOnlyField(
-                      'Unique Identifier', uniqueIdentifier),
+                      'Asset Category',
+                      ctrl.assetCategoryName.isEmpty
+                          ? 'N/A'
+                          : ctrl.assetCategoryName),
+                  20.height,
+                  _buildReadOnlyField(
+                      'Unique Identifier',
+                      ctrl.uniqueIdentifier.isEmpty
+                          ? 'N/A'
+                          : ctrl.uniqueIdentifier),
                   20.height,
 
                   Column(
@@ -100,9 +98,10 @@ class _RetiredManagerActionWidgetState
                       ),
                       8.height,
                       CustomTextField(
-                        controller: controller.assetConditionController,
+                        controller: ctrl.assetConditionController,
                         hintText: 'Enter asset condition',
                         border: true,
+                        maxLines: 3,
                       ),
                     ],
                   ),
@@ -118,7 +117,7 @@ class _RetiredManagerActionWidgetState
                             fontSize: 14,
                             color: AppColors.textGreyColor,
                           ),
-                          children: [
+                          children: const [
                             TextSpan(
                                 text: '*', style: TextStyle(color: Colors.red)),
                           ],
@@ -126,7 +125,7 @@ class _RetiredManagerActionWidgetState
                       ),
                       8.height,
                       CustomTextField(
-                        controller: controller.reasonController,
+                        controller: ctrl.reasonController,
                         hintText: 'Enter reason',
                         maxLines: 4,
                         border: true,
@@ -140,17 +139,20 @@ class _RetiredManagerActionWidgetState
                     ],
                   ),
                   30.height,
-                    PrimaryElevatedButton(
-                      label: controller.isSaving ? 'Saving...' : 'Save',
-                      onPressed: controller.isSaving
+                  SizedBox(
+                    width: double.infinity,
+                    child: PrimaryElevatedButton(
+                      label: ctrl.isSaving ? 'Saving...' : 'Save',
+                      onPressed: ctrl.isSaving
                           ? null
                           : () {
-                              controller.submitRetiredAction();
+                              ctrl.submitRetiredAction();
                             },
                       buttonColor: AppColors.parentBgColor,
                       borderRadius: 8,
                       height: 45,
                     ),
+                  ),
                 ],
               ),
             ),
@@ -173,7 +175,7 @@ class _RetiredManagerActionWidgetState
         ),
         8.height,
         CustomTextField(
-          hintText: value.isEmpty ? 'N/A' : value,
+          hintText: value,
           readOnly: true,
           border: true,
         ),
@@ -181,7 +183,7 @@ class _RetiredManagerActionWidgetState
     );
   }
 
-  Widget _buildAssetImageSection(RetiredManagerActionController controller) {
+  Widget _buildAssetImageSection(RetiredManagerActionController ctrl) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -194,9 +196,11 @@ class _RetiredManagerActionWidgetState
         ),
         8.height,
         GestureDetector(
-          onTap: () async {
-            await controller.pickImage(context);
-          },
+          onTap: ctrl.isSaving
+              ? null
+              : () async {
+                  await ctrl.pickImage(context);
+                },
           child: Container(
             width: double.infinity,
             height: 150,
@@ -207,39 +211,40 @@ class _RetiredManagerActionWidgetState
                 color: AppColors.textGreyColor.withOpacity(0.3),
               ),
             ),
-            child: controller.selectedImageFile != null
+            child: ctrl.selectedImageFile != null
                 ? Stack(
                     children: [
                       ClipRRect(
                         borderRadius: BorderRadius.circular(8),
                         child: Image.file(
-                          controller.selectedImageFile!,
+                          ctrl.selectedImageFile!,
                           width: double.infinity,
                           height: 150,
                           fit: BoxFit.cover,
                         ),
                       ),
-                      Positioned(
-                        top: 8,
-                        right: 8,
-                        child: GestureDetector(
-                          onTap: () {
-                            controller.clearImage();
-                          },
-                          child: Container(
-                            padding: const EdgeInsets.all(4),
-                            decoration: BoxDecoration(
-                              color: Colors.red,
-                              shape: BoxShape.circle,
-                            ),
-                            child: Icon(
-                              Icons.close,
-                              color: Colors.white,
-                              size: 20,
+                      if (!ctrl.isSaving)
+                        Positioned(
+                          top: 8,
+                          right: 8,
+                          child: GestureDetector(
+                            onTap: () {
+                              ctrl.clearImage();
+                            },
+                            child: Container(
+                              padding: const EdgeInsets.all(4),
+                              decoration: const BoxDecoration(
+                                color: Colors.red,
+                                shape: BoxShape.circle,
+                              ),
+                              child: const Icon(
+                                Icons.close,
+                                color: Colors.white,
+                                size: 20,
+                              ),
                             ),
                           ),
                         ),
-                      ),
                     ],
                   )
                 : Column(

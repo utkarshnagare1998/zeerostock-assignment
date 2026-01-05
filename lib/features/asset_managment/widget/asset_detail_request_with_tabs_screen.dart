@@ -46,6 +46,7 @@ class _AssetRequestDetailWithTabsScreenState
     );
   }
 
+  newAssetsController.clearAssetDetails();
   await newAssetsController.getAssetRequestDetails(widget.requestId);
 
   if (managerController.areAllLevelsCompleted()) {
@@ -77,6 +78,12 @@ class _AssetRequestDetailWithTabsScreenState
   }
 
   void _fetchData() async {
+    // Clear previous details to ensure fresh data is loaded
+    newAssetsController.clearAssetDetails();
+    
+    // Wait a bit to ensure the UI updates after clearing
+    await Future.delayed(const Duration(milliseconds: 100));
+    
     await newAssetsController.getAssetRequestDetails(widget.requestId);
 
     if (widget.request != null) {
@@ -405,10 +412,10 @@ class _AssetRequestDetailWithTabsScreenState
                   ],
                 ),
 
-              if (request.allocations.isNotEmpty) ...[
-                _buildAllocatedItemsSection(request.allocations),
-                20.height,
-              ],
+             if (request.allocations != null && request.allocations.isNotEmpty) ...[
+  _buildAllocatedItemsSection(request.allocations),
+  20.height,
+],
             ],
           ),
         );
@@ -802,6 +809,16 @@ String _getActualLevelStatus(
             ),
           );
         }
+         if (widget.requestId.isEmpty || widget.request == null) {
+        return Center(
+          child: Text(
+            'Invalid request data',
+            style: AppTextStyle.mediumNormalText.copyWith(
+              color: AppColors.textGreyColor,
+            ),
+          ),
+        );
+      }
 
         return NewAssetManagerActionWidget(
           requestId: widget.requestId,
@@ -1068,99 +1085,129 @@ Widget _buildApproverRow(Approver approver, bool showActionButtons, Level level)
   );
 }
 
-  Widget _buildAllocatedItemsSection(List<Allocation> allocations) {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: AppColors.cardBackgroundColor,
-        borderRadius: BorderRadius.circular(12),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.1),
-            spreadRadius: 1,
-            blurRadius: 5,
-            offset: const Offset(0, 2),
+Widget _buildAllocatedItemsSection(List<dynamic> allocations) {
+  return Container(
+    width: double.infinity,
+    padding: const EdgeInsets.all(16),
+    decoration: BoxDecoration(
+      color: AppColors.cardBackgroundColor,
+      borderRadius: BorderRadius.circular(12),
+      boxShadow: [
+        BoxShadow(
+          color: Colors.black.withOpacity(0.1),
+          spreadRadius: 1,
+          blurRadius: 5,
+          offset: const Offset(0, 2),
+        ),
+      ],
+    ),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          'Allocated Items (${allocations.length})',
+          style: AppTextStyle.mediumNormalText.copyWith(
+            fontSize: 18,
+            fontWeight: FontWeight.bold,
+            color: AppColors.white,
           ),
-        ],
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            'Allocated Items (${allocations.length})',
-            style: AppTextStyle.mediumNormalText.copyWith(
-              fontSize: 18,
-              fontWeight: FontWeight.bold,
-              color: AppColors.white,
+        ),
+        const Divider(color: AppColors.textGreyColor, height: 20),
+        ...allocations.map((allocation) {
+          final allocationMap = allocation as Map<String, dynamic>;
+          
+          final asset = allocationMap['asset'] as Map<String, dynamic>?;
+          final assetCategory = asset?['asset_category'] as Map<String, dynamic>?;
+          
+          final assetName = assetCategory?['name']?.toString() ?? 'N/A';
+          final status = allocationMap['status']?.toString() ?? 'Unknown';
+          final serialNumber = asset?['serial_number']?.toString() ?? 'N/A';
+          final uniqueIdentifier = asset?['unique_identifier']?.toString() ?? 'N/A';
+          
+          String? createdAtStr;
+          String? updatedAtStr;
+          
+          try {
+            final createdAt = allocationMap['created_at'];
+            if (createdAt != null) {
+              final str = createdAt.toString();
+              if (str.isNotEmpty && str != 'null') {
+                createdAtStr = str;
+              }
+            }
+            
+            final updatedAt = allocationMap['updated_at'];
+            if (updatedAt != null) {
+              final str = updatedAt.toString();
+              if (str.isNotEmpty && str != 'null') {
+                updatedAtStr = str;
+              }
+            }
+          } catch (e) {
+            createdAtStr = null;
+            updatedAtStr = null;
+          }
+          
+          return Container(
+            margin: const EdgeInsets.only(bottom: 12),
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(
+              color: AppColors.backgroundColor,
+              borderRadius: BorderRadius.circular(8),
+              border: Border.all(
+                color: AppColors.textGreyColor.withOpacity(0.3),
+              ),
             ),
-          ),
-          const Divider(color: AppColors.textGreyColor, height: 20),
-          ...allocations.map((allocation) {
-            return Container(
-              margin: const EdgeInsets.only(bottom: 12),
-              padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(
-                color: AppColors.backgroundColor,
-                borderRadius: BorderRadius.circular(8),
-                border: Border.all(
-                  color: AppColors.textGreyColor.withOpacity(0.3),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Expanded(
+                      child: Text(
+                        assetName,
+                        style: AppTextStyle.mediumNormalText.copyWith(
+                          fontSize: 16,
+                          fontWeight: FontWeight.bold,
+                          color: AppColors.white,
+                        ),
+                      ),
+                    ),
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 10, vertical: 4),
+                      decoration: BoxDecoration(
+                        color: _getStatusColor(status).withOpacity(0.2),
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: Text(
+                        status.toUpperCase(),
+                        style: AppTextStyle.mediumNormalText.copyWith(
+                          fontSize: 11,
+                          color: _getStatusColor(status),
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Expanded(
-                        child: Text(
-                          allocation.asset.assetCategory.name,
-                          style: AppTextStyle.mediumNormalText.copyWith(
-                            fontSize: 16,
-                            fontWeight: FontWeight.bold,
-                            color: AppColors.white,
-                          ),
-                        ),
-                      ),
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 10, vertical: 4),
-                        decoration: BoxDecoration(
-                          color: _getStatusColor(allocation.status)
-                              .withOpacity(0.2),
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                        child: Text(
-                          allocation.status.toUpperCase(),
-                          style: AppTextStyle.mediumNormalText.copyWith(
-                            fontSize: 11,
-                            color: _getStatusColor(allocation.status),
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                  const Divider(color: AppColors.textGreyColor, height: 16),
-                  _buildItemDetailRow(
-                      'Serial Number', allocation.asset.serialNumber),
-                  _buildItemDetailRow(
-                      'Unique ID', allocation.asset.uniqueIdentifier),
-                  _buildItemDetailRow(
-                      'Assigned Date', _formatDate(allocation.assignedDate.toString())),
-                  if (allocation.returnDate != null)
-                    _buildItemDetailRow(
-                        'Return Date', allocation.returnDate.toString()),
-                  _buildItemDetailRow('Asset Status', allocation.asset.status),
-                ],
-              ),
-            );
-          }).toList(),
-        ],
-      ),
-    );
-  }
+                const Divider(color: AppColors.textGreyColor, height: 16),
+                _buildItemDetailRow('Serial Number', serialNumber),
+                _buildItemDetailRow('Unique ID', uniqueIdentifier),
+                if (createdAtStr != null)
+                  _buildItemDetailRow('Assigned Date', _formatDate(createdAtStr)),
+                if (updatedAtStr != null)
+                  _buildItemDetailRow('Updated Date', _formatDate(updatedAtStr)),
+                _buildItemDetailRow('Asset Status', status),
+              ],
+            ),
+          );
+        }).toList(),
+      ],
+    ),
+  );
+}
 
   Widget _buildItemDetailRow(String label, String value) {
     return Padding(
@@ -1262,10 +1309,17 @@ Widget _buildApproverRow(Approver approver, bool showActionButtons, Level level)
     );
   }
 
- String _formatDate(String? isoDate) {
-  if (isoDate == null) return '--';
-  return DateFormat('MM/dd/yyyy, hh:mm a')
-      .format(DateTime.parse(isoDate).toLocal());
+String _formatDate(String? isoDate) {
+  if (isoDate == null || isoDate.isEmpty || isoDate == 'null') {
+    return 'N/A';
+  }
+  
+  try {
+    return DateFormat('MM/dd/yyyy')
+        .format(DateTime.parse(isoDate).toLocal());
+  } catch (e) {
+    return 'Invalid Date';
+  }
 }
 
   Color _getStatusColor(String? status) {
