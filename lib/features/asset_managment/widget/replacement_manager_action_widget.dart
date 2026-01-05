@@ -90,7 +90,7 @@ Widget build(BuildContext context) {
 
             final item = requestDetails.items.first;
             final assetCategory = item.assetCategory;
-            final assetTypeName = assetCategory.subType.isNotEmpty
+            final assetTypeName = (assetCategory.subType != null && assetCategory.subType.isNotEmpty)
                 ? '${assetCategory.name} - ${assetCategory.subType}'
                 : assetCategory.name;
 
@@ -99,7 +99,7 @@ Widget build(BuildContext context) {
             
             final isReplaced = replacementStatus == 'replaced' || 
                               requestStatus == 'replaced' ||
-                              requestDetails.allocations.isNotEmpty; 
+                              (requestDetails.allocations != null && requestDetails.allocations.isNotEmpty); 
             final isInProgress = replacementStatus == 'in_progress' || 
                                replacementStatus == 'inprogress';
 
@@ -255,9 +255,9 @@ Widget _buildAssetsField(ReplacementManagerActionController controller, int quan
       ),
       8.height,
       
-      if (isReadOnly && controller.selectedAssetIds.where((id) => id != null && id.isNotEmpty).isNotEmpty)
+      if (isReadOnly && controller.selectedAssetIds.where((id) => id != null && id.toString().isNotEmpty).isNotEmpty)
         ...controller.selectedAssetIds
-            .where((id) => id != null && id.isNotEmpty)
+            .where((id) => id != null && id.toString().isNotEmpty)
             .map((selectedId) {
           final assetData = controller.uniqueIdentifierDropdownItems.firstWhere(
             (item) => item['id']?.toString() == selectedId,
@@ -407,7 +407,7 @@ Widget _buildUniqueIdentifierDropdown(
       (item) => item['id']?.toString() == validSelectedValue.toString(),
     );
     if (!itemExists) {
-      if (controller.repairData != null && controller.repairData!.detail.asset.isNotEmpty) {
+      if (controller.repairData != null && controller.repairData!.detail.asset != null && controller.repairData!.detail.asset.isNotEmpty) {
         final asset = controller.repairData!.detail.asset.firstWhere(
           (asset) => asset.id == validSelectedValue,
           orElse: () => controller.repairData!.detail.asset.first,
@@ -418,7 +418,7 @@ Widget _buildUniqueIdentifierDropdown(
         );
         if (existingItem.isEmpty) {
           String uniqueIdentifier;
-          if (asset.uniqueIdentifier.isNotEmpty) {
+          if (asset.uniqueIdentifier != null && asset.uniqueIdentifier.isNotEmpty) {
             uniqueIdentifier = asset.uniqueIdentifier.trim();
           } else if (asset.serialNumber != null &&
               asset.serialNumber.toString().trim().isNotEmpty &&
@@ -696,13 +696,13 @@ Widget _buildAllocationSection(
           if (assetCategory != null) {
              final name = assetCategory['name']?.toString() ?? '';
              final subType = assetCategory['sub_type']?.toString() ?? '';
-             displayAssetType = subType.isNotEmpty ? '$name - $subType' : name;
+             displayAssetType = (subType != null && subType.isNotEmpty) ? '$name - $subType' : name;
           }
         }
       } else {
-         displayAssetType = firstAllocation.asset.assetCategory.subType.isNotEmpty
-            ? '${firstAllocation.asset.assetCategory.name} - ${firstAllocation.asset.assetCategory.subType}'
-            : firstAllocation.asset.assetCategory.name;
+         displayAssetType = (firstAllocation.asset?.assetCategory?.subType != null && firstAllocation.asset?.assetCategory?.subType.isNotEmpty)
+            ? '${firstAllocation.asset?.assetCategory?.name} - ${firstAllocation.asset?.assetCategory?.subType}'
+            : firstAllocation.asset?.assetCategory?.name ?? '';
       }
     } catch (e) {
       LoggerService.error('Error getting asset type from allocation: $e');
@@ -833,7 +833,7 @@ Widget _buildAllocationAssetsField(
   int quantity, 
   bool isReadOnly
 ) {
-  final hasAllocations = allocations.isNotEmpty;
+  final hasAllocations = (allocations != null && allocations.isNotEmpty);
   
   final hasAllocationData = controller.allocationSelectedAssetIds
       .any((id) => id != null && id.toString().trim().isNotEmpty) &&
@@ -1239,7 +1239,7 @@ Widget _buildAllocationAssetDropdown(
   } else {
     final requestDetails = newAssetsController.selectedAssetDetails;
     if (requestDetails != null) {
-      if (requestDetails.allocations.isNotEmpty) {
+      if (requestDetails.allocations != null && requestDetails.allocations.isNotEmpty) {
         notesText = requestDetails.resolutionNotes ?? '';
       } else if (requestDetails.resolutionNotes != null) {
         notesText = requestDetails.resolutionNotes.toString();
@@ -1405,24 +1405,6 @@ Widget _buildAllocationAssetDropdown(
                                 ],
                               );
                             },
-                          ),
-                        ),
-                        Positioned(
-                          top: 8,
-                          right: 8,
-                          child: Container(
-                            padding: const EdgeInsets.all(8),
-                            decoration: BoxDecoration(
-                              color: AppColors.parentBgColor.withOpacity(0.8),
-                              borderRadius: BorderRadius.circular(4),
-                            ),
-                            child: Text(
-                              'Tap to change',
-                              style: AppTextStyle.mediumNormalText.copyWith(
-                                fontSize: 10,
-                                color: AppColors.white,
-                              ),
-                            ),
                           ),
                         ),
                       ],

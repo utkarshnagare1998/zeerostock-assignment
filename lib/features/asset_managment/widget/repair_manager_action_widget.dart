@@ -89,7 +89,7 @@ Widget build(BuildContext context) {
 
         final item = requestDetails.items.first;
         final assetCategory = item.assetCategory;
-        final assetTypeName = assetCategory.subType.isNotEmpty
+        final assetTypeName = (assetCategory.subType != null && assetCategory.subType.toString().isNotEmpty)
             ? '${assetCategory.name} - ${assetCategory.subType}'
             : assetCategory.name;
 

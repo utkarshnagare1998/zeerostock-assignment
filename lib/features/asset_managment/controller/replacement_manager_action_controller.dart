@@ -86,7 +86,7 @@ class ReplacementManagerActionController extends GetxController {
       status: "available",
       isActive: true,
     );
-      
+            
       if (allocationSelectedAssetIds.isEmpty) {
         allocationSelectedAssetIds = [null];
       }
@@ -354,7 +354,7 @@ Future<void> loadReplacementData({bool forceReload = false}) async {
       } catch (e) {
         LoggerService.error('Error setting condition: $e');
       }
-
+      
       try {
         if (detail.asset != null && detail.asset.isNotEmpty) {
           selectedAssetIds = detail.asset
@@ -435,7 +435,7 @@ Future<void> loadReplacementData({bool forceReload = false}) async {
     if (requestDetails != null) {
       final requestStatus = requestDetails.status.toString().toLowerCase().trim();
       if (requestStatus == 'replaced') {
-        if (requestDetails.allocations.isNotEmpty) {
+        if (requestDetails != null && requestDetails.allocations != null && requestDetails.allocations.isNotEmpty) {
           replacementRequestStatus = requestStatus;
           hasExistingData = true;
 
@@ -599,8 +599,12 @@ void addAssetField({int? maxQuantity}) {
 
   Future<void> loadUniqueIdentifiers() async {
     final requestDetails = newAssetsController.selectedAssetDetails;
+    if (requestDetails == null || requestDetails.items.isEmpty) {
+      uniqueIdentifierDropdownItems.clear();
+      return;
+    }
     final assetcategoryId =
-        requestDetails!.items.first.assetCategory.assetCategoryId;
+        requestDetails.items.first.assetCategory.assetCategoryId;
     final clientId = GetStorage().read(LocalStorageKeyStrings.clientId);
 
     isLoadingUniqueIdentifiers = true;
@@ -618,6 +622,7 @@ void addAssetField({int? maxQuantity}) {
       uniqueIdentifierDropdownItems.clear();
 
       if (assetAllocationResponseModel != null &&
+          assetAllocationResponseModel!.data != null &&
           assetAllocationResponseModel!.data.isNotEmpty) {
         final Map<String, Map<String, dynamic>> uniqueAssets = {};
 
@@ -625,7 +630,7 @@ void addAssetField({int? maxQuantity}) {
           final asset = datum.asset;
           if (asset != null) {
             String uniqueIdentifier;
-            if (asset.uniqueIdentifier.isNotEmpty) {
+            if (asset.uniqueIdentifier != null && asset.uniqueIdentifier.isNotEmpty) {
               uniqueIdentifier = asset.uniqueIdentifier.trim();
             } else if (asset.serialNumber != null &&
                 asset.serialNumber.toString().trim().isNotEmpty &&
@@ -640,8 +645,8 @@ void addAssetField({int? maxQuantity}) {
                 "id": datum.assetId,
                 "name": uniqueIdentifier,
                 "enable": true,
-                "categoryId": asset.assetCategory.assetCategoryId,
-                "assetName": asset.assetCategory.name ?? '',
+                "categoryId": asset.assetCategory?.assetCategoryId?.toString() ?? '',
+                "assetName": asset.assetCategory?.name ?? '',
               };
             }
           }
@@ -667,7 +672,7 @@ void addAssetField({int? maxQuantity}) {
     }
   }
   bool validateAssetSelection(int requiredQuantity) {
-  final selectedCount = selectedAssetIds.where((id) => id != null && id.isNotEmpty).length;
+  final selectedCount = selectedAssetIds.where((id) => id != null && id.toString().isNotEmpty).length;
   
   if (selectedCount < requiredQuantity) {
     ToastServices.error(
@@ -688,7 +693,7 @@ Future<bool> saveReplacementAssetRequestDetail({int? requiredQuantity, int? allo
   final clientId = GetStorage().read(LocalStorageKeyStrings.clientId);
 
   final selectedAssets =
-      selectedAssetIds.where((id) => id != null && id.isNotEmpty).toList();
+      selectedAssetIds.where((id) => id != null && id.toString().isNotEmpty).toList();
 
   if (reasonController.text.trim().isEmpty) {
     ToastServices.error('Error', 'Please enter reason');
@@ -704,7 +709,7 @@ Future<bool> saveReplacementAssetRequestDetail({int? requiredQuantity, int? allo
   }
 
   final hasAllocationAssets = allocationSelectedAssetIds
-      .any((id) => id != null && id.isNotEmpty);
+      .any((id) => id != null && id.toString().isNotEmpty);
   if (hasAllocationAssets && selectedAssignedDate == null) {
     ToastServices.error('Error', 'Please select assigned date for allocation');
     return false;
@@ -740,7 +745,7 @@ Future<bool> saveReplacementAssetRequestDetail({int? requiredQuantity, int? allo
 
     if (response["success"] == true) {
       final hasAllocationData = allocationSelectedAssetIds
-          .any((id) => id != null && id.isNotEmpty) &&
+          .any((id) => id != null && id.toString().isNotEmpty) &&
           selectedAssignedDate != null;
 
       if (hasAllocationData) {
