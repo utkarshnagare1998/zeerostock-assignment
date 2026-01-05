@@ -63,25 +63,50 @@ class Detail {
     });
 
     factory Detail.fromJson(Map<String, dynamic> json) => Detail(
-        id: json["id"],
-        assetRequestId: json["asset_request_id"],
-        description: json["description"],
-        warrantyStatus: json["warranty_status"],
-        partsRequired: List<String>.from(json["parts_required"].map((x) => x)),
-        estimateTime: DateTime.parse(json["estimate_time"]),
-        assignedTo: json["assigned_to"],
-        assetId: json["asset_id"],
-        estimateCost: json["estimate_cost"],
-        condition: json["condition"],
-        status: json["status"],
+        id: json["id"] ?? '',
+        assetRequestId: json["asset_request_id"] ?? '',
+        description: json["description"] ?? '',
+        warrantyStatus: json["warranty_status"] ?? '',
+        partsRequired: json["parts_required"] != null 
+            ? List<String>.from(json["parts_required"].map((x) => x.toString())) 
+            : <String>[],
+        estimateTime: json["estimate_time"] != null 
+            ? DateTime.parse(json["estimate_time"]) 
+            : DateTime.now(),
+        assignedTo: json["assigned_to"] ?? '',
+        assetId: json["asset_id"] ?? '',
+        estimateCost: json["estimate_cost"] ?? '',
+        condition: json["condition"]?.toString() ?? '',
+        status: json["status"] ?? '',
         reason: json["reason"],
-        createdBy: json["created_by"],
-        updatedBy: json["updated_by"],
-        createdAt: DateTime.parse(json["created_at"]),
-        updatedAt: DateTime.parse(json["updated_at"]),
-        assetRequest: AssetRequest.fromJson(json["asset_request"]),
-        asset: List<Asset>.from(json["asset"].map((x) => Asset.fromJson(x))),
-        assignedUser: AssignedUser.fromJson(json["assigned_user"]),
+        createdBy: json["created_by"] ?? '',
+        updatedBy: json["updated_by"] ?? '',
+        createdAt: json["created_at"] != null 
+            ? DateTime.parse(json["created_at"]) 
+            : DateTime.now(),
+        updatedAt: json["updated_at"] != null 
+            ? DateTime.parse(json["updated_at"]) 
+            : DateTime.now(),
+        assetRequest: json["asset_request"] != null 
+            ? AssetRequest.fromJson(json["asset_request"]) 
+            : AssetRequest(
+                assetRequestId: '',
+                requestType: '',
+                description: '',
+                status: '',
+                totalEstimatedCost: null,
+              ),
+        asset: json["asset"] != null 
+            ? List<Asset>.from(json["asset"].map((x) => Asset.fromJson(x))) 
+            : <Asset>[],
+        assignedUser: json["assigned_user"] != null 
+            ? AssignedUser.fromJson(json["assigned_user"]) 
+            : AssignedUser(
+                id: '',
+                firstName: '',
+                lastName: '',
+                email: '',
+              ),
     );
 
     Map<String, dynamic> toJson() => {
@@ -159,10 +184,10 @@ class AssetRequest {
     });
 
     factory AssetRequest.fromJson(Map<String, dynamic> json) => AssetRequest(
-        assetRequestId: json["asset_request_id"],
-        requestType: json["request_type"],
+        assetRequestId: json["asset_request_id"] ?? '',
+        requestType: json["request_type"] ?? '',
         description: json["description"],
-        status: json["status"],
+        status: json["status"] ?? '',
         totalEstimatedCost: json["total_estimated_cost"],
     );
 
@@ -189,10 +214,10 @@ class AssignedUser {
     });
 
     factory AssignedUser.fromJson(Map<String, dynamic> json) => AssignedUser(
-        id: json["id"],
-        firstName: json["first_name"],
-        lastName: json["last_name"],
-        email: json["email"],
+        id: json["id"] ?? '',
+        firstName: json["first_name"] ?? '',
+        lastName: json["last_name"] ?? '',
+        email: json["email"] ?? '',
     );
 
     Map<String, dynamic> toJson() => {
